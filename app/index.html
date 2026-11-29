@@ -87,7 +87,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=65d8250e" />
+    <link rel="stylesheet" href="styles.css?v=87f43922" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -1998,7 +1998,7 @@
             <div class="button-row">
               <button id="btn-whats-new" class="ghost" type="button">What's new</button>
               <button id="btn-show-guide" class="ghost" type="button">Replay welcome tour</button>
-              <a id="btn-rate-app" class="ghost as-button" href="#" target="_blank" rel="noopener" hidden>Rate Duitful</a>
+              <button id="btn-rate-app" class="ghost" type="button" hidden>Rate Duitful</button>
             </div>
           </div>
   
@@ -2110,6 +2110,41 @@
         </div>
         <div class="form-actions restore-actions">
           <button type="submit" class="primary" id="debt-paid-done">Keep going</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Rate Duitful: stars first. 4-5 goes to the store's review page, 1-3 to a
+         private note emailed to the owner (/api/ai?op=feedback). askForReview
+         and renderRateLink in script.js. -->
+    <dialog id="rate-dialog" class="edit-dialog restore-dialog" aria-labelledby="rate-title">
+      <form method="dialog" id="rate-form" novalidate>
+        <div id="rate-step-stars">
+          <h2 id="rate-title">How is Duitful working for you?</h2>
+          <p class="hint">Tap a star. It takes five seconds.</p>
+          <div class="rate-stars" role="group" aria-label="Your rating"><button type="button" class="rate-star" data-rate="1" aria-label="1 of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/></svg></button><button type="button" class="rate-star" data-rate="2" aria-label="2 of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/></svg></button><button type="button" class="rate-star" data-rate="3" aria-label="3 of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/></svg></button><button type="button" class="rate-star" data-rate="4" aria-label="4 of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/></svg></button><button type="button" class="rate-star" data-rate="5" aria-label="5 of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.6l6.1-.8z"/></svg></button></div>
+          <div class="form-actions restore-actions">
+            <button type="button" class="ghost" id="rate-later">Not now</button>
+          </div>
+        </div>
+        <div id="rate-step-feedback" hidden>
+          <h2 id="rate-fb-title">Sorry about that. What went wrong?</h2>
+          <p class="hint">Tell me what to fix. I read every message myself.</p>
+          <textarea id="rate-message" rows="5" maxlength="2000" placeholder="What happened, or what's missing?" aria-label="Your feedback"></textarea>
+          <input type="email" id="rate-contact" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email (optional, only if you want a reply)" aria-label="Your email (optional)" />
+          <p class="hint" id="rate-error" role="alert" hidden></p>
+          <div class="form-actions restore-actions">
+            <button type="button" class="ghost" id="rate-back">Back</button>
+            <a class="ghost as-button" id="rate-mailto" href="mailto:hello@duitful.app?subject=Duitful%20feedback" hidden>Email instead</a>
+            <button type="button" class="primary" id="rate-send">Send</button>
+          </div>
+        </div>
+        <div id="rate-step-thanks" hidden>
+          <h2>Thank you.</h2>
+          <p class="hint">I'll read it today.</p>
+          <div class="form-actions restore-actions">
+            <button type="submit" class="primary">Done</button>
+          </div>
         </div>
       </form>
     </dialog>
@@ -4069,7 +4104,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=338643dd"></script>
+    <script src="i18n-langs.js?v=bad854ee"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
@@ -4109,6 +4144,6 @@
     <script src="pro.js?v=c4217d17"></script>
     <script src="ocr.js?v=d135377e"></script>
     <script src="kira-bubble.js?v=bfd7e374"></script>
-    <script src="script.js?v=eec9f55c"></script>
+    <script src="script.js?v=c72340f4"></script>
   </body>
 </html>
