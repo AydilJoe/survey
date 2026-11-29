@@ -44,6 +44,7 @@ Shared files (`app/script.js`, `app/styles.css`, `app/index.html`, `scripts/i18n
 | Voice hold gesture: the bubble stays the mic under the thumb, slide to Save (with Undo) or Cancel, let go to check; fix the empty-stage Save looking active | Claude | shipped in v1.97.0 (beta); a split row never saves by slide · spec: `voice-hold-gesture.md` |
 | Boost Bank alert wording (user email, 26 Nov) | Claude | asked the user for a screenshot; add the pattern when it arrives |
 | Real-device test of "Talk to Kira", Siri-style voice waves, iOS Taptic Engine haptics, and StoreKit 2 sandbox | Owner | |
+| Real-device check of Edit Home's long press on a card (iOS text selection / callout may cancel it before 500 ms; the Edit Home button is the fallback) (v1.101.0) | Owner | |
 
 ## Calendar (target)
 

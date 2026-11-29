@@ -103,10 +103,13 @@ function homePoolsList() {
   });
 }
 
+// The goal a card shows: its own, else (deleted, or added before any goal
+// existed) the first goal. Add a card, the picker and the row name all use
+// this, so the first goal is never offered twice.
 function homeGoalFor(c) {
   const list = state.savings || [];
   const id = c.opts && c.opts.goalId;
-  return (id && list.find((g) => g.id === id)) || null;
+  return (id && list.find((g) => g.id === id)) || list[0] || null;
 }
 
 /* ---------- drawing the optional cards ---------- */

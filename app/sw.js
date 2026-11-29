@@ -15,7 +15,7 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-cf7cfca9";
+const VERSION = "h-45acaad9";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
@@ -65,7 +65,7 @@ const SHELL = [
   "/app/pro.js?v=c4217d17",
   "/app/ocr.js?v=d135377e",
   "/app/kira-bubble.js?v=bfd7e374",
-  "/app/home-cards.js?v=3bafabc2",
+  "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
   "/app/theme-boot.js?v=68fa9ffd",
   // Brand marks: tiny (0.3–3 KB each) and drawn on the Debts tab, so they are

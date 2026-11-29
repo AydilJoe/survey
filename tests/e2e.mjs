@@ -15745,6 +15745,7 @@ check('the brand catalogue makes no network calls at all',
     // walks the older streak chip.
     markNewFeatureSeen('kira-chat');
     markNewFeatureSeen('money-out-savings');
+    markNewFeatureSeen('edit-home'); // 1.101.0 has its own check
     state.income.push({ id: 'fs1', name: 'Salary', amount: 4000, month: '2026-11' });
     state.lastSeenVersion = '1.60.0';
     initFeatureSpotlights();
@@ -21950,7 +21951,9 @@ check('the brand catalogue makes no network calls at all',
     closeWays.safe && closeWays.skipClosed && closeWays.reopened && escClosed, JSON.stringify({ closeWays, escClosed }));
 
   // 4) A later session: never twice, no What's new, the "New" chips appear
-  //    (Kira chat first, landing on the bubble), and no menu hint.
+  //    (Kira chat first, landing on the bubble), and no menu hint. The newer
+  //    Edit Home chip (1.101.0) is checked in its own block.
+  await A.p.evaluate(() => markNewFeatureSeen('edit-home'));
   await A.p.reload();
   await A.p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
   await A.p.waitForTimeout(1500);
@@ -22453,6 +22456,21 @@ check('the brand catalogue makes no network calls at all',
   }
   check('v1.101.0 Home cards: at 360px in English, Malay and Chinese, dark and Pastel, every card on Home and the Edit Home sheet fit (nothing sticks out, no sideways scroll), in each language\'s words',
     miss.length === 0, JSON.stringify(miss.slice(0, 12)));
+  // iPad (rail, two columns) and desktop (sidebar, three columns), with a
+  // card moved above the balance.
+  const wideMiss = [];
+  for (const vp of [{ width: 820, height: 1180 }, { width: 1366, height: 1024 }]) {
+    const W = await openH(vp);
+    await W.p.evaluate(SEED);
+    await W.p.evaluate(ALL);
+    await W.p.evaluate(() => { state.homeLayout.cards = [{ id: 'debts' }, ...state.homeLayout.cards.filter((c) => c.id !== 'debts')]; save(); renderAll(); });
+    await settle(W.p);
+    (await W.p.evaluate(sticks)).forEach((x) => wideMiss.push(`${vp.width}: ${x}`));
+    const first = await W.p.evaluate(() => [...document.getElementById('tab-dashboard').children].find((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none')?.dataset.homeKey);
+    if (first !== 'debts') wideMiss.push(`${vp.width}: first card ${first}`);
+    await W.ctx.close();
+  }
+  check('v1.101.0 Home cards: on iPad (820) and desktop (1366) widths every card fits, with a card moved above the balance', wideMiss.length === 0, JSON.stringify(wideMiss.slice(0, 10)));
   // Reduced motion: ↑ / ↓ only, no drag handle; with motion the handle is there.
   const R = await openH();
   await R.p.evaluate(SEED);
@@ -22478,11 +22496,38 @@ check('the brand catalogue makes no network calls at all',
   await R.p.waitForTimeout(100);
   const dragged = await R.p.evaluate(() => state.homeLayout && state.homeLayout.cards.map((c) => c.id));
   check('v1.101.0 Edit Home: dragging the handle reorders the cards (with motion allowed)', JSON.stringify(dragged) === '["hero","upcoming","cats","today"]', JSON.stringify(dragged));
+  // A goal card whose goal is deleted shows the first goal left, which is
+  // then not offered again under Add a card.
+  const goalGone = await R.p.evaluate(() => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: [{ id: 'hero' }, { id: 'goal', opts: { goalId: 'hg1' } }] });
+    state.savings = state.savings.filter((g) => g.id !== 'hg1');
+    save(); renderAll();
+    openHomeEdit();
+    const r = { text: document.querySelector('#tab-dashboard > [data-home-dyn]').innerText,
+      offered: [...document.querySelectorAll('#home-edit-add [data-home-add="goal"]')].map((x) => x.dataset.goal) };
+    document.getElementById('home-edit-dialog').close();
+    return r;
+  });
+  check('v1.101.0 Home cards: a goal card whose goal was deleted shows the next goal, and that goal is not offered twice',
+    /Raya trip/.test(goalGone.text) && goalGone.offered.length === 0, JSON.stringify(goalGone));
   await R.ctx.close();
 
   // 6) The "New" chip and the version.
+  const C = await openH();
+  const chipShown = await C.p.evaluate(() => {
+    localStorage.removeItem(NEW_FEATURES_SEEN_KEY);
+    localStorage.removeItem(NEW_FEATURES_FROM_KEY);
+    state.income.push({ id: 'hc-chip', name: 'Salary', amount: 4000, month: currentMonthISO() });
+    state.lastSeenVersion = '1.100.0';
+    if (typeof welcome2Active === 'function' && welcome2Active()) return 'welcome';
+    initFeatureSpotlights();
+    return document.getElementById('feature-spot-bar').getAttribute('data-feature-id');
+  });
+  await C.ctx.close();
   const chip = await page.evaluate(() => ({ f: NEW_FEATURES.find((x) => x.id === 'edit-home'), v: APP_VERSION }));
-  check('v1.101.0: a "New" chip points at Edit Home, at this version', chip.f && chip.f.version === '1.101.0' && chip.f.version === chip.v && chip.f.target.includes('#btn-edit-home'), JSON.stringify(chip));
+  chip.shown = chipShown;
+  check('v1.101.0: a "New" chip points at Edit Home, at this version, and shows for someone updating from 1.100.0', (chip.shown === 'edit-home' || chip.shown === 'welcome') && chip.f && chip.f.version === '1.101.0' && chip.f.version === chip.v && chip.f.target.includes('#btn-edit-home'), JSON.stringify(chip));
   check('v1.101.0: no page errors in the Home cards suite', hErr.length === 0, JSON.stringify(hErr));
 }
 
