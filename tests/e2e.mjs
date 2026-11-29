@@ -5225,20 +5225,20 @@ check('a split from a spend you already logged never logs it twice',
     renderAll();
     renderRateLink();
     const a = document.getElementById('btn-rate-app');
-    out.link = { shown: !a.hidden, href: a.getAttribute('href') };
-    // In the iPhone / iPad app the same link opens the App Store's review sheet.
+    out.link = { shown: !a.hidden, href: storeReviewUrl() };
+    // In the iPhone / iPad app the same row sends 4-5 stars to the App Store's review page.
     const keep = window.Capacitor;
     window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} };
-    try { renderRateLink(); out.iosLink = { shown: !a.hidden, href: a.getAttribute('href'), target: a.getAttribute('target') }; }
+    try { renderRateLink(); out.iosLink = { shown: !a.hidden, href: storeReviewUrl() }; }
     finally { window.Capacitor = keep; renderRateLink(); }
     return out;
   });
   check('rating ask: a goal reaching its target is a moment, once', rv.goal === 'goal' && rv.goalOnce !== 'goal', JSON.stringify(rv));
   check('rating ask: three weeks in with ten logged days is a moment, not before', rv.habit === 'habit' && rv.tooSoon === '', JSON.stringify(rv));
-  check('Settings has Rate Duitful linking to the Play listing (off Apple devices)',
+  check('Settings has Rate Duitful sending 4-5 stars to the Play listing (off Apple devices)',
     rv.link.shown && /play\.google\.com\/store\/apps\/details\?id=com\.aydiljoe\.duitful/.test(rv.link.href), JSON.stringify(rv.link));
-  check('Rate Duitful in the iPhone / iPad app opens the App Store review page (a new-window link, which the iOS shell hands to the App Store)',
-    rv.iosLink.shown && rv.iosLink.href === 'https://apps.apple.com/app/id6827191645?action=write-review' && rv.iosLink.target === '_blank', JSON.stringify(rv.iosLink));
+  check('Rate Duitful in the iPhone / iPad app sends 4-5 stars to the App Store review page',
+    rv.iosLink.shown && rv.iosLink.href === 'https://apps.apple.com/app/id6827191645?action=write-review', JSON.stringify(rv.iosLink));
 }
 
 // Deleting is instant with Undo on the toast; alerts are toasts now.
@@ -10005,30 +10005,25 @@ check('the vault is open before the quick-add checks',
 
     // The rating ask: once per install, native only, and never thrown at the
     // app when the store declines to show a sheet.
-    const askedKit = (impl) => ({ isNativePlatform: () => true, Plugins: { DuitfulKit: { requestReview: impl } } });
+    const askedKit = () => ({ isNativePlatform: () => true, Plugins: { DuitfulKit: {} } });
     let reviewCalls = 0;
+    const rd = document.getElementById('rate-dialog');
+    const openedNow = () => { const o = rd.open; if (o) { rd.close(); reviewCalls++; } };
     try {
       localStorage.removeItem('duitful-review-asked');
-      window.Capacitor = askedKit(async () => { reviewCalls++; return { asked: true }; });
-      await askForReview();
+      window.Capacitor = askedKit();
+      await askForReview(); openedNow();
       const afterFirst = reviewCalls;
-      await askForReview();
+      await askForReview(); openedNow();
       const afterSecond = reviewCalls;
-      // A store that refuses must not bubble up, and must not re-arm the ask.
-      localStorage.removeItem('duitful-review-asked');
-      window.Capacitor = askedKit(async () => { reviewCalls++; throw new Error('quota spent'); });
-      let threw = false;
-      try { await askForReview(); } catch { threw = true; }
-      const afterThrow = reviewCalls;
-      await askForReview();
       // On the web there is no store to ask.
       localStorage.removeItem('duitful-review-asked');
       window.Capacitor = undefined;
-      await askForReview();
-      out.review = { afterFirst, afterSecond, threw, afterThrow, afterWeb: reviewCalls };
+      await askForReview(); openedNow();
+      out.review = { afterFirst, afterSecond, afterWeb: reviewCalls };
     } finally {
       window.Capacitor = prev.cap;
-      try { localStorage.removeItem('duitful-review-asked'); } catch {}
+      try { if (rd.open) rd.close(); localStorage.removeItem('duitful-review-asked'); } catch {}
     }
 
     // Receipt maths: subtotal plus the charges under it, never the tax table.
@@ -10075,9 +10070,8 @@ check('the vault is open before the quick-add checks',
     kit.reply.ios.total === 23.4 && kit.reply.ios.currency === 'MYR' && kit.reply.fenced.total === 18.9 && kit.reply.fenced.merchant === 'Mamak'
       && kit.reply.junk === null && kit.reply.zero.total === null && kit.reply.zero.date === '' && kit.reply.zero.currency === '',
     JSON.stringify(kit.reply));
-  check('the rating sheet is asked for once per install, on native only, and a refusal is swallowed',
-    kit.review.afterFirst === 1 && kit.review.afterSecond === 1 && kit.review.threw === false
-      && kit.review.afterThrow === 2 && kit.review.afterWeb === 2,
+  check('the star prompt is asked for once per install and on native only',
+    kit.review.afterFirst === 1 && kit.review.afterSecond === 1 && kit.review.afterWeb === 1,
     JSON.stringify(kit.review));
   check('on-device AI: replaces a low-confidence total only with a figure printed on the receipt, and keeps a confident read',
     kit.merge.grounded.parsed.amount === 7.9 && kit.merge.grounded.parsed.vendor === 'Kedai Makan ABC' && kit.merge.grounded.parsed.date === '2026-10-29'
@@ -22095,6 +22089,155 @@ check('the brand catalogue makes no network calls at all',
     && ms.lapsedMs === '🥺 Dah berhenti jejak perbelanjaan ke?' && zh.lapsedZh === '🥺 你是不是放弃记账了？',
     JSON.stringify({ lapsed, ms: ms.lapsedMs, zh: zh.lapsedZh }));
   check('v1.100.0: no page errors in the welcome / lapsed suite', wErr.length === 0, JSON.stringify(wErr));
+}
+
+// ── v1.101.0: rating flow — stars first; 4-5 → store, 1-3 → private note emailed to the owner ──
+{
+  const rCtx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const rp = await rCtx.newPage();
+  const rErr = [];
+  rp.on('pageerror', (e) => rErr.push(e.message));
+  await rp.goto(`${BASE}/app/index.html`);
+  await rp.waitForTimeout(500);
+  await rp.click('#btn-start-open');
+  await rp.waitForTimeout(1200);
+  const rr = await rp.evaluate(async () => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const out = {};
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const keepFetch = window.fetch, keepOpen = window.open, keepCap = window.Capacitor;
+    const opened = []; const posts = []; let feedbackOk = true;
+    window.open = (u) => { opened.push(u); return null; };
+    window.fetch = async (u, o) => {
+      if (String(u).includes('op=feedback')) { posts.push(JSON.parse(o.body)); return { ok: feedbackOk, status: feedbackOk ? 200 : 503, json: async () => ({}) }; }
+      return keepFetch(u, o);
+    };
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+    const dlg = document.getElementById('rate-dialog');
+    const vis = (id) => !document.getElementById(id).hidden;
+    try {
+      // Settings row opens the stars; 5 stars closes and opens the Play listing.
+      renderRateLink();
+      out.rowShown = !document.getElementById('btn-rate-app').hidden;
+      document.getElementById('btn-rate-app').click();
+      out.starsOpen = dlg.open && vis('rate-step-stars');
+      dlg.querySelector('.rate-star[data-rate="5"]').click();
+      await wait(420);
+      out.fiveClosed = !dlg.open;
+      out.fiveUrl = opened[0] || '';
+      out.fivePosts = posts.length;
+
+      // 4 stars: same.
+      opened.length = 0;
+      openRateDialog();
+      dlg.querySelector('.rate-star[data-rate="4"]').click();
+      await wait(420);
+      out.fourUrl = opened[0] || '';
+
+      // 3 stars: private note, nothing opens in the store; empty / bad email blocked; sends rating + words.
+      opened.length = 0;
+      openRateDialog();
+      dlg.querySelector('.rate-star[data-rate="3"]').click();
+      await wait(420);
+      out.threeForm = dlg.open && vis('rate-step-feedback') && opened.length === 0;
+      document.getElementById('rate-send').click();
+      await wait(30);
+      out.emptyBlocked = posts.length === 0 && !document.getElementById('rate-error').hidden;
+      document.getElementById('rate-message').value = 'The widget shows last month';
+      document.getElementById('rate-contact').value = 'not-an-email';
+      document.getElementById('rate-send').click();
+      await wait(30);
+      out.badEmailBlocked = posts.length === 0;
+      document.getElementById('rate-contact').value = 'me@example.com';
+      document.getElementById('rate-send').click();
+      await wait(80);
+      out.sent = posts[0] && { rating: posts[0].rating, message: posts[0].message, contact: posts[0].contact, platform: posts[0].platform, version: posts[0].version };
+      out.thanks = vis('rate-step-thanks');
+      dlg.close();
+
+      // 1 star + server down: the person's words are kept and an email fallback appears.
+      feedbackOk = false;
+      openRateDialog();
+      dlg.querySelector('.rate-star[data-rate="1"]').click();
+      await wait(420);
+      document.getElementById('rate-message').value = 'Crashes on start';
+      document.getElementById('rate-send').click();
+      await wait(80);
+      out.failKept = vis('rate-step-feedback') && document.getElementById('rate-message').value === 'Crashes on start'
+        && !document.getElementById('rate-mailto').hidden
+        && /^mailto:hello@duitful\.app/.test(document.getElementById('rate-mailto').getAttribute('href'))
+        && document.getElementById('rate-mailto').getAttribute('href').includes('Crashes%20on%20start');
+      dlg.close();
+
+      // Not now closes without sending anything.
+      posts.length = 0;
+      openRateDialog();
+      document.getElementById('rate-later').click();
+      out.laterClosed = !dlg.open && posts.length === 0;
+
+      // The automatic ask opens the same stars (once).
+      localStorage.removeItem('duitful-review-asked');
+      await askForReview();
+      out.autoOpen = dlg.open && vis('rate-step-stars');
+      dlg.close();
+    } finally {
+      window.fetch = keepFetch; window.open = keepOpen; window.Capacitor = keepCap;
+      try { localStorage.removeItem('duitful-review-asked'); } catch {}
+      renderRateLink();
+    }
+    return out;
+  });
+  check('v1.101.0: Settings Rate Duitful opens five stars; 4 or 5 closes and opens the Play review page',
+    rr.rowShown && rr.starsOpen && rr.fiveClosed && /play\.google\.com\/store\/apps\/details\?id=com\.aydiljoe\.duitful/.test(rr.fiveUrl)
+      && /play\.google\.com/.test(rr.fourUrl) && rr.fivePosts === 0, JSON.stringify(rr));
+  check('v1.101.0: 3 stars or lower opens the private note (empty and bad email blocked) and sends only rating, words, email, platform, version',
+    rr.threeForm && rr.emptyBlocked && rr.badEmailBlocked && rr.sent && rr.sent.rating === 3 && rr.sent.message === 'The widget shows last month'
+      && rr.sent.contact === 'me@example.com' && rr.sent.platform === 'android' && rr.sent.version === JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version && rr.thanks, JSON.stringify(rr));
+  check('v1.101.0: a failed send keeps the words and offers an email fallback; Not now sends nothing; the automatic ask opens the stars',
+    rr.failKept && rr.laterClosed && rr.autoOpen, JSON.stringify(rr));
+  check('v1.101.0: no page errors in the rating flow', rErr.length === 0, JSON.stringify(rErr));
+  await rCtx.close();
+
+  // Server: POST /api/ai?op=feedback validates, rate-limits, emails the owner via Resend, and keeps nothing.
+  const { createRequire: createRequireF } = await import('node:module');
+  const reqF = createRequireF(import.meta.url);
+  const prevEnvF = { AI_MEMORY: process.env.AI_MEMORY, RESEND_API_KEY: process.env.RESEND_API_KEY, OWNER_NOTIFY_EMAIL: process.env.OWNER_NOTIFY_EMAIL };
+  process.env.AI_MEMORY = '1'; process.env.RESEND_API_KEY = 're_test'; process.env.OWNER_NOTIFY_EMAIL = 'owner@example.com';
+  const fbHandler = reqF('../api/ai.js');
+  reqF('../api/_lib/ai/kv.js').resetMemory();
+  const sentMail = []; const realFetchF = globalThis.fetch; let mailOk = true;
+  globalThis.fetch = async (u, o) => {
+    if (String(u).includes('api.resend.com')) { sentMail.push(JSON.parse(o.body)); return { ok: mailOk, status: mailOk ? 200 : 500, text: async () => '', json: async () => ({ id: 'x' }) }; }
+    return realFetchF(u, o);
+  };
+  const callFb = async (body, ip = '4.4.4.4', method = 'POST') => {
+    let status = 200, data = null;
+    const req = { method, url: '/api/ai?op=feedback', query: { op: 'feedback' }, headers: { 'x-forwarded-for': ip }, body };
+    const res = { statusCode: 200, setHeader() {}, status(c) { status = c; return this; }, end() {}, json(o) { data = o; } };
+    await fbHandler(req, res);
+    return { status, data };
+  };
+  let fb;
+  try {
+    const good = await callFb({ rating: 2, message: '<b>Bug</b> in the widget', contact: 'me@example.com', platform: 'ios', version: '1.101.0', lang: 'ms' });
+    const hi = await callFb({ rating: 5, message: 'Lovely' }, '4.4.4.5');
+    const empty = await callFb({ rating: 1, message: ' ' }, '4.4.4.6');
+    const badMail = await callFb({ rating: 1, message: 'Broken', contact: 'nope' }, '4.4.4.7');
+    const get = await callFb(undefined, '4.4.4.8', 'GET');
+    mailOk = false;
+    const down = await callFb({ rating: 1, message: 'Broken' }, '4.4.4.9');
+    mailOk = true;
+    let last; for (let i = 0; i < 6; i++) last = await callFb({ rating: 1, message: 'Spam spam' }, '5.5.5.5');
+    fb = { good, hi, empty, badMail, get, down, last, mail: sentMail[0] };
+  } finally {
+    globalThis.fetch = realFetchF;
+    for (const [k, v] of Object.entries(prevEnvF)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+  check('v1.101.0 server: feedback emails the owner (reply-to = the person, words HTML-escaped), refuses 4-5 stars, empty, bad email and GET, reports a failed send, and rate-limits',
+    fb.good.status === 200 && fb.mail && fb.mail.to[0] === 'owner@example.com' && fb.mail.reply_to === 'me@example.com'
+      && /2\/5/.test(fb.mail.subject) && fb.mail.html.includes('&lt;b&gt;Bug&lt;/b&gt;') && !fb.mail.html.includes('<b>Bug</b>')
+      && fb.hi.status === 400 && fb.empty.status === 400 && fb.badMail.status === 400 && fb.get.status === 405
+      && fb.down.status === 503 && fb.last.status === 429, JSON.stringify({ ...fb, mail: undefined }));
 }
 
 await b.close();

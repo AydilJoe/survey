@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.100.0";
+const APP_VERSION = "1.101.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -4019,11 +4019,114 @@ function reviewAlreadyAsked() {
   try { return localStorage.getItem(REVIEW_ASKED_KEY) === "1"; } catch { return true; }
 }
 
+/* Since 1.101.0 the ask is our own five stars first: 4-5 goes on to the
+   store's review page, 1-3 opens a private note that is emailed to the
+   owner, so a bad day gets fixed instead of posted. The flag is still set
+   before anything shows. */
 async function askForReview() {
   if (!isNative() || reviewAlreadyAsked()) return;
   try { localStorage.setItem(REVIEW_ASKED_KEY, "1"); } catch {}
-  try { await window.Capacitor?.Plugins?.DuitfulKit?.requestReview(); } catch { /* no sheet, no harm */ }
+  openRateDialog();
 }
+
+const RATE_OWNER_EMAIL = "hello@duitful.app";
+let rateStars = 0;
+
+function rateStep(name) {
+  for (const id of ["stars", "feedback", "thanks"]) {
+    const el = document.getElementById("rate-step-" + id);
+    if (el) el.hidden = id !== name;
+  }
+}
+function rateSetStars(n) {
+  rateStars = n;
+  document.querySelectorAll("#rate-dialog .rate-star").forEach((b) => b.classList.toggle("is-on", Number(b.dataset.rate) <= n));
+}
+function rateShowError(msg, mailto) {
+  const err = document.getElementById("rate-error");
+  const alt = document.getElementById("rate-mailto");
+  if (err) { err.textContent = msg || ""; err.hidden = !msg; }
+  if (alt) alt.hidden = !mailto;
+}
+function openRateDialog() {
+  const dlg = document.getElementById("rate-dialog");
+  if (!dlg || dlg.open) return;
+  const msg = document.getElementById("rate-message");
+  const contact = document.getElementById("rate-contact");
+  if (msg) msg.value = "";
+  if (contact) contact.value = "";
+  document.querySelectorAll("#rate-dialog .rate-star").forEach((b) => b.setAttribute("aria-label", tr("{n} of 5 stars", { n: b.dataset.rate })));
+  rateSetStars(0);
+  rateShowError("", false);
+  rateStep("stars");
+  dlg.showModal();
+}
+
+// Where "4 or 5 stars" goes: the store's own review page (the in-app sheet
+// can silently decline, which would strand someone who just said yes).
+function storeReviewUrl() {
+  const plat = nativePlatform();
+  const apple = plat === "ios" || (plat === "web" && /iPhone|iPad|Macintosh/.test(navigator.userAgent || ""));
+  return plat === "ios" ? STORE_REVIEW_URL.ios : apple ? "" : STORE_REVIEW_URL.android;
+}
+
+function rateChosen(n) {
+  rateSetStars(n);
+  // A beat to see the stars light up before the next step.
+  setTimeout(() => {
+    const dlg = document.getElementById("rate-dialog");
+    if (!dlg || !dlg.open || rateStars !== n) return;
+    if (n >= 4) {
+      dlg.close();
+      const url = storeReviewUrl();
+      if (url) { try { window.open(url, "_blank", "noopener"); } catch { /* Settings still has the link */ } }
+      return;
+    }
+    rateStep("feedback");
+    document.getElementById("rate-message")?.focus();
+  }, 260);
+}
+
+const RATE_EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+async function rateSendFeedback() {
+  const msgEl = document.getElementById("rate-message");
+  const contactEl = document.getElementById("rate-contact");
+  const send = document.getElementById("rate-send");
+  const message = (msgEl?.value || "").trim();
+  const contact = (contactEl?.value || "").trim();
+  const alt = document.getElementById("rate-mailto");
+  if (alt) alt.href = "mailto:" + RATE_OWNER_EMAIL + "?subject=" + encodeURIComponent("Duitful feedback (" + rateStars + "/5)") + "&body=" + encodeURIComponent(message);
+  if (message.length < 3) { rateShowError(tr("Write a few words first."), false); return; }
+  if (contact && !RATE_EMAIL_RE.test(contact)) { rateShowError(tr("That email doesn't look right."), false); return; }
+  rateShowError("", false);
+  const label = send ? send.textContent : "";
+  if (send) { send.disabled = true; send.textContent = tr("Sending…"); }
+  let ok = false;
+  try {
+    const r = await fetch(aiCloudApiBase() + "?op=feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        rating: rateStars, message, contact,
+        platform: nativePlatform(), version: APP_VERSION,
+        lang: (typeof I18N !== "undefined" && I18N.lang) || "en",
+      }),
+    });
+    ok = r.ok;
+  } catch { ok = false; }
+  if (send) { send.disabled = false; send.textContent = label; }
+  if (ok) { rateStep("thanks"); return; }
+  rateShowError(tr("Couldn't send it just now. Check your connection, or email me instead."), true);
+}
+
+document.querySelectorAll("#rate-dialog .rate-star").forEach((b) => b.addEventListener("click", () => rateChosen(Number(b.dataset.rate))));
+document.getElementById("rate-later")?.addEventListener("click", () => document.getElementById("rate-dialog")?.close());
+document.getElementById("rate-back")?.addEventListener("click", () => { rateShowError("", false); rateSetStars(0); rateStep("stars"); });
+document.getElementById("rate-send")?.addEventListener("click", rateSendFeedback);
+// Enter in the email box must not close the sheet; only Done (thanks step) submits.
+document.getElementById("rate-form")?.addEventListener("submit", (e) => {
+  if (document.getElementById("rate-step-thanks")?.hidden) e.preventDefault();
+});
 
 /* Other good moments for the same one-time ask, whichever comes first:
    a savings goal reached, last month spent within every budget pool, or
@@ -4329,14 +4432,11 @@ const STORE_REVIEW_URL = {
   ios: "https://apps.apple.com/app/id6827191645?action=write-review",
 };
 function renderRateLink() {
-  const a = document.getElementById("btn-rate-app");
-  if (!a) return;
-  const plat = nativePlatform();
-  const apple = plat === "ios" || (plat === "web" && /iPhone|iPad|Macintosh/.test(navigator.userAgent || ""));
-  const url = plat === "ios" ? STORE_REVIEW_URL.ios : apple ? "" : STORE_REVIEW_URL.android;
-  a.hidden = !url;
-  if (url) a.href = url;
+  const btn = document.getElementById("btn-rate-app");
+  if (!btn) return;
+  btn.hidden = !storeReviewUrl();
 }
+document.getElementById("btn-rate-app")?.addEventListener("click", openRateDialog);
 
 function showDebtPaidOff(cleared) {
   const dlg = document.getElementById("debt-paid-dialog");
@@ -8406,6 +8506,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.101.0": [
+    "<strong>A kinder way to rate Duitful</strong> — The rating ask now starts with five stars. 4 or 5 takes you to the store to leave your rating; 3 or fewer opens a short private note that comes straight to me, so I can fix what went wrong. Rate Duitful in Settings → About works the same way.",
+  ],
   "1.100.0": [
     "<strong>Welcome to Duitful 2.0</strong> — Meet Kira, your money helper: log spending, track debts, keep statements and tax claims. Tap the bubble to add, hold it to tell Kira, and everything else is in ☰. And when you've been away for a few days, the evening reminder is a kinder one.",
   ],
