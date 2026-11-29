@@ -87,7 +87,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=65d8250e" />
+    <link rel="stylesheet" href="styles.css?v=8396a633" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -330,7 +330,10 @@
           <button type="button" class="primary empty-welcome-cta" id="empty-welcome-cta">Log my first spend →</button>
         </div>
 
-        <div class="hero-card">
+        <!-- Dashboard cards (home-cards.js) carry data-home-key: the balance,
+             Today, Upcoming and Top spending, in this order unless the person
+             edits Home. The notices around them keep their places. -->
+        <div class="hero-card" id="home-hero" data-home-key="hero">
           <div class="hero-title">
             <span class="hero-label">Balance left this month</span>
             <span class="hero-month" id="hero-month">—</span>
@@ -402,7 +405,7 @@
         <!-- Today, at a glance. The full log and the reports live one tap
              away; Home keeps only what's needed to log and to know where you
              stand. -->
-        <section class="card today-card" id="today-card" aria-labelledby="today-title">
+        <section class="card today-card" id="today-card" data-home-key="today" aria-labelledby="today-title">
           <div class="card-head today-head">
             <div class="today-head-left">
               <h2 id="today-title">Today</h2>
@@ -432,7 +435,7 @@
           </div>
         </section>
 
-        <div id="upcoming-card" class="card upcoming-card" hidden>
+        <div id="upcoming-card" class="card upcoming-card" data-home-key="upcoming" hidden>
           <div class="card-head">
             <h2>Upcoming</h2>
             <span class="mini-stats" id="upcoming-sub"></span>
@@ -441,7 +444,7 @@
         </div>
 
         <!-- Top spending this month (2.0, renderHomeCats): three bars, tap for Reports. -->
-        <section id="home-cats" class="card home-cats" hidden aria-labelledby="home-cats-title">
+        <section id="home-cats" class="card home-cats" data-home-key="cats" hidden aria-labelledby="home-cats-title">
           <div class="card-head">
             <h2 id="home-cats-title">Top spending</h2>
             <span class="mini-stats" id="home-cats-sub"></span>
@@ -545,6 +548,14 @@
           </div>
           <p class="hint" id="ai-intro-body">Duitful uses this on-device AI to read tricky receipts and bank alerts, privately. Nothing leaves your phone.</p>
         </section>
+        <!-- Edit Home (home-cards.js): add, remove and reorder the dashboard
+             cards. A long press on a card opens the same sheet. -->
+        <div class="home-edit-row" id="home-edit-row">
+          <button type="button" class="ghost home-edit-btn" id="btn-edit-home" aria-haspopup="dialog" aria-controls="home-edit-dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>
+            <span>Edit Home</span>
+          </button>
+        </div>
       </section>
 
       <!-- FLOW (Income + Expenses) -->
@@ -2153,6 +2164,29 @@
     <input type="file" id="scan-input" accept="image/*" hidden />
 
     <!-- ☰ menu (2.0): what used to sit in the tab bar and Home's links. -->
+    <!-- Edit Home (1.101.0, home-cards.js): the cards on Home with up / down /
+         remove (the accessible path; drag the handle only with motion
+         allowed), the cards you can add, and Reset to default. Changes apply
+         live and are saved in the vault (state.homeLayout). -->
+    <dialog id="home-edit-dialog" class="edit-dialog home-edit-dialog" aria-labelledby="home-edit-title">
+      <form method="dialog">
+        <div class="card-head">
+          <h2 id="home-edit-title">Edit Home</h2>
+          <button type="submit" class="ghost icon-btn" aria-label="Close">✕</button>
+        </div>
+        <p class="hint home-edit-sub">Choose what Home shows and in what order.</p>
+        <h3 class="home-edit-h" id="home-edit-on-title">On Home</h3>
+        <ol class="home-edit-list" id="home-edit-list" aria-labelledby="home-edit-on-title"></ol>
+        <h3 class="home-edit-h" id="home-edit-add-title">Add a card</h3>
+        <ul class="home-edit-add" id="home-edit-add" aria-labelledby="home-edit-add-title"></ul>
+        <p class="hint home-edit-none" id="home-edit-add-none" hidden>Every card is on Home.</p>
+        <div class="home-edit-foot">
+          <button type="button" class="link-btn home-edit-reset" id="home-edit-reset">Reset to default</button>
+          <button type="submit" class="primary" id="home-edit-done">Done</button>
+        </div>
+        <p class="sr-only" id="home-edit-live" aria-live="polite"></p>
+      </form>
+    </dialog>
     <dialog id="menu-dialog" class="edit-dialog menu-dialog" aria-labelledby="menu-title">
       <form method="dialog">
         <div class="card-head">
@@ -4069,7 +4103,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=338643dd"></script>
+    <script src="i18n-langs.js?v=33b3587f"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
@@ -4095,9 +4129,9 @@
     <script src="recap.js?v=e4c2c931"></script>
     <script src="brands.js?v=73d9f7dc"></script>
     <script src="search.js?v=1723d81e"></script>
-    <script src="csv.js?v=5a607cbd"></script>
+    <script src="csv.js?v=4bdfbd00"></script>
     <script src="reports.js?v=6b3b772b"></script>
-    <script src="onboarding.js?v=58d870e8"></script>
+    <script src="onboarding.js?v=aaaf954a"></script>
     <script src="kira-seasons.js?v=84d7b80b"></script>
     <script src="kira.js?v=37a63eb2"></script>
     <script src="streak.js?v=95d27c9c"></script>
@@ -4109,6 +4143,7 @@
     <script src="pro.js?v=c4217d17"></script>
     <script src="ocr.js?v=d135377e"></script>
     <script src="kira-bubble.js?v=bfd7e374"></script>
-    <script src="script.js?v=eec9f55c"></script>
+    <script src="home-cards.js?v=3bafabc2"></script>
+    <script src="script.js?v=bee7f600"></script>
   </body>
 </html>

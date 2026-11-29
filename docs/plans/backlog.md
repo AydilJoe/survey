@@ -159,6 +159,17 @@ Full plan: [`assistant-update.md`](assistant-update.md).
 
 ---
 
+## 5. Customisable Home cards — shipped in v1.101.0
+
+Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax relief card, or debt remaining, or goal, or reports, or anything else." Built before the freeze instead of after 2.0.
+
+- **Shipped (v1.101.0, `app/home-cards.js`):** Home keeps today's default glance (hero, Today, Upcoming, Top spending) until the person edits it. "Edit Home" at the bottom of Home, or a long press on a card, opens a sheet to add, remove and reorder (↑ / ↓, drag only with motion allowed; the balance can't be removed; Reset to default).
+- **Cards:** tax relief (claimed + filing deadline), debts (total + debt-free date), a savings goal (pick which), this month's report (recap template), wallets, budget pools, streak, who owes you, net worth. Each reuses its tab's maths, shows through `amt()`, opens its tab.
+- **Owner decisions:** free gets every card; saved in the vault (`state.homeLayout`, also in the CSV as `setting,homeLayout`).
+- **Later, if asked:** 2-up small cards on phones, more than one report card, per-card options beyond the goal.
+
+---
+
 ## Someday / Parked
 
 - **Natural-language search & auto-subscription spotting** (nice-to-have AI
