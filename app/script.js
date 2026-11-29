@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.93.0";
+const APP_VERSION = "1.100.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8406,6 +8406,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.100.0": [
+    "<strong>Welcome to Duitful 2.0</strong> — Meet Kira, your money helper: log spending, track debts, keep statements and tax claims. Tap the bubble to add, hold it to tell Kira, and everything else is in ☰. And when you've been away for a few days, the evening reminder is a kinder one.",
+  ],
   "1.99.0": [
     "<strong>Chat with Kira about your money</strong> — Kira can now ask you a quick question when something isn't clear (\"RM 100 tutoring: money in or out?\") with one-tap answers, even offline. With AI+, Pro or the trial you can keep a short conversation going about your money in Duitful, and pick Fast, Smart or Deep right in the chat. The chat stays on this screen only and is gone when you close it.",
   ],
@@ -9752,7 +9755,14 @@ async function handleUnlock(passcode, { silent = false } = {}) {
   renderAll(); // first render: tweens snap because _isHydrated is still false
   _isHydrated = true;
   if (typeof initFeatureSpotlights === "function") initFeatureSpotlights();
-  maybeShowWhatsNew();
+  // Updating into the 2.0 shell: one welcome sheet instead of ~20 versions of
+  // notes (decided before What's new marks the version seen; the "New" chips
+  // took their baseline just above). The full notes stay in ☰ → What's new.
+  if (typeof welcome2Start === "function" && welcome2Start()) {
+    if (state.lastSeenVersion !== APP_VERSION) { state.lastSeenVersion = APP_VERSION; save(); }
+  } else {
+    maybeShowWhatsNew();
+  }
   if (passcode !== OPEN_PASSCODE) maybeOfferBiometric(passcode).catch(() => {});
   // Delayed so a What's-new dialog (or the first-run tour) claims the modal
   // slot first — showAnnouncement() skips this launch if any dialog is open.
@@ -9791,6 +9801,7 @@ async function handleSetup(passcode, confirm, initialState, { open = false } = {
   const key = await deriveKey(passcode, saltBytes);
   aesKey = key;
   state = initialState;
+  if (typeof welcome2SetupDone === "function") welcome2SetupDone(state);
   const rec = await encryptWith(key, state, saltB64);
   localStorage.setItem(ENC_KEY, JSON.stringify(rec));
   localStorage.removeItem(STORAGE_KEY); // clear legacy plain after migration
