@@ -18499,6 +18499,9 @@ check('the brand catalogue makes no network calls at all',
       const afterRace = await andSub();
 
       // A purchase Google still lists as unacknowledged is acknowledged by the server.
+      // The RTDN above stored "expired" at its own check time; a verify in the same
+      // millisecond rightly loses to it (newest store event wins), so step past it first.
+      while (Date.now() <= Number(afterRace?.storeEventAt || 0)) await new Promise((r) => setTimeout(r, 2));
       playTruth = { ...truth('SUBSCRIPTION_STATE_ACTIVE', Date.now() + 30 * 86400000), acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING' };
       const vAck = await callAiApi({ op: 'verify-sub', ip: nextIp(), body: { platform: 'android', plan: 'duitful_ai', purchaseToken: playToken } });
       const acksAfterPending = ackCalls;
