@@ -12661,3 +12661,165 @@ dialog.voice-stage #voice-save:disabled:hover {
   justify-content: flex-end;
 }
 
+
+/* ---------- "Welcome to Duitful 2.0" (1.100.0, kira-bubble.js welcome2*) ----------
+   One sheet, three swipeable cards (a scroll-snap track), each one line. The
+   pictures are small inline SVG from tokens only, so light, dark and Pastel
+   follow on their own. Motion is transform / opacity only and only under
+   prefers-reduced-motion: no-preference, on the card in view; otherwise each
+   picture is its own static frame (the five helper chips, thumb on the bubble
+   with a trail to Save, ☰ with its halo). */
+.welcome2-dialog { padding: 1rem 1rem 1.1rem; }
+.welcome2-head { display: flex; align-items: center; gap: 0.6rem; }
+.welcome2-kira { flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
+.welcome2-kira:empty { display: none; }
+.welcome2-kira svg.kira { width: 100%; height: 100%; }
+.welcome2-head h2 { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 1.15rem; line-height: 1.3; overflow-wrap: anywhere; }
+.welcome2-skip { flex: none; min-height: 40px; }
+.welcome2-track {
+  display: flex;
+  margin: 0.9rem -1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.welcome2-track::-webkit-scrollbar { display: none; }
+.welcome2-card {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.welcome2-art {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 160 / 100;
+  border-radius: var(--r-md);
+  background: var(--card-soft);
+  overflow: hidden;
+}
+.welcome2-art .w2-svg { display: block; width: 100%; height: 100%; }
+.welcome2-card { justify-content: flex-start; }
+.welcome2-line { margin: 0; font-size: 1.1rem; font-weight: 600; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.welcome2-sub { margin: -0.4rem 0 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink2); overflow-wrap: anywhere; }
+.welcome2-sub[hidden], .welcome2-status[hidden], .welcome2-trial[hidden], .welcome2-upsell[hidden] { display: none; }
+.welcome2-status { margin: -0.35rem 0 0; font-size: 0.88rem; font-weight: 600; line-height: 1.4; color: var(--brand-ink); overflow-wrap: anywhere; }
+.welcome2-trial { margin-top: -0.25rem; min-height: 44px; max-width: 100%; border: 1px solid var(--brand); color: var(--brand-ink); white-space: normal; }
+.welcome2-upsell { margin-top: -0.4rem; min-height: 44px; max-width: 100%; display: flex; flex-direction: column; align-items: center; font-size: 0.85rem; line-height: 1.35; color: var(--muted); white-space: normal; }
+.welcome2-upsell > span:first-child { font-weight: 600; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; }
+.welcome2-price { white-space: nowrap; color: var(--muted); }
+.welcome2-upsell:not(:hover):not(:focus-visible) { border-color: transparent; background: transparent; }
+.welcome2-dots { display: flex; justify-content: center; gap: 0.2rem; margin: 0.55rem 0 0.7rem; }
+.welcome2-dot {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.welcome2-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--border);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.welcome2-dot[aria-current]::before { width: 20px; background: var(--text); }
+.welcome2-dot:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--r-pill); }
+.welcome2-next { width: 100%; min-height: 44px; }
+
+/* The pictures. */
+.w2-svg * { transform-box: fill-box; transform-origin: center; }
+.w2-bar { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+.w2-dot { fill: var(--card); stroke: var(--border); stroke-width: 1.2; }
+.w2-dot-in { fill: var(--jelly-gain-b); stroke: color-mix(in srgb, var(--gain) 45%, transparent); }
+.w2-dot-kira { stroke: var(--brand); }
+.w2-ico { fill: none; stroke: var(--ink2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.w2-ico-gain { stroke: var(--gain); }
+.w2-ico-dot { fill: var(--ink2); }
+.w2-spark { fill: var(--accent-3); }
+.w2-bubble-fill { fill: var(--jelly-dark-a); }
+.w2-plus { fill: none; stroke: var(--jelly-dark-ink); stroke-width: 2.4; stroke-linecap: round; }
+.w2-trail { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 2 4; }
+.w2-ring-c { fill: none; stroke: var(--brand); stroke-width: 2; opacity: 0; }
+.w2-save-pill { fill: color-mix(in srgb, var(--gain) 14%, var(--card)); stroke: var(--gain); stroke-width: 1.4; }
+.w2-save-tick, .w2-save-text { fill: none; stroke: var(--gain); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.w2-thumb-shape { fill: var(--card); stroke: var(--ink2); stroke-width: 1.6; stroke-linejoin: round; }
+.w2-thumb-nail { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-linecap: round; }
+.w2-phone { fill: var(--card); stroke: var(--border); stroke-width: 1.2; }
+.w2-phone-line { fill: none; stroke: var(--line); stroke-width: 4; stroke-linecap: round; }
+.w2-burger-halo { fill: color-mix(in srgb, var(--brand) 22%, transparent); }
+.w2-burger-lines { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome2-card.is-active .w2-chips .w2-chip { animation: w2-chip 4s cubic-bezier(0.34, 1.4, 0.64, 1) infinite both; animation-delay: calc(var(--i) * 120ms); }
+  .welcome2-card.is-active .w2-chips .w2-spark { animation: w2-spark 4s ease-in-out infinite both; }
+  .welcome2-card.is-active .w2-hold .w2-thumb { animation: w2-thumb 3.6s ease-in-out infinite both; }
+  .welcome2-card.is-active .w2-hold .w2-bubble-held { animation: w2-press 3.6s ease-in-out infinite both; }
+  .welcome2-card.is-active .w2-hold .w2-ring-c { animation: w2-ring 3.6s ease-out infinite both; }
+  .welcome2-card.is-active .w2-hold .w2-save { animation: w2-save 3.6s ease-in-out infinite both; }
+  .welcome2-card.is-active .w2-hold .w2-trail { animation: w2-trail 3.6s ease-in-out infinite both; }
+  .welcome2-card.is-active .w2-menu .w2-burger-halo { animation: w2-halo 1.8s ease-out infinite both; }
+  .welcome2-card.is-active .w2-menu .w2-burger-lines { animation: w2-burger 1.8s ease-in-out infinite both; }
+}
+@keyframes w2-chip {
+  0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+  18%, 84% { transform: none; opacity: 1; }
+  100% { transform: translateY(-4px); opacity: 0; }
+}
+@keyframes w2-spark {
+  0%, 40% { transform: scale(0.4); opacity: 0; }
+  55% { transform: scale(1.15); opacity: 1; }
+  70%, 84% { transform: none; opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0; }
+}
+@keyframes w2-thumb {
+  0% { transform: translateY(16px); opacity: 0; }
+  14%, 42% { transform: none; opacity: 1; }
+  68%, 84% { transform: translate(44px, -46px); opacity: 1; }
+  100% { transform: translate(44px, -46px); opacity: 0; }
+}
+@keyframes w2-press {
+  0%, 12% { transform: none; }
+  18%, 42% { transform: scale(0.9); }
+  52%, 100% { transform: none; }
+}
+@keyframes w2-ring {
+  0%, 16% { transform: none; opacity: 0; }
+  22% { opacity: 0.7; }
+  44%, 100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes w2-save {
+  0%, 60% { transform: none; opacity: 0.55; }
+  70%, 86% { transform: scale(1.08); opacity: 1; }
+  100% { transform: none; opacity: 0.55; }
+}
+@keyframes w2-trail {
+  0%, 40% { opacity: 0; }
+  50%, 72% { opacity: 1; }
+  86%, 100% { opacity: 0; }
+}
+@keyframes w2-halo {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  70%, 100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes w2-burger {
+  0%, 100% { transform: none; }
+  20% { transform: scale(1.12); }
+  40% { transform: none; }
+}

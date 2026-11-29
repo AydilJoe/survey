@@ -32,6 +32,9 @@ const BUBBLE_HOLD_SLOP = 12;
 const MENU_HINT_KEY = "duitful.menuHint";
 const HOLD_TALK_DONE_KEY = "duitful.holdTalkDone";
 const VOICE_NUDGE_KEY = "duitful.voiceNudgeShown";
+const WELCOME2_KEY = "duitful.welcome2";
+// The 2.0 shell (glance Home, the bubble, ☰) arrived in this version.
+const WELCOME2_SHELL_VERSION = "1.84.0";
 const SOUND_OFF_KEY = "duitful.soundOff";
 const HAPTICS_OFF_KEY = "duitful.hapticsOff";
 const BUBBLE_PLUS = '<svg class="bubble-plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -946,6 +949,7 @@ function syncBubbleHoldHint() {
   if (!pill || !btn) return;
   const lock = bubbleEl("lock");
   const blocked = isHoldTalkDone()
+    || welcome2Active()
     || typeof state === "undefined" || !state
     || (lock && !lock.hidden)
     || !!document.querySelector("dialog[open]")
@@ -975,6 +979,8 @@ function syncBubbleHoldHint() {
 
 function maybeShowVoiceNudge() {
   if (isHoldTalkDone()) return;
+  // Not in the welcome's session; it may still show on a later one.
+  if (welcome2Active()) return;
   try {
     if (localStorage.getItem(VOICE_NUDGE_KEY) === "1") return;
     localStorage.setItem(VOICE_NUDGE_KEY, "1");
@@ -1104,6 +1110,8 @@ function menuHintMaybe() {
   if (!hint || !hint.hidden || menuHintStore()) return;
   if (typeof state === "undefined" || !state) return;
   if (addEntryFresh()) { menuHintDone(); return; }
+  // The 2.0 welcome's third card says it already.
+  if (welcome2Active()) { menuHintDone(); return; }
   const lock = bubbleEl("lock");
   if ((lock && !lock.hidden) || document.querySelector("dialog[open]")) return;
   const btn = bubbleEl("btn-menu");
@@ -1130,8 +1138,238 @@ function initMenuHint() {
   });
 }
 
+/* ---------- "Welcome to Duitful 2.0" (1.100.0) ----------
+   One sheet instead of scattered hints, once per device, for people who used
+   Duitful before the 2.0 shell: their lastSeenVersion was older than 1.84.0
+   (or empty) or they never saw "Settings moved here", and the vault has data.
+   Decided once at unlock (welcome2Start, from handleUnlock, before What's new
+   marks the version seen); a brand-new vault is marked done at setup. In that
+   session the menu hint, the hold pill, the voice nudge and the "New" chips
+   stay quiet and What's new is skipped (marked seen). */
+let welcome2Session = false;
+let welcome2Index = 0;
+let welcome2Timer = 0;
+
+function welcome2Active() { return welcome2Session; }
+// "due": chosen at an unlock but not opened yet (deferred behind another
+// sheet); it still shows on a later unlock. "x": seen (or a new vault).
+function welcome2Store() { try { return localStorage.getItem(WELCOME2_KEY) || ""; } catch { return "x"; } }
+function welcome2Mark(v = "x") { try { localStorage.setItem(WELCOME2_KEY, v); } catch {} }
+
+function welcome2HasData(s) {
+  if (!s) return false;
+  return ((s.income?.length || 0) + (s.expenses?.length || 0) + (s.dailyExpenses?.length || 0)
+    + (s.debts?.length || 0) + (s.savings?.length || 0) + (s.investments?.length || 0)) > 0;
+}
+
+function welcome2Due(s) {
+  const stored = welcome2Store();
+  if (stored === "due") return welcome2HasData(s);
+  if (!s || stored || !welcome2HasData(s)) return false;
+  const seen = s.lastSeenVersion || "";
+  const older = !seen || (typeof versionCompare === "function" && versionCompare(seen, WELCOME2_SHELL_VERSION) < 0);
+  return older || !menuHintStore();
+}
+
+// A new vault on this device: the first-run tour covers it, never the welcome.
+function welcome2SetupDone(s) {
+  if (!welcome2HasData(s)) welcome2Mark();
+}
+
+// From handleUnlock. True when the welcome takes this session (the caller
+// then marks What's new seen instead of showing the long list).
+function welcome2Start() {
+  if (typeof state === "undefined" || !welcome2Due(state)) return false;
+  welcome2Session = true;
+  welcome2Mark("due");
+  menuHintDone();
+  syncBubbleHoldHint();
+  const nudge = bubbleEl("voice-nudge-chip");
+  if (nudge) nudge.hidden = true;
+  if (typeof renderFeatureSpotlight === "function") renderFeatureSpotlight();
+  clearTimeout(welcome2Timer);
+  welcome2Timer = setTimeout(welcome2TryOpen, 450);
+  return true;
+}
+
+function welcome2Blocked() {
+  const lock = bubbleEl("lock");
+  const guide = bubbleEl("guide-spotlight");
+  return (lock && !lock.hidden) || !!document.querySelector("dialog[open]") || (guide && !guide.hidden);
+}
+
+// Never over another sheet or the tour: wait until they are gone.
+function welcome2TryOpen(tries = 0) {
+  const dlg = bubbleEl("welcome2-dialog");
+  if (!dlg || dlg.open || !welcome2Session) return;
+  if (welcome2Blocked()) {
+    if (tries < 400) welcome2Timer = setTimeout(() => welcome2TryOpen(tries + 1), 750);
+    return;
+  }
+  welcome2Open();
+}
+
+function welcome2Open() {
+  const dlg = bubbleEl("welcome2-dialog");
+  if (!dlg || dlg.open) return;
+  welcome2Mark(); // seen the moment it opens, so it can never come twice
+  welcome2Session = true;
+  const kira = bubbleEl("welcome2-kira");
+  if (kira && typeof kiraSvg === "function") kira.innerHTML = kiraSvg("happy", { moment: true });
+  welcome2Fill();
+  document.body.classList.add("welcome2-open");
+  if (typeof kiraSyncToday === "function") kiraSyncToday();
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  welcome2Go(0, true);
+  bubbleEl("welcome2-next")?.focus();
+}
+
+/* Card 1 is truthful per person (welcome2Offer):
+   - "aiplus": "Kira AI+ is on"; nothing to buy.
+   - "pro_taste": "Kira is on", with "{n} a month included" only from a real
+     server figure (kiraQuota); no upsell.
+   - "trial": "Kira is on — {n} days left"; no button.
+   - "try": Free, never trialled (canStartTrial, and the server hasn't said
+     the trial is used), in the phone app only (a web trial has no cloud
+     Kira): "Try Kira free for 14 days" runs startProTrial, as the paywall's
+     button does; nothing starts without the tap.
+   - "buy": Free otherwise: a quiet "Get Kira AI+ · From {price}" (the AI+
+     paywall's own price) that opens the AI+ sheet. */
+function welcome2TrialUsedOnServer() {
+  const s = typeof state !== "undefined" && state ? state.aiSub : null;
+  // An expired trial comes back from the server as tier "free" with its
+  // past expiry (formatTrialStatus).
+  return !!(s && s.tier === "free" && Number(s.expiresAt) > 0 && Number(s.expiresAt) <= Date.now());
+}
+
+function welcome2Offer() {
+  const tier = kiraTier();
+  if (tier !== "free") return tier;
+  const native = typeof isNative === "function" && isNative();
+  if (native && typeof canStartTrial === "function" && canStartTrial() && !welcome2TrialUsedOnServer()) return "try";
+  return "buy";
+}
+
+function welcome2AiPrice() {
+  if (typeof aiPriceLabel !== "function" || (typeof aiPlusFlagOn === "function" && !aiPlusFlagOn())) return "";
+  const proOwner = !!(typeof state !== "undefined" && state && state.pro);
+  return (typeof aiStoreLocalizedPrice === "function" && aiStoreLocalizedPrice("monthly", proOwner))
+    || aiPriceLabel("monthly", { proOwner });
+}
+
+function welcome2Fill() {
+  const offer = welcome2Offer();
+  const paid = offer === "aiplus" || offer === "pro_taste" || offer === "trial";
+  const show = (id, on) => { const el = bubbleEl(id); if (el) el.hidden = !on; return el; };
+  show("welcome2-sub-paid", paid);
+  show("welcome2-sub-free", !paid);
+  let status = "";
+  if (offer === "aiplus") status = tr("Kira AI+ is on");
+  else if (offer === "pro_taste") {
+    const q = kiraQuota();
+    status = q && q.limit ? tr("Kira is on — {n} a month included", { n: q.limit }) : tr("Kira is on");
+  } else if (offer === "trial") {
+    const n = typeof trialDaysLeft === "function" ? trialDaysLeft() : 0;
+    status = n > 0 ? trn(n, "Kira is on — {n} day left", "Kira is on — {n} days left") : tr("Kira is on");
+  }
+  const st = show("welcome2-status", !!status);
+  if (st) st.textContent = status;
+  const trial = show("welcome2-trial", offer === "try");
+  if (trial) trial.textContent = tr("Try Kira free for {n} days", { n: typeof TRIAL_DAYS === "number" ? TRIAL_DAYS : 14 });
+  const price = offer === "buy" ? welcome2AiPrice() : "";
+  show("welcome2-upsell", !!price);
+  const priceEl = bubbleEl("welcome2-price");
+  if (priceEl) priceEl.textContent = price ? tr("From {price}", { price }) : "";
+}
+
+function welcome2Close() {
+  const dlg = bubbleEl("welcome2-dialog");
+  if (dlg && dlg.open) dlg.close();
+}
+
+function welcome2Rtl() { return document.documentElement.dir === "rtl"; }
+
+function welcome2SetActive(i) {
+  welcome2Index = i;
+  document.querySelectorAll("#welcome2-dialog [data-welcome2-card]").forEach((card) => {
+    const on = Number(card.dataset.welcome2Card) === i;
+    card.classList.toggle("is-active", on);
+    if (on) card.removeAttribute("aria-hidden"); else card.setAttribute("aria-hidden", "true");
+  });
+  document.querySelectorAll("#welcome2-dialog [data-welcome2-dot]").forEach((dot) => {
+    if (Number(dot.dataset.welcome2Dot) === i) dot.setAttribute("aria-current", "step");
+    else dot.removeAttribute("aria-current");
+  });
+  const next = bubbleEl("welcome2-next");
+  if (next) next.textContent = i >= welcome2Count() - 1 ? tr("Got it") : tr("Next");
+}
+
+function welcome2Count() { return document.querySelectorAll("#welcome2-dialog [data-welcome2-card]").length || 3; }
+
+function welcome2Go(i, instant) {
+  const n = welcome2Count();
+  const to = Math.max(0, Math.min(n - 1, i));
+  const track = bubbleEl("welcome2-track");
+  if (track) {
+    const left = to * track.clientWidth * (welcome2Rtl() ? -1 : 1);
+    try { track.scrollTo({ left, behavior: instant || bubbleReducedMotion() ? "auto" : "smooth" }); }
+    catch { track.scrollLeft = left; }
+  }
+  welcome2SetActive(to);
+}
+
+function initWelcome2() {
+  const dlg = bubbleEl("welcome2-dialog");
+  const track = bubbleEl("welcome2-track");
+  if (!dlg || !track) return;
+  bubbleEl("welcome2-skip")?.addEventListener("click", welcome2Close);
+  // The same opt-in path as the paywall's "Try Pro free for 14 days".
+  bubbleEl("welcome2-trial")?.addEventListener("click", () => {
+    if (typeof startProTrial === "function" && startProTrial()) welcome2Fill();
+  });
+  bubbleEl("welcome2-upsell")?.addEventListener("click", () => {
+    welcome2Close();
+    if (typeof openAiPaywall === "function") openAiPaywall();
+  });
+  bubbleEl("welcome2-next")?.addEventListener("click", () => {
+    if (welcome2Index >= welcome2Count() - 1) welcome2Close();
+    else welcome2Go(welcome2Index + 1);
+  });
+  dlg.querySelectorAll("[data-welcome2-dot]").forEach((dot) => {
+    dot.addEventListener("click", () => welcome2Go(Number(dot.dataset.welcome2Dot) || 0));
+  });
+  dlg.addEventListener("keydown", (e) => {
+    const fwd = welcome2Rtl() ? "ArrowLeft" : "ArrowRight";
+    const back = welcome2Rtl() ? "ArrowRight" : "ArrowLeft";
+    if (e.key === fwd) { e.preventDefault(); welcome2Go(welcome2Index + 1); }
+    else if (e.key === back) { e.preventDefault(); welcome2Go(welcome2Index - 1); }
+    else if (e.key === "Home") { e.preventDefault(); welcome2Go(0); }
+    else if (e.key === "End") { e.preventDefault(); welcome2Go(welcome2Count() - 1); }
+  });
+  // A swipe scrolls the snap track; the dots and Next follow it.
+  let raf = 0;
+  track.addEventListener("scroll", () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const w = track.clientWidth || 1;
+      const i = Math.round(Math.abs(track.scrollLeft) / w);
+      if (i !== welcome2Index) welcome2SetActive(Math.max(0, Math.min(welcome2Count() - 1, i)));
+    });
+  }, { passive: true });
+  // Tap outside the sheet closes it, like the other sheets.
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) welcome2Close(); });
+  dlg.addEventListener("close", () => {
+    if (dlg.open) return; // reopened before this queued event ran
+    document.body.classList.remove("welcome2-open");
+    if (typeof kiraSyncToday === "function") kiraSyncToday();
+  });
+  window.addEventListener("resize", () => { if (dlg.open) welcome2Go(welcome2Index, true); });
+}
+
 initBubblePrefs();
 initBubble();
+initWelcome2();
 initStageBCues();
 initIncomeModal();
 initKiraHub();
@@ -1161,3 +1399,7 @@ window.radialOpen = radialOpen;
 window.radialClose = radialClose;
 window.menuOpen = menuOpen;
 window.menuHintMaybe = menuHintMaybe;
+window.welcome2Active = welcome2Active;
+window.welcome2Start = welcome2Start;
+window.welcome2SetupDone = welcome2SetupDone;
+window.welcome2Open = welcome2Open;

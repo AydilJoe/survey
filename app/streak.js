@@ -53,6 +53,17 @@ const STREAK_REMINDER_TIERS = {
     { emoji: "⏳", title: "Last call for your {n}-day streak!",          body: "Before midnight turns it into history, tap in now." },
     { emoji: "👻", title: "Hello?! {n}-day legend, where are you?!",     body: "Two seconds to check in. Don't ghost your streak lah!" },
   ],
+  /* Lapsed (1.100.0): no check-in for 3+ days and no streak left. Calm and
+     honest, never guilt beyond the first line (the owner's), which is always
+     the first lapsed reminder; then one line per day since the lapse began. */
+  lapsed: [
+    { emoji: "🥺", title: "Have you given up tracking your spending?", body: "No judgement. One quick entry and you're back." },
+    { emoji: "🌤️", title: "It's been a few days",                      body: "Pick up from today. The missed days can wait." },
+    { emoji: "🤍", title: "Still here when you're ready",              body: "One entry today is a fresh start." },
+    { emoji: "🧭", title: "Lost track for a bit?",                     body: "That happens. Log one thing tonight to get going again." },
+    { emoji: "🌱", title: "Fresh start tonight?",                      body: "No need to catch up. Just log today." },
+    { emoji: "👋", title: "Kira misses your check-ins",                body: "Two seconds: log a spend or tap No spend today." },
+  ],
 };
 const STREAK_REMINDER_COPY = STREAK_REMINDER_TIERS.calm;
 
@@ -142,8 +153,10 @@ function computeStreak(src, todayOverride) {
   for (const d of activitySet) loggedSet.add(d);
 
   let earliestLogged = null;
+  let lastLogged = null;
   for (const d of loggedSet) {
     if (!earliestLogged || d < earliestLogged) earliestLogged = d;
+    if (!lastLogged || d > lastLogged) lastLogged = d;
   }
 
   let todayKind = null;
@@ -222,6 +235,7 @@ function computeStreak(src, todayOverride) {
     today,
     current,
     best,
+    lastLogged,
     checkedInToday,
     todayKind,
     hasDailyEntryToday: entryDates.has(today),
@@ -432,12 +446,42 @@ function streakReminderTier(streakCount) {
   return "calm";
 }
 
-function streakReminderForDate(dt, streakCount = 0) {
+function streakDateISO(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function streakDaysBetween(fromIso, toIso) {
+  const [y1, m1, d1] = fromIso.split("-").map(Number);
+  const [y2, m2, d2] = toIso.split("-").map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+}
+
+/* Lapsed: on dayIso nothing is checked in, no streak is left (freezes
+   included) and the last check-in is 3 or more days back. Returns how many
+   days the lapse has run (0 = its first reminder), or -1 when not lapsed.
+   Never checked in at all is not lapsed. */
+function streakLapseIndex(src, dayIso) {
+  const info = computeStreak(src, dayIso);
+  if (info.current > 0 || info.checkedInToday || !info.lastLogged) return -1;
+  const gap = streakDaysBetween(info.lastLogged, dayIso);
+  if (gap < 3) return -1;
+  // The lapse began on the first day from lastLogged + 3 with no streak left
+  // (with a freeze to spare that is day 4: freezes bridge 2 missed days).
+  let first = gap;
+  for (let g = 3; g < gap && g < 3 + STREAK_FREEZES_PER_MONTH + 2; g++) {
+    if (computeStreak(src, streakShiftDate(info.lastLogged, g)).current === 0) { first = g; break; }
+  }
+  return gap - first;
+}
+
+function streakReminderForDate(dt, streakCount = 0, lapse = -1) {
   const n = Math.max(0, Math.floor(Number(streakCount) || 0));
-  const tier = streakReminderTier(n);
+  const lapsed = Number.isInteger(lapse) && lapse >= 0;
+  const tier = lapsed ? "lapsed" : streakReminderTier(n);
   const list = STREAK_REMINDER_TIERS[tier];
   const dayNum = Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000);
-  const idx = ((dayNum % list.length) + list.length) % list.length;
+  const pick = lapsed ? lapse : dayNum;
+  const idx = ((pick % list.length) + list.length) % list.length;
   const msg = list[idx];
   const fmt = (s) => (typeof tr === "function" ? tr(s, { n }) : s.replace(/\{n\}/g, String(n)));
   return {
@@ -449,7 +493,8 @@ function streakReminderForDate(dt, streakCount = 0) {
 
 /* Evening check-in reminder (8:30pm). On by default (toggleable off in
    Settings or the streak sheet), escalates in Malaysian style as your streak
-   grows (0–6d calm, 7–29d playful, 30+d urgent), never shows money amounts,
+   grows (0–6d calm, 7–29d playful, 30+d urgent), turns gentle once you have
+   lapsed (no check-in for 3+ days, no streak left), never shows money amounts,
    and skips today if today is already checked in. */
 function streakNativeReminders(src, nowOverride) {
   const s = src || (typeof state !== "undefined" ? state : null);
@@ -464,12 +509,12 @@ function streakNativeReminders(src, nowOverride) {
   if (!info.checkedInToday) {
     const tonight = makeEvening(0);
     if (tonight.getTime() > now.getTime() + 60_000) {
-      const msg = streakReminderForDate(tonight, info.current);
+      const msg = streakReminderForDate(tonight, info.current, streakLapseIndex(s, streakDateISO(tonight)));
       out.push({ title: msg.title, body: msg.body, at: tonight });
     }
   }
   const tomorrow = makeEvening(1);
-  const nextMsg = streakReminderForDate(tomorrow, info.current);
+  const nextMsg = streakReminderForDate(tomorrow, info.current, streakLapseIndex(s, streakDateISO(tomorrow)));
   out.push({ title: nextMsg.title, body: nextMsg.body, at: tomorrow });
   return out;
 }

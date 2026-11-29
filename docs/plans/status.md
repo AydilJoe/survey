@@ -1,6 +1,6 @@
 # Who is on what (read before starting, update when you finish)
 
-Updated 28 Nov 2026. Two AIs work in this repo: **Claude Code** (design, review, shipping) and **Antigravity** (long builds from written specs). The owner decides priorities.
+Updated 29 Nov 2026. Two AIs work in this repo: **Claude Code** (design, review, shipping) and **Antigravity** (long builds from written specs). The owner decides priorities.
 
 ## Freeze: beta only until Duitful 2.0 (target live 25 Dec 2026)
 
@@ -39,6 +39,7 @@ Shared files (`app/script.js`, `app/styles.css`, `app/index.html`, `scripts/i18n
 | Phone-side multi-item AI+ `parseVoiceSmart` merge (`app/voice.js`, 400 chars, amount-agreement guard, `it.touched` protection) (v1.98.0) — started by Antigravity, finished and reviewed by Claude (learned / rule-strong kinds kept, no invented amounts or debts, exact splits kept, dropped rows stay dropped, per-row note check) | Claude | ready on `claude/voice-items-client` (`docs/plans/voice-items-ai-plus.md`) |
 | Voice: several spends / split / income (v1.89.0), income words + note fix (v1.92.1), smart voice learning + on-device AI labels + row toggles (v1.94.0) | Claude | shipped (PRs #488, #492, #494) |
 | Kira chat: Fast / Smart / Deep picker in the chat, Kira's follow-up questions (local "money in or out?" / split name / wallet, AI+ `clarify`, `kira-ask` `ask`), Duitful-only conversation up to 10 turns (v1.99.0) | Claude | ready on `claude/kira-chat` (from `claude/voice-items-client`) |
+| "Welcome to Duitful 2.0" sheet for people updating into the 2.0 shell (Kira, your money helper · tap or talk · ☰; replaces the menu hint / hold pill / voice nudge / long What's new that session), "New" chips for Kira chat and To savings, lapsed evening reminder ("Have you given up tracking your spending?"), `APP_VERSION` caught up from 1.93.0 (v1.100.0) | Claude | ready on `claude/welcome-2` |
 | Voice hold gesture: the bubble stays the mic under the thumb, slide to Save (with Undo) or Cancel, let go to check; fix the empty-stage Save looking active | Claude | shipped in v1.97.0 (beta); a split row never saves by slide · spec: `voice-hold-gesture.md` |
 | Boost Bank alert wording (user email, 26 Nov) | Claude | asked the user for a screenshot; add the pattern when it arrives |
 | Real-device test of "Talk to Kira", Siri-style voice waves, iOS Taptic Engine haptics, and StoreKit 2 sandbox | Owner | |

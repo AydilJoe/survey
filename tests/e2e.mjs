@@ -5392,7 +5392,7 @@ check('a split from a spend you already logged never logs it twice',
   // Inside the store apps: never the sheet, the button is a plain link.
   const n = await p.evaluate((m) => {
     const real = window.isNative;
-    window.isNative = () => true;
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
     window.__opened = [];
     showAnnouncement({ ...m, id: 'native-' + Date.now() });
     document.getElementById('announce-cta').click();
@@ -15739,6 +15739,10 @@ check('the brand catalogue makes no network calls at all',
   const updated = await sp.evaluate(() => {
     localStorage.removeItem(NEW_FEATURES_SEEN_KEY);
     localStorage.removeItem(NEW_FEATURES_FROM_KEY);
+    // The 1.100.0 chips (Kira chat, To savings) have their own check; this one
+    // walks the older streak chip.
+    markNewFeatureSeen('kira-chat');
+    markNewFeatureSeen('money-out-savings');
     state.income.push({ id: 'fs1', name: 'Salary', amount: 4000, month: '2026-11' });
     state.lastSeenVersion = '1.60.0';
     initFeatureSpotlights();
@@ -21720,6 +21724,377 @@ check('the brand catalogue makes no network calls at all',
     JSON.stringify({ realAskChips: kRes.realAskChips, realBadAsk: kRes.realBadAsk, realClarify: kRes.realClarify, realBadClarify: kRes.realBadClarify, fewWordsLocal: kRes.fewWordsLocal }));
   check('v1.99.0: no page errors in the Kira chat suite', kErr.length === 0, JSON.stringify(kErr));
   await kCtx.close();
+}
+
+// ── v1.100.0: "Welcome to Duitful 2.0" sheet + lapsed evening reminder ──────
+{
+  const wErr = [];
+  // A vault set up on this device, then turned into a pre-2.0 one with data
+  // (lastSeenVersion 1.80.0, no welcome / menu-hint keys) and reloaded: the
+  // next unlock is the "update into 2.0" session.
+  const preUser = async ({ width = 390, lang = 'en', scheme = 'light', theme = '', reduced = 'no-preference' } = {}) => {
+    const ctx = await b.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, reducedMotion: reduced });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => wErr.push(e.message));
+    await p.goto(`${BASE}/app/index.html`);
+    await p.evaluate(({ lang, theme }) => {
+      localStorage.setItem('duitful.lang', lang);
+      if (theme) localStorage.setItem('duit-tracker.theme', theme);
+    }, { lang, theme });
+    await p.reload();
+    await p.waitForTimeout(400);
+    await p.click('#btn-start-open');
+    await p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
+    await p.waitForTimeout(700);
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+    const fresh = await p.evaluate(() => ({ key: localStorage.getItem('duitful.welcome2'), open: document.getElementById('welcome2-dialog').open }));
+    // A brand-new vault, opened again: still no welcome.
+    await p.reload();
+    await p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
+    await p.waitForTimeout(1200);
+    fresh.reopened = await p.evaluate(() => document.getElementById('welcome2-dialog').open);
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+    await p.evaluate(() => {
+      const m = currentMonthISO();
+      state.income.push({ id: 'w2-i1', name: 'Salary', amount: 4200, month: m });
+      state.dailyExpenses.push({ id: 'w2-d1', kind: 'expense', date: todayISO(), amount: 12.5, category: 'Food', note: 'Nasi lemak', createdAt: Date.now() });
+      state.lastSeenVersion = '1.80.0';
+      save();
+      for (const k of ['duitful.welcome2', 'duitful.menuHint', 'duitful.whatsNewShownAt', 'duitful.voiceNudgeShown', 'duitful.holdTalkDone', 'duitful.newFeaturesSeen', 'duitful.newFeaturesFrom']) localStorage.removeItem(k);
+    });
+    await p.waitForTimeout(300);
+    await p.reload();
+    await p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
+    await p.waitForTimeout(1500);
+    return { ctx, p, fresh };
+  };
+  const fits = () => {
+    const dlg = document.getElementById('welcome2-dialog');
+    const bad = [];
+    const over = (el) => el.scrollWidth > el.clientWidth + 1;
+    if (over(dlg)) bad.push('dialog');
+    const dr = dlg.getBoundingClientRect();
+    for (const el of dlg.querySelectorAll('h2, .welcome2-skip, .welcome2-line, .welcome2-next, .welcome2-dots')) {
+      if (over(el)) bad.push(el.className || el.tagName);
+    }
+    for (const el of dlg.querySelectorAll('.welcome2-head > *, .welcome2-next, .welcome2-dots')) {
+      const r = el.getBoundingClientRect();
+      if (r.left < dr.left - 1 || r.right > dr.right + 1) bad.push('out:' + (el.id || el.className));
+    }
+    return { bad, pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+  };
+
+  // 1) The update session: the welcome, and nothing else.
+  const A = await preUser();
+  const first = await A.p.evaluate(() => {
+    const dlg = document.getElementById('welcome2-dialog');
+    const out = {
+      open: dlg.open,
+      role: dlg.getAttribute('aria-labelledby') === 'welcome2-title' && dlg.tagName === 'DIALOG',
+      whatsNew: document.getElementById('whats-new-dialog').open,
+      seen: state.lastSeenVersion === APP_VERSION,
+      key: localStorage.getItem('duitful.welcome2'),
+      menuHint: !document.getElementById('menu-hint').hidden,
+      menuHintKey: localStorage.getItem('duitful.menuHint'),
+      kira: !!dlg.querySelector('#welcome2-kira svg.kira'),
+      todayKira: document.getElementById('today-kira').innerHTML === '' && document.body.classList.contains('welcome2-open'),
+      lines: [...dlg.querySelectorAll('.welcome2-line')].map((l) => l.textContent.trim()),
+      dots: [...dlg.querySelectorAll('.welcome2-dot')].map((d) => d.tagName === 'BUTTON' && !!d.getAttribute('aria-label')),
+      animated: [...dlg.querySelectorAll('.welcome2-track *')].some((el) => el.getAnimations().length > 0),
+      onlyTransformOpacity: [...dlg.querySelectorAll('.welcome2-track *')].every((el) => el.getAnimations().every((a) => {
+        const kf = a.effect?.getKeyframes?.() || [];
+        return kf.every((f) => Object.keys(f).every((k) => ['offset', 'easing', 'composite', 'computedOffset', 'transform', 'opacity'].includes(k)));
+      })),
+    };
+    // The other one-off cues stay quiet this session; the nudge isn't used up.
+    maybeShowVoiceNudge();
+    out.nudge = !document.getElementById('voice-nudge-chip').hidden;
+    out.nudgeKept = localStorage.getItem('duitful.voiceNudgeShown') !== '1';
+    menuHintMaybe();
+    out.menuHintAgain = !document.getElementById('menu-hint').hidden;
+    renderFeatureSpotlight();
+    out.chip = !document.getElementById('feature-spot-bar').hidden;
+    const words = [...dlg.querySelectorAll('.welcome2-card p:not([hidden])')].map((x) => x.textContent).join(' ');
+    out.plain = !/radial|on-device|model|bubble menu/i.test(words);
+    return out;
+  });
+  check('v1.100.0 welcome: a pre-2.0 user with data gets the sheet once after unlock (happy Kira, Today Kira steps aside), not the long What\'s new list (marked seen), and no menu hint, voice nudge or "New" chip that session',
+    A.fresh.key === 'x' && !A.fresh.open && !A.fresh.reopened
+    && first.open && first.role && !first.whatsNew && first.seen && first.key === 'x' && first.kira && first.todayKira
+    && !first.menuHint && first.menuHintKey === 'x' && !first.menuHintAgain && !first.nudge && first.nudgeKept && !first.chip
+    && first.lines.join('|') === 'Meet Kira, your money helper|Just tap or talk|Everything else is in ☰'
+    && first.dots.length === 3 && first.dots.every(Boolean),
+    JSON.stringify({ fresh: A.fresh, first }));
+  // Card 1 per person: never trialled (phone app) / trial used / Pro taste /
+  // on trial / AI+, plus the web (no trial button: no cloud Kira on a web trial).
+  const offers = await A.p.evaluate(() => {
+    const vis = (id) => !document.getElementById(id).hidden;
+    const txt = (id) => (vis(id) ? document.getElementById(id).textContent.trim() : '');
+    const snap = () => {
+      welcome2Fill();
+      return { tier: kiraTier(), paidLine: vis('welcome2-sub-paid'), freeLine: vis('welcome2-sub-free'), status: txt('welcome2-status'),
+        trial: txt('welcome2-trial'), upsell: txt('welcome2-upsell') };
+    };
+    const keep = { cap: window.Capacitor, pro: state.pro, trial: state.proTrialStartedAt, sub: state.aiSub };
+    const reset = () => { state.pro = false; state.proTrialStartedAt = 0; state.aiSub = null; };
+    const out = { want: aiPriceLabel('monthly') };
+    reset();
+    out.web = snap();
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+    out.never = snap();
+    out.notStarted = state.proTrialStartedAt === 0;
+    document.getElementById('welcome2-trial').click();
+    out.startedOnTap = state.proTrialStartedAt > 0;
+    out.afterTap = snap();
+    document.querySelectorAll('dialog[open]').forEach((d) => { if (d.id !== 'welcome2-dialog') d.close(); });
+    reset();
+    state.proTrialStartedAt = Date.now() - 20 * 86400000; // trial used (ended)
+    out.used = snap();
+    reset();
+    state.aiSub = { tier: 'free', expiresAt: Date.now() - 86400000 }; // the server says the trial is used
+    out.usedServer = snap();
+    reset();
+    state.pro = true;
+    out.pro = snap();
+    const now = new Date();
+    state.aiSub = { tier: 'pro_taste', textLimit: 20, textUsed: 3, periodKey: `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}` };
+    out.proQuota = snap();
+    reset();
+    state.proTrialStartedAt = Date.now() - 4 * 86400000 - 3600000;
+    out.onTrial = snap();
+    reset();
+    state.aiSub = { active: true, expiresAt: Date.now() + 20 * 86400000 };
+    out.aiplus = snap();
+    window.Capacitor = keep.cap;
+    state.pro = keep.pro; state.proTrialStartedAt = keep.trial; state.aiSub = keep.sub;
+    save();
+    renderAll();
+    out.back = snap();
+    return out;
+  });
+  const O = offers;
+  check('v1.100.0 welcome card 1: never trialled in the phone app shows "Try Kira free for 14 days", which starts the trial only on tap (then "Kira is on — 14 days left"); the web shows no trial button',
+    O.never.trial === 'Try Kira free for 14 days' && !O.never.upsell && !O.never.status && O.never.freeLine && O.notStarted
+    && O.startedOnTap && O.afterTap.tier === 'trial' && O.afterTap.status === 'Kira is on — 14 days left' && !O.afterTap.trial
+    && !O.web.trial && O.web.upsell.includes('Get Kira AI+') && O.web.upsell.includes(O.want),
+    JSON.stringify(O));
+  check('v1.100.0 welcome card 1: a used trial (on the phone or per the server) gets no trial button, only a quiet "Get Kira AI+" with the AI+ price',
+    !O.used.trial && O.used.upsell.includes('Get Kira AI+') && O.used.upsell.includes(O.want) && O.used.freeLine && !O.used.paidLine
+    && !O.usedServer.trial && O.usedServer.upsell.includes('Get Kira AI+'),
+    JSON.stringify({ used: O.used, usedServer: O.usedServer }));
+  check('v1.100.0 welcome card 1: Lifetime Pro says "Kira is on" (the monthly number only from the server\'s figure), on trial "Kira is on — 10 days left", AI+ "Kira AI+ is on"; none of them offers anything',
+    O.pro.tier === 'pro_taste' && O.pro.status === 'Kira is on' && O.proQuota.status === 'Kira is on — 20 a month included'
+    && O.onTrial.status === 'Kira is on — 10 days left' && O.aiplus.tier === 'aiplus' && O.aiplus.status === 'Kira AI+ is on'
+    && [O.pro, O.proQuota, O.onTrial, O.aiplus].every((x) => x.paidLine && !x.freeLine && !x.trial && !x.upsell)
+    && O.back.tier === 'free' && first.plain,
+    JSON.stringify({ pro: O.pro, proQuota: O.proQuota, onTrial: O.onTrial, aiplus: O.aiplus, back: O.back, plain: first.plain }));
+  check('v1.100.0 welcome: the pictures move (transform / opacity only) when motion is allowed',
+    first.animated && first.onlyTransformOpacity, JSON.stringify(first));
+
+  // 2) Next, arrows, dots, swipe, Got it.
+  const state1 = () => {
+    const dlg = document.getElementById('welcome2-dialog');
+    const cur = [...dlg.querySelectorAll('.welcome2-dot')].findIndex((d) => d.hasAttribute('aria-current'));
+    const shown = [...dlg.querySelectorAll('[data-welcome2-card]')].filter((c) => !c.hasAttribute('aria-hidden')).map((c) => c.dataset.welcome2Card);
+    return { cur, shown: shown.join(','), next: document.getElementById('welcome2-next').textContent.trim(), open: dlg.open };
+  };
+  await A.p.click('#welcome2-next');
+  await A.p.waitForTimeout(600);
+  const n1 = await A.p.evaluate(state1);
+  await A.p.keyboard.press('ArrowRight');
+  await A.p.waitForTimeout(600);
+  const n2 = await A.p.evaluate(state1);
+  await A.p.keyboard.press('ArrowLeft');
+  await A.p.waitForTimeout(600);
+  const n3 = await A.p.evaluate(state1);
+  await A.p.click('[data-welcome2-dot="0"]');
+  await A.p.waitForTimeout(600);
+  const n4 = await A.p.evaluate(state1);
+  // A swipe: the snap track scrolls to the last card, dots and button follow.
+  const box = await A.p.locator('#welcome2-track').boundingBox();
+  await A.p.evaluate(() => { const t = document.getElementById('welcome2-track'); t.scrollTo({ left: t.clientWidth * 2, behavior: 'auto' }); });
+  await A.p.waitForTimeout(400);
+  const n5 = await A.p.evaluate(state1);
+  await A.p.click('#welcome2-next');
+  await A.p.waitForTimeout(300);
+  const n6 = await A.p.evaluate(state1);
+  check('v1.100.0 welcome: Next, → / ←, the dots and a swipe move between the 3 cards (dots and the hidden cards follow); the last card says Got it and closes',
+    n1.cur === 1 && n1.shown === '1' && n1.next === 'Next'
+    && n2.cur === 2 && n2.next === 'Got it'
+    && n3.cur === 1 && n4.cur === 0 && n4.shown === '0'
+    && n5.cur === 2 && n5.shown === '2' && n5.next === 'Got it'
+    && !n6.open && !!box,
+    JSON.stringify({ n1, n2, n3, n4, n5, n6 }));
+
+  // 3) Escape and Skip close it; safe area respected.
+  const closeWays = await A.p.evaluate(() => {
+    const dlg = document.getElementById('welcome2-dialog');
+    document.documentElement.style.setProperty('--sat', '47px');
+    document.documentElement.style.setProperty('--sab', '34px');
+    welcome2Open();
+    const r = dlg.getBoundingClientRect();
+    const safe = r.top >= 47 + 8 - 1 && r.bottom <= window.innerHeight - 34 - 8 + 1;
+    document.getElementById('welcome2-skip').click();
+    const skipClosed = !dlg.open;
+    welcome2Open();
+    document.documentElement.style.removeProperty('--sat');
+    document.documentElement.style.removeProperty('--sab');
+    return { safe, skipClosed, reopened: dlg.open };
+  });
+  await A.p.keyboard.press('Escape');
+  await A.p.waitForTimeout(200);
+  const escClosed = await A.p.evaluate(() => !document.getElementById('welcome2-dialog').open);
+  check('v1.100.0 welcome: Skip and Escape close it; it sits inside the safe area (--sat / --sab)',
+    closeWays.safe && closeWays.skipClosed && closeWays.reopened && escClosed, JSON.stringify({ closeWays, escClosed }));
+
+  // 4) A later session: never twice, no What's new, the "New" chips appear
+  //    (Kira chat first, landing on the bubble), and no menu hint.
+  await A.p.reload();
+  await A.p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
+  await A.p.waitForTimeout(1500);
+  const later = await A.p.evaluate(() => ({
+    open: document.getElementById('welcome2-dialog').open,
+    whatsNew: document.getElementById('whats-new-dialog').open,
+    menuHint: !document.getElementById('menu-hint').hidden,
+    chip: !document.getElementById('feature-spot-bar').hidden,
+    chipId: document.getElementById('feature-spot-bar').getAttribute('data-feature-id'),
+    label: document.getElementById('feature-spot-label').textContent.trim(),
+  }));
+  await A.p.click('#btn-feature-spot');
+  await A.p.waitForTimeout(300);
+  const landed = await A.p.evaluate(() => {
+    const out = {
+      hi: document.getElementById('kira-bubble').classList.contains('feature-spot-highlight'),
+      nextFree: activeNewFeature()?.id || '',
+    };
+    // The chat chip is for AI+ / Pro taste / trial only.
+    const seen = readNewFeaturesSeen();
+    localStorage.setItem(NEW_FEATURES_SEEN_KEY, JSON.stringify({ ...seen, 'money-out-savings': false }));
+    const keepPro = state.pro;
+    state.pro = true;
+    out.paidFirst = activeNewFeature()?.id || '';
+    state.pro = keepPro;
+    localStorage.setItem(NEW_FEATURES_SEEN_KEY, JSON.stringify(seen));
+    return out;
+  });
+  check('v1.100.0 welcome: never twice; on the next session no What\'s new or menu hint, and the "New" chips show: To savings for Free (highlighting the bubble, no Kira chat chip), Chat with Kira first for Pro taste / AI+ / trial',
+    !later.open && !later.whatsNew && !later.menuHint && later.chip && later.chipId === 'money-out-savings' && later.label === 'To savings in Money out'
+    && landed.hi && landed.nextFree === '' && landed.paidFirst === 'kira-chat',
+    JSON.stringify({ later, landed }));
+  // ☰ → What's new still has the full notes on demand.
+  const onDemand = await A.p.evaluate(() => {
+    showWhatsNewNow();
+    const dlg = document.getElementById('whats-new-dialog');
+    const out = { open: dlg.open, items: document.querySelectorAll('#whats-new-list li').length };
+    dlg.close();
+    return out;
+  });
+  check('v1.100.0 welcome: ☰ → What\'s new still shows notes on demand', onDemand.open && onDemand.items >= 1, JSON.stringify(onDemand));
+  await A.ctx.close();
+
+  // 5) Reduced motion is static; 360px in EN / MS / ZH, light / dark / Pastel.
+  const looks = [];
+  for (const o of [
+    { lang: 'ms', width: 360, reduced: 'reduce' },
+    { lang: 'zh', width: 360, scheme: 'dark' },
+    { lang: 'en', width: 360, theme: 'pastel' },
+  ]) {
+    const C = await preUser(o);
+    const res = { o };
+    res.open = await C.p.evaluate(() => document.getElementById('welcome2-dialog').open);
+    for (let i = 0; i < 3; i++) {
+      await C.p.evaluate((i) => welcome2Go(i, true), i);
+      await C.p.waitForTimeout(150);
+      const f = await C.p.evaluate(fits);
+      if (f.bad.length || f.pageOverflow) res['card' + i] = f;
+    }
+    res.anim = await C.p.evaluate(() => [...document.querySelectorAll('#welcome2-dialog .welcome2-track *')].filter((el) => el.getAnimations().length).length);
+    res.colors = await C.p.evaluate(() => {
+      const cs = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+      return { bg: cs('#welcome2-dialog', 'backgroundColor'), art: cs('.welcome2-art', 'backgroundColor'), bubble: cs('.w2-bubble-fill', 'fill'), theme: document.documentElement.dataset.theme || '' };
+    });
+    res.title = await C.p.evaluate(() => document.getElementById('welcome2-title').textContent.trim());
+    if (o.lang === 'ms') res.lapsedMs = await C.p.evaluate(() => streakReminderForDate(new Date(2026, 10, 25), 0, 0).title);
+    if (o.lang === 'zh') res.lapsedZh = await C.p.evaluate(() => streakReminderForDate(new Date(2026, 10, 25), 0, 0).title);
+    if (o.theme === 'pastel') {
+      // Deferred: chosen while another sheet is open, it waits; closed before
+      // it ever opened, it still comes on the next unlock.
+      res.defer = await C.p.evaluate(async () => {
+        document.getElementById('welcome2-dialog').close();
+        localStorage.removeItem('duitful.welcome2');
+        localStorage.setItem('duitful.menuHint', 'x');
+        state.lastSeenVersion = '1.80.0';
+        document.getElementById('menu-dialog').showModal();
+        const started = welcome2Start();
+        if (started) { state.lastSeenVersion = APP_VERSION; save(); }
+        await new Promise((r) => setTimeout(r, 1200));
+        return { started, key: localStorage.getItem('duitful.welcome2'), open: document.getElementById('welcome2-dialog').open };
+      });
+      await C.p.reload();
+      await C.p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
+      await C.p.waitForTimeout(1500);
+      res.deferNext = await C.p.evaluate(() => ({ open: document.getElementById('welcome2-dialog').open, key: localStorage.getItem('duitful.welcome2'), whatsNew: document.getElementById('whats-new-dialog').open }));
+    }
+    looks.push(res);
+    await C.ctx.close();
+  }
+  const [ms, zh, pastel] = looks;
+  check('v1.100.0 welcome: behind another sheet it waits ("due"); if the app closes before it opens, it comes on the next unlock and only then counts as seen',
+    pastel.defer && pastel.defer.started && pastel.defer.key === 'due' && !pastel.defer.open
+    && pastel.deferNext.open && pastel.deferNext.key === 'x' && !pastel.deferNext.whatsNew,
+    JSON.stringify({ defer: pastel.defer, next: pastel.deferNext }));
+  check('v1.100.0 welcome: reduced motion shows static pictures (no animations in the cards)',
+    ms.open && ms.anim === 0, JSON.stringify(ms));
+  check('v1.100.0 welcome: nothing overflows at 360px in Malay, Chinese and English (every card)',
+    looks.every((r) => r.open && !r.card0 && !r.card1 && !r.card2)
+    && ms.title === 'Selamat datang ke Duitful 2.0' && zh.title === '欢迎来到 Duitful 2.0',
+    JSON.stringify(looks));
+  check('v1.100.0 welcome: dark and Pastel take their own token colours',
+    zh.colors.bg !== pastel.colors.bg && zh.colors.bubble !== pastel.colors.bubble && pastel.colors.theme === 'pastel' && zh.colors.art !== ms.colors.art,
+    JSON.stringify(looks.map((r) => r.colors)));
+
+  // 6) Lapsed evening reminder (pure engine on the main page).
+  const lapsed = await S(() => {
+    const ex = (dates) => dates.map((d, i) => ({ id: 'lp' + i, date: d, amount: 5, category: 'Food', kind: 'expense' }));
+    const nov = (d) => `2026-11-${String(d).padStart(2, '0')}`;
+    // Freezes for November already used (11th, 12th): no streak left on day 3.
+    const used = { dailyExpenses: ex([10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map(nov)), streak: { ...emptyStreak(), freezes: [nov(11), nov(12)] } };
+    const usedNight = streakNativeReminders(used, new Date(2026, 10, 25, 14, 0, 0));
+    // Freezes to spare: day 3 still has a streak (normal tiers); the lapse starts on day 4.
+    const spare = { dailyExpenses: ex([20, 21, 22].map(nov)), streak: emptyStreak() };
+    const spareDay3 = streakNativeReminders(spare, new Date(2026, 10, 25, 14, 0, 0));
+    const spareDay4 = streakNativeReminders(spare, new Date(2026, 10, 26, 14, 0, 0));
+    // A live streak never gets the lapsed copy, whatever the day.
+    const live = { dailyExpenses: ex([nov(24)]), streak: emptyStreak() };
+    const liveAll = Array.from({ length: 12 }, (_, i) => streakNativeReminders(live, new Date(2026, 10, 24 + (i % 2), 14, 0, 0))).flat();
+    const lapsedList = STREAK_REMINDER_TIERS.lapsed;
+    const allLines = lapsedList.map((m) => `${m.title} ${m.body}`);
+    return {
+      usedNight: usedNight.map((m) => m.title),
+      spareDay3: spareDay3.map((m) => m.title),
+      spareDay4: spareDay4.map((m) => m.title),
+      liveLapsed: liveAll.some((m) => lapsedList.some((l) => m.title.endsWith(l.title))),
+      liveStreak: computeStreak(live, nov(25)).current,
+      idx: [streakLapseIndex(used, nov(25)), streakLapseIndex(used, nov(26)), streakLapseIndex(spare, nov(25)), streakLapseIndex(spare, nov(26)), streakLapseIndex({ dailyExpenses: [], streak: emptyStreak() }, nov(26))],
+      count: lapsedList.length,
+      distinct: new Set(lapsedList.map((m) => m.title)).size === lapsedList.length,
+      noAmounts: allLines.every((l) => !/RM|\d|\$|wallet/i.test(l)),
+      body0: lapsedList[0].body,
+    };
+  });
+  check('v1.100.0 lapsed reminder: 3 days without a check-in and no streak left gives the owner\'s line first ("Have you given up tracking your spending?"), then the next lapsed line',
+    lapsed.usedNight[0] === '🥺 Have you given up tracking your spending?' && lapsed.usedNight[1].endsWith("It's been a few days")
+    && lapsed.idx[0] === 0 && lapsed.idx[1] === 1,
+    JSON.stringify(lapsed));
+  check('v1.100.0 lapsed reminder: with a freeze to spare day 3 stays in the streak tiers and the lapse (owner\'s line) starts on day 4; never checked in is not lapsed',
+    !/given up/.test(lapsed.spareDay3[0]) && lapsed.idx[2] === -1 && lapsed.idx[3] === 0 && lapsed.spareDay4[0] === '🥺 Have you given up tracking your spending?'
+    && lapsed.idx[4] === -1,
+    JSON.stringify(lapsed));
+  check('v1.100.0 lapsed reminder: a streak of 1 or more never uses the lapsed copy; 6 distinct lines, no amounts; Malay and Chinese rows',
+    !lapsed.liveLapsed && lapsed.liveStreak >= 1 && lapsed.count === 6 && lapsed.distinct && lapsed.noAmounts
+    && ms.lapsedMs === '🥺 Dah berhenti jejak perbelanjaan ke?' && zh.lapsedZh === '🥺 你是不是放弃记账了？',
+    JSON.stringify({ lapsed, ms: ms.lapsedMs, zh: zh.lapsedZh }));
+  check('v1.100.0: no page errors in the welcome / lapsed suite', wErr.length === 0, JSON.stringify(wErr));
 }
 
 await b.close();

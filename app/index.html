@@ -87,7 +87,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=75a7b39d" />
+    <link rel="stylesheet" href="styles.css?v=65d8250e" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -2181,6 +2181,68 @@
       <button type="button" class="ghost menu-hint-ok" id="menu-hint-ok">OK</button>
     </div>
 
+    <!-- "Welcome to Duitful 2.0" (1.100.0, kira-bubble.js welcome2*): once per
+         device, after unlock, for people who used Duitful before the 2.0
+         shell. Three cards, swipe / dots / Next / arrows; Escape, Back and
+         Skip close it. localStorage duitful.welcome2 = "x". -->
+    <dialog id="welcome2-dialog" class="edit-dialog welcome2-dialog" aria-labelledby="welcome2-title">
+      <div class="welcome2-head">
+        <span class="welcome2-kira" id="welcome2-kira" aria-hidden="true"></span>
+        <h2 id="welcome2-title">Welcome to Duitful 2.0</h2>
+        <button type="button" class="ghost welcome2-skip" id="welcome2-skip">Skip</button>
+      </div>
+      <div class="welcome2-track" id="welcome2-track" aria-label="What changed" role="group">
+        <section class="welcome2-card is-active" data-welcome2-card="0" aria-label="Card 1 of 3" role="group">
+          <div class="welcome2-art" aria-hidden="true">
+            <svg class="w2-svg w2-chips" viewBox="0 0 160 100" focusable="false">
+              <g class="w2-chip" style="--i:0"><circle class="w2-dot" cx="24" cy="50" r="12"/><path class="w2-ico" d="M30 50.5l-6.5 6.5-7-7V43.5h6.5z"/><circle class="w2-ico-dot" cx="20.5" cy="47" r="1.3"/></g>
+              <g class="w2-chip" style="--i:1"><circle class="w2-dot" cx="52" cy="50" r="12"/><rect class="w2-ico" x="44.5" y="45" width="15" height="10" rx="1.6"/><path class="w2-ico" d="M44.5 48.5h15"/></g>
+              <g class="w2-chip" style="--i:2"><circle class="w2-dot w2-dot-kira" cx="80" cy="50" r="12"/><path class="w2-ico" d="M75 42.5h7l3.5 3.5v11.5H75z"/><path class="w2-ico" d="M78 49.5h4.5M78 53h4.5"/></g>
+              <g class="w2-chip" style="--i:3"><circle class="w2-dot" cx="108" cy="50" r="12"/><path class="w2-ico" d="M103 42.5h10v15l-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6z"/><path class="w2-ico" d="M105.5 47h5M105.5 50.5h5"/></g>
+              <g class="w2-chip" style="--i:4"><circle class="w2-dot w2-dot-in" cx="136" cy="50" r="12"/><rect class="w2-ico w2-ico-gain" x="128.5" y="45" width="15" height="11" rx="2"/><path class="w2-ico w2-ico-gain" d="M128.5 48.5h15M139 52h1.5"/></g>
+              <path class="w2-spark" d="M80 22l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/>
+            </svg>
+          </div>
+          <p class="welcome2-line">Meet Kira, your money helper</p>
+          <p class="welcome2-sub" id="welcome2-sub-paid">Kira AI+ helps you log spending, track debts, keep statements and tax claims — easier.</p>
+          <p class="welcome2-sub" id="welcome2-sub-free" hidden>Log spending, track debts, keep statements and tax claims in one place.</p>
+          <p class="welcome2-status" id="welcome2-status" hidden></p>
+          <button type="button" class="ghost welcome2-trial" id="welcome2-trial" hidden>Try Kira free for 14 days</button>
+          <button type="button" class="ghost welcome2-upsell" id="welcome2-upsell" hidden><span>Get Kira AI+</span><span class="welcome2-price" id="welcome2-price"></span></button>
+        </section>
+        <section class="welcome2-card" data-welcome2-card="1" aria-label="Card 2 of 3" role="group" aria-hidden="true">
+          <div class="welcome2-art" aria-hidden="true">
+            <svg class="w2-svg w2-hold" viewBox="0 0 160 100" focusable="false">
+              <path class="w2-bar" d="M8 92h144"/>
+              <g class="w2-save"><rect class="w2-save-pill" x="104" y="20" width="44" height="22" rx="11"/><path class="w2-save-tick" d="M115 31l3.5 3.5 6.5-7"/><path class="w2-save-text" d="M129 28.5h11M129 33.5h7"/></g>
+              <path class="w2-trail" d="M92 70Q108 56 116 46"/>
+              <g class="w2-ring"><circle class="w2-ring-c" cx="80" cy="78" r="14"/></g>
+              <g class="w2-bubble w2-bubble-held"><circle class="w2-bubble-fill" cx="80" cy="78" r="14"/><path class="w2-plus" d="M80 72v12M74 78h12"/></g>
+              <g class="w2-thumb"><path class="w2-thumb-shape" d="M71 96c0-9 3-17 9-17s9 8 9 17"/><path class="w2-thumb-nail" d="M76.5 86c0-3 1.5-4.5 3.5-4.5s3.5 1.5 3.5 4.5"/></g>
+            </svg>
+          </div>
+          <p class="welcome2-line">Just tap or talk</p>
+          <p class="welcome2-sub">Tap the bubble to add, hold it to tell Kira.</p>
+        </section>
+        <section class="welcome2-card" data-welcome2-card="2" aria-label="Card 3 of 3" role="group" aria-hidden="true">
+          <div class="welcome2-art" aria-hidden="true">
+            <svg class="w2-svg w2-menu" viewBox="0 0 160 100" focusable="false">
+              <rect class="w2-phone" x="40" y="8" width="80" height="84" rx="10"/>
+              <path class="w2-phone-line" d="M50 46h40M50 56h52M50 66h30"/>
+              <g class="w2-burger"><circle class="w2-burger-halo" cx="104" cy="25" r="11"/><path class="w2-burger-lines" d="M98 21h12M98 25h12M98 29h12"/></g>
+            </svg>
+          </div>
+          <p class="welcome2-line">Everything else is in ☰</p>
+        </section>
+      </div>
+      <div class="welcome2-dots" role="group" aria-label="Cards">
+        <button type="button" class="welcome2-dot" data-welcome2-dot="0" aria-label="Card 1 of 3" aria-current="step"></button>
+        <button type="button" class="welcome2-dot" data-welcome2-dot="1" aria-label="Card 2 of 3"></button>
+        <button type="button" class="welcome2-dot" data-welcome2-dot="2" aria-label="Card 3 of 3"></button>
+      </div>
+      <button type="button" class="primary welcome2-next" id="welcome2-next">Next</button>
+    </dialog>
+
     <!-- Money out 3-tab modal (2.0): Spend / Split / Pay debt, reusing
          #form-daily and preserving every id (openAddEntry). -->
     <dialog id="add-dialog" class="edit-dialog add-dialog" aria-labelledby="add-dialog-title">
@@ -4007,7 +4069,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=b156a69f"></script>
+    <script src="i18n-langs.js?v=338643dd"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
@@ -4035,10 +4097,10 @@
     <script src="search.js?v=1723d81e"></script>
     <script src="csv.js?v=5a607cbd"></script>
     <script src="reports.js?v=6b3b772b"></script>
-    <script src="onboarding.js?v=dd4ac4be"></script>
+    <script src="onboarding.js?v=58d870e8"></script>
     <script src="kira-seasons.js?v=84d7b80b"></script>
-    <script src="kira.js?v=0a738a14"></script>
-    <script src="streak.js?v=ce95b7ab"></script>
+    <script src="kira.js?v=37a63eb2"></script>
+    <script src="streak.js?v=95d27c9c"></script>
     <script src="voice.js?v=7d6396c0"></script>
     <script src="cloud.js?v=fcd02ad8"></script>
     <script src="capture.js?v=3af549e5"></script>
@@ -4046,7 +4108,7 @@
     <script src="ai-cloud.js?v=41529498"></script>
     <script src="pro.js?v=c4217d17"></script>
     <script src="ocr.js?v=d135377e"></script>
-    <script src="kira-bubble.js?v=48ef936e"></script>
-    <script src="script.js?v=a5128453"></script>
+    <script src="kira-bubble.js?v=bfd7e374"></script>
+    <script src="script.js?v=eec9f55c"></script>
   </body>
 </html>

@@ -1149,6 +1149,9 @@ guideDialog()?.addEventListener("cancel", (e) => {
 const NEW_FEATURES_SEEN_KEY = "duitful.newFeaturesSeen";
 const NEW_FEATURES_FROM_KEY = "duitful.newFeaturesFrom";
 const NEW_FEATURES = [
+  // The chat is AI+ / Pro taste / trial: Free never gets this chip.
+  { id: "kira-chat", version: "1.99.0", tab: "dashboard", target: ["#kira-bubble"], label: () => tr("Chat with Kira"), when: () => typeof kiraTier === "function" && kiraTier() !== "free" },
+  { id: "money-out-savings", version: "1.95.0", tab: "dashboard", target: ["#kira-bubble"], label: () => tr("To savings in Money out") },
   { id: "daily-streaks", version: "1.66.0", tab: "dashboard", target: ["#streak-pill", "#today-card"], label: () => tr("Daily check-in streak") },
   { id: "pastel-theme", version: "1.62.0", tab: "data", target: [".theme-pills"], label: () => tr("Pastel theme") },
   { id: "wallets", version: "1.61.0", tab: "savings", target: ["#wallets-card"], label: () => tr("Wallets") },
@@ -1211,6 +1214,7 @@ function activeNewFeature() {
   const eligible = NEW_FEATURES
     .filter((f) =>
       !seen[f.id] &&
+      (typeof f.when !== "function" || f.when()) &&
       versionCompare(f.version, fromVer) > 0 &&
       versionCompare(f.version, APP_VERSION) <= 0)
     .sort((a, b) => versionCompare(b.version, a.version));
@@ -1231,7 +1235,9 @@ function renderFeatureSpotlight() {
   const guideSpot = document.getElementById("guide-spotlight");
   const openDialog = document.querySelector("dialog[open]");
   const feat = activeNewFeature();
-  const blocked = !feat || (lock && !lock.hidden) || !!openDialog || (guideSpot && !guideSpot.hidden);
+  // Never in the same session as the 2.0 welcome sheet (later sessions show it).
+  const welcome = typeof welcome2Active === "function" && welcome2Active();
+  const blocked = !feat || welcome || (lock && !lock.hidden) || !!openDialog || (guideSpot && !guideSpot.hidden);
   if (blocked) {
     bar.hidden = true;
     bar.removeAttribute("data-feature-id");
