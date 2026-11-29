@@ -13284,6 +13284,18 @@ check('the brand catalogue makes no network calls at all',
         && /Bug fixes and performance improvements/.test(ios1567)
         && /node "#{script}" "#{version}" en ios/.test(fl),
       JSON.stringify({ and163, ios163, ios1567 }));
+    {
+      // 1.100.0's TestFlight upload failed: App Store Connect refused "☰" in What to test.
+      const scriptSrc = rf(path.join(REPO_ROOT, 'app/script.js'), 'utf8');
+      const vers = [...scriptSrc.matchAll(/^  "(\d+\.\d+\.\d+)": \[/gm)].map((m) => m[1]);
+      const bad = [];
+      for (const v of vers) for (const lang of ['en', 'ms']) for (const plat of ['ios', 'android']) {
+        const t = releaseNotes(v, lang, plat);
+        if (/☰/.test(t)) bad.push(`${v} ${lang} ${plat}`);
+      }
+      check('store release notes never carry symbols App Store Connect refuses ("☰" becomes "menu")',
+        vers.length > 10 && !bad.length && /in the menu/.test(releaseNotes('1.100.0', 'en', 'ios')), JSON.stringify(bad.slice(0, 5)));
+    }
     check('TestFlight gets "What to test" and the App Store version page is prepared (version, build, What\'s New) without submitting',
       /changelog: notes\.empty\? \? nil : notes/.test(fl) && /def prepare_app_store_version/.test(fl)
         && /release_notes: \{ "default" => notes \}/.test(fl) && /submit_for_review: false/.test(fl) && /skip_binary_upload: true/.test(fl)
