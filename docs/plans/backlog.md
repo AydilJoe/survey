@@ -161,12 +161,27 @@ Full plan: [`assistant-update.md`](assistant-update.md).
 
 ## 5. Customisable Home cards — shipped in v1.101.0
 
-Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax relief card, or debt remaining, or goal, or reports, or anything else." Built before the freeze instead of after 2.0.
+Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax relief card, or debt remaining, or goal, or reports, or anything else."
 
-- **Shipped (v1.101.0, `app/home-cards.js`):** Home keeps today's default glance (hero, Today, Upcoming, Top spending) until the person edits it. "Edit Home" at the bottom of Home, or a long press on a card, opens a sheet to add, remove and reorder (↑ / ↓, drag only with motion allowed; the balance can't be removed; Reset to default).
-- **Cards:** tax relief (claimed + filing deadline), debts (total + debt-free date), a savings goal (pick which), this month's report (recap template), wallets, budget pools, streak, who owes you, net worth. Each reuses its tab's maths, shows through `amt()`, opens its tab.
-- **Owner decisions:** free gets every card; saved in the vault (`state.homeLayout`, also in the CSV as `setting,homeLayout`).
-- **Later, if asked:** 2-up small cards on phones, more than one report card, per-card options beyond the goal.
+- **What:** Home keeps today's default glance (hero, Today, Upcoming, Top spending), and the person can add, remove and reorder cards from a small set. An "Edit Home" button sits at the bottom of Home, and a long-press on a card does the same.
+- **Card ideas, each reusing what the app already computes:**
+  - **Tax relief:** claimed vs. this year's limits, plus the next deadline (`tax.js`)
+  - **Debts:** total left and the debt-free date (avalanche)
+  - **A savings goal:** progress bar; pick which goal
+  - **This month's report:** the recap lines (`recap.js`)
+  - **Wallets:** balances (`walletBalance`, shown through `amt()` so hidden-amount mode still works)
+  - **Budget pools:** what's left in each pool
+  - **Streak:** the check-in streak
+  - **Split requests:** who still owes you
+  - **Net worth:** savings, investments and wallets minus debts
+- **Rules:**
+  - Cards only show; tapping one opens its tab. No forms on Home (2.0).
+  - **Free gets every card** (owner, 29 Nov).
+  - **Saved in the vault** (owner, 29 Nov), so the layout comes back after a restore. A missing layout means the default Home.
+  - Tokens only. 360px in EN/MS/ZH, dark and Pastel. Reduced motion for drag-to-reorder, with up/down buttons as the accessible path.
+  - One Kira per screen still holds.
+- **Shipped in v1.101.0** (`app/home-cards.js`), built before the freeze: all nine cards above, Edit Home (button + long press, never on Kira), ↑ / ↓ / remove / Reset, drag only with motion allowed, `state.homeLayout` in the vault and the CSV (`setting,homeLayout`). The default Home is unchanged until someone edits it.
+- **Later, if asked:** two small cards side by side on phones, per-card options beyond the goal picker.
 
 ---
 
