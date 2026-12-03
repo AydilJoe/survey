@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-45acaad9";
+const VERSION = "h-ce9d0dcc";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
   "/app/styles.css?v=8396a633",
-  "/app/script.js?v=bee7f600",
+  "/app/script.js?v=05b9b156",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=33b3587f",
+  "/app/i18n-langs.js?v=e9e8ea5c",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=9ea31414",
-  "/app/i18n-zh.js?v=37698f6c",
+  "/app/i18n-ms.js?v=8a1e33eb",
+  "/app/i18n-zh.js?v=498b6b18",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
@@ -57,7 +57,7 @@ const SHELL = [
   "/app/kira-seasons.js?v=84d7b80b",
   "/app/kira.js?v=37a63eb2",
   "/app/streak.js?v=95d27c9c",
-  "/app/voice.js?v=7d6396c0",
+  "/app/voice.js?v=7df92e26",
   "/app/cloud.js?v=fcd02ad8",
   "/app/capture.js?v=3af549e5",
   "/app/ai-redact.js?v=e6257012",

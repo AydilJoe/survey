@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.101.0";
+const APP_VERSION = "1.102.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8412,6 +8412,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.102.0": [
+    "<strong>Ask Kira about any month</strong> — Kira now answers questions about last month, this week, a month by name, this year or the last 3 months, even offline: your total, top 3 categories, one category, a word from your notes like \"Grab\", income, what's left, how many entries, or how it compares with the period before. Follow-ups like \"what about transport?\" keep the same period, and Open Reports shows that period.",
+  ],
   "1.101.0": [
     "<strong>Make Home yours</strong> — Tap Edit Home at the bottom of Home, or press and hold a card, to add, remove and reorder cards. New cards show your tax relief, debts, a savings goal, this month in words, wallets, budget pools, your streak, who owes you and your net worth. Home stays as it is until you change it, and your layout comes with your backup.",
   ],
