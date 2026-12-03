@@ -22547,9 +22547,9 @@ check('the brand catalogue makes no network calls at all',
     return document.getElementById('feature-spot-bar').getAttribute('data-feature-id');
   });
   await C.ctx.close();
-  const chip = await page.evaluate(() => ({ f: NEW_FEATURES.find((x) => x.id === 'edit-home'), v: APP_VERSION }));
+  const chip = await page.evaluate(() => { const f = NEW_FEATURES.find((x) => x.id === 'edit-home'); return { f, v: APP_VERSION, notNewer: !!f && versionCompare(f.version, APP_VERSION) <= 0 }; });
   chip.shown = chipShown;
-  check('v1.101.0: a "New" chip points at Edit Home, at this version, and shows for someone updating from 1.100.0', (chip.shown === 'edit-home' || chip.shown === 'welcome') && chip.f && chip.f.version === '1.101.0' && chip.f.version === chip.v && chip.f.target.includes('#btn-edit-home'), JSON.stringify(chip));
+  check('v1.101.0: a "New" chip points at Edit Home (1.101.0, not newer than the app), and shows for someone updating from 1.100.0', (chip.shown === 'edit-home' || chip.shown === 'welcome') && chip.f && chip.f.version === '1.101.0' && chip.notNewer && chip.f.target.includes('#btn-edit-home'), JSON.stringify(chip));
   check('v1.101.0: no page errors in the Home cards suite', hErr.length === 0, JSON.stringify(hErr));
 }
 
