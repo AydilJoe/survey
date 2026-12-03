@@ -42,7 +42,12 @@ function malayLines(version) {
   return Array.isArray(all[version]) ? all[version] : [];
 }
 
-const plain = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&rarr;/g, '→').replace(/\s+/g, ' ').trim();
+// App Store Connect refuses some symbols in "What's new" / "What to test"
+// (1.100.0's TestFlight upload failed on "☰"). Store text says "menu" instead;
+// the in-app notes keep the icon.
+const STORE_SYMBOLS = [[/\s*☰\s*menu\b/g, ' menu'], [/\bmenu\s*☰/g, 'menu'], [/\bin\s+☰/g, 'in the menu'], [/\bdalam\s+☰/g, 'dalam menu'], [/☰/g, 'menu']];
+const storeSafe = (s) => STORE_SYMBOLS.reduce((t, [re, to]) => t.replace(re, to), s);
+const plain = (s) => storeSafe(s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&rarr;/g, '→')).replace(/\s+/g, ' ').trim();
 
 // Filters or cleans a single bullet (HTML or plain) for a target platform
 // ("android" | "ios"). Returns "" when the bullet is strictly for the other
