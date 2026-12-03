@@ -346,6 +346,11 @@ function toCSV() {
   if (state.voiceLearn && Object.keys(state.voiceLearn).length) {
     rows.push(blank(["setting", "voiceLearn", JSON.stringify(state.voiceLearn)]));
   }
+  // Home's cards (1.101.0): one JSON row, only once Home was edited; a file
+  // without it (or an older build reading it) is the default Home.
+  if (state.homeLayout && Array.isArray(state.homeLayout.cards)) {
+    rows.push(blank(["setting", "homeLayout", JSON.stringify(state.homeLayout)]));
+  }
   // The vault's currency: every amount in the file is in it (1.63.1; older
   // files mean MYR, which is what an import without the row keeps).
   if (state.currency && state.currency !== "MYR") rows.push(blank(["setting", "currency", state.currency]));
@@ -781,6 +786,11 @@ function fromCSV(text) {
       try {
         next.voiceLearn = coerceVoiceLearn(JSON.parse(iAmount >= 0 ? String(row[iAmount] || "") : ""));
       } catch { /* a damaged row: Kira just relearns */ }
+    } else if (type === "setting" && name.toLowerCase() === "homelayout") {
+      try {
+        next.homeLayout = typeof coerceHomeLayout === "function"
+          ? coerceHomeLayout(JSON.parse(iAmount >= 0 ? String(row[iAmount] || "") : "")) : null;
+      } catch { next.homeLayout = null; /* a damaged row: the default Home */ }
     } else if (type === "setting" && name.toLowerCase() === "ownaccount") {
       const raw = iAmount >= 0 ? (row[iAmount] || "").toString() : "";
       next.ownAccounts = coerceOwnAccounts([...(next.ownAccounts || []), raw]);

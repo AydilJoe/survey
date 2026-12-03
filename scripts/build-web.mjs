@@ -60,6 +60,7 @@ const APP_FILES = [
   "pro.js",
   "ocr.js",
   "kira-bubble.js",
+  "home-cards.js",
   "analytics.js",
   "theme-boot.js",
   // Self-hosted single-file QR libraries. cpSync creates the nested

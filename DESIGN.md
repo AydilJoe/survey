@@ -321,6 +321,9 @@ Calm and literal: one filled button per card at most, everything else outlined.
 ### Balance card (signature)
 The first thing on Home. A caption, the month, then the balance in Fraunces, green when positive and red when negative. Under it a thin progress bar of spend against income, the per-day figure to stay on track, and a hairline-separated debt total with the debt-free date. It is the only place the serif figure appears.
 
+### Home cards (1.101.0)
+The optional dashboard cards on Home are plain cards, never a second balance: a Title, at most one figure in Inter 500 at 1.5rem with tabular digits (the serif stays the balance's), rows like Top spending (name left, figure right, a 6px `--primary` bar at 10% track), and the same quiet full-width ghost link as Today and Top spending. A negative net worth or an over pool is `--loss` (trouble); everything else is ink. Empty states are one muted line, no glyph, no Kira. "Edit Home" is a ghost button centred under the last card. The Edit Home sheet is an `.edit-dialog`: hairline rows with 44px ↑ / ↓ / − icon buttons (the accessible path), a muted six-dot grip shown only under `prefers-reduced-motion: no-preference` (the lifted row takes the Float shadow), "Add a card" as full-width ghost rows with a +, and an underlined muted "Reset to default" beside the one primary Done.
+
 ### List rows
 A name on the left, a tabular figure on the right, a muted meta line under each, hairlines between rows. Row actions are one visible button (Pay, Add) plus a `⋯` menu for Edit and Delete.
 

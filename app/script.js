@@ -135,6 +135,9 @@ const emptyState = () => ({
   tax: typeof emptyTax === "function" ? emptyTax() : null,
   // Daily check-in streaks (v1.66.0). Guarded on streak.js like the rest.
   streak: typeof emptyStreak === "function" ? emptyStreak() : null,
+  // Home's dashboard cards (home-cards.js, 1.101.0): null = the default glance
+  // (balance, Today, Upcoming, Top spending); else { v: 1, cards: [{ id, opts? }] }.
+  homeLayout: null,
 });
 
 /* ---------- Shariah / Islamic finance ---------- */
@@ -460,6 +463,8 @@ function coerceState(parsed) {
       streak: typeof coerceStreak === "function"
         ? safe(() => coerceStreak(parsed.streak), emptyStreak())
         : (parsed.streak && typeof parsed.streak === "object" ? parsed.streak : null),
+      // A broken layout is the default Home, never a lost vault.
+      homeLayout: typeof coerceHomeLayout === "function" ? safe(() => coerceHomeLayout(parsed.homeLayout), null) : null,
   };
 }
 
@@ -3242,6 +3247,16 @@ function renderGreeting() {
   el.textContent = `${part} · ${date}`;
 }
 
+// "debt-free by Mar 2028" from the payoff plan the Debts tab shows (the
+// person's strategy and extra). The hero and Home's Debts card share it.
+function debtFreeEtaText() {
+  const strat = normalizePayoffStrategy(state.payoffStrategy);
+  const sim = simulatePayoff(state.debts, state.extraMonthly, strat);
+  if (sim.infeasible) return T("belowRate");
+  if (sim.months > 0) return tr("debt-free by {m}", { m: formatMonthLabel(shiftMonth(currentMonthISO(), sim.months - 1)) });
+  return tr("all paid off");
+}
+
 function renderDashboard() {
   renderDashboardSpending();
   const thisMonth = currentMonthISO();
@@ -3378,17 +3393,7 @@ function renderDashboard() {
       if (totalEl) totalEl.textContent = fmtMoney(total);
       if (metaEl) {
         const n = state.debts.length;
-        const strat = normalizePayoffStrategy(state.payoffStrategy);
-        const sim = simulatePayoff(state.debts, state.extraMonthly, strat);
-        let etaPart;
-        if (sim.infeasible) {
-          etaPart = T("belowRate");
-        } else if (sim.months > 0) {
-          const targetMonth = shiftMonth(currentMonthISO(), sim.months - 1);
-          etaPart = tr("debt-free by {m}", { m: formatMonthLabel(targetMonth) });
-        } else {
-          etaPart = tr("all paid off");
-        }
+        const etaPart = debtFreeEtaText();
         // 2.0: and the next payment due, from the same list as Upcoming.
         const next = upcomingReminders(31).find((it) => it.kind === "debt" && it.delta >= 0);
         const nextPart = !next ? "" : ` · ${next.delta === 0
@@ -3955,6 +3960,7 @@ function renderAll() {
   checkReviewMoments();
   syncWidgetSummary();
   renderHomeCats();
+  if (typeof renderHomeLayout === "function") renderHomeLayout();
   if (typeof menuHintMaybe === "function") setTimeout(menuHintMaybe, 900);
 }
 
@@ -8408,6 +8414,9 @@ $("#btn-clear").addEventListener("click", async () => {
 const RELEASE_NOTES = {
   "1.102.0": [
     "<strong>Ask Kira about any month</strong> — Kira now answers questions about last month, this week, a month by name, this year or the last 3 months, even offline: your total, top 3 categories, one category, a word from your notes like \"Grab\", income, what's left, how many entries, or how it compares with the period before. Follow-ups like \"what about transport?\" keep the same period, and Open Reports shows that period.",
+  ],
+  "1.101.0": [
+    "<strong>Make Home yours</strong> — Tap Edit Home at the bottom of Home, or press and hold a card, to add, remove and reorder cards. New cards show your tax relief, debts, a savings goal, this month in words, wallets, budget pools, your streak, who owes you and your net worth. Home stays as it is until you change it, and your layout comes with your backup.",
   ],
   "1.100.0": [
     "<strong>Welcome to Duitful 2.0</strong> — Meet Kira, your money helper: log spending, track debts, keep statements and tax claims. Tap the bubble to add, hold it to tell Kira, and everything else is in ☰. And when you've been away for a few days, the evening reminder is a kinder one.",

@@ -1149,6 +1149,7 @@ guideDialog()?.addEventListener("cancel", (e) => {
 const NEW_FEATURES_SEEN_KEY = "duitful.newFeaturesSeen";
 const NEW_FEATURES_FROM_KEY = "duitful.newFeaturesFrom";
 const NEW_FEATURES = [
+  { id: "edit-home", version: "1.101.0", tab: "dashboard", target: ["#btn-edit-home"], label: () => tr("Edit Home") },
   // The chat is AI+ / Pro taste / trial: Free never gets this chip.
   { id: "kira-chat", version: "1.99.0", tab: "dashboard", target: ["#kira-bubble"], label: () => tr("Chat with Kira"), when: () => typeof kiraTier === "function" && kiraTier() !== "free" },
   { id: "money-out-savings", version: "1.95.0", tab: "dashboard", target: ["#kira-bubble"], label: () => tr("To savings in Money out") },

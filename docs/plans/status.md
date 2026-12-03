@@ -41,9 +41,11 @@ Shared files (`app/script.js`, `app/styles.css`, `app/index.html`, `scripts/i18n
 | Kira chat: Fast / Smart / Deep picker in the chat, Kira's follow-up questions (local "money in or out?" / split name / wallet, AI+ `clarify`, `kira-ask` `ask`), Duitful-only conversation up to 10 turns (v1.99.0) | Claude | ready on `claude/kira-chat` (from `claude/voice-items-client`) |
 | "Welcome to Duitful 2.0" sheet for people updating into the 2.0 shell (Kira, your money helper · tap or talk · ☰; replaces the menu hint / hold pill / voice nudge / long What's new that session), "New" chips for Kira chat and To savings, lapsed evening reminder ("Have you given up tracking your spending?"), `APP_VERSION` caught up from 1.93.0 (v1.100.0) | Claude | ready on `claude/welcome-2` |
 | Kira's offline money answers: any period (today … last 3 months, a named month in EN / BM / ZH), total + top 3, a category, a word in the notes, income, left, compare, count, average; follow-ups keep the period; Reports chip opens that period; AI+ summary carries last month + 3 months with the asked period first (v1.102.0) | Claude | ready on `claude/kira-answers` |
+| Customisable Home cards: Edit Home (button + long press), ↑ / ↓ / remove / drag, nine optional cards (tax, debts, goal, report, wallets, pools, streak, who owes you, net worth), `state.homeLayout` in the vault and CSV; default Home unchanged (v1.101.0) | Claude | ready on `claude/home-cards` (backlog section 5) |
 | Voice hold gesture: the bubble stays the mic under the thumb, slide to Save (with Undo) or Cancel, let go to check; fix the empty-stage Save looking active | Claude | shipped in v1.97.0 (beta); a split row never saves by slide · spec: `voice-hold-gesture.md` |
 | Boost Bank alert wording (user email, 26 Nov) | Claude | asked the user for a screenshot; add the pattern when it arrives |
 | Real-device test of "Talk to Kira", Siri-style voice waves, iOS Taptic Engine haptics, and StoreKit 2 sandbox | Owner | |
+| Real-device check of Edit Home's long press on a card (iOS text selection / callout may cancel it before 500 ms; the Edit Home button is the fallback) (v1.101.0) | Owner | |
 
 ## Calendar (target)
 
