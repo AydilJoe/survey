@@ -21730,7 +21730,7 @@ check('the brand catalogue makes no network calls at all',
     kRes.askChips.join() === 'This month,Last month' && kRes.secondQ === 'Last month' && /Kira asked: This month or last month\? Options: This month \/ Last month/.test(kRes.secondHist)
     && kRes.oldChipsGone && kRes.typedReply === 'yes' && kRes.steerCloud
     && kRes.turns <= 10 && kRes.turns >= 9 && kRes.maxHist <= 8 && kRes.wiped
-    && /money in Duitful/.test(kRes.steerLocal) && /spent/.test(kRes.moneyLocal),
+    && /money in Duitful/.test(kRes.steerLocal) && /spent|Nothing logged/.test(kRes.moneyLocal),
     JSON.stringify(kRes));
   check('v1.99.0: through the real aiCloudRun (fetch stubbed) the phone keeps a good `ask` / `clarify` and drops one with an unsent number or an unknown wallet; a few words with no amount are answered on the phone',
     kRes.realAskChips === 'This month,Last month' && kRes.realBadAsk === 0
@@ -22110,6 +22110,208 @@ check('the brand catalogue makes no network calls at all',
     && ms.lapsedMs === '🥺 Dah berhenti jejak perbelanjaan ke?' && zh.lapsedZh === '🥺 你是不是放弃记账了？',
     JSON.stringify({ lapsed, ms: ms.lapsedMs, zh: zh.lapsedZh }));
   check('v1.100.0: no page errors in the welcome / lapsed suite', wErr.length === 0, JSON.stringify(wErr));
+}
+
+
+// ── v1.102.0: Kira's offline money answers — any period, top 3, a category, a word, compare, follow-ups ──
+{
+  const { createRequire } = await import('node:module');
+  const reqA = createRequire(import.meta.url);
+  const kiraTaskA = reqA('../api/_lib/ai/tasks/kira-ask.js');
+  const aCtx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const ap = await aCtx.newPage();
+  const aErr = [];
+  ap.on('pageerror', (e) => aErr.push(e.message));
+  await ap.goto(`${BASE}/app/index.html`);
+  await ap.waitForTimeout(500);
+  await ap.click('#btn-start-open');
+  await ap.waitForTimeout(1200);
+  const A = await ap.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const origAllowed = window.aiCloudAllowed;
+    const origAsk = window.aiCloudKiraAsk;
+    window.aiCloudAllowed = () => false; // offline / no cloud tier
+    const cur = currentMonthISO();
+    const lm = shiftMonth(cur, -1);
+    const m2 = shiftMonth(cur, -2);
+    const m5 = shiftMonth(cur, -5);
+    const nameOf = (m) => {
+      const [y, mo] = m.split('-').map(Number);
+      const opts = m.slice(0, 4) === cur.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' };
+      return new Date(y, mo - 1, 1).toLocaleDateString(dateLocale(), opts);
+    };
+    const e = (date, amount, category, note) => ({ id: uid(), date, amount, category, note, kind: 'expense', createdAt: Date.now() });
+    state.dailyExpenses = [
+      e(`${cur}-01`, 32, 'Food', 'Nasi lemak'),
+      e(todayISO(), 15, 'Food', 'Teh tarik'),
+      e(`${lm}-03`, 300, 'Food', 'Dinner mamak'), e(`${lm}-09`, 120, 'Food', 'Lunch'),
+      e(`${lm}-04`, 450, 'Transport', 'Grab to office'), e(`${lm}-12`, 150, 'Transport', 'Grab home'),
+      e(`${lm}-15`, 150, 'Shopping', 'Shirt'),
+      e(`${m2}-05`, 80, 'Food', 'Mamak'), e(`${m2}-06`, 40, 'Transport', 'Grab'),
+    ];
+    state.income = [{ id: uid(), name: 'Salary', amount: 10000, month: cur, day: 1 }, { id: uid(), name: 'Salary', amount: 9000, month: lm, day: 1 }];
+    state.expenses = [{ id: uid(), name: 'Phone', amount: 100, month: lm, day: 5 }];
+    state.debts = [];
+    save(); renderAll();
+    const last = () => {
+      const t = [...document.querySelectorAll('#voice-thread .voice-turn--kira .voice-turn-text')];
+      return t.length ? t[t.length - 1] : null;
+    };
+    const ask = async (q) => { await voiceAskKira(q); const el = last(); return el ? el.textContent : ''; };
+    const fresh = async () => { document.getElementById('voice-dialog').close(); await wait(40); openVoiceEntry(''); await wait(60); };
+    const out = { lmName: nameOf(lm), m2Name: nameOf(m2), m5Name: nameOf(m5) };
+
+    openVoiceEntry('');
+    await wait(60);
+    out.owner = await ask("What's my top spending last month");
+    out.ownerAmt = [...last().querySelectorAll('.amt')].map((x) => x.textContent);
+    out.follow = await ask('what about transport?');
+    out.followFood = await ask('and food?');
+    out.chip = [...document.querySelectorAll('#voice-thread .voice-turn--kira')].pop().querySelector('.voice-action-chip')?.textContent || '';
+    await fresh();
+    out.food = await ask('how much on food last month');
+    out.week = await ask('how much did I spend this week');
+    out.named = await ask(`How much did I spend in ${out.m2Name.split(' ')[0]}?`);
+    await fresh();
+    out.compare = await ask('compare with last month');
+    await fresh();
+    out.grab = await ask('how much on grab last month?');
+    out.count = await ask('how many spends last month?');
+    out.income = await ask('what was my income last month?');
+    out.empty = await ask(`how much did I spend in ${out.m5Name}?`);
+    out.three = await ask('how much did I spend in the last 3 months?');
+    await fresh();
+    out.offTopic = await ask('What is the weather in Penang?');
+    out.debt = await ask('Which debt should I pay first?');
+    await fresh();
+    out.fewWords = await ask('nasi lemak');
+
+    // Reports chip opens Reports on the period answered.
+    await fresh();
+    await ask("What's my top spending last month");
+    [...document.querySelectorAll('#voice-thread .voice-action-chip')].pop().click();
+    await wait(80);
+    out.reportsLast = { tab: !!document.querySelector('#tab-reports.active'), preset: reportsState.preset };
+    openVoiceEntry('');
+    await wait(60);
+    await ask(`How much did I spend in ${out.m2Name.split(' ')[0]}?`);
+    [...document.querySelectorAll('#voice-thread .voice-action-chip')].pop().click();
+    await wait(80);
+    out.reportsNamed = { preset: reportsState.preset, start: reportsState.customStart, end: reportsState.customEnd, want: `${m2}-01` };
+    reportsState.preset = 'thisMonth';
+
+    // Typed: a period question with digits is never a spend; a spend still is.
+    openVoiceEntry('');
+    await wait(60);
+    const before = state.dailyExpenses.length;
+    const inp = document.getElementById('voice-input');
+    inp.value = 'how much did I spend in the last 3 months?';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(20);
+    out.typedSaveDisabled = document.getElementById('voice-save').disabled;
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await wait(120);
+    out.typedNoSave = state.dailyExpenses.length === before;
+    out.typedAnswer = last() ? last().textContent : '';
+    out.spend = parseVoiceEntry('spent RM 12 nasi lemak').amount;
+    out.spendIsQ = voiceIsPeriodQuestion('spent RM 12 nasi lemak last week');
+    out.periodQ = ['October 2025?', '上个月花了多少', 'how much last 3 months?'].map((x) => voiceIsPeriodQuestion(x));
+    inp.value = 'RM 12 nasi lemak';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(20);
+    out.spendPreview = !document.getElementById('voice-save').disabled;
+    await fresh();
+
+    // Malay and Chinese.
+    await I18N.set('ms');
+    await wait(60);
+    openVoiceEntry('');
+    await wait(60);
+    out.ms = await ask('berapa belanja bulan lepas');
+    out.msWeek = await ask('berapa belanja minggu ni');
+    out.msName = nameOf(lm);
+    document.getElementById('voice-dialog').close();
+    await I18N.set('zh');
+    await wait(60);
+    openVoiceEntry('');
+    await wait(60);
+    out.zh = await ask('上个月花了多少');
+    out.zhName = nameOf(lm);
+    document.getElementById('voice-dialog').close();
+    await I18N.set('en');
+    await wait(60);
+
+    // AI+: the asked period leads the summary; last month and 3 months ride along; ≤ 2400.
+    let sent = null;
+    window.aiCloudAllowed = () => true;
+    window.aiCloudKiraAsk = async (input) => { sent = input; return null; };
+    openVoiceEntry('');
+    await wait(60);
+    out.cloudFallback = await ask("What's my top spending last month");
+    out.sentSummary = sent ? sent.summary : '';
+    document.getElementById('voice-dialog').close();
+    // Heavy vault: many long categories and a tax pack still fit.
+    const big = [];
+    for (let i = 0; i < 80; i++) big.push(e(`${lm}-10`, 10 + i, `A rather long category name number ${i}`, 'x'));
+    state.dailyExpenses.push(...big);
+    const heavySnap = buildKiraLocalSnapshot();
+    heavySnap.topCats = Array.from({ length: 120 }, (_, i) => ({ name: `Another long category name ${i}`, amount: 10 + i }));
+    const heavy = buildKiraSummaryString(heavySnap, { period: kiraResolvePeriod('last month'), question: 'last month' });
+    out.heavyLen = heavy.length;
+    out.heavyHead = heavy.split('\n')[0];
+    state.dailyExpenses = state.dailyExpenses.filter((x) => !big.includes(x));
+    window.aiCloudAllowed = origAllowed;
+    window.aiCloudKiraAsk = origAsk;
+    save();
+    return out;
+  });
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  check('v1.102.0 Kira offline: the owner\'s "What\'s my top spending last month" names last month and its real top 3 (not this month\'s summary), figures in .amt spans',
+    new RegExp(`^Last month \\(${esc(A.lmName)}\\) you spent RM\\s1,270\\.00\\. Top: Transport RM\\s600\\.00, Food RM\\s420\\.00, Shopping RM\\s150\\.00\\.$`).test(A.owner)
+    && !/This month/.test(A.owner) && A.ownerAmt.length === 4 && A.ownerAmt[0].replace(/\s/g, ' ') === 'RM 1,270.00' && A.chip === 'Open Reports',
+    JSON.stringify(A));
+  check('v1.102.0 Kira offline: follow-ups "what about transport?" / "and food?" keep last month',
+    new RegExp(`^Last month \\(${esc(A.lmName)}\\) you spent RM\\s600\\.00 on Transport, out of RM\\s1,270\\.00 in total\\.$`).test(A.follow)
+    && /RM\s420\.00 on Food/.test(A.followFood) && /^Last month/.test(A.followFood),
+    JSON.stringify({ follow: A.follow, followFood: A.followFood }));
+  check('v1.102.0 Kira offline: a category last month, this week, a named month, compare, a word in the notes, count, income, the last 3 months',
+    /^Last month \(.+\) you spent RM\s420\.00 on Food/.test(A.food)
+    && /^This week you spent RM\s[\d,]+\.\d\d\./.test(A.week)
+    && new RegExp(`^In ${esc(A.m2Name)} you spent RM\\s120\\.00\\. Top: Food RM\\s80\\.00, Transport RM\\s40\\.00\\.$`).test(A.named)
+    && new RegExp(`^Last month \\(.+\\) you spent RM\\s1,270\\.00\\. That's RM\\s1,150\\.00 more than ${esc(A.m2Name)} \\(RM\\s120\\.00\\)\\.$`).test(A.compare)
+    && /“grab” came to RM\s600\.00 over 2 entries\./.test(A.grab)
+    && /you logged 5 spends, RM\s1,270\.00 in total\./.test(A.count)
+    && /your income was RM\s9,000\.00\./.test(A.income)
+    && /^The last 3 months you spent RM\s1,437\.00\./.test(A.three),
+    JSON.stringify(A));
+  check('v1.102.0 Kira offline: an empty period answers honestly; off-topic still steers back; debts and "How much was …?" unchanged',
+    new RegExp(`^Nothing logged for ${esc(A.m5Name)}\\.$`).test(A.empty)
+    && /money in Duitful/.test(A.offTopic) && /no active debts/.test(A.debt) && /^How much was “nasi lemak”/.test(A.fewWords),
+    JSON.stringify({ empty: A.empty, offTopic: A.offTopic, debt: A.debt, fewWords: A.fewWords }));
+  check('v1.102.0 Kira offline: the Reports chip opens Reports on that period (last month preset; a named month as a custom range)',
+    A.reportsLast.tab && A.reportsLast.preset === 'lastMonth'
+    && A.reportsNamed.preset === 'custom' && A.reportsNamed.start === A.reportsNamed.want,
+    JSON.stringify({ last: A.reportsLast, named: A.reportsNamed }));
+  check('v1.102.0 Kira offline: "how much … last 3 months?" typed + Enter saves nothing and gets an answer; "spent RM 12 nasi lemak" is still an entry',
+    A.typedSaveDisabled && A.typedNoSave && /^The last 3 months you spent/.test(A.typedAnswer)
+    && A.spend === 12 && A.spendIsQ === false && A.periodQ.every(Boolean) && A.spendPreview,
+    JSON.stringify({ typedSaveDisabled: A.typedSaveDisabled, typedNoSave: A.typedNoSave, typedAnswer: A.typedAnswer, spend: A.spend, spendIsQ: A.spendIsQ, periodQ: A.periodQ, spendPreview: A.spendPreview }));
+  check('v1.102.0 Kira offline: Malay ("berapa belanja bulan lepas") and Chinese ("上个月花了多少") answer for last month in the app\'s language',
+    new RegExp(`^Bulan lepas \\(${esc(A.msName)}\\) anda belanja RM\\s1,270\\.00\\. Paling banyak: Pengangkutan RM\\s600\\.00, Makanan RM\\s420\\.00, Membeli-belah RM\\s150\\.00\\.$`).test(A.ms)
+    && /^Minggu ini anda belanja RM\s/.test(A.msWeek)
+    && new RegExp(`^上个月（${esc(A.zhName)}）你花了 RM\\s1,270\\.00。花最多的是：交通 RM\\s600\\.00, 餐饮 RM\\s420\\.00, 购物 RM\\s150\\.00。$`).test(A.zh),
+    JSON.stringify({ ms: A.ms, msWeek: A.msWeek, zh: A.zh }));
+  check('v1.102.0 Kira AI+: the asked period leads the summary, last month and the last 3 months ride along, ≤ 2400 even on a heavy vault; no cloud answer falls back to the phone',
+    /^Asked period: last month \(/.test(A.sentSummary) && /\nLast month \(\d{4}-\d{2}\): income RM\s9,000\.00 \| spent RM\s1,270\.00/.test(A.sentSummary)
+    && /\nLast 3 months: /.test(A.sentSummary) && A.sentSummary.length <= 2400
+    && A.heavyLen <= 2400 && /^Asked period: last month/.test(A.heavyHead)
+    && /^Last month/.test(A.cloudFallback),
+    JSON.stringify({ sentSummary: A.sentSummary, heavyLen: A.heavyLen }));
+  const pA = kiraTaskA.prompt({ question: 'top spending last month', lang: 'en', summary: 'Asked period: last month (October)' });
+  check('v1.102.0 kira-ask prompt reads the asked period from the summary', /PERIODS:/.test(pA) && /Asked period/.test(pA));
+  check('v1.102.0: no page errors in the Kira answers suite', aErr.length === 0, JSON.stringify(aErr));
+  await aCtx.close();
 }
 
 await b.close();

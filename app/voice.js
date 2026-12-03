@@ -1467,7 +1467,9 @@
     const t = String(rawText || "").trim();
     if (!t) return false;
     if (/\?$/.test(t)) return true;
-    return /\b(how\s+much|what(?:'s|s|\s+is)|which\s+debt|where\s+did|can\s+i|should\s+i|left\s+(?:for|this|in)|tax\s+relief|relief\s+left|payoff|strategy|spent\s+this|spending\s+this|biggest\s+spend|balance|berapa|belanja\s+bulan|pelepasan\s+cukai|hutang\s+mana|baki\s+bulan|策略|花了多少|税务减免|先还哪|余额多少)\b/i.test(t);
+    return /\b(how\s+much|how\s+many|what(?:'s|s|\s+is|\s+about)|which\s+debt|where\s+did|can\s+i|should\s+i|left\s+(?:for|this|in)|tax\s+relief|relief\s+left|payoff|strategy|spent\s+this|spending\s+this|biggest\s+spend|top\s+(?:spend|categor)|compare|balance|berapa|belanja\s+bulan|pelepasan\s+cukai|hutang\s+mana|baki\s+bulan)\b/i.test(t)
+      // Chinese has no word boundaries, so these sit outside \b.
+      || /策略|花了多少|花多少|多少钱|税务减免|先还哪|余额多少|几笔|对比|相比|最多/.test(t);
   }
 
   function voiceRunAction(action) {
@@ -1490,6 +1492,22 @@
     if (action.kind === "open_statement" && typeof openStatementImport === "function") {
       setTimeout(() => openStatementImport(), 60);
       return true;
+    }
+    // Kira's Reports chip opens Reports on the period it answered.
+    if (action.kind === "open_reports" && action.range && typeof reportsState === "object" && reportsState) {
+      const r = action.range;
+      const presets = { today: "today", this_week: "thisWeek", this_month: "thisMonth", last_month: "lastMonth", last_3_months: "last3Months" };
+      reportsState.preset = presets[r.key] || "custom";
+      if (reportsState.preset === "custom") {
+        reportsState.customStart = r.start;
+        reportsState.customEnd = r.end;
+        const sIn = document.getElementById("reports-start");
+        const eIn = document.getElementById("reports-end");
+        if (sIn) sIn.value = r.start;
+        if (eIn) eIn.value = r.end;
+      }
+      if (reportsState.kinds && typeof reportsState.kinds.add === "function") reportsState.kinds.add("expense");
+      reportsState.category = "__all__";
     }
     const tabMap = {
       open_tax: "tax",
@@ -1584,15 +1602,31 @@
     return out;
   }
 
-  function buildKiraSummaryString(snap) {
+  function buildKiraSummaryString(snap, focus) {
     const fmt = (n) => (typeof fmtMoney === "function" ? fmtMoney(n) : `${snap.currency} ${Number(n || 0).toFixed(2)}`);
+    // The period the question names comes first, so the answer is about it.
+    const head = focus && focus.period ? kiraPeriodSummaryLines(focus.period, focus.question || "") : [];
     const lines = [
+      ...head,
       `Month: ${snap.month}`,
       `Income: ${fmt(snap.income)} | Total spent: ${fmt(snap.spent)} | Balance: ${fmt(snap.balance)}`,
     ];
     if (snap.topCats.length) {
       lines.push(`Top spending categories: ${snap.topCats.map((c) => `${c.name} ${fmt(c.amount)}`).join(", ")}`);
     }
+    // Last month and the last 3 months, totals only (no entries, no merchants).
+    const cur = kiraThisMonth();
+    const lm = kiraShiftMonth(cur, -1);
+    const lf = kiraFigures({ start: `${lm}-01`, end: kiraMonthEnd(lm), months: [lm] });
+    const lastMonthLine = `Last month (${lm}): income ${fmt(lf.income)} | spent ${fmt(lf.spent)} | balance ${fmt(voiceRound2(lf.income - lf.spent))}${lf.cats.length ? ` | top: ${lf.cats.slice(0, 3).map((c) => `${c.name} ${fmt(c.amount)}`).join(", ")}` : ""}`;
+    lines.push(lastMonthLine);
+    const three = [0, -1, -2].map((d) => {
+      const m = kiraShiftMonth(cur, d);
+      const f = kiraFigures({ start: `${m}-01`, end: kiraMonthEnd(m), months: [m] });
+      return `${m} spent ${fmt(f.spent)} income ${fmt(f.income)}`;
+    });
+    const threeLine = `Last 3 months: ${three.join("; ")}`;
+    lines.push(threeLine);
     if (snap.debtsCount > 0) {
       lines.push(`Active debts: ${snap.debtsCount} totaling ${fmt(snap.debtsTotal)} (strategy: ${snap.strategy}${snap.debtFreeMonth ? `, projected debt-free ${snap.debtFreeMonth}` : ""})`);
       if (snap.topDebt) {
@@ -1618,13 +1652,501 @@
     } else if (snap.taxClaimed > 0 || snap.taxGaps.length) {
       lines.push(`Tax relief claimed: ${fmt(snap.taxClaimed)}. Remaining room: ${snap.taxGaps.map((g) => `${g.title} ${fmt(g.left)} left`).join(", ")}`);
     }
-    return lines.join("\n");
+    // kira-ask refuses a summary over 2400 characters: drop whole lines from
+    // the end (the asked period stays first), then cut as a last resort.
+    for (const extra of [threeLine, lastMonthLine]) {
+      if (lines.join("\n").length <= KIRA_SUMMARY_MAX) break;
+      lines.splice(lines.indexOf(extra), 1);
+    }
+    while (lines.length > 1 && lines.join("\n").length > KIRA_SUMMARY_MAX) lines.splice(lines.length - 1, 1);
+    return lines.join("\n").slice(0, KIRA_SUMMARY_MAX);
   }
+
+  const KIRA_SUMMARY_MAX = 2400;
 
   // What counts as "about your money in Duitful" for the offline answer.
   const VOICE_TOPIC_RE = /\b(?:spen[dt]|spending|money|duit|wang|balance|baki|budget|bajet|income|pendapatan|gaji|salary|sav(?:e|ing|ings)|simpan(?:an)?|tabung|goals?|wallets?|dompet|bills?|bil|categor(?:y|ies)|kategori|month|bulan|reports?|laporan|split|bahagi|receipts?|resit|statements?|penyata|expenses?|belanja|berapa|how\s+much|left|cash|tunai|pay|bayar|duitful|kira|transfer|zakat|pools?|summary|ringkasan)\b|[钱花费余额预算收入储蓄钱包账单报告分账收据开销]/i;
 
-  function kiraLocalAnswer(question, snap) {
+  /* ---------- Kira's offline money answers (1.102.0) ----------
+   * A small question engine that works with no AI and no network: it reads a
+   * period from the question (today, yesterday, this / last week, this / last
+   * month, a named month, this / last year, the last 3 months), works out that
+   * period's figures from the person's own entries the way the app does
+   * (spends = Money out spends + that month's Monthly bills for month-level
+   * periods; income = state.income), and answers one intent: total, top 3,
+   * one category, a word in the notes ("grab"), income, money left, a
+   * comparison with the period before, how many entries, or a daily average.
+   * Numbers only from the person's data; it describes, never advises.
+   */
+
+  let voiceLastAsk = null; // { period, intent } of the last money turn; memory only, cleared with the thread
+
+  const KIRA_MONTHS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  const KIRA_MONTHS_EN_SHORT = ["jan", "feb", "mar", "apr", "", "jun", "jul", "aug", "sept?", "oct", "nov", "dec"];
+  const KIRA_MONTHS_MS = ["januari", "februari", "mac", "april", "mei", "jun", "julai", "ogos", "september", "oktober", "november", "disember"];
+  const KIRA_MONTHS_MS_SHORT = ["", "feb", "", "apr", "", "", "jul", "ogo", "sep", "okt", "nov", ""];
+  const KIRA_ZH_NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12 };
+
+  function kiraIso(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function kiraAddDays(iso, n) {
+    const d = new Date(`${iso}T00:00:00`);
+    d.setDate(d.getDate() + n);
+    return kiraIso(d);
+  }
+  function kiraMonthOf(iso) { return String(iso).slice(0, 7); }
+  function kiraShiftMonth(m, delta) {
+    const [y, mo] = m.split("-").map(Number);
+    const d = new Date(y, mo - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+  function kiraMonthEnd(m) {
+    const [y, mo] = m.split("-").map(Number);
+    return kiraIso(new Date(y, mo, 0));
+  }
+  function kiraDays(a, b) {
+    return Math.round((new Date(`${b}T00:00:00`) - new Date(`${a}T00:00:00`)) / 86400000) + 1;
+  }
+  function kiraMondayOf(iso) {
+    const d = new Date(`${iso}T00:00:00`);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return kiraIso(d);
+  }
+  function kiraMonthsBetween(a, b) {
+    const out = [];
+    for (let m = a; m <= b && out.length < 60; m = kiraShiftMonth(m, 1)) out.push(m);
+    return out;
+  }
+  // "October" (this year) or "October 2025", in the app's language.
+  function kiraMonthName(m, withYear) {
+    const [y, mo] = m.split("-").map(Number);
+    const loc = typeof dateLocale === "function" ? dateLocale() : "en-MY";
+    try {
+      return new Date(y, mo - 1, 1).toLocaleDateString(loc, withYear ? { month: "long", year: "numeric" } : { month: "long" });
+    } catch {
+      return withYear ? `${KIRA_MONTHS_EN[mo - 1]} ${y}` : KIRA_MONTHS_EN[mo - 1];
+    }
+  }
+  function kiraToday() {
+    return typeof todayISO === "function" ? todayISO() : kiraIso(new Date());
+  }
+  function kiraThisMonth() {
+    return typeof currentMonthISO === "function" ? currentMonthISO() : kiraMonthOf(kiraToday());
+  }
+
+  // A named month in the text → "YYYY-MM", or "" (EN / BM / ZH; year optional).
+  function kiraNamedMonth(q) {
+    const t = String(q || "").toLowerCase();
+    let mo = 0;
+    let y = 0;
+    const zhY = t.match(/(20\d\d)\s*年\s*(\d{1,2})\s*月/);
+    if (zhY) { y = Number(zhY[1]); mo = Number(zhY[2]); }
+    if (!mo) {
+      const zh = t.match(/(十[一二]|[一二三四五六七八九十])月/) || t.match(/(?:^|[^\d个])(\d{1,2})\s*月/);
+      if (zh) {
+        const n = KIRA_ZH_NUM[zh[1]] || Number(zh[1]);
+        if (n >= 1 && n <= 12) mo = n;
+      }
+    }
+    if (!mo) {
+      for (let i = 0; i < 12 && !mo; i++) {
+        const names = [KIRA_MONTHS_EN[i], KIRA_MONTHS_MS[i], KIRA_MONTHS_EN_SHORT[i], KIRA_MONTHS_MS_SHORT[i]].filter(Boolean);
+        for (const n of names) {
+          if (n === "may") continue;
+          if (new RegExp(`\\b${n}\\b`).test(t)) { mo = i + 1; break; }
+        }
+      }
+      // "may" is also a verb: only next to a year, after in / on / for / bulan, or at the end.
+      if (!mo && /\b(?:in|on|for|during|of|bulan)\s+may\b|\bmay\s+20\d\d\b|\bmay\s*\??\s*$/.test(t)) mo = 5;
+    }
+    if (!mo) return "";
+    if (!y) {
+      const yy = t.match(/\b(20\d\d)\b/);
+      if (yy) y = Number(yy[1]);
+    }
+    const cur = kiraThisMonth();
+    if (!y) {
+      y = Number(cur.slice(0, 4));
+      if (`${y}-${String(mo).padStart(2, "0")}` > cur) y -= 1;
+    }
+    return `${y}-${String(mo).padStart(2, "0")}`;
+  }
+
+  function kiraMonthPeriod(m, key) {
+    const cur = kiraThisMonth();
+    const today = kiraToday();
+    const thisYear = m.slice(0, 4) === cur.slice(0, 4);
+    const name = kiraMonthName(m, !thisYear);
+    let when;
+    let whenIn;
+    if (key === "this_month") {
+      when = voiceT("This month ({month})", { month: name });
+      whenIn = voiceT("this month ({month})", { month: name });
+    } else if (key === "last_month") {
+      when = voiceT("Last month ({month})", { month: name });
+      whenIn = voiceT("last month ({month})", { month: name });
+    } else {
+      when = voiceT("In {month}", { month: name });
+      whenIn = name;
+      key = `month_${m}`;
+    }
+    const partial = m === cur;
+    const p = { key, kind: "month", start: `${m}-01`, end: kiraMonthEnd(m), months: [m], when, whenIn, partial, upTo: partial ? today : kiraMonthEnd(m) };
+    const prevM = kiraShiftMonth(m, -1);
+    if (partial) {
+      const day = Number(today.slice(8, 10));
+      const prevEnd = kiraMonthEnd(prevM);
+      const end = `${prevM}-${String(Math.min(day, Number(prevEnd.slice(8, 10)))).padStart(2, "0")}`;
+      p.prev = { start: `${prevM}-01`, end, months: [prevM], whenIn: voiceT("the same days last month") };
+    } else {
+      const prevName = kiraMonthName(prevM, prevM.slice(0, 4) !== cur.slice(0, 4));
+      p.prev = { start: `${prevM}-01`, end: kiraMonthEnd(prevM), months: [prevM], whenIn: prevName };
+    }
+    return p;
+  }
+
+  // The period a question names, or null when it names none.
+  function kiraResolvePeriod(question) {
+    const q = String(question || "").toLowerCase();
+    const today = kiraToday();
+    const cur = kiraThisMonth();
+    if (/\b(?:last|past|previous)\s+(?:3|three)\s+months?\b|\b(?:3|tiga)\s+bulan\s+(?:lepas|lalu|terakhir|kebelakangan)\b|(?:过去|最近|近)\s*(?:三|3)\s*个月/.test(q)) {
+      const startM = kiraShiftMonth(cur, -2);
+      const prevStartM = kiraShiftMonth(cur, -5);
+      const prevEndM = kiraShiftMonth(cur, -3);
+      return {
+        key: "last_3_months", kind: "months3", start: `${startM}-01`, end: kiraMonthEnd(cur), months: kiraMonthsBetween(startM, cur),
+        when: voiceT("The last 3 months"), whenIn: voiceT("the last 3 months"), partial: true, upTo: today,
+        prev: { start: `${prevStartM}-01`, end: kiraMonthEnd(prevEndM), months: kiraMonthsBetween(prevStartM, prevEndM), whenIn: voiceT("the 3 months before") },
+      };
+    }
+    if (/\b(?:yesterday|semalam|kelmarin)\b|昨天/.test(q)) {
+      const y = kiraAddDays(today, -1);
+      return { key: "yesterday", kind: "day", start: y, end: y, months: [], when: voiceT("Yesterday"), whenIn: voiceT("yesterday"), partial: false, upTo: y,
+        prev: { start: kiraAddDays(y, -1), end: kiraAddDays(y, -1), months: [], whenIn: voiceT("the day before") } };
+    }
+    if (/\b(?:today|hari\s+(?:ini|ni)|harini)\b|今天|今日/.test(q)) {
+      const y = kiraAddDays(today, -1);
+      return { key: "today", kind: "day", start: today, end: today, months: [], when: voiceT("Today"), whenIn: voiceT("today"), partial: true, upTo: today,
+        prev: { start: y, end: y, months: [], whenIn: voiceT("yesterday") } };
+    }
+    if (/\b(?:last|previous|past)\s+week\b|\bminggu\s+(?:lepas|lalu|sudah|sebelum\s+ini)\b|上\s*(?:个)?\s*(?:周|星期|礼拜)/.test(q)) {
+      const mon = kiraAddDays(kiraMondayOf(today), -7);
+      return { key: "last_week", kind: "week", start: mon, end: kiraAddDays(mon, 6), months: [], when: voiceT("Last week"), whenIn: voiceT("last week"), partial: false, upTo: kiraAddDays(mon, 6),
+        prev: { start: kiraAddDays(mon, -7), end: kiraAddDays(mon, -1), months: [], whenIn: voiceT("the week before") } };
+    }
+    if (/\bthis\s+week\b|\bminggu\s+(?:ini|ni)\b|(?:本|这)\s*(?:个)?\s*(?:周|星期|礼拜)/.test(q)) {
+      const mon = kiraMondayOf(today);
+      const n = kiraDays(mon, today);
+      return { key: "this_week", kind: "week", start: mon, end: today, months: [], when: voiceT("This week"), whenIn: voiceT("this week"), partial: true, upTo: today,
+        prev: { start: kiraAddDays(mon, -7), end: kiraAddDays(mon, n - 8), months: [], whenIn: voiceT("the same days last week") } };
+    }
+    if (/\b(?:last|previous)\s+month\b|\bbulan\s+(?:lepas|lalu|sudah|sebelum\s+ini)\b|\bbln\s+lepas\b|上\s*(?:个)?\s*月/.test(q)) {
+      return kiraMonthPeriod(kiraShiftMonth(cur, -1), "last_month");
+    }
+    if (/\b(?:last|previous)\s+year\b|\btahun\s+(?:lepas|lalu|sudah)\b|去年/.test(q)) {
+      const y = Number(cur.slice(0, 4)) - 1;
+      return { key: "last_year", kind: "year", start: `${y}-01-01`, end: `${y}-12-31`, months: kiraMonthsBetween(`${y}-01`, `${y}-12`),
+        when: voiceT("Last year ({year})", { year: y }), whenIn: voiceT("last year ({year})", { year: y }), partial: false, upTo: `${y}-12-31`,
+        prev: { start: `${y - 1}-01-01`, end: `${y - 1}-12-31`, months: kiraMonthsBetween(`${y - 1}-01`, `${y - 1}-12`), whenIn: String(y - 1) } };
+    }
+    if (/\bthis\s+year\b|\btahun\s+(?:ini|ni)\b|今年/.test(q)) {
+      const y = Number(cur.slice(0, 4));
+      const md = today.slice(5);
+      return { key: "this_year", kind: "year", start: `${y}-01-01`, end: today, months: kiraMonthsBetween(`${y}-01`, cur),
+        when: voiceT("This year ({year})", { year: y }), whenIn: voiceT("this year ({year})", { year: y }), partial: true, upTo: today,
+        prev: { start: `${y - 1}-01-01`, end: `${y - 1}-${md === "02-29" ? "02-28" : md}`, months: kiraMonthsBetween(`${y - 1}-01`, `${y - 1}-${cur.slice(5)}`), whenIn: voiceT("the same time last year") } };
+    }
+    if (/\bthis\s+month\b|\bbulan\s+(?:ini|ni)\b|(?:本|这)\s*(?:个)?\s*月/.test(q)) return kiraMonthPeriod(cur, "this_month");
+    const named = kiraNamedMonth(q);
+    if (named) {
+      if (named === cur) return kiraMonthPeriod(cur, "this_month");
+      if (named === kiraShiftMonth(cur, -1)) return kiraMonthPeriod(named, "last_month");
+      return kiraMonthPeriod(named, "named");
+    }
+    return null;
+  }
+
+  // The month the app is showing: "this month" when nothing is named.
+  function kiraDefaultPeriod() {
+    const sel = typeof selectedMonth === "string" && /^\d{4}-\d{2}$/.test(selectedMonth) ? selectedMonth : kiraThisMonth();
+    const cur = kiraThisMonth();
+    if (sel === cur) return kiraMonthPeriod(cur, "this_month");
+    if (sel === kiraShiftMonth(cur, -1)) return kiraMonthPeriod(sel, "last_month");
+    return kiraMonthPeriod(sel, "named");
+  }
+
+  function kiraEntryText(e) {
+    return [e.note, e.payee, e.merchant, e.name, e.desc].filter((x) => typeof x === "string" && x).join(" ").toLowerCase();
+  }
+
+  // Figures for a range: Money out spends in [start, end]; for month-level
+  // periods also that month's Monthly bills and income (income on a day
+  // inside the range otherwise). Optional filter: a category or a word.
+  function kiraFigures(range, filter) {
+    const out = { spent: 0, daily: 0, bills: 0, income: 0, count: 0, cats: [], matched: 0, matchedCount: 0 };
+    if (typeof state !== "object" || !state) return out;
+    const monthSet = new Set(range.months || []);
+    const catMap = new Map();
+    for (const e of state.dailyExpenses || []) {
+      if (!e || (e.kind || "expense") !== "expense" || !e.date) continue;
+      if (e.date < range.start || e.date > range.end) continue;
+      const a = Number(e.amount) || 0;
+      out.daily += a;
+      out.count++;
+      const c = e.category || "Others";
+      catMap.set(c, (catMap.get(c) || 0) + a);
+      if (filter && filter.category && c.toLowerCase() === filter.category.toLowerCase()) { out.matched += a; out.matchedCount++; }
+      if (filter && filter.word && kiraEntryText(e).includes(filter.word)) { out.matched += a; out.matchedCount++; }
+    }
+    if (monthSet.size) {
+      for (const x of state.expenses || []) {
+        if (!x || !monthSet.has(x.month)) continue;
+        out.bills += Number(x.amount) || 0;
+        if (filter && filter.word && kiraEntryText(x).includes(filter.word)) { out.matched += Number(x.amount) || 0; out.matchedCount++; }
+      }
+      for (const x of state.income || []) {
+        if (x && monthSet.has(x.month)) out.income += Number(x.amount) || 0;
+      }
+    } else {
+      for (const x of state.income || []) {
+        if (!x || !x.month || x.day == null || x.day === "") continue;
+        const iso = `${x.month}-${String(Number(x.day)).padStart(2, "0")}`;
+        if (iso >= range.start && iso <= range.end) out.income += Number(x.amount) || 0;
+      }
+    }
+    const rows = [...catMap.entries()].map(([name, amount]) => ({ name, amount: voiceRound2(amount), label: voiceT(name) }));
+    if (out.bills > 0) rows.push({ name: "Monthly bills", amount: voiceRound2(out.bills), label: voiceT("Monthly bills") });
+    out.cats = rows.sort((a, b) => b.amount - a.amount);
+    out.daily = voiceRound2(out.daily);
+    out.bills = voiceRound2(out.bills);
+    out.spent = voiceRound2(out.daily + out.bills);
+    out.income = voiceRound2(out.income);
+    out.matched = voiceRound2(out.matched);
+    return out;
+  }
+
+  // Words that are part of the question, never a merchant.
+  const KIRA_STOP = new Set(("how much many did do does i i've ive me my mine we our spend spent spending spends money what what's whats which where when "
+    + "was were is are am the a an on at in for of to from with and or about vs versus compare compared than more less this last past previous next "
+    + "month months week weeks year years today yesterday top biggest most largest highest total overall all so far average per day daily "
+    + "income earn earned salary left balance remaining entries entry times number count logged log much category categories "
+    + "berapa banyak belanja belanjakan habis saya aku kita kami kat di pada untuk dengan dan atau apa yang ini itu lepas lalu sudah bulan minggu tahun hari "
+    + "harini semalam paling terbesar jumlah semua purata sehari pendapatan gaji baki tinggal banding berbanding lebih kurang kali pula macam mana bagaimana "
+    + "tiga please kira tell show give see it its it's there nak tau tahu tak boleh got any").split(/\s+/));
+
+  // The person's own category the question names (English or the app's
+  // language), "" if none. A few everyday words map to the default ones.
+  function kiraFindCategory(question) {
+    const q = String(question || "").toLowerCase();
+    const cats = typeof scanAllCategories === "function" ? scanAllCategories() : [];
+    let best = "";
+    let bestLen = 0;
+    const hit = (name) => {
+      const n = String(name || "").toLowerCase().trim();
+      if (!n) return false;
+      if (/[㐀-鿿]/.test(n)) return q.includes(n);
+      const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}(?:$|[^\\p{L}\\p{N}])`, "u").test(q);
+    };
+    for (const c of cats) {
+      for (const n of [c, voiceT(c)]) {
+        if (n && n.length > bestLen && hit(n)) { best = c; bestLen = n.length; }
+      }
+    }
+    if (!best && hit("monthly bills")) best = "Monthly bills";
+    if (!best) {
+      const alias = [["Food", /\b(?:makan|makanan|food|eat|eating|meals?)\b|吃饭|吃的|餐饮|饮食/], ["Fuel", /\b(?:petrol|minyak|fuel|gas)\b|油钱|汽油/], ["Groceries", /\b(?:groceries|grocery|barang\s+dapur)\b|买菜|杂货/]];
+      for (const [c, re] of alias) if (cats.includes(c) && re.test(q)) { best = c; break; }
+    }
+    return best;
+  }
+
+  // A word from the question that appears in the person's notes ("grab",
+  // "mamak"); only words they have actually written somewhere.
+  function kiraFindWord(question) {
+    const words = kiraLeftoverWords(question);
+    if (!words.length || typeof state !== "object" || !state) return "";
+    const texts = [...(state.dailyExpenses || []), ...(state.expenses || [])].map(kiraEntryText).filter(Boolean);
+    for (const w of words) if (texts.some((t) => t.includes(w))) return w;
+    return "";
+  }
+
+  const KIRA_INCOME_RE = /\b(?:income|earn(?:ed)?|salary|got\s+paid|pendapatan|gaji|duit\s+masuk|money\s+in)\b|收入|工资|薪水|赚了/;
+
+  // Words left once question words, periods and money words are gone.
+  function kiraLeftoverWords(question) {
+    return String(question || "").toLowerCase().replace(/[^\p{L}\p{N}'\s-]/gu, " ").split(/\s+/)
+      .map((w) => w.replace(/^'+|'+$/g, ""))
+      .filter((w) => w.length >= 3 && !KIRA_STOP.has(w) && !/^\d+$/.test(w) && !KIRA_MONTHS_EN.includes(w) && !KIRA_MONTHS_MS.includes(w));
+  }
+
+  function kiraIntent(question) {
+    const q = String(question || "").toLowerCase();
+    if (/\b(?:compare[ds]?|comparison|vs\.?|versus|more\s+than|less\s+than|up\s+or\s+down|banding(?:kan)?|berbanding|lebih\s+(?:dari|daripada)|kurang\s+(?:dari|daripada))\b|对比|相比|比较|比上/.test(q)) return "compare";
+    if (KIRA_INCOME_RE.test(q)) return "income";
+    if (/\b(?:how\s+many|number\s+of|berapa\s+(?:kali|banyak\s+(?:kali|entri|rekod)))\b|几笔|多少笔|几次/.test(q)) return "count";
+    if (/\b(?:average|avg|per\s+day|a\s+day|purata|sehari)\b|平均|每天/.test(q)) return "avg";
+    if (/\b(?:left|balance|remaining|baki|tinggal|sisa)\b|余额|剩/.test(q)) return "balance";
+    if (/\b(?:top|biggest|most|largest|highest|main|where\s+did|went|paling|terbesar|teratas)\b|最多|最大|主要|花在哪/.test(q)) return "top";
+    return "total";
+  }
+
+  function kiraMoneyFmt(n) {
+    return typeof fmtMoney === "function" ? fmtMoney(n) : `RM ${Number(n || 0).toFixed(2)}`;
+  }
+
+  function kiraTopList(cats) {
+    return cats.slice(0, 3).map((c) => `${c.label} ${kiraMoneyFmt(c.amount)}`).join(", ");
+  }
+
+  // The Reports chip for a period: Reports shows Money out spends for any range.
+  function kiraReportsAction(p) {
+    return { kind: "open_reports", label: voiceT("Open Reports"), range: { start: p.start, end: p.upTo || p.end, key: p.key } };
+  }
+
+  // "That's RM 40 more than September (RM 300)."
+  function kiraCompareLine(now, before, prevWhen) {
+    if (!(before > 0) && !(now > 0)) return "";
+    if (!(before > 0)) return voiceT("Nothing was logged for {prev}, so there's nothing to compare.", { prev: prevWhen });
+    const diff = voiceRound2(now - before);
+    if (Math.abs(diff) < 0.005) return voiceT("That's the same as {prev}.", { prev: prevWhen });
+    return diff > 0
+      ? voiceT("That's {diff} more than {prev} ({prevAmt}).", { diff: kiraMoneyFmt(diff), prev: prevWhen, prevAmt: kiraMoneyFmt(before) })
+      : voiceT("That's {diff} less than {prev} ({prevAmt}).", { diff: kiraMoneyFmt(-diff), prev: prevWhen, prevAmt: kiraMoneyFmt(before) });
+  }
+
+  // Does the text name money and a period, or follow a money turn? Then the
+  // engine answers it; otherwise null so the steer-back can.
+  function kiraMoneyAnswer(question, ctx) {
+    const q = String(question || "");
+    const asked = kiraResolvePeriod(q);
+    const category = kiraFindCategory(q);
+    const word = category ? "" : kiraFindWord(q);
+    let intent = kiraIntent(q);
+    const topical = VOICE_TOPIC_RE.test(q.toLowerCase()) || intent !== "total";
+    // A follow-up ("and last week?", "what about October?") has no words of
+    // its own beyond the period; "what's the weather today?" does.
+    const catNames = category ? [category, voiceT(category)].map((x) => String(x).toLowerCase()) : [];
+    const extra = kiraLeftoverWords(q).filter((w) => w !== word && !catNames.some((n) => n.includes(w)));
+    const follow = !!(ctx && ctx.period) && !extra.length;
+    // A period word alone is not a money question, and a few words with no
+    // amount ("nasi lemak") are a spend still to price, not a question.
+    if (!topical && !follow && !((category || word) && voiceLooksLikeQuestion(q))) return null;
+    const p = asked || (follow ? ctx.period : null) || kiraDefaultPeriod();
+    // "what about last month?" after a compare / income turn keeps that intent.
+    if (intent === "total" && !category && !word && follow && ctx.intent && ["income", "balance", "count", "avg", "compare", "top"].includes(ctx.intent) && !/\b(?:spen[dt]|spending|belanja)\b|花/i.test(q)) intent = ctx.intent;
+    const f = kiraFigures(p, category ? { category } : word ? { word } : null);
+    const actions = [kiraReportsAction(p)];
+    const done = (reply) => ({ reply, actions, period: p, intent: category ? "category" : word ? "word" : intent });
+    const catLabel = category ? voiceT(category) : "";
+
+    if (category || word) {
+      // "Monthly bills" is its own row, not a Money out category.
+      let amount = f.matched;
+      let n = f.matchedCount;
+      if (category === "Monthly bills") { amount = f.bills; n = 0; }
+      let reply;
+      if (!(amount > 0)) {
+        reply = category
+          ? voiceT("Nothing was logged under {cat} for {whenIn}.", { cat: catLabel, whenIn: p.whenIn })
+          : voiceT("I found nothing with “{word}” for {whenIn}.", { word, whenIn: p.whenIn });
+      } else if (category) {
+        reply = voiceT("{when} you spent {amt} on {cat}, out of {spent} in total.", { when: p.when, amt: kiraMoneyFmt(amount), cat: catLabel, spent: kiraMoneyFmt(f.spent) });
+      } else {
+        reply = trn(n, { one: "{when} “{word}” came to {amt} over {n} entry.", other: "{when} “{word}” came to {amt} over {n} entries." }, { when: p.when, word, amt: kiraMoneyFmt(amount) });
+      }
+      if (intent === "compare" && p.prev) {
+        const b = kiraFigures(p.prev, category ? { category } : { word });
+        const before = category === "Monthly bills" ? b.bills : b.matched;
+        const line = kiraCompareLine(amount, before, p.prev.whenIn);
+        if (line) reply += ` ${line}`;
+      }
+      return done(reply);
+    }
+
+    const incomeAsked = intent === "income" || KIRA_INCOME_RE.test(q.toLowerCase());
+    if (incomeAsked) {
+      let reply = f.income > 0
+        ? voiceT("{when} your income was {inc}.", { when: p.when, inc: kiraMoneyFmt(f.income) })
+        : voiceT("No income logged for {whenIn}.", { whenIn: p.whenIn });
+      if ((incomeAsked && kiraIntent(q) === "compare") && p.prev) {
+        const line = kiraCompareLine(f.income, kiraFigures(p.prev).income, p.prev.whenIn);
+        if (line) reply += ` ${line}`;
+      }
+      return done(reply);
+    }
+
+    if (!(f.spent > 0) && !(f.income > 0)) {
+      return done(voiceT("Nothing logged for {whenIn}.", { whenIn: p.whenIn }));
+    }
+
+    if (intent === "balance") {
+      if (p.kind === "month") {
+        return done(voiceT("{when}: {inc} in, {spent} out, {bal} left.", { when: p.when, inc: kiraMoneyFmt(f.income), spent: kiraMoneyFmt(f.spent), bal: kiraMoneyFmt(voiceRound2(f.income - f.spent)) }));
+      }
+      return done(voiceT("{when}: {inc} in, {spent} out.", { when: p.when, inc: kiraMoneyFmt(f.income), spent: kiraMoneyFmt(f.spent) }));
+    }
+
+    if (intent === "compare" && p.prev) {
+      const before = kiraFigures(p.prev).spent;
+      const line = kiraCompareLine(f.spent, before, p.prev.whenIn);
+      return done(`${voiceT("{when} you spent {spent}.", { when: p.when, spent: kiraMoneyFmt(f.spent) })}${line ? ` ${line}` : ""}`);
+    }
+
+    if (intent === "count") {
+      return done(trn(f.count, { one: "{when} you logged {n} spend, {spent} in total.", other: "{when} you logged {n} spends, {spent} in total." }, { when: p.when, spent: kiraMoneyFmt(f.spent) }));
+    }
+
+    if (intent === "avg") {
+      const days = Math.max(1, kiraDays(p.start, p.partial ? (p.upTo < p.end ? p.upTo : p.end) : p.end));
+      return done(voiceT("{when} you spent {spent}, about {avg} a day.", { when: p.when, spent: kiraMoneyFmt(f.spent), avg: kiraMoneyFmt(voiceRound2(f.spent / days)) }));
+    }
+
+    if (f.cats.length && f.spent > 0) {
+      return done(voiceT("{when} you spent {spent}. Top: {list}.", { when: p.when, spent: kiraMoneyFmt(f.spent), list: kiraTopList(f.cats) }));
+    }
+    return done(voiceT("{when} you spent {spent}.", { when: p.when, spent: kiraMoneyFmt(f.spent) }));
+  }
+
+  // The question is about money in a period, and its only digits are the
+  // period's ("last 3 months", "October 2025", "10月"): never a spend.
+  function voiceIsPeriodQuestion(raw) {
+    const t = String(raw || "").trim();
+    if (!t || !kiraResolvePeriod(t)) return false;
+    if (!voiceLooksLikeQuestion(t)) return false;
+    if (/\b(?:rm|myr|sgd|usd|s\$)\s*\d|\d\s*(?:rm|ringgit|sen)\b|\$\s*\d/i.test(t)) return false;
+    const rest = t.toLowerCase()
+      .replace(/20\d\d\s*年\s*\d{1,2}\s*月/g, " ")
+      .replace(/\d{1,2}\s*月/g, " ")
+      .replace(/\b20\d\d\b/g, " ")
+      .replace(/\b(?:last|past|previous)\s+3\s+months?\b|\b3\s+bulan\b|(?:过去|最近|近)\s*3\s*个月/g, " ");
+    return !/\d/.test(rest);
+  }
+
+  // The period figures the cloud gets at the top of the summary.
+  function kiraPeriodSummaryLines(p, q) {
+    const f = kiraFigures(p);
+    const fmt = kiraMoneyFmt;
+    const lines = [`Asked period: ${p.whenIn} (${p.start} to ${p.upTo && p.upTo < p.end ? p.upTo : p.end}). Spent ${fmt(f.spent)} (${f.count} spends ${fmt(f.daily)}${f.bills > 0 ? ` + Monthly bills ${fmt(f.bills)}` : ""}). Income ${fmt(f.income)}.${p.kind === "month" ? ` Balance ${fmt(voiceRound2(f.income - f.spent))}.` : ""}`];
+    if (f.cats.length) lines.push(`Asked period categories: ${f.cats.slice(0, 6).map((c) => `${c.name} ${fmt(c.amount)}`).join(", ")}`);
+    if (p.prev) {
+      const b = kiraFigures(p.prev);
+      lines.push(`Period before (${p.prev.whenIn}, ${p.prev.start} to ${p.prev.end}): spent ${fmt(b.spent)}, income ${fmt(b.income)}.`);
+    }
+    const category = kiraFindCategory(q);
+    const word = category ? "" : kiraFindWord(q);
+    if (category || word) {
+      const m = kiraFigures(p, category ? { category } : { word });
+      lines.push(category
+        ? `Asked category ${category} in that period: ${fmt(category === "Monthly bills" ? m.bills : m.matched)}`
+        : `Entries in that period whose note has "${word}": ${fmt(m.matched)} over ${m.matchedCount}`);
+    }
+    return lines;
+  }
+
+  function kiraLocalAnswer(question, snap, ctx) {
     const q = String(question || "").toLowerCase();
     const fmt = (n) => (typeof fmtMoney === "function" ? fmtMoney(n) : `RM ${Number(n || 0).toFixed(2)}`);
 
@@ -1709,6 +2231,11 @@
       };
     }
 
+    // Money in a period (offline engine): spends, top categories, a category,
+    // a word in the notes, income, money left, compare, count, average.
+    const money = kiraMoneyAnswer(question, ctx);
+    if (money) return money;
+
     // Not about money in Duitful: one friendly line back.
     if (!VOICE_TOPIC_RE.test(q)) {
       const words = q.replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
@@ -1730,26 +2257,41 @@
       };
     }
 
-    // Default: spending / balance summary for current month.
-    if (snap.topCats.length) {
-      const top = snap.topCats[0];
-      return {
-        reply: voiceT("This month you spent {spent} with {bal} left. Biggest category: {cat} ({top}).", {
-          spent: fmt(snap.spent),
-          bal: fmt(snap.balance),
-          cat: voiceT(top.name),
-          top: fmt(top.amount),
-        }),
-        actions: [{ kind: "open_reports", label: voiceT("Open Reports") }],
-      };
-    }
-    return {
-      reply: voiceT("This month you spent {spent} with {bal} left.", {
-        spent: fmt(snap.spent),
-        bal: fmt(snap.balance),
-      }),
+    // Default: what was spent in the month on screen.
+    return kiraMoneyAnswer("how much did I spend", null) || {
+      reply: voiceT("I can help with your money in Duitful — like what you spent this month, your debts or your tax relief."),
       actions: [{ kind: "open_reports", label: voiceT("Open Reports") }],
     };
+  }
+
+  // Kira's figures go in .amt spans (as text, never HTML) so hiding amounts
+  // hides them in the chat too and leaves the words around them.
+  function voiceMoneyRe() {
+    if (typeof fmtMoney !== "function") return null;
+    const sample = String(fmtMoney(1234.5));
+    const first = sample.search(/\d/);
+    const last = sample.length - 1 - [...sample].reverse().findIndex((c) => /\d/.test(c));
+    if (first < 0) return null;
+    const esc = (x) => x.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pre = esc(sample.slice(0, first));
+    const post = esc(sample.slice(last + 1));
+    if (!pre && !post) return null;
+    return new RegExp(`-?${pre ? `${pre}\\s?-?` : ""}\\d[\\d,.]*\\d${post ? `\\s?${post}` : ""}|-?${pre ? `${pre}\\s?` : ""}\\d${post ? `\\s?${post}` : ""}`, "g");
+  }
+  function voiceFillMoney(el, text) {
+    const re = voiceMoneyRe();
+    const s = String(text || "");
+    if (!re || !s) { el.textContent = s; return; }
+    let at = 0;
+    for (const m of s.matchAll(re)) {
+      if (m.index > at) el.appendChild(document.createTextNode(s.slice(at, m.index)));
+      const span = document.createElement("span");
+      span.className = "amt";
+      span.textContent = m[0];
+      el.appendChild(span);
+      at = m.index + m[0].length;
+    }
+    if (at < s.length) el.appendChild(document.createTextNode(s.slice(at)));
   }
 
   function renderVoiceThread() {
@@ -1767,7 +2309,8 @@
       row.className = `voice-turn voice-turn--${turn.role}`;
       const bubble = document.createElement("p");
       bubble.className = "voice-turn-text";
-      bubble.textContent = turn.text;
+      if (turn.role === "kira") voiceFillMoney(bubble, turn.text);
+      else bubble.textContent = turn.text;
       row.appendChild(bubble);
       if (turn.role === "kira" && Array.isArray(turn.actions) && turn.actions.length) {
         const chips = document.createElement("div");
@@ -1817,6 +2360,7 @@
 
   function clearVoiceThread() {
     voiceTurns = [];
+    voiceLastAsk = null;
     voiceClarify = null;
     voiceClarifyDone.clear();
     renderVoiceThread();
@@ -1836,7 +2380,12 @@
     voiceStatus(voiceT("Thinking…"), "");
 
     const snap = buildKiraLocalSnapshot();
-    const summary = buildKiraSummaryString(snap);
+    // The period this question is about (or the last money turn's, for a
+    // follow-up like "what about food?"): its figures lead the summary.
+    const asked = kiraResolvePeriod(q);
+    const ctx = voiceLastAsk;
+    const focusPeriod = asked || (ctx && ctx.period && q.split(/\s+/).length <= 6 ? ctx.period : null);
+    const summary = buildKiraSummaryString(snap, focusPeriod ? { period: focusPeriod, question: q } : null);
     const lang = (window.I18N && window.I18N.lang) || "en";
     const history = voiceTurns.slice(0, -1).slice(-VOICE_HISTORY_TURNS).map(voiceTurnLine);
 
@@ -1849,8 +2398,10 @@
       }
     }
     if (!answer) {
-      answer = kiraLocalAnswer(q, snap);
+      answer = kiraLocalAnswer(q, snap, ctx);
     }
+    if (answer.period) voiceLastAsk = { period: answer.period, intent: answer.intent || "total" };
+    else if (focusPeriod) voiceLastAsk = { period: focusPeriod, intent: (ctx && ctx.intent) || kiraIntent(q) };
     voiceAskBusy = false;
     const statusEl = document.getElementById("voice-status");
     if (statusEl && statusEl.dataset.tone !== "warn") voiceStatus("");
@@ -2335,6 +2886,13 @@
     const nav = voiceMatchLocalCommand(raw);
     if (nav) {
       voiceRunAction(nav);
+      return;
+    }
+
+    // "How much last 3 months?" / "October 2025": the digits are the period's.
+    if (voiceIsPeriodQuestion(raw)) {
+      renderVoicePreview(null);
+      voiceAskKira(raw);
       return;
     }
 
@@ -3325,6 +3883,7 @@
       if (!val) return;
       const nav = voiceMatchLocalCommand(val);
       if (nav) { voiceRunAction(nav); return; }
+      if (voiceIsPeriodQuestion(val)) { renderVoicePreview(null); voiceAskKira(val); return; }
       if (voiceCurrent && voiceCurrent.amount > 0) {
         voiceSaveConfirmed();
         return;
@@ -3344,6 +3903,14 @@
       input.addEventListener("input", () => {
         const val = input.value;
         voiceSyncTranscript(val);
+        // A money question whose digits are its period is never a spend.
+        if (voiceIsPeriodQuestion(val)) {
+          clearTimeout(timer);
+          clearTimeout(voiceAiTimer);
+          voiceAiGen++;
+          renderVoicePreview(null);
+          return;
+        }
         renderVoicePreview(parseVoiceEntry(val));
         clearTimeout(timer);
         clearTimeout(voiceAiTimer);
@@ -3397,6 +3964,11 @@
   window.voiceMatchLocalCommand = voiceMatchLocalCommand;
   window.voiceAskKira = voiceAskKira;
   window.kiraLocalAnswer = kiraLocalAnswer;
+  window.kiraMoneyAnswer = kiraMoneyAnswer;
+  window.kiraResolvePeriod = kiraResolvePeriod;
+  window.voiceIsPeriodQuestion = voiceIsPeriodQuestion;
+  window.buildKiraSummaryString = buildKiraSummaryString;
+  window.buildKiraLocalSnapshot = buildKiraLocalSnapshot;
   window.voiceClarifyMaybe = voiceClarifyMaybe;
   window.voiceClarifyAnswer = voiceClarifyAnswer;
   window.voiceOnSpeechLevel = voiceOnSpeechLevel;
