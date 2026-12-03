@@ -159,7 +159,7 @@ Full plan: [`assistant-update.md`](assistant-update.md).
 
 ---
 
-## 5. After 2.0: Customisable Home cards
+## 5. Customisable Home cards — shipped in v1.101.0
 
 Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax relief card, or debt remaining, or goal, or reports, or anything else."
 
@@ -180,7 +180,8 @@ Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax r
   - **Saved in the vault** (owner, 29 Nov), so the layout comes back after a restore. A missing layout means the default Home.
   - Tokens only. 360px in EN/MS/ZH, dark and Pastel. Reduced motion for drag-to-reorder, with up/down buttons as the accessible path.
   - One Kira per screen still holds.
-- **When:** after the 25 Dec launch (the freeze starts ~12 Dec).
+- **Shipped in v1.101.0** (`app/home-cards.js`), built before the freeze: all nine cards above, Edit Home (button + long press, never on Kira), ↑ / ↓ / remove / Reset, drag only with motion allowed, `state.homeLayout` in the vault and the CSV (`setting,homeLayout`). The default Home is unchanged until someone edits it.
+- **Later, if asked:** two small cards side by side on phones, per-card options beyond the goal picker.
 
 ---
 

@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-827ce5b3";
+const VERSION = "h-45acaad9";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=65d8250e",
-  "/app/script.js?v=eec9f55c",
+  "/app/styles.css?v=8396a633",
+  "/app/script.js?v=bee7f600",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=338643dd",
+  "/app/i18n-langs.js?v=33b3587f",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=547b55f9",
-  "/app/i18n-zh.js?v=0db4070c",
+  "/app/i18n-ms.js?v=9ea31414",
+  "/app/i18n-zh.js?v=37698f6c",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
@@ -51,9 +51,9 @@ const SHELL = [
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
   "/app/search.js?v=1723d81e",
-  "/app/csv.js?v=5a607cbd",
+  "/app/csv.js?v=4bdfbd00",
   "/app/reports.js?v=6b3b772b",
-  "/app/onboarding.js?v=58d870e8",
+  "/app/onboarding.js?v=aaaf954a",
   "/app/kira-seasons.js?v=84d7b80b",
   "/app/kira.js?v=37a63eb2",
   "/app/streak.js?v=95d27c9c",
@@ -65,6 +65,7 @@ const SHELL = [
   "/app/pro.js?v=c4217d17",
   "/app/ocr.js?v=d135377e",
   "/app/kira-bubble.js?v=bfd7e374",
+  "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
   "/app/theme-boot.js?v=68fa9ffd",
   // Brand marks: tiny (0.3–3 KB each) and drawn on the Debts tab, so they are

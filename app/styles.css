@@ -12823,3 +12823,76 @@ dialog.voice-stage #voice-save:disabled:hover {
   20% { transform: scale(1.12); }
   40% { transform: none; }
 }
+
+/* ---------- Home cards (1.101.0, home-cards.js) ----------
+   The optional dashboard cards are ordinary cards: a title, one figure in
+   tabular Inter (the serif stays the balance's), hairline-free rows and the
+   same quiet link button as Today and Top spending. A removed built-in card
+   is .home-off (its own render keeps toggling `hidden`). */
+#tab-dashboard > .home-off { display: none !important; }
+.home-card { cursor: pointer; }
+.home-card .card-head { gap: 0.5rem; }
+.home-card .card-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.home-card-sub { flex: none; }
+.home-card-fig-line { margin: 0.15rem 0 0.2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; }
+.home-card-cap { color: var(--muted); font-size: 0.85rem; }
+.home-card-fig { font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.home-card-fig.is-neg { color: var(--loss); }
+.home-card-line { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--ink2); overflow-wrap: anywhere; }
+.home-card-meta { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+.home-card-empty { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.92rem; }
+.home-card-rows { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.home-card-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; align-items: baseline; }
+.home-card-name { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-card-val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.home-card-val .home-card-meta { font-weight: 400; }
+.home-card-row.is-over .home-card-val { color: var(--loss); }
+.home-card-row.is-over .home-cat-bar > span { background: var(--loss); }
+.home-card-recap { font-size: 0.95rem; }
+.home-card-goal .saving-card { margin: 0.25rem 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.home-card .today-links { margin-top: 0.6rem; }
+
+/* The Edit Home button: quiet, the last thing on Home, the whole row. */
+.home-edit-row { grid-column: 1 / -1; display: flex; justify-content: center; margin: 0.25rem 0 0.5rem; }
+.home-edit-btn { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 1rem; color: var(--ink2); }
+.home-edit-btn svg { width: 18px; height: 18px; flex: none; }
+
+/* The sheet. */
+.home-edit-dialog { max-width: 440px; }
+.home-edit-dialog .card-head { display: flex; align-items: center; justify-content: space-between; }
+.home-edit-dialog .card-head h2 { margin: 0; }
+.home-edit-sub { margin: 0; }
+.home-edit-h { margin: 0.6rem 0 0.1rem; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.home-edit-list, .home-edit-add { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.home-edit-row-item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem;
+  padding: 0.45rem 0; border-bottom: 0.5px solid var(--line);
+  background: var(--card);
+}
+.home-edit-row-item:last-child { border-bottom: 0; }
+.home-edit-name { flex: 1 1 8rem; min-width: 0; font-weight: 500; overflow-wrap: anywhere; display: flex; flex-direction: column; }
+.home-edit-fixed { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+.home-edit-goal { flex: 1 1 100%; order: 3; min-height: 44px; }
+.home-edit-btns { display: flex; gap: 0.3rem; flex: none; margin-left: auto; }
+.home-edit-btns .icon-btn { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; }
+.home-edit-btns .icon-btn svg { width: 18px; height: 18px; }
+.home-edit-btns .icon-btn:disabled { opacity: 0.35; cursor: default; }
+.home-edit-remove { color: var(--ink2); }
+.home-edit-grip { flex: none; width: 28px; min-height: 44px; display: grid; place-items: center; color: var(--muted); cursor: grab; touch-action: none; }
+.home-edit-grip svg { width: 18px; height: 18px; }
+.home-edit-row-item.is-dragging { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); border-radius: var(--r-sm); position: relative; z-index: 1; }
+.home-edit-addbtn { width: 100%; display: flex; align-items: center; gap: 0.5rem; min-height: 44px; margin: 0.2rem 0; text-align: left; justify-content: flex-start; }
+.home-edit-addbtn svg { width: 18px; height: 18px; flex: none; }
+.home-edit-addbtn span { min-width: 0; overflow-wrap: anywhere; }
+.home-edit-none { margin: 0.2rem 0; }
+.home-edit-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.home-edit-reset { min-height: 44px; padding: 0 0.25rem; font: inherit; font-size: 0.9rem; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; cursor: pointer; }
+.home-edit-reset[hidden] { display: none; }
+.home-edit-foot .primary { margin-left: auto; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .home-edit-grip { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-edit-row-item { transition: box-shadow var(--dur-fast, 150ms) var(--ease-out, ease); }
+  .home-edit-row-item.is-dragging { transform: scale(1.01); }
+}

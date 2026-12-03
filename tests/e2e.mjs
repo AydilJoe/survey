@@ -15573,6 +15573,8 @@ check('the brand catalogue makes no network calls at all',
     t.skipped = [bill.id];
     state.tax = coerceTax(t);
     state.milestones = { 'paid-1k': todayISO() };
+    // 1.101.0: an edited Home (a goal card keeps its goal id).
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: [{ id: 'debts' }, { id: 'hero' }, { id: 'today' }, { id: 'goal', opts: { goalId: goal.id } }, { id: 'networth' }] });
     save(); renderAll();
   };
   // Every figure a person reads (Home, Debts, Reports, Savings), each month's
@@ -15608,7 +15610,7 @@ check('the brand catalogue makes no network calls at all',
       wallets: state.wallets, walletMoves: state.walletMoves.map(({ id, ...m }) => m), walletLast: state.walletLast,
       monthlyMinSums: state.monthlyMinSums, extraMonthly: state.extraMonthly, ownAccounts: state.ownAccounts,
       aiEnabled: state.aiEnabled, currency: state.currency, shariah: { ...state.shariah, history: state.shariah.history.map(({ id, ...h }) => h) },
-      investPlan: state.investPlan, milestones: state.milestones,
+      investPlan: state.investPlan, milestones: state.milestones, homeLayout: state.homeLayout,
       split: { ...state.split, names: undefined, meAsked: undefined },
       tax: { ...state.tax, deltaSince: undefined, prompted: undefined, claims: state.tax.claims.map(({ id, ...c }) => c) },
     }, (k, v) => (drop.has(k) ? undefined : v)));
@@ -15759,6 +15761,7 @@ check('the brand catalogue makes no network calls at all',
     // walks the older streak chip.
     markNewFeatureSeen('kira-chat');
     markNewFeatureSeen('money-out-savings');
+    markNewFeatureSeen('edit-home'); // 1.101.0 has its own check
     state.income.push({ id: 'fs1', name: 'Salary', amount: 4000, month: '2026-11' });
     state.lastSeenVersion = '1.60.0';
     initFeatureSpotlights();
@@ -21970,7 +21973,9 @@ check('the brand catalogue makes no network calls at all',
     closeWays.safe && closeWays.skipClosed && closeWays.reopened && escClosed, JSON.stringify({ closeWays, escClosed }));
 
   // 4) A later session: never twice, no What's new, the "New" chips appear
-  //    (Kira chat first, landing on the bubble), and no menu hint.
+  //    (Kira chat first, landing on the bubble), and no menu hint. The newer
+  //    Edit Home chip (1.101.0) is checked in its own block.
+  await A.p.evaluate(() => markNewFeatureSeen('edit-home'));
   await A.p.reload();
   await A.p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
   await A.p.waitForTimeout(1500);
@@ -22117,6 +22122,435 @@ check('the brand catalogue makes no network calls at all',
     && ms.lapsedMs === '🥺 Dah berhenti jejak perbelanjaan ke?' && zh.lapsedZh === '🥺 你是不是放弃记账了？',
     JSON.stringify({ lapsed, ms: ms.lapsedMs, zh: zh.lapsedZh }));
   check('v1.100.0: no page errors in the welcome / lapsed suite', wErr.length === 0, JSON.stringify(wErr));
+}
+
+/* ── Customisable Home cards (1.101.0, home-cards.js) ───────────────────────
+   The default Home is exactly the 1.100.0 glance until the person edits it;
+   every optional card shows its own tab's figure, hides it with amounts off
+   and opens its tab; ↑ / ↓ / remove / reset; the layout lives in the vault,
+   survives a reload and a CSV round trip; a long press opens the sheet and
+   holding Kira on Home is still Talk. */
+{
+  const hErr = [];
+  const HOME_ORDER_1100 = ['feature-spot-bar', 'trial-banner', 'kira-recap-card', 'update-banner', 'kira-greet', 'empty-welcome', 'home-hero',
+    'pending-card', 'today-card', 'upcoming-card', 'home-cats', 'rs-home', 'stmt-nudge', 'reminder-ask', 'capture-intro', 'tax-intro', 'ai-intro', 'home-edit-row'];
+  const openH = async (vp = { width: 390, height: 844 }, init) => {
+    const ctx = await b.newContext({ viewport: vp, acceptDownloads: true });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => hErr.push(e.message));
+    p.on('dialog', (d) => d.accept());
+    if (init) await p.addInitScript(init.fn, init.arg);
+    await p.goto(`${BASE}/app/index.html`);
+    await p.waitForTimeout(500);
+    await p.click('#btn-start-open');
+    await p.waitForTimeout(1200);
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+    return { ctx, p };
+  };
+  const settle = async (p) => { await p.waitForTimeout(1300); await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach((d) => d.close())); };
+  const order = () => [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey);
+  const SEED = () => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const m0 = currentMonthISO(), m1 = shiftMonth(m0, -1);
+    const d = (m, day) => `${m}-${String(day).padStart(2, '0')}`;
+    state.currency = 'MYR';
+    state.debts.push({ id: 'hd1', name: 'Visa Platinum', balance: 4200, apr: 18, minPayment: 250, dueDay: 20, kind: 'standard' });
+    state.debts.push(coerceDebt({ id: 'hd2', name: 'Car financing', balance: 28000, apr: 0, minPayment: 700, dueDay: 1, kind: 'islamic', contract: 'murabahah', principal: 40000, totalProfit: 8000, tenureMonths: 72 }));
+    state.savings.push({ id: 'hg1', createdAt: Date.now(), name: 'Emergency fund', target: 10000, current: 3800 });
+    state.savings.push({ id: 'hg2', createdAt: Date.now(), name: 'Raya trip', target: 3000, current: 900 });
+    state.budgetPools.push({ id: 'hp1', name: 'Makan', limit: 800, color: POOL_COLORS[1], active: true, rollover: false, monthlyLimits: {}, createdAt: Date.now() - 90 * 864e5 });
+    walletSave({ name: 'Maybank', type: 'bank', provider: 'maybank', opening: 2400, openingDate: d(m1, 1) });
+    walletSave({ name: 'Touch n Go', type: 'ewallet', opening: 120, openingDate: d(m1, 1) });
+    for (const m of [m1, m0]) {
+      state.income.push({ id: uid(), name: 'Salary', amount: 6200, month: m, day: 25, repeatNext: true });
+      state.expenses.push({ id: uid(), name: 'Rent', amount: 1400, month: m, day: 28, repeatNext: true });
+    }
+    const ent = (o) => { const e = { id: uid(), createdAt: Date.now(), note: '', ...o }; state.dailyExpenses.push(e); return e; };
+    ent({ kind: 'expense', date: d(m0, 1), amount: 230, category: 'Groceries', note: 'Lotus', budgetPoolId: 'hp1', budgetPoolName: 'Makan' });
+    ent({ kind: 'expense', date: d(m1, 1), amount: 300, category: 'Groceries', note: 'Lotus' });
+    const bill = ent({ kind: 'expense', date: d(m0, 1), amount: 90, category: 'Food', note: 'Dinner' });
+    splitOutList().push(coerceSplitOut({ id: 'hs1', kind: 'split', title: 'Dinner', date: d(m0, 1), total: 90, expenseId: bill.id,
+      people: [{ id: splitShortId(), name: 'Siti', amount: 30, status: 'open', repayments: [] }, { id: splitShortId(), name: 'Ali', amount: 30, status: 'open', repayments: [] }] }));
+    state.investments.push(coerceInvestment({ name: 'ASB', kind: 'balance', account: 'ASB', balance: 5000, valuations: [], flows: [] }));
+    const t = taxState(); t.enabled = true; t.pack = 'MYS'; t.year = new Date().getFullYear();
+    t.claims.push({ id: uid(), relief: 'lifestyle', sub: '', amount: 1200, date: d(m0, 1), entryId: '', note: 'laptop', receiptId: '', docIds: [] });
+    t.figures[String(t.year)] = { pcb: 3000, epf: 7920, income: 74400 };
+    state.tax = coerceTax(t);
+    state.streak = { ...coerceStreak(state.streak), enabled: true };
+    save(); renderAll();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  };
+
+  // 1) Default Home: the 1.100.0 order, untouched, for a fresh vault and for
+  //    an existing vault with no homeLayout key.
+  const A = await openH();
+  const fresh = await A.p.evaluate(order);
+  await A.p.evaluate(SEED);
+  await settle(A.p);
+  const seeded = await A.p.evaluate(() => {
+    const keep = JSON.parse(JSON.stringify(state));
+    delete keep.homeLayout;
+    const coerced = coerceState(keep).homeLayout;
+    return { order: [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey), layout: state.homeLayout, coerced,
+      dyn: document.querySelectorAll('[data-home-dyn]').length, off: document.querySelectorAll('.home-off').length,
+      editBtn: !!document.getElementById('btn-edit-home') && getComputedStyle(document.getElementById('home-edit-row')).display !== 'none' };
+  });
+  check('v1.101.0 Home cards: the default Home keeps the 1.100.0 order exactly (banners, welcome, balance, pending, Today, Upcoming, Top spending, then the notices) for a fresh vault and a vault with data, with Edit Home last',
+    JSON.stringify(fresh) === JSON.stringify(HOME_ORDER_1100) && JSON.stringify(seeded.order) === JSON.stringify(HOME_ORDER_1100) && seeded.editBtn,
+    JSON.stringify({ fresh, seeded: seeded.order }));
+  check('v1.101.0 Home cards: an existing vault without homeLayout loads as the default (null), with no extra card and nothing hidden',
+    seeded.layout === null && seeded.coerced === null && seeded.dyn === 0 && seeded.off === 0, JSON.stringify(seeded));
+  const coerce = await A.p.evaluate(() => ({
+    junk: [coerceHomeLayout('x'), coerceHomeLayout({ v: 1 }), coerceHomeLayout([])],
+    noHero: coerceHomeLayout({ v: 1, cards: [{ id: 'debts' }, { id: 'nope' }, { id: 'debts' }, { id: 'goal', opts: { goalId: 'a' } }, { id: 'goal', opts: { goalId: 'a' } }, { id: 'goal', opts: { goalId: 'b' } }] }),
+  }));
+  check('v1.101.0 Home cards: coerce drops unknown ids and repeats, keeps one card per goal, puts the balance back when missing; anything unreadable is the default',
+    coerce.junk.every((x) => x === null) && JSON.stringify(coerce.noHero.cards) === JSON.stringify([{ id: 'hero' }, { id: 'debts' }, { id: 'goal', opts: { goalId: 'a' } }, { id: 'goal', opts: { goalId: 'b' } }]),
+    JSON.stringify(coerce));
+
+  // 2) Add every optional card through the sheet.
+  await A.p.click('#btn-edit-home');
+  await A.p.waitForTimeout(200);
+  const sheet0 = await A.p.evaluate(() => ({
+    open: document.getElementById('home-edit-dialog').open,
+    rows: [...document.querySelectorAll('#home-edit-list [data-home-row]')].map((r) => r.dataset.homeRow),
+    heroRemove: !!document.querySelector('#home-edit-list [data-home-row="hero"] [data-home-act="remove"]'),
+    otherRemove: document.querySelectorAll('#home-edit-list [data-home-act="remove"]').length,
+    resetHidden: document.getElementById('home-edit-reset').hidden,
+  }));
+  check('v1.101.0 Edit Home: the sheet lists the four default cards with ↑ / ↓; the balance has no remove button, the others do; Reset hides while Home is the default',
+    sheet0.open && JSON.stringify(sheet0.rows) === '["hero","today","upcoming","cats"]' && !sheet0.heroRemove && sheet0.otherRemove === 3 && sheet0.resetHidden, JSON.stringify(sheet0));
+  for (const id of ['tax', 'debts', 'goal', 'report', 'wallets', 'pools', 'streak', 'owed', 'networth']) {
+    await A.p.click(`#home-edit-add [data-home-add="${id}"]`);
+    await A.p.waitForTimeout(80);
+  }
+  await A.p.evaluate(() => document.getElementById('home-edit-dialog').close());
+  await A.p.evaluate(() => renderAll());
+  const figs = await A.p.evaluate(() => {
+    const card = (k) => document.querySelector(`#tab-dashboard > [data-home-key="${k}"]`);
+    const raw = (k) => (card(k)?.innerText || '').replace(/\s+/g, '');
+    // Whitespace-blind: money carries a no-break space.
+    const txt = (k) => ({ includes: (x) => raw(k).includes(String(x).replace(/\s+/g, '')) });
+    const year = taxYear();
+    const s = taxSummary(year);
+    const g = state.savings.find((x) => x.id === 'hg1');
+    const f = recapFacts();
+    const pool = state.budgetPools.find((p) => p.id === 'hp1');
+    const m = currentMonthISO();
+    const st = computeStreak(state);
+    const sp = splitTotals();
+    const net = savingsTotals().current + investmentsTotals().total + activeWallets().reduce((a, w) => a + walletBalance(w), 0) - debtTotals(state.debts).total;
+    return {
+      layout: state.homeLayout.cards.map((c) => c.id),
+      tax: txt('tax').includes(fmtMoney(s.claimedTotal)) && txt('tax').includes(taxDateLabel(taxFilingFor(year).deadline)),
+      debts: txt('debts').includes(document.getElementById('hero-debt-glance-total').textContent) && txt('debts').includes(debtFreeEtaText())
+        && document.getElementById('hero-debt-glance-meta').textContent.includes(debtFreeEtaText()),
+      goal: txt('goal:hg1').includes(fmtMoney(g.current)) && txt('goal:hg1').includes('38%') && txt('goal:hg1').includes(g.name),
+      report: card('report')?.querySelector('.recap-text')?.textContent === recapTemplate(f),
+      wallets: activeWallets().every((w) => txt('wallets').includes(w.name) && txt('wallets').includes(fmtMoney(walletBalance(w)))),
+      pools: txt('pools').includes(fmtMoney(effectiveLimit(pool, m) - poolUsageInMonth(pool.id, m))),
+      streak: txt('streak').includes(trn(st.current, '{n} day', '{n} days')),
+      owed: txt('owed').includes(fmtMoney(sp.owedToYou)) && sp.owedToYou === 60,
+      networth: txt('networth').includes(fmtMoney(net)),
+      kira: [...document.querySelectorAll('[data-home-dyn] svg.kira')].length,
+      noForms: document.querySelectorAll('[data-home-dyn] input, [data-home-dyn] form').length,
+      after: [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey),
+    };
+  });
+  check('v1.101.0 Home cards: Tax, Debts, Goal, Report, Wallets, Pools, Streak, Who owes you and Net worth show the same figures as their own tabs (tax claimed + filing deadline, the hero\'s debt total and debt-free date, the goal\'s progress, the recap template, every wallet balance, the pool\'s left, the streak, the open split total, savings + investments + wallets − debts)',
+    ['tax', 'debts', 'goal', 'report', 'wallets', 'pools', 'streak', 'owed', 'networth'].every((k) => figs[k] === true), JSON.stringify(figs));
+  check('v1.101.0 Home cards: the new cards sit after Top spending and before the notices, with no Kira and no form on them',
+    JSON.stringify(figs.after.slice(0, 11)) === JSON.stringify(HOME_ORDER_1100.slice(0, 11))
+    && figs.after.indexOf('networth') < figs.after.indexOf('rs-home') && figs.after.indexOf('tax') > figs.after.indexOf('home-cats') && figs.kira === 0 && figs.noForms === 0,
+    JSON.stringify(figs.after));
+  // Hidden amounts.
+  const leaks = await A.p.evaluate(() => {
+    document.body.classList.add('private');
+    const MONEY = /RM\s? ?[\d,]+\.\d{2}/;
+    const found = [];
+    for (const root of document.querySelectorAll('#tab-dashboard > [data-home-dyn]')) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walk.nextNode())) {
+        const txt = n.textContent.replace(/ /g, ' ').trim();
+        if (!MONEY.test(txt)) continue;
+        const el = n.parentElement;
+        if (!el.getClientRects().length) continue;
+        let a = el, blurred = false;
+        while (a && a !== document.body) { if (/blur\(/.test(getComputedStyle(a).filter || '')) { blurred = true; break; } a = a.parentElement; }
+        if (!blurred) found.push(root.dataset.homeKey + ' :: ' + txt.slice(0, 40));
+      }
+    }
+    document.body.classList.remove('private');
+    return found;
+  });
+  check('v1.101.0 Home cards: with amounts hidden no ringgit is legible on any new card', leaks.length === 0, JSON.stringify(leaks));
+  // Each card's tap opens its own tab (or the streak sheet).
+  const taps = await A.p.evaluate(async () => {
+    const want = { tax: 'tax', debts: 'debts', 'goal:hg1': 'savings', report: 'reports', wallets: 'savings', pools: 'flow', owed: 'debts', networth: 'savings' };
+    const out = {};
+    for (const [k, tab] of Object.entries(want)) {
+      document.getElementById('tabbtn-dashboard').click();
+      await new Promise((r) => setTimeout(r, 30));
+      document.querySelector(`#tab-dashboard > [data-home-key="${k}"] .card-head`).click();
+      await new Promise((r) => setTimeout(r, 30));
+      out[k] = document.getElementById('tab-' + tab).classList.contains('active');
+    }
+    document.getElementById('tabbtn-dashboard').click();
+    await new Promise((r) => setTimeout(r, 30));
+    document.querySelector('#tab-dashboard > [data-home-key="streak"] [data-home-open="streak"]').click();
+    out.streak = document.getElementById('streak-dialog').open;
+    document.getElementById('streak-dialog').close();
+    return out;
+  });
+  check('v1.101.0 Home cards: a tap on a card opens its tab (Tax, Debts, Savings, Reports, Monthly) and the streak card opens the streak sheet',
+    Object.values(taps).every(Boolean), JSON.stringify(taps));
+  // Tax off: one line that opens Tax.
+  const taxOff = await A.p.evaluate(() => {
+    taxState().enabled = false; renderAll();
+    const c = document.querySelector('#tab-dashboard > [data-home-key="tax"]');
+    const r = { text: c.innerText, btn: c.querySelector('[data-go-tab="tax"]')?.textContent };
+    taxState().enabled = true; save(); renderAll();
+    return r;
+  });
+  check('v1.101.0 Home cards: with tax tracking off the Tax card is one line and a "Start tracking tax" button to the Tax page',
+    /Not tracking tax relief yet/.test(taxOff.text) && taxOff.btn === 'Start tracking tax' && !/RM/.test(taxOff.text), JSON.stringify(taxOff));
+
+  // 3) ↑ / ↓ / remove / reset.
+  await A.p.evaluate(() => { document.getElementById('tabbtn-dashboard').click(); openHomeEdit(); });
+  await A.p.waitForTimeout(150);
+  const moves = await A.p.evaluate(() => {
+    const ids = () => state.homeLayout.cards.map((c) => c.id === 'goal' ? 'goal' : c.id);
+    const click = (key, act) => document.querySelector(`#home-edit-list [data-home-row="${key}"] [data-home-act="${act}"]`).click();
+    const dom = () => [...document.getElementById('tab-dashboard').children].filter((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none').map((el) => el.dataset.homeKey);
+    click('debts', 'up');
+    const up = ids().indexOf('debts') === ids().indexOf('tax') - 1;
+    const focusKept = document.activeElement?.dataset.homeAct === 'up' && document.activeElement?.dataset.key === 'debts';
+    click('today', 'down');
+    const down = ids().indexOf('today') === 2 && ids()[1] === 'upcoming';
+    click('debts', 'up'); click('debts', 'up'); click('debts', 'up'); click('debts', 'up');
+    const firstDebts = ids()[0] === 'debts';
+    const domFirst = dom()[0] === 'debts' && document.querySelector('#tab-dashboard > [data-home-key="debts"]').nextElementSibling.id === 'pending-card';
+    click('cats', 'remove');
+    const removed = !ids().includes('cats') && document.getElementById('home-cats').classList.contains('home-off') && getComputedStyle(document.getElementById('home-cats')).display === 'none';
+    renderHomeCats(); // its own render toggles hidden; it stays off
+    const staysOff = getComputedStyle(document.getElementById('home-cats')).display === 'none';
+    const backInAdd = !!document.querySelector('#home-edit-add [data-home-add="cats"]');
+    click('wallets', 'remove');
+    const dynGone = !document.querySelector('#tab-dashboard > [data-home-key="wallets"]');
+    const heroNoRemove = !document.querySelector('[data-home-row="hero"] [data-home-act="remove"]');
+    return { up, focusKept, down, firstDebts, domFirst, removed, staysOff, backInAdd, dynGone, heroNoRemove, live: document.getElementById('home-edit-live').textContent, ids: ids(), dom: dom() };
+  });
+  check('v1.101.0 Edit Home: ↑ / ↓ reorder live (focus stays on the button), a card moved first sits where the balance did; remove hides a built-in card for good (its own render can\'t bring it back), drops an optional one and offers it again under Add a card; the balance can\'t be removed',
+    Object.entries(moves).filter(([k]) => !['live', 'ids', 'dom'].includes(k)).every(([, v]) => v === true), JSON.stringify(moves));
+  // Persist across reload (vault).
+  const savedIds = await A.p.evaluate(() => JSON.stringify(state.homeLayout));
+  await A.p.waitForTimeout(400);
+  await A.p.reload();
+  await A.p.waitForTimeout(2000);
+  const reloaded = await A.p.evaluate(() => ({ layout: JSON.stringify(state.homeLayout),
+    dom: [...document.getElementById('tab-dashboard').children].filter((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none').map((el) => el.dataset.homeKey) }));
+  check('v1.101.0 Edit Home: the layout is saved in the vault and Home comes back the same after a reload',
+    reloaded.layout === savedIds && reloaded.dom[0] === 'debts' && !reloaded.dom.includes('cats') && !reloaded.dom.includes('wallets'), JSON.stringify({ savedIds, reloaded }));
+  // CSV export → import into a fresh profile.
+  await A.p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); state.homeLayout.cards.push({ id: 'goal', opts: { goalId: 'hg2' } }); save(); renderAll(); });
+  const csvText = await A.p.evaluate(() => toCSV());
+  const layoutA = await A.p.evaluate(() => JSON.stringify(state.homeLayout));
+  const B = await openH();
+  await B.p.evaluate(() => document.getElementById('tabbtn-data').click());
+  await B.p.setInputFiles('#file-import', { name: 'duitful.csv', mimeType: 'text/csv', buffer: Buffer.from(csvText) });
+  await B.p.waitForTimeout(900);
+  const imported = await B.p.evaluate((csv) => {
+    const keep = state.homeLayout;
+    state.homeLayout = { v: 1, cards: [{ id: 'nope' }, { id: 'debts' }, { id: 'streak' }] };
+    const withUnknown = toCSV();
+    state.homeLayout = keep;
+    const withoutRow = csv.split('\n').filter((l) => !l.startsWith('setting,homeLayout,')).join('\n');
+    return { layout: JSON.stringify(state.homeLayout), row: /\nsetting,homeLayout,/.test(csv),
+      unknown: fromCSV(withUnknown).homeLayout, without: fromCSV(withoutRow).homeLayout };
+  }, csvText);
+  check('v1.101.0 Home cards: the layout rides in the CSV as setting,homeLayout and comes back identical in a fresh profile; unknown ids are dropped (balance put back), and a file without the row is the default Home',
+    imported.row && imported.layout === layoutA && imported.without === null
+    && imported.unknown && imported.unknown.cards[0].id === 'hero' && !imported.unknown.cards.some((c) => c.id === 'nope'),
+    JSON.stringify({ layoutA, imported }));
+  await B.ctx.close();
+  // Reset to default puts the markup back exactly.
+  const reset = await A.p.evaluate(async () => {
+    openHomeEdit();
+    document.getElementById('home-edit-reset').click();
+    await new Promise((r) => setTimeout(r, 50));
+    const r = { layout: state.homeLayout, order: [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey),
+      off: document.querySelectorAll('.home-off').length, dyn: document.querySelectorAll('[data-home-dyn]').length,
+      rows: [...document.querySelectorAll('#home-edit-list [data-home-row]')].map((x) => x.dataset.homeRow) };
+    document.getElementById('home-edit-dialog').close();
+    return r;
+  });
+  check('v1.101.0 Edit Home: Reset to default clears the layout and puts Home back in the 1.100.0 order, nothing hidden and no extra card',
+    reset.layout === null && JSON.stringify(reset.order) === JSON.stringify(HOME_ORDER_1100) && reset.off === 0 && reset.dyn === 0 && JSON.stringify(reset.rows) === '["hero","today","upcoming","cats"]',
+    JSON.stringify(reset));
+
+  // 4) Long press on a card opens the sheet (and its release click is
+  //    swallowed); a short tap does nothing; holding Kira on Home is Talk.
+  const box = (sel) => A.p.evaluate((s) => { const el = document.querySelector(s); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.left + 20, y: r.top + 20 }; }, sel);
+  await settle(A.p);
+  await A.p.evaluate(() => { document.getElementById('tabbtn-dashboard').click(); });
+  let bx = await box('#home-cats .card-head');
+  await A.p.mouse.move(bx.x, bx.y); await A.p.mouse.down(); await A.p.waitForTimeout(200); await A.p.mouse.up();
+  await A.p.waitForTimeout(150);
+  const shortTap = await A.p.evaluate(() => document.getElementById('home-edit-dialog').open);
+  bx = await box('#home-cats .card-head');
+  await A.p.mouse.move(bx.x, bx.y); await A.p.mouse.down(); await A.p.waitForTimeout(700);
+  const longOpen = await A.p.evaluate(() => ({ open: document.getElementById('home-edit-dialog').open, focus: document.activeElement?.closest('[data-home-row]')?.dataset.homeRow }));
+  await A.p.mouse.up();
+  await A.p.waitForTimeout(150);
+  const afterUp = await A.p.evaluate(() => { const o = document.getElementById('home-edit-dialog').open; document.getElementById('home-edit-dialog').close(); return o; });
+  check('v1.101.0 Edit Home: a long press (500 ms) on a card opens the sheet on that card and stays open when the finger lifts; a short tap does not',
+    !shortTap && longOpen.open && longOpen.focus === 'cats' && afterUp, JSON.stringify({ shortTap, longOpen, afterUp }));
+  await A.ctx.close();
+
+  const K = await openH();
+  const kiraHold = await (async () => {
+    const kb = await K.p.evaluate(() => {
+      document.getElementById('tabbtn-dashboard').click();
+      const el = document.querySelector('#today-kira svg.kira .kira-body');
+      if (!el) return null;
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    if (!kb) return { kb: null };
+    await K.p.mouse.move(kb.x, kb.y); await K.p.mouse.down(); await K.p.waitForTimeout(800);
+    const r = await K.p.evaluate(() => ({ voice: document.getElementById('voice-dialog').open, edit: document.getElementById('home-edit-dialog').open }));
+    await K.p.mouse.up();
+    await K.p.waitForTimeout(200);
+    return r;
+  })();
+  check('v1.101.0 Edit Home: holding Kira on Home still opens Talk, never the Edit Home sheet', kiraHold.voice === true && kiraHold.edit === false, JSON.stringify(kiraHold));
+  await K.ctx.close();
+
+  // 5) 360px in EN / MS / ZH, dark and Pastel, with every card added (and the
+  //    sheet open); reduced motion has no drag handle.
+  const sticks = () => {
+    const out = [];
+    const vw = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > vw + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth} > ${vw})`);
+    const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+    const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} "${(el.textContent || '').trim().slice(0, 30)}"`;
+    for (const card of document.querySelectorAll('#tab-dashboard > .card, #tab-dashboard > .hero-card, #home-edit-row, dialog[open]')) {
+      if (!vis(card)) continue;
+      const cr = card.getBoundingClientRect();
+      for (const el of card.querySelectorAll('*')) {
+        if (!vis(el) || el.closest('select, svg, .sr-only, [aria-hidden="true"]')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.right > cr.right + 1.5 || r.left < cr.left - 1.5) out.push(`${name(el)} outside ${name(card)}`);
+      }
+    }
+    return [...new Set(out)];
+  };
+  const ALL = () => {
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: ['hero', 'today', 'upcoming', 'cats', 'tax', 'debts', 'goal', 'report', 'wallets', 'pools', 'streak', 'owed', 'networth'].map((id) => (id === 'goal' ? { id, opts: { goalId: 'hg1' } } : { id })) });
+    save(); renderAll();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  };
+  const miss = [];
+  for (const [lang, theme, dark] of [['en', '', false], ['ms', '', false], ['zh', '', false], ['en', '', true], ['ms', 'pastel', false], ['zh', 'pastel', false]]) {
+    const L = await openH({ width: 360, height: 780 }, { fn: ([l, t]) => { localStorage.setItem('duitful.lang', l); if (t) localStorage.setItem('duit-tracker.theme', t); }, arg: [lang, theme] });
+    if (dark) await L.p.emulateMedia({ colorScheme: 'dark' });
+    await L.p.evaluate(SEED);
+    await L.p.evaluate(ALL);
+    await settle(L.p);
+    await L.p.waitForTimeout(200);
+    (await L.p.evaluate(sticks)).forEach((x) => miss.push(`${lang}${theme ? '/' + theme : ''}${dark ? '/dark' : ''} Home: ${x}`));
+    const nCards = await L.p.evaluate(() => document.querySelectorAll('[data-home-dyn]').length);
+    if (nCards !== 9) miss.push(`${lang}: ${nCards} new cards`);
+    await L.p.evaluate(() => openHomeEdit());
+    await L.p.waitForTimeout(150);
+    (await L.p.evaluate(sticks)).forEach((x) => miss.push(`${lang}${theme ? '/' + theme : ''}${dark ? '/dark' : ''} sheet: ${x}`));
+    if (lang === 'ms') {
+      const words = await L.p.evaluate(() => ({ btn: document.querySelector('#btn-edit-home span').textContent, title: document.getElementById('home-edit-title').textContent }));
+      if (words.btn !== 'Ubah suai Utama' || words.title !== 'Ubah suai Utama') miss.push('ms words ' + JSON.stringify(words));
+    }
+    if (lang === 'zh') {
+      const words = await L.p.evaluate(() => document.querySelector('#tab-dashboard > [data-home-key="networth"] h2').textContent);
+      if (words !== '净资产') miss.push('zh words ' + words);
+    }
+    await L.ctx.close();
+  }
+  check('v1.101.0 Home cards: at 360px in English, Malay and Chinese, dark and Pastel, every card on Home and the Edit Home sheet fit (nothing sticks out, no sideways scroll), in each language\'s words',
+    miss.length === 0, JSON.stringify(miss.slice(0, 12)));
+  // iPad (rail, two columns) and desktop (sidebar, three columns), with a
+  // card moved above the balance.
+  const wideMiss = [];
+  for (const vp of [{ width: 820, height: 1180 }, { width: 1366, height: 1024 }]) {
+    const W = await openH(vp);
+    await W.p.evaluate(SEED);
+    await W.p.evaluate(ALL);
+    await W.p.evaluate(() => { state.homeLayout.cards = [{ id: 'debts' }, ...state.homeLayout.cards.filter((c) => c.id !== 'debts')]; save(); renderAll(); });
+    await settle(W.p);
+    (await W.p.evaluate(sticks)).forEach((x) => wideMiss.push(`${vp.width}: ${x}`));
+    const first = await W.p.evaluate(() => [...document.getElementById('tab-dashboard').children].find((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none')?.dataset.homeKey);
+    if (first !== 'debts') wideMiss.push(`${vp.width}: first card ${first}`);
+    await W.ctx.close();
+  }
+  check('v1.101.0 Home cards: on iPad (820) and desktop (1366) widths every card fits, with a card moved above the balance', wideMiss.length === 0, JSON.stringify(wideMiss.slice(0, 10)));
+  // Reduced motion: ↑ / ↓ only, no drag handle; with motion the handle is there.
+  const R = await openH();
+  await R.p.evaluate(SEED);
+  await settle(R.p);
+  await R.p.evaluate(() => openHomeEdit());
+  await R.p.waitForTimeout(100);
+  const motion = await R.p.evaluate(() => document.querySelectorAll('#home-edit-list [data-home-grip]').length);
+  await R.p.evaluate(() => document.getElementById('home-edit-dialog').close());
+  await R.p.emulateMedia({ reducedMotion: 'reduce' });
+  await R.p.evaluate(() => openHomeEdit());
+  await R.p.waitForTimeout(100);
+  const reduced = await R.p.evaluate(() => ({ grips: document.querySelectorAll('#home-edit-list [data-home-grip]').length, arrows: document.querySelectorAll('#home-edit-list [data-home-act="up"]').length }));
+  check('v1.101.0 Edit Home: drag handles only with motion allowed; under reduced motion it is ↑ / ↓ only, no drag',
+    motion === 4 && reduced.grips === 0 && reduced.arrows === 4, JSON.stringify({ motion, reduced }));
+  await R.p.emulateMedia({ reducedMotion: 'no-preference' });
+  // Drag with motion: the grip moves Today below Upcoming.
+  await R.p.evaluate(() => { document.getElementById('home-edit-dialog').close(); openHomeEdit(); });
+  await R.p.waitForTimeout(100);
+  const g = await R.p.evaluate(() => { const r = document.querySelector('[data-home-row="today"] [data-home-grip]').getBoundingClientRect(); const t = document.querySelector('[data-home-row="cats"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ty: t.top + t.height / 2 + 4 }; });
+  await R.p.mouse.move(g.x, g.y); await R.p.mouse.down();
+  for (let i = 1; i <= 6; i++) { await R.p.mouse.move(g.x, g.y + ((g.ty - g.y) * i) / 6); await R.p.waitForTimeout(20); }
+  await R.p.mouse.up();
+  await R.p.waitForTimeout(100);
+  const dragged = await R.p.evaluate(() => state.homeLayout && state.homeLayout.cards.map((c) => c.id));
+  check('v1.101.0 Edit Home: dragging the handle reorders the cards (with motion allowed)', JSON.stringify(dragged) === '["hero","upcoming","cats","today"]', JSON.stringify(dragged));
+  // A goal card whose goal is deleted shows the first goal left, which is
+  // then not offered again under Add a card.
+  const goalGone = await R.p.evaluate(() => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: [{ id: 'hero' }, { id: 'goal', opts: { goalId: 'hg1' } }] });
+    state.savings = state.savings.filter((g) => g.id !== 'hg1');
+    save(); renderAll();
+    openHomeEdit();
+    const r = { text: document.querySelector('#tab-dashboard > [data-home-dyn]').innerText,
+      offered: [...document.querySelectorAll('#home-edit-add [data-home-add="goal"]')].map((x) => x.dataset.goal) };
+    document.getElementById('home-edit-dialog').close();
+    return r;
+  });
+  check('v1.101.0 Home cards: a goal card whose goal was deleted shows the next goal, and that goal is not offered twice',
+    /Raya trip/.test(goalGone.text) && goalGone.offered.length === 0, JSON.stringify(goalGone));
+  await R.ctx.close();
+
+  // 6) The "New" chip and the version.
+  const C = await openH();
+  const chipShown = await C.p.evaluate(() => {
+    localStorage.removeItem(NEW_FEATURES_SEEN_KEY);
+    localStorage.removeItem(NEW_FEATURES_FROM_KEY);
+    state.income.push({ id: 'hc-chip', name: 'Salary', amount: 4000, month: currentMonthISO() });
+    state.lastSeenVersion = '1.100.0';
+    if (typeof welcome2Active === 'function' && welcome2Active()) return 'welcome';
+    initFeatureSpotlights();
+    return document.getElementById('feature-spot-bar').getAttribute('data-feature-id');
+  });
+  await C.ctx.close();
+  const chip = await page.evaluate(() => ({ f: NEW_FEATURES.find((x) => x.id === 'edit-home'), v: APP_VERSION }));
+  chip.shown = chipShown;
+  check('v1.101.0: a "New" chip points at Edit Home, at this version, and shows for someone updating from 1.100.0', (chip.shown === 'edit-home' || chip.shown === 'welcome') && chip.f && chip.f.version === '1.101.0' && chip.f.version === chip.v && chip.f.target.includes('#btn-edit-home'), JSON.stringify(chip));
+  check('v1.101.0: no page errors in the Home cards suite', hErr.length === 0, JSON.stringify(hErr));
 }
 
 await b.close();
