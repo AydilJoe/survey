@@ -15581,6 +15581,10 @@ check('the brand catalogue makes no network calls at all',
   // ending balance, and the data minus fields that are per device.
   const SNAP = () => {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    // Read Home while Home is the open tab: innerText of a hidden tab falls back to
+    // textContent and counts hidden lines ("Nothing logged today."). The importing
+    // profile is still on Settings, so on a day with an entry (the 3rd) the two reads differed.
+    document.getElementById('tabbtn-dashboard')?.click();
     resetEndingBalanceCache();
     // Snap every figure to its value (no count-up tween mid-read).
     _isHydrated = false;
@@ -15839,10 +15843,13 @@ check('the brand catalogue makes no network calls at all',
       noSpendVisible: !document.getElementById('today-nospend-row').hidden,
       current: info.current,
       freezesLeft: info.freezesLeftThisMonth,
+      // Free freezes are per month: the missed day (3 days ago) uses one of
+      // THIS month's only when it falls in this month (on the 1st–3rd it's last month's).
+      freezeThisMonth: sh(-3).slice(0, 7) === t.slice(0, 7),
     };
   });
   check('daily streaks: bridges a single missed day with an automatic free freeze and shows pending pill + No spend today button',
-    !pending.pillHidden && !pending.pillLit && pending.pillText === '3d' && pending.noSpendVisible && pending.current === 3 && pending.freezesLeft === 1,
+    !pending.pillHidden && !pending.pillLit && pending.pillText === '3d' && pending.noSpendVisible && pending.current === 3 && pending.freezesLeft === (pending.freezeThisMonth ? 1 : 2),
     JSON.stringify(pending));
 
   // 2. Tap "No spend today" -> increments streak, lights pill, hides button, shows "No spend day logged."
@@ -15888,7 +15895,7 @@ check('the brand catalogue makes no network calls at all',
     return { open: true, days, count, best, freezes, overflow };
   });
   check('daily streaks: sheet renders 7-day strip, stats, and freezes with zero overflow at 360px',
-    dlgInfo.days === 7 && dlgInfo.count === '4 days' && dlgInfo.best === '4 days' && dlgInfo.freezes === '1 of 2 left' && !dlgInfo.overflow,
+    dlgInfo.days === 7 && dlgInfo.count === '4 days' && dlgInfo.best === '4 days' && dlgInfo.freezes === (pending.freezeThisMonth ? '1 of 2 left' : '2 of 2 left') && !dlgInfo.overflow,
     JSON.stringify(dlgInfo));
 
   // 5. Pure engine freeze boundaries, CSV round-trip, 10 rotating evening reminders (on by default),
