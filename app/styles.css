@@ -11159,6 +11159,7 @@ html[data-theme="pastel"] {
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
   /* A hold slides to Save / Cancel: no pan, or the drag ends in pointercancel. */
   touch-action: none;
@@ -12895,4 +12896,14 @@ dialog.voice-stage #voice-save:disabled:hover {
 @media (prefers-reduced-motion: no-preference) {
   .home-edit-row-item { transition: box-shadow var(--dur-fast, 150ms) var(--ease-out, ease); }
   .home-edit-row-item.is-dragging { transform: scale(1.01); }
+}
+
+/* Hold to talk (1.102.1): from the bubble's pointerdown until the finger lifts,
+   nothing on the page can be selected and iOS shows no callout or magnifier
+   (it drew blue selection boxes over the stage and a second, "glass" mic). */
+html.no-select-hold,
+html.no-select-hold * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
 }
