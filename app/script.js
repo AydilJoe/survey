@@ -8415,6 +8415,9 @@ const RELEASE_NOTES = {
   "1.102.2": [
     "<strong>Purchases on Android</strong> — A purchase finished outside the app, like a Play Store promo code or a payment that clears later, now shows up when you come back to Duitful, without restarting. A payment still clearing says so plainly.",
   ],
+  "1.102.1": [
+    "<strong>Hold to talk fix</strong> — On iPhone, holding the bubble no longer highlights text or shows a magnifier with a second mic.",
+  ],
   "1.102.0": [
     "<strong>Ask Kira about any month</strong> — Kira now answers questions about last month, this week, a month by name, this year or the last 3 months, even offline: your total, top 3 categories, one category, a word from your notes like \"Grab\", income, what's left, how many entries, or how it compares with the period before. Follow-ups like \"what about transport?\" keep the same period, and Open Reports shows that period.",
   ],

@@ -809,6 +809,10 @@ function initBubble() {
     if (e.button || dlg.open) return;
     cancelHold();
     bubblePointerStarted = true;
+    // iOS turns a long press into text selection (blue boxes, handles and the
+    // magnifier loupe) on whatever is under the finger. Nothing is selectable
+    // until the finger lifts (styles.css "no-select-hold").
+    document.documentElement.classList.add("no-select-hold");
     playBloop();
     kiraHaptic(12, "LIGHT", 0.55);
     startBubbling();
@@ -848,7 +852,16 @@ function initBubble() {
     cancelHold();
   }, { passive: true });
 
+  const endNoSelect = () => {
+    if (!document.documentElement.classList.contains("no-select-hold")) return;
+    document.documentElement.classList.remove("no-select-hold");
+    try { const sel = window.getSelection && window.getSelection(); if (sel && sel.rangeCount) sel.removeAllRanges(); } catch {}
+  };
+  document.addEventListener("selectstart", (e) => {
+    if (document.documentElement.classList.contains("no-select-hold")) e.preventDefault();
+  }, { capture: true });
   const release = (e) => {
+    endNoSelect();
     const h = bubbleHold;
     if (!h || e.pointerId !== h.id) return;
     if (h.fired) bubbleHoldFiredAt = Date.now();
@@ -858,7 +871,7 @@ function initBubble() {
   };
   document.addEventListener("pointerup", release, { capture: true, passive: true });
   document.addEventListener("pointercancel", release, { capture: true, passive: true });
-  window.addEventListener("blur", () => cancelHold());
+  window.addEventListener("blur", () => { endNoSelect(); cancelHold(); });
   btn.addEventListener("contextmenu", (e) => e.preventDefault());
 
   btn.addEventListener("click", (e) => {
