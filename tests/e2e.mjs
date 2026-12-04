@@ -20960,6 +20960,8 @@ check('the brand catalogue makes no network calls at all',
       live: document.getElementById('voice-hold-live').textContent,
       ariaHidden: ['voice-hold-cancel', 'voice-hold-save', 'voice-hold-mic'].every((id) => document.getElementById(id).getAttribute('aria-hidden') === 'true'),
       bubbleLabel: document.getElementById('kira-bubble').getAttribute('aria-label'),
+      noSelect: document.documentElement.classList.contains('no-select-hold')
+        && ['user-select', '-webkit-user-select'].some((k) => getComputedStyle(dlg).getPropertyValue(k) === 'none'),
     };
   });
   const micC = centre(t1.mic);
@@ -20972,6 +20974,9 @@ check('the brand catalogue makes no network calls at all',
   await hp.waitForTimeout(80);
   holding.saveOver = await hp.evaluate(() => document.getElementById('voice-hold-save').classList.contains('is-over'));
   await hp.mouse.up();
+  holding.selectBack = await hp.evaluate(() => !document.documentElement.classList.contains('no-select-hold'));
+  check('v1.102.1: while the bubble is held nothing on the page can be selected (no iOS selection boxes or magnifier); letting go gives selection back',
+    holding.noSelect === true && holding.selectBack === true, JSON.stringify({ noSelect: holding.noSelect, selectBack: holding.selectBack }));
   await hp.waitForTimeout(700);
   const saved1 = await hp.evaluate(() => ({
     closed: !document.getElementById('voice-dialog').open,
