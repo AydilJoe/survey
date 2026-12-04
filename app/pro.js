@@ -1256,6 +1256,22 @@ function initIAP() {
     sdk.store.when().approved((tx) => {
       try { onStoreApproved(tx); } catch (e) { console.warn("IAP approved handler failed", e); iapFinish(tx); }
     });
+    // A payment that clears later (Play's delayed / cash methods) arrives as
+    // PENDING: nothing unlocks until it is PURCHASED and reaches .approved
+    // above. Close the waiting paywall with one plain line instead of letting
+    // it spin (1.102.2).
+    if (typeof sdk.store.when().pending === "function") {
+      sdk.store.when().pending((tx) => {
+        try {
+          const isAi = typeof isAiSubscriptionReceipt === "function" && isAiSubscriptionReceipt(tx);
+          if (isAi) {
+            if (typeof settleAiPurchase === "function") settleAiPurchase({ ok: false, pending: true, message: tr("Payment pending. Kira AI+ turns on when it clears.") });
+          } else if (PRO_SKUS.has(iapTxSku(tx))) {
+            settlePurchase({ ok: false, pending: true, message: tr("Payment pending. Pro unlocks when it clears.") });
+          }
+        } catch (e) { console.warn("IAP pending handler failed", e); }
+      });
+    }
     // Store-wide error handler — catches SDK errors and user cancellations.
     if (typeof sdk.store.error === "function") {
       sdk.store.error((err) => {
@@ -1285,6 +1301,7 @@ function initIAP() {
       }).catch((e) => { iapDiag.initErrors = [{ code: "init", message: String(e && e.message || e) }]; });
     }
     iapInitialized = true;
+    iapResumeAt = Date.now(); // initialize() just queried them
   } catch (e) { console.warn("IAP init failed", e); }
 }
 
@@ -1446,6 +1463,28 @@ async function initQuickAddNotificationPref() {
    it is closed, so draining only at unlock would leave entries sitting until
    the next cold start. Bound once — appStateChange lives for the process. */
 let _quickAddResumeBound = false;
+/* Google Play asks apps to query purchases again when they come back to the
+   foreground, not only at launch: a promo code redeemed in the Play Store or
+   a delayed payment that clears while Duitful sits in the background is only
+   delivered by that query (BillingClient.queryPurchasesAsync, cdv-purchase's
+   getPurchases). Android only (on iPhone StoreKit 2 pushes them, and a
+   restore there can ask for the Apple ID), at most every IAP_RESUME_GAP_MS.
+   New ones reach onStoreApproved like any purchase; re-reports are idempotent. */
+const IAP_RESUME_GAP_MS = 3 * 60 * 1000;
+let iapResumeAt = 0;
+function iapRefreshOnResume() {
+  if (!iapInitialized || nativePlatform() !== "android" || iapRestoring) return;
+  const sdk = window.CdvPurchase;
+  if (!sdk || !sdk.store || typeof sdk.store.restorePurchases !== "function") return;
+  const now = Date.now();
+  if (now - iapResumeAt < IAP_RESUME_GAP_MS) return;
+  iapResumeAt = now;
+  try {
+    const r = sdk.store.restorePurchases();
+    if (r && typeof r.catch === "function") r.catch(() => {});
+  } catch (_) {}
+}
+
 function initQuickAddResume() {
   if (_quickAddResumeBound || !isNative()) return;
   const App = window.Capacitor?.Plugins?.App;
@@ -1457,6 +1496,7 @@ function initQuickAddResume() {
     if (st && st.isActive) {
       drainQuickAdd().catch(() => {});
       drainCaptured().catch(() => {});
+      iapRefreshOnResume();
       refreshAiStatus().catch(() => {});
       refreshCaptureAccess().catch(() => {});
     }

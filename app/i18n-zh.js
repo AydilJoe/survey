@@ -2261,6 +2261,8 @@
   "Get 6-digit code": "获取 6 位配对码",
   "6-digit code": "6 位配对码",
   "Pair": "配对",
+  "Payment pending. Pro unlocks when it clears.": "付款处理中，付款完成后即可解锁 Pro。",
+  "Payment pending. Kira AI+ turns on when it clears.": "付款处理中，付款完成后即开启 Kira AI+。",
   "Welcome": "欢迎",
   "What comes in each month?": "每个月进账多少？",
   "Your salary. A rough figure is fine.": "你的工资，大概数字就行。",

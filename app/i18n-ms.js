@@ -2261,6 +2261,8 @@
   "Get 6-digit code": "Dapatkan kod 6 digit",
   "6-digit code": "Kod 6 digit",
   "Pair": "Paut",
+  "Payment pending. Pro unlocks when it clears.": "Bayaran belum selesai. Pro dibuka sebaik sahaja bayaran diterima.",
+  "Payment pending. Kira AI+ turns on when it clears.": "Bayaran belum selesai. Kira AI+ dihidupkan sebaik sahaja bayaran diterima.",
   "Welcome": "Selamat datang",
   "What comes in each month?": "Berapa yang masuk setiap bulan?",
   "Your salary. A rough figure is fine.": "Gaji anda. Anggaran kasar pun boleh.",
