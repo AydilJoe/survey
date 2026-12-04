@@ -22760,6 +22760,49 @@ check('the brand catalogue makes no network calls at all',
   await aCtx.close();
 }
 
+// ── v1.102.2: Play Billing — query purchases again on resume (Android), say "payment pending" ──
+{
+  const ictx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const ip = await ictx.newPage();
+  const iErr = [];
+  ip.on('pageerror', (e) => iErr.push(e.message));
+  await ip.goto(`${BASE}/app/index.html`);
+  await ip.waitForTimeout(600);
+  const r = await ip.evaluate(() => {
+    let calls = 0;
+    window.CdvPurchase = { store: { restorePurchases: () => { calls += 1; return Promise.resolve(); } } };
+    const realPlat = window.nativePlatform;
+    iapInitialized = true;
+    iapResumeAt = 0;
+    window.nativePlatform = () => 'ios';
+    iapRefreshOnResume();
+    const ios = calls;
+    window.nativePlatform = () => 'android';
+    iapRefreshOnResume();
+    const first = calls;
+    iapRefreshOnResume();
+    const throttled = calls;
+    iapResumeAt = Date.now() - IAP_RESUME_GAP_MS - 1;
+    iapRefreshOnResume();
+    const again = calls;
+    iapRestoring = true; iapResumeAt = 0;
+    iapRefreshOnResume();
+    const duringRestore = calls;
+    iapRestoring = false; iapInitialized = false;
+    window.nativePlatform = realPlat;
+    delete window.CdvPurchase;
+    return { ios, first, throttled, again, duringRestore };
+  });
+  check('v1.102.2: on Android, coming back to the app queries Play purchases again (at most every few minutes, never during a Restore, never on iPhone)',
+    r.ios === 0 && r.first === 1 && r.throttled === 1 && r.again === 2 && r.duringRestore === 2, JSON.stringify(r));
+  const src = readFileSync(path.join(REPO_ROOT, 'app/pro.js'), 'utf8');
+  check('v1.102.2: a PENDING purchase closes the waiting paywall with "Payment pending…" for Pro and AI+, and unlocks nothing',
+    /when\(\)\.pending\(/.test(src) && /pending: true, message: tr\("Payment pending\. Pro unlocks when it clears\."\)/.test(src)
+      && /Payment pending\. Kira AI\+ turns on when it clears\./.test(src) && /iapRefreshOnResume\(\);/.test(src), '');
+  check('v1.102.2: no page errors', iErr.length === 0, JSON.stringify(iErr));
+  await ictx.close();
+}
+
 await b.close();
 if (server) server.kill();
 dropVendorLink();
