@@ -20983,6 +20983,15 @@ check('the brand catalogue makes no network calls at all',
         && /--from-dx/.test(vjs) && /classList\.add\("is-entering"\)/.test(vjs)
         && !/prefers-reduced-motion: reduce\)[^}]*voice-hold\.is-entering/.test(css), '');
   }
+  {
+    const sw = readFileSync(path.join(REPO_ROOT, 'native/duitful-kit/ios/Sources/DuitfulKitPlugin/DuitfulSpeech.swift'), 'utf8');
+    const startBody = sw.slice(sw.indexOf('func start(lang:'), sw.indexOf('private func startAudio('));
+    check('v1.102.4: iPhone speech switches the audio session and engine on and off on its own queue, never the main thread (a blocked main thread froze the stage animations)',
+      /audioQueue = DispatchQueue\(label:/.test(sw) && /audioQueue\.async/.test(startBody)
+        && !/setActive|setCategory|engine\.start\(\)/.test(startBody)
+        && /private func stopAudio\(ending req: SFSpeechAudioBufferRecognitionRequest\?, deactivate: Bool = false\) \{\s*audioQueue\.async/.test(sw)
+        && /stopAudio\(ending: request, deactivate: true\)/.test(sw) && /localeCache\[wanted\] = r\.locale\.identifier/.test(sw), '');
+  }
   check('v1.102.1: while the bubble is held nothing on the page can be selected (no iOS selection boxes or magnifier); letting go gives selection back',
     holding.noSelect === true && holding.selectBack === true, JSON.stringify({ noSelect: holding.noSelect, selectBack: holding.selectBack }));
   await hp.waitForTimeout(700);
