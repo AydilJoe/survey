@@ -12907,3 +12907,34 @@ html.no-select-hold * {
   user-select: none !important;
   -webkit-touch-callout: none !important;
 }
+
+/* Hold to talk entrance (1.102.3): the mic settles where the bubble was, then
+   Cancel and Save spring out of it to their places and the hint fades in,
+   in step with the stage's own launch (no snap). Motion only when allowed;
+   fill "backwards" so the .is-over scale still works once they've landed. */
+@keyframes voice-hold-target-in {
+  0% { opacity: 0; transform: translate(var(--from-dx, 0px), var(--from-dy, 40px)) scale(0.35); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes voice-hold-mic-in {
+  0% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+@keyframes voice-hold-hint-in {
+  0% { opacity: 0; transform: translate(-50%, calc(-100% + 6px)); }
+  100% { opacity: 1; transform: translate(-50%, -100%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-hold.is-entering .voice-hold-target {
+    animation: voice-hold-target-in 380ms cubic-bezier(0.34, 1.45, 0.64, 1) 70ms backwards;
+  }
+  .voice-hold.is-entering .voice-hold-save { animation-delay: 120ms; }
+  .voice-hold.is-entering .voice-hold-mic {
+    animation: voice-hold-mic-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .voice-hold.is-entering .voice-hold-hint {
+    animation: voice-hold-hint-in 260ms ease 300ms backwards;
+  }
+}
+/* Reduced motion: no entrance at all (spec: colour only on the hold targets). */
