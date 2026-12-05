@@ -12937,8 +12937,4 @@ html.no-select-hold * {
     animation: voice-hold-hint-in 260ms ease 300ms backwards;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .voice-hold.is-entering .voice-hold-target,
-  .voice-hold.is-entering .voice-hold-hint { animation: voice-chrome-fade 160ms ease both; }
-}
-@keyframes voice-chrome-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Reduced motion: no entrance at all (spec: colour only on the hold targets). */

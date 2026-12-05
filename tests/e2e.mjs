@@ -20978,10 +20978,10 @@ check('the brand catalogue makes no network calls at all',
   {
     const css = readFileSync(path.join(REPO_ROOT, 'app/styles.css'), 'utf8');
     const vjs = readFileSync(path.join(REPO_ROOT, 'app/voice.js'), 'utf8');
-    check('v1.102.3: holding the bubble, Cancel and Save spring out of the mic (from its centre) and the hint fades in; reduced motion fades',
+    check('v1.102.3: holding the bubble, Cancel and Save spring out of the mic (from its centre) and the hint fades in; reduced motion has no entrance',
       /@keyframes voice-hold-target-in/.test(css) && /\.voice-hold\.is-entering \.voice-hold-target \{\s*animation: voice-hold-target-in/.test(css)
         && /--from-dx/.test(vjs) && /classList\.add\("is-entering"\)/.test(vjs)
-        && /prefers-reduced-motion: reduce\)[^]*voice-hold\.is-entering \.voice-hold-target/.test(css), '');
+        && !/prefers-reduced-motion: reduce\)[^}]*voice-hold\.is-entering/.test(css), '');
   }
   check('v1.102.1: while the bubble is held nothing on the page can be selected (no iOS selection boxes or magnifier); letting go gives selection back',
     holding.noSelect === true && holding.selectBack === true, JSON.stringify({ noSelect: holding.noSelect, selectBack: holding.selectBack }));
