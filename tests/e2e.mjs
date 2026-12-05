@@ -20975,6 +20975,14 @@ check('the brand catalogue makes no network calls at all',
   holding.saveOver = await hp.evaluate(() => document.getElementById('voice-hold-save').classList.contains('is-over'));
   await hp.mouse.up();
   holding.selectBack = await hp.evaluate(() => !document.documentElement.classList.contains('no-select-hold'));
+  {
+    const css = readFileSync(path.join(REPO_ROOT, 'app/styles.css'), 'utf8');
+    const vjs = readFileSync(path.join(REPO_ROOT, 'app/voice.js'), 'utf8');
+    check('v1.102.3: holding the bubble, Cancel and Save spring out of the mic (from its centre) and the hint fades in; reduced motion fades',
+      /@keyframes voice-hold-target-in/.test(css) && /\.voice-hold\.is-entering \.voice-hold-target \{\s*animation: voice-hold-target-in/.test(css)
+        && /--from-dx/.test(vjs) && /classList\.add\("is-entering"\)/.test(vjs)
+        && /prefers-reduced-motion: reduce\)[^]*voice-hold\.is-entering \.voice-hold-target/.test(css), '');
+  }
   check('v1.102.1: while the bubble is held nothing on the page can be selected (no iOS selection boxes or magnifier); letting go gives selection back',
     holding.noSelect === true && holding.selectBack === true, JSON.stringify({ noSelect: holding.noSelect, selectBack: holding.selectBack }));
   await hp.waitForTimeout(700);

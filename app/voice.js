@@ -3624,6 +3624,8 @@
 
   // Cancel up-left, Save up-right of the bubble on a small arc (135° / 45°),
   // or beside it on the rail / sidebar; kept on screen.
+  let voiceHoldEnterTimer = 0;
+
   function voiceHoldLayout(rect) {
     const dlg = document.getElementById("voice-dialog");
     const mic = document.getElementById("voice-hold-mic");
@@ -3660,6 +3662,9 @@
       const el = key === "cancel" ? cancel : saveT;
       el.style.left = `${pts[key].x}px`;
       el.style.top = `${pts[key].y}px`;
+      // Where the target springs out from: the mic's centre (1.102.3).
+      el.style.setProperty("--from-dx", `${Math.round(cx - pts[key].x)}px`);
+      el.style.setProperty("--from-dy", `${Math.round(cy - pts[key].y)}px`);
     }
     const top = Math.min(pts.cancel.y, pts.save.y) - half;
     if (hint) {
@@ -3725,6 +3730,13 @@
     }
     voiceSlide = { id: hold.pointerId, over: "", pts: null, rect };
     layer.hidden = false;
+    // Cancel and Save spring out of the mic instead of appearing in place;
+    // the hint fades in after them (styles.css "voice-hold … is-entering").
+    layer.classList.remove("is-entering");
+    void layer.offsetWidth;
+    layer.classList.add("is-entering");
+    clearTimeout(voiceHoldEnterTimer);
+    voiceHoldEnterTimer = setTimeout(() => layer.classList.remove("is-entering"), 620);
     dlg.classList.add("is-holding");
     dlg.classList.remove("is-hold-review");
     voiceSlide.pts = voiceHoldLayout(rect);
