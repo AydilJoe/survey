@@ -11741,13 +11741,40 @@ html[data-theme="pastel"] {
   .kira-bubble.is-popped { animation: jelly-pop-out 0.28s ease-out forwards; }
   .pop-ring { animation: jelly-pop-out 0.32s ease-out forwards; }
   .pop-particle { animation: pop-droplet 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  /* 1.104.1: the sub-bubbles bud out of the bubble like liquid. Each item
+     travels from the bubble's centre (--dx/--dy) while its dot stretches
+     along the way it moves (--ang), squashes on landing and wobbles round;
+     the label fades in once the dot has landed. Closing by the backdrop or
+     the X runs it backwards into the bubble (.is-out, radialCloseBack). */
+  @keyframes radial-bud {
+    0%   { transform: rotate(var(--ang, 0deg)) scale(0.45, 0.45) rotate(calc(-1 * var(--ang, 0deg))); }
+    38%  { transform: rotate(var(--ang, 0deg)) scale(1.38, 0.7) rotate(calc(-1 * var(--ang, 0deg))); }
+    62%  { transform: rotate(var(--ang, 0deg)) scale(0.86, 1.14) rotate(calc(-1 * var(--ang, 0deg))); }
+    82%  { transform: rotate(var(--ang, 0deg)) scale(1.05, 0.96) rotate(calc(-1 * var(--ang, 0deg))); }
+    100% { transform: rotate(var(--ang, 0deg)) scale(1, 1) rotate(calc(-1 * var(--ang, 0deg))); }
+  }
+  @keyframes radial-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
   .radial-item {
-    transform: var(--t) translate(var(--dx, 0px), var(--dy, 0px)) scale(0.3);
-    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
-    transition-delay: calc(var(--i, 0) * 22ms);
+    transform: var(--t) translate(var(--dx, 0px), var(--dy, 0px)) scale(0.25);
+    transition: transform 0.52s cubic-bezier(0.3, 1.32, 0.5, 1), opacity 0.14s ease;
+    transition-delay: calc(var(--i, 0) * 45ms);
   }
   .radial-dialog.is-in .radial-item { transform: var(--t); }
+  .radial-dialog.is-in .radial-dot {
+    animation: radial-bud 0.6s cubic-bezier(0.33, 0.8, 0.4, 1) calc(var(--i, 0) * 45ms) backwards,
+      jelly-morph 5.4s ease-in-out 0.7s infinite;
+  }
+  .radial-label { transition: opacity 0.2s ease; }
+  .radial-dialog:not(.is-in) .radial-label { opacity: 0; }
+  .radial-dialog.is-in .radial-label { transition-delay: calc(0.26s + var(--i, 0) * 45ms); }
+  .radial-dialog.is-out .radial-item {
+    transition: transform 0.24s cubic-bezier(0.5, 0, 0.75, 0.4), opacity 0.2s ease 0.06s;
+    transition-delay: 0s;
+  }
   .radial-dialog[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
+  .radial-dialog.is-out::backdrop { animation: radial-backdrop-out 0.26s ease-in forwards; }
+  /* The sheet grows out of the tapped bubble instead (radialMorphOpen). */
+  dialog.is-morphing[open] { animation: none; }
   .radial-close svg { transition: transform 0.3s var(--ease-out, ease); }
   .radial-dialog:not(.is-in) .radial-close svg { transform: rotate(-45deg); }
 }

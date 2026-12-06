@@ -8745,7 +8745,8 @@ check('a failure never strands the button, and says something happened',
   await page.click('#kira-bubble');
   await page.waitForTimeout(400);
   await page.mouse.click(8, 140);
-  await page.waitForTimeout(150);
+  kb.backing = await S(() => document.getElementById('radial-dialog').classList.contains('is-out'));
+  await page.waitForTimeout(400);
   kb.outside = await S(() => !document.getElementById('radial-dialog').open);
   check('2.0 radial: Enter on the bubble opens it (aria-expanded) with focus on Money out; arrows, Home and End move round the 4-bubble arc; Tab stays inside',
     kb.open && kb.expanded === 'true' && kb.first === 'outflow' && kb.right === 'income' && kb.left === 'scan' && kb.end === 'kira' && kb.home === 'scan' && kb.tabStaysIn, JSON.stringify(kb));
@@ -8753,6 +8754,35 @@ check('a failure never strands the button, and says something happened',
     kb.items.length === 4 && kb.items.every((i) => i.tag === 'BUTTON' && i.role === 'menuitem' && i.label)
     && kb.items.map((i) => i.label).join('|') === `Scan|Money out|Income|${expectedFourth}`, JSON.stringify(kb.items));
   check('2.0 radial: Escape and a tap outside both close it', kb.closed && kb.outside, JSON.stringify(kb));
+  check('v1.104.1: a tap outside sends the sub-bubbles back into the bubble before the radial closes', kb.backing === true, JSON.stringify(kb));
+  {
+    await page.click('#kira-bubble');
+    await page.waitForTimeout(80);
+    const bud = await S(() => {
+      const it = document.querySelector('#radial .radial-item[data-radial="outflow"]');
+      const dot = it.querySelector('.radial-dot');
+      const out = { ang: it.style.getPropertyValue('--ang'), anim: getComputedStyle(dot).animationName, dx: it.style.getPropertyValue('--dx') };
+      return out;
+    });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    await page.click('#kira-bubble');
+    await page.waitForTimeout(700);
+    await page.click('#radial .radial-item[data-radial="income"]');
+    await page.waitForTimeout(60);
+    const morph = await S(() => {
+      const d = document.getElementById('income-dialog');
+      const anims = d.getAnimations().map((a) => Object.keys((a.effect && a.effect.getKeyframes && a.effect.getKeyframes()[0]) || {}));
+      return { open: d.open, morphing: d.classList.contains('is-morphing'), clip: anims.some((k) => k.includes('clipPath')), cssAnim: getComputedStyle(d).animationName };
+    });
+    await page.waitForTimeout(600);
+    morph.after = await S(() => { const d = document.getElementById('income-dialog'); const out = { morphing: d.classList.contains('is-morphing') }; if (typeof closeIncomeModal === 'function') closeIncomeModal(); else d.close(); return out; });
+    await page.waitForTimeout(200);
+    check('v1.104.1: the sheet a sub-bubble opens grows out of that bubble (clip-path from its circle), then settles',
+      morph.open && morph.morphing && morph.clip && morph.cssAnim === 'none' && morph.after.morphing === false, JSON.stringify(morph));
+    check('v1.104.1: the sub-bubbles bud out of the bubble — each travels from its centre and its dot stretches along the way it moves (radial-bud)',
+      /^-?\d+deg$/.test(bud.ang) && /radial-bud/.test(bud.anim) && /px$/.test(bud.dx), JSON.stringify(bud));
+  }
 
   // 3) Each of the 4 radial bubbles opens its own sheet or flow.
   const via = async (k) => {

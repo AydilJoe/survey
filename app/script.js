@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.104.0";
+const APP_VERSION = "1.104.1";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8439,6 +8439,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.104.1": [
+    "<strong>Livelier bubble menu</strong> — When you tap the bubble, Scan, Money out, Income and Kira now bud out of it like drops of liquid, and the form you pick grows out of its bubble instead of popping up. Tap outside and they flow back in.",
+  ],
   "1.104.0": [
     "<strong>What Kira can add</strong> — Near the end of setup, one page shows what Pro and Kira AI+ add: asking Kira about your money, no limits on debts, goals and receipt scans, and more. Continue with Free is right there, and in the phone app you can try it all free for 14 days. Nothing starts unless you tap.",
     "<strong>One more welcome card</strong> — On Free, the Welcome to Duitful 2.0 cards now end with the same short list, so the first card stays about Kira.",
