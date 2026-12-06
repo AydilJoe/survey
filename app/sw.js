@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-d37f6d3e";
+const VERSION = "h-73a68c39";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=b5711828",
-  "/app/script.js?v=d80e5fef",
+  "/app/styles.css?v=93888bdf",
+  "/app/script.js?v=280099d9",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=3b77c018",
+  "/app/i18n-langs.js?v=71ae52b1",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=c0a830f1",
-  "/app/i18n-zh.js?v=b2b5388e",
+  "/app/i18n-ms.js?v=63d7beba",
+  "/app/i18n-zh.js?v=65898f00",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
@@ -53,7 +53,7 @@ const SHELL = [
   "/app/search.js?v=1723d81e",
   "/app/csv.js?v=4d5ceb73",
   "/app/reports.js?v=6b3b772b",
-  "/app/onboarding.js?v=889c99b6",
+  "/app/onboarding.js?v=d16655c4",
   "/app/kira-seasons.js?v=84d7b80b",
   "/app/kira.js?v=37a63eb2",
   "/app/streak.js?v=95d27c9c",
@@ -64,7 +64,7 @@ const SHELL = [
   "/app/ai-cloud.js?v=41529498",
   "/app/pro.js?v=89f0eaef",
   "/app/ocr.js?v=55cd105a",
-  "/app/kira-bubble.js?v=71b8694f",
+  "/app/kira-bubble.js?v=bfdec0c1",
   "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
   "/app/theme-boot.js?v=68fa9ffd",
