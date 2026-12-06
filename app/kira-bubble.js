@@ -1237,7 +1237,9 @@ function welcome2Open() {
   bubbleEl("welcome2-next")?.focus();
 }
 
-/* Card 1 is truthful per person (welcome2Offer):
+/* Card 1 is truthful per person (welcome2Offer). Since 1.104.0 the "try" /
+   "buy" offer sits on card 4 ("What Pro and Kira AI+ add", Free only), so
+   card 1 never says it twice:
    - "aiplus": "Kira AI+ is on"; nothing to buy.
    - "pro_taste": "Kira is on", with "{n} a month included" only from a real
      server figure (kiraQuota); no upsell.
@@ -1270,8 +1272,58 @@ function welcome2AiPrice() {
     || aiPriceLabel("monthly", { proOwner });
 }
 
+/* What Pro and Kira AI+ add, for someone on Free (the setup's "Get more
+   with Kira" page and the welcome's last card). Every line is true here:
+   the chat line only while AI+ is offered, automatic backup only where a
+   backup service is set up. Talking and typing to log stays free, so it is
+   never listed as something to pay for. */
+const KIRA_BENEFIT_ICONS = {
+  chat: '<svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-7l-4 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>',
+  limits: '<svg viewBox="0 0 24 24"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 000 8c1.9 0 3.5-1.4 5.5-4zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 000-8c-1.9 0-3.5 1.4-5.5 4z"/></svg>',
+  backup: '<svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 00.4-8A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/><path d="M12 15.5v-5M9.8 12.6L12 10.4l2.2 2.2"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="2"/><path d="M3.5 10h17M15.5 14h2"/></svg>',
+};
+function kiraBenefits() {
+  const rows = [];
+  if (typeof aiPlusFlagOn !== "function" || aiPlusFlagOn()) rows.push({ id: "chat", text: tr("Ask Kira about your money"), tag: "Kira AI+" });
+  rows.push({ id: "limits", text: tr("Unlimited debts, goals and receipt scans"), tag: "Pro" });
+  if (typeof setupBackupId === "function" && setupBackupId()) rows.push({ id: "backup", text: tr("Automatic backup"), tag: "Pro" });
+  rows.push({ id: "more", text: tr("More wallets and budget pools, and other currencies"), tag: "Pro" });
+  return rows;
+}
+function kiraBenefitsHtml() {
+  const esc = typeof escapeHtml === "function" ? escapeHtml : (x) => String(x);
+  return `<ul class="kira-benefits">${kiraBenefits().map((r) => `<li class="kira-benefit" data-benefit="${r.id}">
+      <span class="kira-benefit-icon${r.id === "chat" ? " is-ai" : ""}" aria-hidden="true">${KIRA_BENEFIT_ICONS[r.id]}</span>
+      <span class="kira-benefit-text">${esc(r.text)}</span>
+      <span class="kira-benefit-tag" translate="no">${esc(r.tag)}</span>
+    </li>`).join("")}</ul>`;
+}
+// The price on "See Kira AI+": the store's own when it has one, else the
+// AI+ paywall's label. Never typed in here.
+function kiraAiPriceText() { return welcome2AiPrice(); }
+
+// Whether this opening of the welcome shows card 4 (Free only, decided when
+// it opens so a trial started from it doesn't pull the card away).
+let welcome2Plus = false;
+
 function welcome2Fill() {
   const offer = welcome2Offer();
+  const dlg = bubbleEl("welcome2-dialog");
+  if (!dlg || !dlg.open) welcome2Plus = offer === "try" || offer === "buy";
+  const plusCard = bubbleEl("welcome2-card-plus");
+  if (plusCard) plusCard.hidden = !welcome2Plus;
+  const plusDot = document.querySelector('#welcome2-dialog [data-welcome2-dot="3"]');
+  if (plusDot) plusDot.hidden = !welcome2Plus;
+  const list = bubbleEl("welcome2-benefits");
+  if (list && welcome2Plus) list.innerHTML = kiraBenefitsHtml();
+  const n = welcome2Count();
+  document.querySelectorAll("#welcome2-dialog [data-welcome2-card]").forEach((c) => {
+    c.setAttribute("aria-label", tr("Card {x} of {n}", { x: Number(c.dataset.welcome2Card) + 1, n }));
+  });
+  document.querySelectorAll("#welcome2-dialog [data-welcome2-dot]").forEach((d) => {
+    d.setAttribute("aria-label", tr("Card {x} of {n}", { x: Number(d.dataset.welcome2Dot) + 1, n }));
+  });
   const paid = offer === "aiplus" || offer === "pro_taste" || offer === "trial";
   const show = (id, on) => { const el = bubbleEl(id); if (el) el.hidden = !on; return el; };
   show("welcome2-sub-paid", paid);
@@ -1287,6 +1339,9 @@ function welcome2Fill() {
   }
   const st = show("welcome2-status", !!status);
   if (st) st.textContent = status;
+  // Started the trial from card 4: say so there too.
+  const st4 = show("welcome2-plus-status", welcome2Plus && !!status);
+  if (st4) st4.textContent = status;
   const trial = show("welcome2-trial", offer === "try");
   if (trial) trial.textContent = tr("Try Kira free for {n} days", { n: typeof TRIAL_DAYS === "number" ? TRIAL_DAYS : 14 });
   const price = offer === "buy" ? welcome2AiPrice() : "";
@@ -1317,7 +1372,7 @@ function welcome2SetActive(i) {
   if (next) next.textContent = i >= welcome2Count() - 1 ? tr("Got it") : tr("Next");
 }
 
-function welcome2Count() { return document.querySelectorAll("#welcome2-dialog [data-welcome2-card]").length || 3; }
+function welcome2Count() { return document.querySelectorAll("#welcome2-dialog [data-welcome2-card]:not([hidden])").length || 3; }
 
 function welcome2Go(i, instant) {
   const n = welcome2Count();
@@ -1416,3 +1471,7 @@ window.welcome2Active = welcome2Active;
 window.welcome2Start = welcome2Start;
 window.welcome2SetupDone = welcome2SetupDone;
 window.welcome2Open = welcome2Open;
+window.welcome2Offer = welcome2Offer;
+window.kiraBenefits = kiraBenefits;
+window.kiraBenefitsHtml = kiraBenefitsHtml;
+window.kiraAiPriceText = kiraAiPriceText;

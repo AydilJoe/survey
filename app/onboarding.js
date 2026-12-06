@@ -661,8 +661,8 @@ const SETUP_BILLS = {
   astro: "Astro", insurance: "Insurance", other: "",
 };
 const SETUP_GOALS = { emergency: "Emergency fund", raya: "Raya", travel: "Travel", wedding: "Wedding", own: "" };
-const SETUP_PAGES_ALL = ["name", "passcode", "income", "bills", "debts", "goal", "wallets", "payback", "perms", "plan"];
-const SETUP_ANSWERS = ["passcode", "income", "bills", "debts", "goal", "wallets", "payback", "reminders", "alerts", "backup"];
+const SETUP_PAGES_ALL = ["name", "passcode", "income", "bills", "debts", "goal", "wallets", "payback", "perms", "kira", "plan"];
+const SETUP_ANSWERS = ["passcode", "income", "bills", "debts", "goal", "wallets", "payback", "reminders", "alerts", "backup", "kira"];
 
 // The e2e suite sets this false so the hundreds of fresh vaults it makes
 // aren't held behind the setup; its own setup checks turn it back on.
@@ -715,9 +715,17 @@ function setupNeedsPasscodePage() {
   const open = typeof vaultIsOpen === "function" && vaultIsOpen();
   return open || !!(state && state.onboard && state.onboard.a && state.onboard.a.passcode === "set");
 }
+// "Get more with Kira" is for people on Free: anyone who already has Pro, a
+// trial or AI+ (a restored purchase, say) never sees it. Once answered it
+// stays in the list, so a trial started there doesn't shrink the count.
+function setupNeedsKiraPage() {
+  const tier = typeof kiraTier === "function" ? kiraTier() : "free";
+  return tier === "free" || !!(state && state.onboard && state.onboard.a && state.onboard.a.kira);
+}
 function setupPages({ passcode } = {}) {
   const withPass = passcode === undefined ? setupNeedsPasscodePage() : !!passcode;
-  return SETUP_PAGES_ALL.filter((p) => (p !== "perms" || setupPermKinds().length) && (p !== "passcode" || withPass));
+  const withKira = setupNeedsKiraPage();
+  return SETUP_PAGES_ALL.filter((p) => (p !== "perms" || setupPermKinds().length) && (p !== "passcode" || withPass) && (p !== "kira" || withKira));
 }
 // The lock screen is step 1.
 function setupTotalSteps(opts) { return setupPages(opts).length + 1; }
@@ -765,8 +773,13 @@ function openSetup() {
   if (!dlg) return false;
   setupList = setupPages();
   setupHydrated = {};
+  // A saved page that has since dropped out of the list (the Kira page once
+  // Pro was restored, say) resumes on the next page still listed.
   const step = state.onboard.step;
-  setupShow(setupList.includes(step) ? step : setupList[0], { restore: true });
+  const at = SETUP_PAGES_ALL.indexOf(step);
+  const resume = setupList.includes(step) ? step
+    : setupList.find((p) => SETUP_PAGES_ALL.indexOf(p) >= at) || setupList[0];
+  setupShow(resume, { restore: true });
   if (!dlg.open) dlg.showModal();
   document.body.classList.add("setup-open");
   setupBindBack();
@@ -824,7 +837,7 @@ function setupUnbindBack() {
 
 /* ---------- pages ---------- */
 
-const SETUP_KIRA = { name: "happy", passcode: "happy", income: "happy", bills: "proud", debts: "happy", goal: "proud", wallets: "happy", payback: "happy", perms: "proud" };
+const SETUP_KIRA = { name: "happy", passcode: "happy", income: "happy", bills: "proud", debts: "happy", goal: "proud", wallets: "happy", payback: "happy", perms: "proud", kira: "happy" };
 
 function setupKira(page) {
   if (typeof kiraSvg !== "function") return;
@@ -861,7 +874,10 @@ function setupError(msg, focusEl) {
 function setupSyncFoot() {
   const next = document.getElementById("setup-next");
   const none = document.getElementById("setup-none");
-  if (next) next.textContent = setupPage === "plan" ? tr("Start using Duitful") : tr("Continue");
+  if (next) {
+    next.textContent = setupPage === "plan" ? tr("Start using Duitful")
+      : setupPage === "kira" && setupTier() === "free" ? tr("Continue with Free") : tr("Continue");
+  }
   if (none) {
     // The "none" answer shows while nothing has been entered on the page;
     // once something is, Continue is the answer.
@@ -895,6 +911,7 @@ function setupShow(page, { restore = false } = {}) {
   if (setupPage === "plan") setupRenderPlan();
   if (setupPage === "passcode") setupSyncPasscode();
   if (setupPage === "perms") setupRenderPerms();
+  if (setupPage === "kira") setupRenderKiraPage();
   if (setupPage === "wallets") setupRenderWallets();
   if (setupPage === "debts") onboardSyncDebtStep();
   setupSyncFoot();
@@ -1047,10 +1064,7 @@ async function setupConfirmPasscode() {
   setupState().a.passcode = "set";
   if (a) a.value = "";
   if (b) b.value = "";
-  // maybeOfferBiometric skips while any dialog is open, so the offer waits
-  // until setup closes (setupFinish). Memory only; lost on a restart, and
-  // Settings → Security still offers it then.
-  setupBioPass = pass;
+  if (typeof maybeOfferBiometric === "function") maybeOfferBiometric(pass);
   return true;
 }
 
@@ -1573,6 +1587,75 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && setupActive() && setupPage === "perms") setupRenderPerms();
 });
 
+/* ---------- 8b. Get more with Kira (Free only, 1.104.0) ----------
+   What Pro and Kira AI+ add (kiraBenefits, the same list as the welcome's
+   last card), then the same offer as the welcome (welcome2Offer): "Try
+   free for 14 days" only where a trial is really on offer (phone app,
+   never trialled, the server hasn't said it's used), started only by the
+   tap; and a quiet "See Kira AI+" with the store's price. "Continue
+   with Free" (the page's main button) is always the easy way on. */
+function setupTier() { return typeof kiraTier === "function" ? kiraTier() : "free"; }
+const SETUP_PLAN_NAMES = { free: "Free", trial: "Trial", pro_taste: "Pro", aiplus: "Kira AI+" };
+function setupPlanName() {
+  const t = setupTier();
+  return t === "pro_taste" || t === "aiplus" ? SETUP_PLAN_NAMES[t] : tr(SETUP_PLAN_NAMES[t] || "Free");
+}
+function setupRenderKiraPage() {
+  const free = setupTier() === "free";
+  const offer = free && typeof welcome2Offer === "function" ? welcome2Offer() : "";
+  const list = document.getElementById("setup-benefits");
+  if (list) list.innerHTML = typeof kiraBenefitsHtml === "function" ? kiraBenefitsHtml() : "";
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; return el; };
+  const days = typeof TRIAL_DAYS === "number" ? TRIAL_DAYS : 14;
+  const trial = show("setup-kira-trial", offer === "try");
+  if (trial) trial.textContent = tr("Try free for {n} days", { n: days });
+  const note = show("setup-kira-note", offer === "try");
+  if (note) note.textContent = tr("Pro and Kira chat for {n} days. Nothing is charged, and it ends by itself.", { n: days });
+  // The AI+ link shows beside the trial too: AI+ is its own subscription.
+  const price = free && typeof kiraAiPriceText === "function" ? kiraAiPriceText() : "";
+  show("setup-kira-ai", !!price);
+  const priceEl = document.getElementById("setup-kira-price");
+  if (priceEl) priceEl.textContent = price ? tr("From {price}", { price }) : "";
+  // Already on a plan (a trial started here, then Back): say which.
+  const status = show("setup-kira-status", !free);
+  if (status) status.textContent = tr("You're on {plan}.", { plan: setupPlanName() });
+  setupSyncFoot();
+}
+// Set while the AI+ sheet's close moves the setup on; Continue with Free
+// itself always records "free".
+let setupKiraViaAi = false;
+function setupConfirmKira() {
+  const o = setupState();
+  const tier = setupTier();
+  if (setupKiraViaAi) o.a.kira = "ai";
+  else if (tier === "free") o.a.kira = "free";
+  else if (!o.a.kira) o.a.kira = tier === "trial" ? "trial" : "ai";
+  setupKiraViaAi = false;
+  return true;
+}
+// The paywall's own opt-in path; nothing starts without this tap.
+function setupKiraTrial() {
+  if (typeof startProTrial !== "function" || !startProTrial()) { setupRenderKiraPage(); return; }
+  setupState().a.kira = "trial";
+  save();
+  setupConfirm(false);
+}
+// The AI+ sheet opens over the setup; whatever happens there, closing it
+// moves the setup on.
+function setupKiraAi() {
+  const dlg = document.getElementById("ai-plus-dialog");
+  if (typeof openAiPaywall !== "function" || !dlg) return;
+  setupState().a.kira = "ai";
+  save();
+  openAiPaywall();
+  if (!dlg.open) return;
+  dlg.addEventListener("close", () => {
+    if (!setupActive() || setupPage !== "kira") return;
+    setupKiraViaAi = true;
+    setupConfirm(false);
+  }, { once: true });
+}
+
 /* ---------- 9. Your plan ---------- */
 
 // A round, affordable nudge: about a tenth of what's left, in RM 50 steps,
@@ -1707,6 +1790,7 @@ function setupRenderChecklist() {
   const add = (on, label, value) => rows.push({ on, label, value });
   add(true, tr("Name"), setupText(s.me, 40));
   if (setupList.includes("passcode")) add(!vaultIsOpen(), tr("Passcode"), vaultIsOpen() ? tr("Later") : tr("On"));
+  add(setupTier() !== "free", tr("Plan"), setupPlanName());
   const { income, bills, debts } = setupFigures();
   add(o.a.income === "set", tr("Income"), o.a.income === "set" ? fmtMoney(income) : tr("No fixed income"));
   add(o.a.bills === "set", tr("Monthly bills"), o.a.bills === "set" ? `${trn(o.ids.bills.length, "{n} bill", "{n} bills")} · ${fmtMoney(bills)}` : tr("No fixed bills"));
@@ -1729,7 +1813,6 @@ function setupRenderChecklist() {
     </li>`).join("");
 }
 
-let setupBioPass = "";
 function setupFinish() {
   const o = setupState();
   if (!o) return;
@@ -1745,9 +1828,6 @@ function setupFinish() {
   if (typeof flushQuickAction === "function") flushQuickAction();
   if (typeof drainSharedFiles === "function") drainSharedFiles().catch(() => {});
   if (typeof kiraHop === "function") kiraHop();
-  const bio = setupBioPass;
-  setupBioPass = "";
-  if (bio && typeof maybeOfferBiometric === "function") maybeOfferBiometric(bio);
 }
 
 /* ---------- moving between pages ---------- */
@@ -1772,6 +1852,7 @@ async function setupConfirm(none) {
   else if (page === "wallets") ok = setupConfirmWallets();
   else if (page === "payback") ok = setupConfirmPayback(none);
   else if (page === "perms") ok = setupConfirmPerms();
+  else if (page === "kira") ok = setupConfirmKira();
   else if (page === "plan") { setupFinish(); return; }
   if (!ok) return;
   // Each page lands as real records the moment it is answered.
@@ -1825,6 +1906,8 @@ document.addEventListener("click", (e) => {
   }
   if (btn.dataset.setupPay) { setupPay = btn.dataset.setupPay; setupSyncPay(); setupError(""); return; }
   if (btn.dataset.setupAllow) { setupAllow(btn.dataset.setupAllow, btn); return; }
+  if (btn.id === "setup-kira-trial") { setupKiraTrial(); return; }
+  if (btn.id === "setup-kira-ai") { setupKiraAi(); return; }
   if (btn.dataset.setupLater) { setupLater(btn.dataset.setupLater); return; }
 });
 

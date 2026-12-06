@@ -87,7 +87,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=b5711828" />
+    <link rel="stylesheet" href="styles.css?v=93888bdf" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -2258,8 +2258,6 @@
           <p class="welcome2-sub" id="welcome2-sub-paid">Kira AI+ helps you log spending, track debts, keep statements and tax claims — easier.</p>
           <p class="welcome2-sub" id="welcome2-sub-free" hidden>Log spending, track debts, keep statements and tax claims in one place.</p>
           <p class="welcome2-status" id="welcome2-status" hidden></p>
-          <button type="button" class="ghost welcome2-trial" id="welcome2-trial" hidden>Try Kira free for 14 days</button>
-          <button type="button" class="ghost welcome2-upsell" id="welcome2-upsell" hidden><span>Get Kira AI+</span><span class="welcome2-price" id="welcome2-price"></span></button>
         </section>
         <section class="welcome2-card" data-welcome2-card="1" aria-label="Card 2 of 3" role="group" aria-hidden="true">
           <div class="welcome2-art" aria-hidden="true">
@@ -2285,11 +2283,20 @@
           </div>
           <p class="welcome2-line">Everything else is in ☰</p>
         </section>
+        <section class="welcome2-card welcome2-plus" id="welcome2-card-plus" data-welcome2-card="3" aria-label="Card 4 of 4" role="group" aria-hidden="true" hidden>
+          <p class="welcome2-line">What Pro and Kira AI+ add</p>
+          <div class="welcome2-benefits" id="welcome2-benefits"></div>
+          <p class="welcome2-sub">Free stays free. Add these any time.</p>
+          <p class="welcome2-status" id="welcome2-plus-status" hidden></p>
+          <button type="button" class="ghost welcome2-trial" id="welcome2-trial" hidden>Try Kira free for 14 days</button>
+          <button type="button" class="ghost welcome2-upsell" id="welcome2-upsell" hidden><span>Get Kira AI+</span><span class="welcome2-price" id="welcome2-price"></span></button>
+        </section>
       </div>
       <div class="welcome2-dots" role="group" aria-label="Cards">
         <button type="button" class="welcome2-dot" data-welcome2-dot="0" aria-label="Card 1 of 3" aria-current="step"></button>
         <button type="button" class="welcome2-dot" data-welcome2-dot="1" aria-label="Card 2 of 3"></button>
         <button type="button" class="welcome2-dot" data-welcome2-dot="2" aria-label="Card 3 of 3"></button>
+        <button type="button" class="welcome2-dot" data-welcome2-dot="3" aria-label="Card 4 of 4" hidden></button>
       </div>
       <button type="button" class="primary welcome2-next" id="welcome2-next">Next</button>
     </dialog>
@@ -3404,6 +3411,16 @@
           </div>
         </section>
 
+        <section class="setup-page setup-kira-page" data-setup-page="kira" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-kira" tabindex="-1">Get more with Kira</h2></div>
+          <p class="setup-sub">Free stays free. These come with Pro and Kira AI+.</p>
+          <div class="setup-benefits" id="setup-benefits"></div>
+          <p class="setup-kira-status" id="setup-kira-status" hidden></p>
+          <button type="button" class="setup-kira-trial" id="setup-kira-trial" hidden>Try free for 14 days</button>
+          <p class="setup-kira-note" id="setup-kira-note" hidden></p>
+          <button type="button" class="ghost setup-kira-ai" id="setup-kira-ai" hidden><span class="setup-kira-ai-label">See Kira AI+</span><span class="setup-kira-price" id="setup-kira-price"></span></button>
+        </section>
+
         <section class="setup-page onboard-result" data-setup-page="plan" hidden>
           <div class="setup-head setup-head--result"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-plan" tabindex="-1">Your plan</h2></div>
           <div id="onboard-free" hidden>
@@ -4261,7 +4278,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=3b77c018"></script>
+    <script src="i18n-langs.js?v=71ae52b1"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
@@ -4289,7 +4306,7 @@
     <script src="search.js?v=1723d81e"></script>
     <script src="csv.js?v=4d5ceb73"></script>
     <script src="reports.js?v=6b3b772b"></script>
-    <script src="onboarding.js?v=889c99b6"></script>
+    <script src="onboarding.js?v=ae7124b7"></script>
     <script src="kira-seasons.js?v=84d7b80b"></script>
     <script src="kira.js?v=37a63eb2"></script>
     <script src="streak.js?v=95d27c9c"></script>
@@ -4300,8 +4317,8 @@
     <script src="ai-cloud.js?v=41529498"></script>
     <script src="pro.js?v=89f0eaef"></script>
     <script src="ocr.js?v=55cd105a"></script>
-    <script src="kira-bubble.js?v=71b8694f"></script>
+    <script src="kira-bubble.js?v=bfdec0c1"></script>
     <script src="home-cards.js?v=c9451b3c"></script>
-    <script src="script.js?v=d80e5fef"></script>
+    <script src="script.js?v=280099d9"></script>
   </body>
 </html>
