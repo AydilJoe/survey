@@ -1238,6 +1238,10 @@ async function importCsvFile(file, { ask = true, statusEl = null, onError = null
     next.proTrialStartedAt = state.proTrialStartedAt;
     next.firstRunAt = state.firstRunAt;
     next.proNudgeUntil = state.proNudgeUntil;
+    // First-run setup progress and the "Finish setting up" card belong to
+    // this device, not to the file.
+    next.onboard = state.onboard;
+    next.setupCardOff = state.setupCardOff;
 
     state = next;
     save();

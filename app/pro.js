@@ -751,6 +751,9 @@ function showRestoreCelebration(source) {
   if (n(state.savings)) stats.push(trn(n(state.savings), "{n} savings goal", "{n} savings goals", { n: n(state.savings).toLocaleString() }));
   if (!stats.length) stats.push(tr("Your settings"));
   if (!state.guideSeen) { state.guideSeen = true; save(); }
+  // Someone bringing data back never sees the first-run setup.
+  if (typeof setupMarkRestored === "function") setupMarkRestored();
+  if (state.onboard && state.onboard.done === true) save();
   document.getElementById("restore-sub").textContent = tr("Everything is back from {where}.", { where });
   document.getElementById("restore-stats").innerHTML = stats.slice(0, 3).map((t) => `<li>${escapeHtml(t)}</li>`).join("");
   // Another dialog (the tour, What's new) waits its turn rather than stacking.

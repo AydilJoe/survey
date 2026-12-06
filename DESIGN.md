@@ -339,7 +339,7 @@ Motion here is feedback, not decoration. The tokens are `--ease-out` (`cubic-bez
 
 ## Pastel theme
 
-Settings → Appearance offers System, Light, Dark and **Pastel**. The choice lives in `localStorage` (`duit-tracker.theme`, outside the vault, applied before first paint by `theme-boot.js`). Pastel is free, like every theme, and it is a light theme: `color-scheme: light`, and every dark media block is guarded with `:not([data-theme="light"]):not([data-theme="pastel"])` so a phone in dark mode never leaks dark tokens into it.
+Settings → Appearance offers System, Light, Dark and **Pastel**. The choice lives in `localStorage` (`duit-tracker.theme`, outside the vault, applied before first paint by `theme-boot.js`). The first-run setup's name page offers the same four as small live preview tiles (`setThemeChoice`, the same setting); their swatches are the `--preview-*` tokens in `:root`, fixed in every theme because each tile shows another look. Pastel is free, like every theme, and it is a light theme: `color-scheme: light`, and every dark media block is guarded with `:not([data-theme="light"]):not([data-theme="pastel"])` so a phone in dark mode never leaks dark tokens into it.
 
 Pastel is bubbly, soft and warm: cream-peach paper, deep cocoa ink, peach cards that look slightly puffed up, a coral pill for the main action and a sage tab bar. It changes values, not meanings. Ink is still text, green is still money in, red is still trouble, amber is still attention, and the banknote scale is untouched.
 

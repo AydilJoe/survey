@@ -15,26 +15,26 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-7a3c26fb";
+const VERSION = "h-d37f6d3e";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=5df7457a",
-  "/app/script.js?v=c48ccfe8",
+  "/app/styles.css?v=b5711828",
+  "/app/script.js?v=d80e5fef",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=2cc2dee3",
+  "/app/i18n-langs.js?v=3b77c018",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=d8d34761",
-  "/app/i18n-zh.js?v=101b5677",
+  "/app/i18n-ms.js?v=c0a830f1",
+  "/app/i18n-zh.js?v=b2b5388e",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
   "/app/icloud-sync.js?v=90136797",
   "/app/investments.js?v=39cf34a0",
-  "/app/split.js?v=ccd0cddb",
+  "/app/split.js?v=6d5d22b9",
   "/app/split-recurring.js?v=05bbaca7",
   "/app/receipt-extract.js?v=20e13371",
   "/app/region.js?v=a54b250e",
@@ -51,9 +51,9 @@ const SHELL = [
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
   "/app/search.js?v=1723d81e",
-  "/app/csv.js?v=4bdfbd00",
+  "/app/csv.js?v=4d5ceb73",
   "/app/reports.js?v=6b3b772b",
-  "/app/onboarding.js?v=aaaf954a",
+  "/app/onboarding.js?v=889c99b6",
   "/app/kira-seasons.js?v=84d7b80b",
   "/app/kira.js?v=37a63eb2",
   "/app/streak.js?v=95d27c9c",
@@ -62,8 +62,8 @@ const SHELL = [
   "/app/capture.js?v=3af549e5",
   "/app/ai-redact.js?v=e6257012",
   "/app/ai-cloud.js?v=41529498",
-  "/app/pro.js?v=421f20d6",
-  "/app/ocr.js?v=d135377e",
+  "/app/pro.js?v=89f0eaef",
+  "/app/ocr.js?v=55cd105a",
   "/app/kira-bubble.js?v=71b8694f",
   "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
