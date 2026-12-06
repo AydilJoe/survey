@@ -1047,7 +1047,10 @@ async function setupConfirmPasscode() {
   setupState().a.passcode = "set";
   if (a) a.value = "";
   if (b) b.value = "";
-  if (typeof maybeOfferBiometric === "function") maybeOfferBiometric(pass);
+  // maybeOfferBiometric skips while any dialog is open, so the offer waits
+  // until setup closes (setupFinish). Memory only; lost on a restart, and
+  // Settings → Security still offers it then.
+  setupBioPass = pass;
   return true;
 }
 
@@ -1726,6 +1729,7 @@ function setupRenderChecklist() {
     </li>`).join("");
 }
 
+let setupBioPass = "";
 function setupFinish() {
   const o = setupState();
   if (!o) return;
@@ -1741,6 +1745,9 @@ function setupFinish() {
   if (typeof flushQuickAction === "function") flushQuickAction();
   if (typeof drainSharedFiles === "function") drainSharedFiles().catch(() => {});
   if (typeof kiraHop === "function") kiraHop();
+  const bio = setupBioPass;
+  setupBioPass = "";
+  if (bio && typeof maybeOfferBiometric === "function") maybeOfferBiometric(bio);
 }
 
 /* ---------- moving between pages ---------- */
