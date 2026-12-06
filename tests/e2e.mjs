@@ -7739,7 +7739,7 @@ check('a failure never strands the button, and says something happened',
     await wait(150);
   }
   check('setup (1.104.0): "See Kira AI+" opens the AI+ paywall over the setup (answer "ai"), and closing it moves on to the plan',
-    kAi.skipped || (kAi.paywall && kAi.a === 'ai' && kAi.page === 'kira' && kAi.after.page === 'plan' && kAi.after.setup), JSON.stringify(kAi));
+    (kp.price ? !kAi.skipped : kAi.skipped) && (kAi.skipped || kAi.paywall && kAi.a === 'ai' && kAi.page === 'kira' && kAi.after.page === 'plan' && kAi.after.setup), JSON.stringify(kAi));
   await page.click('#setup-next');
   await wait(150);
   const kFree = await S(() => ({ page: setupPage, a: state.onboard.a.kira, pro: state.pro, trial: state.proTrialStartedAt }));
@@ -7936,7 +7936,7 @@ check('a failure never strands the button, and says something happened',
     await wait(150);
     const vis = (id) => !document.getElementById(id).hidden;
     out.native = { page: setupPage, trial: vis('setup-kira-trial') ? document.getElementById('setup-kira-trial').textContent.trim() : '',
-      note: vis('setup-kira-note') ? document.getElementById('setup-kira-note').textContent.trim() : '', ai: vis('setup-kira-ai'),
+      note: vis('setup-kira-note') ? document.getElementById('setup-kira-note').textContent.trim() : '', ai: vis('setup-kira-ai') === !!kiraAiPriceText(),
       started: state.proTrialStartedAt > 0, next: document.getElementById('setup-next').textContent.trim() };
     document.getElementById('setup-kira-trial').click();
     await wait(200);
@@ -7962,15 +7962,22 @@ check('a failure never strands the button, and says something happened',
     out.usedServer = { page: setupPage, trial: vis('setup-kira-trial') };
     setupCloseQuiet();
     window.Capacitor = keepCap;
+    // Closed on the Kira page, back with Pro (a restored purchase): the page
+    // is gone, so it resumes on the plan, not back on the name.
+    reset(); state.pro = true; state.onboard.step = 'kira';
+    openSetup();
+    await wait(120);
+    out.resumePro = setupPage;
+    setupCloseQuiet();
     window.DUITFUL_SETUP = false;
     reset(); state.onboard.done = true;
     save(); renderAll();
     return out;
   });
   check('setup (1.104.0): "Get more with Kira" is for Free only — Pro, a trial and AI+ never see it',
-    kTiers.free && !kTiers.pro && !kTiers.trial && !kTiers.aiplus, JSON.stringify(kTiers));
+    kTiers.free && !kTiers.pro && !kTiers.trial && !kTiers.aiplus && kTiers.resumePro === 'plan', JSON.stringify(kTiers));
   check('setup (1.104.0): in the phone app, never trialled, "Try free for 14 days" shows (nothing started yet); its tap starts the trial and moves on to the plan, answer "trial", checklist "Plan Trial"',
-    kTiers.native.page === 'kira' && kTiers.native.trial === 'Try free for 14 days' && /Nothing is charged/.test(kTiers.native.note) && !kTiers.native.ai
+    kTiers.native.page === 'kira' && kTiers.native.trial === 'Try free for 14 days' && /Nothing is charged/.test(kTiers.native.note) && kTiers.native.ai
     && !kTiers.native.started && kTiers.native.next === 'Continue with Free'
     && kTiers.tapped.started && kTiers.tapped.tier === 'trial' && kTiers.tapped.page === 'plan' && kTiers.tapped.a === 'trial' && kTiers.tapped.stillListed
     && /Plan Trial/.test(kTiers.tapped.list)
@@ -8124,10 +8131,23 @@ check('a failure never strands the button, and says something happened',
           await wait(40);
           const vw = document.documentElement.clientWidth;
           if (document.documentElement.scrollWidth > vw || dlg.scrollWidth > dlg.clientWidth + 1) bad.push(`${lang}/${theme}/${p}: page ${document.documentElement.scrollWidth}`);
-          for (const el of dlg.querySelectorAll(`[data-setup-page="${p}"] *, .setup-top *, .setup-foot *`)) {
-            if (!el.getClientRects().length) continue;
-            const r = el.getBoundingClientRect();
-            if (r.right > vw + 1 || r.left < -1) { bad.push(`${lang}/${theme}/${p}: ${el.tagName}.${el.className} ${Math.round(r.left)}–${Math.round(r.right)}`); break; }
+          const outside = (tag) => {
+            for (const el of dlg.querySelectorAll(`[data-setup-page="${p}"] *, .setup-top *, .setup-foot *`)) {
+              if (!el.getClientRects().length) continue;
+              const r = el.getBoundingClientRect();
+              if (r.right > vw + 1 || r.left < -1) { bad.push(`${lang}/${theme}/${p}${tag}: ${el.tagName}.${el.className} ${Math.round(r.left)}–${Math.round(r.right)}`); break; }
+            }
+          };
+          outside('');
+          if (p === 'kira') {
+            // The phone app's longer page: the trial button and its note too.
+            const keepCap = window.Capacitor;
+            window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+            setupRenderKiraPage();
+            if (document.getElementById('setup-kira-trial').hidden) bad.push(`${lang}/${theme}/kira: no trial button in the phone app`);
+            outside('/app');
+            window.Capacitor = keepCap;
+            setupRenderKiraPage();
           }
         }
         // Text keeps its colour against the page in every theme.
@@ -19358,6 +19378,9 @@ check('the brand catalogue makes no network calls at all',
       next(); await wait(100);     // wallets: Cash
       none(); await wait(100);     // paid back: not now
       if (setupPage === 'perms') { next(); await wait(100); }
+      // Get more with Kira (1.104.0, Free): happy Kira, then Continue with Free.
+      out.kiraPage = setupPage === 'kira' && !!k('kira') && k('kira').classList.contains('kira--happy');
+      if (setupPage === 'kira') { next(); await wait(100); }
       await wait(100);
       out.atPlan = setupPage === 'plan';
       out.answerParty = !!k('plan') && k('plan').classList.contains('kira--party');
@@ -19548,7 +19571,7 @@ check('the brand catalogue makes no network calls at all',
     if (!reduced) {
       check('Kira (1.75.0): first run — happy waving Kira beside the name question (field above a 336px keyboard), happy on income, proud on bills, happy on debts (never worried), party with a burst for a debt-free date, proud for left-to-spend',
         ob.open && ob.passPage && ob.s1 && ob.inputAboveKeyboard && ob.kiraNotOverInput && ob.s2 && ob.s3 && ob.s4 && ob.neverWorried && ob.onePerStep
-        && ob.atPlan && ob.answerParty && ob.answerBurst >= 20 && ob.answerProud && ob.finished, JSON.stringify(ob));
+        && ob.kiraPage && ob.atPlan && ob.answerParty && ob.answerBurst >= 20 && ob.answerProud && ob.finished, JSON.stringify(ob));
       const lx = Number((/translate\(([-\d.]+)px/.exec(eyesLeft) || [])[1]);
       const rx = Number((/translate\(([-\d.]+)px/.exec(eyesRight) || [])[1]);
       check('Kira (1.75.0): the eyes follow a tap (left, then right, at most 1.6 units) and ease back to centre',
@@ -22701,6 +22724,18 @@ check('the brand catalogue makes no network calls at all',
       const f = await C.p.evaluate(fits);
       if (f.bad.length || f.pageOverflow) res['card' + i] = f;
     }
+    // Card 4 in the phone app, with "Try Kira free for 14 days".
+    res.appTrial = await C.p.evaluate((fitsSrc) => {
+      const keepCap = window.Capacitor;
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+      welcome2Fill();
+      welcome2Go(3, true);
+      const shown = !document.getElementById('welcome2-trial').hidden;
+      const f = (0, eval)(`(${fitsSrc})`)();
+      window.Capacitor = keepCap;
+      welcome2Fill();
+      return { shown, bad: f.bad, pageOverflow: f.pageOverflow };
+    }, fits.toString());
     res.anim = await C.p.evaluate(() => [...document.querySelectorAll('#welcome2-dialog .welcome2-track *')].filter((el) => el.getAnimations().length).length);
     res.colors = await C.p.evaluate(() => {
       const cs = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
@@ -22739,7 +22774,8 @@ check('the brand catalogue makes no network calls at all',
   check('v1.100.0 welcome: reduced motion shows static pictures (no animations in the cards)',
     ms.open && ms.anim === 0, JSON.stringify(ms));
   check('v1.100.0 welcome: nothing overflows at 360px in Malay, Chinese and English (every card)',
-    looks.every((r) => r.open && r.cards === 4 && !r.card0 && !r.card1 && !r.card2 && !r.card3)
+    looks.every((r) => r.open && r.cards === 4 && !r.card0 && !r.card1 && !r.card2 && !r.card3
+      && r.appTrial.shown && !r.appTrial.bad.length && !r.appTrial.pageOverflow)
     && ms.title === 'Selamat datang ke Duitful 2.0' && zh.title === '欢迎来到 Duitful 2.0',
     JSON.stringify(looks));
   check('v1.100.0 welcome: dark and Pastel take their own token colours',

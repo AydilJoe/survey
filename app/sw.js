@@ -15,7 +15,7 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-73a68c39";
+const VERSION = "h-06e6f910";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
@@ -53,7 +53,7 @@ const SHELL = [
   "/app/search.js?v=1723d81e",
   "/app/csv.js?v=4d5ceb73",
   "/app/reports.js?v=6b3b772b",
-  "/app/onboarding.js?v=d16655c4",
+  "/app/onboarding.js?v=ae7124b7",
   "/app/kira-seasons.js?v=84d7b80b",
   "/app/kira.js?v=37a63eb2",
   "/app/streak.js?v=95d27c9c",

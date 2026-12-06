@@ -773,8 +773,13 @@ function openSetup() {
   if (!dlg) return false;
   setupList = setupPages();
   setupHydrated = {};
+  // A saved page that has since dropped out of the list (the Kira page once
+  // Pro was restored, say) resumes on the next page still listed.
   const step = state.onboard.step;
-  setupShow(setupList.includes(step) ? step : setupList[0], { restore: true });
+  const at = SETUP_PAGES_ALL.indexOf(step);
+  const resume = setupList.includes(step) ? step
+    : setupList.find((p) => SETUP_PAGES_ALL.indexOf(p) >= at) || setupList[0];
+  setupShow(resume, { restore: true });
   if (!dlg.open) dlg.showModal();
   document.body.classList.add("setup-open");
   setupBindBack();
@@ -1587,7 +1592,7 @@ document.addEventListener("visibilitychange", () => {
    last card), then the same offer as the welcome (welcome2Offer): "Try
    free for 14 days" only where a trial is really on offer (phone app,
    never trialled, the server hasn't said it's used), started only by the
-   tap; otherwise a quiet "See Kira AI+" with the store's price. "Continue
+   tap; and a quiet "See Kira AI+" with the store's price. "Continue
    with Free" (the page's main button) is always the easy way on. */
 function setupTier() { return typeof kiraTier === "function" ? kiraTier() : "free"; }
 const SETUP_PLAN_NAMES = { free: "Free", trial: "Trial", pro_taste: "Pro", aiplus: "Kira AI+" };
@@ -1606,7 +1611,8 @@ function setupRenderKiraPage() {
   if (trial) trial.textContent = tr("Try free for {n} days", { n: days });
   const note = show("setup-kira-note", offer === "try");
   if (note) note.textContent = tr("Pro and Kira chat for {n} days. Nothing is charged, and it ends by itself.", { n: days });
-  const price = offer === "buy" && typeof kiraAiPriceText === "function" ? kiraAiPriceText() : "";
+  // The AI+ link shows beside the trial too: AI+ is its own subscription.
+  const price = free && typeof kiraAiPriceText === "function" ? kiraAiPriceText() : "";
   show("setup-kira-ai", !!price);
   const priceEl = document.getElementById("setup-kira-price");
   if (priceEl) priceEl.textContent = price ? tr("From {price}", { price }) : "";
