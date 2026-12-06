@@ -8440,7 +8440,7 @@ $("#btn-clear").addEventListener("click", async () => {
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
   "1.104.1": [
-    "<strong>Livelier bubble menu</strong> — When you tap the bubble, Scan, Money out, Income and Kira now bud out of it like drops of liquid, stretching as they go and wobbling round as they land. Tap outside and they flow back in.",
+    "<strong>Livelier bubble menu</strong> — When you tap the bubble, Scan, Money out, Income and Kira now bud out of it like drops of liquid, and the form you pick grows out of its bubble instead of popping up. Tap outside and they flow back in.",
   ],
   "1.104.0": [
     "<strong>What Kira can add</strong> — Near the end of setup, one page shows what Pro and Kira AI+ add: asking Kira about your money, no limits on debts, goals and receipt scans, and more. Continue with Free is right there, and in the phone app you can try it all free for 14 days. Nothing starts unless you tap.",

@@ -11773,6 +11773,8 @@ html[data-theme="pastel"] {
   }
   .radial-dialog[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
   .radial-dialog.is-out::backdrop { animation: radial-backdrop-out 0.26s ease-in forwards; }
+  /* The sheet grows out of the tapped bubble instead (radialMorphOpen). */
+  dialog.is-morphing[open] { animation: none; }
   .radial-close svg { transition: transform 0.3s var(--ease-out, ease); }
   .radial-dialog:not(.is-in) .radial-close svg { transform: rotate(-45deg); }
 }

@@ -770,6 +770,42 @@ function radialOpen() {
   radialFocus(outflow < 0 ? 0 : outflow);
 }
 
+/* 1.104.2: the sheet a sub-bubble opens grows out of that bubble (a
+   container transform): the sheet starts clipped to the bubble's circle,
+   where the bubble was, and opens to its own shape while its content fades
+   in. Clip-path and transform only, so the form is never stretched. Skipped
+   under reduced motion (the sheet's own fade stays). */
+const RADIAL_MORPH_MS = 440;
+function radialMorphOpen(sheet, from, tint) {
+  if (!sheet || !sheet.open || !from || !from.width || typeof sheet.animate !== "function") return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const to = sheet.getBoundingClientRect();
+  if (!to.width || !to.height) return;
+  // The bubble's circle, kept inside the sheet; whatever is left over is
+  // travelled by a translate, so the circle always starts where the bubble was.
+  const size = Math.min(from.width, to.width, to.height);
+  const cx = from.left + from.width / 2;
+  const cy = from.top + from.height / 2;
+  const left = Math.min(Math.max(cx - size / 2, to.left), to.right - size);
+  const top = Math.min(Math.max(cy - size / 2, to.top), to.bottom - size);
+  const dx = Math.round(cx - size / 2 - left);
+  const dy = Math.round(cy - size / 2 - top);
+  const inset = `inset(${Math.round(top - to.top)}px ${Math.round(to.right - left - size)}px ${Math.round(to.bottom - top - size)}px ${Math.round(left - to.left)}px round ${Math.round(size / 2)}px)`;
+  const radius = getComputedStyle(sheet).borderTopLeftRadius || "0px";
+  sheet.classList.add("is-morphing");
+  const easing = "cubic-bezier(0.2, 0.85, 0.25, 1)";
+  const anim = sheet.animate([
+    Object.assign({ clipPath: inset, transform: `translate(${dx}px, ${dy}px)` }, tint && !/rgba\([^)]*,\s*0\)|transparent/.test(tint) ? { backgroundColor: tint } : {}),
+    { clipPath: `inset(0px 0px 0px 0px round ${radius})`, transform: "translate(0px, 0px)", offset: 1 },
+  ], { duration: RADIAL_MORPH_MS, easing });
+  for (const child of sheet.children) {
+    child.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: RADIAL_MORPH_MS, easing: "ease-out" });
+  }
+  const done = () => sheet.classList.remove("is-morphing");
+  anim.onfinish = done;
+  anim.oncancel = done;
+}
+
 let radialOutTimer = 0;
 function radialClose() {
   const dlg = bubbleEl("radial-dialog");
@@ -915,8 +951,17 @@ function initBubble() {
     if (item) {
       playBloop();
       kiraHaptic(10, "LIGHT");
+      const dot = item.querySelector(".radial-dot") || item;
+      const from = dot.getBoundingClientRect();
+      const wasOpen = new Set(document.querySelectorAll("dialog[open]"));
       radialClose();
       radialRun(item.dataset.radial);
+      // Scan's own handler runs after this one: look a frame later for
+      // whichever sheet opened and grow it out of the tapped bubble.
+      requestAnimationFrame(() => {
+        const opened = [...document.querySelectorAll("dialog[open]")].find((d) => !wasOpen.has(d) && d !== dlg);
+        if (opened) radialMorphOpen(opened, from, getComputedStyle(dot).backgroundColor);
+      });
       return;
     }
     if (e.target === dlg || (e.target instanceof Element && (e.target.closest("#radial-close") || e.target.id === "radial"))) {

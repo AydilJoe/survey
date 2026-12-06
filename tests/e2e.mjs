@@ -8766,6 +8766,20 @@ check('a failure never strands the button, and says something happened',
     });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
+    await page.click('#kira-bubble');
+    await page.waitForTimeout(700);
+    await page.click('#radial .radial-item[data-radial="income"]');
+    await page.waitForTimeout(60);
+    const morph = await S(() => {
+      const d = document.getElementById('income-dialog');
+      const anims = d.getAnimations().map((a) => Object.keys((a.effect && a.effect.getKeyframes && a.effect.getKeyframes()[0]) || {}));
+      return { open: d.open, morphing: d.classList.contains('is-morphing'), clip: anims.some((k) => k.includes('clipPath')), cssAnim: getComputedStyle(d).animationName };
+    });
+    await page.waitForTimeout(600);
+    morph.after = await S(() => { const d = document.getElementById('income-dialog'); const out = { morphing: d.classList.contains('is-morphing') }; if (typeof closeIncomeModal === 'function') closeIncomeModal(); else d.close(); return out; });
+    await page.waitForTimeout(200);
+    check('v1.104.1: the sheet a sub-bubble opens grows out of that bubble (clip-path from its circle), then settles',
+      morph.open && morph.morphing && morph.clip && morph.cssAnim === 'none' && morph.after.morphing === false, JSON.stringify(morph));
     check('v1.104.1: the sub-bubbles bud out of the bubble — each travels from its centre and its dot stretches along the way it moves (radial-bud)',
       /^-?\d+deg$/.test(bud.ang) && /radial-bud/.test(bud.anim) && /px$/.test(bud.dx), JSON.stringify(bud));
   }
