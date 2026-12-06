@@ -7490,8 +7490,19 @@ check('a failure never strands the button, and says something happened',
     !/openGuide\(\s*\{\s*firstRun:\s*true/.test(src),
     (/openGuide\([^)]*\)/.exec(src) || ['none'])[0]);
 
-  const keep = await S(() => JSON.stringify({ savings: state.savings, wallets: state.wallets, walletMoves: state.walletMoves,
-    walletLast: state.walletLast, split: state.split, onboard: state.onboard, setupCardOff: state.setupCardOff, reminderAskDone: state.reminderAskDone }));
+  // The suite relocked this page in section 15 and runs on in memory. The
+  // setup writes as it goes, so it needs the key: borrow it (the suite's
+  // passcode against the stored salt) and put the vault, the in-memory
+  // state and the lock back exactly as they were afterwards.
+  const borrowed = await S(async () => {
+    window.__setupKeep = { rec: localStorage.getItem(ENC_KEY), state: JSON.stringify(state), key: aesKey };
+    if (!aesKey) {
+      const rec = JSON.parse(window.__setupKeep.rec);
+      aesKey = await deriveKey('test1234', b64decode(rec.salt));
+    }
+    return !!aesKey;
+  });
+  check('setup checks: the vault key is available', borrowed);
   const R = () => S(() => {
     const t = (id) => { const el = document.getElementById(id); return el && !el.hidden ? el.textContent.trim() : ''; };
     return { open: document.getElementById('setup-dialog').open, page: setupPage, step: t('setup-step-text'), err: t('setup-error'),
@@ -7858,14 +7869,19 @@ check('a failure never strands the button, and says something happened',
   const csvKeys = await S(() => toCSV().split('\n').filter((l) => /^setting,(onboard|setupCardOff)/.test(l)).length);
   check('setup (1.103.0): setup progress and the card flag are never written to the CSV', csvKeys === 0, String(csvKeys));
 
-  await S((keep) => {
+  await S(async () => {
     window.DUITFUL_SETUP = false;
     setupCloseQuiet();
-    Object.assign(state, JSON.parse(keep));
-    state.debts = []; state.extraMonthly = 0; state.guideSeen = true;
-    save(); renderAll();
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-  }, keep);
+    // Let the setup's own writes land first, then put the vault back.
+    await saveChain.catch(() => {});
+    const k = window.__setupKeep;
+    if (k.rec) localStorage.setItem(ENC_KEY, k.rec);
+    state = JSON.parse(k.state);
+    aesKey = k.key;
+    delete window.__setupKeep;
+    renderAll();
+  });
 
   // The depth is not deleted — it moved behind a door.
   check('the full tour still exists and still replays on demand',
@@ -22522,7 +22538,7 @@ check('the brand catalogue makes no network calls at all',
 {
   const hErr = [];
   const HOME_ORDER_1100 = ['feature-spot-bar', 'trial-banner', 'kira-recap-card', 'update-banner', 'kira-greet', 'empty-welcome', 'home-hero',
-    'pending-card', 'today-card', 'upcoming-card', 'home-cats', 'rs-home', 'stmt-nudge', 'reminder-ask', 'capture-intro', 'tax-intro', 'ai-intro', 'home-edit-row'];
+    'pending-card', 'today-card', 'upcoming-card', 'home-cats', 'rs-home', 'stmt-nudge', 'setup-finish', 'reminder-ask', 'capture-intro', 'tax-intro', 'ai-intro', 'home-edit-row'];
   const openH = async (vp = { width: 390, height: 844 }, init) => {
     const ctx = await b.newContext({ viewport: vp, acceptDownloads: true });
     const p = await ctx.newPage();

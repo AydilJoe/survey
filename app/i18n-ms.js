@@ -2572,6 +2572,8 @@
   "Add a bill": "Tambah bil",
   "How friends pay you": "Cara kawan bayar anda",
   "Look": "Rupa",
+  "Bank or DuitNow ({n})": "Bank atau DuitNow ({n})",
+  "Account number or ID ({n})": "Nombor akaun atau ID ({n})",
   "Reading the receipt": "Membaca resit",
   "Reading the receipt…": "Membaca resit…",
   "Opening the photo…": "Membuka foto…",

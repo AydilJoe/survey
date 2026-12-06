@@ -21,7 +21,7 @@ window.I18N_LANGS = [
       "ms",
       "id"
     ],
-    "pack": "i18n-ms.js?v=ade4bb5b"
+    "pack": "i18n-ms.js?v=29f414ef"
   },
   {
     "code": "zh",
@@ -32,6 +32,6 @@ window.I18N_LANGS = [
     "phonePrefixes": [
       "zh"
     ],
-    "pack": "i18n-zh.js?v=d9f41c11"
+    "pack": "i18n-zh.js?v=2e8a8a1d"
   }
 ];

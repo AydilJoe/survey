@@ -2572,6 +2572,8 @@
   "Add a bill": "添加账单",
   "How friends pay you": "朋友付款给你的方式",
   "Look": "外观",
+  "Bank or DuitNow ({n})": "银行或 DuitNow（{n}）",
+  "Account number or ID ({n})": "账号或 ID（{n}）",
   "Reading the receipt": "读取收据",
   "Reading the receipt…": "读取收据中…",
   "Opening the photo…": "打开照片中…",
