@@ -7672,7 +7672,7 @@ check('a failure never strands the button, and says something happened',
 
   // 7. Paid back — optional, "Not now".
   const payNone = (await R()).none;
-  const privacy = await S(() => document.querySelector('#setup-dialog .setup-privacy').textContent);
+  const privacy = await S(() => document.querySelector('[data-setup-page="payback"] .setup-privacy').textContent);
   await page.click('#setup-none');
   await wait(150);
   const afterNoPay = await S(() => ({ page: setupPage, pay: state.split.payTo.length, on: state.split.payToEnabled }));
@@ -7941,6 +7941,29 @@ check('a failure never strands the button, and says something happened',
   await sp.fill('#setup-name', 'Mei');
   await sp.click('#setup-next');
   await sp.waitForTimeout(200);
+  // Get started left the vault open (no passcode): it asks for one now,
+  // with the lock screen's rules and words, and has no "none" answer.
+  const pass0 = await sp.evaluate(() => ({ page: setupPage, step: document.getElementById('setup-step-text').textContent,
+    none: document.getElementById('setup-none').hidden, open: vaultIsOpen(), line: document.querySelector('[data-setup-page="passcode"] .setup-privacy').textContent }));
+  const passErr = async (a, b2) => {
+    await sp.fill('#setup-pass', a); await sp.fill('#setup-pass2', b2);
+    await sp.click('#setup-next');
+    await sp.waitForTimeout(250);
+    return sp.evaluate(() => ({ page: setupPage, err: document.getElementById('setup-error').textContent, open: vaultIsOpen() }));
+  };
+  const pe = { empty: await passErr('', ''), zero: await passErr('0000', '0000'), letters: await passErr('12ab', '12ab'), short: await passErr('123', '123'), differ: await passErr('2580', '2581') };
+  await sp.fill('#setup-pass', '2580'); await sp.fill('#setup-pass2', '2580');
+  await sp.click('#setup-next');
+  await sp.waitForFunction(() => setupPage !== 'passcode', null, { timeout: 15000 }).catch(() => {});
+  const pass1 = await sp.evaluate(() => ({ page: setupPage, open: vaultIsOpen(), flag: localStorage.getItem('duitful.noPasscode'), a: state.onboard.a.passcode,
+    step: document.getElementById('setup-step-text').textContent }));
+  check('setup (1.103.0): after Get started the passcode page comes right after the name (Step 3 of N), required (no "none"), with the no-recovery line',
+    pass0.page === 'passcode' && pass0.step === `Step 3 of ${n}` && pass0.none && pass0.open && /no way to recover it/.test(pass0.line), JSON.stringify(pass0));
+  check('setup (1.103.0): the passcode page uses the lock screen\'s rules — Numbers only, Min 4 digits, Passcodes don\'t match, and 0000 refused — and stays open-mode until it passes',
+    pe.empty.err === 'Numbers only' && /0000 can.t be a passcode/.test(pe.zero.err) && pe.letters.err === 'Numbers only' && pe.short.err === 'Min 4 digits'
+    && pe.differ.err === "Passcodes don't match" && Object.values(pe).every((x) => x.page === 'passcode' && x.open), JSON.stringify(pe));
+  check('setup (1.103.0): a valid passcode re-keys the vault (no-passcode flag cleared) and moves on',
+    pass1.page === 'income' && !pass1.open && pass1.flag === null && pass1.a === 'set' && pass1.step === `Step 4 of ${n}`, JSON.stringify(pass1));
   await sp.fill('#setup-income', '3000');
   await sp.click('#setup-next');
   await sp.waitForTimeout(200);
@@ -7948,7 +7971,19 @@ check('a failure never strands the button, and says something happened',
   await sp.fill('#setup-bill-rows .setup-bill-amount', '150');
   await sp.waitForTimeout(400);
   await sp.reload();
+  await sp.waitForTimeout(1500);
+  // Now locked: the new passcode is what opens it.
+  const locked = await sp.evaluate(() => ({ key: !!aesKey, lock: !document.getElementById('lock').hidden }));
+  await sp.fill('#lock-input', '1111');
+  await sp.click('#lock-submit');
   await sp.waitForTimeout(2000);
+  const wrongStays = await sp.evaluate(() => !aesKey);
+  await sp.fill('#lock-input', '2580');
+  await sp.click('#lock-submit');
+  await sp.waitForFunction(() => !!aesKey, null, { timeout: 15000 }).catch(() => {});
+  await sp.waitForTimeout(800);
+  check('setup (1.103.0): after the passcode page, reopening the app asks for that passcode (a wrong one stays locked)',
+    !locked.key && locked.lock && wrongStays && await sp.evaluate(() => !!aesKey), JSON.stringify({ locked, wrongStays }));
   const res = await sp.evaluate(() => ({ open: document.getElementById('setup-dialog').open, page: setupPage,
     me: state.split.me, income: state.income.map((r) => r.amount), bills: state.expenses.length }));
   check('setup (1.103.0): closing the app halfway resumes on the same page with what was confirmed (an unconfirmed page writes nothing)',
@@ -7970,6 +8005,7 @@ check('a failure never strands the button, and says something happened',
           if (p === 'bills' && !document.querySelector('#setup-bill-rows .setup-bill')) setupAddBillRow('insurance');
           if (p === 'debts' && !document.querySelector('#onboard-debt-rows .onboard-debt')) onboardAddDebtRow('personal');
           if (p === 'goal' && !setupGoal) setupPickGoal('wedding');
+          if (p === 'passcode') document.getElementById('setup-pass-fields').hidden = false;
           await wait(40);
           const vw = document.documentElement.clientWidth;
           if (document.documentElement.scrollWidth > vw || dlg.scrollWidth > dlg.clientWidth + 1) bad.push(`${lang}/${theme}/${p}: page ${document.documentElement.scrollWidth}`);
@@ -8011,6 +8047,54 @@ check('a failure never strands the button, and says something happened',
   check('setup (1.103.0): the fresh-phone setup raised no errors', sErr.length === 0, sErr.join(' | '));
   await sctx.close();
 
+  // Closed on the passcode page: still no passcode, so it opens by itself
+  // and lands back on that page.
+  {
+    const pctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+    await pctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
+    const pp = await pctx.newPage();
+    await pp.goto(`${BASE}/app/index.html`);
+    await pp.waitForTimeout(800);
+    await pp.click('#btn-start-open');
+    await pp.waitForTimeout(1500);
+    await pp.fill('#setup-name', 'Lim');
+    await pp.click('#setup-next');
+    await pp.waitForTimeout(300);
+    const before = await pp.evaluate(() => setupPage);
+    await pp.reload();
+    await pp.waitForTimeout(2200);
+    const after = await pp.evaluate(() => ({ key: !!aesKey, open: vaultIsOpen(), setup: document.getElementById('setup-dialog').open, page: setupPage, me: state.split.me,
+      fields: !document.getElementById('setup-pass-fields').hidden, lockShown: !document.getElementById('lock').hidden && document.getElementById('lock').getClientRects().length > 0 && !document.getElementById('lock-form').hidden }));
+    check('setup (1.103.0): closed on the passcode page, the app reopens without asking (still open mode) and lands back on that page',
+      before === 'passcode' && after.key && after.open && after.setup && after.page === 'passcode' && after.me === 'Lim' && after.fields, JSON.stringify({ before, after }));
+    await pctx.close();
+  }
+  // Chose "Set a passcode" on the lock screen: never asked again; one step fewer.
+  {
+    const qctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+    await qctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
+    const qp = await qctx.newPage();
+    await qp.goto(`${BASE}/app/index.html`);
+    await qp.waitForTimeout(800);
+    const choose = await qp.evaluate(() => document.getElementById('lock-step-text').textContent);
+    await qp.click('#btn-start-passcode');
+    await qp.waitForTimeout(200);
+    const form = await qp.evaluate(() => document.getElementById('lock-step-text').textContent);
+    await qp.fill('#lock-input', '2468');
+    await qp.fill('#lock-confirm', '2468');
+    await qp.click('#lock-submit');
+    await qp.waitForFunction(() => !!aesKey, null, { timeout: 15000 }).catch(() => {});
+    await qp.waitForTimeout(1200);
+    await qp.fill('#setup-name', 'Raju');
+    await qp.click('#setup-next');
+    await qp.waitForTimeout(300);
+    const q = await qp.evaluate(() => ({ list: setupList.slice(), page: setupPage, step: document.getElementById('setup-step-text').textContent }));
+    const nc = Number((/of (\d+)/.exec(choose) || [])[1]);
+    check('setup (1.103.0): a "Set a passcode" user never sees the passcode page, and the step bar counts one page fewer from the lock screen on',
+      !q.list.includes('passcode') && q.page === 'income' && form === `Step 1 of ${nc - 1}` && q.step === `Step 3 of ${nc - 1}`, JSON.stringify({ choose, form, q }));
+    await qctx.close();
+  }
+
   // Reduced motion: nothing in the setup animates.
   const rctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await rctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
@@ -8023,6 +8107,10 @@ check('a failure never strands the button, and says something happened',
     document.getElementById('setup-name').value = 'Ravi';
     document.getElementById('setup-next').click();
     await new Promise((r) => setTimeout(r, 200));
+    document.getElementById('setup-pass').value = '7391';
+    document.getElementById('setup-pass2').value = '7391';
+    document.getElementById('setup-next').click();
+    for (let i = 0; i < 60 && setupPage === 'passcode'; i++) await new Promise((r) => setTimeout(r, 100));
     const dlg = document.getElementById('setup-dialog');
     const moving = document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && dlg.contains(t) && a.playState === 'running'; });
     const trans = [...dlg.querySelectorAll('[class*="setup-"]')].filter((el) => { const d = getComputedStyle(el).transitionDuration; return d.split(',').some((x) => parseFloat(x) > 0); }).map((el) => el.className || el.tagName);
@@ -19133,6 +19221,12 @@ check('the brand catalogue makes no network calls at all',
       out.kiraNotOverInput = kr.bottom <= inp.top || kr.top >= inp.bottom;
       document.getElementById('setup-name').value = 'Kira test';
       next(); await wait(100);
+      // Get started left the vault open: the passcode page comes next.
+      out.passPage = setupPage === 'passcode';
+      document.getElementById('setup-pass').value = '4826';
+      document.getElementById('setup-pass2').value = '4826';
+      next();
+      for (let i = 0; i < 60 && setupPage === 'passcode'; i++) await wait(100);
       document.getElementById('setup-income').value = '4500';
       out.s2 = !!k('income') && k('income').classList.contains('kira--happy');
       next(); await wait(100);
@@ -19338,7 +19432,7 @@ check('the brand catalogue makes no network calls at all',
     const tag = reduced ? 'reduced motion' : 'motion';
     if (!reduced) {
       check('Kira (1.75.0): first run — happy waving Kira beside the name question (field above a 336px keyboard), happy on income, proud on bills, happy on debts (never worried), party with a burst for a debt-free date, proud for left-to-spend',
-        ob.open && ob.s1 && ob.inputAboveKeyboard && ob.kiraNotOverInput && ob.s2 && ob.s3 && ob.s4 && ob.neverWorried && ob.onePerStep
+        ob.open && ob.passPage && ob.s1 && ob.inputAboveKeyboard && ob.kiraNotOverInput && ob.s2 && ob.s3 && ob.s4 && ob.neverWorried && ob.onePerStep
         && ob.atPlan && ob.answerParty && ob.answerBurst >= 20 && ob.answerProud && ob.finished, JSON.stringify(ob));
       const lx = Number((/translate\(([-\d.]+)px/.exec(eyesLeft) || [])[1]);
       const rx = Number((/translate\(([-\d.]+)px/.exec(eyesRight) || [])[1]);

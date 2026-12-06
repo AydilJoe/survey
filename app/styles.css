@@ -2471,6 +2471,9 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
     to { opacity: 1; transform: none; }
   }
 }
+#setup-pass-fields .setup-input + .setup-label { margin-top: 0.85rem; }
+.setup-pass-done { margin: 0.6rem 0 0; font-weight: 600; color: var(--text); }
+
 /* Buttons and fields carry the app's base hover / focus transitions; the
    setup is one still page under reduced motion. */
 @media (prefers-reduced-motion: reduce) {

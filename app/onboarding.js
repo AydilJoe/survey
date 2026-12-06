@@ -661,8 +661,8 @@ const SETUP_BILLS = {
   astro: "Astro", insurance: "Insurance", other: "",
 };
 const SETUP_GOALS = { emergency: "Emergency fund", raya: "Raya", travel: "Travel", wedding: "Wedding", own: "" };
-const SETUP_PAGES_ALL = ["name", "income", "bills", "debts", "goal", "wallets", "payback", "perms", "plan"];
-const SETUP_ANSWERS = ["income", "bills", "debts", "goal", "wallets", "payback", "reminders", "alerts", "backup"];
+const SETUP_PAGES_ALL = ["name", "passcode", "income", "bills", "debts", "goal", "wallets", "payback", "perms", "plan"];
+const SETUP_ANSWERS = ["passcode", "income", "bills", "debts", "goal", "wallets", "payback", "reminders", "alerts", "backup"];
 
 // The e2e suite sets this false so the hundreds of fresh vaults it makes
 // aren't held behind the setup; its own setup checks turn it back on.
@@ -707,11 +707,20 @@ function setupPermKinds() {
   if (setupBackupId()) out.push("backup");
   return out;
 }
-function setupPages() {
-  return SETUP_PAGES_ALL.filter((p) => p !== "perms" || setupPermKinds().length);
+// "Get started" leaves the vault open (no passcode): the setup then asks for
+// one right after the name. Someone who chose "Set a passcode" on the lock
+// screen never sees that page; once set, it stays in the list so the step
+// count holds after a resume.
+function setupNeedsPasscodePage() {
+  const open = typeof vaultIsOpen === "function" && vaultIsOpen();
+  return open || !!(state && state.onboard && state.onboard.a && state.onboard.a.passcode === "set");
 }
-// The passcode screen is step 1.
-function setupTotalSteps() { return setupPages().length + 1; }
+function setupPages({ passcode } = {}) {
+  const withPass = passcode === undefined ? setupNeedsPasscodePage() : !!passcode;
+  return SETUP_PAGES_ALL.filter((p) => (p !== "perms" || setupPermKinds().length) && (p !== "passcode" || withPass));
+}
+// The lock screen is step 1.
+function setupTotalSteps(opts) { return setupPages(opts).length + 1; }
 function setupProgressHtml(el, fill, x, n) {
   if (el) el.textContent = tr("Step {x} of {n}", { x, n });
   if (fill) fill.style.width = `${Math.round((x / n) * 1000) / 10}%`;
@@ -815,7 +824,7 @@ function setupUnbindBack() {
 
 /* ---------- pages ---------- */
 
-const SETUP_KIRA = { name: "happy", income: "happy", bills: "proud", debts: "happy", goal: "proud", wallets: "happy", payback: "happy", perms: "proud" };
+const SETUP_KIRA = { name: "happy", passcode: "happy", income: "happy", bills: "proud", debts: "happy", goal: "proud", wallets: "happy", payback: "happy", perms: "proud" };
 
 function setupKira(page) {
   if (typeof kiraSvg !== "function") return;
@@ -884,6 +893,7 @@ function setupShow(page, { restore = false } = {}) {
   document.querySelectorAll("#setup-dialog [data-setup-cur]").forEach((el) => { el.textContent = setupCurLabel(); });
   if (!setupHydrated[setupPage]) { setupHydrate(setupPage); setupHydrated[setupPage] = true; }
   if (setupPage === "plan") setupRenderPlan();
+  if (setupPage === "passcode") setupSyncPasscode();
   if (setupPage === "perms") setupRenderPerms();
   if (setupPage === "wallets") setupRenderWallets();
   if (setupPage === "debts") onboardSyncDebtStep();
@@ -897,7 +907,8 @@ function setupShow(page, { restore = false } = {}) {
   if (o && o.step !== setupPage) { o.step = setupPage; save(); }
   // A typed answer gets the keyboard; every other page starts on its title so
   // a screen reader reads the question first.
-  const focusId = setupPage === "name" ? "setup-name" : setupPage === "income" ? "setup-income" : `setup-title-${setupPage}`;
+  const focusId = setupPage === "name" ? "setup-name" : setupPage === "income" ? "setup-income"
+    : setupPage === "passcode" && vaultIsOpen() ? "setup-pass" : `setup-title-${setupPage}`;
   setTimeout(() => {
     const el = document.getElementById(focusId);
     if (el && setupActive()) { try { el.focus({ preventScroll: true }); } catch { el.focus(); } }
@@ -1004,6 +1015,39 @@ function setupConfirmName() {
   if (!name) return setupError(tr("Type a first name or nickname."), el);
   const s = setupSplit();
   if (s) { s.me = name; s.meAsked = true; }
+  return true;
+}
+
+/* ---------- 1b. Passcode (only after "Get started") ---------- */
+
+function setupSyncPasscode() {
+  const open = vaultIsOpen();
+  const fields = document.getElementById("setup-pass-fields");
+  const done = document.getElementById("setup-pass-done");
+  if (fields) fields.hidden = !open;
+  if (done) done.hidden = open;
+  ["setup-pass", "setup-pass2"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; });
+}
+// The same rules and words as the lock screen's own setup, then Settings'
+// re-key (new salt, new key, no-passcode flag cleared). Never a second path.
+async function setupConfirmPasscode() {
+  if (!vaultIsOpen()) return true;
+  const a = document.getElementById("setup-pass");
+  const b = document.getElementById("setup-pass2");
+  const pass = a ? a.value : "";
+  if (pass === OPEN_PASSCODE) return setupError(tr("0000 can't be a passcode. Pick another."), a);
+  if (!/^\d+$/.test(pass)) return setupError(tr("Numbers only"), a);
+  if (pass.length < 4) return setupError(tr("Min 4 digits"), a);
+  if (pass !== (b ? b.value : "")) return setupError(tr("Passcodes don't match"), b);
+  try {
+    await rekeyVault(pass);
+  } catch {
+    return setupError(tr("Couldn't do that just now. You can try again in Settings."), a);
+  }
+  setupState().a.passcode = "set";
+  if (a) a.value = "";
+  if (b) b.value = "";
+  if (typeof maybeOfferBiometric === "function") maybeOfferBiometric(pass);
   return true;
 }
 
@@ -1659,6 +1703,7 @@ function setupRenderChecklist() {
   const rows = [];
   const add = (on, label, value) => rows.push({ on, label, value });
   add(true, tr("Name"), setupText(s.me, 40));
+  if (setupList.includes("passcode")) add(!vaultIsOpen(), tr("Passcode"), vaultIsOpen() ? tr("Later") : tr("On"));
   const { income, bills, debts } = setupFigures();
   add(o.a.income === "set", tr("Income"), o.a.income === "set" ? fmtMoney(income) : tr("No fixed income"));
   add(o.a.bills === "set", tr("Monthly bills"), o.a.bills === "set" ? `${trn(o.ids.bills.length, "{n} bill", "{n} bills")} · ${fmtMoney(bills)}` : tr("No fixed bills"));
@@ -1700,12 +1745,19 @@ function setupFinish() {
 
 /* ---------- moving between pages ---------- */
 
-function setupConfirm(none) {
-  if (!setupState()) return;
+let setupBusy = false;
+async function setupConfirm(none) {
+  if (!setupState() || setupBusy) return;
   setupError("");
   const page = setupPage;
   let ok = true;
-  if (page === "name") ok = setupConfirmName();
+  if (page === "passcode") {
+    const btn = document.getElementById("setup-next");
+    setupBusy = true;
+    const end = btn && typeof beginWork === "function" ? beginWork(btn) : null;
+    try { ok = await setupConfirmPasscode(); } finally { setupBusy = false; if (end) end(); }
+    if (!ok || setupPage !== page) return;
+  } else if (page === "name") ok = setupConfirmName();
   else if (page === "income") ok = setupConfirmIncome(none);
   else if (page === "bills") ok = setupConfirmBills(none);
   else if (page === "debts") ok = setupConfirmDebts(none);
@@ -1784,7 +1836,8 @@ document.addEventListener("keydown", (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !t.closest("#setup-dialog")) return;
   // Enter in a single-answer field is Continue.
-  if (e.key === "Enter" && (t.id === "setup-name" || t.id === "setup-income")) { e.preventDefault(); setupConfirm(false); return; }
+  if (e.key === "Enter" && (t.id === "setup-name" || t.id === "setup-income" || t.id === "setup-pass2")) { e.preventDefault(); setupConfirm(false); return; }
+  if (e.key === "Enter" && t.id === "setup-pass") { e.preventDefault(); document.getElementById("setup-pass2")?.focus(); return; }
   // The look tiles are a radio group: arrows pick the next one.
   if (t.dataset.setupTheme && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
     e.preventDefault();

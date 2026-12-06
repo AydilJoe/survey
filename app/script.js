@@ -9536,7 +9536,7 @@ function setLockMode(mode) {
   if (prog) {
     const on = mode === "setup" && typeof setupEnabled === "function" && setupEnabled() && typeof setupTotalSteps === "function";
     prog.hidden = !on;
-    if (on) setupProgressHtml(document.getElementById("lock-step-text"), document.getElementById("lock-bar-fill"), 1, setupTotalSteps());
+    if (on) setupProgressHtml(document.getElementById("lock-step-text"), document.getElementById("lock-bar-fill"), 1, setupTotalSteps({ passcode: !setupWantsPasscode }));
   }
   if (lock) {
     lock.classList.toggle("is-passcode", !choosing);
