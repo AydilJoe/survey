@@ -2121,6 +2121,7 @@ function sharedFileFromB64(f) {
 function sharedUrlIsFile(url) { return /^file:\/\//i.test(String(url || "")); }
 async function drainSharedFiles() {
   if (!state || !aesKey || sharedIn.busy) return;
+  if (typeof setupActive === "function" && setupActive()) return; // after the first-run setup
   sharedIn.busy = true;
   try {
     const got = [];

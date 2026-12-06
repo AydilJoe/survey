@@ -5,6 +5,11 @@
      between modes, so every component reads from these vars and stays
      in sync without per-component dark variants. */
   --stage: #e9e1d3;
+  /* Theme preview swatches (setup's look picker): each theme's own page,
+     card and ink, fixed in every theme because they show the other look. */
+  --preview-light-bg: #efe9dd; --preview-light-card: #f9f5ed; --preview-light-ink: #241f1a;
+  --preview-dark-bg: #14110e; --preview-dark-card: #27221d; --preview-dark-ink: #efe9dd;
+  --preview-pastel-bg: #fbe6d3; --preview-pastel-card: #fff8f1; --preview-pastel-ink: #e0866b;
   --bg: #efe9dd;                /* slightly cooler base — lets warm accents pop */
   --bg-elev: #e9e2d4;
   --card: #f9f5ed;              /* nearly white — proper elevation over bg */
@@ -2172,19 +2177,369 @@ li.empty-block-host {
   word-break: break-word;
 }
 
-/* ---------- First run: two questions, then the answer ----------
-   Deliberately unlike the rest of the app's forms: one question per screen,
-   one oversized field, nothing else competing for attention. Someone who has
-   just installed a money app has not agreed to fill in a form yet. */
-.onboard-dialog { max-width: 24rem; }
-.onboard-form { display: flex; flex-direction: column; gap: 0.2rem; }
-.onboard-progress { display: flex; gap: 0.3rem; margin-bottom: 1.1rem; }
-.onboard-tick {
-  height: 3px; flex: 1; border-radius: var(--r-pill);
-  background: var(--line);
-  transition: background 0.25s ease;
+/* ---------- First-run setup (1.103.0, #setup-dialog) ----------
+   A full page, one question at a time: a progress bar and Back on top, the
+   question in the middle (scrolls), Continue and the one-tap "none" answer
+   pinned at the bottom so the keyboard never hides them. Full screen like
+   the scan sheet, so it pads the safe area itself (--sat / --sab) and is not
+   an .edit-dialog. Opaque: nothing behind it competes, and one Kira per
+   screen holds. Someone who has just installed a money app has not agreed
+   to fill in a form yet, so each page is short and chips beat typing. */
+dialog.setup-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
 }
-.onboard-tick.is-on { background: var(--primary); }
+dialog.setup-dialog::backdrop { background: var(--bg); }
+dialog.setup-dialog[open] { display: flex; flex-direction: column; }
+html.kb-open dialog.setup-dialog:modal {
+  top: var(--kb-top, 0px);
+  bottom: auto;
+  margin: 0;
+  height: var(--kb-vh, 100dvh);
+  max-height: var(--kb-vh, 100dvh);
+  overflow: hidden;
+}
+html:not(.kb-open) dialog.setup-dialog:modal[data-kb-pinned] {
+  top: 0;
+  bottom: auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+.setup-top,
+.setup-body,
+.setup-foot {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+.setup-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: calc(var(--sat) + 0.5rem) 1rem 0.35rem 0.5rem;
+}
+.setup-back {
+  flex: none;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  padding: 0; min-width: 0;
+  border: 0; border-radius: var(--r-pill);
+  background: transparent; color: var(--ink2);
+  cursor: pointer;
+}
+.setup-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.setup-back:hover { background: var(--card-soft); color: var(--text); }
+.setup-back:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
+.setup-back[hidden] { display: none; }
+/* Without Back the bar starts where Back would have been: it never jumps. */
+.setup-top:has(.setup-back[hidden]) { padding-left: 1rem; }
+.setup-progress { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.setup-progress[hidden] { display: none; }
+.setup-step-text {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.setup-bar {
+  display: block;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.setup-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.setup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem 1rem 1rem;
+}
+.setup-page[hidden] { display: none; }
+.setup-head { display: flex; align-items: center; gap: 0.75rem; margin: 0.4rem 0 0.4rem; }
+.setup-kira { position: relative; flex: none; display: block; }
+.setup-kira .kira { width: 44px; height: 63px; }
+.setup-kira:empty { display: none; }
+.setup-h {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setup-h:focus { outline: none; }
+.setup-h:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; border-radius: var(--r-xs); }
+.setup-head--result { flex-direction: column; text-align: center; gap: 0.3rem; }
+.setup-head--result .setup-kira .kira { width: 52px; height: 75px; }
+.setup-sub {
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.setup-label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.setup-page .setup-label:first-of-type { margin-top: 0; }
+.setup-hint { margin: 0.4rem 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
+.setup-hint[hidden] { display: none; }
+#setup-dialog .setup-input { font-size: 1.15rem; padding: 0.8rem 0.9rem; background: var(--card); border-color: var(--border); }
+#setup-dialog .setup-select { background-color: var(--card); border-color: var(--border); }
+.setup-money { margin: 0; }
+.setup-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.setup-lang-wrap { margin-top: 1.2rem; }
+/* A chip that is picked. */
+.onboard-chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  font-weight: 600;
+}
+.onboard-chip { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.setup-goal-fields { margin-top: 0.6rem; }
+.setup-goal-fields[hidden] { display: none; }
+#setup-dialog .setup-day {
+  padding: 0.5rem 0.6rem;
+  font-size: 1.05rem;
+  background: var(--card);
+  border-color: var(--border);
+}
+.setup-bill .onboard-debt-head { margin-bottom: 0.45rem; }
+
+/* Wallets: the picked ones on top with an optional balance each, the chips
+   under them. */
+.setup-count { margin: 0 0 0.6rem; }
+.setup-wallet-rows { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.8rem; }
+.setup-wallet-rows:empty { display: none; }
+.setup-wallet-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.setup-wallet-name { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 0.95rem; overflow-wrap: anywhere; }
+.setup-wallet-row .onboard-field-sm { flex: 0 1 9.5rem; min-width: 0; }
+.setup-wallet-row .onboard-debt-remove { margin: 0 -0.6rem 0 0; }
+.setup-wallet-group { margin-top: 0.7rem; }
+.setup-wallet-group .setup-label { margin: 0 0 0.4rem; }
+
+/* Get paid back: DuitNow or a bank account, as two pills. */
+.setup-pay-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.9rem; }
+.setup-pay-pills .pill {
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--ink2);
+  font: inherit; font-size: 0.9rem; font-weight: 500;
+  cursor: pointer;
+}
+.setup-pay-pills .pill.active {
+  border-color: var(--primary);
+  color: var(--text);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+.setup-pay-pills .pill:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.setup-pay-fields[hidden] { display: none; }
+.setup-privacy {
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--r-md);
+  background: var(--card-soft);
+  color: var(--ink2);
+  font-size: 0.84rem; line-height: 1.45;
+}
+.setup-privacy svg { flex: none; width: 16px; height: 16px; margin-top: 0.1rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Permissions: one card per helper, Allow / Not now on each. */
+.setup-perm {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+  padding: 0.9rem;
+  margin-bottom: 0.65rem;
+  border: 0.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.setup-perm[hidden] { display: none; }
+.setup-perm-mark {
+  width: 2.2rem; height: 2.2rem;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--card-soft);
+  color: var(--ink2);
+}
+.setup-perm-mark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.setup-perm-text h3 { margin: 0.15rem 0 0.2rem; font-size: 1rem; }
+.setup-perm-text p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--ink2); }
+.setup-perm-text .setup-perm-status { margin-top: 0.4rem; color: var(--text); font-weight: 500; }
+.setup-perm-status[hidden] { display: none; }
+.setup-perm-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.55rem; }
+.setup-perm-actions button { flex: 1 1 8rem; min-height: 44px; }
+.setup-perm[data-answer="on"] .setup-perm-actions,
+.setup-perm[data-answer="found"] .setup-perm-actions { display: none; }
+.setup-perm[data-answer="on"] .setup-perm-mark { background: color-mix(in srgb, var(--gain) 14%, var(--card)); color: var(--gain); }
+
+/* Your plan: the answer, then what is set up. */
+.setup-check-title { margin: 1.3rem 0 0.4rem; font-size: 0.86rem; font-weight: 600; color: var(--ink2); text-align: left; }
+.setup-check { list-style: none; margin: 0; padding: 0; text-align: left; }
+.setup-check li {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
+  border-top: 0.5px solid var(--line);
+  font-size: 0.9rem;
+}
+.setup-check-mark {
+  width: 1.35rem; height: 1.35rem;
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--card-soft);
+  color: var(--muted);
+}
+.setup-check li.is-on .setup-check-mark { background: var(--gain); color: var(--card); }
+.setup-check-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.setup-check-label { font-weight: 500; }
+.setup-check-value { justify-self: end; text-align: right; color: var(--ink2); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.setup-check li.is-later .setup-check-value { color: var(--muted); }
+
+.setup-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem calc(var(--sab) + 0.8rem);
+  border-top: 0.5px solid var(--line);
+  background: var(--bg);
+}
+.setup-foot button { width: 100%; min-height: 48px; font-size: 1rem; }
+.setup-foot button.ghost { font-size: 0.95rem; color: var(--text); }
+.setup-foot button[hidden] { display: none; }
+.setup-error { margin: 0; font-size: 0.86rem; line-height: 1.4; color: var(--loss); }
+.setup-error[hidden] { display: none; }
+html.kb-open .setup-foot { padding-bottom: 0.6rem; }
+
+/* The passcode screen is step 1: the same bar, above the brand. */
+.lock-progress { width: 100%; max-width: 22rem; margin: 0 auto 1rem; }
+
+/* "Finish setting up" (Home): a short list of what's missing. */
+.setup-finish-list { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.setup-finish-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  width: 100%; min-height: 44px;
+  padding: 0.5rem 0;
+  border: 0; border-top: 0.5px solid var(--line); border-radius: 0;
+  background: transparent; color: var(--text);
+  font: inherit; font-size: 0.92rem; text-align: left;
+  cursor: pointer;
+}
+.setup-finish-list li:first-child .setup-finish-item { border-top: 0; }
+.setup-finish-item svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.setup-finish-item:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .setup-bar-fill { transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .setup-page:not([hidden]) { animation: setup-page-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes setup-page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+/* Buttons and fields carry the app's base hover / focus transitions; the
+   setup is one still page under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  #setup-dialog *, #setup-dialog *::before, #setup-dialog *::after { transition: none !important; }
+}
+
+/* The look picker on the name page: four small live previews, each drawn
+   in its own theme's colours (fixed swatches, like the Settings pills'
+   meaning: what the app will look like, not the current theme). */
+.setup-theme-wrap { margin-top: 1rem; }
+.setup-themes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.setup-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.35rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.setup-theme[aria-checked="true"] { border-color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-ink); }
+.setup-theme:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.setup-theme-tile {
+  position: relative;
+  display: block;
+  height: 2.6rem;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--tile-bg);
+  border: 1px solid color-mix(in srgb, var(--tile-ink) 14%, transparent);
+}
+.setup-theme-tile::before {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%; top: 22%;
+  height: 34%;
+  border-radius: 4px;
+  background: var(--tile-card);
+}
+.setup-theme-tile::after {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%; bottom: 14%;
+  height: 16%;
+  border-radius: 3px;
+  background: var(--tile-ink);
+}
+.setup-theme-tile[data-tile="light"] { --tile-bg: var(--preview-light-bg); --tile-card: var(--preview-light-card); --tile-ink: var(--preview-light-ink); }
+.setup-theme-tile[data-tile="dark"] { --tile-bg: var(--preview-dark-bg); --tile-card: var(--preview-dark-card); --tile-ink: var(--preview-dark-ink); }
+.setup-theme-tile[data-tile="pastel"] { --tile-bg: var(--preview-pastel-bg); --tile-card: var(--preview-pastel-card); --tile-ink: var(--preview-pastel-ink); }
+.setup-theme-tile[data-tile="system"] {
+  --tile-ink: var(--preview-light-ink);
+  background: linear-gradient(135deg, var(--preview-light-bg) 0 50%, var(--preview-dark-bg) 50% 100%);
+}
+.setup-theme-tile[data-tile="system"]::before { background: linear-gradient(135deg, var(--preview-light-card) 0 50%, var(--preview-dark-card) 50% 100%); }
+.setup-theme-tile[data-tile="system"]::after { background: linear-gradient(90deg, var(--preview-light-ink) 0 50%, var(--preview-dark-ink) 50% 100%); }
+.setup-theme-name { text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+
 .onboard-h {
   font-size: 1.32rem;
   line-height: 1.25;
@@ -2214,7 +2569,7 @@ li.empty-block-host {
 }
 /* Id-scoped: the app's global input styling is more specific than a bare
    class, and left the field rendering as a box inside a box. */
-#onboard-dialog .onboard-field input {
+#setup-dialog .onboard-field input {
   border: 0; background: transparent; box-shadow: none;
   padding: 0; margin: 0; min-width: 0; width: 100%; height: auto;
   font-size: 1.9rem;
@@ -2224,33 +2579,15 @@ li.empty-block-host {
   -webkit-appearance: none;
   appearance: none;
 }
-#onboard-dialog .onboard-field input:focus { outline: none; box-shadow: none; }
+#setup-dialog .onboard-field input:focus { outline: none; box-shadow: none; }
 /* Spinner arrows on a money field are a mis-tap waiting to happen. */
-#onboard-dialog .onboard-field input::-webkit-outer-spin-button,
-#onboard-dialog .onboard-field input::-webkit-inner-spin-button {
+#setup-dialog .onboard-field input::-webkit-outer-spin-button,
+#setup-dialog .onboard-field input::-webkit-inner-spin-button {
   -webkit-appearance: none; margin: 0;
 }
-#onboard-dialog .onboard-field input[type="number"] { -moz-appearance: textfield; }
+#setup-dialog .onboard-field input[type="number"] { -moz-appearance: textfield; }
 .onboard-field-sm { padding: 0.35rem 0.6rem; flex: 0 0 9.5rem; }
-#onboard-dialog .onboard-field-sm input { font-size: 1.1rem; }
-.onboard-rows { display: flex; flex-direction: column; gap: 0.5rem; }
-.onboard-row { display: flex; gap: 0.5rem; align-items: center; }
-.onboard-row .onboard-bill-name {
-  flex: 1 1 auto; min-width: 0;
-  border: 0.5px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--card);
-  padding: 0.7rem 0.85rem;
-  font-size: 0.95rem;
-  color: var(--text);
-}
-.onboard-add { align-self: flex-start; margin-top: 0.55rem; font-size: 0.86rem; }
-.onboard-actions {
-  display: flex; flex-direction: column; gap: 0.5rem;
-  margin-top: 1.4rem;
-}
-.onboard-actions .primary { width: 100%; padding: 0.8rem; font-size: 1rem; }
-.onboard-actions .ghost { width: 100%; }
+#setup-dialog .onboard-field-sm input { font-size: 1.1rem; }
 /* Step 3: debts. Chips add a row; each row is two amounts under a name the
    user can retype ("Maybank card"). Rows are divided by hairlines, not boxed:
    the dialog is already the card. */
@@ -2287,7 +2624,7 @@ li.empty-block-host {
   to { opacity: 1; transform: none; }
 }
 .onboard-debt-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
-#onboard-dialog .onboard-debt-name {
+#setup-dialog .onboard-debt-name {
   flex: 1 1 auto; min-width: 0;
   border: 0; border-bottom: 1px dashed transparent; border-radius: 0;
   background: transparent; box-shadow: none;
@@ -2295,8 +2632,8 @@ li.empty-block-host {
   font: inherit; font-size: 1rem; font-weight: 600;
   color: var(--text);
 }
-#onboard-dialog .onboard-debt-name:hover { border-bottom-color: var(--border); }
-#onboard-dialog .onboard-debt-name:focus { outline: none; box-shadow: none; border-bottom-color: var(--primary); }
+#setup-dialog .onboard-debt-name:hover { border-bottom-color: var(--border); }
+#setup-dialog .onboard-debt-name:focus { outline: none; box-shadow: none; border-bottom-color: var(--primary); }
 .onboard-debt-rate {
   flex: 0 0 auto;
   font-family: var(--font-mono);
@@ -10801,17 +11138,6 @@ svg.kira .kira-body { pointer-events: visiblePainted; }
 .kira-note[hidden] { display: none; }
 .kira-note-mark { flex: none; display: block; }
 .kira-note-mark .kira { width: 22px; height: 31px; }
-
-/* First run (#onboard-dialog): a small Kira beside each question, and above
-   the answer. Beside, not above, on the questions so the field never moves
-   down under the keyboard. */
-.onboard-head { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.35rem; }
-.onboard-head .onboard-h { margin: 0; }
-.onboard-kira { position: relative; flex: none; display: block; }
-.onboard-kira .kira { width: 26px; height: 37px; }
-.onboard-kira:empty { display: none; }
-.onboard-head--result { justify-content: center; margin-bottom: 0.4rem; }
-.onboard-head--result .onboard-kira .kira { width: 40px; height: 58px; }
 
 /* Welcome tour: Kira in the dialog's mark, and peeking over the spotlight
    tooltip's top edge (clipped, so only the face shows), looking at the

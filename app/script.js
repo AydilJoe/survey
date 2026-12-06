@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.102.4";
+const APP_VERSION = "1.103.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -39,12 +39,29 @@ function applyTheme(choice) {
       m.setAttribute("content", media.includes("dark") ? THEME_SURFACES.dark : THEME_SURFACES.light);
     }
   });
+  const picked = THEME_FORCED.includes(choice) ? choice : "system";
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-    const on = btn.dataset.themeChoice === choice;
+    const on = btn.dataset.themeChoice === picked;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-checked", on ? "true" : "false");
   });
+  // The first-run setup's look picker (onboarding.js) is the same setting.
+  document.querySelectorAll("[data-setup-theme]").forEach((btn) => {
+    const on = btn.dataset.setupTheme === picked;
+    btn.setAttribute("aria-checked", on ? "true" : "false");
+    btn.tabIndex = on ? 0 : -1;
+  });
   if (typeof syncWidgetSummary === "function") syncWidgetSummary(true);
+}
+// Settings → Appearance and the setup's look picker both come here: the
+// choice is per device (localStorage), never in the vault.
+function setThemeChoice(choice) {
+  const c = THEME_FORCED.includes(choice) ? choice : "system";
+  try {
+    if (c === "system") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, c);
+  } catch (_) { /* private mode — theme still applies for this session */ }
+  applyTheme(c);
 }
 applyTheme(currentThemeChoice());
 
@@ -138,6 +155,12 @@ const emptyState = () => ({
   // Home's dashboard cards (home-cards.js, 1.101.0): null = the default glance
   // (balance, Today, Upcoming, Top spending); else { v: 1, cards: [{ id, opts? }] }.
   homeLayout: null,
+  // First-run setup progress (onboarding.js, 1.103.0): null = a vault from
+  // before it, or a restored one (never sees it); { step, done, ids, a } on a
+  // fresh vault. This device's progress, so never in the CSV.
+  onboard: null,
+  // "Finish setting up" on Home, closed for good (vaults with onboard null).
+  setupCardOff: false,
 });
 
 /* ---------- Shariah / Islamic finance ---------- */
@@ -465,6 +488,8 @@ function coerceState(parsed) {
         : (parsed.streak && typeof parsed.streak === "object" ? parsed.streak : null),
       // A broken layout is the default Home, never a lost vault.
       homeLayout: typeof coerceHomeLayout === "function" ? safe(() => coerceHomeLayout(parsed.homeLayout), null) : null,
+      onboard: typeof coerceOnboard === "function" ? safe(() => coerceOnboard(parsed.onboard), null) : null,
+      setupCardOff: !!parsed.setupCardOff,
   };
 }
 
@@ -3917,6 +3942,7 @@ function renderAll() {
   if (typeof renderKiraRecap === "function") renderKiraRecap();
   if (typeof syncBubbleHoldHint === "function") syncBubbleHoldHint();
   renderReminderAsk();
+  if (typeof renderSetupFinish === "function") renderSetupFinish();
   renderDashboard();
   renderFlow();
   renderDebts();
@@ -6217,6 +6243,7 @@ let lastQuickAction = { name: "", at: 0 };
 function flushQuickAction() {
   if (!pendingQuickAction) return;
   if (isLockedNow()) return; // try again after unlock
+  if (typeof setupActive === "function" && setupActive()) return; // after the first-run setup
   const name = pendingQuickAction;
   const text = pendingQuickActionText;
   pendingQuickAction = null;
@@ -8412,6 +8439,10 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.103.0": [
+    "<strong>A proper start</strong> — New to Duitful? Setup now takes about two minutes, one question a page: your name, what comes in, your monthly bills, what you owe, a savings goal, where your money sits and how friends pay you back. Each has a one-tap answer like No fixed bills or Not now, and it all becomes real entries straight away, so closing the app halfway loses nothing.",
+    "<strong>Finish setting up</strong> — Already using Duitful? Home shows one quiet card with anything still missing, like your name for split requests or a wallet. Close it and it's gone for good.",
+  ],
   "1.102.4": [
     "<strong>Smooth hold to talk on iPhone</strong> — The screen no longer freezes for a moment when the mic turns on or off, so Kira and the buttons now glide in and out instead of snapping.",
   ],
@@ -9367,14 +9398,7 @@ renderLanguagePref();
 
 /* ---------- Appearance picker handlers ---------- */
 document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const choice = btn.dataset.themeChoice;
-    try {
-      if (choice === "system") localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, choice);
-    } catch (_) { /* private mode — theme still applies for this session */ }
-    applyTheme(choice);
-  });
+  btn.addEventListener("click", () => setThemeChoice(btn.dataset.themeChoice));
 });
 
 // Native: the version baked into the APK / IPA, once @capacitor/app answers.
@@ -9506,6 +9530,13 @@ function setLockMode(mode) {
   const lockKira = document.getElementById("lock-kira");
   if (lockKira && choosing && !lockKira.firstChild && typeof kiraSvg === "function") {
     lockKira.innerHTML = kiraSvg("happy", { idle: true, wave: true });
+  }
+  // A fresh start is step 1 of the first-run setup: the same progress bar.
+  const prog = document.getElementById("lock-progress");
+  if (prog) {
+    const on = mode === "setup" && typeof setupEnabled === "function" && setupEnabled() && typeof setupTotalSteps === "function";
+    prog.hidden = !on;
+    if (on) setupProgressHtml(document.getElementById("lock-step-text"), document.getElementById("lock-bar-fill"), 1, setupTotalSteps());
   }
   if (lock) {
     lock.classList.toggle("is-passcode", !choosing);
@@ -9779,10 +9810,14 @@ async function handleUnlock(passcode, { silent = false } = {}) {
   renderAll(); // first render: tweens snap because _isHydrated is still false
   _isHydrated = true;
   if (typeof initFeatureSpotlights === "function") initFeatureSpotlights();
+  // A first-run setup left half-way picks up on the same page; nothing else
+  // opens over it.
+  if (typeof openSetup === "function" && openSetup()) {
+    if (state.lastSeenVersion !== APP_VERSION) { state.lastSeenVersion = APP_VERSION; save(); }
   // Updating into the 2.0 shell: one welcome sheet instead of ~20 versions of
   // notes (decided before What's new marks the version seen; the "New" chips
   // took their baseline just above). The full notes stay in ☰ → What's new.
-  if (typeof welcome2Start === "function" && welcome2Start()) {
+  } else if (typeof welcome2Start === "function" && welcome2Start()) {
     if (state.lastSeenVersion !== APP_VERSION) { state.lastSeenVersion = APP_VERSION; save(); }
   } else {
     maybeShowWhatsNew();
@@ -9815,7 +9850,10 @@ async function handleUnlock(passcode, { silent = false } = {}) {
   return true;
 }
 
-async function handleSetup(passcode, confirm, initialState, { open = false } = {}) {
+// `fresh`: Get started / Create passcode on a new device, which starts the
+// first-run setup. Every other caller (restores, the CSV restore, the legacy
+// migration) brings data that isn't new.
+async function handleSetup(passcode, confirm, initialState, { open = false, fresh = false } = {}) {
   if (!open && passcode === OPEN_PASSCODE) { lockError(tr(OPEN_REFUSED)); return; }
   if (!/^\d+$/.test(passcode)) { lockError(tr("Numbers only")); return; }
   if (passcode.length < 4) { lockError(tr("Min 4 digits")); return; }
@@ -9825,6 +9863,14 @@ async function handleSetup(passcode, confirm, initialState, { open = false } = {
   const key = await deriveKey(passcode, saltBytes);
   aesKey = key;
   state = initialState;
+  if (fresh && typeof emptyOnboard === "function") {
+    state.onboard = emptyOnboard();
+    // A new vault has no backlog of release notes to show later.
+    state.lastSeenVersion = APP_VERSION;
+  } else if (state.onboard && !state.onboard.done) {
+    // A backup made mid-setup, restored here: someone bringing data back.
+    state.onboard.done = true;
+  }
   if (typeof welcome2SetupDone === "function") welcome2SetupDone(state);
   const rec = await encryptWith(key, state, saltB64);
   localStorage.setItem(ENC_KEY, JSON.stringify(rec));
@@ -9850,7 +9896,7 @@ async function handleSetup(passcode, confirm, initialState, { open = false } = {
   fireDueNotifications().catch(() => {});
   scheduleNativeReminders().catch(() => {});
   if (!open) maybeOfferBiometric(passcode).catch(() => {});
-  maybeOpenGuideAfterSetup();
+  if (fresh) maybeOpenGuideAfterSetup();
   maybeShowInstallBanner();
   if (typeof checkDriveOnBoot === "function") checkDriveOnBoot().catch(() => {});
   tryAutoActivatePendingLicense().catch(() => {});
@@ -9886,7 +9932,7 @@ if (lockForm) {
       if (lockMode === "unlock") {
         await handleUnlock(pass);
       } else if (lockMode === "setup") {
-        await handleSetup(pass, (confirmEl && confirmEl.value) || "", freshVaultState());
+        await handleSetup(pass, (confirmEl && confirmEl.value) || "", freshVaultState(), { fresh: true });
       } else if (lockMode === "migrate") {
         const legacy = localStorage.getItem(STORAGE_KEY);
         let legacyState = emptyState();
@@ -9922,7 +9968,7 @@ document.getElementById("btn-start-passcode")?.addEventListener("click", () => {
 });
 document.getElementById("btn-start-open")?.addEventListener("click", async (e) => {
   const endWork = beginWork(e.currentTarget);
-  try { await handleSetup(OPEN_PASSCODE, OPEN_PASSCODE, freshVaultState(), { open: true }); }
+  try { await handleSetup(OPEN_PASSCODE, OPEN_PASSCODE, freshVaultState(), { open: true, fresh: true }); }
   finally { endWork(); }
 });
 
@@ -10297,6 +10343,8 @@ function relock() {
   // The search sheet renders decrypted entries — never leave it behind the lock.
   closeSearch({ wipe: true });
   if (typeof taxCloseAll === "function") taxCloseAll();
+  // The first-run setup goes with the key; it resumes on the same page.
+  if (typeof setupCloseForLock === "function") setupCloseForLock();
   aesKey = null;
   state = emptyState();
   setLockMode("unlock");

@@ -87,7 +87,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=5df7457a" />
+    <link rel="stylesheet" href="styles.css?v=2be193a2" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -100,6 +100,11 @@
   <body>
     <div id="lock" aria-hidden="true" hidden>
       <div class="splash-inner">
+        <!-- First run: the passcode screen is step 1 of the setup (onboarding.js). -->
+        <div class="setup-progress lock-progress" id="lock-progress" hidden>
+          <span class="setup-step-text" id="lock-step-text" translate="no"></span>
+          <span class="setup-bar" aria-hidden="true"><span class="setup-bar-fill" id="lock-bar-fill"></span></span>
+        </div>
         <div class="lock-hero">
           <div class="lock-brand">
             <div class="splash-mark">
@@ -477,6 +482,18 @@
             <button type="button" class="ghost" id="stmt-nudge-later">Not now</button>
             <button type="button" class="primary" id="stmt-nudge-import">Import</button>
           </div>
+        </section>
+
+        <!-- Vaults from before the 1.103.0 setup (and restored ones): one quiet
+             card listing what's missing, each opening its own sheet.
+             Dismissed for good. renderSetupFinish in onboarding.js. -->
+        <section id="setup-finish" class="card ai-intro setup-finish" hidden aria-labelledby="setup-finish-title">
+          <div class="ai-intro-head">
+            <span class="ai-intro-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg></span>
+            <h2 id="setup-finish-title" translate="no"></h2>
+            <button type="button" class="ghost icon-btn" id="setup-finish-close" aria-label="Dismiss">✕</button>
+          </div>
+          <ul class="setup-finish-list" id="setup-finish-list"></ul>
         </section>
 
         <!-- Day 3 on the phone app: the first time Duitful asks to notify.
@@ -3192,50 +3209,80 @@
       </form>
     </dialog>
 
-    <!-- First run: three questions, then the answer.
-         This replaces a ten-step tour that a new user could not skip. A tour
-         explains features to someone who has not yet decided they care; this
-         asks what comes in, what goes out, and what is owed, and hands back
-         the one number they came for — the month they are debt-free, or what
-         is left to spend when nothing is owed. The full tour still exists, on
-         demand, from Settings → About. -->
-    <dialog id="onboard-dialog" class="edit-dialog onboard-dialog" aria-labelledby="onboard-title">
-      <form method="dialog" class="onboard-form">
-        <div class="onboard-progress" aria-hidden="true">
-          <span class="onboard-tick is-on"></span><span class="onboard-tick"></span><span class="onboard-tick"></span><span class="onboard-tick"></span>
+    <!-- First-run setup (1.103.0, onboarding.js "First-run setup"). A full
+         page, one question at a time, for brand-new vaults only: there is no
+         Skip and it can't be closed, but every page takes a one-tap "none"
+         answer ("No fixed income", "Not now"…). Each page writes real records
+         when it is confirmed, and state.onboard remembers the page, so a
+         closed app comes back where it left off. Restored and existing vaults
+         never see it (they get the quiet "Finish setting up" card on Home).
+         The passcode screen before it is step 1 (#lock-progress). -->
+    <dialog id="setup-dialog" class="setup-dialog" aria-labelledby="setup-title-name">
+      <div class="setup-top">
+        <button type="button" class="setup-back" id="setup-back" aria-label="Back" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="setup-progress">
+          <span class="setup-step-text" id="setup-step-text" aria-live="polite"></span>
+          <span class="setup-bar" aria-hidden="true"><span class="setup-bar-fill" id="setup-bar-fill"></span></span>
         </div>
+      </div>
 
-        <section class="onboard-step" data-onboard-step="1">
-          <div class="onboard-head"><span class="onboard-kira" aria-hidden="true"></span><h2 id="onboard-title" class="onboard-h">What comes in each month?</h2></div>
-          <p class="onboard-sub">Your salary. A rough figure is fine.</p>
-          <label class="onboard-field">
-            <span class="onboard-cur">RM</span>
-            <input type="number" id="onboard-income" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" />
+      <div class="setup-body" id="setup-body">
+        <section class="setup-page" data-setup-page="name" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-name" tabindex="-1">What should we call you?</h2></div>
+          <p class="setup-sub">Your first name or a nickname. Friends see it on split requests you send.</p>
+          <label class="setup-label" for="setup-name">First name or nickname</label>
+          <input type="text" id="setup-name" class="setup-input" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" />
+          <div class="setup-lang-wrap">
+            <span class="setup-label" id="setup-lang-label">Language</span>
+            <div class="setup-chips" id="setup-lang" role="group" aria-labelledby="setup-lang-label"></div>
+          </div>
+          <div class="setup-theme-wrap">
+            <span class="setup-label" id="setup-theme-label">Look</span>
+            <div class="setup-themes" id="setup-themes" role="radiogroup" aria-labelledby="setup-theme-label">
+              <button type="button" class="setup-theme" data-setup-theme="system" role="radio" aria-checked="true"><span class="setup-theme-tile" data-tile="system" aria-hidden="true"></span><span class="setup-theme-name">System</span></button>
+              <button type="button" class="setup-theme" data-setup-theme="light" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="light" aria-hidden="true"></span><span class="setup-theme-name">Light</span></button>
+              <button type="button" class="setup-theme" data-setup-theme="dark" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="dark" aria-hidden="true"></span><span class="setup-theme-name">Dark</span></button>
+              <button type="button" class="setup-theme" data-setup-theme="pastel" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="pastel" aria-hidden="true"></span><span class="setup-theme-name">Pastel</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="setup-page" data-setup-page="income" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-income" tabindex="-1">What comes in each month?</h2></div>
+          <p class="setup-sub">Your salary. A rough figure is fine.</p>
+          <label class="setup-label" for="setup-income">Monthly income</label>
+          <label class="onboard-field setup-money">
+            <span class="onboard-cur" data-setup-cur>RM</span>
+            <input type="number" id="setup-income" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" enterkeyhint="done" />
           </label>
-          <div class="onboard-actions">
-            <button type="button" class="primary" data-onboard="next">Next</button>
-            <button type="button" class="ghost" data-onboard="skip">Skip setup</button>
-          </div>
+          <label class="setup-label" for="setup-payday">Pay day</label>
+          <select id="setup-payday" class="setup-select"></select>
         </section>
 
-        <section class="onboard-step" data-onboard-step="2" hidden>
-          <div class="onboard-head"><span class="onboard-kira" aria-hidden="true"></span><h2 class="onboard-h">What's already spoken for?</h2></div>
-          <p class="onboard-sub">Rent, phone, Astro: bills that go first.</p>
-          <div class="onboard-rows" id="onboard-bill-rows"></div>
-          <button type="button" class="ghost onboard-add" data-onboard="add-bill">+ Add another</button>
-          <div class="onboard-actions">
-            <button type="button" class="primary" data-onboard="next">Next</button>
-            <button type="button" class="ghost" data-onboard="back">Back</button>
+        <section class="setup-page" data-setup-page="bills" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-bills" tabindex="-1">Which bills go out every month?</h2></div>
+          <p class="setup-sub">Tap the ones you pay. A rough amount is fine.</p>
+          <div class="onboard-chips" role="group" aria-label="Add a bill">
+            <button type="button" class="onboard-chip" data-setup-bill="rent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Rent</button>
+            <button type="button" class="onboard-chip" data-setup-bill="tnb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>TNB</button>
+            <button type="button" class="onboard-chip" data-setup-bill="water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Water</button>
+            <button type="button" class="onboard-chip" data-setup-bill="phone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Phone</button>
+            <button type="button" class="onboard-chip" data-setup-bill="internet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Internet</button>
+            <button type="button" class="onboard-chip" data-setup-bill="astro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Astro</button>
+            <button type="button" class="onboard-chip" data-setup-bill="insurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Insurance</button>
+            <button type="button" class="onboard-chip" data-setup-bill="other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Other</button>
           </div>
+          <div class="onboard-debts" id="setup-bill-rows"></div>
         </section>
 
-        <!-- The step the primary user installed the app for. Two numbers per
-             debt, not the Debts tab's seven: the rate comes from the type,
-             using the same typical figures the Debts form offers, and is said
-             out loud so nobody mistakes it for their statement. -->
-        <section class="onboard-step" data-onboard-step="3" hidden>
-          <div class="onboard-head"><span class="onboard-kira" aria-hidden="true"></span><h2 class="onboard-h">What do you owe?</h2></div>
-          <p class="onboard-sub">Add the big ones to see your debt-free month.</p>
+        <!-- Two numbers per debt, not the Debts tab's seven: the rate comes
+             from the type, using the same typical figures the Debts form
+             offers, and is said out loud. The due day is optional. -->
+        <section class="setup-page" data-setup-page="debts" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-debts" tabindex="-1">What do you owe?</h2></div>
+          <p class="setup-sub">Add the big ones to see your debt-free month.</p>
           <div class="onboard-chips" role="group" aria-label="Add a debt">
             <button type="button" class="onboard-chip" data-onboard-debt="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Credit card</button>
             <button type="button" class="onboard-chip" data-onboard-debt="bnpl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>BNPL</button>
@@ -3245,14 +3292,107 @@
           </div>
           <div class="onboard-debts" id="onboard-debt-rows"></div>
           <p class="onboard-note" id="onboard-debt-note" hidden>Typical rates. Change them any time on the Debts tab.</p>
-          <div class="onboard-actions">
-            <button type="button" class="primary" data-onboard="next" id="onboard-debt-next">I don't owe anything</button>
-            <button type="button" class="ghost" data-onboard="back">Back</button>
+        </section>
+
+        <section class="setup-page" data-setup-page="goal" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-goal" tabindex="-1">Saving for something?</h2></div>
+          <p class="setup-sub">Pick one goal to start. You can add more later.</p>
+          <div class="onboard-chips" role="group" aria-label="Savings goal">
+            <button type="button" class="onboard-chip" data-setup-goal="emergency" aria-pressed="false">Emergency fund</button>
+            <button type="button" class="onboard-chip" data-setup-goal="raya" aria-pressed="false">Raya</button>
+            <button type="button" class="onboard-chip" data-setup-goal="travel" aria-pressed="false">Travel</button>
+            <button type="button" class="onboard-chip" data-setup-goal="wedding" aria-pressed="false">Wedding</button>
+            <button type="button" class="onboard-chip" data-setup-goal="own" aria-pressed="false">Own goal</button>
+          </div>
+          <div class="setup-goal-fields" id="setup-goal-fields" hidden>
+            <label class="setup-label" for="setup-goal-name">Goal name</label>
+            <input type="text" id="setup-goal-name" class="setup-input" maxlength="60" autocomplete="off" />
+            <label class="setup-label" for="setup-goal-target">Target</label>
+            <label class="onboard-field setup-money">
+              <span class="onboard-cur" data-setup-cur>RM</span>
+              <input type="number" id="setup-goal-target" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" />
+            </label>
+            <p class="setup-hint" id="setup-goal-hint" hidden></p>
           </div>
         </section>
 
-        <section class="onboard-step onboard-result" data-onboard-step="4" hidden>
-          <div class="onboard-head onboard-head--result"><span class="onboard-kira" aria-hidden="true"></span></div>
+        <section class="setup-page" data-setup-page="wallets" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-wallets" tabindex="-1">Where does your money sit?</h2></div>
+          <p class="setup-sub">Pick your cash, bank and e-wallets. Add a balance if you know it.</p>
+          <p class="setup-hint setup-count" id="setup-wallet-count" hidden></p>
+          <div class="setup-wallet-rows" id="setup-wallet-rows"></div>
+          <div id="setup-wallet-chips"></div>
+        </section>
+
+        <section class="setup-page" data-setup-page="payback" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-payback" tabindex="-1">How do friends pay you back?</h2></div>
+          <p class="setup-sub">Goes on split requests, so friends can transfer in their own banking app.</p>
+          <div class="type-pills setup-pay-pills" role="radiogroup" aria-label="How friends pay you">
+            <button type="button" class="pill active" data-setup-pay="duitnow" role="radio" aria-checked="true">DuitNow</button>
+            <button type="button" class="pill" data-setup-pay="bank" role="radio" aria-checked="false">Bank account</button>
+          </div>
+          <div class="setup-pay-fields" id="setup-pay-duitnow">
+            <label class="setup-label" for="setup-duitnow">DuitNow ID</label>
+            <input type="text" id="setup-duitnow" class="setup-input" maxlength="40" inputmode="tel" autocomplete="off" />
+            <p class="setup-hint">Phone number, IC or business number.</p>
+          </div>
+          <div class="setup-pay-fields" id="setup-pay-bank" hidden>
+            <label class="setup-label" for="setup-bank">Bank</label>
+            <select id="setup-bank" class="setup-select"></select>
+            <label class="setup-label" for="setup-acct">Account number</label>
+            <input type="text" id="setup-acct" class="setup-input" maxlength="40" inputmode="numeric" autocomplete="off" />
+            <label class="setup-label" for="setup-acct-name">Account name</label>
+            <input type="text" id="setup-acct-name" class="setup-input" maxlength="40" autocomplete="off" />
+          </div>
+          <p class="setup-privacy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            <span>Stays on this phone. Only sent when you share a split with your transfer details on.</span>
+          </p>
+        </section>
+
+        <section class="setup-page" data-setup-page="perms" hidden>
+          <div class="setup-head"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-perms" tabindex="-1">A few helpers</h2></div>
+          <p class="setup-sub">All optional. Change them any time in Settings.</p>
+          <div class="setup-perm" data-setup-perm="reminders" hidden>
+            <span class="setup-perm-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg></span>
+            <div class="setup-perm-text">
+              <h3>Reminders</h3>
+              <p>A nudge on the day bills are due, and an evening check-in.</p>
+              <p class="setup-perm-status" aria-live="polite" hidden></p>
+            </div>
+            <div class="setup-perm-actions">
+              <button type="button" class="primary" data-setup-allow="reminders">Allow</button>
+              <button type="button" class="ghost" data-setup-later="reminders">Not now</button>
+            </div>
+          </div>
+          <div class="setup-perm" data-setup-perm="alerts" hidden>
+            <span class="setup-perm-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+            <div class="setup-perm-text">
+              <h3>Bank alerts</h3>
+              <p>Turn alerts from your bank and e-wallet apps into entries for you to check. Skips OTPs. Stays on this phone.</p>
+              <p class="setup-perm-status" aria-live="polite" hidden></p>
+            </div>
+            <div class="setup-perm-actions">
+              <button type="button" class="primary" data-setup-allow="alerts">Allow</button>
+              <button type="button" class="ghost" data-setup-later="alerts">Not now</button>
+            </div>
+          </div>
+          <div class="setup-perm" data-setup-perm="backup" hidden>
+            <span class="setup-perm-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 00.6-7.96A6 6 0 006.4 9.1 4.5 4.5 0 007 18z"/></svg></span>
+            <div class="setup-perm-text">
+              <h3 id="setup-backup-title" translate="no"></h3>
+              <p id="setup-backup-body" translate="no"></p>
+              <p class="setup-perm-status" aria-live="polite" hidden></p>
+            </div>
+            <div class="setup-perm-actions">
+              <button type="button" class="primary" data-setup-allow="backup">Allow</button>
+              <button type="button" class="ghost" data-setup-later="backup">Not now</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="setup-page onboard-result" data-setup-page="plan" hidden>
+          <div class="setup-head setup-head--result"><span class="setup-kira" aria-hidden="true"></span><h2 class="setup-h" id="setup-title-plan" tabindex="-1">Your plan</h2></div>
           <div id="onboard-free" hidden>
             <p class="onboard-lead">You'll be debt-free by</p>
             <p class="onboard-big onboard-date" id="onboard-free-date"></p>
@@ -3269,11 +3409,16 @@
             <p class="onboard-perday" id="onboard-perday"></p>
           </div>
           <p class="onboard-sub" id="onboard-explain"></p>
-          <div class="onboard-actions">
-            <button type="button" class="primary" data-onboard="done">Start tracking</button>
-          </div>
+          <h3 class="setup-check-title">What's set up</h3>
+          <ul class="setup-check" id="setup-checklist"></ul>
         </section>
-      </form>
+      </div>
+
+      <div class="setup-foot">
+        <p class="setup-error" id="setup-error" role="alert" hidden></p>
+        <button type="button" class="primary" id="setup-next">Continue</button>
+        <button type="button" class="ghost" id="setup-none" hidden></button>
+      </div>
     </dialog>
 
     <!-- Guided spotlight tour: dims the page and highlights one element
@@ -4103,7 +4248,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=2cc2dee3"></script>
+    <script src="i18n-langs.js?v=410679c8"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
@@ -4129,9 +4274,9 @@
     <script src="recap.js?v=e4c2c931"></script>
     <script src="brands.js?v=73d9f7dc"></script>
     <script src="search.js?v=1723d81e"></script>
-    <script src="csv.js?v=4bdfbd00"></script>
+    <script src="csv.js?v=4d5ceb73"></script>
     <script src="reports.js?v=6b3b772b"></script>
-    <script src="onboarding.js?v=aaaf954a"></script>
+    <script src="onboarding.js?v=9d0fdfb4"></script>
     <script src="kira-seasons.js?v=84d7b80b"></script>
     <script src="kira.js?v=37a63eb2"></script>
     <script src="streak.js?v=95d27c9c"></script>
@@ -4140,10 +4285,10 @@
     <script src="capture.js?v=3af549e5"></script>
     <script src="ai-redact.js?v=e6257012"></script>
     <script src="ai-cloud.js?v=41529498"></script>
-    <script src="pro.js?v=421f20d6"></script>
-    <script src="ocr.js?v=d135377e"></script>
+    <script src="pro.js?v=89f0eaef"></script>
+    <script src="ocr.js?v=55cd105a"></script>
     <script src="kira-bubble.js?v=71b8694f"></script>
     <script src="home-cards.js?v=c9451b3c"></script>
-    <script src="script.js?v=c48ccfe8"></script>
+    <script src="script.js?v=327b1d14"></script>
   </body>
 </html>
