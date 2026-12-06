@@ -719,6 +719,8 @@ function radialLayout() {
     el.style.setProperty("--dx", `${Math.round(cx - x)}px`);
     el.style.setProperty("--dy", `${Math.round(cy - y)}px`);
     el.style.setProperty("--i", String(side ? i : Math.abs(i - (n - 1) / 2)));
+    // The way it travels, so the dot stretches along it (radial-bud).
+    el.style.setProperty("--ang", `${Math.round(Math.atan2(y - cy, x - cx) * 180 / Math.PI)}deg`);
   });
   const close = bubbleEl("radial-close");
   if (close) {
@@ -768,9 +770,25 @@ function radialOpen() {
   radialFocus(outflow < 0 ? 0 : outflow);
 }
 
+let radialOutTimer = 0;
 function radialClose() {
   const dlg = bubbleEl("radial-dialog");
+  clearTimeout(radialOutTimer);
+  if (dlg) dlg.classList.remove("is-out");
   if (dlg && dlg.open) dlg.close();
+}
+
+// Backdrop / X: the bubbles flow back into the bubble, then the dialog
+// closes. A chosen item closes at once (radialClose) so its sheet can open.
+function radialCloseBack() {
+  const dlg = bubbleEl("radial-dialog");
+  if (!dlg || !dlg.open) return;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || dlg.classList.contains("is-out")) { radialClose(); return; }
+  dlg.classList.add("is-out");
+  dlg.classList.remove("is-in");
+  clearTimeout(radialOutTimer);
+  radialOutTimer = setTimeout(radialClose, 260);
 }
 
 function radialRun(kind) {
@@ -904,8 +922,8 @@ function initBubble() {
     if (e.target === dlg || (e.target instanceof Element && (e.target.closest("#radial-close") || e.target.id === "radial"))) {
       playBloop();
       kiraHaptic(10, "LIGHT");
-      radialClose();
-      squishBubble(btn);
+      radialCloseBack();
+      setTimeout(() => squishBubble(btn), 200);
     }
   }, { capture: true });
 
