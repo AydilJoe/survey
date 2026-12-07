@@ -18559,6 +18559,18 @@ check('the brand catalogue makes no network calls at all',
     && owned.good.ok === true && owned.good.finished === 1,
     JSON.stringify(owned));
 
+  {
+    // v1.104.2: the Play service-account key survives the usual Vercel paste
+    // accidents (quotes, base64, real line breaks in the key).
+    const { readPlayServiceAccount: readSa } = reqCjs(path.join(REPO_ROOT, 'api/_lib/ai/play-sa.js'));
+    const j = { client_email: 'x@y.iam.gserviceaccount.com', private_key: '-----BEGIN PRIVATE KEY-----\nAAA\n-----END PRIVATE KEY-----\n' };
+    const t = JSON.stringify(j);
+    const ok = (v) => { const o = readSa(v); return !o.error && o.sa.private_key.includes('\nAAA\n'); };
+    check('v1.104.2: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON reads as pasted: plain, pretty, quoted, base64 or with real line breaks in the key; junk and half a file are refused',
+      ok(t) && ok(JSON.stringify(j, null, 2)) && ok(`'${t}'`) && ok(JSON.stringify(t)) && ok(Buffer.from(t).toString('base64')) && ok(t.replace(/\\n/g, '\n'))
+      && readSa('{oops').error === 'invalid-json' && readSa(t.slice(0, 40)).error === 'invalid-json' && readSa('').error === 'missing');
+  }
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

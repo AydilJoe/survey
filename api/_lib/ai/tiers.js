@@ -1,3 +1,4 @@
+const { readPlayServiceAccount } = require("./play-sa");
 // Kira tiers (docs/plans/kira-tiers.md):
 // - Pro taste: 20 text actions + 3 scans / month (resets 1st of month, MY UTC+8)
 //   via ECDSA P-256 Pro licence token OR verified StoreKit 2 / Play Billing Pro receipt.
@@ -135,11 +136,9 @@ async function verifyAndroidProProduct(productId, purchaseToken) {
     if (!data || Number(data.purchaseState) !== 0) return { error: "pro-inactive" };
     return { ok: true, subject: `and_${hash20(data.orderId || purchaseToken)}`, sandbox: false, source: "android" };
   }
-  const rawSa = process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || "";
-  if (!rawSa) return { error: "play-verifier-not-configured" };
-  let sa;
-  try { sa = JSON.parse(rawSa); } catch (_) { return { error: "play-sa-invalid-json" }; }
-  if (!sa || !sa.client_email || !sa.private_key) return { error: "play-sa-incomplete" };
+  const read = readPlayServiceAccount();
+  if (read.error) return { error: read.error === "missing" ? "play-verifier-not-configured" : read.error === "incomplete" ? "play-sa-incomplete" : "play-sa-invalid-json" };
+  const sa = read.sa;
   try {
     const accessToken = await googlePlayProductAccessToken(sa);
     const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${BUNDLE_ID}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;

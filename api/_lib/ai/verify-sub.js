@@ -1,3 +1,4 @@
+const { readPlayServiceAccount } = require("./play-sa");
 // POST /api/ai?op=verify-sub
 // Verifies an Apple StoreKit 2 JWS or Google Play purchase token, writes what
 // the store said to ai_sub:<subId>, registers the device in ai_dev:<subId>,
@@ -207,11 +208,9 @@ async function acknowledgePlaySubscription(accessToken, productId, purchaseToken
 // worth a retry (Pub/Sub redelivers). With `acknowledge`, a pending purchase
 // that still carries the entitlement is acknowledged on the server.
 async function verifyAndroidPlaySubscription(purchaseToken, { acknowledge = false } = {}) {
-  const rawSa = process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || "";
-  if (!rawSa) return { error: "play-verifier-not-configured" };
-  let sa;
-  try { sa = JSON.parse(rawSa); } catch (_) { return { error: "play-sa-invalid-json" }; }
-  if (!sa || !sa.client_email || !sa.private_key) return { error: "play-sa-incomplete" };
+  const read = readPlayServiceAccount();
+  if (read.error) return { error: read.error === "missing" ? "play-verifier-not-configured" : read.error === "incomplete" ? "play-sa-incomplete" : "play-sa-invalid-json" };
+  const sa = read.sa;
 
   const checkedAt = Date.now();
   let data;
