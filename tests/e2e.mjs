@@ -18512,6 +18512,53 @@ check('the brand catalogue makes no network calls at all',
   // "Purchased" with the JWS for a purchase. Checks the bridge pro.js relies on.
   await aip.route('**/vendor/cdv-purchase/store.js*', (route) => route.fulfill({
     path: path.join(REPO_ROOT, 'node_modules', 'capacitor-plugin-cdv-purchase', 'www', 'store.js'), contentType: 'text/javascript' }));
+  // v1.104.2: Play says ITEM_ALREADY_OWNED (an earlier purchase the server
+  // couldn't confirm) → the app confirms that one; a failed check shows plain
+  // words, never the server's code; Restore says "couldn't confirm", not
+  // "nothing to restore".
+  const owned = await aip.evaluate(async () => {
+    const keep = { cap: window.Capacitor, iap: window.CdvPurchase, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub };
+    let verifyOk = false; let sent = 0; const notes = [];
+    window.fetch = async (url, init = {}) => {
+      if (String(url).includes('op=verify-sub')) {
+        sent += 1;
+        if (!verifyOk) return new Response(JSON.stringify({ ok: false, error: 'play-verify-http-401' }), { status: 400 });
+        return new Response(JSON.stringify({ ok: true, subToken: 'tok-own', slotId: 'slotOWNabcd1', status: { active: true, plan: 'duitful_ai', expiresAt: Date.now() + 2e9, textLimit: 1000 } }), { status: 200 });
+      }
+      return keep.fetch(url, init);
+    };
+    window.notify = (m) => notes.push(String(m));
+    const tx = { transactionId: 'GPA.1', purchaseId: 'play-token-owned-0001', products: [{ id: 'duitful_ai' }], platform: 'android-playstore', purchaseDate: new Date(), finished: 0 };
+    tx.finish = () => { tx.finished += 1; return Promise.resolve(); };
+    const offer = { id: 'duitful-ai-monthly', pricingPhases: [{ price: 'RM 3.90' }], order: async () => ({ isError: true, code: 6777003, message: 'ITEM_ALREADY_OWNED: Failure to purchase since item is already owned' }) };
+    window.CdvPurchase = { store: { get: () => ({ id: 'duitful_ai', offers: [offer], getOffer: () => offer }), localTransactions: [tx], restorePurchases: async () => undefined },
+      ErrorCode: { PAYMENT_CANCELLED: 6777006 }, Platform: {} };
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+    const r = {};
+    try {
+      state.pro = true; state.aiSub = null;
+      const bad = await purchaseAiSubscription('monthly');
+      r.bad = { ok: !!bad.ok, msg: bad.message || '', sent, finished: tx.finished };
+      const keepInit = iapInitialized; iapInitialized = true;
+      await restorePurchases();
+      iapInitialized = keepInit;
+      r.restoreNote = notes[notes.length - 1] || '';
+      verifyOk = true;
+      const good = await purchaseAiSubscription('monthly');
+      r.good = { ok: !!good.ok, finished: tx.finished };
+    } finally {
+      Object.assign(window, { Capacitor: keep.cap, CdvPurchase: keep.iap, fetch: keep.fetch, notify: keep.notify });
+      state.pro = keep.pro; state.aiSub = keep.aiSub;
+    }
+    return r;
+  });
+  check('v1.104.2: AI+ "already owned" confirms the earlier purchase; a failed check shows plain words (no code) and leaves the Play purchase unfinished; Restore says it couldn\'t confirm',
+    owned.bad.ok === false && owned.bad.sent >= 1 && owned.bad.finished === 0
+    && /couldn't confirm it with the store yet/.test(owned.bad.msg) && !/play-verify|ITEM_ALREADY/.test(owned.bad.msg)
+    && /couldn't confirm it with the store yet/.test(owned.restoreNote)
+    && owned.good.ok === true && owned.good.finished === 1,
+    JSON.stringify(owned));
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

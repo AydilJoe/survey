@@ -222,6 +222,11 @@ async function verifyAndroidPlaySubscription(purchaseToken, { acknowledge = fals
     const r = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
     if (!r.ok) {
       const transient = r.status === 429 || r.status >= 500;
+      // Google's own reason (e.g. the service account lacks Play Console
+      // permission). Never the token.
+      let why = "";
+      try { const b = await r.json(); why = String((b && b.error && (b.error.status || b.error.message)) || "").slice(0, 200); } catch (_) {}
+      console.warn(`play-verify-http-${r.status}`, why);
       return { error: `play-verify-http-${r.status}`, transient };
     }
     data = await r.json();
