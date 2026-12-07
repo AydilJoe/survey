@@ -1,3 +1,4 @@
+const { readPlayServiceAccount } = require("./play-sa");
 // Device attestation verification for the 14-day attested trial (docs/plans/kira-tiers.md).
 // - iOS: Apple App Attest (CBOR attestationObject + X.509 chain + nonce extension + authData).
 // - Android: Google Play Integrity (decodeIntegrityToken via service account OAuth2).
@@ -254,11 +255,9 @@ async function verifyAndroidPlayIntegrity({ integrityToken, nonce, deviceId }) {
       return { error: "integrity-verify-unavailable" };
     }
   } else {
-    const rawSa = process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || "";
-    if (!rawSa) return { error: "integrity-verifier-not-configured" };
-    let sa;
-    try { sa = JSON.parse(rawSa); } catch (_) { return { error: "integrity-sa-invalid" }; }
-    if (!sa || !sa.client_email || !sa.private_key) return { error: "integrity-sa-invalid" };
+    const read = readPlayServiceAccount();
+    if (read.error) return { error: read.error === "missing" ? "integrity-verifier-not-configured" : read.error === "incomplete" ? "integrity-sa-invalid" : "integrity-sa-invalid" };
+    const sa = read.sa;
     try {
       const accessToken = await googleIntegrityAccessToken(sa);
       const url = `https://playintegrity.googleapis.com/v1/${BUNDLE_ID}:decodeIntegrityToken`;

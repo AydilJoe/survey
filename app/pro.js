@@ -1628,6 +1628,13 @@ async function restorePurchases() {
       notify(tr("Restore failed:") + " " + (err.message || String(err.code || "")));
       return;
     }
+    // An AI+ purchase was found but the server couldn't confirm it: say so,
+    // never "nothing to restore".
+    const aiFail = !hasAiNow && typeof aiLastVerifyFailure === "function" && aiVerifyCount() !== sentBefore ? aiLastVerifyFailure() : "";
+    if (aiFail && typeof aiVerifyErrorText === "function") {
+      notify(aiVerifyErrorText(aiFail));
+      return;
+    }
     if (hasAiNow && !wasAiBefore) {
       notify(tr("Duitful AI+ restored. Welcome back!"));
     } else if (state && state.pro && !wasProBefore) {

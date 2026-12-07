@@ -971,6 +971,21 @@ function settleAiPurchase(result) {
   fn(result);
 }
 
+// Plain words for a failed AI+ check; never a raw server code on screen.
+// The last failure is kept so Restore can say a purchase was found but not
+// confirmed yet, instead of "nothing to restore".
+let aiLastVerifyError = "";
+function aiVerifyErrorText(code) {
+  const t = (s) => (typeof tr === "function" ? tr(s) : s);
+  const c = String(code || "");
+  if (c === "offline" || c === "play-verify-unavailable" || /^http-5|^play-verify-http-(429|5)/.test(c)) {
+    return t("Couldn't reach the store to confirm your subscription. Check your connection, then tap Restore purchases.");
+  }
+  if (AI_ENDED_ERRORS.has(c)) return t("The store says this subscription has ended.");
+  return t("Your payment went through, but we couldn't confirm it with the store yet. Tap Restore purchases in a few hours. If it still fails, email hello@duitful.app.");
+}
+function aiLastVerifyFailure() { return aiLastVerifyError; }
+
 // AI+ checks in flight, so Restore can wait for them before it answers.
 const aiVerifying = new Set();
 let aiVerifySent = 0;
@@ -1157,9 +1172,10 @@ async function handleAiSubscriptionReceipt(receipt, opts) {
     if (state && state.aiSub && state.aiSub.subToken) await aiFetchStatus();
     else if (state && state.aiSub) { state.aiSub = { ...state.aiSub, active: false }; if (typeof save === "function") save(); renderAiCloudSettings(); }
   }
+  aiLastVerifyError = res && res.ok ? "" : String((res && res.error) || "verify-failed");
   if (settles) {
     if (res && res.ok) settleAiPurchase({ ok: true, status: res.status });
-    else settleAiPurchase({ ok: false, message: (res && res.error) || "verify-failed" });
+    else settleAiPurchase({ ok: false, message: aiVerifyErrorText(res && res.error) });
   }
   return res;
 }
@@ -1258,7 +1274,18 @@ async function purchaseAiSubscription(plan) {
     const err = await offer.order();
     if (err && err.isError) {
       const cancelled = err.code === sdk.ErrorCode?.PAYMENT_CANCELLED || err.code === sdk.ErrorCode?.CANCELED;
-      settleAiPurchase({ ok: false, cancelled, message: cancelled ? null : (err.message || "order-failed") });
+      // Play: this account already has the subscription (an earlier purchase
+      // that wasn't confirmed yet). Confirm that one instead of failing.
+      if (!cancelled && /ALREADY_OWNED/i.test(String(err.message || ""))) {
+        if (typeof updateKiraPurchaseLoading === "function") {
+          updateKiraPurchaseLoading(typeof tr === "function" ? tr("Verifying your subscription…") : "Verifying your subscription…");
+        }
+        const r = await aiRestoreFromStore(sdk);
+        if (r && r.ok) settleAiPurchase({ ok: true, status: r.status });
+        else settleAiPurchase({ ok: false, message: aiVerifyErrorText(r ? r.error : "verify-failed") });
+        return settlement;
+      }
+      settleAiPurchase({ ok: false, cancelled, message: cancelled ? null : (typeof tr === "function" ? tr("The purchase didn't go through. Please try again.") : "The purchase didn't go through. Please try again.") });
       return settlement;
     }
     // Start the verification timeout only AFTER the native Apple/Google payment
@@ -1281,7 +1308,7 @@ async function purchaseAiSubscription(plan) {
       }, 4000);
     }
   } catch (e) {
-    settleAiPurchase({ ok: false, message: String((e && e.message) || e) });
+    settleAiPurchase({ ok: false, message: typeof tr === "function" ? tr("The purchase didn't go through. Please try again.") : "The purchase didn't go through. Please try again." });
   }
   return settlement;
 }
@@ -1391,6 +1418,8 @@ if (typeof window !== "undefined") {
   window.aiVerifyIdle = aiVerifyIdle;
   window.aiVerifyCount = aiVerifyCount;
   window.aiRestoreFromStore = aiRestoreFromStore;
+  window.aiLastVerifyFailure = aiLastVerifyFailure;
+  window.aiVerifyErrorText = aiVerifyErrorText;
   window.purchaseAiSubscription = purchaseAiSubscription;
   window.aiReconnectAfterBackupRestore = aiReconnectAfterBackupRestore;
   window.openAiPaywall = openAiPaywall;
