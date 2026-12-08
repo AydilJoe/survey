@@ -3171,6 +3171,17 @@ select:focus {
 .savings-mini .saving-actions,
 .savings-mini .saving-meta-actions { display: none; }
 
+/* Native feel (1.105.1): no browser tap flash. Android's WebView paints a
+   blue box over anything tapped; the app's own :active press is the
+   feedback instead. Keyboard focus rings (:focus-visible) are untouched. */
+html { -webkit-tap-highlight-color: transparent; }
+button, .as-button, .tab, [role="tab"], [role="menuitem"], summary {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tab { touch-action: manipulation; }
+
 button, .as-button {
   appearance: none;
   border: 1px solid transparent;
