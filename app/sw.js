@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-4a13b93e";
+const VERSION = "h-d390ca12";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=4821dab5",
-  "/app/script.js?v=223158da",
+  "/app/styles.css?v=2b186c07",
+  "/app/script.js?v=9c90912f",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=489c4d2c",
+  "/app/i18n-langs.js?v=a8fcd0d7",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=901856fb",
-  "/app/i18n-zh.js?v=b28558e0",
+  "/app/i18n-ms.js?v=fafba7cf",
+  "/app/i18n-zh.js?v=077545bd",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",

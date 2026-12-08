@@ -23,6 +23,7 @@ const { handlePairStart, handlePairClaim } = require("./_lib/ai/pair");
 const { handleRun } = require("./_lib/ai/run");
 const { handleWebhook } = require("./_lib/ai/webhook");
 const { handleStatus } = require("./_lib/ai/status");
+const { handleFeedback } = require("./_lib/ai/feedback");
 const { handleVerifyPro, handleTrialChallenge, handleVerifyTrial } = require("./_lib/ai/tiers");
 
 const ROUTES = {
@@ -35,6 +36,7 @@ const ROUTES = {
   run: handleRun,
   webhook: handleWebhook,
   status: handleStatus,
+  feedback: handleFeedback,
 };
 
 module.exports = async function handler(req, res) {
