@@ -58,6 +58,22 @@ colors:
   gain-pastel: "#2c6a3c"
   loss-pastel: "#b02e3a"
   warn-pastel: "#8f500c"
+  stage-ocean: "#dce8f1"
+  bg-ocean: "#eaf2f8"
+  card-ocean: "#fbfdff"
+  card-strong-ocean: "#e8f2fa"
+  card-soft-ocean: "#f0f6fb"
+  text-ocean: "#12263a"
+  ink2-ocean: "#344d65"
+  muted-ocean: "#4f6780"
+  primary-ocean: "#1f5f8b"
+  primary-hover-ocean: "#184d72"
+  accent-sea-ocean: "#3f8f84"
+  accent-cool-ocean: "#3f6f9a"
+  brand-ink-ocean: "#a1502f"
+  gain-ocean: "#226b45"
+  loss-ocean: "#b42f3d"
+  warn-ocean: "#93560f"
 typography:
   display:
     fontFamily: "Fraunces, Georgia, serif"
@@ -164,7 +180,7 @@ components:
 
 # Design System: Duitful
 
-This file describes the app in `app/` (web, PWA and the Capacitor shell). `app/styles.css` is the implementation; the `:root` block at its top holds every token, with the dark values in the two blocks under it and the Pastel values in `html[data-theme="pastel"]` near the end of the file. The landing page, guides and `/split` page have their own stylesheets and are not covered here.
+This file describes the app in `app/` (web, PWA and the Capacitor shell). `app/styles.css` is the implementation; the `:root` block at its top holds every token, with the dark values in the two blocks under it, the Pastel values in `html[data-theme="pastel"]` near the end of the file and the Ocean values in `html[data-theme="ocean"]` right after Pastel's. The landing page, guides and `/split` page have their own stylesheets and are not covered here.
 
 ## Overview
 
@@ -339,7 +355,7 @@ Motion here is feedback, not decoration. The tokens are `--ease-out` (`cubic-bez
 
 ## Pastel theme
 
-Settings → Appearance offers System, Light, Dark and **Pastel**. The choice lives in `localStorage` (`duit-tracker.theme`, outside the vault, applied before first paint by `theme-boot.js`). The first-run setup's name page offers the same four as small live preview tiles (`setThemeChoice`, the same setting); their swatches are the `--preview-*` tokens in `:root`, fixed in every theme because each tile shows another look. Pastel is free, like every theme, and it is a light theme: `color-scheme: light`, and every dark media block is guarded with `:not([data-theme="light"]):not([data-theme="pastel"])` so a phone in dark mode never leaks dark tokens into it.
+Settings → Appearance offers System, Light, Dark, **Pastel** and **Ocean** (below). The choice lives in `localStorage` (`duit-tracker.theme`, outside the vault, applied before first paint by `theme-boot.js`). The first-run setup's name page offers the same five as small live preview tiles (`setThemeChoice`, the same setting); their swatches are the `--preview-*` tokens in `:root`, fixed in every theme because each tile shows another look. Pastel is free, like every theme, and it is a light theme: `color-scheme: light`, and every dark media block is guarded with `:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"])` so a phone in dark mode never leaks dark tokens into it (Ocean is light too).
 
 Pastel is bubbly, soft and warm: cream-peach paper, deep cocoa ink, peach cards that look slightly puffed up, a coral pill for the main action and a sage tab bar. It changes values, not meanings. Ink is still text, green is still money in, red is still trouble, amber is still attention, and the banknote scale is untouched.
 
@@ -370,6 +386,34 @@ Every text pair is AA on the card, the cream well and the page, and the e2e suit
 
 **The Pastel Rule.** Pastel may change a value, a radius, a shadow or the font. It may not change what a colour means.
 
+## Ocean theme
+
+Ocean (1.105.0) is the fifth choice in Settings → Appearance and the setup's look tiles (swatch `--preview-ocean-*`). It is calm and quiet, like a good bank app: pale blue-white paper, white cards with a faint blue edge, deep navy ink, a calm deep-blue main button and sea-green touches. Like Pastel it is free and light (`color-scheme: light`, skipped by every dark guard, painted before the first frame by `theme-boot.js`, splash colours inline in `index.html`, status bar `#dce8f1`). Unlike Pastel it moves **only the palette**: Inter and Fraunces, the four radii and the flat sheets stay exactly as in Light.
+
+| Token | Ocean | On the card |
+|---|---|---|
+| `stage` / `bg` / `bg-elev` | `#dce8f1` / `#eaf2f8` / `#e2edf5` | |
+| `card` (white sheet, a breath of blue) | `#fbfdff` | |
+| `glass-bg-strong` (balance card) | `#e8f2fa` | |
+| `card-soft` (inputs, inner tiles) | `#f0f6fb` | |
+| `text` (deep navy) | `#12263a` | 15.1:1 |
+| `ink2` | `#344d65` | 8.6:1 |
+| `muted` | `#4f6780` | 5.8:1 (5.0:1 on the balance card) |
+| `primary` / hover (calm blue: the main button, links, selected chips) | `#1f5f8b` / `#184d72` | 6.7:1; white-ish `card` label on it 6.7:1 |
+| `accent` (sea green: jelly tints, the lock-screen wash) / `accent-4` (harbour blue) | `#3f8f84` / `#3f6f9a` | accent-4 5.2:1 |
+| `accent-3` (sand: Kira's sparkle and coin) / `accent-5` (driftwood) | `#d2a76c` / `#9c8466` | |
+| `brand` / `brand-ink` (terracotta stays: it is the icon's colour) | `#c8704b` / `#a1502f` | ink 5.6:1 |
+| `gain` / `loss` / `warn` | `#226b45` / `#b42f3d` / `#93560f` | 6.3 / 6.0 / 5.8:1 |
+| `warn-red-ink` / `warn-yellow-ink` | `#9c3a22` / `#7d5a0c` | 6.8 / 6.2:1 |
+
+Every text pair is AA on the card, the well, the page and the balance card, and the e2e suite measures them. Borders, lines, shadows, glass edges, the warn tints, the over-neon glow and every `--jelly-*` value are `color-mix()` of Ocean tokens (navy for lines, the blue for shadows, sea green for the bubble's glow), never literal rgba.
+
+- **Main button.** `button.primary` is `--primary` with a `--card` label (Light uses `--text`), so the one blue thing on a screen is the thing to press; the lock screen's Get started and an armed Slide to Save follow it.
+- **Lock screen.** No picture: a token-only `linear-gradient` from harbour blue through sea green into the stage stands in for the dawn horizon.
+- **What stays.** Terracotta still marks where you are (the active tab) and focus; the banknote scale and festive colours are Light's. Home-screen widgets show the Light look for Ocean (they have no Ocean palette).
+
+**The Ocean Rule.** Ocean changes values only. Not the type, not a radius, not a shadow's shape, and never what a colour means.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -389,6 +433,6 @@ Every text pair is AA on the card, the cream well and the page, and the e2e suit
 - **Don't** hard-code a hex or `rgba()` in a component rule, or reference a token that `:root` does not define.
 - **Don't** add blur or glass to cards; only the bottom bar, `#ai-think` backdrop, 2.0 Jelly Bubble capsules / radial scrim, and the full-screen `#voice-dialog` stage (`backdrop-filter: blur(22px)` with solid dim fallback and `--sat`/`--sab` safe-area padding) use blur.
 - **Voice stage waves (2.0 Stage B):** Three SVG stroke layers using tokens only (`--primary`, `--accent-3`, `--paid`/`--brand` with `color-mix()` tints) driven by native `speechLevel` (`0..1` float), falling back to a calm idle wave when no level is available; under `prefers-reduced-motion: reduce`, moving waves are hidden and replaced by a single level-scaled ring (`.voice-rm-ring`).
-- **Voice slide targets (1.97.0):** while the bubble is held, the mic sits at the bubble (`--card` disc, `--primary` glyph and 1.5px ring; a `--primary` 55% ring pulses with `speechLevel`) with two 64px discs on a small arc above: Cancel (`--card`, `--text` ✕; hovered: `--text` 12% tint and border) up-left, Save up-right — dimmed (`--card-soft`, `--text` 38%) until there is something to save, then filled like the primary button in each theme (light `--text` / `--card`, dark `--primary` / `--bg`, Pastel `--pastel-action`). Hovered targets grow to 1.12 and show a `--card` pill label beside them (outward); under reduced motion only the colour changes. The thumb's path is never drawn. The first-hold hint reuses the `.bubble-hold-hint` pill. An empty stage's Save (`#voice-save:disabled`) is a `--text` 10% fill with 42% text, no shadow, default cursor in every theme.
+- **Voice slide targets (1.97.0):** while the bubble is held, the mic sits at the bubble (`--card` disc, `--primary` glyph and 1.5px ring; a `--primary` 55% ring pulses with `speechLevel`) with two 64px discs on a small arc above: Cancel (`--card`, `--text` ✕; hovered: `--text` 12% tint and border) up-left, Save up-right — dimmed (`--card-soft`, `--text` 38%) until there is something to save, then filled like the primary button in each theme (light `--text` / `--card`, dark `--primary` / `--bg`, Pastel `--pastel-action`, Ocean `--primary` / `--card`). Hovered targets grow to 1.12 and show a `--card` pill label beside them (outward); under reduced motion only the colour changes. The thumb's path is never drawn. The first-hold hint reuses the `.bubble-hold-hint` pill. An empty stage's Save (`#voice-save:disabled`) is a `--text` 10% fill with 42% text, no shadow, default cursor in every theme.
 - **Don't** put a card inside a card.
 - **Don't** add a looping animation, a delay before a tap registers, or an exit animation on a dialog.

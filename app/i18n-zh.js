@@ -419,6 +419,7 @@
   "Paste it into Notes, an email, or a file in Google Drive to save the backup. (Filename: {file})": "请粘贴到备忘录、邮件或 Google Drive 文件中保存备份。（文件名：{file}）",
   "Pastel": "粉彩",
   "Pastel theme": "柔和主题",
+  "Ocean": "海洋",
   "Pause and check in": "停下来打个卡",
   "Pay debt": "还债",
   "Pay which debt": "还哪笔债",

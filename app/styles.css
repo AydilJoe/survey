@@ -10,6 +10,7 @@
   --preview-light-bg: #efe9dd; --preview-light-card: #f9f5ed; --preview-light-ink: #241f1a;
   --preview-dark-bg: #14110e; --preview-dark-card: #27221d; --preview-dark-ink: #efe9dd;
   --preview-pastel-bg: #fbe6d3; --preview-pastel-card: #fff8f1; --preview-pastel-ink: #e0866b;
+  --preview-ocean-bg: #dce8f1; --preview-ocean-card: #fbfdff; --preview-ocean-ink: #1f5f8b;
   --bg: #efe9dd;                /* slightly cooler base — lets warm accents pop */
   --bg-elev: #e9e2d4;
   --card: #f9f5ed;              /* nearly white — proper elevation over bg */
@@ -132,7 +133,7 @@
    html[data-theme="dark"] for forced-dark on light-mode systems.
    ⚠ KEEP THE TWO BLOCKS IN SYNC — plain CSS has no way to share them. */
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) {
     --stage: #131110;
     --bg: #191614;
     --bg-elev: #201c19;
@@ -2480,14 +2481,14 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
   #setup-dialog *, #setup-dialog *::before, #setup-dialog *::after { transition: none !important; }
 }
 
-/* The look picker on the name page: four small live previews, each drawn
+/* The look picker on the name page: five small live previews, each drawn
    in its own theme's colours (fixed swatches, like the Settings pills'
    meaning: what the app will look like, not the current theme). */
 .setup-theme-wrap { margin-top: 1rem; }
 .setup-themes {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
 }
 .setup-theme {
   display: flex;
@@ -2535,6 +2536,7 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
 .setup-theme-tile[data-tile="light"] { --tile-bg: var(--preview-light-bg); --tile-card: var(--preview-light-card); --tile-ink: var(--preview-light-ink); }
 .setup-theme-tile[data-tile="dark"] { --tile-bg: var(--preview-dark-bg); --tile-card: var(--preview-dark-card); --tile-ink: var(--preview-dark-ink); }
 .setup-theme-tile[data-tile="pastel"] { --tile-bg: var(--preview-pastel-bg); --tile-card: var(--preview-pastel-card); --tile-ink: var(--preview-pastel-ink); }
+.setup-theme-tile[data-tile="ocean"] { --tile-bg: var(--preview-ocean-bg); --tile-card: var(--preview-ocean-card); --tile-ink: var(--preview-ocean-ink); }
 .setup-theme-tile[data-tile="system"] {
   --tile-ink: var(--preview-light-ink);
   background: linear-gradient(135deg, var(--preview-light-bg) 0 50%, var(--preview-dark-bg) 50% 100%);
@@ -3213,13 +3215,13 @@ html[data-theme="dark"] .as-button.primary:hover {
   background: var(--primary-hover);
 }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) button.primary,
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .as-button.primary {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) button.primary,
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .as-button.primary {
     background: var(--primary);
     color: var(--bg);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]) button.primary:hover,
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .as-button.primary:hover {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) button.primary:hover,
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .as-button.primary:hover {
     background: var(--primary-hover);
   }
 }
@@ -5501,12 +5503,16 @@ button.ghost.icon-btn {
 }
 .theme-pills .pill {
   appearance: none;
-  flex: 1;
+  /* Sized from the label first, then the spare width is shared, so a long
+     label ("跟随系统") takes more room than "Dark" instead of wrapping. */
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
   background: var(--glass-pane);
   border: 0.5px solid var(--glass-border-soft);
   box-shadow: var(--glass-pane-shadow);
   color: var(--ink2);
-  /* Four choices (System / Light / Dark / Pastel) share a 360px row: the
+  /* Five choices (System / Light / Dark / Pastel / Ocean) share a 360px row: the
      side padding gives way before a label does. */
   padding: 0.55rem 0.35rem;
   border-radius: var(--r-pill);
@@ -5684,7 +5690,7 @@ button.ghost.icon-btn {
 }
 html[data-theme="dark"] .guide-spot-dim,
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .guide-spot-dim { background: rgba(0, 0, 0, 0.7); }
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .guide-spot-dim { background: rgba(0, 0, 0, 0.7); }
 }
 .guide-spot-ring {
   position: absolute;
@@ -9146,7 +9152,7 @@ html:not(.kb-open) .scan-dialog:modal[data-kb-pinned] { top: 0; max-height: calc
   pointer-events: none;
   transition: opacity 0.2s ease;
 }
-html[data-theme="pastel"] #form-focus-scrim {
+html:is([data-theme="pastel"], [data-theme="ocean"]) #form-focus-scrim {
   background: color-mix(in srgb, var(--text) 24%, transparent);
 }
 html[data-theme="dark"] #form-focus-scrim {
@@ -9487,6 +9493,94 @@ html[data-theme="pastel"] .tab.active {
   html[data-theme="pastel"] .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--card-soft) 55%, transparent); }
 }
 
+/* ══════════ Ocean theme (Settings → Appearance → Ocean, 1.105.0) ════════
+   A light theme of soft blues and sea greens, quiet like a good bank app:
+   pale blue-white pages, white cards with a faint blue edge, deep navy ink,
+   a calm blue main button and sea-green touches. Free, like every theme.
+   Only the palette moves: Ocean keeps the default type (Inter / Fraunces),
+   the four radii and the flat sheets. Token MEANINGS are the same as Light
+   (DESIGN.md → Ocean): green is money in, red is trouble, amber is
+   attention, terracotta is the brand, and the banknote scale is untouched.
+   Every text token is AA (4.5:1) on the card, the well, the page and the
+   balance card; the e2e suite measures them. */
+html[data-theme="ocean"] {
+  color-scheme: light;
+  --stage: #dce8f1;
+  --bg: #eaf2f8;                 /* pale blue-white paper */
+  --bg-elev: #e2edf5;
+  --card: #fbfdff;               /* white sheet with a breath of blue */
+  --card-soft: #f0f6fb;          /* inputs, inner tiles */
+  --text: #12263a;               /* deep navy ink, 15.1:1 on card */
+  --ink2: #344d65;               /* 8.6:1 on card */
+  --muted: #4f6780;              /* 5.8:1 on card, 5.0:1 on the balance card */
+  --primary: #1f5f8b;            /* calm deep blue: the main button, links, selected chips; 6.7:1 */
+  --primary-hover: #184d72;
+  --primary-ink: #1f5f8b;
+  --accent: #3f8f84;             /* sea green */
+  --accent-hover: #327a70;
+  --accent-3: #d2a76c;           /* sand: Kira's sparkle and coin */
+  --accent-4: #3f6f9a;           /* harbour blue, 5.2:1 on card */
+  --accent-cool: #3f6f9a;
+  --accent-5: #9c8466;           /* driftwood */
+  --gain: #226b45;               /* 6.3:1 on card */
+  --loss: #b42f3d;               /* 6.0:1 on card */
+  --danger: #b42f3d;
+  --on-danger: #fff;
+  --danger-hover: #9a2733;
+  --over-neon: #ff2740;
+  --over-neon-glow: color-mix(in srgb, var(--over-neon) 50%, transparent);
+  --warn-red-ink: #9c3a22;
+  --warn-yellow-ink: #7d5a0c;
+  --border: color-mix(in srgb, var(--text) 14%, transparent);
+  --line: color-mix(in srgb, var(--text) 9%, transparent);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--primary) 6%, transparent),
+    0 8px 24px color-mix(in srgb, var(--primary) 8%, transparent);
+  --glass-bg: var(--card);
+  --glass-bg-strong: #e8f2fa;    /* the balance card: one step bluer */
+  --glass-bg-soft: var(--card-soft);
+  --glass-border: color-mix(in srgb, var(--primary) 14%, transparent);
+  --glass-border-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --glass-highlight: inset 0 0 0 0 transparent;
+  --glass-shadow: 0 1px 2px color-mix(in srgb, var(--primary) 6%, transparent);
+  --glass-shadow-soft: inset 0 0 0 0 transparent;
+  --glass-pane: var(--card);
+  --glass-pane-strong: var(--card);
+  --glass-pane-shadow: inset 0 0 0 0 transparent;
+  --brand: #c8704b;              /* terracotta stays: it is the icon's colour */
+  --brand-ink: #a1502f;          /* 5.6:1 on card, 4.5:1 on the stage */
+  --warn: #93560f;               /* 5.8:1 on card */
+  --warn-bg: color-mix(in srgb, var(--warn) 10%, transparent);
+  --warn-line: color-mix(in srgb, var(--warn) 32%, transparent);
+  --jelly-a: color-mix(in srgb, var(--card) 88%, var(--stage));
+  --jelly-b: color-mix(in srgb, var(--stage) 72%, var(--accent) 14%);
+  --jelly-c: color-mix(in srgb, var(--accent) 30%, transparent);
+  --jelly-border: color-mix(in srgb, var(--card) 78%, var(--border));
+  --jelly-rim: color-mix(in srgb, var(--primary) 30%, transparent);
+  --jelly-glow: color-mix(in srgb, var(--accent) 30%, transparent);
+  --jelly-spec: color-mix(in srgb, var(--card) 86%, transparent);
+  --jelly-dark-a: color-mix(in srgb, var(--primary) 86%, var(--card) 14%);
+  --jelly-dark-b: color-mix(in srgb, var(--primary) 90%, var(--text) 10%);
+  --jelly-dark-ink: var(--card);
+  --jelly-gain-b: color-mix(in srgb, var(--gain) 22%, var(--card));
+  --jelly-scrim: color-mix(in srgb, var(--text) 44%, transparent);
+}
+html[data-theme="ocean"] main {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+    radial-gradient(700px 400px at 50% 110%, color-mix(in srgb, var(--accent-4) 10%, transparent), transparent 60%),
+    var(--bg);
+}
+/* Main action: the calm blue, white label (6.7:1). */
+html[data-theme="ocean"] button.primary,
+html[data-theme="ocean"] .as-button.primary {
+  background: var(--primary);
+  color: var(--card);
+}
+html[data-theme="ocean"] button.primary:hover,
+html[data-theme="ocean"] .as-button.primary:hover { background: var(--primary-hover); }
+html[data-theme="ocean"] .edit-dialog::backdrop { background: color-mix(in srgb, var(--text) 32%, transparent); }
+
 /* ---------- On-device AI badge (header, phone apps only) ----------
    A sempoa (abacus): a frame, the beam across, two rods, a heaven bead above
    the beam and two earth beads below on each rod. Duitful's ledger, worked out
@@ -9814,12 +9908,19 @@ html[data-theme="dark"] #lock {
   background-image: url("horizon-dark.webp?v=56def057");
 }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock {
     background-image: url("horizon-dark.webp?v=56def057");
   }
 }
 html[data-theme="pastel"] #lock {
   background-image: url("horizon-pastel.webp?v=5db55906");
+}
+/* Ocean has no picture: a calm sea-sky wash from its own tokens. */
+html[data-theme="ocean"] #lock {
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-4) 34%, var(--stage)) 0%,
+    color-mix(in srgb, var(--accent) 22%, var(--stage)) 55%,
+    var(--stage) 100%);
 }
 
 #lock > .splash-inner {
@@ -9961,12 +10062,12 @@ html[data-theme="dark"] #lock button.primary {
 }
 html[data-theme="dark"] #lock button.primary:hover { background: var(--primary-hover); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock button.primary {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.primary {
     background: var(--text);
     color: var(--stage);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock button.primary:hover {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.primary:hover {
     background: var(--primary-hover);
   }
 }
@@ -9976,6 +10077,12 @@ html[data-theme="pastel"] #lock button.primary {
   font-weight: 800;
 }
 html[data-theme="pastel"] #lock button.primary:hover { background: var(--pastel-action-hover); }
+html[data-theme="ocean"] #lock button.primary {
+  background: var(--primary);
+  color: var(--card);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+html[data-theme="ocean"] #lock button.primary:hover { background: var(--primary-hover); }
 
 #lock button.ghost {
   background: var(--card);
@@ -9996,12 +10103,12 @@ html[data-theme="dark"] #lock button.ghost:hover {
   background: color-mix(in srgb, var(--text) 18%, var(--card));
 }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock button.ghost {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.ghost {
     background: color-mix(in srgb, var(--text) 13%, var(--card));
     color: var(--text);
     border-color: color-mix(in srgb, var(--text) 15%, transparent);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock button.ghost:hover {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.ghost:hover {
     background: color-mix(in srgb, var(--text) 18%, var(--card));
   }
 }
@@ -10033,12 +10140,12 @@ html[data-theme="dark"] #lock .lock-google:hover {
   color: var(--text);
 }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock .lock-google {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock .lock-google {
     background: color-mix(in srgb, var(--text) 7%, var(--stage));
     color: var(--ink2);
     border-color: color-mix(in srgb, var(--text) 10%, transparent);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]) #lock .lock-google:hover {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock .lock-google:hover {
     background: color-mix(in srgb, var(--text) 12%, var(--stage));
     color: var(--text);
   }
@@ -10190,7 +10297,7 @@ html.kb-open #lock .lock-legal {
 }
 html[data-theme="dark"] .feature-spot-badge { color: var(--stage); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .feature-spot-badge { color: var(--stage); }
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .feature-spot-badge { color: var(--stage); }
 }
 html[data-theme="pastel"] .feature-spot-badge {
   background: var(--pastel-action);
@@ -10451,7 +10558,7 @@ html[data-theme="pastel"] .feature-spot-badge {
 }
 html[data-theme="dark"] .streak-day.is-done .streak-day-dot { color: var(--stage); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .streak-day.is-done .streak-day-dot { color: var(--stage); }
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .streak-day.is-done .streak-day-dot { color: var(--stage); }
 }
 .streak-day.is-frozen .streak-day-dot {
   background: color-mix(in srgb, var(--accent-4) 16%, var(--card));
@@ -11215,7 +11322,7 @@ svg.kira .kira-body { pointer-events: visiblePainted; }
   --kf-flag-edge: color-mix(in srgb, var(--text) 18%, transparent);
 }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) {
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) {
     --kf-red: #d8483f;
     --kf-songkok: #2a2622;
     --kf-songkok-hi: #8b8279;
@@ -12297,7 +12404,7 @@ dialog.voice-stage::backdrop {
   background: color-mix(in srgb, var(--bg) 44%, rgba(6, 5, 4, 0.56));
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="pastel"]) dialog.voice-stage::backdrop {
+  :root:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) dialog.voice-stage::backdrop {
     background: color-mix(in srgb, var(--bg) 44%, rgba(6, 5, 4, 0.56));
   }
 }
@@ -12892,11 +12999,13 @@ dialog.voice-stage.is-hold-review .voice-input-field { order: 1; }
 html[data-theme="dark"] .voice-hold-save.is-armed { background: var(--primary); color: var(--bg); }
 html[data-theme="dark"] .voice-hold-save.is-armed.is-over { background: var(--primary-hover); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .voice-hold-save.is-armed { background: var(--primary); color: var(--bg); }
-  html:not([data-theme="light"]):not([data-theme="pastel"]) .voice-hold-save.is-armed.is-over { background: var(--primary-hover); }
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .voice-hold-save.is-armed { background: var(--primary); color: var(--bg); }
+  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .voice-hold-save.is-armed.is-over { background: var(--primary-hover); }
 }
 html[data-theme="pastel"] .voice-hold-save.is-armed { background: var(--pastel-action); color: var(--text); }
 html[data-theme="pastel"] .voice-hold-save.is-armed.is-over { background: var(--pastel-action-hover); }
+html[data-theme="ocean"] .voice-hold-save.is-armed { background: var(--primary); color: var(--card); }
+html[data-theme="ocean"] .voice-hold-save.is-armed.is-over { background: var(--primary-hover); }
 @media (prefers-reduced-motion: no-preference) {
   .voice-hold-target { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .voice-hold-target.is-over { transform: scale(1.12); }

@@ -38,7 +38,7 @@ const SEARCH_FEATURES = [
   { title: "Investments", where: "Savings", kw: "investments asb stocks unit trust portfolio pelaburan saham amanah", go: ["savings", "#investments-card"] },
   { title: "Retirement", where: "Savings", kw: "retirement epf kwsp pension persaraan pencen", go: ["savings", "#invest-plan-card"] },
   { title: "Zakat", where: "Savings", kw: "zakat nisab haul wealth harta", go: ["savings", "#zakat-card"] },
-  { title: "Theme", where: "Settings", kw: "theme dark mode light pastel appearance tema gelap cerah paparan", go: ["data", "[data-theme-choice]"] },
+  { title: "Theme", where: "Settings", kw: "theme dark mode light pastel ocean blue appearance tema gelap cerah lautan biru paparan", go: ["data", "[data-theme-choice]"] },
   { title: "Export or import CSV", where: "Settings", kw: "export import csv spreadsheet excel backup file eksport import fail sandaran", go: ["data", "#btn-export"] },
   { title: "Cloud backup", where: "Settings", kw: "cloud backup google drive sync restore sandaran awan segerak pulih", go: ["data", "#drive-card"] },
   { title: "Duitful Pro", where: "Settings", kw: "pro upgrade premium unlock licence license naik taraf lesen", go: ["data", "#pro-card"] },
