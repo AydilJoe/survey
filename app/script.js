@@ -2,12 +2,12 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.101.0";
+const APP_VERSION = "1.106.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
 
-/* ---------- theme (System / Light / Dark / Pastel) ---------- */
+/* ---------- theme (System / Light / Dark / Pastel / Ocean) ---------- */
 // Applied immediately at script start (before first paint of the unlock
 // screen) so a forced theme never flashes the wrong surface. Lives in
 // plain localStorage — pre-unlock UI needs it, so it can't sit in the
@@ -15,8 +15,10 @@ const MAX_MONTHS = 600;                  // 50 years cap for simulation
 const THEME_KEY = "duit-tracker.theme";
 // Pastel is a light theme with its own palette and rounded font (Nunito,
 // self-hosted; the @font-face is only fetched once a Pastel page uses it).
-const THEME_SURFACES = { light: "#e8dfd0", dark: "#14110e", pastel: "#fbe6d3" };
-const THEME_FORCED = ["light", "dark", "pastel"];
+// Ocean (1.105.0) is a light theme too: soft blues and sea greens, the
+// default type and corners, only the palette moves.
+const THEME_SURFACES = { light: "#e8dfd0", dark: "#14110e", pastel: "#fbe6d3", ocean: "#dce8f1" };
+const THEME_FORCED = ["light", "dark", "pastel", "ocean"];
 function currentThemeChoice() {
   try {
     const t = localStorage.getItem(THEME_KEY);
@@ -39,12 +41,29 @@ function applyTheme(choice) {
       m.setAttribute("content", media.includes("dark") ? THEME_SURFACES.dark : THEME_SURFACES.light);
     }
   });
+  const picked = THEME_FORCED.includes(choice) ? choice : "system";
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-    const on = btn.dataset.themeChoice === choice;
+    const on = btn.dataset.themeChoice === picked;
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-checked", on ? "true" : "false");
   });
+  // The first-run setup's look picker (onboarding.js) is the same setting.
+  document.querySelectorAll("[data-setup-theme]").forEach((btn) => {
+    const on = btn.dataset.setupTheme === picked;
+    btn.setAttribute("aria-checked", on ? "true" : "false");
+    btn.tabIndex = on ? 0 : -1;
+  });
   if (typeof syncWidgetSummary === "function") syncWidgetSummary(true);
+}
+// Settings → Appearance and the setup's look picker both come here: the
+// choice is per device (localStorage), never in the vault.
+function setThemeChoice(choice) {
+  const c = THEME_FORCED.includes(choice) ? choice : "system";
+  try {
+    if (c === "system") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, c);
+  } catch (_) { /* private mode — theme still applies for this session */ }
+  applyTheme(c);
 }
 applyTheme(currentThemeChoice());
 
@@ -135,6 +154,15 @@ const emptyState = () => ({
   tax: typeof emptyTax === "function" ? emptyTax() : null,
   // Daily check-in streaks (v1.66.0). Guarded on streak.js like the rest.
   streak: typeof emptyStreak === "function" ? emptyStreak() : null,
+  // Home's dashboard cards (home-cards.js, 1.101.0): null = the default glance
+  // (balance, Today, Upcoming, Top spending); else { v: 1, cards: [{ id, opts? }] }.
+  homeLayout: null,
+  // First-run setup progress (onboarding.js, 1.103.0): null = a vault from
+  // before it, or a restored one (never sees it); { step, done, ids, a } on a
+  // fresh vault. This device's progress, so never in the CSV.
+  onboard: null,
+  // "Finish setting up" on Home, closed for good (vaults with onboard null).
+  setupCardOff: false,
 });
 
 /* ---------- Shariah / Islamic finance ---------- */
@@ -460,6 +488,10 @@ function coerceState(parsed) {
       streak: typeof coerceStreak === "function"
         ? safe(() => coerceStreak(parsed.streak), emptyStreak())
         : (parsed.streak && typeof parsed.streak === "object" ? parsed.streak : null),
+      // A broken layout is the default Home, never a lost vault.
+      homeLayout: typeof coerceHomeLayout === "function" ? safe(() => coerceHomeLayout(parsed.homeLayout), null) : null,
+      onboard: typeof coerceOnboard === "function" ? safe(() => coerceOnboard(parsed.onboard), null) : null,
+      setupCardOff: !!parsed.setupCardOff,
   };
 }
 
@@ -3242,6 +3274,16 @@ function renderGreeting() {
   el.textContent = `${part} · ${date}`;
 }
 
+// "debt-free by Mar 2028" from the payoff plan the Debts tab shows (the
+// person's strategy and extra). The hero and Home's Debts card share it.
+function debtFreeEtaText() {
+  const strat = normalizePayoffStrategy(state.payoffStrategy);
+  const sim = simulatePayoff(state.debts, state.extraMonthly, strat);
+  if (sim.infeasible) return T("belowRate");
+  if (sim.months > 0) return tr("debt-free by {m}", { m: formatMonthLabel(shiftMonth(currentMonthISO(), sim.months - 1)) });
+  return tr("all paid off");
+}
+
 function renderDashboard() {
   renderDashboardSpending();
   const thisMonth = currentMonthISO();
@@ -3378,17 +3420,7 @@ function renderDashboard() {
       if (totalEl) totalEl.textContent = fmtMoney(total);
       if (metaEl) {
         const n = state.debts.length;
-        const strat = normalizePayoffStrategy(state.payoffStrategy);
-        const sim = simulatePayoff(state.debts, state.extraMonthly, strat);
-        let etaPart;
-        if (sim.infeasible) {
-          etaPart = T("belowRate");
-        } else if (sim.months > 0) {
-          const targetMonth = shiftMonth(currentMonthISO(), sim.months - 1);
-          etaPart = tr("debt-free by {m}", { m: formatMonthLabel(targetMonth) });
-        } else {
-          etaPart = tr("all paid off");
-        }
+        const etaPart = debtFreeEtaText();
         // 2.0: and the next payment due, from the same list as Upcoming.
         const next = upcomingReminders(31).find((it) => it.kind === "debt" && it.delta >= 0);
         const nextPart = !next ? "" : ` · ${next.delta === 0
@@ -3912,6 +3944,7 @@ function renderAll() {
   if (typeof renderKiraRecap === "function") renderKiraRecap();
   if (typeof syncBubbleHoldHint === "function") syncBubbleHoldHint();
   renderReminderAsk();
+  if (typeof renderSetupFinish === "function") renderSetupFinish();
   renderDashboard();
   renderFlow();
   renderDebts();
@@ -3955,6 +3988,7 @@ function renderAll() {
   checkReviewMoments();
   syncWidgetSummary();
   renderHomeCats();
+  if (typeof renderHomeLayout === "function") renderHomeLayout();
   if (typeof menuHintMaybe === "function") setTimeout(menuHintMaybe, 900);
 }
 
@@ -5037,7 +5071,8 @@ function syncPendingCount(force) {
 }
 
 /* Home-screen widget summary (Option D): never balances or amounts.
-   Pushes the user's chosen theme (system / light / dark / pastel), the month
+   Pushes the user's chosen theme (system / light / dark / pastel; Ocean is
+   sent as light, since the widgets have no Ocean palette), the month
    countdown ring (daysLeft, dayPct, month name), the non-numeric budget
    status word (On track / Careful / Over), the review count, and up to two
    upcoming bill names with relative day labels. Cleared on lock so a locked
@@ -5057,7 +5092,10 @@ function widgetWhenLabel(delta) {
   return trn(delta, "in {n} day", "in {n} days");
 }
 function buildWidgetSummary(opts) {
-  const theme = currentThemeChoice();
+  // The native widgets know Light, Dark and Pastel; Ocean is a light theme,
+  // so it shows the Light widget rather than following the phone to dark.
+  const choice = currentThemeChoice();
+  const theme = choice === "ocean" ? "light" : choice;
   const prog = monthProgress();
   const daysLeft = daysRemainingInMonth();
   const dayPct = Math.max(0, Math.min(100, Math.round(prog.pct)));
@@ -6311,6 +6349,7 @@ let lastQuickAction = { name: "", at: 0 };
 function flushQuickAction() {
   if (!pendingQuickAction) return;
   if (isLockedNow()) return; // try again after unlock
+  if (typeof setupActive === "function" && setupActive()) return; // after the first-run setup
   const name = pendingQuickAction;
   const text = pendingQuickActionText;
   pendingQuickAction = null;
@@ -8506,8 +8545,46 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
-  "1.101.0": [
+  "1.106.0": [
     "<strong>A kinder way to rate Duitful</strong> — The rating ask now starts with five stars. 4 or 5 takes you to the store to leave your rating; 3 or fewer opens a short private note that comes straight to me, so I can fix what went wrong. Rate Duitful in Settings → About works the same way.",
+  ],
+  "1.105.1": [
+    "<strong>Feels more like an app</strong> — On Android, tapping a tab or button no longer flashes a blue box. Buttons just press in, like the rest of your phone.",
+  ],
+  "1.105.0": [
+    "<strong>Ocean</strong> — A new look in Settings, under Appearance: calm blues and sea greens on light pages, with deep navy text that is easy to read. It stays light even when your phone is in dark mode. Free, like every theme.",
+  ],
+  "1.104.2": [
+    "<strong>Clearer Kira AI+ purchases</strong> — If your payment goes through but the store can't confirm it straight away, Duitful now says so in plain words and tells you to tap Restore purchases, instead of showing a code. Tapping buy again on a subscription you already paid for now confirms that one.",
+  ],
+  "1.104.1": [
+    "<strong>Livelier bubble menu</strong> — When you tap the bubble, Scan, Money out, Income and Kira now bud out of it like drops of liquid, and the form you pick grows out of its bubble instead of popping up. Tap outside and they flow back in.",
+  ],
+  "1.104.0": [
+    "<strong>What Kira can add</strong> — Near the end of setup, one page shows what Pro and Kira AI+ add: asking Kira about your money, no limits on debts, goals and receipt scans, and more. Continue with Free is right there, and in the phone app you can try it all free for 14 days. Nothing starts unless you tap.",
+    "<strong>One more welcome card</strong> — On Free, the Welcome to Duitful 2.0 cards now end with the same short list, so the first card stays about Kira.",
+  ],
+  "1.103.0": [
+    "<strong>A proper start</strong> — New to Duitful? Setup now takes about two minutes, one question a page: your name, what comes in, your monthly bills, what you owe, a savings goal, where your money sits and how friends pay you back. Each has a one-tap answer like No fixed bills or Not now, and it all becomes real entries straight away, so closing the app halfway loses nothing.",
+    "<strong>Finish setting up</strong> — Already using Duitful? Home shows one quiet card with anything still missing, like your name for split requests or a wallet. Close it and it's gone for good.",
+  ],
+  "1.102.4": [
+    "<strong>Smooth hold to talk on iPhone</strong> — The screen no longer freezes for a moment when the mic turns on or off, so Kira and the buttons now glide in and out instead of snapping.",
+  ],
+  "1.102.3": [
+    "<strong>Smoother hold to talk</strong> — When you hold the bubble, Cancel and Save now spring out of the mic instead of popping into place.",
+  ],
+  "1.102.2": [
+    "<strong>Purchases on Android</strong> — A purchase finished outside the app, like a Play Store promo code or a payment that clears later, now shows up when you come back to Duitful, without restarting. A payment still clearing says so plainly.",
+  ],
+  "1.102.1": [
+    "<strong>Hold to talk fix</strong> — On iPhone, holding the bubble no longer highlights text or shows a magnifier with a second mic.",
+  ],
+  "1.102.0": [
+    "<strong>Ask Kira about any month</strong> — Kira now answers questions about last month, this week, a month by name, this year or the last 3 months, even offline: your total, top 3 categories, one category, a word from your notes like \"Grab\", income, what's left, how many entries, or how it compares with the period before. Follow-ups like \"what about transport?\" keep the same period, and Open Reports shows that period.",
+  ],
+  "1.101.0": [
+    "<strong>Make Home yours</strong> — Tap Edit Home at the bottom of Home, or press and hold a card, to add, remove and reorder cards. New cards show your tax relief, debts, a savings goal, this month in words, wallets, budget pools, your streak, who owes you and your net worth. Home stays as it is until you change it, and your layout comes with your backup.",
   ],
   "1.100.0": [
     "<strong>Welcome to Duitful 2.0</strong> — Meet Kira, your money helper: log spending, track debts, keep statements and tax claims. Tap the bubble to add, hold it to tell Kira, and everything else is in ☰. And when you've been away for a few days, the evening reminder is a kinder one.",
@@ -9446,14 +9523,7 @@ renderLanguagePref();
 
 /* ---------- Appearance picker handlers ---------- */
 document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const choice = btn.dataset.themeChoice;
-    try {
-      if (choice === "system") localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, choice);
-    } catch (_) { /* private mode — theme still applies for this session */ }
-    applyTheme(choice);
-  });
+  btn.addEventListener("click", () => setThemeChoice(btn.dataset.themeChoice));
 });
 
 // Native: the version baked into the APK / IPA, once @capacitor/app answers.
@@ -9585,6 +9655,13 @@ function setLockMode(mode) {
   const lockKira = document.getElementById("lock-kira");
   if (lockKira && choosing && !lockKira.firstChild && typeof kiraSvg === "function") {
     lockKira.innerHTML = kiraSvg("happy", { idle: true, wave: true });
+  }
+  // A fresh start is step 1 of the first-run setup: the same progress bar.
+  const prog = document.getElementById("lock-progress");
+  if (prog) {
+    const on = mode === "setup" && typeof setupEnabled === "function" && setupEnabled() && typeof setupTotalSteps === "function";
+    prog.hidden = !on;
+    if (on) setupProgressHtml(document.getElementById("lock-step-text"), document.getElementById("lock-bar-fill"), 1, setupTotalSteps({ passcode: !setupWantsPasscode }));
   }
   if (lock) {
     lock.classList.toggle("is-passcode", !choosing);
@@ -9858,10 +9935,14 @@ async function handleUnlock(passcode, { silent = false } = {}) {
   renderAll(); // first render: tweens snap because _isHydrated is still false
   _isHydrated = true;
   if (typeof initFeatureSpotlights === "function") initFeatureSpotlights();
+  // A first-run setup left half-way picks up on the same page; nothing else
+  // opens over it.
+  if (typeof openSetup === "function" && openSetup()) {
+    if (state.lastSeenVersion !== APP_VERSION) { state.lastSeenVersion = APP_VERSION; save(); }
   // Updating into the 2.0 shell: one welcome sheet instead of ~20 versions of
   // notes (decided before What's new marks the version seen; the "New" chips
   // took their baseline just above). The full notes stay in ☰ → What's new.
-  if (typeof welcome2Start === "function" && welcome2Start()) {
+  } else if (typeof welcome2Start === "function" && welcome2Start()) {
     if (state.lastSeenVersion !== APP_VERSION) { state.lastSeenVersion = APP_VERSION; save(); }
   } else {
     maybeShowWhatsNew();
@@ -9894,7 +9975,10 @@ async function handleUnlock(passcode, { silent = false } = {}) {
   return true;
 }
 
-async function handleSetup(passcode, confirm, initialState, { open = false } = {}) {
+// `fresh`: Get started / Create passcode on a new device, which starts the
+// first-run setup. Every other caller (restores, the CSV restore, the legacy
+// migration) brings data that isn't new.
+async function handleSetup(passcode, confirm, initialState, { open = false, fresh = false } = {}) {
   if (!open && passcode === OPEN_PASSCODE) { lockError(tr(OPEN_REFUSED)); return; }
   if (!/^\d+$/.test(passcode)) { lockError(tr("Numbers only")); return; }
   if (passcode.length < 4) { lockError(tr("Min 4 digits")); return; }
@@ -9904,6 +9988,14 @@ async function handleSetup(passcode, confirm, initialState, { open = false } = {
   const key = await deriveKey(passcode, saltBytes);
   aesKey = key;
   state = initialState;
+  if (fresh && typeof emptyOnboard === "function") {
+    state.onboard = emptyOnboard();
+    // A new vault has no backlog of release notes to show later.
+    state.lastSeenVersion = APP_VERSION;
+  } else if (state.onboard && !state.onboard.done) {
+    // A backup made mid-setup, restored here: someone bringing data back.
+    state.onboard.done = true;
+  }
   if (typeof welcome2SetupDone === "function") welcome2SetupDone(state);
   const rec = await encryptWith(key, state, saltB64);
   localStorage.setItem(ENC_KEY, JSON.stringify(rec));
@@ -9929,7 +10021,7 @@ async function handleSetup(passcode, confirm, initialState, { open = false } = {
   fireDueNotifications().catch(() => {});
   scheduleNativeReminders().catch(() => {});
   if (!open) maybeOfferBiometric(passcode).catch(() => {});
-  maybeOpenGuideAfterSetup();
+  if (fresh) maybeOpenGuideAfterSetup();
   maybeShowInstallBanner();
   if (typeof checkDriveOnBoot === "function") checkDriveOnBoot().catch(() => {});
   tryAutoActivatePendingLicense().catch(() => {});
@@ -9965,7 +10057,7 @@ if (lockForm) {
       if (lockMode === "unlock") {
         await handleUnlock(pass);
       } else if (lockMode === "setup") {
-        await handleSetup(pass, (confirmEl && confirmEl.value) || "", freshVaultState());
+        await handleSetup(pass, (confirmEl && confirmEl.value) || "", freshVaultState(), { fresh: true });
       } else if (lockMode === "migrate") {
         const legacy = localStorage.getItem(STORAGE_KEY);
         let legacyState = emptyState();
@@ -10001,7 +10093,7 @@ document.getElementById("btn-start-passcode")?.addEventListener("click", () => {
 });
 document.getElementById("btn-start-open")?.addEventListener("click", async (e) => {
   const endWork = beginWork(e.currentTarget);
-  try { await handleSetup(OPEN_PASSCODE, OPEN_PASSCODE, freshVaultState(), { open: true }); }
+  try { await handleSetup(OPEN_PASSCODE, OPEN_PASSCODE, freshVaultState(), { open: true, fresh: true }); }
   finally { endWork(); }
 });
 
@@ -10376,6 +10468,8 @@ function relock() {
   // The search sheet renders decrypted entries — never leave it behind the lock.
   closeSearch({ wipe: true });
   if (typeof taxCloseAll === "function") taxCloseAll();
+  // The first-run setup goes with the key; it resumes on the same page.
+  if (typeof setupCloseForLock === "function") setupCloseForLock();
   aesKey = null;
   state = emptyState();
   setLockMode("unlock");

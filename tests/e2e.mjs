@@ -82,6 +82,10 @@ const asMalaysia = () => {
   // Milestone sheets would pop up mid-test as the suite adds data; the
   // milestone test turns them back on for itself.
   window.DUITFUL_MILESTONE_SHEETS = false;
+  // The first-run setup (1.103.0) can't be closed, and the suite makes
+  // hundreds of fresh vaults: it stays off unless a setup check turns it on
+  // for its own page (window.DUITFUL_SETUP = true in an init script).
+  window.DUITFUL_SETUP = false;
   // Festive Kira (1.76.0) follows the calendar. The suite pins Kira's date to
   // an ordinary day (no season) so the older Kira checks never meet a party
   // hat or a calm Ramadan; the festive checks pin their own dates.
@@ -7470,116 +7474,536 @@ check('a failure never strands the button, and says something happened',
     && !/application-groups|group\.com\.aydiljoe/i.test(iosWidgetOnly));
 }
 
-/* ── 16i. first run asks two questions instead of giving a lecture ──────
-   What was here: a ten-step tour, auto-opened after passcode setup, with the
-   Skip button hidden and Esc disabled — a new user had to click through all
-   of it, including a Pro feature and a warning that losing their passcode
-   destroys their data, before entering a single ringgit. Play showed 9
-   installs and 2 first opens over 28 days.
-
-   Now: what comes in, what's committed, and the number they came for. The
-   tour still exists on demand. */
+/* ── 16i. first-run setup (1.103.0): one question a page, nothing lost ────
+   History: a ten-step tour with Skip hidden lost nearly every install; then
+   three skippable questions, which most people skipped and landed on an
+   empty Home. Now: a full page that can't be dismissed — every page has a
+   one-tap "none" answer instead (No fixed income, No fixed bills, I don't owe
+   anything, Not now) — and each answer becomes an ordinary record the moment
+   it is confirmed. The tour still exists on demand. The suite runs with
+   window.DUITFUL_SETUP = false; these checks turn it on for themselves. */
 {
-  // The lockout must never come back. It is the single change most likely to
-  // be undone by someone "restoring" the tour.
+  // The old lockout must never come back.
   const src = readFileSync(path.join(REPO_ROOT, 'app', 'script.js'), 'utf8')
     + '\n' + readFileSync(path.join(REPO_ROOT, 'app', 'onboarding.js'), 'utf8');
   check('nothing turns the first-run tour lockout back on',
     !/openGuide\(\s*\{\s*firstRun:\s*true/.test(src),
     (/openGuide\([^)]*\)/.exec(src) || ['none'])[0]);
 
-  const flow = await S(async () => {
-    // Rebuild a genuine first-run: no records, guide never seen.
-    state.income = []; state.expenses = []; state.dailyExpenses = [];
-    state.debts = []; state.budgetPools = [];
-    state.guideSeen = false;
-    save();
-    renderAll();
-    // Baseline: whatever else this long-running suite has left in state, the
-    // hero must move by exactly what onboarding promises. Asserting a literal
-    // would be asserting the suite's leftovers, not the feature.
-    const heroBefore = parseFloat(((document.querySelector('.hero-amount') || {}).textContent || '0').replace(/[^0-9.-]/g, ''));
-    openOnboard();
-    await new Promise((r) => setTimeout(r, 120));
-    const dlg = document.getElementById('onboard-dialog');
-    const opened = !!dlg.open;
-    const hasKey = !!aesKey;
-    const step1 = !document.querySelector('[data-onboard-step="1"]').hidden;
-    const skippable = !!dlg.querySelector('[data-onboard="skip"]');
-    // Three questions, then the answer — with nothing owed, so the answer is
-    // what's left this month. The debt path is checked on its own below.
-    document.getElementById('onboard-income').value = '5000';
-    dlg.querySelector('[data-onboard-step="1"] [data-onboard="next"]').click();
-    await new Promise((r) => setTimeout(r, 60));
-    dlg.querySelector('.onboard-bill-name').value = 'Rent';
-    dlg.querySelector('.onboard-bill-amount').value = '1200';
-    dlg.querySelector('[data-onboard-step="2"] [data-onboard="next"]').click();
-    await new Promise((r) => setTimeout(r, 60));
-    const noDebtLabel = document.getElementById('onboard-debt-next').textContent;
-    dlg.querySelector('[data-onboard-step="3"] [data-onboard="next"]').click();
-    await new Promise((r) => setTimeout(r, 120));
-    const shown = document.getElementById('onboard-left').textContent;
-    const perDay = document.getElementById('onboard-perday').textContent;
-    dlg.querySelector('[data-onboard="done"]').click();
-    await new Promise((r) => setTimeout(r, 200));
+  // The suite relocked this page in section 15 and runs on in memory. The
+  // setup writes as it goes, so it needs the key: borrow it (the suite's
+  // passcode against the stored salt) and put the vault, the in-memory
+  // state and the lock back exactly as they were afterwards.
+  const borrowed = await S(async () => {
+    window.__setupKeep = { rec: localStorage.getItem(ENC_KEY), state: JSON.stringify(state), key: aesKey };
+    if (!aesKey) {
+      const rec = JSON.parse(window.__setupKeep.rec);
+      aesKey = await deriveKey('test1234', b64decode(rec.salt));
+    }
+    return !!aesKey;
+  });
+  check('setup checks: the vault key is available', borrowed);
+  const R = () => S(() => {
+    const t = (id) => { const el = document.getElementById(id); return el && !el.hidden ? el.textContent.trim() : ''; };
+    return { open: document.getElementById('setup-dialog').open, page: setupPage, step: t('setup-step-text'), err: t('setup-error'),
+      none: t('setup-none'), back: !document.getElementById('setup-back').hidden, next: t('setup-next') };
+  });
+  const wait = (ms) => page.waitForTimeout(ms);
+
+  const opened = await S(async () => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    // A genuine first run: no records, never set up.
+    state.income = []; state.expenses = []; state.dailyExpenses = []; state.debts = []; state.budgetPools = [];
+    state.savings = []; state.wallets = []; state.walletMoves = []; state.walletLast = '';
+    const s = setupSplit(); s.me = ''; s.payTo = []; s.payToEnabled = false;
+    state.guideSeen = false; state.extraMonthly = 0;
+    state.pro = false; state.proTrialStartedAt = 0; state.aiSub = null; // on Free: the Kira page shows
+    state.onboard = emptyOnboard();
+    save(); switchTab('home'); renderAll();
+    window.__heroBefore = parseFloat(((document.querySelector('.hero-amount') || {}).textContent || '0').replace(/[^0-9.-]/g, ''));
+    window.DUITFUL_SETUP = true;
+    const ok = openSetup();
+    await new Promise((r) => setTimeout(r, 150));
+    const dlg = document.getElementById('setup-dialog');
+    const words = [...dlg.querySelectorAll('button, a')].map((b) => `${b.textContent} ${b.getAttribute('aria-label') || ''}`).join(' | ');
+    return { ok, words, full: dlg.getBoundingClientRect().width >= innerWidth - 1 && dlg.getBoundingClientRect().height >= innerHeight - 1 };
+  });
+  const r0 = await R();
+  check('setup (1.103.0): a fresh vault opens the full-page setup on the name page, Step 2 of N (the passcode was 1), no Back yet',
+    opened.ok && opened.full && r0.open && r0.page === 'name' && /^Step 2 of \d+$/.test(r0.step) && !r0.back, JSON.stringify({ opened, r0 }));
+  check('setup (1.103.0): no Skip, no close and no dismiss button anywhere on it',
+    !/skip|close|dismiss|later/i.test(opened.words), opened.words);
+  await page.keyboard.press('Escape');
+  await wait(120);
+  await page.keyboard.press('Escape');
+  await wait(150);
+  const rEsc = await R();
+  await S(() => document.getElementById('setup-dialog').close());
+  await wait(150);
+  const rClose = await R();
+  check('setup (1.103.0): Escape (twice) does not close it, and a stray close() puts it straight back',
+    rEsc.open && rEsc.page === 'name' && rClose.open && rClose.page === 'name', JSON.stringify({ rEsc, rClose }));
+
+  // 1. Name — required.
+  await page.click('#setup-next');
+  const rNameErr = await R();
+  await page.fill('#setup-name', 'Aina');
+  await page.press('#setup-name', 'Enter');
+  await wait(150);
+  const rIncome = await R();
+  const me = await S(() => state.split.me);
+  check('setup (1.103.0): the name is required, then saved as the split name (Enter continues)',
+    rNameErr.page === 'name' && /first name/i.test(rNameErr.err) && rIncome.page === 'income' && me === 'Aina' && rIncome.back,
+    JSON.stringify({ rNameErr, rIncome, me }));
+  // Escape on a later page goes back one page, never out.
+  await page.keyboard.press('Escape');
+  await wait(150);
+  const rEscBack = await R();
+  check('setup (1.103.0): Escape on a later page goes back one page', rEscBack.open && rEscBack.page === 'name', JSON.stringify(rEscBack));
+  await page.click('#setup-next');
+  await wait(150);
+
+  // 2. Income — an amount or "No fixed income".
+  await page.click('#setup-next');
+  const rIncErr = await R();
+  const noIncomeLabel = rIncErr.none;
+  await page.click('#setup-none');
+  await wait(150);
+  const afterNoIncome = await S(() => ({ page: setupPage, n: state.income.length, a: state.onboard.a.income }));
+  await page.click('#setup-back');
+  await wait(120);
+  await page.fill('#setup-income', '5000');
+  await page.selectOption('#setup-payday', '25');
+  const noneHiddenTyped = (await R()).none === '';
+  await page.click('#setup-next');
+  await wait(150);
+  // Back and Continue again replaces the row, never duplicates it.
+  await page.click('#setup-back');
+  await wait(120);
+  const hydrated = await page.inputValue('#setup-income');
+  await page.click('#setup-next');
+  await wait(150);
+  const inc = await S(() => ({ page: setupPage, rows: state.income.map((r) => ({ amount: r.amount, day: r.day, repeat: r.repeatNext, month: r.month === currentMonthISO() })) }));
+  check('setup (1.103.0): income is required — an amount or the one-tap "No fixed income" (which writes nothing)',
+    /required|Type what comes in/i.test(rIncErr.err) && noIncomeLabel === 'No fixed income'
+    && afterNoIncome.page === 'bills' && afterNoIncome.n === 0 && afterNoIncome.a === 'none', JSON.stringify({ rIncErr, afterNoIncome }));
+  check('setup (1.103.0): an income amount + pay day becomes one repeating Monthly income row; Back shows it, and Continue again replaces it',
+    noneHiddenTyped && hydrated === '5000' && inc.page === 'bills' && inc.rows.length === 1
+    && inc.rows[0].amount === 5000 && inc.rows[0].day === 25 && inc.rows[0].repeat === true && inc.rows[0].month,
+    JSON.stringify({ hydrated, inc }));
+
+  // 3. Bills — chips, or "No fixed bills".
+  const billsNone = (await R()).none;
+  await page.click('#setup-none');
+  await wait(150);
+  const afterNoBills = await S(() => ({ page: setupPage, n: state.expenses.length }));
+  await page.click('#setup-back');
+  await wait(120);
+  await page.click('[data-setup-bill="rent"]');
+  await page.fill('#setup-bill-rows .setup-bill-amount', '');
+  await page.click('#setup-next');
+  const rBillErr = await R();
+  await page.fill('#setup-bill-rows .setup-bill-amount', '1200');
+  await page.fill('#setup-bill-rows .setup-day', '1');
+  const rentChipOff = await S(() => document.querySelector('[data-setup-bill="rent"]').disabled);
+  await page.click('#setup-next');
+  await wait(150);
+  const bills = await S(() => ({ page: setupPage, rows: state.expenses.map((e) => ({ name: e.name, amount: e.amount, day: e.day, repeat: e.repeatNext })) }));
+  check('setup (1.103.0): bills — "No fixed bills" writes none; a Rent chip adds a row that needs an amount and saves as a Monthly bill with its due day',
+    billsNone === 'No fixed bills' && afterNoBills.page === 'debts' && afterNoBills.n === 0
+    && rBillErr.page === 'bills' && !!rBillErr.err && rentChipOff
+    && bills.page === 'debts' && bills.rows.length === 1 && bills.rows[0].name === 'Rent' && bills.rows[0].amount === 1200
+    && bills.rows[0].day === 1 && bills.rows[0].repeat === true, JSON.stringify({ billsNone, afterNoBills, rBillErr, bills }));
+
+  // 4. Debts — "I don't owe anything".
+  const debtsNone = (await R()).none;
+  await page.click('#setup-next');
+  const rDebtErr = await R();
+  await page.click('#setup-none');
+  await wait(150);
+  const afterNoDebts = await S(() => ({ page: setupPage, n: state.debts.length, a: state.onboard.a.debts }));
+  check('setup (1.103.0): debts — Continue with nothing asks; "I don\'t owe anything" is one tap and writes no debt',
+    debtsNone === "I don't owe anything" && rDebtErr.page === 'debts' && !!rDebtErr.err
+    && afterNoDebts.page === 'goal' && afterNoDebts.n === 0 && afterNoDebts.a === 'none', JSON.stringify({ debtsNone, rDebtErr, afterNoDebts }));
+
+  // 5. Goal — "Not now"; Emergency fund suggests three months of bills.
+  const goalNone = (await R()).none;
+  await page.click('#setup-none');
+  await wait(150);
+  const afterNoGoal = await S(() => ({ page: setupPage, n: state.savings.length }));
+  await page.click('#setup-back');
+  await wait(120);
+  await page.click('[data-setup-goal="emergency"]');
+  await wait(80);
+  const suggested = await page.inputValue('#setup-goal-target');
+  const goalName = await page.inputValue('#setup-goal-name');
+  const noneWhilePicked = (await R()).none;
+  await page.click('[data-setup-goal="emergency"]');
+  await wait(80);
+  const noneUnpicked = (await R()).none;
+  await page.click('[data-setup-goal="emergency"]');
+  await wait(80);
+  await page.click('#setup-next');
+  await wait(150);
+  const goal = await S(() => ({ page: setupPage, rows: state.savings.map((g) => ({ name: g.name, target: g.target, current: g.current })) }));
+  check('setup (1.103.0): goal — "Not now" writes none; Emergency fund suggests 3 × the monthly bills; tapping it again un-picks it and brings "Not now" back',
+    goalNone === 'Not now' && afterNoGoal.page === 'wallets' && afterNoGoal.n === 0
+    && suggested === '3600' && goalName === 'Emergency fund' && noneWhilePicked === '' && noneUnpicked === 'Not now'
+    && goal.page === 'wallets' && goal.rows.length === 1 && goal.rows[0].target === 3600 && goal.rows[0].current === 0,
+    JSON.stringify({ goalNone, afterNoGoal, suggested, goalName, noneWhilePicked, noneUnpicked, goal }));
+
+  // 6. Wallets — at least one, Cash picked to begin with.
+  const w0 = await S(() => ({ none: document.getElementById('setup-none').hidden, picked: [...document.querySelectorAll('#setup-wallet-chips [aria-pressed="true"]')].map((b) => b.dataset.setupWallet),
+    count: document.getElementById('setup-wallet-count').hidden ? 'pro' : document.getElementById('setup-wallet-count').textContent }));
+  await page.click('[data-setup-wallet-remove="cash"]');
+  await page.click('#setup-next');
+  const rWalErr = await R();
+  await page.click('[data-setup-wallet="cash"]');
+  await page.click('[data-setup-wallet="maybank"]');
+  await page.fill('[data-setup-wallet-open="maybank"]', '850');
+  await page.click('#setup-next');
+  await wait(150);
+  const wal = await S(() => ({ page: setupPage, rows: state.wallets.map((w) => ({ name: w.name, type: w.type, provider: w.provider, opening: w.opening })) }));
+  check('setup (1.103.0): wallets — Cash is picked to begin with, there is no "none", at least one is required, and the free count shows',
+    w0.none && JSON.stringify(w0.picked) === '["cash"]' && (w0.count === 'pro' || /^1 of 3 free wallets used$/.test(w0.count))
+    && rWalErr.page === 'wallets' && !!rWalErr.err, JSON.stringify({ w0, rWalErr }));
+  check('setup (1.103.0): picked wallets become real wallets (brand, type, opening balance)',
+    wal.page === 'payback' && wal.rows.length === 2 && wal.rows.some((w) => w.type === 'cash')
+    && wal.rows.some((w) => w.provider === 'maybank' && w.type === 'bank' && w.opening === 850), JSON.stringify(wal));
+
+  // 7. Paid back — optional, "Not now".
+  const payNone = (await R()).none;
+  const privacy = await S(() => document.querySelector('[data-setup-page="payback"] .setup-privacy').textContent);
+  await page.click('#setup-none');
+  await wait(150);
+  const afterNoPay = await S(() => ({ page: setupPage, pay: state.split.payTo.length, on: state.split.payToEnabled }));
+  await page.click('#setup-back');
+  await wait(120);
+  await page.fill('#setup-duitnow', '0123456789');
+  await page.click('#setup-next');
+  await wait(150);
+  const pay = await S(() => ({ page: setupPage, rows: state.split.payTo, on: state.split.payToEnabled }));
+  check('setup (1.103.0): paid-back details are optional ("Not now" writes nothing), say they stay on the phone, and a DuitNow ID turns transfer details on',
+    payNone === 'Not now' && /Stays on this phone/.test(privacy) && afterNoPay.pay === 0 && afterNoPay.on === false
+    && pay.rows.length === 1 && pay.rows[0].label === 'DuitNow' && pay.rows[0].value === '0123456789' && pay.on === true,
+    JSON.stringify({ payNone, privacy, afterNoPay, pay }));
+
+  // 8. Helpers — on the web only backup; never waits on a permission.
+  if (pay.page === 'perms') {
+    const perms = await S(() => [...document.querySelectorAll('#setup-dialog .setup-perm')].filter((c) => !c.hidden).map((c) => c.dataset.setupPerm));
+    await page.click('#setup-next');
+    await wait(150);
+    const pa = await S(() => ({ page: setupPage, a: state.onboard.a.backup }));
+    check('setup (1.103.0): helpers — the web offers backup only (no reminders or bank alerts); Continue without an answer is "Not now"',
+      JSON.stringify(perms) === '["backup"]' && pa.page === 'kira' && pa.a === 'later', JSON.stringify({ perms, pa }));
+  }
+
+  // 8b. Get more with Kira (1.104.0): Free only, just before the plan.
+  const kp = await S(() => {
+    const pg = document.querySelector('[data-setup-page="kira"]');
+    const vis = (id) => !document.getElementById(id).hidden;
+    const list = setupList.slice();
     return {
-      opened, step1, skippable, shown, perDay, noDebtLabel,
-      debts: state.debts.length,
-      closed: !dlg.open,
-      income: state.income.length,
-      expenses: state.expenses.length,
-      incomeAmount: state.income[0] && state.income[0].amount,
-      billName: state.expenses[0] && state.expenses[0].name,
-      guideSeen: state.guideSeen,
-      hasKey,
-      heroBefore,
-      heroAfter: parseFloat(((document.querySelector('.hero-amount') || {}).textContent || '0').replace(/[^0-9.-]/g, '')),
+      page: setupPage, beforePlan: list.indexOf('kira') === list.indexOf('plan') - 1,
+      step: document.getElementById('setup-step-text').textContent.trim(), total: setupList.length + 1,
+      title: document.getElementById('setup-title-kira').textContent.trim(),
+      benefits: [...pg.querySelectorAll('.kira-benefit')].map((b) => b.dataset.benefit),
+      icons: [...pg.querySelectorAll('.kira-benefit-icon')].every((i) => i.getAttribute('aria-hidden') === 'true' && i.querySelector('svg')),
+      next: document.getElementById('setup-next').textContent.trim(),
+      none: vis('setup-none'),
+      trial: vis('setup-kira-trial'),
+      ai: vis('setup-kira-ai'), price: kiraAiPriceText(),
+      aiText: document.getElementById('setup-kira-ai').textContent.replace(/\s+/g, ' ').trim(),
+      kiras: pg.querySelectorAll('svg.kira').length,
+      // No odd words: talking / typing is free, so it is never sold here.
+      words: pg.innerText,
     };
   });
-  check('first run opens the setup, and it can always be skipped',
-    flow.opened && flow.step1 && flow.skippable, JSON.stringify(flow));
-  check('owing nothing is one tap, and writes no debt',
-    /don't owe anything/.test(flow.noDebtLabel) && flow.debts === 0, JSON.stringify(flow));
-  check('it answers the question it asked — RM 5,000 in, RM 1,200 committed → RM 3,800',
-    /3,800/.test(flow.shown) && /a day/.test(flow.perDay),
-    JSON.stringify({ shown: flow.shown, perDay: flow.perDay }));
-  check('what you type becomes ordinary records, not a separate onboarding blob',
-    flow.income === 1 && flow.expenses === 1
-    && Math.abs(flow.incomeAmount - 5000) < 0.001 && flow.billName === 'Rent',
-    JSON.stringify(flow));
-  // The arithmetic itself is asserted on the onboarding screen above. Here the
-// claim is narrower and the only one that survives a long suite's leftover
-// state: what was typed reaches the home screen's own calculation, which read
-// zero before it.
-check('and what was typed reaches the home screen calculation',
-    flow.heroBefore === 0 && flow.heroAfter > 0,
-    JSON.stringify({ before: flow.heroBefore, after: flow.heroAfter }));
-  check('finishing marks the first run done, so it never reappears',
-    flow.guideSeen === true && flow.closed === true, JSON.stringify(flow));
+  check('setup (1.104.0): on Free, "Get more with Kira" comes just before the plan (Step n of N), with the benefit list (each with an icon), one Kira, and "Continue with Free" as the main button',
+    kp.page === 'kira' && kp.beforePlan && kp.step === `Step ${kp.total - 1} of ${kp.total}` && kp.title === 'Get more with Kira'
+    && kp.benefits[0] === 'chat' && kp.benefits.includes('limits') && kp.benefits.includes('more') && kp.icons
+    && kp.next === 'Continue with Free' && !kp.none && kp.kiras === 1 && !/talk or type/i.test(kp.words),
+    JSON.stringify(kp));
+  check('setup (1.104.0): on the web there is no trial button (no cloud Kira on a web trial); "See Kira AI+" carries the AI+ paywall\'s own price',
+    !kp.trial && kp.ai === !!kp.price && (!kp.price || (kp.aiText.startsWith('See Kira AI+') && kp.aiText.endsWith(`From ${kp.price}`))), JSON.stringify(kp));
+  // "See Kira AI+" opens the AI+ sheet; closing it moves the setup on.
+  let kAi = { skipped: true };
+  if (kp.ai) {
+    await page.click('#setup-kira-ai');
+    await wait(200);
+    kAi = await S(() => ({ paywall: document.getElementById('ai-plus-dialog').open, a: state.onboard.a.kira, page: setupPage }));
+    await S(() => document.getElementById('ai-plus-dialog').close());
+    await wait(200);
+    kAi.after = await S(() => ({ page: setupPage, setup: document.getElementById('setup-dialog').open }));
+    await page.click('#setup-back');
+    await wait(150);
+  }
+  check('setup (1.104.0): "See Kira AI+" opens the AI+ paywall over the setup (answer "ai"), and closing it moves on to the plan',
+    (kp.price ? !kAi.skipped : kAi.skipped) && (kAi.skipped || kAi.paywall && kAi.a === 'ai' && kAi.page === 'kira' && kAi.after.page === 'plan' && kAi.after.setup), JSON.stringify(kAi));
+  await page.click('#setup-next');
+  await wait(150);
+  const kFree = await S(() => ({ page: setupPage, a: state.onboard.a.kira, pro: state.pro, trial: state.proTrialStartedAt }));
+  check('setup (1.104.0): "Continue with Free" moves on to the plan and records "free"; nothing starts',
+    kFree.page === 'plan' && kFree.a === 'free' && !kFree.pro && !kFree.trial, JSON.stringify(kFree));
 
-  // Skipping must cost nothing and must also not re-prompt: being asked twice
-  // is worse than never being asked.
-  const skipped = await S(async () => {
-    state.income = []; state.expenses = []; state.guideSeen = false;
-    save();
-    openOnboard();
+  // 9. Your plan.
+  const plan = await S(async () => {
     await new Promise((r) => setTimeout(r, 100));
-    document.querySelector('#onboard-dialog [data-onboard="skip"]').click();
+    return {
+      page: setupPage, left: document.getElementById('onboard-left').textContent, perDay: document.getElementById('onboard-perday').textContent,
+      list: document.getElementById('setup-checklist').textContent.replace(/\s+/g, ' '),
+      party: !!document.querySelector('[data-setup-page="plan"] svg.kira--party'),
+      next: document.getElementById('setup-next').textContent.trim(),
+      heroBefore: window.__heroBefore,
+      heroAfter: parseFloat(((document.querySelector('.hero-amount') || {}).textContent || '0').replace(/[^0-9.-]/g, '')),
+      stored: { done: state.onboard.done, step: state.onboard.step, guideSeen: state.guideSeen },
+    };
+  });
+  check('setup (1.103.0): the plan answers it — RM 5,000 in, RM 1,200 committed → RM 3,800 left, with a per-day figure; no party Kira without a debt-free date',
+    plan.page === 'plan' && /3,800/.test(plan.left) && /a day/.test(plan.perDay) && !plan.party && plan.next === 'Start using Duitful', JSON.stringify(plan));
+  check('setup (1.103.0): the checklist names what was set up (name, income, goal, wallets, DuitNow)',
+    /Aina/.test(plan.list) && /5,000/.test(plan.list) && /Emergency fund/.test(plan.list) && /2 wallets/.test(plan.list) && /DuitNow/.test(plan.list)
+    && /Plan Free/.test(plan.list), plan.list);
+  check('setup (1.103.0): records land page by page — Home already reads them before the end, and the setup is not done yet',
+    plan.heroBefore === 0 && plan.heroAfter > 0 && plan.stored.done === false && plan.stored.step === 'plan' && plan.stored.guideSeen === false,
+    JSON.stringify(plan));
+  // The app relocks mid-setup: it comes back on the same page.
+  const resumed = await S(async () => {
+    setupCloseForLock();
+    const closed = !document.getElementById('setup-dialog').open;
+    const back = openSetup();
     await new Promise((r) => setTimeout(r, 150));
-    const after = { income: state.income.length, expenses: state.expenses.length,
-                    guideSeen: state.guideSeen, open: document.getElementById('onboard-dialog').open };
-    // A returning user must not be shown it again.
+    return { closed, back, page: setupPage };
+  });
+  check('setup (1.103.0): closed by a relock, it reopens on the same page', resumed.closed && resumed.back && resumed.page === 'plan', JSON.stringify(resumed));
+  await page.click('#setup-next');
+  await wait(250);
+  const fin = await S(async () => {
+    const out = { open: document.getElementById('setup-dialog').open, done: state.onboard.done, guideSeen: state.guideSeen,
+      income: state.income.length, expenses: state.expenses.length, savings: state.savings.length, wallets: state.wallets.length };
     maybeOpenGuideAfterSetup();
     await new Promise((r) => setTimeout(r, 400));
-    after.reopened = document.getElementById('onboard-dialog').open;
-    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-    return after;
+    out.reopened = document.getElementById('setup-dialog').open || openSetup();
+    return out;
   });
-  check('skipping writes nothing and closes cleanly',
-    skipped.income === 0 && skipped.expenses === 0 && skipped.open === false,
-    JSON.stringify(skipped));
-  check('and a returning user is never asked again',
-    skipped.guideSeen === true && skipped.reopened === false, JSON.stringify(skipped));
+  check('setup (1.103.0): Start using Duitful finishes it for good (done, guide seen) and leaves only ordinary records',
+    !fin.open && fin.done && fin.guideSeen && !fin.reopened && fin.income === 1 && fin.expenses === 1 && fin.savings === 1 && fin.wallets === 2,
+    JSON.stringify(fin));
+
+  // The debt path: a card, a BNPL plan and PTPTN → the debt-free month Home shows.
+  const debtFlow = await S(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    state.income = []; state.expenses = []; state.dailyExpenses = []; state.debts = []; state.budgetPools = []; state.extraMonthly = 0;
+    state.savings = []; state.wallets = []; state.guideSeen = false;
+    state.onboard = emptyOnboard(); state.onboard.step = 'income';
+    save(); renderAll();
+    openSetup();
+    await wait(120);
+    const dlg = document.getElementById('setup-dialog');
+    const first = setupPage;
+    document.getElementById('setup-income').value = '4200';
+    document.getElementById('setup-next').click();
+    await wait(60);
+    document.getElementById('setup-none').click(); // no fixed bills
+    await wait(60);
+    const fill = (i, bal, mo, day) => {
+      const row = dlg.querySelectorAll('#onboard-debt-rows .onboard-debt')[i];
+      row.querySelector('.onboard-debt-balance').value = bal;
+      row.querySelector('.onboard-debt-monthly').value = mo;
+      if (day) row.querySelector('.onboard-debt-day').value = day;
+    };
+    dlg.querySelector('[data-onboard-debt="card"]').click();  fill(0, '8400', '420', '15');
+    dlg.querySelector('[data-onboard-debt="bnpl"]').click();  fill(1, '600', '200');
+    dlg.querySelector('[data-onboard-debt="ptptn"]').click(); fill(2, '21000', '250');
+    setupSyncFoot();
+    const noneGone = document.getElementById('setup-none').hidden;
+    document.getElementById('setup-next').click();
+    await wait(80);
+    const afterDebts = setupPage;
+    setupShow('plan');
+    await wait(120);
+    const date = document.getElementById('onboard-free-date').textContent;
+    const freeShown = !document.getElementById('onboard-free').hidden;
+    const sim = simulateAvalanche(state.debts, 0);
+    const expected = formatMonthLabel(shiftMonth(currentMonthISO(), sim.months - 1));
+    const party = !!dlg.querySelector('[data-setup-page="plan"] svg.kira--party');
+    const lever = document.getElementById('onboard-lever');
+    const leverShown = !lever.hidden;
+    lever.click();
+    await wait(60);
+    const dateWithExtra = document.getElementById('onboard-free-date').textContent;
+    const extra = state.extraMonthly;
+    const glance = (document.getElementById('hero-debt-glance-meta') || {}).textContent || '';
+    document.getElementById('setup-next').click();
+    await wait(120);
+    return {
+      first, noneGone, afterDebts, date, expected, freeShown, party, leverShown, dateWithExtra, extra, glance, closed: !dlg.open,
+      debts: state.debts.map((d) => ({ name: d.name, kind: d.kind, apr: d.apr, balance: d.balance, min: d.minPayment, months: d.monthsLeft, due: d.dueDay })),
+    };
+  });
+  check('setup (1.103.0): a saved step resumes there (income), and adding a debt hides "I don\'t owe anything"',
+    debtFlow.first === 'income' && debtFlow.noneGone && debtFlow.afterDebts === 'goal', JSON.stringify(debtFlow));
+  check('each debt is stored as its contract works — card and PTPTN accrue, BNPL is fixed instalments; the due day is kept',
+    debtFlow.debts.length === 3
+    && debtFlow.debts[0].kind === 'standard' && debtFlow.debts[0].apr === 18 && debtFlow.debts[0].min === 420 && debtFlow.debts[0].due === 15
+    && debtFlow.debts[1].kind === 'installment' && debtFlow.debts[1].months === 3 && debtFlow.debts[1].balance === 600
+    && debtFlow.debts[2].kind === 'standard' && debtFlow.debts[2].apr === 1,
+    JSON.stringify(debtFlow.debts));
+  check('the answer is the debt-free month, from the same avalanche Home uses, with party Kira',
+    debtFlow.freeShown && debtFlow.date === debtFlow.expected && debtFlow.party, JSON.stringify(debtFlow));
+  check('the extra-a-month lever is a real setting and moves the date sooner',
+    debtFlow.leverShown && debtFlow.extra > 0 && debtFlow.dateWithExtra !== debtFlow.date
+    && debtFlow.glance.includes(debtFlow.dateWithExtra) && debtFlow.closed,
+    JSON.stringify(debtFlow));
+
+  // Existing vaults (and restores) never see the setup: one quiet Home card
+  // lists what is missing, each opening its own sheet, closed for good.
+  const card = await S(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const out = {};
+    const c = document.getElementById('setup-finish');
+    const items = () => [...document.querySelectorAll('#setup-finish [data-setup-finish]')].map((b) => b.dataset.setupFinish);
+    state.onboard = null; state.setupCardOff = false;
+    const s = setupSplit(); s.me = ''; s.payTo = []; s.payToEnabled = false;
+    state.wallets = []; state.savings = [];
+    save(); switchTab('home'); renderAll();
+    out.noSetup = !openSetup() && !document.getElementById('setup-dialog').open;
+    out.shown = !c.hidden && c.getClientRects().length > 0;
+    out.title = document.getElementById('setup-finish-title').textContent;
+    out.items = items();
+    document.querySelector('#setup-finish [data-setup-finish="wallet"]').click();
+    await wait(150);
+    out.wallet = document.getElementById('wallet-dialog').open;
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    document.querySelector('#setup-finish [data-setup-finish="name"]').click();
+    await wait(150);
+    out.payto = document.getElementById('split-payto-dialog').open && document.activeElement === document.querySelector('#split-payto-body [data-payto-me]');
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    document.querySelector('#setup-finish [data-setup-finish="goal"]').click();
+    await wait(250);
+    const f = document.getElementById('form-saving');
+    out.goal = !!f && !f.hidden && f.getClientRects().length > 0;
+    if (f && typeof closeAddForm === 'function') closeAddForm(f, { focus: false });
+    switchTab('home');
+    // Adding a name takes it off the list.
+    s.me = 'Aina'; save(); renderAll();
+    out.afterName = items();
+    out.title2 = document.getElementById('setup-finish-title').textContent;
+    document.getElementById('setup-finish-close').click();
+    out.closed = c.hidden && state.setupCardOff === true;
+    renderAll();
+    out.staysClosed = c.hidden;
+    // Everything in place: it never shows, and switches itself off.
+    state.setupCardOff = false;
+    s.payTo = [{ label: 'DuitNow', value: '0123' }];
+    state.wallets = [{ id: 'w-probe', name: 'Cash', type: 'cash', provider: 'cash', apps: [], opening: 0, openingDate: todayISO(), archived: false }];
+    state.savings = [{ id: 'g-probe', name: 'Probe', target: 100, current: 0, createdAt: Date.now() }];
+    renderAll();
+    out.complete = c.hidden && state.setupCardOff === true;
+    // The suite's own vaults (DUITFUL_SETUP false) never see it.
+    state.setupCardOff = false; s.payTo = [];
+    window.DUITFUL_SETUP = false; renderAll();
+    out.offInSuite = c.hidden;
+    return out;
+  });
+  check('setup (1.103.0): an existing vault never gets the setup; Home shows "Finish setting up · 4 left" listing name, payback, wallet and goal',
+    card.noSetup && card.shown && card.title === 'Finish setting up · 4 left'
+    && JSON.stringify(card.items) === '["name","payto","wallet","goal"]', JSON.stringify(card));
+  check('setup (1.103.0): each item opens its own sheet — wallet → Add a wallet, name → How friends pay you (name field focused), goal → the savings form',
+    card.wallet && card.payto && card.goal, JSON.stringify(card));
+  check('setup (1.103.0): the card counts down as things are added, closes for good, and switches itself off once nothing is missing',
+    JSON.stringify(card.afterName) === '["payto","wallet","goal"]' && card.title2 === 'Finish setting up · 3 left'
+    && card.closed && card.staysClosed && card.complete && card.offInSuite, JSON.stringify(card));
+
+  // Get more with Kira per person (1.104.0): Pro / trial / AI+ never see it;
+  // the trial button only where the welcome offers it, started by the tap.
+  const kTiers = await S(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const keepCap = window.Capacitor;
+    window.DUITFUL_SETUP = true;
+    setupCloseQuiet();
+    const reset = () => { state.pro = false; state.proTrialStartedAt = 0; state.aiSub = null; state.onboard = emptyOnboard(); };
+    const out = {};
+    reset(); state.pro = true; out.pro = setupPages().includes('kira');
+    reset(); state.proTrialStartedAt = Date.now() - 86400000; out.trial = setupPages().includes('kira');
+    reset(); state.aiSub = { active: true, expiresAt: Date.now() + 20 * 86400000 }; out.aiplus = setupPages().includes('kira');
+    reset(); out.free = setupPages().includes('kira');
+    // The phone app, never trialled: the trial button, started only by its tap.
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+    reset(); state.onboard.step = 'kira';
+    save();
+    openSetup();
+    await wait(150);
+    const vis = (id) => !document.getElementById(id).hidden;
+    out.native = { page: setupPage, trial: vis('setup-kira-trial') ? document.getElementById('setup-kira-trial').textContent.trim() : '',
+      note: vis('setup-kira-note') ? document.getElementById('setup-kira-note').textContent.trim() : '', ai: vis('setup-kira-ai') === !!kiraAiPriceText(),
+      started: state.proTrialStartedAt > 0, next: document.getElementById('setup-next').textContent.trim() };
+    document.getElementById('setup-kira-trial').click();
+    await wait(200);
+    document.querySelectorAll('dialog[open]').forEach((d) => { if (d.id !== 'setup-dialog') d.close(); });
+    out.tapped = { started: state.proTrialStartedAt > 0, tier: kiraTier(), page: setupPage, a: state.onboard.a.kira,
+      stillListed: setupPages().includes('kira'),
+      list: document.getElementById('setup-checklist').textContent.replace(/\s+/g, ' ') };
+    // Back to it while on the trial: it says so, and Continue is plain.
+    setupShow('kira');
+    await wait(60);
+    out.back = { status: vis('setup-kira-status') ? document.getElementById('setup-kira-status').textContent.trim() : '', trial: vis('setup-kira-trial'),
+      next: document.getElementById('setup-next').textContent.trim() };
+    setupCloseQuiet();
+    // A used trial (on the phone, or per the server): no trial button.
+    reset(); state.proTrialStartedAt = Date.now() - 20 * 86400000; state.onboard.step = 'kira';
+    openSetup();
+    await wait(120);
+    out.used = { page: setupPage, trial: vis('setup-kira-trial'), ai: vis('setup-kira-ai') === !!kiraAiPriceText() };
+    setupCloseQuiet();
+    reset(); state.aiSub = { tier: 'free', expiresAt: Date.now() - 86400000 }; state.onboard.step = 'kira';
+    openSetup();
+    await wait(120);
+    out.usedServer = { page: setupPage, trial: vis('setup-kira-trial') };
+    setupCloseQuiet();
+    window.Capacitor = keepCap;
+    // Closed on the Kira page, back with Pro (a restored purchase): the page
+    // is gone, so it resumes on the plan, not back on the name.
+    reset(); state.pro = true; state.onboard.step = 'kira';
+    openSetup();
+    await wait(120);
+    out.resumePro = setupPage;
+    setupCloseQuiet();
+    window.DUITFUL_SETUP = false;
+    reset(); state.onboard.done = true;
+    save(); renderAll();
+    return out;
+  });
+  check('setup (1.104.0): "Get more with Kira" is for Free only — Pro, a trial and AI+ never see it',
+    kTiers.free && !kTiers.pro && !kTiers.trial && !kTiers.aiplus && kTiers.resumePro === 'plan', JSON.stringify(kTiers));
+  check('setup (1.104.0): in the phone app, never trialled, "Try free for 14 days" shows (nothing started yet); its tap starts the trial and moves on to the plan, answer "trial", checklist "Plan Trial"',
+    kTiers.native.page === 'kira' && kTiers.native.trial === 'Try free for 14 days' && /Nothing is charged/.test(kTiers.native.note) && kTiers.native.ai
+    && !kTiers.native.started && kTiers.native.next === 'Continue with Free'
+    && kTiers.tapped.started && kTiers.tapped.tier === 'trial' && kTiers.tapped.page === 'plan' && kTiers.tapped.a === 'trial' && kTiers.tapped.stillListed
+    && /Plan Trial/.test(kTiers.tapped.list)
+    && kTiers.back.status === "You're on Trial." && !kTiers.back.trial && kTiers.back.next === 'Continue',
+    JSON.stringify(kTiers));
+  check('setup (1.104.0): a used trial (on the phone or per the server) never gets the trial button again',
+    kTiers.used.page === 'kira' && !kTiers.used.trial && kTiers.used.ai && kTiers.usedServer.page === 'kira' && !kTiers.usedServer.trial,
+    JSON.stringify(kTiers));
+
+  // Setup state stays out of the CSV (it describes this vault, not money).
+  const csvKeys = await S(() => toCSV().split('\n').filter((l) => /^setting,(onboard|setupCardOff)/.test(l)).length);
+  check('setup (1.103.0): setup progress and the card flag are never written to the CSV', csvKeys === 0, String(csvKeys));
+
+  await S(async () => {
+    window.DUITFUL_SETUP = false;
+    setupCloseQuiet();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    // Let the setup's own writes land first, then put the vault back.
+    await saveChain.catch(() => {});
+    const k = window.__setupKeep;
+    if (k.rec) localStorage.setItem(ENC_KEY, k.rec);
+    state = JSON.parse(k.state);
+    aesKey = k.key;
+    delete window.__setupKeep;
+    renderAll();
+  });
 
   // The depth is not deleted — it moved behind a door.
   check('the full tour still exists and still replays on demand',
@@ -7594,66 +8018,245 @@ check('and what was typed reaches the home screen calculation',
     }));
 }
 
-/* ── First run, debt path: the answer the primary user came for ──────────
-   Someone juggling a card, a BNPL plan and PTPTN gets the month they're
-   debt-free, from two numbers per debt, and the same month Home shows. */
+/* ── First-run setup on a real fresh phone (1.103.0) ──────────────────────
+   Get started → the setup; closing the app halfway resumes on the same
+   page; it fits 360px in every language, in dark and Pastel, and moves only
+   with motion allowed. */
 {
-  const debtFlow = await S(async () => {
-    state.income = []; state.expenses = []; state.dailyExpenses = [];
-    state.debts = []; state.budgetPools = []; state.extraMonthly = 0;
-    state.guideSeen = false;
-    save(); renderAll();
-    openOnboard();
-    await new Promise((r) => setTimeout(r, 100));
-    const dlg = document.getElementById('onboard-dialog');
-    document.getElementById('onboard-income').value = '4200';
-    dlg.querySelector('[data-onboard-step="1"] [data-onboard="next"]').click();
-    dlg.querySelector('[data-onboard-step="2"] [data-onboard="next"]').click();
-    await new Promise((r) => setTimeout(r, 60));
-    const fill = (i, bal, mo) => {
-      const row = dlg.querySelectorAll('.onboard-debt')[i];
-      row.querySelector('.onboard-debt-balance').value = bal;
-      row.querySelector('.onboard-debt-monthly').value = mo;
-    };
-    dlg.querySelector('[data-onboard-debt="card"]').click();  fill(0, '8400', '420');
-    dlg.querySelector('[data-onboard-debt="bnpl"]').click();  fill(1, '600', '200');
-    dlg.querySelector('[data-onboard-debt="ptptn"]').click(); fill(2, '21000', '250');
-    const label = document.getElementById('onboard-debt-next').textContent;
-    dlg.querySelector('[data-onboard-step="3"] [data-onboard="next"]').click();
-    await new Promise((r) => setTimeout(r, 120));
-    const date = document.getElementById('onboard-free-date').textContent;
-    const freeShown = !document.getElementById('onboard-free').hidden;
-    const sim = simulateAvalanche(state.debts, 0);
-    const expected = formatMonthLabel(shiftMonth(currentMonthISO(), sim.months - 1));
-    const lever = document.getElementById('onboard-lever');
-    const leverShown = !lever.hidden;
-    lever.click();
-    await new Promise((r) => setTimeout(r, 60));
-    const dateWithExtra = document.getElementById('onboard-free-date').textContent;
-    const extra = state.extraMonthly;
-    const glance = (document.getElementById('hero-debt-glance-meta') || {}).textContent || '';
-    dlg.querySelector('[data-onboard="done"]').click();
-    await new Promise((r) => setTimeout(r, 100));
-    return {
-      label, date, expected, freeShown, leverShown, dateWithExtra, extra, glance,
-      debts: state.debts.map((d) => ({ name: d.name, kind: d.kind, apr: d.apr, balance: d.balance, min: d.minPayment, months: d.monthsLeft })),
-    };
+  const sctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+  await sctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
+  const sp = await sctx.newPage();
+  const sErr = [];
+  sp.on('pageerror', (e) => sErr.push(e.message));
+  await sp.goto(`${BASE}/app/index.html`);
+  await sp.waitForTimeout(800);
+  const lock = await sp.evaluate(() => ({ shown: !document.getElementById('lock-progress').hidden, text: document.getElementById('lock-step-text').textContent }));
+  await sp.click('#btn-start-open');
+  await sp.waitForTimeout(1500);
+  const first = await sp.evaluate(() => ({ open: document.getElementById('setup-dialog').open, page: setupPage,
+    step: document.getElementById('setup-step-text').textContent, guide: !!document.getElementById('guide-dialog').open,
+    focus: document.activeElement && document.activeElement.id }));
+  const n = Number((/of (\d+)/.exec(first.step) || [])[1]);
+  check('setup (1.103.0): the passcode screen is step 1 with the same bar, and Get started lands on step 2 (name, focused) — no tour on top',
+    lock.shown && /^Step 1 of \d+$/.test(lock.text) && lock.text.endsWith(` of ${n}`) && first.open && first.page === 'name'
+    && first.step === `Step 2 of ${n}` && !first.guide && first.focus === 'setup-name', JSON.stringify({ lock, first }));
+  // The look picker on the name page is Settings → Appearance's own setting.
+  const look0 = await sp.evaluate(() => ({ checked: [...document.querySelectorAll('[data-setup-theme][aria-checked="true"]')].map((b) => b.dataset.setupTheme),
+    tiles: document.querySelectorAll('#setup-themes [data-setup-theme]').length }));
+  await sp.click('[data-setup-theme="pastel"]');
+  await sp.waitForTimeout(150);
+  const look1 = await sp.evaluate(() => ({ theme: document.documentElement.dataset.theme, stored: localStorage.getItem('duit-tracker.theme'),
+    settings: document.querySelector('[data-theme-choice="pastel"]').getAttribute('aria-checked'),
+    settingsSystem: document.querySelector('[data-theme-choice="system"]').getAttribute('aria-checked'),
+    tile: document.querySelector('[data-setup-theme="pastel"]').getAttribute('aria-checked'),
+    inVault: JSON.stringify(state).includes('pastel'), page: setupPage }));
+  await sp.focus('[data-setup-theme="pastel"]');
+  await sp.keyboard.press('ArrowRight');
+  await sp.waitForTimeout(100);
+  const look2o = await sp.evaluate(() => ({ theme: document.documentElement.dataset.theme || 'system', settings: document.querySelector('[data-theme-choice="ocean"]').getAttribute('aria-checked') }));
+  await sp.keyboard.press('ArrowRight');
+  await sp.waitForTimeout(100);
+  const look2 = await sp.evaluate(() => ({ theme: document.documentElement.dataset.theme || 'system', settings: document.querySelector('[data-theme-choice="system"]').getAttribute('aria-checked') }));
+  check('setup (1.103.0): the look picker starts on System with five live tiles (Ocean since 1.105.0); Pastel applies html[data-theme="pastel"] at once, and Settings shows the same choice (device-only, not the vault)',
+    JSON.stringify(look0.checked) === '["system"]' && look0.tiles === 5
+    && look1.theme === 'pastel' && look1.stored === 'pastel' && look1.settings === 'true' && look1.settingsSystem === 'false'
+    && look1.tile === 'true' && !look1.inVault && look1.page === 'name', JSON.stringify({ look0, look1 }));
+  check('setup (1.103.0): arrow keys move through the look tiles (Pastel → Ocean → System wraps round)',
+    look2o.theme === 'ocean' && look2o.settings === 'true' && look2.theme === 'system' && look2.settings === 'true', JSON.stringify({ look2o, look2 }));
+  await sp.fill('#setup-name', 'Mei');
+  await sp.click('#setup-next');
+  await sp.waitForTimeout(200);
+  // Get started left the vault open (no passcode): it asks for one now,
+  // with the lock screen's rules and words, and has no "none" answer.
+  const pass0 = await sp.evaluate(() => ({ page: setupPage, step: document.getElementById('setup-step-text').textContent,
+    none: document.getElementById('setup-none').hidden, open: vaultIsOpen(), line: document.querySelector('[data-setup-page="passcode"] .setup-privacy').textContent }));
+  const passErr = async (a, b2) => {
+    await sp.fill('#setup-pass', a); await sp.fill('#setup-pass2', b2);
+    await sp.click('#setup-next');
+    await sp.waitForTimeout(250);
+    return sp.evaluate(() => ({ page: setupPage, err: document.getElementById('setup-error').textContent, open: vaultIsOpen() }));
+  };
+  const pe = { empty: await passErr('', ''), zero: await passErr('0000', '0000'), letters: await passErr('12ab', '12ab'), short: await passErr('123', '123'), differ: await passErr('2580', '2581') };
+  await sp.fill('#setup-pass', '2580'); await sp.fill('#setup-pass2', '2580');
+  await sp.click('#setup-next');
+  await sp.waitForFunction(() => setupPage !== 'passcode', null, { timeout: 15000 }).catch(() => {});
+  const pass1 = await sp.evaluate(() => ({ page: setupPage, open: vaultIsOpen(), flag: localStorage.getItem('duitful.noPasscode'), a: state.onboard.a.passcode,
+    step: document.getElementById('setup-step-text').textContent }));
+  check('setup (1.103.0): after Get started the passcode page comes right after the name (Step 3 of N), required (no "none"), with the no-recovery line',
+    pass0.page === 'passcode' && pass0.step === `Step 3 of ${n}` && pass0.none && pass0.open && /no way to recover it/.test(pass0.line), JSON.stringify(pass0));
+  check('setup (1.103.0): the passcode page uses the lock screen\'s rules — Numbers only, Min 4 digits, Passcodes don\'t match, and 0000 refused — and stays open-mode until it passes',
+    pe.empty.err === 'Numbers only' && /0000 can.t be a passcode/.test(pe.zero.err) && pe.letters.err === 'Numbers only' && pe.short.err === 'Min 4 digits'
+    && pe.differ.err === "Passcodes don't match" && Object.values(pe).every((x) => x.page === 'passcode' && x.open), JSON.stringify(pe));
+  check('setup (1.103.0): a valid passcode re-keys the vault (no-passcode flag cleared) and moves on',
+    pass1.page === 'income' && !pass1.open && pass1.flag === null && pass1.a === 'set' && pass1.step === `Step 4 of ${n}`, JSON.stringify(pass1));
+  await sp.fill('#setup-income', '3000');
+  await sp.click('#setup-next');
+  await sp.waitForTimeout(200);
+  await sp.click('[data-setup-bill="tnb"]');
+  await sp.fill('#setup-bill-rows .setup-bill-amount', '150');
+  await sp.waitForTimeout(400);
+  await sp.reload();
+  await sp.waitForTimeout(1500);
+  // Now locked: the new passcode is what opens it.
+  const locked = await sp.evaluate(() => ({ key: !!aesKey, lock: !document.getElementById('lock').hidden }));
+  await sp.fill('#lock-input', '1111');
+  await sp.click('#lock-submit');
+  await sp.waitForTimeout(2000);
+  const wrongStays = await sp.evaluate(() => !aesKey);
+  await sp.fill('#lock-input', '2580');
+  await sp.click('#lock-submit');
+  await sp.waitForFunction(() => !!aesKey, null, { timeout: 15000 }).catch(() => {});
+  await sp.waitForTimeout(800);
+  check('setup (1.103.0): after the passcode page, reopening the app asks for that passcode (a wrong one stays locked)',
+    !locked.key && locked.lock && wrongStays && await sp.evaluate(() => !!aesKey), JSON.stringify({ locked, wrongStays }));
+  const res = await sp.evaluate(() => ({ open: document.getElementById('setup-dialog').open, page: setupPage,
+    me: state.split.me, income: state.income.map((r) => r.amount), bills: state.expenses.length }));
+  check('setup (1.103.0): closing the app halfway resumes on the same page with what was confirmed (an unconfirmed page writes nothing)',
+    res.open && res.page === 'bills' && res.me === 'Mei' && JSON.stringify(res.income) === '[3000]' && res.bills === 0, JSON.stringify(res));
+
+  // Every page at 360px in English, Malay and Chinese, light / dark / Pastel / Ocean.
+  const fits = await sp.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const bad = [];
+    const dlg = document.getElementById('setup-dialog');
+    const pages = setupList.slice();
+    for (const lang of ['en', 'ms', 'zh']) {
+      await I18N.set(lang);
+      await wait(150);
+      for (const theme of ['light', 'dark', 'pastel', 'ocean']) {
+        document.documentElement.dataset.theme = theme;
+        for (const p of pages) {
+          setupShow(p);
+          if (p === 'bills' && !document.querySelector('#setup-bill-rows .setup-bill')) setupAddBillRow('insurance');
+          if (p === 'debts' && !document.querySelector('#onboard-debt-rows .onboard-debt')) onboardAddDebtRow('personal');
+          if (p === 'goal' && !setupGoal) setupPickGoal('wedding');
+          if (p === 'passcode') document.getElementById('setup-pass-fields').hidden = false;
+          await wait(40);
+          const vw = document.documentElement.clientWidth;
+          if (document.documentElement.scrollWidth > vw || dlg.scrollWidth > dlg.clientWidth + 1) bad.push(`${lang}/${theme}/${p}: page ${document.documentElement.scrollWidth}`);
+          const outside = (tag) => {
+            for (const el of dlg.querySelectorAll(`[data-setup-page="${p}"] *, .setup-top *, .setup-foot *`)) {
+              if (!el.getClientRects().length) continue;
+              const r = el.getBoundingClientRect();
+              if (r.right > vw + 1 || r.left < -1) { bad.push(`${lang}/${theme}/${p}${tag}: ${el.tagName}.${el.className} ${Math.round(r.left)}–${Math.round(r.right)}`); break; }
+            }
+          };
+          outside('');
+          if (p === 'kira') {
+            // The phone app's longer page: the trial button and its note too.
+            const keepCap = window.Capacitor;
+            window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+            setupRenderKiraPage();
+            if (document.getElementById('setup-kira-trial').hidden) bad.push(`${lang}/${theme}/kira: no trial button in the phone app`);
+            outside('/app');
+            window.Capacitor = keepCap;
+            setupRenderKiraPage();
+          }
+        }
+        // Text keeps its colour against the page in every theme.
+        const bg = getComputedStyle(dlg).backgroundColor;
+        const fg = getComputedStyle(document.getElementById('setup-title-plan')).color;
+        if (bg === fg) bad.push(`${lang}/${theme}: bg ${bg} fg ${fg}`);
+      }
+    }
+    delete document.documentElement.dataset.theme;
+    await I18N.set('en');
+    setupShow('bills');
+    return bad;
   });
-  check('adding a debt turns the button into the promise',
-    /debt-free date/.test(debtFlow.label), debtFlow.label);
-  check('each debt is stored as its contract works — card and PTPTN accrue, BNPL is fixed instalments',
-    debtFlow.debts.length === 3
-    && debtFlow.debts[0].kind === 'standard' && debtFlow.debts[0].apr === 18 && debtFlow.debts[0].min === 420
-    && debtFlow.debts[1].kind === 'installment' && debtFlow.debts[1].months === 3 && debtFlow.debts[1].balance === 600
-    && debtFlow.debts[2].kind === 'standard' && debtFlow.debts[2].apr === 1,
-    JSON.stringify(debtFlow.debts));
-  check('the answer is the debt-free month, from the same avalanche Home uses',
-    debtFlow.freeShown && debtFlow.date === debtFlow.expected, JSON.stringify(debtFlow));
-  check('the extra-a-month lever is a real setting and moves the date sooner',
-    debtFlow.leverShown && debtFlow.extra > 0 && debtFlow.dateWithExtra !== debtFlow.date
-    && debtFlow.glance.includes(debtFlow.dateWithExtra),
-    JSON.stringify(debtFlow));
-  await S(() => { state.debts = []; state.extraMonthly = 0; save(); renderAll(); });
+  check('setup (1.103.0): every page fits 360px in English, Malay and Chinese, in light, dark, Pastel and Ocean, with a solid page behind it',
+    fits.length === 0, fits.slice(0, 8).join(' | '));
+  // Short: each question and its line stay under 30 words.
+  const heads = await sp.evaluate(() => [...document.querySelectorAll('#setup-dialog .setup-head')].map((h) => h.innerText.split(/\s+/).filter(Boolean).length));
+  check('setup (1.103.0): each page asks one short question (question + line ≤ 30 words)', heads.length >= 8 && heads.every((w) => w <= 30), JSON.stringify(heads));
+  // Safe area: the top bar and the Continue button sit inside a notch / home bar.
+  const safe = await sp.evaluate(async () => {
+    document.documentElement.style.setProperty('--sat', '47px');
+    document.documentElement.style.setProperty('--sab', '34px');
+    await new Promise((r) => setTimeout(r, 80));
+    const top = document.querySelector('#setup-dialog .setup-top').getBoundingClientRect();
+    const next = document.getElementById('setup-next').getBoundingClientRect();
+    const out = { top: Math.round(top.top + parseFloat(getComputedStyle(document.querySelector('#setup-dialog .setup-top')).paddingTop)), next: Math.round(next.bottom), h: innerHeight };
+    document.documentElement.style.removeProperty('--sat');
+    document.documentElement.style.removeProperty('--sab');
+    return out;
+  });
+  check('setup (1.103.0): the top bar clears a 47px notch and Continue clears a 34px home bar', safe.top >= 47 && safe.next <= safe.h - 34, JSON.stringify(safe));
+  check('setup (1.103.0): the fresh-phone setup raised no errors', sErr.length === 0, sErr.join(' | '));
+  await sctx.close();
+
+  // Closed on the passcode page: still no passcode, so it opens by itself
+  // and lands back on that page.
+  {
+    const pctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+    await pctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
+    const pp = await pctx.newPage();
+    await pp.goto(`${BASE}/app/index.html`);
+    await pp.waitForTimeout(800);
+    await pp.click('#btn-start-open');
+    await pp.waitForTimeout(1500);
+    await pp.fill('#setup-name', 'Lim');
+    await pp.click('#setup-next');
+    await pp.waitForTimeout(300);
+    const before = await pp.evaluate(() => setupPage);
+    await pp.reload();
+    await pp.waitForTimeout(2200);
+    const after = await pp.evaluate(() => ({ key: !!aesKey, open: vaultIsOpen(), setup: document.getElementById('setup-dialog').open, page: setupPage, me: state.split.me,
+      fields: !document.getElementById('setup-pass-fields').hidden, lockShown: !document.getElementById('lock').hidden && document.getElementById('lock').getClientRects().length > 0 && !document.getElementById('lock-form').hidden }));
+    check('setup (1.103.0): closed on the passcode page, the app reopens without asking (still open mode) and lands back on that page',
+      before === 'passcode' && after.key && after.open && after.setup && after.page === 'passcode' && after.me === 'Lim' && after.fields, JSON.stringify({ before, after }));
+    await pctx.close();
+  }
+  // Chose "Set a passcode" on the lock screen: never asked again; one step fewer.
+  {
+    const qctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+    await qctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
+    const qp = await qctx.newPage();
+    await qp.goto(`${BASE}/app/index.html`);
+    await qp.waitForTimeout(800);
+    const choose = await qp.evaluate(() => document.getElementById('lock-step-text').textContent);
+    await qp.click('#btn-start-passcode');
+    await qp.waitForTimeout(200);
+    const form = await qp.evaluate(() => document.getElementById('lock-step-text').textContent);
+    await qp.fill('#lock-input', '2468');
+    await qp.fill('#lock-confirm', '2468');
+    await qp.click('#lock-submit');
+    await qp.waitForFunction(() => !!aesKey, null, { timeout: 15000 }).catch(() => {});
+    await qp.waitForTimeout(1200);
+    await qp.fill('#setup-name', 'Raju');
+    await qp.click('#setup-next');
+    await qp.waitForTimeout(300);
+    const q = await qp.evaluate(() => ({ list: setupList.slice(), page: setupPage, step: document.getElementById('setup-step-text').textContent }));
+    const nc = Number((/of (\d+)/.exec(choose) || [])[1]);
+    check('setup (1.103.0): a "Set a passcode" user never sees the passcode page, and the step bar counts one page fewer from the lock screen on',
+      !q.list.includes('passcode') && q.page === 'income' && form === `Step 1 of ${nc - 1}` && q.step === `Step 3 of ${nc - 1}`, JSON.stringify({ choose, form, q }));
+    await qctx.close();
+  }
+
+  // Reduced motion: nothing in the setup animates.
+  const rctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await rctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
+  const rp = await rctx.newPage();
+  await rp.goto(`${BASE}/app/index.html`);
+  await rp.waitForTimeout(800);
+  await rp.click('#btn-start-open');
+  await rp.waitForTimeout(1500);
+  const rm = await rp.evaluate(async () => {
+    document.getElementById('setup-name').value = 'Ravi';
+    document.getElementById('setup-next').click();
+    await new Promise((r) => setTimeout(r, 200));
+    document.getElementById('setup-pass').value = '7391';
+    document.getElementById('setup-pass2').value = '7391';
+    document.getElementById('setup-next').click();
+    for (let i = 0; i < 60 && setupPage === 'passcode'; i++) await new Promise((r) => setTimeout(r, 100));
+    const dlg = document.getElementById('setup-dialog');
+    const moving = document.getAnimations().filter((a) => { const t = a.effect && a.effect.target; return t && dlg.contains(t) && a.playState === 'running'; });
+    const trans = [...dlg.querySelectorAll('[class*="setup-"]')].filter((el) => { const d = getComputedStyle(el).transitionDuration; return d.split(',').some((x) => parseFloat(x) > 0); }).map((el) => el.className || el.tagName);
+    return { page: setupPage, moving: moving.length, trans: trans.slice(0, 5) };
+  });
+  check('setup (1.103.0): reduced motion — no animations or transitions run in the setup',
+    rm.page === 'income' && rm.moving === 0 && rm.trans.length === 0, JSON.stringify(rm));
+  await rctx.close();
 }
 
 /* ── Reasons to keep Pro: the trial recap, then the honest backup nudge ── */
@@ -8145,7 +8748,8 @@ check('and what was typed reaches the home screen calculation',
   await page.click('#kira-bubble');
   await page.waitForTimeout(400);
   await page.mouse.click(8, 140);
-  await page.waitForTimeout(150);
+  kb.backing = await S(() => document.getElementById('radial-dialog').classList.contains('is-out'));
+  await page.waitForTimeout(400);
   kb.outside = await S(() => !document.getElementById('radial-dialog').open);
   check('2.0 radial: Enter on the bubble opens it (aria-expanded) with focus on Money out; arrows, Home and End move round the 4-bubble arc; Tab stays inside',
     kb.open && kb.expanded === 'true' && kb.first === 'outflow' && kb.right === 'income' && kb.left === 'scan' && kb.end === 'kira' && kb.home === 'scan' && kb.tabStaysIn, JSON.stringify(kb));
@@ -8153,6 +8757,35 @@ check('and what was typed reaches the home screen calculation',
     kb.items.length === 4 && kb.items.every((i) => i.tag === 'BUTTON' && i.role === 'menuitem' && i.label)
     && kb.items.map((i) => i.label).join('|') === `Scan|Money out|Income|${expectedFourth}`, JSON.stringify(kb.items));
   check('2.0 radial: Escape and a tap outside both close it', kb.closed && kb.outside, JSON.stringify(kb));
+  check('v1.104.1: a tap outside sends the sub-bubbles back into the bubble before the radial closes', kb.backing === true, JSON.stringify(kb));
+  {
+    await page.click('#kira-bubble');
+    await page.waitForTimeout(80);
+    const bud = await S(() => {
+      const it = document.querySelector('#radial .radial-item[data-radial="outflow"]');
+      const dot = it.querySelector('.radial-dot');
+      const out = { ang: it.style.getPropertyValue('--ang'), anim: getComputedStyle(dot).animationName, dx: it.style.getPropertyValue('--dx') };
+      return out;
+    });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    await page.click('#kira-bubble');
+    await page.waitForTimeout(700);
+    await page.click('#radial .radial-item[data-radial="income"]');
+    await page.waitForTimeout(60);
+    const morph = await S(() => {
+      const d = document.getElementById('income-dialog');
+      const anims = d.getAnimations().map((a) => Object.keys((a.effect && a.effect.getKeyframes && a.effect.getKeyframes()[0]) || {}));
+      return { open: d.open, morphing: d.classList.contains('is-morphing'), clip: anims.some((k) => k.includes('clipPath')), cssAnim: getComputedStyle(d).animationName };
+    });
+    await page.waitForTimeout(600);
+    morph.after = await S(() => { const d = document.getElementById('income-dialog'); const out = { morphing: d.classList.contains('is-morphing') }; if (typeof closeIncomeModal === 'function') closeIncomeModal(); else d.close(); return out; });
+    await page.waitForTimeout(200);
+    check('v1.104.1: the sheet a sub-bubble opens grows out of that bubble (clip-path from its circle), then settles',
+      morph.open && morph.morphing && morph.clip && morph.cssAnim === 'none' && morph.after.morphing === false, JSON.stringify(morph));
+    check('v1.104.1: the sub-bubbles bud out of the bubble — each travels from its centre and its dot stretches along the way it moves (radial-bud)',
+      /^-?\d+deg$/.test(bud.ang) && /radial-bud/.test(bud.anim) && /px$/.test(bud.dx), JSON.stringify(bud));
+  }
 
   // 3) Each of the 4 radial bubbles opens its own sheet or flow.
   const via = async (k) => {
@@ -9226,7 +9859,10 @@ check('the vault is open before the quick-add checks',
    People don't read setup screens. Each one says what it needs in a line;
    these budgets fail the build if the copy creeps back. */
 {
+  // The setup's own budget (question + line per page) is checked with the
+  // setup itself (16i); here, the lock screen, step bar included.
   const fctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await fctx.addInitScript(() => { window.DUITFUL_SETUP = true; });
   const fp = await fctx.newPage();
   await fp.goto(`${BASE}/app/index.html`);
   await fp.waitForTimeout(1200);
@@ -9234,14 +9870,7 @@ check('the vault is open before the quick-add checks',
   const lockWords = await count('#lock');
   await fp.click('#btn-start-open');
   await fp.waitForTimeout(1500);
-  const steps = [];
-  for (let i = 1; i <= 3; i++) {
-    steps.push(await count(`[data-onboard-step="${i}"]`));
-    if (i === 1) await fp.fill('#onboard-income', '4200');
-    await fp.click(`[data-onboard-step="${i}"] [data-onboard="next"]`);
-    await fp.waitForTimeout(300);
-  }
-  steps.push(await count('[data-onboard-step="4"]'));
+  const steps = await fp.evaluate(() => [...document.querySelectorAll('#setup-dialog .setup-head')].map((h) => h.innerText.split(/\s+/).filter(Boolean).length));
   await fctx.close();
   {
     // First open: no passcode needed. Get started opens the app; it stays
@@ -9495,8 +10124,8 @@ check('the vault is open before the quick-add checks',
     check('free tier: Settings says Pro adds every debt and pay-later plans', /every debt, pay-later plans/i.test(free.status) && /no subscription/i.test(free.status), free.status);
     await fctx2.close();
   }
-  check('first-run screens stay short: lock ≤ 35 words, each setup step ≤ 30',
-    lockWords <= 35 && steps.every((n) => n <= 30), JSON.stringify({ lockWords, steps }));
+  check('first-run screens stay short: lock ≤ 40 words (with its step bar), each setup question ≤ 30',
+    lockWords <= 40 && steps.length >= 8 && steps.every((n) => n <= 30), JSON.stringify({ lockWords, steps }));
 }
 
 /* ── v1.43.2: a share message that doesn't look like phishing ────────────
@@ -10612,7 +11241,7 @@ check('a real Malaysian lender name fits without an ellipsis',
     return (a + 0.05) / (b + 0.05);
   };
   const results = [];
-  for (const [scheme, forced] of [['light', null], ['dark', null], ['light', 'dark'], ['dark', 'light'], ['light', 'pastel'], ['dark', 'pastel']]) {
+  for (const [scheme, forced] of [['light', null], ['dark', null], ['light', 'dark'], ['dark', 'light'], ['light', 'pastel'], ['dark', 'pastel'], ['light', 'ocean'], ['dark', 'ocean']]) {
     const pg = await b.newPage({ viewport: { width: 420, height: 900 }, colorScheme: scheme });
     await pg.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
     await pg.waitForTimeout(400);
@@ -10633,8 +11262,8 @@ check('a real Malaysian lender name fits without an ellipsis',
   const measured = results.filter(r => !r.skipped);
   // 4.5:1 is the WCAG AA floor for body-sized text.
   const bad = measured.filter(r => r.ratio < 4.5);
-  check('the primary button stays legible in every theme path (system light / dark, forced light / dark, Pastel on a light or dark phone)',
-    measured.length === 6 && bad.length === 0,
+  check('the primary button stays legible in every theme path (system light / dark, forced light / dark, Pastel and Ocean on a light or dark phone)',
+    measured.length === 8 && bad.length === 0,
     JSON.stringify(bad.length ? bad : measured.map(r => `${r.scheme}/${r.forced || '-'}:${r.ratio}`)));
 }
 
@@ -10738,7 +11367,137 @@ check('a real Malaysian lender name fits without an ellipsis',
   const html = readFileSync(path.join(REPO_ROOT, 'app/index.html'), 'utf8');
   check('Pastel: every dark media block in styles.css and the boot paint skips it',
     /"pastel"/.test(themeBoot)
-    && !/html:not\(\[data-theme="light"\]\)(?!:not\(\[data-theme="pastel"\]\))/.test(css + html));
+    && !/html:not\(\[data-theme="light"\]\)(?!:not\(\[data-theme="pastel"\]\):not\(\[data-theme="ocean"\]\))/.test(css + html));
+}
+
+// -- v1.105.0: Ocean theme — a calm light theme of blues and sea greens --
+// Picked in Settings or the setup's look tiles, kept outside the vault,
+// painted before the first frame, light even on a dark-mode phone, the
+// default type (no Pastel font), every text token AA on its surfaces, and
+// five choices still fit one row at 360px in Malay and Chinese.
+{
+  const luminance = (rgb) => {
+    const [r, g, bl] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number)
+      .map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const ratio = (fg, bg) => { const [a, c] = [luminance(fg), luminance(bg)].sort((x, y) => y - x); return (a + 0.05) / (c + 0.05); };
+  const oErr = [];
+
+  // Pick Ocean the way a person does, in Settings → Appearance.
+  const lp = await b.newPage({ viewport: { width: 390, height: 844 } });
+  lp.on('pageerror', (e) => oErr.push(e.message));
+  await lp.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
+  await lp.click('#btn-start-open');
+  await lp.waitForTimeout(900);
+  await lp.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.getElementById('tabbtn-data').click(); });
+  await lp.waitForTimeout(300);
+  await lp.click('[data-theme-choice="ocean"]');
+  await lp.waitForTimeout(400);
+  const picked = await lp.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    stored: localStorage.getItem(THEME_KEY),
+    checked: document.querySelector('[data-theme-choice="ocean"]').getAttribute('aria-checked'),
+    others: [...document.querySelectorAll('[data-theme-choice][aria-checked="true"]')].length,
+    label: document.querySelector('[data-theme-choice="ocean"]').textContent.trim(),
+    tile: document.querySelector('[data-setup-theme="ocean"]')?.getAttribute('aria-checked'),
+    inVault: JSON.stringify(state).includes('ocean'),
+    widget: buildWidgetSummary().theme,
+  }));
+  check('v1.105.0: Ocean theme — picking it in Settings sets data-theme="ocean", stores it outside the vault, checks its pill and the setup tile, and the widgets get the Light look',
+    picked.theme === 'ocean' && picked.stored === 'ocean' && picked.checked === 'true' && picked.others === 1 && picked.label === 'Ocean'
+    && picked.tile === 'true' && !picked.inVault && picked.widget === 'light', JSON.stringify(picked));
+  await lp.close();
+
+  // A fresh load with Ocean stored, on a phone set to dark mode.
+  const op = await b.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+  op.on('pageerror', (e) => oErr.push(e.message));
+  await op.addInitScript(() => localStorage.setItem('duit-tracker.theme', 'ocean'));
+  await op.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
+  const boot = await op.evaluate(() => ({ theme: document.documentElement.dataset.theme,
+    lockBg: getComputedStyle(document.getElementById('lock')).backgroundImage }));
+  await op.click('#btn-start-open');
+  await op.waitForTimeout(900);
+  await op.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await op.waitForTimeout(300);
+  const after = await op.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (n) => { const d = document.createElement('i'); d.style.color = cs.getPropertyValue(n).trim(); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+    const btn = document.createElement('button'); btn.className = 'primary'; btn.textContent = 'Save'; document.body.appendChild(btn);
+    const bcs = getComputedStyle(btn); const button = { fg: bcs.color, bg: bcs.backgroundColor }; btn.remove();
+    return {
+      theme: document.documentElement.dataset.theme,
+      scheme: cs.colorScheme,
+      family: getComputedStyle(document.body).fontFamily,
+      nunito: performance.getEntriesByType('resource').filter(e => /nunito/i.test(e.name)).length,
+      pressed: document.querySelector('[data-theme-choice="ocean"]').getAttribute('aria-checked'),
+      meta: [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.content),
+      radius: cs.getPropertyValue('--r-md').trim(),
+      button,
+      colors: Object.fromEntries(['--card', '--card-soft', '--bg', '--glass-bg-strong', '--text', '--ink2', '--muted', '--primary', '--brand-ink', '--gain', '--loss', '--warn', '--warn-red-ink', '--warn-yellow-ink'].map(n => [n, tok(n)])),
+    };
+  });
+  check('v1.105.0: Ocean theme — survives a reload, painted before the first frame by theme-boot.js, with its own sea-sky lock screen',
+    boot.theme === 'ocean' && after.theme === 'ocean' && after.pressed === 'true' && /linear-gradient/.test(boot.lockBg) && !/horizon/.test(boot.lockBg),
+    JSON.stringify({ boot, theme: after.theme, pressed: after.pressed }));
+  check('v1.105.0: Ocean theme — light even on a dark-mode phone (color-scheme light, pale blue page, status bar tint), default type and corners (no Nunito)',
+    after.scheme === 'light' && luminance(after.colors['--bg']) > 0.7 && after.meta.every(m => m === '#dce8f1')
+    && !/Nunito/.test(after.family) && after.nunito === 0 && after.radius === '14px',
+    JSON.stringify({ scheme: after.scheme, bg: after.colors['--bg'], meta: after.meta, family: after.family, nunito: after.nunito, radius: after.radius }));
+  const c = after.colors;
+  const lows = [];
+  for (const fg of ['--text', '--ink2', '--muted', '--primary', '--brand-ink', '--gain', '--loss', '--warn', '--warn-red-ink', '--warn-yellow-ink'])
+    for (const bg of ['--card', '--card-soft', '--bg', '--glass-bg-strong']) { const r = ratio(c[fg], c[bg]); if (r < 4.5) lows.push(`${fg} on ${bg}: ${r.toFixed(2)}`); }
+  const btnRatio = ratio(after.button.fg, after.button.bg);
+  const rgbOf = (s) => { const [r, g, bl] = s.match(/\d+/g).slice(0, 3).map(Number); return { r, g, b: bl }; };
+  const gain = rgbOf(c['--gain']), loss = rgbOf(c['--loss']), prim = rgbOf(c['--primary']), page = rgbOf(c['--bg']);
+  check('v1.105.0: Ocean theme — every text colour is AA (4.5:1) on its card, inputs, page and balance card, and the blue main button\'s label too',
+    lows.length === 0 && btnRatio >= 4.5 && after.button.bg === c['--primary'], JSON.stringify({ lows, btn: +btnRatio.toFixed(2), button: after.button }));
+  check('v1.105.0: Ocean theme — blue and sea, meanings kept: the page and main colour are blue, gain is green and loss is red',
+    prim.b > prim.r && page.b > page.r && gain.g > gain.r && gain.g > gain.b && loss.r > loss.g * 2,
+    JSON.stringify({ primary: c['--primary'], bg: c['--bg'], gain: c['--gain'], loss: c['--loss'] }));
+  await op.close();
+
+  // Five choices on one row at 360px, in Malay and Chinese, nothing sticking out.
+  const fit = {};
+  for (const lang of ['ms', 'zh']) {
+    const sp = await b.newPage({ viewport: { width: 360, height: 740 } });
+    sp.on('pageerror', (e) => oErr.push(e.message));
+    await sp.addInitScript((l) => { localStorage.setItem('duit-tracker.theme', 'ocean'); localStorage.setItem('duitful.lang', l); }, lang);
+    await sp.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
+    await sp.click('#btn-start-open');
+    await sp.waitForTimeout(900);
+    await sp.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.getElementById('tabbtn-data').click(); });
+    await sp.waitForTimeout(300);
+    fit[lang] = await sp.evaluate(() => {
+      const row = document.querySelector('.theme-pills');
+      const card = row.closest('.card').getBoundingClientRect();
+      const pills = [...row.querySelectorAll('.pill')];
+      const tops = new Set(pills.map(p => Math.round(p.getBoundingClientRect().top)));
+      const heights = new Set(pills.map(p => p.offsetHeight));
+      return {
+        label: document.querySelector('[data-theme-choice="ocean"]').textContent.trim(),
+        oneRow: tops.size === 1 && heights.size === 1,
+        inside: pills.every(p => { const r = p.getBoundingClientRect(); return r.left >= card.left - 1 && r.right <= card.right + 1 && p.scrollWidth <= p.clientWidth + 1; }),
+        noScroll: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      };
+    });
+    await sp.close();
+  }
+  check('v1.105.0: Ocean theme — Settings shows five choices on one row at 360px in Malay ("Lautan") and Chinese ("海洋"), none cut off, no sideways scroll',
+    fit.ms.label === 'Lautan' && fit.zh.label === '海洋' && ['ms', 'zh'].every(l => fit[l].oneRow && fit[l].inside && fit[l].noScroll), JSON.stringify(fit));
+
+  // Source: the boot paint knows Ocean; every dark block (html or :root) skips it.
+  const css = readFileSync(path.join(REPO_ROOT, 'app/styles.css'), 'utf8');
+  const html = readFileSync(path.join(REPO_ROOT, 'app/index.html'), 'utf8');
+  const themeBoot = readFileSync(path.join(REPO_ROOT, 'app/theme-boot.js'), 'utf8');
+  const guards = (css.replace(/\/\*[\s\S]*?\*\//g, "") + html).match(/:not\(\[data-theme="light"\]\)(?::not\(\[data-theme="[a-z]+"\]\))*/g) || [];
+  check('v1.105.0: Ocean theme — theme-boot.js applies it, every dark media guard skips it, the splash paints it, and it has its own token block and setup swatch',
+    /"ocean"/.test(themeBoot) && guards.length > 10 && guards.every(g => g.includes('[data-theme="ocean"]'))
+    && /html\[data-theme="ocean"\] #splash/.test(html) && /html\[data-theme="ocean"\] \{[^}]*color-scheme: light/.test(css)
+    && /\.setup-theme-tile\[data-tile="ocean"\]/.test(css) && /--preview-ocean-bg/.test(css),
+    JSON.stringify({ guards: guards.length, missing: guards.filter(g => !g.includes('ocean')).slice(0, 3) }));
+  check('v1.105.0: Ocean theme — no page errors', oErr.length === 0, JSON.stringify(oErr));
 }
 
 // -- logos only ship where the catalogue says so, and only where a file exists --
@@ -11747,7 +12506,8 @@ check('the brand catalogue makes no network calls at all',
 {
   const unlabelled = await S(() => {
     // Dynamically-built rows have to exist before they can be checked.
-    if (typeof onboardAddBillRow === 'function') { try { onboardAddBillRow(false); } catch {} }
+    if (typeof setupAddBillRow === 'function') { try { setupAddBillRow('rent', { name: 'Rent', amount: '', day: '' }); } catch {} }
+    if (typeof onboardAddDebtRow === 'function') { try { onboardAddDebtRow('card', { focus: false }); } catch {} }
     const bad = [];
     for (const el of document.querySelectorAll('input,select,textarea')) {
       // File inputs here are triggered by buttons and never rendered.
@@ -13278,6 +14038,18 @@ check('the brand catalogue makes no network calls at all',
         && /Bug fixes and performance improvements/.test(ios1567)
         && /node "#{script}" "#{version}" en ios/.test(fl),
       JSON.stringify({ and163, ios163, ios1567 }));
+    {
+      // 1.100.0's TestFlight upload failed: App Store Connect refused "☰" in What to test.
+      const scriptSrc = rf(path.join(REPO_ROOT, 'app/script.js'), 'utf8');
+      const vers = [...scriptSrc.matchAll(/^  "(\d+\.\d+\.\d+)": \[/gm)].map((m) => m[1]);
+      const bad = [];
+      for (const v of vers) for (const lang of ['en', 'ms']) for (const plat of ['ios', 'android']) {
+        const t = releaseNotes(v, lang, plat);
+        if (/☰/.test(t)) bad.push(`${v} ${lang} ${plat}`);
+      }
+      check('store release notes never carry symbols App Store Connect refuses ("☰" becomes "menu")',
+        vers.length > 10 && !bad.length && /in the menu/.test(releaseNotes('1.100.0', 'en', 'ios')), JSON.stringify(bad.slice(0, 5)));
+    }
     check('TestFlight gets "What to test" and the App Store version page is prepared (version, build, What\'s New) without submitting',
       /changelog: notes\.empty\? \? nil : notes/.test(fl) && /def prepare_app_store_version/.test(fl)
         && /release_notes: \{ "default" => notes \}/.test(fl) && /submit_for_review: false/.test(fl) && /skip_binary_upload: true/.test(fl)
@@ -13491,7 +14263,7 @@ check('the brand catalogue makes no network calls at all',
     const d = document.getElementById('restore-dialog');
     return { open: d.open, title: document.getElementById('restore-title').textContent,
       sub: document.getElementById('restore-sub').textContent, stats: [...document.querySelectorAll('#restore-stats li')].map((li) => li.textContent),
-      tour: !!document.querySelector('#onboard-dialog[open], dialog.onboard[open]'), guideSeen: state.guideSeen };
+      tour: !!document.querySelector('#setup-dialog[open], #guide-dialog[open]'), guideSeen: state.guideSeen };
   });
   check('a restore ends in a Welcome back celebration naming iCloud and what came back, with no tour on top',
     party.open && /Welcome back/.test(party.title) && /iCloud/.test(party.sub) && party.stats.some((t) => /debt/.test(t))
@@ -15023,7 +15795,7 @@ check('the brand catalogue makes no network calls at all',
       '#tab-flow', '#tab-debts', '#tab-savings', '#tab-daily', '#tab-reports', '#tab-tax', '#tax-numbers-dialog', '#tax-claim-dialog', '#tax-rules-dialog', '#tax-review-dialog', '#tax-receipt-dialog',
       '#paywall-dialog', '#debt-paid-dialog', '#milestone-dialog', '#restore-dialog', '#pro-welcome-dialog', '#announce-dialog', '#move-dialog',
       '#whats-new-dialog', '#license-dialog', '#fpx-email-dialog', '#passcode-dialog', '#bio-offer-dialog', '#pwa-install-ios',
-      '#onboard-dialog', '#guide-dialog', '#edit-dialog', '#daily-edit-dialog', '#bulk-income-dialog', '#bulk-debt-pay-dialog', '#last-month-edit-dialog', '#search-dialog',
+      '#setup-dialog', '#setup-finish', '#guide-dialog', '#edit-dialog', '#daily-edit-dialog', '#bulk-income-dialog', '#bulk-debt-pay-dialog', '#last-month-edit-dialog', '#search-dialog',
       '#scan-dialog', '#stmt-dialog', '#capture-check-dialog', '#capture-share-dialog',
       '#split-compose-dialog', '#split-share-dialog', '#split-ingest-dialog', '#split-payto-dialog', '#split-paid-dialog', '#rs-dialog',
       '#wallet-dialog', '#wallet-detail-dialog', '#wallet-adjust-dialog', '#wallet-move-dialog', '#ai-info-dialog', '#ai-think', '#ea-dialog',
@@ -15555,12 +16327,18 @@ check('the brand catalogue makes no network calls at all',
     t.skipped = [bill.id];
     state.tax = coerceTax(t);
     state.milestones = { 'paid-1k': todayISO() };
+    // 1.101.0: an edited Home (a goal card keeps its goal id).
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: [{ id: 'debts' }, { id: 'hero' }, { id: 'today' }, { id: 'goal', opts: { goalId: goal.id } }, { id: 'networth' }] });
     save(); renderAll();
   };
   // Every figure a person reads (Home, Debts, Reports, Savings), each month's
   // ending balance, and the data minus fields that are per device.
   const SNAP = () => {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    // Read Home while Home is the open tab: innerText of a hidden tab falls back to
+    // textContent and counts hidden lines ("Nothing logged today."). The importing
+    // profile is still on Settings, so on a day with an entry (the 3rd) the two reads differed.
+    document.getElementById('tabbtn-dashboard')?.click();
     resetEndingBalanceCache();
     // Snap every figure to its value (no count-up tween mid-read).
     _isHydrated = false;
@@ -15586,7 +16364,7 @@ check('the brand catalogue makes no network calls at all',
       wallets: state.wallets, walletMoves: state.walletMoves.map(({ id, ...m }) => m), walletLast: state.walletLast,
       monthlyMinSums: state.monthlyMinSums, extraMonthly: state.extraMonthly, ownAccounts: state.ownAccounts,
       aiEnabled: state.aiEnabled, currency: state.currency, shariah: { ...state.shariah, history: state.shariah.history.map(({ id, ...h }) => h) },
-      investPlan: state.investPlan, milestones: state.milestones,
+      investPlan: state.investPlan, milestones: state.milestones, homeLayout: state.homeLayout,
       split: { ...state.split, names: undefined, meAsked: undefined },
       tax: { ...state.tax, deltaSince: undefined, prompted: undefined, claims: state.tax.claims.map(({ id, ...c }) => c) },
     }, (k, v) => (drop.has(k) ? undefined : v)));
@@ -15737,6 +16515,7 @@ check('the brand catalogue makes no network calls at all',
     // walks the older streak chip.
     markNewFeatureSeen('kira-chat');
     markNewFeatureSeen('money-out-savings');
+    markNewFeatureSeen('edit-home'); // 1.101.0 has its own check
     state.income.push({ id: 'fs1', name: 'Salary', amount: 4000, month: '2026-11' });
     state.lastSeenVersion = '1.60.0';
     initFeatureSpotlights();
@@ -15818,10 +16597,13 @@ check('the brand catalogue makes no network calls at all',
       noSpendVisible: !document.getElementById('today-nospend-row').hidden,
       current: info.current,
       freezesLeft: info.freezesLeftThisMonth,
+      // Free freezes are per month: the missed day (3 days ago) uses one of
+      // THIS month's only when it falls in this month (on the 1st–3rd it's last month's).
+      freezeThisMonth: sh(-3).slice(0, 7) === t.slice(0, 7),
     };
   });
   check('daily streaks: bridges a single missed day with an automatic free freeze and shows pending pill + No spend today button',
-    !pending.pillHidden && !pending.pillLit && pending.pillText === '3d' && pending.noSpendVisible && pending.current === 3 && pending.freezesLeft === 1,
+    !pending.pillHidden && !pending.pillLit && pending.pillText === '3d' && pending.noSpendVisible && pending.current === 3 && pending.freezesLeft === (pending.freezeThisMonth ? 1 : 2),
     JSON.stringify(pending));
 
   // 2. Tap "No spend today" -> increments streak, lights pill, hides button, shows "No spend day logged."
@@ -15867,7 +16649,7 @@ check('the brand catalogue makes no network calls at all',
     return { open: true, days, count, best, freezes, overflow };
   });
   check('daily streaks: sheet renders 7-day strip, stats, and freezes with zero overflow at 360px',
-    dlgInfo.days === 7 && dlgInfo.count === '4 days' && dlgInfo.best === '4 days' && dlgInfo.freezes === '1 of 2 left' && !dlgInfo.overflow,
+    dlgInfo.days === 7 && dlgInfo.count === '4 days' && dlgInfo.best === '4 days' && dlgInfo.freezes === (pending.freezeThisMonth ? '1 of 2 left' : '2 of 2 left') && !dlgInfo.overflow,
     JSON.stringify(dlgInfo));
 
   // 5. Pure engine freeze boundaries, CSV round-trip, 10 rotating evening reminders (on by default),
@@ -17857,6 +18639,84 @@ check('the brand catalogue makes no network calls at all',
   // "Purchased" with the JWS for a purchase. Checks the bridge pro.js relies on.
   await aip.route('**/vendor/cdv-purchase/store.js*', (route) => route.fulfill({
     path: path.join(REPO_ROOT, 'node_modules', 'capacitor-plugin-cdv-purchase', 'www', 'store.js'), contentType: 'text/javascript' }));
+  // v1.104.2: Play says ITEM_ALREADY_OWNED (an earlier purchase the server
+  // couldn't confirm) → the app confirms that one; a failed check shows plain
+  // words, never the server's code; Restore says "couldn't confirm", not
+  // "nothing to restore".
+  const owned = await aip.evaluate(async () => {
+    const keep = { cap: window.Capacitor, iap: window.CdvPurchase, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub };
+    let verifyOk = false; let sent = 0; const notes = [];
+    window.fetch = async (url, init = {}) => {
+      if (String(url).includes('op=verify-sub')) {
+        sent += 1;
+        if (!verifyOk) return new Response(JSON.stringify({ ok: false, error: 'play-verify-http-401' }), { status: 400 });
+        return new Response(JSON.stringify({ ok: true, subToken: 'tok-own', slotId: 'slotOWNabcd1', status: { active: true, plan: 'duitful_ai', expiresAt: Date.now() + 2e9, textLimit: 1000 } }), { status: 200 });
+      }
+      return keep.fetch(url, init);
+    };
+    window.notify = (m) => notes.push(String(m));
+    const tx = { transactionId: 'GPA.1', purchaseId: 'play-token-owned-0001', products: [{ id: 'duitful_ai' }], platform: 'android-playstore', purchaseDate: new Date(), finished: 0 };
+    tx.finish = () => { tx.finished += 1; return Promise.resolve(); };
+    const offer = { id: 'duitful-ai-monthly', pricingPhases: [{ price: 'RM 3.90' }], order: async () => ({ isError: true, code: 6777003, message: 'ITEM_ALREADY_OWNED: Failure to purchase since item is already owned' }) };
+    window.CdvPurchase = { store: { get: () => ({ id: 'duitful_ai', offers: [offer], getOffer: () => offer }), localTransactions: [tx], restorePurchases: async () => undefined },
+      ErrorCode: { PAYMENT_CANCELLED: 6777006 }, Platform: {} };
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+    const r = {};
+    try {
+      state.pro = true; state.aiSub = null;
+      const bad = await purchaseAiSubscription('monthly');
+      r.bad = { ok: !!bad.ok, msg: bad.message || '', sent, finished: tx.finished };
+      const keepInit = iapInitialized; iapInitialized = true;
+      await restorePurchases();
+      iapInitialized = keepInit;
+      r.restoreNote = notes[notes.length - 1] || '';
+      verifyOk = true;
+      const good = await purchaseAiSubscription('monthly');
+      r.good = { ok: !!good.ok, finished: tx.finished };
+    } finally {
+      Object.assign(window, { Capacitor: keep.cap, CdvPurchase: keep.iap, fetch: keep.fetch, notify: keep.notify });
+      state.pro = keep.pro; state.aiSub = keep.aiSub;
+    }
+    return r;
+  });
+  check('v1.104.2: AI+ "already owned" confirms the earlier purchase; a failed check shows plain words (no code) and leaves the Play purchase unfinished; Restore says it couldn\'t confirm',
+    owned.bad.ok === false && owned.bad.sent >= 1 && owned.bad.finished === 0
+    && /couldn't confirm it with the store yet/.test(owned.bad.msg) && !/play-verify|ITEM_ALREADY/.test(owned.bad.msg)
+    && /couldn't confirm it with the store yet/.test(owned.restoreNote)
+    && owned.good.ok === true && owned.good.finished === 1,
+    JSON.stringify(owned));
+
+  {
+    // v1.104.2: the Play service-account key survives the usual Vercel paste
+    // accidents (quotes, base64, real line breaks in the key).
+    const { readPlayServiceAccount: readSa } = reqCjs(path.join(REPO_ROOT, 'api/_lib/ai/play-sa.js'));
+    const j = { client_email: 'x@y.iam.gserviceaccount.com', private_key: '-----BEGIN PRIVATE KEY-----\nAAA\n-----END PRIVATE KEY-----\n' };
+    const t = JSON.stringify(j);
+    const ok = (v) => { const o = readSa(v); return !o.error && o.sa.private_key.includes('\nAAA\n'); };
+    check('v1.104.2: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON reads as pasted: plain, pretty, quoted, base64 or with real line breaks in the key; junk and half a file are refused',
+      ok(t) && ok(JSON.stringify(j, null, 2)) && ok(`'${t}'`) && ok(JSON.stringify(t)) && ok(Buffer.from(t).toString('base64')) && ok(t.replace(/\\n/g, '\n'))
+      && readSa('{oops').error === 'invalid-json' && readSa(t.slice(0, 40)).error === 'invalid-json' && readSa('').error === 'missing');
+  }
+
+  {
+    // v1.105.1: no WebView tap flash on Android; tabs and buttons can't be text-selected by a long press.
+    const tap = await aip.evaluate(() => {
+      const cs = (el) => el ? getComputedStyle(el) : null;
+      const tab = document.getElementById('tabbtn-flow');
+      const btn = document.querySelector('button');
+      return {
+        html: cs(document.documentElement).webkitTapHighlightColor,
+        tab: cs(tab).webkitTapHighlightColor, tabSel: cs(tab).userSelect,
+        btn: cs(btn).webkitTapHighlightColor, btnSel: cs(btn).userSelect,
+        input: cs(document.querySelector('input[type="text"], input[type="number"], textarea'))?.userSelect,
+      };
+    });
+    const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+    check('v1.105.1: no blue tap highlight anywhere (html, tabs, buttons inherit transparent); tabs and buttons are not text-selectable; inputs still are',
+      clear(tap.html) && clear(tap.tab) && clear(tap.btn) && tap.tabSel === 'none' && tap.btnSel === 'none' && tap.input !== 'none',
+      JSON.stringify(tap));
+  }
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -18481,6 +19341,9 @@ check('the brand catalogue makes no network calls at all',
       const afterRace = await andSub();
 
       // A purchase Google still lists as unacknowledged is acknowledged by the server.
+      // The RTDN above stored "expired" at its own check time; a verify in the same
+      // millisecond rightly loses to it (newest store event wins), so step past it first.
+      while (Date.now() <= Number(afterRace?.storeEventAt || 0)) await new Promise((r) => setTimeout(r, 2));
       playTruth = { ...truth('SUBSCRIPTION_STATE_ACTIVE', Date.now() + 30 * 86400000), acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING' };
       const vAck = await callAiApi({ op: 'verify-sub', ip: nextIp(), body: { platform: 'android', plan: 'duitful_ai', purchaseToken: playToken } });
       const acksAfterPending = ackCalls;
@@ -18702,6 +19565,7 @@ check('the brand catalogue makes no network calls at all',
 
   for (const reduced of [false, true]) {
     const kCtx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await kCtx.addInitScript(() => { window.DUITFUL_SETUP = true; });
     const kp = await kCtx.newPage();
     const kErr = [];
     kp.on('pageerror', (e) => kErr.push(e.message));
@@ -18714,42 +19578,59 @@ check('the brand catalogue makes no network calls at all',
     const ob = await kp.evaluate(async () => {
       const wait = (ms) => new Promise((res) => setTimeout(res, ms));
       const out = {};
-      if (!document.getElementById('onboard-dialog').open) openOnboard();
       await wait(150);
-      const k = (n) => document.querySelector(`#onboard-dialog [data-onboard-step="${n}"] .onboard-kira svg.kira`);
-      const head1 = document.querySelector('[data-onboard-step="1"] .onboard-head');
-      out.s1 = !!k(1) && k(1).classList.contains('kira--happy') && k(1).classList.contains('is-waving') && !!head1.querySelector('#onboard-title');
-      const inp = document.getElementById('onboard-income').getBoundingClientRect();
-      const kr = k(1).getBoundingClientRect();
+      const k = (p) => document.querySelector(`#setup-dialog [data-setup-page="${p}"] .setup-kira svg.kira`);
+      const next = () => document.getElementById('setup-next').click();
+      const none = () => document.getElementById('setup-none').click();
+      out.open = document.getElementById('setup-dialog').open && setupPage === 'name';
+      const head = document.querySelector('[data-setup-page="name"] .setup-head');
+      out.s1 = !!k('name') && k('name').classList.contains('kira--happy') && k('name').classList.contains('is-waving') && !!head.querySelector('#setup-title-name');
+      const inp = document.getElementById('setup-name').getBoundingClientRect();
+      const kr = k('name').getBoundingClientRect();
       out.inputAboveKeyboard = inp.bottom <= innerHeight - 336;
       out.kiraNotOverInput = kr.bottom <= inp.top || kr.top >= inp.bottom;
-      document.getElementById('onboard-income').value = '4500';
-      document.querySelector('[data-onboard-step="1"] [data-onboard="next"]').click();
-      await wait(100);
-      out.s2 = !!k(2) && k(2).classList.contains('kira--proud');
-      document.querySelector('[data-onboard-step="2"] [data-onboard="next"]').click();
-      await wait(100);
-      out.s3 = !!k(3) && k(3).classList.contains('kira--happy');
-      out.neverWorried = !document.querySelector('#onboard-dialog svg.kira--worried');
-      out.onePerStep = [1, 2, 3, 4].every((n) => document.querySelectorAll(`#onboard-dialog [data-onboard-step="${n}"] svg.kira`).length <= 1);
+      document.getElementById('setup-name').value = 'Kira test';
+      next(); await wait(100);
+      // Get started left the vault open: the passcode page comes next.
+      out.passPage = setupPage === 'passcode';
+      document.getElementById('setup-pass').value = '4826';
+      document.getElementById('setup-pass2').value = '4826';
+      next();
+      for (let i = 0; i < 60 && setupPage === 'passcode'; i++) await wait(100);
+      document.getElementById('setup-income').value = '4500';
+      out.s2 = !!k('income') && k('income').classList.contains('kira--happy');
+      next(); await wait(100);
+      out.s3 = !!k('bills') && k('bills').classList.contains('kira--proud');
+      none(); await wait(100);
+      out.s4 = !!k('debts') && k('debts').classList.contains('kira--happy');
       document.querySelector('[data-onboard-debt="card"]').click();
       await wait(50);
       document.querySelector('#onboard-debt-rows .onboard-debt-balance').value = '6000';
       document.querySelector('#onboard-debt-rows .onboard-debt-monthly').value = '400';
       document.querySelector('#onboard-debt-rows .onboard-debt-monthly').dispatchEvent(new Event('input', { bubbles: true }));
-      document.getElementById('onboard-debt-next').click();
-      await wait(150);
-      out.answerParty = !!k(4) && k(4).classList.contains('kira--party');
-      out.answerBurst = document.querySelectorAll('[data-onboard-step="4"] .onboard-kira .kira-burst i').length;
-      // Back to step 3, drop the debt: the answer is left-to-spend, proud Kira.
-      document.querySelector('[data-onboard-step="4"]').hidden = true;
-      onboardShowStep(3);
+      next(); await wait(100);
+      none(); await wait(100);     // goal: not now
+      next(); await wait(100);     // wallets: Cash
+      none(); await wait(100);     // paid back: not now
+      if (setupPage === 'perms') { next(); await wait(100); }
+      // Get more with Kira (1.104.0, Free): happy Kira, then Continue with Free.
+      out.kiraPage = setupPage === 'kira' && !!k('kira') && k('kira').classList.contains('kira--happy');
+      if (setupPage === 'kira') { next(); await wait(100); }
+      await wait(100);
+      out.atPlan = setupPage === 'plan';
+      out.answerParty = !!k('plan') && k('plan').classList.contains('kira--party');
+      out.answerBurst = document.querySelectorAll('[data-setup-page="plan"] .setup-kira .kira-burst i').length;
+      out.neverWorried = !document.querySelector('#setup-dialog svg.kira--worried');
+      out.onePerStep = [...document.querySelectorAll('#setup-dialog .setup-page')].every((p) => p.querySelectorAll('svg.kira').length <= 1);
+      // Back to debts, drop the debt: the answer is left-to-spend, proud Kira.
+      setupShow('debts');
       document.getElementById('onboard-debt-rows').innerHTML = '';
-      onboardSyncDebtStep();
-      document.getElementById('onboard-debt-next').click();
-      await wait(150);
-      out.answerProud = !!k(4) && k(4).classList.contains('kira--proud');
-      closeOnboard();
+      onboardSyncDebtStep(); setupSyncFoot();
+      none(); await wait(100);
+      setupShow('plan'); await wait(150);
+      out.answerProud = !!k('plan') && k('plan').classList.contains('kira--proud');
+      next(); await wait(150);       // Start using Duitful
+      out.finished = !document.getElementById('setup-dialog').open && state.onboard.done;
       return out;
     });
     await kp.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
@@ -18923,9 +19804,9 @@ check('the brand catalogue makes no network calls at all',
 
     const tag = reduced ? 'reduced motion' : 'motion';
     if (!reduced) {
-      check('Kira (1.75.0): first run — happy waving Kira beside the income question (field above a 336px keyboard), proud on bills, happy on debts (never worried), party with a burst for a debt-free date, proud for left-to-spend',
-        ob.s1 && ob.inputAboveKeyboard && ob.kiraNotOverInput && ob.s2 && ob.s3 && ob.neverWorried && ob.onePerStep
-        && ob.answerParty && ob.answerBurst >= 20 && ob.answerProud, JSON.stringify(ob));
+      check('Kira (1.75.0): first run — happy waving Kira beside the name question (field above a 336px keyboard), happy on income, proud on bills, happy on debts (never worried), party with a burst for a debt-free date, proud for left-to-spend',
+        ob.open && ob.passPage && ob.s1 && ob.inputAboveKeyboard && ob.kiraNotOverInput && ob.s2 && ob.s3 && ob.s4 && ob.neverWorried && ob.onePerStep
+        && ob.kiraPage && ob.atPlan && ob.answerParty && ob.answerBurst >= 20 && ob.answerProud && ob.finished, JSON.stringify(ob));
       const lx = Number((/translate\(([-\d.]+)px/.exec(eyesLeft) || [])[1]);
       const rx = Number((/translate\(([-\d.]+)px/.exec(eyesRight) || [])[1]);
       check('Kira (1.75.0): the eyes follow a tap (left, then right, at most 1.6 units) and ease back to centre',
@@ -20929,6 +21810,8 @@ check('the brand catalogue makes no network calls at all',
       live: document.getElementById('voice-hold-live').textContent,
       ariaHidden: ['voice-hold-cancel', 'voice-hold-save', 'voice-hold-mic'].every((id) => document.getElementById(id).getAttribute('aria-hidden') === 'true'),
       bubbleLabel: document.getElementById('kira-bubble').getAttribute('aria-label'),
+      noSelect: document.documentElement.classList.contains('no-select-hold')
+        && ['user-select', '-webkit-user-select'].some((k) => getComputedStyle(dlg).getPropertyValue(k) === 'none'),
     };
   });
   const micC = centre(t1.mic);
@@ -20941,6 +21824,26 @@ check('the brand catalogue makes no network calls at all',
   await hp.waitForTimeout(80);
   holding.saveOver = await hp.evaluate(() => document.getElementById('voice-hold-save').classList.contains('is-over'));
   await hp.mouse.up();
+  holding.selectBack = await hp.evaluate(() => !document.documentElement.classList.contains('no-select-hold'));
+  {
+    const css = readFileSync(path.join(REPO_ROOT, 'app/styles.css'), 'utf8');
+    const vjs = readFileSync(path.join(REPO_ROOT, 'app/voice.js'), 'utf8');
+    check('v1.102.3: holding the bubble, Cancel and Save spring out of the mic (from its centre) and the hint fades in; reduced motion has no entrance',
+      /@keyframes voice-hold-target-in/.test(css) && /\.voice-hold\.is-entering \.voice-hold-target \{\s*animation: voice-hold-target-in/.test(css)
+        && /--from-dx/.test(vjs) && /classList\.add\("is-entering"\)/.test(vjs)
+        && !/prefers-reduced-motion: reduce\)[^}]*voice-hold\.is-entering/.test(css), '');
+  }
+  {
+    const sw = readFileSync(path.join(REPO_ROOT, 'native/duitful-kit/ios/Sources/DuitfulKitPlugin/DuitfulSpeech.swift'), 'utf8');
+    const startBody = sw.slice(sw.indexOf('func start(lang:'), sw.indexOf('private func startAudio('));
+    check('v1.102.4: iPhone speech switches the audio session and engine on and off on its own queue, never the main thread (a blocked main thread froze the stage animations)',
+      /audioQueue = DispatchQueue\(label:/.test(sw) && /audioQueue\.async/.test(startBody)
+        && !/setActive|setCategory|engine\.start\(\)/.test(startBody)
+        && /private func stopAudio\(ending req: SFSpeechAudioBufferRecognitionRequest\?, deactivate: Bool = false\) \{\s*audioQueue\.async/.test(sw)
+        && /stopAudio\(ending: request, deactivate: true\)/.test(sw) && /localeCache\[wanted\] = r\.locale\.identifier/.test(sw), '');
+  }
+  check('v1.102.1: while the bubble is held nothing on the page can be selected (no iOS selection boxes or magnifier); letting go gives selection back',
+    holding.noSelect === true && holding.selectBack === true, JSON.stringify({ noSelect: holding.noSelect, selectBack: holding.selectBack }));
   await hp.waitForTimeout(700);
   const saved1 = await hp.evaluate(() => ({
     closed: !document.getElementById('voice-dialog').open,
@@ -21709,7 +22612,7 @@ check('the brand catalogue makes no network calls at all',
     kRes.askChips.join() === 'This month,Last month' && kRes.secondQ === 'Last month' && /Kira asked: This month or last month\? Options: This month \/ Last month/.test(kRes.secondHist)
     && kRes.oldChipsGone && kRes.typedReply === 'yes' && kRes.steerCloud
     && kRes.turns <= 10 && kRes.turns >= 9 && kRes.maxHist <= 8 && kRes.wiped
-    && /money in Duitful/.test(kRes.steerLocal) && /spent/.test(kRes.moneyLocal),
+    && /money in Duitful/.test(kRes.steerLocal) && /spent|Nothing logged/.test(kRes.moneyLocal),
     JSON.stringify(kRes));
   check('v1.99.0: through the real aiCloudRun (fetch stubbed) the phone keeps a good `ask` / `clarify` and drops one with an unsent number or an unknown wallet; a few words with no amount are answered on the phone',
     kRes.realAskChips === 'This month,Last month' && kRes.realBadAsk === 0
@@ -21768,8 +22671,16 @@ check('the brand catalogue makes no network calls at all',
     const over = (el) => el.scrollWidth > el.clientWidth + 1;
     if (over(dlg)) bad.push('dialog');
     const dr = dlg.getBoundingClientRect();
-    for (const el of dlg.querySelectorAll('h2, .welcome2-skip, .welcome2-line, .welcome2-next, .welcome2-dots')) {
+    for (const el of dlg.querySelectorAll('h2, .welcome2-skip, .welcome2-line, .welcome2-next, .welcome2-dots, .kira-benefit, .welcome2-trial, .welcome2-upsell')) {
       if (over(el)) bad.push(el.className || el.tagName);
+    }
+    const card = dlg.querySelector('[data-welcome2-card]:not([aria-hidden])');
+    if (card) {
+      const cr = card.getBoundingClientRect();
+      for (const el of card.querySelectorAll('.kira-benefit')) {
+        const r = el.getBoundingClientRect();
+        if (r.left < cr.left - 1 || r.right > cr.right + 1) bad.push('benefit-out');
+      }
     }
     for (const el of dlg.querySelectorAll('.welcome2-head > *, .welcome2-next, .welcome2-dots')) {
       const r = el.getBoundingClientRect();
@@ -21816,8 +22727,8 @@ check('the brand catalogue makes no network calls at all',
     A.fresh.key === 'x' && !A.fresh.open && !A.fresh.reopened
     && first.open && first.role && !first.whatsNew && first.seen && first.key === 'x' && first.kira && first.todayKira
     && !first.menuHint && first.menuHintKey === 'x' && !first.menuHintAgain && !first.nudge && first.nudgeKept && !first.chip
-    && first.lines.join('|') === 'Meet Kira, your money helper|Just tap or talk|Everything else is in ☰'
-    && first.dots.length === 3 && first.dots.every(Boolean),
+    && first.lines.join('|') === 'Meet Kira, your money helper|Just tap or talk|Everything else is in ☰|What Pro and Kira AI+ add'
+    && first.dots.length === 4 && first.dots.every(Boolean),
     JSON.stringify({ fresh: A.fresh, first }));
   // Card 1 per person: never trialled (phone app) / trial used / Pro taste /
   // on trial / AI+, plus the web (no trial button: no cloud Kira on a web trial).
@@ -21827,7 +22738,10 @@ check('the brand catalogue makes no network calls at all',
     const snap = () => {
       welcome2Fill();
       return { tier: kiraTier(), paidLine: vis('welcome2-sub-paid'), freeLine: vis('welcome2-sub-free'), status: txt('welcome2-status'),
-        trial: txt('welcome2-trial'), upsell: txt('welcome2-upsell') };
+        trial: txt('welcome2-trial'), upsell: txt('welcome2-upsell'), plusStatus: txt('welcome2-plus-status'),
+        // Card 1 never carries an offer (1.104.0): it lives on card 4.
+        card1Offer: [...document.querySelectorAll('[data-welcome2-card="0"] button')].some((b) => !b.hidden),
+        benefits: [...document.querySelectorAll('#welcome2-benefits .kira-benefit')].map((b) => b.dataset.benefit) };
     };
     const keep = { cap: window.Capacitor, pro: state.pro, trial: state.proTrialStartedAt, sub: state.aiSub };
     const reset = () => { state.pro = false; state.proTrialStartedAt = 0; state.aiSub = null; };
@@ -21867,12 +22781,15 @@ check('the brand catalogue makes no network calls at all',
     return out;
   });
   const O = offers;
-  check('v1.100.0 welcome card 1: never trialled in the phone app shows "Try Kira free for 14 days", which starts the trial only on tap (then "Kira is on — 14 days left"); the web shows no trial button',
+  check('v1.104.0 welcome card 4: never trialled in the phone app shows "Try Kira free for 14 days", which starts the trial only on tap (then "Kira is on — 14 days left" on cards 1 and 4); the web shows no trial button; card 1 never offers anything',
     O.never.trial === 'Try Kira free for 14 days' && !O.never.upsell && !O.never.status && O.never.freeLine && O.notStarted
     && O.startedOnTap && O.afterTap.tier === 'trial' && O.afterTap.status === 'Kira is on — 14 days left' && !O.afterTap.trial
+    && O.afterTap.plusStatus === 'Kira is on — 14 days left'
+    && [O.web, O.never, O.afterTap, O.used, O.usedServer, O.pro, O.onTrial, O.aiplus].every((x) => !x.card1Offer)
+    && /^chat,limits,(backup,)?more$/.test(O.web.benefits.join(','))
     && !O.web.trial && O.web.upsell.includes('Get Kira AI+') && O.web.upsell.includes(O.want),
     JSON.stringify(O));
-  check('v1.100.0 welcome card 1: a used trial (on the phone or per the server) gets no trial button, only a quiet "Get Kira AI+" with the AI+ price',
+  check('v1.104.0 welcome card 4: a used trial (on the phone or per the server) gets no trial button, only a quiet "Get Kira AI+" with the AI+ price',
     !O.used.trial && O.used.upsell.includes('Get Kira AI+') && O.used.upsell.includes(O.want) && O.used.freeLine && !O.used.paidLine
     && !O.usedServer.trial && O.usedServer.upsell.includes('Get Kira AI+'),
     JSON.stringify({ used: O.used, usedServer: O.usedServer }));
@@ -21906,19 +22823,55 @@ check('the brand catalogue makes no network calls at all',
   const n4 = await A.p.evaluate(state1);
   // A swipe: the snap track scrolls to the last card, dots and button follow.
   const box = await A.p.locator('#welcome2-track').boundingBox();
-  await A.p.evaluate(() => { const t = document.getElementById('welcome2-track'); t.scrollTo({ left: t.clientWidth * 2, behavior: 'auto' }); });
+  await A.p.evaluate(() => { const t = document.getElementById('welcome2-track'); t.scrollTo({ left: t.clientWidth * 3, behavior: 'auto' }); });
   await A.p.waitForTimeout(400);
   const n5 = await A.p.evaluate(state1);
   await A.p.click('#welcome2-next');
   await A.p.waitForTimeout(300);
   const n6 = await A.p.evaluate(state1);
-  check('v1.100.0 welcome: Next, → / ←, the dots and a swipe move between the 3 cards (dots and the hidden cards follow); the last card says Got it and closes',
+  check('v1.104.0 welcome: Next, → / ←, the dots and a swipe move between the 4 cards on Free (dots and the hidden cards follow); the last card says Got it and closes',
     n1.cur === 1 && n1.shown === '1' && n1.next === 'Next'
-    && n2.cur === 2 && n2.next === 'Got it'
+    && n2.cur === 2 && n2.next === 'Next'
     && n3.cur === 1 && n4.cur === 0 && n4.shown === '0'
-    && n5.cur === 2 && n5.shown === '2' && n5.next === 'Got it'
+    && n5.cur === 3 && n5.shown === '3' && n5.next === 'Got it'
     && !n6.open && !!box,
     JSON.stringify({ n1, n2, n3, n4, n5, n6 }));
+  // Pro / trial / AI+: three cards, no card 4, no fourth dot; End lands on
+  // card 3 (Got it). Free with a used trial: card 4 with no trial button.
+  const paidCards = await A.p.evaluate(async () => {
+    const dlg = document.getElementById('welcome2-dialog');
+    const keep = { pro: state.pro, trial: state.proTrialStartedAt, sub: state.aiSub };
+    const look = async (set) => {
+      state.pro = false; state.proTrialStartedAt = 0; state.aiSub = null;
+      set();
+      welcome2Open();
+      welcome2Go(welcome2Count() - 1, true);
+      await new Promise((r) => setTimeout(r, 120));
+      const out = {
+        count: welcome2Count(),
+        card4: !document.getElementById('welcome2-card-plus').hidden,
+        dot4: !dlg.querySelector('[data-welcome2-dot="3"]').hidden,
+        next: document.getElementById('welcome2-next').textContent.trim(),
+        labels: [...dlg.querySelectorAll('[data-welcome2-dot]:not([hidden])')].map((d) => d.getAttribute('aria-label')).join('|'),
+        trial: !document.getElementById('welcome2-trial').hidden,
+      };
+      dlg.close();
+      return out;
+    };
+    const res = {};
+    res.pro = await look(() => { state.pro = true; });
+    res.trial = await look(() => { state.proTrialStartedAt = Date.now() - 86400000; });
+    res.aiplus = await look(() => { state.aiSub = { active: true, expiresAt: Date.now() + 20 * 86400000 }; });
+    res.used = await look(() => { state.proTrialStartedAt = Date.now() - 20 * 86400000; });
+    state.pro = keep.pro; state.proTrialStartedAt = keep.trial; state.aiSub = keep.sub;
+    return res;
+  });
+  check('v1.104.0 welcome card 4: hidden for Pro, a trial and AI+ (three cards and dots, "Card 3 of 3", Got it on card 3); a used trial on Free sees card 4 without a trial button',
+    ['pro', 'trial', 'aiplus'].every((k) => paidCards[k].count === 3 && !paidCards[k].card4 && !paidCards[k].dot4 && paidCards[k].next === 'Got it'
+      && paidCards[k].labels === 'Card 1 of 3|Card 2 of 3|Card 3 of 3')
+    && paidCards.used.count === 4 && paidCards.used.card4 && paidCards.used.dot4 && !paidCards.used.trial
+    && paidCards.used.labels === 'Card 1 of 4|Card 2 of 4|Card 3 of 4|Card 4 of 4',
+    JSON.stringify(paidCards));
 
   // 3) Escape and Skip close it; safe area respected.
   const closeWays = await A.p.evaluate(() => {
@@ -21942,7 +22895,9 @@ check('the brand catalogue makes no network calls at all',
     closeWays.safe && closeWays.skipClosed && closeWays.reopened && escClosed, JSON.stringify({ closeWays, escClosed }));
 
   // 4) A later session: never twice, no What's new, the "New" chips appear
-  //    (Kira chat first, landing on the bubble), and no menu hint.
+  //    (Kira chat first, landing on the bubble), and no menu hint. The newer
+  //    Edit Home chip (1.101.0) is checked in its own block.
+  await A.p.evaluate(() => markNewFeatureSeen('edit-home'));
   await A.p.reload();
   await A.p.waitForFunction(() => document.getElementById('lock')?.hidden, null, { timeout: 20000 });
   await A.p.waitForTimeout(1500);
@@ -21996,12 +22951,26 @@ check('the brand catalogue makes no network calls at all',
     const C = await preUser(o);
     const res = { o };
     res.open = await C.p.evaluate(() => document.getElementById('welcome2-dialog').open);
-    for (let i = 0; i < 3; i++) {
+    const cards = await C.p.evaluate(() => welcome2Count());
+    res.cards = cards;
+    for (let i = 0; i < cards; i++) {
       await C.p.evaluate((i) => welcome2Go(i, true), i);
       await C.p.waitForTimeout(150);
       const f = await C.p.evaluate(fits);
       if (f.bad.length || f.pageOverflow) res['card' + i] = f;
     }
+    // Card 4 in the phone app, with "Try Kira free for 14 days".
+    res.appTrial = await C.p.evaluate((fitsSrc) => {
+      const keepCap = window.Capacitor;
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+      welcome2Fill();
+      welcome2Go(3, true);
+      const shown = !document.getElementById('welcome2-trial').hidden;
+      const f = (0, eval)(`(${fitsSrc})`)();
+      window.Capacitor = keepCap;
+      welcome2Fill();
+      return { shown, bad: f.bad, pageOverflow: f.pageOverflow };
+    }, fits.toString());
     res.anim = await C.p.evaluate(() => [...document.querySelectorAll('#welcome2-dialog .welcome2-track *')].filter((el) => el.getAnimations().length).length);
     res.colors = await C.p.evaluate(() => {
       const cs = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
@@ -22040,7 +23009,8 @@ check('the brand catalogue makes no network calls at all',
   check('v1.100.0 welcome: reduced motion shows static pictures (no animations in the cards)',
     ms.open && ms.anim === 0, JSON.stringify(ms));
   check('v1.100.0 welcome: nothing overflows at 360px in Malay, Chinese and English (every card)',
-    looks.every((r) => r.open && !r.card0 && !r.card1 && !r.card2)
+    looks.every((r) => r.open && r.cards === 4 && !r.card0 && !r.card1 && !r.card2 && !r.card3
+      && r.appTrial.shown && !r.appTrial.bad.length && !r.appTrial.pageOverflow)
     && ms.title === 'Selamat datang ke Duitful 2.0' && zh.title === '欢迎来到 Duitful 2.0',
     JSON.stringify(looks));
   check('v1.100.0 welcome: dark and Pastel take their own token colours',
@@ -22091,7 +23061,7 @@ check('the brand catalogue makes no network calls at all',
   check('v1.100.0: no page errors in the welcome / lapsed suite', wErr.length === 0, JSON.stringify(wErr));
 }
 
-// ── v1.101.0: rating flow — stars first; 4-5 → store, 1-3 → private note emailed to the owner ──
+// ── v1.106.0: rating flow — stars first; 4-5 → store, 1-3 → private note emailed to the owner ──
 {
   const rCtx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const rp = await rCtx.newPage();
@@ -22233,11 +23203,685 @@ check('the brand catalogue makes no network calls at all',
     globalThis.fetch = realFetchF;
     for (const [k, v] of Object.entries(prevEnvF)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
-  check('v1.101.0 server: feedback emails the owner (reply-to = the person, words HTML-escaped), refuses 4-5 stars, empty, bad email and GET, reports a failed send, and rate-limits',
+  check('v1.106.0 server: feedback emails the owner (reply-to = the person, words HTML-escaped), refuses 4-5 stars, empty, bad email and GET, reports a failed send, and rate-limits',
     fb.good.status === 200 && fb.mail && fb.mail.to[0] === 'owner@example.com' && fb.mail.reply_to === 'me@example.com'
       && /2\/5/.test(fb.mail.subject) && fb.mail.html.includes('&lt;b&gt;Bug&lt;/b&gt;') && !fb.mail.html.includes('<b>Bug</b>')
       && fb.hi.status === 400 && fb.empty.status === 400 && fb.badMail.status === 400 && fb.get.status === 405
       && fb.down.status === 503 && fb.last.status === 429, JSON.stringify({ ...fb, mail: undefined }));
+}
+
+/* ── Customisable Home cards (1.101.0, home-cards.js) ───────────────────────
+   The default Home is exactly the 1.100.0 glance until the person edits it;
+   every optional card shows its own tab's figure, hides it with amounts off
+   and opens its tab; ↑ / ↓ / remove / reset; the layout lives in the vault,
+   survives a reload and a CSV round trip; a long press opens the sheet and
+   holding Kira on Home is still Talk. */
+{
+  const hErr = [];
+  const HOME_ORDER_1100 = ['feature-spot-bar', 'trial-banner', 'kira-recap-card', 'update-banner', 'kira-greet', 'empty-welcome', 'home-hero',
+    'pending-card', 'today-card', 'upcoming-card', 'home-cats', 'rs-home', 'stmt-nudge', 'setup-finish', 'reminder-ask', 'capture-intro', 'tax-intro', 'ai-intro', 'home-edit-row'];
+  const openH = async (vp = { width: 390, height: 844 }, init) => {
+    const ctx = await b.newContext({ viewport: vp, acceptDownloads: true });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => hErr.push(e.message));
+    p.on('dialog', (d) => d.accept());
+    if (init) await p.addInitScript(init.fn, init.arg);
+    await p.goto(`${BASE}/app/index.html`);
+    await p.waitForTimeout(500);
+    await p.click('#btn-start-open');
+    await p.waitForTimeout(1200);
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+    return { ctx, p };
+  };
+  const settle = async (p) => { await p.waitForTimeout(1300); await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach((d) => d.close())); };
+  const order = () => [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey);
+  const SEED = () => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const m0 = currentMonthISO(), m1 = shiftMonth(m0, -1);
+    const d = (m, day) => `${m}-${String(day).padStart(2, '0')}`;
+    state.currency = 'MYR';
+    state.debts.push({ id: 'hd1', name: 'Visa Platinum', balance: 4200, apr: 18, minPayment: 250, dueDay: 20, kind: 'standard' });
+    state.debts.push(coerceDebt({ id: 'hd2', name: 'Car financing', balance: 28000, apr: 0, minPayment: 700, dueDay: 1, kind: 'islamic', contract: 'murabahah', principal: 40000, totalProfit: 8000, tenureMonths: 72 }));
+    state.savings.push({ id: 'hg1', createdAt: Date.now(), name: 'Emergency fund', target: 10000, current: 3800 });
+    state.savings.push({ id: 'hg2', createdAt: Date.now(), name: 'Raya trip', target: 3000, current: 900 });
+    state.budgetPools.push({ id: 'hp1', name: 'Makan', limit: 800, color: POOL_COLORS[1], active: true, rollover: false, monthlyLimits: {}, createdAt: Date.now() - 90 * 864e5 });
+    walletSave({ name: 'Maybank', type: 'bank', provider: 'maybank', opening: 2400, openingDate: d(m1, 1) });
+    walletSave({ name: 'Touch n Go', type: 'ewallet', opening: 120, openingDate: d(m1, 1) });
+    for (const m of [m1, m0]) {
+      state.income.push({ id: uid(), name: 'Salary', amount: 6200, month: m, day: 25, repeatNext: true });
+      state.expenses.push({ id: uid(), name: 'Rent', amount: 1400, month: m, day: 28, repeatNext: true });
+    }
+    const ent = (o) => { const e = { id: uid(), createdAt: Date.now(), note: '', ...o }; state.dailyExpenses.push(e); return e; };
+    ent({ kind: 'expense', date: d(m0, 1), amount: 230, category: 'Groceries', note: 'Lotus', budgetPoolId: 'hp1', budgetPoolName: 'Makan' });
+    ent({ kind: 'expense', date: d(m1, 1), amount: 300, category: 'Groceries', note: 'Lotus' });
+    const bill = ent({ kind: 'expense', date: d(m0, 1), amount: 90, category: 'Food', note: 'Dinner' });
+    splitOutList().push(coerceSplitOut({ id: 'hs1', kind: 'split', title: 'Dinner', date: d(m0, 1), total: 90, expenseId: bill.id,
+      people: [{ id: splitShortId(), name: 'Siti', amount: 30, status: 'open', repayments: [] }, { id: splitShortId(), name: 'Ali', amount: 30, status: 'open', repayments: [] }] }));
+    state.investments.push(coerceInvestment({ name: 'ASB', kind: 'balance', account: 'ASB', balance: 5000, valuations: [], flows: [] }));
+    const t = taxState(); t.enabled = true; t.pack = 'MYS'; t.year = new Date().getFullYear();
+    t.claims.push({ id: uid(), relief: 'lifestyle', sub: '', amount: 1200, date: d(m0, 1), entryId: '', note: 'laptop', receiptId: '', docIds: [] });
+    t.figures[String(t.year)] = { pcb: 3000, epf: 7920, income: 74400 };
+    state.tax = coerceTax(t);
+    state.streak = { ...coerceStreak(state.streak), enabled: true };
+    save(); renderAll();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  };
+
+  // 1) Default Home: the 1.100.0 order, untouched, for a fresh vault and for
+  //    an existing vault with no homeLayout key.
+  const A = await openH();
+  const fresh = await A.p.evaluate(order);
+  await A.p.evaluate(SEED);
+  await settle(A.p);
+  const seeded = await A.p.evaluate(() => {
+    const keep = JSON.parse(JSON.stringify(state));
+    delete keep.homeLayout;
+    const coerced = coerceState(keep).homeLayout;
+    return { order: [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey), layout: state.homeLayout, coerced,
+      dyn: document.querySelectorAll('[data-home-dyn]').length, off: document.querySelectorAll('.home-off').length,
+      editBtn: !!document.getElementById('btn-edit-home') && getComputedStyle(document.getElementById('home-edit-row')).display !== 'none' };
+  });
+  check('v1.101.0 Home cards: the default Home keeps the 1.100.0 order exactly (banners, welcome, balance, pending, Today, Upcoming, Top spending, then the notices) for a fresh vault and a vault with data, with Edit Home last',
+    JSON.stringify(fresh) === JSON.stringify(HOME_ORDER_1100) && JSON.stringify(seeded.order) === JSON.stringify(HOME_ORDER_1100) && seeded.editBtn,
+    JSON.stringify({ fresh, seeded: seeded.order }));
+  check('v1.101.0 Home cards: an existing vault without homeLayout loads as the default (null), with no extra card and nothing hidden',
+    seeded.layout === null && seeded.coerced === null && seeded.dyn === 0 && seeded.off === 0, JSON.stringify(seeded));
+  const coerce = await A.p.evaluate(() => ({
+    junk: [coerceHomeLayout('x'), coerceHomeLayout({ v: 1 }), coerceHomeLayout([])],
+    noHero: coerceHomeLayout({ v: 1, cards: [{ id: 'debts' }, { id: 'nope' }, { id: 'debts' }, { id: 'goal', opts: { goalId: 'a' } }, { id: 'goal', opts: { goalId: 'a' } }, { id: 'goal', opts: { goalId: 'b' } }] }),
+  }));
+  check('v1.101.0 Home cards: coerce drops unknown ids and repeats, keeps one card per goal, puts the balance back when missing; anything unreadable is the default',
+    coerce.junk.every((x) => x === null) && JSON.stringify(coerce.noHero.cards) === JSON.stringify([{ id: 'hero' }, { id: 'debts' }, { id: 'goal', opts: { goalId: 'a' } }, { id: 'goal', opts: { goalId: 'b' } }]),
+    JSON.stringify(coerce));
+
+  // 2) Add every optional card through the sheet.
+  await A.p.click('#btn-edit-home');
+  await A.p.waitForTimeout(200);
+  const sheet0 = await A.p.evaluate(() => ({
+    open: document.getElementById('home-edit-dialog').open,
+    rows: [...document.querySelectorAll('#home-edit-list [data-home-row]')].map((r) => r.dataset.homeRow),
+    heroRemove: !!document.querySelector('#home-edit-list [data-home-row="hero"] [data-home-act="remove"]'),
+    otherRemove: document.querySelectorAll('#home-edit-list [data-home-act="remove"]').length,
+    resetHidden: document.getElementById('home-edit-reset').hidden,
+  }));
+  check('v1.101.0 Edit Home: the sheet lists the four default cards with ↑ / ↓; the balance has no remove button, the others do; Reset hides while Home is the default',
+    sheet0.open && JSON.stringify(sheet0.rows) === '["hero","today","upcoming","cats"]' && !sheet0.heroRemove && sheet0.otherRemove === 3 && sheet0.resetHidden, JSON.stringify(sheet0));
+  for (const id of ['tax', 'debts', 'goal', 'report', 'wallets', 'pools', 'streak', 'owed', 'networth']) {
+    await A.p.click(`#home-edit-add [data-home-add="${id}"]`);
+    await A.p.waitForTimeout(80);
+  }
+  await A.p.evaluate(() => document.getElementById('home-edit-dialog').close());
+  await A.p.evaluate(() => renderAll());
+  const figs = await A.p.evaluate(() => {
+    const card = (k) => document.querySelector(`#tab-dashboard > [data-home-key="${k}"]`);
+    const raw = (k) => (card(k)?.innerText || '').replace(/\s+/g, '');
+    // Whitespace-blind: money carries a no-break space.
+    const txt = (k) => ({ includes: (x) => raw(k).includes(String(x).replace(/\s+/g, '')) });
+    const year = taxYear();
+    const s = taxSummary(year);
+    const g = state.savings.find((x) => x.id === 'hg1');
+    const f = recapFacts();
+    const pool = state.budgetPools.find((p) => p.id === 'hp1');
+    const m = currentMonthISO();
+    const st = computeStreak(state);
+    const sp = splitTotals();
+    const net = savingsTotals().current + investmentsTotals().total + activeWallets().reduce((a, w) => a + walletBalance(w), 0) - debtTotals(state.debts).total;
+    return {
+      layout: state.homeLayout.cards.map((c) => c.id),
+      tax: txt('tax').includes(fmtMoney(s.claimedTotal)) && txt('tax').includes(taxDateLabel(taxFilingFor(year).deadline)),
+      debts: txt('debts').includes(document.getElementById('hero-debt-glance-total').textContent) && txt('debts').includes(debtFreeEtaText())
+        && document.getElementById('hero-debt-glance-meta').textContent.includes(debtFreeEtaText()),
+      goal: txt('goal:hg1').includes(fmtMoney(g.current)) && txt('goal:hg1').includes('38%') && txt('goal:hg1').includes(g.name),
+      report: card('report')?.querySelector('.recap-text')?.textContent === recapTemplate(f),
+      wallets: activeWallets().every((w) => txt('wallets').includes(w.name) && txt('wallets').includes(fmtMoney(walletBalance(w)))),
+      pools: txt('pools').includes(fmtMoney(effectiveLimit(pool, m) - poolUsageInMonth(pool.id, m))),
+      streak: txt('streak').includes(trn(st.current, '{n} day', '{n} days')),
+      owed: txt('owed').includes(fmtMoney(sp.owedToYou)) && sp.owedToYou === 60,
+      networth: txt('networth').includes(fmtMoney(net)),
+      kira: [...document.querySelectorAll('[data-home-dyn] svg.kira')].length,
+      noForms: document.querySelectorAll('[data-home-dyn] input, [data-home-dyn] form').length,
+      after: [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey),
+    };
+  });
+  check('v1.101.0 Home cards: Tax, Debts, Goal, Report, Wallets, Pools, Streak, Who owes you and Net worth show the same figures as their own tabs (tax claimed + filing deadline, the hero\'s debt total and debt-free date, the goal\'s progress, the recap template, every wallet balance, the pool\'s left, the streak, the open split total, savings + investments + wallets − debts)',
+    ['tax', 'debts', 'goal', 'report', 'wallets', 'pools', 'streak', 'owed', 'networth'].every((k) => figs[k] === true), JSON.stringify(figs));
+  check('v1.101.0 Home cards: the new cards sit after Top spending and before the notices, with no Kira and no form on them',
+    JSON.stringify(figs.after.slice(0, 11)) === JSON.stringify(HOME_ORDER_1100.slice(0, 11))
+    && figs.after.indexOf('networth') < figs.after.indexOf('rs-home') && figs.after.indexOf('tax') > figs.after.indexOf('home-cats') && figs.kira === 0 && figs.noForms === 0,
+    JSON.stringify(figs.after));
+  // Hidden amounts.
+  const leaks = await A.p.evaluate(() => {
+    document.body.classList.add('private');
+    const MONEY = /RM\s? ?[\d,]+\.\d{2}/;
+    const found = [];
+    for (const root of document.querySelectorAll('#tab-dashboard > [data-home-dyn]')) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walk.nextNode())) {
+        const txt = n.textContent.replace(/ /g, ' ').trim();
+        if (!MONEY.test(txt)) continue;
+        const el = n.parentElement;
+        if (!el.getClientRects().length) continue;
+        let a = el, blurred = false;
+        while (a && a !== document.body) { if (/blur\(/.test(getComputedStyle(a).filter || '')) { blurred = true; break; } a = a.parentElement; }
+        if (!blurred) found.push(root.dataset.homeKey + ' :: ' + txt.slice(0, 40));
+      }
+    }
+    document.body.classList.remove('private');
+    return found;
+  });
+  check('v1.101.0 Home cards: with amounts hidden no ringgit is legible on any new card', leaks.length === 0, JSON.stringify(leaks));
+  // Each card's tap opens its own tab (or the streak sheet).
+  const taps = await A.p.evaluate(async () => {
+    const want = { tax: 'tax', debts: 'debts', 'goal:hg1': 'savings', report: 'reports', wallets: 'savings', pools: 'flow', owed: 'debts', networth: 'savings' };
+    const out = {};
+    for (const [k, tab] of Object.entries(want)) {
+      document.getElementById('tabbtn-dashboard').click();
+      await new Promise((r) => setTimeout(r, 30));
+      document.querySelector(`#tab-dashboard > [data-home-key="${k}"] .card-head`).click();
+      await new Promise((r) => setTimeout(r, 30));
+      out[k] = document.getElementById('tab-' + tab).classList.contains('active');
+    }
+    document.getElementById('tabbtn-dashboard').click();
+    await new Promise((r) => setTimeout(r, 30));
+    document.querySelector('#tab-dashboard > [data-home-key="streak"] [data-home-open="streak"]').click();
+    out.streak = document.getElementById('streak-dialog').open;
+    document.getElementById('streak-dialog').close();
+    return out;
+  });
+  check('v1.101.0 Home cards: a tap on a card opens its tab (Tax, Debts, Savings, Reports, Monthly) and the streak card opens the streak sheet',
+    Object.values(taps).every(Boolean), JSON.stringify(taps));
+  // Tax off: one line that opens Tax.
+  const taxOff = await A.p.evaluate(() => {
+    taxState().enabled = false; renderAll();
+    const c = document.querySelector('#tab-dashboard > [data-home-key="tax"]');
+    const r = { text: c.innerText, btn: c.querySelector('[data-go-tab="tax"]')?.textContent };
+    taxState().enabled = true; save(); renderAll();
+    return r;
+  });
+  check('v1.101.0 Home cards: with tax tracking off the Tax card is one line and a "Start tracking tax" button to the Tax page',
+    /Not tracking tax relief yet/.test(taxOff.text) && taxOff.btn === 'Start tracking tax' && !/RM/.test(taxOff.text), JSON.stringify(taxOff));
+
+  // 3) ↑ / ↓ / remove / reset.
+  await A.p.evaluate(() => { document.getElementById('tabbtn-dashboard').click(); openHomeEdit(); });
+  await A.p.waitForTimeout(150);
+  const moves = await A.p.evaluate(() => {
+    const ids = () => state.homeLayout.cards.map((c) => c.id === 'goal' ? 'goal' : c.id);
+    const click = (key, act) => document.querySelector(`#home-edit-list [data-home-row="${key}"] [data-home-act="${act}"]`).click();
+    const dom = () => [...document.getElementById('tab-dashboard').children].filter((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none').map((el) => el.dataset.homeKey);
+    click('debts', 'up');
+    const up = ids().indexOf('debts') === ids().indexOf('tax') - 1;
+    const focusKept = document.activeElement?.dataset.homeAct === 'up' && document.activeElement?.dataset.key === 'debts';
+    click('today', 'down');
+    const down = ids().indexOf('today') === 2 && ids()[1] === 'upcoming';
+    click('debts', 'up'); click('debts', 'up'); click('debts', 'up'); click('debts', 'up');
+    const firstDebts = ids()[0] === 'debts';
+    const domFirst = dom()[0] === 'debts' && document.querySelector('#tab-dashboard > [data-home-key="debts"]').nextElementSibling.id === 'pending-card';
+    click('cats', 'remove');
+    const removed = !ids().includes('cats') && document.getElementById('home-cats').classList.contains('home-off') && getComputedStyle(document.getElementById('home-cats')).display === 'none';
+    renderHomeCats(); // its own render toggles hidden; it stays off
+    const staysOff = getComputedStyle(document.getElementById('home-cats')).display === 'none';
+    const backInAdd = !!document.querySelector('#home-edit-add [data-home-add="cats"]');
+    click('wallets', 'remove');
+    const dynGone = !document.querySelector('#tab-dashboard > [data-home-key="wallets"]');
+    const heroNoRemove = !document.querySelector('[data-home-row="hero"] [data-home-act="remove"]');
+    return { up, focusKept, down, firstDebts, domFirst, removed, staysOff, backInAdd, dynGone, heroNoRemove, live: document.getElementById('home-edit-live').textContent, ids: ids(), dom: dom() };
+  });
+  check('v1.101.0 Edit Home: ↑ / ↓ reorder live (focus stays on the button), a card moved first sits where the balance did; remove hides a built-in card for good (its own render can\'t bring it back), drops an optional one and offers it again under Add a card; the balance can\'t be removed',
+    Object.entries(moves).filter(([k]) => !['live', 'ids', 'dom'].includes(k)).every(([, v]) => v === true), JSON.stringify(moves));
+  // Persist across reload (vault).
+  const savedIds = await A.p.evaluate(() => JSON.stringify(state.homeLayout));
+  await A.p.waitForTimeout(400);
+  await A.p.reload();
+  await A.p.waitForTimeout(2000);
+  const reloaded = await A.p.evaluate(() => ({ layout: JSON.stringify(state.homeLayout),
+    dom: [...document.getElementById('tab-dashboard').children].filter((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none').map((el) => el.dataset.homeKey) }));
+  check('v1.101.0 Edit Home: the layout is saved in the vault and Home comes back the same after a reload',
+    reloaded.layout === savedIds && reloaded.dom[0] === 'debts' && !reloaded.dom.includes('cats') && !reloaded.dom.includes('wallets'), JSON.stringify({ savedIds, reloaded }));
+  // CSV export → import into a fresh profile.
+  await A.p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); state.homeLayout.cards.push({ id: 'goal', opts: { goalId: 'hg2' } }); save(); renderAll(); });
+  const csvText = await A.p.evaluate(() => toCSV());
+  const layoutA = await A.p.evaluate(() => JSON.stringify(state.homeLayout));
+  const B = await openH();
+  await B.p.evaluate(() => document.getElementById('tabbtn-data').click());
+  await B.p.setInputFiles('#file-import', { name: 'duitful.csv', mimeType: 'text/csv', buffer: Buffer.from(csvText) });
+  await B.p.waitForTimeout(900);
+  const imported = await B.p.evaluate((csv) => {
+    const keep = state.homeLayout;
+    state.homeLayout = { v: 1, cards: [{ id: 'nope' }, { id: 'debts' }, { id: 'streak' }] };
+    const withUnknown = toCSV();
+    state.homeLayout = keep;
+    const withoutRow = csv.split('\n').filter((l) => !l.startsWith('setting,homeLayout,')).join('\n');
+    return { layout: JSON.stringify(state.homeLayout), row: /\nsetting,homeLayout,/.test(csv),
+      unknown: fromCSV(withUnknown).homeLayout, without: fromCSV(withoutRow).homeLayout };
+  }, csvText);
+  check('v1.101.0 Home cards: the layout rides in the CSV as setting,homeLayout and comes back identical in a fresh profile; unknown ids are dropped (balance put back), and a file without the row is the default Home',
+    imported.row && imported.layout === layoutA && imported.without === null
+    && imported.unknown && imported.unknown.cards[0].id === 'hero' && !imported.unknown.cards.some((c) => c.id === 'nope'),
+    JSON.stringify({ layoutA, imported }));
+  await B.ctx.close();
+  // Reset to default puts the markup back exactly.
+  const reset = await A.p.evaluate(async () => {
+    openHomeEdit();
+    document.getElementById('home-edit-reset').click();
+    await new Promise((r) => setTimeout(r, 50));
+    const r = { layout: state.homeLayout, order: [...document.getElementById('tab-dashboard').children].map((el) => el.id || el.dataset.homeKey),
+      off: document.querySelectorAll('.home-off').length, dyn: document.querySelectorAll('[data-home-dyn]').length,
+      rows: [...document.querySelectorAll('#home-edit-list [data-home-row]')].map((x) => x.dataset.homeRow) };
+    document.getElementById('home-edit-dialog').close();
+    return r;
+  });
+  check('v1.101.0 Edit Home: Reset to default clears the layout and puts Home back in the 1.100.0 order, nothing hidden and no extra card',
+    reset.layout === null && JSON.stringify(reset.order) === JSON.stringify(HOME_ORDER_1100) && reset.off === 0 && reset.dyn === 0 && JSON.stringify(reset.rows) === '["hero","today","upcoming","cats"]',
+    JSON.stringify(reset));
+
+  // 4) Long press on a card opens the sheet (and its release click is
+  //    swallowed); a short tap does nothing; holding Kira on Home is Talk.
+  const box = (sel) => A.p.evaluate((s) => { const el = document.querySelector(s); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.left + 20, y: r.top + 20 }; }, sel);
+  await settle(A.p);
+  await A.p.evaluate(() => { document.getElementById('tabbtn-dashboard').click(); });
+  let bx = await box('#home-cats .card-head');
+  await A.p.mouse.move(bx.x, bx.y); await A.p.mouse.down(); await A.p.waitForTimeout(200); await A.p.mouse.up();
+  await A.p.waitForTimeout(150);
+  const shortTap = await A.p.evaluate(() => document.getElementById('home-edit-dialog').open);
+  bx = await box('#home-cats .card-head');
+  await A.p.mouse.move(bx.x, bx.y); await A.p.mouse.down(); await A.p.waitForTimeout(700);
+  const longOpen = await A.p.evaluate(() => ({ open: document.getElementById('home-edit-dialog').open, focus: document.activeElement?.closest('[data-home-row]')?.dataset.homeRow }));
+  await A.p.mouse.up();
+  await A.p.waitForTimeout(150);
+  const afterUp = await A.p.evaluate(() => { const o = document.getElementById('home-edit-dialog').open; document.getElementById('home-edit-dialog').close(); return o; });
+  check('v1.101.0 Edit Home: a long press (500 ms) on a card opens the sheet on that card and stays open when the finger lifts; a short tap does not',
+    !shortTap && longOpen.open && longOpen.focus === 'cats' && afterUp, JSON.stringify({ shortTap, longOpen, afterUp }));
+  await A.ctx.close();
+
+  const K = await openH();
+  const kiraHold = await (async () => {
+    const kb = await K.p.evaluate(() => {
+      document.getElementById('tabbtn-dashboard').click();
+      const el = document.querySelector('#today-kira svg.kira .kira-body');
+      if (!el) return null;
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    if (!kb) return { kb: null };
+    await K.p.mouse.move(kb.x, kb.y); await K.p.mouse.down(); await K.p.waitForTimeout(800);
+    const r = await K.p.evaluate(() => ({ voice: document.getElementById('voice-dialog').open, edit: document.getElementById('home-edit-dialog').open }));
+    await K.p.mouse.up();
+    await K.p.waitForTimeout(200);
+    return r;
+  })();
+  check('v1.101.0 Edit Home: holding Kira on Home still opens Talk, never the Edit Home sheet', kiraHold.voice === true && kiraHold.edit === false, JSON.stringify(kiraHold));
+  await K.ctx.close();
+
+  // 5) 360px in EN / MS / ZH, dark and Pastel, with every card added (and the
+  //    sheet open); reduced motion has no drag handle.
+  const sticks = () => {
+    const out = [];
+    const vw = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > vw + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth} > ${vw})`);
+    const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+    const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} "${(el.textContent || '').trim().slice(0, 30)}"`;
+    for (const card of document.querySelectorAll('#tab-dashboard > .card, #tab-dashboard > .hero-card, #home-edit-row, dialog[open]')) {
+      if (!vis(card)) continue;
+      const cr = card.getBoundingClientRect();
+      for (const el of card.querySelectorAll('*')) {
+        if (!vis(el) || el.closest('select, svg, .sr-only, [aria-hidden="true"]')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.right > cr.right + 1.5 || r.left < cr.left - 1.5) out.push(`${name(el)} outside ${name(card)}`);
+      }
+    }
+    return [...new Set(out)];
+  };
+  const ALL = () => {
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: ['hero', 'today', 'upcoming', 'cats', 'tax', 'debts', 'goal', 'report', 'wallets', 'pools', 'streak', 'owed', 'networth'].map((id) => (id === 'goal' ? { id, opts: { goalId: 'hg1' } } : { id })) });
+    save(); renderAll();
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  };
+  const miss = [];
+  for (const [lang, theme, dark] of [['en', '', false], ['ms', '', false], ['zh', '', false], ['en', '', true], ['ms', 'pastel', false], ['zh', 'pastel', false]]) {
+    const L = await openH({ width: 360, height: 780 }, { fn: ([l, t]) => { localStorage.setItem('duitful.lang', l); if (t) localStorage.setItem('duit-tracker.theme', t); }, arg: [lang, theme] });
+    if (dark) await L.p.emulateMedia({ colorScheme: 'dark' });
+    await L.p.evaluate(SEED);
+    await L.p.evaluate(ALL);
+    await settle(L.p);
+    await L.p.waitForTimeout(200);
+    (await L.p.evaluate(sticks)).forEach((x) => miss.push(`${lang}${theme ? '/' + theme : ''}${dark ? '/dark' : ''} Home: ${x}`));
+    const nCards = await L.p.evaluate(() => document.querySelectorAll('[data-home-dyn]').length);
+    if (nCards !== 9) miss.push(`${lang}: ${nCards} new cards`);
+    await L.p.evaluate(() => openHomeEdit());
+    await L.p.waitForTimeout(150);
+    (await L.p.evaluate(sticks)).forEach((x) => miss.push(`${lang}${theme ? '/' + theme : ''}${dark ? '/dark' : ''} sheet: ${x}`));
+    if (lang === 'ms') {
+      const words = await L.p.evaluate(() => ({ btn: document.querySelector('#btn-edit-home span').textContent, title: document.getElementById('home-edit-title').textContent }));
+      if (words.btn !== 'Ubah suai Utama' || words.title !== 'Ubah suai Utama') miss.push('ms words ' + JSON.stringify(words));
+    }
+    if (lang === 'zh') {
+      const words = await L.p.evaluate(() => document.querySelector('#tab-dashboard > [data-home-key="networth"] h2').textContent);
+      if (words !== '净资产') miss.push('zh words ' + words);
+    }
+    await L.ctx.close();
+  }
+  check('v1.101.0 Home cards: at 360px in English, Malay and Chinese, dark and Pastel, every card on Home and the Edit Home sheet fit (nothing sticks out, no sideways scroll), in each language\'s words',
+    miss.length === 0, JSON.stringify(miss.slice(0, 12)));
+  // iPad (rail, two columns) and desktop (sidebar, three columns), with a
+  // card moved above the balance.
+  const wideMiss = [];
+  for (const vp of [{ width: 820, height: 1180 }, { width: 1366, height: 1024 }]) {
+    const W = await openH(vp);
+    await W.p.evaluate(SEED);
+    await W.p.evaluate(ALL);
+    await W.p.evaluate(() => { state.homeLayout.cards = [{ id: 'debts' }, ...state.homeLayout.cards.filter((c) => c.id !== 'debts')]; save(); renderAll(); });
+    await settle(W.p);
+    (await W.p.evaluate(sticks)).forEach((x) => wideMiss.push(`${vp.width}: ${x}`));
+    const first = await W.p.evaluate(() => [...document.getElementById('tab-dashboard').children].find((el) => el.dataset.homeKey && getComputedStyle(el).display !== 'none')?.dataset.homeKey);
+    if (first !== 'debts') wideMiss.push(`${vp.width}: first card ${first}`);
+    await W.ctx.close();
+  }
+  check('v1.101.0 Home cards: on iPad (820) and desktop (1366) widths every card fits, with a card moved above the balance', wideMiss.length === 0, JSON.stringify(wideMiss.slice(0, 10)));
+  // Reduced motion: ↑ / ↓ only, no drag handle; with motion the handle is there.
+  const R = await openH();
+  await R.p.evaluate(SEED);
+  await settle(R.p);
+  await R.p.evaluate(() => openHomeEdit());
+  await R.p.waitForTimeout(100);
+  const motion = await R.p.evaluate(() => document.querySelectorAll('#home-edit-list [data-home-grip]').length);
+  await R.p.evaluate(() => document.getElementById('home-edit-dialog').close());
+  await R.p.emulateMedia({ reducedMotion: 'reduce' });
+  await R.p.evaluate(() => openHomeEdit());
+  await R.p.waitForTimeout(100);
+  const reduced = await R.p.evaluate(() => ({ grips: document.querySelectorAll('#home-edit-list [data-home-grip]').length, arrows: document.querySelectorAll('#home-edit-list [data-home-act="up"]').length }));
+  check('v1.101.0 Edit Home: drag handles only with motion allowed; under reduced motion it is ↑ / ↓ only, no drag',
+    motion === 4 && reduced.grips === 0 && reduced.arrows === 4, JSON.stringify({ motion, reduced }));
+  await R.p.emulateMedia({ reducedMotion: 'no-preference' });
+  // Drag with motion: the grip moves Today below Upcoming.
+  await R.p.evaluate(() => { document.getElementById('home-edit-dialog').close(); openHomeEdit(); });
+  await R.p.waitForTimeout(100);
+  const g = await R.p.evaluate(() => { const r = document.querySelector('[data-home-row="today"] [data-home-grip]').getBoundingClientRect(); const t = document.querySelector('[data-home-row="cats"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ty: t.top + t.height / 2 + 4 }; });
+  await R.p.mouse.move(g.x, g.y); await R.p.mouse.down();
+  for (let i = 1; i <= 6; i++) { await R.p.mouse.move(g.x, g.y + ((g.ty - g.y) * i) / 6); await R.p.waitForTimeout(20); }
+  await R.p.mouse.up();
+  await R.p.waitForTimeout(100);
+  const dragged = await R.p.evaluate(() => state.homeLayout && state.homeLayout.cards.map((c) => c.id));
+  check('v1.101.0 Edit Home: dragging the handle reorders the cards (with motion allowed)', JSON.stringify(dragged) === '["hero","upcoming","cats","today"]', JSON.stringify(dragged));
+  // A goal card whose goal is deleted shows the first goal left, which is
+  // then not offered again under Add a card.
+  const goalGone = await R.p.evaluate(() => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    state.homeLayout = coerceHomeLayout({ v: 1, cards: [{ id: 'hero' }, { id: 'goal', opts: { goalId: 'hg1' } }] });
+    state.savings = state.savings.filter((g) => g.id !== 'hg1');
+    save(); renderAll();
+    openHomeEdit();
+    const r = { text: document.querySelector('#tab-dashboard > [data-home-dyn]').innerText,
+      offered: [...document.querySelectorAll('#home-edit-add [data-home-add="goal"]')].map((x) => x.dataset.goal) };
+    document.getElementById('home-edit-dialog').close();
+    return r;
+  });
+  check('v1.101.0 Home cards: a goal card whose goal was deleted shows the next goal, and that goal is not offered twice',
+    /Raya trip/.test(goalGone.text) && goalGone.offered.length === 0, JSON.stringify(goalGone));
+  await R.ctx.close();
+
+  // 6) The "New" chip and the version.
+  const C = await openH();
+  const chipShown = await C.p.evaluate(() => {
+    localStorage.removeItem(NEW_FEATURES_SEEN_KEY);
+    localStorage.removeItem(NEW_FEATURES_FROM_KEY);
+    state.income.push({ id: 'hc-chip', name: 'Salary', amount: 4000, month: currentMonthISO() });
+    state.lastSeenVersion = '1.100.0';
+    if (typeof welcome2Active === 'function' && welcome2Active()) return 'welcome';
+    initFeatureSpotlights();
+    return document.getElementById('feature-spot-bar').getAttribute('data-feature-id');
+  });
+  await C.ctx.close();
+  const chip = await page.evaluate(() => { const f = NEW_FEATURES.find((x) => x.id === 'edit-home'); return { f, v: APP_VERSION, notNewer: !!f && versionCompare(f.version, APP_VERSION) <= 0 }; });
+  chip.shown = chipShown;
+  check('v1.101.0: a "New" chip points at Edit Home (1.101.0, not newer than the app), and shows for someone updating from 1.100.0', (chip.shown === 'edit-home' || chip.shown === 'welcome') && chip.f && chip.f.version === '1.101.0' && chip.notNewer && chip.f.target.includes('#btn-edit-home'), JSON.stringify(chip));
+  check('v1.101.0: no page errors in the Home cards suite', hErr.length === 0, JSON.stringify(hErr));
+}
+
+
+// ── v1.102.0: Kira's offline money answers — any period, top 3, a category, a word, compare, follow-ups ──
+{
+  const { createRequire } = await import('node:module');
+  const reqA = createRequire(import.meta.url);
+  const kiraTaskA = reqA('../api/_lib/ai/tasks/kira-ask.js');
+  const aCtx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const ap = await aCtx.newPage();
+  const aErr = [];
+  ap.on('pageerror', (e) => aErr.push(e.message));
+  await ap.goto(`${BASE}/app/index.html`);
+  await ap.waitForTimeout(500);
+  await ap.click('#btn-start-open');
+  await ap.waitForTimeout(1200);
+  const A = await ap.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const origAllowed = window.aiCloudAllowed;
+    const origAsk = window.aiCloudKiraAsk;
+    window.aiCloudAllowed = () => false; // offline / no cloud tier
+    const cur = currentMonthISO();
+    const lm = shiftMonth(cur, -1);
+    const m2 = shiftMonth(cur, -2);
+    const m5 = shiftMonth(cur, -5);
+    const nameOf = (m) => {
+      const [y, mo] = m.split('-').map(Number);
+      const opts = m.slice(0, 4) === cur.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' };
+      return new Date(y, mo - 1, 1).toLocaleDateString(dateLocale(), opts);
+    };
+    const e = (date, amount, category, note) => ({ id: uid(), date, amount, category, note, kind: 'expense', createdAt: Date.now() });
+    state.dailyExpenses = [
+      e(`${cur}-01`, 32, 'Food', 'Nasi lemak'),
+      e(todayISO(), 15, 'Food', 'Teh tarik'),
+      e(`${lm}-03`, 300, 'Food', 'Dinner mamak'), e(`${lm}-09`, 120, 'Food', 'Lunch'),
+      e(`${lm}-04`, 450, 'Transport', 'Grab to office'), e(`${lm}-12`, 150, 'Transport', 'Grab home'),
+      e(`${lm}-15`, 150, 'Shopping', 'Shirt'),
+      e(`${m2}-05`, 80, 'Food', 'Mamak'), e(`${m2}-06`, 40, 'Transport', 'Grab'),
+    ];
+    state.income = [{ id: uid(), name: 'Salary', amount: 10000, month: cur, day: 1 }, { id: uid(), name: 'Salary', amount: 9000, month: lm, day: 1 }];
+    state.expenses = [{ id: uid(), name: 'Phone', amount: 100, month: lm, day: 5 }];
+    state.debts = [];
+    save(); renderAll();
+    const last = () => {
+      const t = [...document.querySelectorAll('#voice-thread .voice-turn--kira .voice-turn-text')];
+      return t.length ? t[t.length - 1] : null;
+    };
+    const ask = async (q) => { await voiceAskKira(q); const el = last(); return el ? el.textContent : ''; };
+    const fresh = async () => { document.getElementById('voice-dialog').close(); await wait(40); openVoiceEntry(''); await wait(60); };
+    const out = { lmName: nameOf(lm), m2Name: nameOf(m2), m5Name: nameOf(m5) };
+
+    openVoiceEntry('');
+    await wait(60);
+    out.owner = await ask("What's my top spending last month");
+    out.ownerAmt = [...last().querySelectorAll('.amt')].map((x) => x.textContent);
+    out.follow = await ask('what about transport?');
+    out.followFood = await ask('and food?');
+    out.chip = [...document.querySelectorAll('#voice-thread .voice-turn--kira')].pop().querySelector('.voice-action-chip')?.textContent || '';
+    await fresh();
+    out.food = await ask('how much on food last month');
+    out.week = await ask('how much did I spend this week');
+    out.named = await ask(`How much did I spend in ${out.m2Name.split(' ')[0]}?`);
+    await fresh();
+    out.compare = await ask('compare with last month');
+    await fresh();
+    out.grab = await ask('how much on grab last month?');
+    out.count = await ask('how many spends last month?');
+    out.income = await ask('what was my income last month?');
+    out.empty = await ask(`how much did I spend in ${out.m5Name}?`);
+    out.three = await ask('how much did I spend in the last 3 months?');
+    await fresh();
+    out.offTopic = await ask('What is the weather in Penang?');
+    out.debt = await ask('Which debt should I pay first?');
+    await fresh();
+    out.fewWords = await ask('nasi lemak');
+
+    // Reports chip opens Reports on the period answered.
+    await fresh();
+    await ask("What's my top spending last month");
+    [...document.querySelectorAll('#voice-thread .voice-action-chip')].pop().click();
+    await wait(80);
+    out.reportsLast = { tab: !!document.querySelector('#tab-reports.active'), preset: reportsState.preset };
+    openVoiceEntry('');
+    await wait(60);
+    await ask(`How much did I spend in ${out.m2Name.split(' ')[0]}?`);
+    [...document.querySelectorAll('#voice-thread .voice-action-chip')].pop().click();
+    await wait(80);
+    out.reportsNamed = { preset: reportsState.preset, start: reportsState.customStart, end: reportsState.customEnd, want: `${m2}-01` };
+    reportsState.preset = 'thisMonth';
+
+    // Typed: a period question with digits is never a spend; a spend still is.
+    openVoiceEntry('');
+    await wait(60);
+    const before = state.dailyExpenses.length;
+    const inp = document.getElementById('voice-input');
+    inp.value = 'how much did I spend in the last 3 months?';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(20);
+    out.typedSaveDisabled = document.getElementById('voice-save').disabled;
+    inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await wait(120);
+    out.typedNoSave = state.dailyExpenses.length === before;
+    out.typedAnswer = last() ? last().textContent : '';
+    out.spend = parseVoiceEntry('spent RM 12 nasi lemak').amount;
+    out.spendIsQ = voiceIsPeriodQuestion('spent RM 12 nasi lemak last week');
+    out.periodQ = ['October 2025?', '上个月花了多少', 'how much last 3 months?'].map((x) => voiceIsPeriodQuestion(x));
+    inp.value = 'RM 12 nasi lemak';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(20);
+    out.spendPreview = !document.getElementById('voice-save').disabled;
+    await fresh();
+
+    // Malay and Chinese.
+    await I18N.set('ms');
+    await wait(60);
+    openVoiceEntry('');
+    await wait(60);
+    out.ms = await ask('berapa belanja bulan lepas');
+    out.msWeek = await ask('berapa belanja minggu ni');
+    out.msName = nameOf(lm);
+    document.getElementById('voice-dialog').close();
+    await I18N.set('zh');
+    await wait(60);
+    openVoiceEntry('');
+    await wait(60);
+    out.zh = await ask('上个月花了多少');
+    out.zhName = nameOf(lm);
+    document.getElementById('voice-dialog').close();
+    await I18N.set('en');
+    await wait(60);
+
+    // AI+: the asked period leads the summary; last month and 3 months ride along; ≤ 2400.
+    let sent = null;
+    window.aiCloudAllowed = () => true;
+    window.aiCloudKiraAsk = async (input) => { sent = input; return null; };
+    openVoiceEntry('');
+    await wait(60);
+    out.cloudFallback = await ask("What's my top spending last month");
+    out.sentSummary = sent ? sent.summary : '';
+    document.getElementById('voice-dialog').close();
+    // Heavy vault: many long categories and a tax pack still fit.
+    const big = [];
+    for (let i = 0; i < 80; i++) big.push(e(`${lm}-10`, 10 + i, `A rather long category name number ${i}`, 'x'));
+    state.dailyExpenses.push(...big);
+    const heavySnap = buildKiraLocalSnapshot();
+    heavySnap.topCats = Array.from({ length: 120 }, (_, i) => ({ name: `Another long category name ${i}`, amount: 10 + i }));
+    const heavy = buildKiraSummaryString(heavySnap, { period: kiraResolvePeriod('last month'), question: 'last month' });
+    out.heavyLen = heavy.length;
+    out.heavyHead = heavy.split('\n')[0];
+    state.dailyExpenses = state.dailyExpenses.filter((x) => !big.includes(x));
+    window.aiCloudAllowed = origAllowed;
+    window.aiCloudKiraAsk = origAsk;
+    save();
+    return out;
+  });
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  check('v1.102.0 Kira offline: the owner\'s "What\'s my top spending last month" names last month and its real top 3 (not this month\'s summary), figures in .amt spans',
+    new RegExp(`^Last month \\(${esc(A.lmName)}\\) you spent RM\\s1,270\\.00\\. Top: Transport RM\\s600\\.00, Food RM\\s420\\.00, Shopping RM\\s150\\.00\\.$`).test(A.owner)
+    && !/This month/.test(A.owner) && A.ownerAmt.length === 4 && A.ownerAmt[0].replace(/\s/g, ' ') === 'RM 1,270.00' && A.chip === 'Open Reports',
+    JSON.stringify(A));
+  check('v1.102.0 Kira offline: follow-ups "what about transport?" / "and food?" keep last month',
+    new RegExp(`^Last month \\(${esc(A.lmName)}\\) you spent RM\\s600\\.00 on Transport, out of RM\\s1,270\\.00 in total\\.$`).test(A.follow)
+    && /RM\s420\.00 on Food/.test(A.followFood) && /^Last month/.test(A.followFood),
+    JSON.stringify({ follow: A.follow, followFood: A.followFood }));
+  check('v1.102.0 Kira offline: a category last month, this week, a named month, compare, a word in the notes, count, income, the last 3 months',
+    /^Last month \(.+\) you spent RM\s420\.00 on Food/.test(A.food)
+    && /^This week you spent RM\s[\d,]+\.\d\d\./.test(A.week)
+    && new RegExp(`^In ${esc(A.m2Name)} you spent RM\\s120\\.00\\. Top: Food RM\\s80\\.00, Transport RM\\s40\\.00\\.$`).test(A.named)
+    && new RegExp(`^Last month \\(.+\\) you spent RM\\s1,270\\.00\\. That's RM\\s1,150\\.00 more than ${esc(A.m2Name)} \\(RM\\s120\\.00\\)\\.$`).test(A.compare)
+    && /“grab” came to RM\s600\.00 over 2 entries\./.test(A.grab)
+    && /you logged 5 spends, RM\s1,270\.00 in total\./.test(A.count)
+    && /your income was RM\s9,000\.00\./.test(A.income)
+    && /^The last 3 months you spent RM\s1,437\.00\./.test(A.three),
+    JSON.stringify(A));
+  check('v1.102.0 Kira offline: an empty period answers honestly; off-topic still steers back; debts and "How much was …?" unchanged',
+    new RegExp(`^Nothing logged for ${esc(A.m5Name)}\\.$`).test(A.empty)
+    && /money in Duitful/.test(A.offTopic) && /no active debts/.test(A.debt) && /^How much was “nasi lemak”/.test(A.fewWords),
+    JSON.stringify({ empty: A.empty, offTopic: A.offTopic, debt: A.debt, fewWords: A.fewWords }));
+  check('v1.102.0 Kira offline: the Reports chip opens Reports on that period (last month preset; a named month as a custom range)',
+    A.reportsLast.tab && A.reportsLast.preset === 'lastMonth'
+    && A.reportsNamed.preset === 'custom' && A.reportsNamed.start === A.reportsNamed.want,
+    JSON.stringify({ last: A.reportsLast, named: A.reportsNamed }));
+  check('v1.102.0 Kira offline: "how much … last 3 months?" typed + Enter saves nothing and gets an answer; "spent RM 12 nasi lemak" is still an entry',
+    A.typedSaveDisabled && A.typedNoSave && /^The last 3 months you spent/.test(A.typedAnswer)
+    && A.spend === 12 && A.spendIsQ === false && A.periodQ.every(Boolean) && A.spendPreview,
+    JSON.stringify({ typedSaveDisabled: A.typedSaveDisabled, typedNoSave: A.typedNoSave, typedAnswer: A.typedAnswer, spend: A.spend, spendIsQ: A.spendIsQ, periodQ: A.periodQ, spendPreview: A.spendPreview }));
+  check('v1.102.0 Kira offline: Malay ("berapa belanja bulan lepas") and Chinese ("上个月花了多少") answer for last month in the app\'s language',
+    new RegExp(`^Bulan lepas \\(${esc(A.msName)}\\) anda belanja RM\\s1,270\\.00\\. Paling banyak: Pengangkutan RM\\s600\\.00, Makanan RM\\s420\\.00, Membeli-belah RM\\s150\\.00\\.$`).test(A.ms)
+    && /^Minggu ini anda belanja RM\s/.test(A.msWeek)
+    && new RegExp(`^上个月（${esc(A.zhName)}）你花了 RM\\s1,270\\.00。花最多的是：交通 RM\\s600\\.00, 餐饮 RM\\s420\\.00, 购物 RM\\s150\\.00。$`).test(A.zh),
+    JSON.stringify({ ms: A.ms, msWeek: A.msWeek, zh: A.zh }));
+  check('v1.102.0 Kira AI+: the asked period leads the summary, last month and the last 3 months ride along, ≤ 2400 even on a heavy vault; no cloud answer falls back to the phone',
+    /^Asked period: last month \(/.test(A.sentSummary) && /\nLast month \(\d{4}-\d{2}\): income RM\s9,000\.00 \| spent RM\s1,270\.00/.test(A.sentSummary)
+    && /\nLast 3 months: /.test(A.sentSummary) && A.sentSummary.length <= 2400
+    && A.heavyLen <= 2400 && /^Asked period: last month/.test(A.heavyHead)
+    && /^Last month/.test(A.cloudFallback),
+    JSON.stringify({ sentSummary: A.sentSummary, heavyLen: A.heavyLen }));
+  const pA = kiraTaskA.prompt({ question: 'top spending last month', lang: 'en', summary: 'Asked period: last month (October)' });
+  check('v1.102.0 kira-ask prompt reads the asked period from the summary', /PERIODS:/.test(pA) && /Asked period/.test(pA));
+  check('v1.102.0: no page errors in the Kira answers suite', aErr.length === 0, JSON.stringify(aErr));
+  await aCtx.close();
+}
+
+// ── v1.102.2: Play Billing — query purchases again on resume (Android), say "payment pending" ──
+{
+  const ictx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const ip = await ictx.newPage();
+  const iErr = [];
+  ip.on('pageerror', (e) => iErr.push(e.message));
+  await ip.goto(`${BASE}/app/index.html`);
+  await ip.waitForTimeout(600);
+  const r = await ip.evaluate(() => {
+    let calls = 0;
+    window.CdvPurchase = { store: { restorePurchases: () => { calls += 1; return Promise.resolve(); } } };
+    const realPlat = window.nativePlatform;
+    iapInitialized = true;
+    iapResumeAt = 0;
+    window.nativePlatform = () => 'ios';
+    iapRefreshOnResume();
+    const ios = calls;
+    window.nativePlatform = () => 'android';
+    iapRefreshOnResume();
+    const first = calls;
+    iapRefreshOnResume();
+    const throttled = calls;
+    iapResumeAt = Date.now() - IAP_RESUME_GAP_MS - 1;
+    iapRefreshOnResume();
+    const again = calls;
+    iapRestoring = true; iapResumeAt = 0;
+    iapRefreshOnResume();
+    const duringRestore = calls;
+    iapRestoring = false; iapInitialized = false;
+    window.nativePlatform = realPlat;
+    delete window.CdvPurchase;
+    return { ios, first, throttled, again, duringRestore };
+  });
+  check('v1.102.2: on Android, coming back to the app queries Play purchases again (at most every few minutes, never during a Restore, never on iPhone)',
+    r.ios === 0 && r.first === 1 && r.throttled === 1 && r.again === 2 && r.duringRestore === 2, JSON.stringify(r));
+  const src = readFileSync(path.join(REPO_ROOT, 'app/pro.js'), 'utf8');
+  check('v1.102.2: a PENDING purchase closes the waiting paywall with "Payment pending…" for Pro and AI+, and unlocks nothing',
+    /when\(\)\.pending\(/.test(src) && /pending: true, message: tr\("Payment pending\. Pro unlocks when it clears\."\)/.test(src)
+      && /Payment pending\. Kira AI\+ turns on when it clears\./.test(src) && /iapRefreshOnResume\(\);/.test(src), '');
+  check('v1.102.2: no page errors', iErr.length === 0, JSON.stringify(iErr));
+  await ictx.close();
 }
 
 await b.close();

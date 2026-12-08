@@ -76,6 +76,7 @@ export const APP_MANIFEST = {
     "pro.js",
     "ocr.js",
     "kira-bubble.js",
+    "home-cards.js",
     "script.js",
   ],
   // Not loaded in app/index.html at boot — fetched on demand (or by CSS /

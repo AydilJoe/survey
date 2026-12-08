@@ -3149,8 +3149,8 @@ function splitRenderPayTo() {
     <div class="split-payto-rows">
       ${rows.slice(0, SPLIT_PAY_MAX_ROWS).map((r, i) => `
         <div class="split-payto-row" data-index="${i}">
-          <input type="text" data-payto-label value="${escapeHtml(r.label)}" maxlength="${SPLIT_PAY_LABEL_MAX}" placeholder="DuitNow" />
-          <input type="text" data-payto-value value="${escapeHtml(r.value)}" maxlength="${SPLIT_PAY_VALUE_MAX}" placeholder="012-3456789" inputmode="text" />
+          <input type="text" data-payto-label value="${escapeHtml(r.label)}" maxlength="${SPLIT_PAY_LABEL_MAX}" placeholder="DuitNow" aria-label="${escapeHtml(tr("Bank or DuitNow ({n})", { n: i + 1 }))}" />
+          <input type="text" data-payto-value value="${escapeHtml(r.value)}" maxlength="${SPLIT_PAY_VALUE_MAX}" placeholder="012-3456789" inputmode="text" aria-label="${escapeHtml(tr("Account number or ID ({n})", { n: i + 1 }))}" />
         </div>`).join("")}
     </div>
     <label class="field toggle-field">

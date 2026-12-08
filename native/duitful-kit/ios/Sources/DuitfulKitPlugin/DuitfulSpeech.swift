@@ -16,6 +16,11 @@ import AVFoundation
 /// `silenceSeconds` without a new word, by the person letting go of Kira or
 /// tapping the mic (`stop`), or by the app leaving the foreground. The audio
 /// session is deactivated every time, so other apps' audio comes back.
+///
+/// 1.102.4: the audio session (setCategory / setActive) and the engine are
+/// switched on and off on `audioQueue`, never the main thread. Activating the
+/// session can block for a few hundred milliseconds, and a blocked main thread
+/// freezes the WebView's animations (the voice stage snapped open and shut).
 final class DuitfulSpeech {
     static let shared = DuitfulSpeech()
     static let maxSeconds: TimeInterval = 30
@@ -29,7 +34,10 @@ final class DuitfulSpeech {
         let message: String
     }
 
+    /// Only touched on `audioQueue` (serial, so a stop or the next start
+    /// always waits for the one before).
     private let engine = AVAudioEngine()
+    private let audioQueue = DispatchQueue(label: "app.duitful.speech.audio", qos: .userInitiated)
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var recognizer: SFSpeechRecognizer?
@@ -44,8 +52,22 @@ final class DuitfulSpeech {
     /// The recogniser to use for a BCP-47 tag: that locale if it runs on this
     /// iPhone, else another region of the same language that does (en-MY →
     /// en-GB / en-US …), else nil.
+    /// Tag → the locale that worked (main queue only). Looking through every
+    /// region of a language costs time on the main thread at each listen, so
+    /// it happens once; a miss isn't kept (a language model may download).
+    private static var localeCache: [String: String] = [:]
+
     static func recognizer(for tag: String) -> SFSpeechRecognizer? {
         let wanted = tag.replacingOccurrences(of: "_", with: "-")
+        if let id = localeCache[wanted], let r = SFSpeechRecognizer(locale: Locale(identifier: id)), r.supportsOnDeviceRecognition {
+            return r
+        }
+        let r = findRecognizer(wanted)
+        if let r = r { localeCache[wanted] = r.locale.identifier }
+        return r
+    }
+
+    private static func findRecognizer(_ wanted: String) -> SFSpeechRecognizer? {
         if let r = SFSpeechRecognizer(locale: Locale(identifier: wanted)), r.supportsOnDeviceRecognition {
             return r
         }
@@ -129,15 +151,6 @@ final class DuitfulSpeech {
         lastText = ""
         recognizer = r
 
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
-        } catch {
-            end(.failure(Failure(code: "SPEECH", message: "The microphone is busy")))
-            return
-        }
-
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
         // Never Apple's servers: the words are heard on this iPhone or not at all.
@@ -148,13 +161,36 @@ final class DuitfulSpeech {
         if !hints.isEmpty { req.contextualStrings = hints }
         request = req
 
+        let mine = generation
+        // Off the main thread: the session and the engine can take a moment.
+        audioQueue.async { [weak self] in
+            guard let self = self else { return }
+            let failure = self.startAudio(req, mine)
+            DispatchQueue.main.async {
+                guard self.generation == mine, self.onFinish != nil else { return }
+                if let failure = failure {
+                    self.end(.failure(failure))
+                    return
+                }
+                self.beginRecognition(r, req, mine)
+            }
+        }
+    }
+
+    /// audioQueue only. nil when the mic is running.
+    private func startAudio(_ req: SFSpeechAudioBufferRecognitionRequest, _ mine: Int) -> Failure? {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch {
+            return Failure(code: "SPEECH", message: "The microphone is busy")
+        }
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
-            end(.failure(Failure(code: "SPEECH", message: "No microphone input")))
-            return
+            return Failure(code: "SPEECH", message: "No microphone input")
         }
-        let mine = generation
         var lastLevelAt: CFAbsoluteTime = 0
         input.removeTap(onBus: 0)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self, weak req] buffer, _ in
@@ -182,10 +218,14 @@ final class DuitfulSpeech {
         do {
             try engine.start()
         } catch {
-            end(.failure(Failure(code: "SPEECH", message: "Could not start the microphone")))
-            return
+            input.removeTap(onBus: 0)
+            return Failure(code: "SPEECH", message: "Could not start the microphone")
         }
+        return nil
+    }
 
+    /// Main queue only.
+    private func beginRecognition(_ r: SFSpeechRecognizer, _ req: SFSpeechAudioBufferRecognitionRequest, _ mine: Int) {
         task = r.recognitionTask(with: req) { [weak self] result, error in
             DispatchQueue.main.async {
                 guard let self = self, self.generation == mine, self.onFinish != nil else { return }
@@ -218,8 +258,7 @@ final class DuitfulSpeech {
     /// Main queue only.
     func stop() {
         guard onFinish != nil else { return }
-        stopAudio()
-        request?.endAudio()
+        stopAudio(ending: request)
         // The final result normally follows endAudio within a moment.
         let mine = generation
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
@@ -235,9 +274,19 @@ final class DuitfulSpeech {
         }
     }
 
-    private func stopAudio() {
-        if engine.isRunning { engine.stop() }
-        engine.inputNode.removeTap(onBus: 0)
+    /// Queued on audioQueue; deactivate also hands the audio back to other
+    /// apps. Never waits on the main thread.
+    /// The request is ended after the tap is gone, so no buffer reaches it late.
+    private func stopAudio(ending req: SFSpeechAudioBufferRecognitionRequest?, deactivate: Bool = false) {
+        audioQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.engine.isRunning { self.engine.stop() }
+            self.engine.inputNode.removeTap(onBus: 0)
+            req?.endAudio()
+            if deactivate {
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+        }
     }
 
     private func end(_ result: Result<String, Failure>) {
@@ -249,13 +298,11 @@ final class DuitfulSpeech {
         maxTimer = nil
         silenceTimer?.invalidate()
         silenceTimer = nil
-        stopAudio()
-        request?.endAudio()
+        stopAudio(ending: request, deactivate: true)
         task?.cancel()
         task = nil
         request = nil
         recognizer = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         finish(result)
     }
 }

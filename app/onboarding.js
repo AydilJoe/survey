@@ -611,27 +611,33 @@ document.getElementById("reminder-ask-dates")?.addEventListener("submit", (e) =>
     : tr("Reminders are on. Add a due day to a bill or debt any time."));
 });
 
-/* ---------- First run: three questions, then the answer ----------
+/* ---------- First-run setup (1.103.0) ----------
 
-   What used to happen here: a ten-step tour, auto-opened, with the Skip
-   button hidden — a brand-new user had to click through every screen,
-   including a Pro feature and a warning that losing their passcode destroys
-   their data, before they had entered a single ringgit. Nine of ten people
-   who installed the app never opened it twice.
+   A brand-new vault gets a full-page setup, one question per page, right
+   after the passcode screen (which is its step 1). It replaced a skippable
+   three-question popup. There is no Skip and it can't be closed — Escape and
+   Android's back go back one page — but every page takes a one-tap "none"
+   answer ("No fixed income", "No fixed bills", "I don't owe anything",
+   "Not now"), so it is never a wall. Only three things need typing: the
+   passcode, a name, and what comes in (or "No fixed income").
 
-   A tour explains features to someone who has not yet decided they care.
-   This asks what comes in, what's already spoken for, and what's owed, and
-   hands back the one number they came for. For someone carrying debt that is
-   the month they're debt-free — the reason the app exists — with what's left
-   to spend underneath. With no debts it is what's left this month. Split,
-   investments, zakat and receipt scanning are still there, just not in
-   anyone's face on day one.
+   What you type becomes ordinary records the moment a page is confirmed: an
+   income row, Monthly bills, debts, a savings goal, wallets, the split
+   name and transfer details. The ids each page made live in state.onboard,
+   so going Back and changing an answer replaces those records instead of
+   adding twins, and closing the app mid-way resumes on the same page. No
+   scratch format, nothing to reconcile.
 
-   Always skippable, and "I don't owe anything" is one tap. The full tour is
-   unchanged and still available on demand from Settings → About. */
+   state.onboard (vault, never CSV: it is this device's setup progress):
+     null              a vault from before 1.103.0, or a restored one: never
+                       sees the setup; may get the "Finish setting up" card
+     { done: false }   a fresh vault mid-setup: resumes after unlock
+     { done: true }    finished (or restored over): nothing more to show
 
-let onboardBillRows = 1;
-let onboardDebtRows = 0;
+   Permissions are asked here with a reason and never block: each card is
+   Allow / Not now, and an OS refusal is an answer too. Bank account details
+   are optional (App Store 5.1.1). Setup never starts the Pro trial. */
+
 const ONBOARD_DEBT_MAX = 5;
 
 // Two numbers per debt instead of the Debts tab's seven. Everything else
@@ -650,30 +656,194 @@ const ONBOARD_DEBTS = {
   car:      { name: "Car loan",      kind: "installment", apr: 0,   owe: "Left to pay",       note: "Fixed instalments" },
   personal: { name: "Personal loan", kind: "standard",    apr: 10,  owe: "Still owe",         note: "10% assumed" },
 };
+const SETUP_BILLS = {
+  rent: "Rent", tnb: "TNB", water: "Water", phone: "Phone", internet: "Internet",
+  astro: "Astro", insurance: "Insurance", other: "",
+};
+const SETUP_GOALS = { emergency: "Emergency fund", raya: "Raya", travel: "Travel", wedding: "Wedding", own: "" };
+const SETUP_PAGES_ALL = ["name", "passcode", "income", "bills", "debts", "goal", "wallets", "payback", "perms", "kira", "plan"];
+const SETUP_ANSWERS = ["passcode", "income", "bills", "debts", "goal", "wallets", "payback", "reminders", "alerts", "backup", "kira"];
 
-function onboardDialog() { return document.getElementById("onboard-dialog"); }
+// The e2e suite sets this false so the hundreds of fresh vaults it makes
+// aren't held behind the setup; its own setup checks turn it back on.
+function setupEnabled() { return window.DUITFUL_SETUP !== false; }
+function setupDialog() { return document.getElementById("setup-dialog"); }
+function setupActive() { const d = setupDialog(); return !!(d && d.open); }
 
-function onboardShowStep(n) {
-  document.querySelectorAll("#onboard-dialog .onboard-step").forEach((el) => {
-    el.hidden = Number(el.dataset.onboardStep) !== n;
-  });
-  document.querySelectorAll("#onboard-dialog .onboard-tick").forEach((el, i) => {
-    el.classList.toggle("is-on", i < n);
-  });
-  if (n === 1) setTimeout(() => document.getElementById("onboard-income")?.focus(), 60);
-  if (n === 3) onboardSyncDebtStep();
-  onboardKira(n);
+function emptyOnboard() {
+  return { step: "name", done: false, ids: { income: "", bills: [], debts: [], goal: "", wallets: [] }, a: {} };
+}
+function coerceOnboard(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const ids = raw.ids && typeof raw.ids === "object" ? raw.ids : {};
+  const one = (v) => (typeof v === "string" ? v.slice(0, 60) : "");
+  const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x).map((x) => x.slice(0, 60)).slice(0, 40) : []);
+  const a = {};
+  if (raw.a && typeof raw.a === "object") {
+    for (const k of SETUP_ANSWERS) if (typeof raw.a[k] === "string" && raw.a[k]) a[k] = raw.a[k].slice(0, 12);
+  }
+  return {
+    step: SETUP_PAGES_ALL.includes(raw.step) ? raw.step : "name",
+    done: !!raw.done,
+    ids: { income: one(ids.income), bills: list(ids.bills), debts: list(ids.debts), goal: one(ids.goal), wallets: list(ids.wallets) },
+    a,
+  };
 }
 
-/* Kira beside each question (kira.js): waving hello on what comes in, proud
-   on the bills, happy on what's owed — owing money is never a worried face.
-   The answer gets party Kira and a burst when there's a debt-free month,
-   proud otherwise. Drawn as each step shows, so each moment plays once. */
-function onboardKira(n) {
+/* Which helpers this device can offer on the permissions page. */
+function setupBackupId() {
+  const p = typeof nativePlatform === "function" ? nativePlatform() : "";
+  if (p === "ios") {
+    const ic = window.ICloudSync;
+    return ic && ic.isConfigured() && !(ic.isWeb && ic.isWeb()) ? "icloud" : "";
+  }
+  const ds = window.DriveSync;
+  return ds && ds.isConfigured() && !(ds.isHidden && ds.isHidden()) ? "drive" : "";
+}
+function setupPermKinds() {
+  const out = [];
+  if (typeof isNative === "function" && isNative()) out.push("reminders");
+  if (typeof captureShareAllowed === "function" && captureShareAllowed()) out.push("alerts");
+  if (setupBackupId()) out.push("backup");
+  return out;
+}
+// "Get started" leaves the vault open (no passcode): the setup then asks for
+// one right after the name. Someone who chose "Set a passcode" on the lock
+// screen never sees that page; once set, it stays in the list so the step
+// count holds after a resume.
+function setupNeedsPasscodePage() {
+  const open = typeof vaultIsOpen === "function" && vaultIsOpen();
+  return open || !!(state && state.onboard && state.onboard.a && state.onboard.a.passcode === "set");
+}
+// "Get more with Kira" is for people on Free: anyone who already has Pro, a
+// trial or AI+ (a restored purchase, say) never sees it. Once answered it
+// stays in the list, so a trial started there doesn't shrink the count.
+function setupNeedsKiraPage() {
+  const tier = typeof kiraTier === "function" ? kiraTier() : "free";
+  return tier === "free" || !!(state && state.onboard && state.onboard.a && state.onboard.a.kira);
+}
+function setupPages({ passcode } = {}) {
+  const withPass = passcode === undefined ? setupNeedsPasscodePage() : !!passcode;
+  const withKira = setupNeedsKiraPage();
+  return SETUP_PAGES_ALL.filter((p) => (p !== "perms" || setupPermKinds().length) && (p !== "passcode" || withPass) && (p !== "kira" || withKira));
+}
+// The lock screen is step 1.
+function setupTotalSteps(opts) { return setupPages(opts).length + 1; }
+function setupProgressHtml(el, fill, x, n) {
+  if (el) el.textContent = tr("Step {x} of {n}", { x, n });
+  if (fill) fill.style.width = `${Math.round((x / n) * 1000) / 10}%`;
+}
+
+let setupList = [];
+let setupPage = "";
+let setupHydrated = {};
+let setupClosing = false;
+let setupBackHandle = null;
+let setupGoal = "";
+let setupWalletSel = [];
+let setupPay = "duitnow";
+let setupBillRowN = 0;
+let onboardDebtRows = 0;
+
+function setupState() { return state && state.onboard; }
+function setupShouldResume() {
+  return setupEnabled() && !!state && !!state.onboard && !state.onboard.done;
+}
+function setupCur() { return typeof currentCurrency === "function" ? currentCurrency() : "RM"; }
+function setupCurLabel() { const c = setupCur(); return c === "MYR" ? "RM" : c; }
+function setupMoney(v) {
+  const n = Math.round((Number(v) || 0) * 100) / 100;
+  return Number.isFinite(n) && n > 0 && n <= 100000000 ? n : 0;
+}
+function setupDay(v) {
+  const d = Math.round(Number(v));
+  return Number.isFinite(d) && d >= 1 && d <= 31 ? d : null;
+}
+function setupSplit() {
+  if (!state.split && typeof emptySplit === "function") state.split = emptySplit();
+  return state.split;
+}
+function setupText(v, max) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max); }
+
+/* ---------- open, close, resume ---------- */
+
+function openSetup() {
+  if (!setupShouldResume() || typeof aesKey === "undefined" || !aesKey) return false;
+  const dlg = setupDialog();
+  if (!dlg) return false;
+  setupList = setupPages();
+  setupHydrated = {};
+  // A saved page that has since dropped out of the list (the Kira page once
+  // Pro was restored, say) resumes on the next page still listed.
+  const step = state.onboard.step;
+  const at = SETUP_PAGES_ALL.indexOf(step);
+  const resume = setupList.includes(step) ? step
+    : setupList.find((p) => SETUP_PAGES_ALL.indexOf(p) >= at) || setupList[0];
+  setupShow(resume, { restore: true });
+  if (!dlg.open) dlg.showModal();
+  document.body.classList.add("setup-open");
+  setupBindBack();
+  return true;
+}
+// Fires only after a fresh start (Get started / Create passcode). Checked
+// again when the timer fires: a restore in the meantime marks it done.
+function maybeOpenGuideAfterSetup() {
+  if (!setupShouldResume()) return;
+  setTimeout(() => { if (setupShouldResume() && !setupActive()) openSetup(); }, 250);
+}
+function setupCloseQuiet() {
+  const dlg = setupDialog();
+  setupUnbindBack();
+  document.body.classList.remove("setup-open");
+  if (dlg && dlg.open) { setupClosing = true; dlg.close(); }
+}
+// The app relocked (away > 10 s with a passcode): the page goes with the
+// key and comes back on the same step after unlock.
+function setupCloseForLock() { setupCloseQuiet(); }
+// A restore replaced the vault: someone bringing data back is not new.
+function setupMarkRestored() {
+  if (state && state.onboard && !state.onboard.done) state.onboard.done = true;
+  setupCloseQuiet();
+}
+
+function setupBindBack() {
+  const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (!App || typeof App.addListener !== "function" || setupBackHandle) return;
+  try { setupBackHandle = App.addListener("backButton", () => setupGoBack()); } catch { setupBackHandle = null; }
+}
+function setupUnbindBack() {
+  const h = setupBackHandle;
+  setupBackHandle = null;
+  if (!h) return;
+  Promise.resolve(h).then((x) => { if (x && typeof x.remove === "function") x.remove(); }).catch(() => {});
+}
+
+(function wireSetupDialog() {
+  const dlg = setupDialog();
+  if (!dlg) return;
+  // Escape and the browser's back gesture: one page back, never closed.
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); setupGoBack(); });
+  // Chrome lets a second cancel through without a fresh user action; any
+  // close we didn't ask for puts the page straight back.
+  dlg.addEventListener("close", () => {
+    if (setupClosing) { setupClosing = false; return; }
+    setTimeout(() => {
+      if (!dlg.open && typeof aesKey !== "undefined" && aesKey && setupShouldResume()) {
+        try { dlg.showModal(); document.body.classList.add("setup-open"); } catch {}
+      }
+    }, 0);
+  });
+})();
+
+/* ---------- pages ---------- */
+
+const SETUP_KIRA = { name: "happy", passcode: "happy", income: "happy", bills: "proud", debts: "happy", goal: "proud", wallets: "happy", payback: "happy", perms: "proud", kira: "happy" };
+
+function setupKira(page) {
   if (typeof kiraSvg !== "function") return;
-  const slot = document.querySelector(`#onboard-dialog [data-onboard-step="${n}"] .onboard-kira`);
+  const slot = document.querySelector(`#setup-dialog [data-setup-page="${page}"] .setup-kira`);
   if (!slot) return;
-  if (n === 4) {
+  if (page === "plan") {
     const free = document.getElementById("onboard-free");
     const party = !!free && !free.hidden && !free.classList.contains("is-stuck");
     if (party && typeof kiraCelebrate === "function") { kiraCelebrate(slot); return; }
@@ -681,38 +851,328 @@ function onboardKira(n) {
     slot.innerHTML = kiraSvg("proud", { moment: true });
     return;
   }
-  const mood = n === 2 ? "proud" : "happy";
+  const mood = SETUP_KIRA[page] || "happy";
   slot.dataset.mood = mood;
-  slot.innerHTML = kiraSvg(mood, { moment: true, wave: n === 1 });
+  slot.innerHTML = kiraSvg(mood, { moment: true, wave: page === "name" });
 }
 
-function onboardAddBillRow(focus) {
-  const wrap = document.getElementById("onboard-bill-rows");
+const SETUP_NONE = {
+  income: "No fixed income",
+  bills: "No fixed bills",
+  debts: "I don't owe anything",
+  goal: "Not now",
+  payback: "Not now",
+};
+
+function setupError(msg, focusEl) {
+  const err = document.getElementById("setup-error");
+  if (err) { err.textContent = msg; err.hidden = !msg; }
+  if (msg && focusEl && typeof focusEl.focus === "function") setTimeout(() => focusEl.focus(), 30);
+  return false;
+}
+
+function setupSyncFoot() {
+  const next = document.getElementById("setup-next");
+  const none = document.getElementById("setup-none");
+  if (next) {
+    next.textContent = setupPage === "plan" ? tr("Start using Duitful")
+      : setupPage === "kira" && setupTier() === "free" ? tr("Continue with Free") : tr("Continue");
+  }
+  if (none) {
+    // The "none" answer shows while nothing has been entered on the page;
+    // once something is, Continue is the answer.
+    const label = SETUP_NONE[setupPage];
+    none.hidden = !label || setupPageHasInput();
+    if (label) none.textContent = tr(label);
+  }
+}
+function setupPageHasInput() {
+  const v = (id) => (document.getElementById(id)?.value || "").trim();
+  if (setupPage === "income") return !!v("setup-income");
+  if (setupPage === "bills") return !!document.querySelector("#setup-bill-rows .setup-bill");
+  if (setupPage === "debts") return !!document.querySelector("#onboard-debt-rows .onboard-debt");
+  if (setupPage === "goal") return !!setupGoal;
+  if (setupPage === "payback") return !!(v("setup-duitnow") || v("setup-acct") || v("setup-acct-name"));
+  return false;
+}
+
+function setupShow(page, { restore = false } = {}) {
+  const idx = Math.max(0, setupList.indexOf(page));
+  setupPage = setupList[idx];
+  document.querySelectorAll("#setup-dialog .setup-page").forEach((el) => {
+    el.hidden = el.dataset.setupPage !== setupPage;
+  });
+  setupProgressHtml(document.getElementById("setup-step-text"), document.getElementById("setup-bar-fill"), idx + 2, setupList.length + 1);
+  const back = document.getElementById("setup-back");
+  if (back) back.hidden = idx === 0;
+  setupError("");
+  document.querySelectorAll("#setup-dialog [data-setup-cur]").forEach((el) => { el.textContent = setupCurLabel(); });
+  if (!setupHydrated[setupPage]) { setupHydrate(setupPage); setupHydrated[setupPage] = true; }
+  if (setupPage === "plan") setupRenderPlan();
+  if (setupPage === "passcode") setupSyncPasscode();
+  if (setupPage === "perms") setupRenderPerms();
+  if (setupPage === "kira") setupRenderKiraPage();
+  if (setupPage === "wallets") setupRenderWallets();
+  if (setupPage === "debts") onboardSyncDebtStep();
+  setupSyncFoot();
+  setupKira(setupPage);
+  const dlg = setupDialog();
+  if (dlg) dlg.setAttribute("aria-labelledby", `setup-title-${setupPage}`);
+  const body = document.getElementById("setup-body");
+  if (body) body.scrollTop = 0;
+  const o = setupState();
+  if (o && o.step !== setupPage) { o.step = setupPage; save(); }
+  // A typed answer gets the keyboard; every other page starts on its title so
+  // a screen reader reads the question first.
+  const focusId = setupPage === "name" ? "setup-name" : setupPage === "income" ? "setup-income"
+    : setupPage === "passcode" && vaultIsOpen() ? "setup-pass" : `setup-title-${setupPage}`;
+  setTimeout(() => {
+    const el = document.getElementById(focusId);
+    if (el && setupActive()) { try { el.focus({ preventScroll: true }); } catch { el.focus(); } }
+  }, restore ? 120 : 60);
+}
+
+function setupGoBack() {
+  if (!setupActive()) return;
+  const idx = setupList.indexOf(setupPage);
+  if (idx > 0) setupShow(setupList[idx - 1]);
+}
+function setupGoNext() {
+  const idx = setupList.indexOf(setupPage);
+  if (idx >= 0 && idx < setupList.length - 1) setupShow(setupList[idx + 1]);
+}
+
+/* Each page starts from what is already saved, so Back shows the answer
+   given and a resumed setup shows what was typed before the app closed. */
+function setupHydrate(page) {
+  const o = setupState();
+  if (!o) return;
+  if (page === "name") {
+    const el = document.getElementById("setup-name");
+    if (el) el.value = setupText(state.split && state.split.me, 40);
+    setupRenderLang();
+    // Starts on what this device already uses (System unless changed).
+    if (typeof applyTheme === "function" && typeof currentThemeChoice === "function") applyTheme(currentThemeChoice());
+  } else if (page === "income") {
+    const sel = document.getElementById("setup-payday");
+    if (sel) {
+      sel.innerHTML = `<option value="">${escapeHtml(tr("Not sure"))}</option>`
+        + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+    }
+    const row = o.ids.income && state.income.find((r) => r.id === o.ids.income);
+    const amt = document.getElementById("setup-income");
+    if (amt) amt.value = row ? String(row.amount) : "";
+    if (sel) sel.value = row && row.day ? String(row.day) : "";
+  } else if (page === "bills") {
+    const wrap = document.getElementById("setup-bill-rows");
+    if (wrap) wrap.innerHTML = "";
+    for (const id of o.ids.bills) {
+      const e = state.expenses.find((x) => x.id === id);
+      if (e) setupAddBillRow("", { name: e.name, amount: e.amount, day: e.day });
+    }
+    setupSyncBillChips();
+  } else if (page === "debts") {
+    const wrap = document.getElementById("onboard-debt-rows");
+    if (wrap) wrap.innerHTML = "";
+    for (const id of o.ids.debts) {
+      const d = state.debts.find((x) => x.id === id);
+      if (!d) continue;
+      // The type isn't stored on the debt (it is an ordinary record); the
+      // rate and the instalment shape say which chip made it.
+      const type = d.kind === "installment" ? (d.name === tr("Car loan") ? "car" : "bnpl")
+        : Number(d.apr) === 18 ? "card" : Number(d.apr) === 1 ? "ptptn" : "personal";
+      onboardAddDebtRow(type, { name: d.name, balance: d.balance, monthly: d.minPayment, day: d.dueDay, focus: false });
+    }
+  } else if (page === "goal") {
+    const g = o.ids.goal && state.savings.find((x) => x.id === o.ids.goal);
+    setupGoal = g ? (Object.keys(SETUP_GOALS).find((k) => SETUP_GOALS[k] && tr(SETUP_GOALS[k]) === g.name) || "own") : "";
+    setupSyncGoal({ name: g ? g.name : "", target: g ? g.target : "" });
+  } else if (page === "wallets") {
+    const mine = o.ids.wallets.map((id) => (typeof walletById === "function" ? walletById(id) : null)).filter(Boolean);
+    setupWalletSel = mine
+      .map((w) => ({ key: w.provider || (w.type === "cash" ? "cash" : ""), opening: w.opening ? String(w.opening) : "" }))
+      .filter((x) => x.key && setupWalletInfo(x.key));
+    // Cash is picked to begin with: most people carry some.
+    if (!setupWalletSel.length) setupWalletSel = [{ key: "cash", opening: "" }];
+  } else if (page === "payback") {
+    setupFillBanks();
+    const rows = typeof coerceSplitPayRows === "function" ? coerceSplitPayRows(state.split && state.split.payTo) : [];
+    const duit = rows.find((r) => /duitnow/i.test(r.label));
+    const v = (id, x) => { const el = document.getElementById(id); if (el) el.value = x || ""; };
+    if (duit || !rows.length) {
+      setupPay = "duitnow";
+      v("setup-duitnow", duit ? duit.value : "");
+    } else {
+      setupPay = "bank";
+      const bank = rows[0];
+      const nameRow = rows[1];
+      v("setup-acct", bank.value);
+      v("setup-acct-name", nameRow ? nameRow.value : "");
+      const sel = document.getElementById("setup-bank");
+      if (sel) {
+        const opt = [...sel.options].find((op) => op.textContent === bank.label);
+        sel.value = opt ? opt.value : "other";
+      }
+    }
+    setupSyncPay();
+  }
+}
+
+/* ---------- 1. Name (and language) ---------- */
+
+function setupRenderLang() {
+  const host = document.getElementById("setup-lang");
+  if (!host || !window.I18N || !Array.isArray(I18N.langs)) return;
+  const cur = I18N.lang;
+  host.innerHTML = I18N.langs.map((l) => `<button type="button" class="onboard-chip setup-lang-chip" data-setup-lang="${escapeHtml(l.code)}" aria-pressed="${l.code === cur ? "true" : "false"}" translate="no" lang="${escapeHtml(l.htmlLang || l.code)}">${escapeHtml(l.nativeName)}</button>`).join("");
+}
+function setupConfirmName() {
+  const el = document.getElementById("setup-name");
+  const name = setupText(el && el.value, 40);
+  if (!name) return setupError(tr("Type a first name or nickname."), el);
+  const s = setupSplit();
+  if (s) { s.me = name; s.meAsked = true; }
+  return true;
+}
+
+/* ---------- 1b. Passcode (only after "Get started") ---------- */
+
+function setupSyncPasscode() {
+  const open = vaultIsOpen();
+  const fields = document.getElementById("setup-pass-fields");
+  const done = document.getElementById("setup-pass-done");
+  if (fields) fields.hidden = !open;
+  if (done) done.hidden = open;
+  ["setup-pass", "setup-pass2"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; });
+}
+// The same rules and words as the lock screen's own setup, then Settings'
+// re-key (new salt, new key, no-passcode flag cleared). Never a second path.
+async function setupConfirmPasscode() {
+  if (!vaultIsOpen()) return true;
+  const a = document.getElementById("setup-pass");
+  const b = document.getElementById("setup-pass2");
+  const pass = a ? a.value : "";
+  if (pass === OPEN_PASSCODE) return setupError(tr("0000 can't be a passcode. Pick another."), a);
+  if (!/^\d+$/.test(pass)) return setupError(tr("Numbers only"), a);
+  if (pass.length < 4) return setupError(tr("Min 4 digits"), a);
+  if (pass !== (b ? b.value : "")) return setupError(tr("Passcodes don't match"), b);
+  try {
+    await rekeyVault(pass);
+  } catch {
+    return setupError(tr("Couldn't do that just now. You can try again in Settings."), a);
+  }
+  setupState().a.passcode = "set";
+  if (a) a.value = "";
+  if (b) b.value = "";
+  if (typeof maybeOfferBiometric === "function") maybeOfferBiometric(pass);
+  return true;
+}
+
+/* ---------- 2. Income ---------- */
+
+function setupConfirmIncome(none) {
+  const o = setupState();
+  const prior = o.ids.income ? state.income.find((r) => r.id === o.ids.income) : null;
+  if (none) {
+    if (prior) state.income = state.income.filter((r) => r.id !== prior.id);
+    o.ids.income = "";
+    o.a.income = "none";
+    return true;
+  }
+  const el = document.getElementById("setup-income");
+  const amount = setupMoney(el && el.value);
+  if (!amount) return setupError(tr("Type what comes in each month, or tap No fixed income."), el);
+  const day = setupDay(document.getElementById("setup-payday")?.value);
+  if (prior) Object.assign(prior, { amount, day });
+  else {
+    // The same shape as a Monthly income row, repeating next month like the
+    // Monthly form's default.
+    const row = { id: uid(), name: tr("Salary"), amount, month: currentMonthISO(), day, repeatNext: true };
+    state.income.push(row);
+    o.ids.income = row.id;
+  }
+  o.a.income = "set";
+  return true;
+}
+
+/* ---------- 3. Monthly bills ---------- */
+
+function setupAddBillRow(type, fill) {
+  const wrap = document.getElementById("setup-bill-rows");
   if (!wrap) return;
-  const i = onboardBillRows++;
+  const n = ++setupBillRowN;
+  const name = fill ? fill.name : (SETUP_BILLS[type] ? tr(SETUP_BILLS[type]) : "");
   const row = document.createElement("div");
-  row.className = "onboard-row";
-  // aria-label rather than a visible one: these are repeating rows in a
-  // two-column layout where a printed label above each field would treble the
-  // height. The placeholder is an example ("Rent, Astro…"), not the field's
-  // name, and it disappears the moment anything is typed — so on its own it
-  // leaves the field anonymous to a screen reader and to anyone who looks
-  // away mid-entry.
+  row.className = "onboard-debt setup-bill";
+  row.dataset.bill = type || "";
   row.innerHTML = `
-    <input type="text" class="onboard-bill-name" aria-label="${escapeHtml(tr("Bill name"))}" placeholder="${escapeHtml(tr("Rent, Astro, TNB…"))}" autocomplete="off" />
-    <label class="onboard-field onboard-field-sm">
-      <span class="onboard-cur">RM</span>
-      <input type="number" class="onboard-bill-amount" aria-label="${escapeHtml(tr("Monthly amount"))}" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" />
-    </label>`;
+    <div class="onboard-debt-head">
+      <input type="text" class="onboard-debt-name setup-bill-name" aria-label="${escapeHtml(tr("Bill name"))}" placeholder="${escapeHtml(tr("Bill name"))}" value="${escapeHtml(name)}" maxlength="60" autocomplete="off" />
+      <button type="button" class="onboard-debt-remove" data-setup-remove aria-label="${escapeHtml(tr("Remove {name}", { name: name || tr("Bill") }))}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="onboard-debt-fields">
+      <label class="onboard-debt-field">
+        <span class="onboard-debt-label" id="sb-amt-${n}">${escapeHtml(tr("Monthly amount"))}</span>
+        <span class="onboard-field onboard-field-sm">
+          <span class="onboard-cur">${escapeHtml(setupCurLabel())}</span>
+          <input type="number" class="setup-bill-amount" aria-labelledby="sb-amt-${n}" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" value="${fill && fill.amount ? escapeHtml(String(fill.amount)) : ""}" />
+        </span>
+      </label>
+      <label class="onboard-debt-field">
+        <span class="onboard-debt-label" id="sb-day-${n}">${escapeHtml(tr("Due day (optional)"))}</span>
+        <input type="number" class="setup-day" aria-labelledby="sb-day-${n}" inputmode="numeric" min="1" max="31" step="1" placeholder="1–31" autocomplete="off" value="${fill && fill.day ? escapeHtml(String(fill.day)) : ""}" />
+      </label>
+    </div>`;
   wrap.appendChild(row);
-  if (focus) setTimeout(() => row.querySelector(".onboard-bill-name")?.focus(), 60);
-  // Three is plenty to make the number feel real; more is a data-entry chore
-  // and the Monthly tab does it better.
-  const add = document.querySelector('[data-onboard="add-bill"]');
-  if (add) add.hidden = onboardBillRows >= 3;
+  if (!fill) setTimeout(() => row.querySelector(type === "other" ? ".setup-bill-name" : ".setup-bill-amount")?.focus(), 60);
+  setupSyncBillChips();
+}
+function setupSyncBillChips() {
+  const have = new Set([...document.querySelectorAll("#setup-bill-rows .setup-bill")].map((r) => r.dataset.bill));
+  document.querySelectorAll("#setup-dialog [data-setup-bill]").forEach((b) => {
+    const t = b.dataset.setupBill;
+    b.disabled = t !== "other" && have.has(t);
+  });
+}
+function setupConfirmBills(none) {
+  const o = setupState();
+  const drop = new Set(o.ids.bills);
+  if (none) {
+    state.expenses = state.expenses.filter((e) => !drop.has(e.id));
+    o.ids.bills = [];
+    o.a.bills = "none";
+    const wrap = document.getElementById("setup-bill-rows");
+    if (wrap) wrap.innerHTML = "";
+    return true;
+  }
+  const rows = [...document.querySelectorAll("#setup-bill-rows .setup-bill")];
+  if (!rows.length) return setupError(tr("Tap a bill you pay, or tap No fixed bills."), document.querySelector("#setup-dialog [data-setup-bill]"));
+  const bills = [];
+  for (const row of rows) {
+    const amountEl = row.querySelector(".setup-bill-amount");
+    const amount = setupMoney(amountEl?.value);
+    if (!amount) return setupError(tr("Add an amount to each bill, or remove it."), amountEl);
+    const nameEl = row.querySelector(".setup-bill-name");
+    const name = setupText(nameEl?.value, 60);
+    if (!name) return setupError(tr("Give the bill a name."), nameEl);
+    bills.push({ name, amount, day: setupDay(row.querySelector(".setup-day")?.value) });
+  }
+  state.expenses = state.expenses.filter((e) => !drop.has(e.id));
+  const m = currentMonthISO();
+  o.ids.bills = bills.map((b) => {
+    const e = { id: uid(), name: b.name, amount: b.amount, month: m, day: b.day, repeatNext: true };
+    state.expenses.push(e);
+    return e.id;
+  });
+  o.a.bills = "set";
+  return true;
 }
 
-function onboardAddDebtRow(type) {
+/* ---------- 4. Debts ---------- */
+
+function onboardAddDebtRow(type, fill) {
   const spec = ONBOARD_DEBTS[type];
   const wrap = document.getElementById("onboard-debt-rows");
   if (!spec || !wrap) return;
@@ -721,116 +1181,482 @@ function onboardAddDebtRow(type) {
   const row = document.createElement("div");
   row.className = "onboard-debt";
   row.dataset.type = type;
-  // Visible labels here, unlike the bill rows: two amounts side by side are
-  // easy to swap, and swapping them is the difference between a 3-year and a
-  // 30-year answer.
+  const name = fill && fill.name ? fill.name : tr(spec.name);
+  const val = (x) => (x ? escapeHtml(String(x)) : "");
+  // Visible labels: two amounts side by side are easy to swap, and swapping
+  // them is the difference between a 3-year and a 30-year answer.
   row.innerHTML = `
     <div class="onboard-debt-head">
-      <input type="text" class="onboard-debt-name" aria-label="Debt name" value="${escapeHtml(tr(spec.name))}" autocomplete="off" />
-      <span class="onboard-debt-rate">${escapeHtml(spec.note)}</span>
-      <button type="button" class="onboard-debt-remove" data-onboard="remove-debt" aria-label="${tr("Remove {name}", { name: escapeHtml(tr(spec.name)) })}">
+      <input type="text" class="onboard-debt-name" aria-label="${escapeHtml(tr("Debt name"))}" value="${escapeHtml(name)}" maxlength="60" autocomplete="off" />
+      <span class="onboard-debt-rate">${escapeHtml(tr(spec.note))}</span>
+      <button type="button" class="onboard-debt-remove" data-onboard="remove-debt" aria-label="${escapeHtml(tr("Remove {name}", { name }))}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="onboard-debt-fields">
       <label class="onboard-debt-field">
-        <span class="onboard-debt-label" id="od-owe-${n}">${escapeHtml(spec.owe)}</span>
+        <span class="onboard-debt-label" id="od-owe-${n}">${escapeHtml(tr(spec.owe))}</span>
         <span class="onboard-field onboard-field-sm">
-          <span class="onboard-cur">RM</span>
-          <input type="number" class="onboard-debt-balance" aria-labelledby="od-owe-${n}" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" />
+          <span class="onboard-cur">${escapeHtml(setupCurLabel())}</span>
+          <input type="number" class="onboard-debt-balance" aria-labelledby="od-owe-${n}" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" value="${val(fill && fill.balance)}" />
         </span>
       </label>
       <label class="onboard-debt-field">
-        <span class="onboard-debt-label" id="od-pay-${n}">Pay monthly</span>
+        <span class="onboard-debt-label" id="od-pay-${n}">${escapeHtml(tr("Pay monthly"))}</span>
         <span class="onboard-field onboard-field-sm">
-          <span class="onboard-cur">RM</span>
-          <input type="number" class="onboard-debt-monthly" aria-labelledby="od-pay-${n}" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" />
+          <span class="onboard-cur">${escapeHtml(setupCurLabel())}</span>
+          <input type="number" class="onboard-debt-monthly" aria-labelledby="od-pay-${n}" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" value="${val(fill && fill.monthly)}" />
         </span>
       </label>
+      <label class="onboard-debt-field">
+        <span class="onboard-debt-label" id="od-day-${n}">${escapeHtml(tr("Due day (optional)"))}</span>
+        <input type="number" class="setup-day onboard-debt-day" aria-labelledby="od-day-${n}" inputmode="numeric" min="1" max="31" step="1" placeholder="1–31" autocomplete="off" value="${val(fill && fill.day)}" />
+      </label>
     </div>`;
-  I18N.translate(row);
   wrap.appendChild(row);
-  setTimeout(() => row.querySelector(".onboard-debt-balance")?.focus(), 60);
+  if (!fill || fill.focus !== false) setTimeout(() => row.querySelector(".onboard-debt-balance")?.focus(), 60);
   onboardSyncDebtStep();
 }
 
-// The primary button says what it will do. With nothing added it is the
-// one-tap way past the step; once a debt is in, it promises the answer.
 function onboardSyncDebtStep() {
   const wrap = document.getElementById("onboard-debt-rows");
   const count = wrap ? wrap.children.length : 0;
-  const next = document.getElementById("onboard-debt-next");
-  if (next) next.textContent = count ? tr("Show my debt-free date") : tr("I don't owe anything");
   const note = document.getElementById("onboard-debt-note");
   if (note) note.hidden = !wrap || !wrap.querySelector('[data-type="card"], [data-type="ptptn"], [data-type="personal"]');
   const full = count >= ONBOARD_DEBT_MAX;
-  document.querySelectorAll("#onboard-dialog [data-onboard-debt]").forEach((b) => { b.disabled = full; });
+  document.querySelectorAll("#setup-dialog [data-onboard-debt]").forEach((b) => { b.disabled = full; });
+  if (setupPage === "debts") setupSyncFoot();
 }
 
-// Reads the form and writes real records — no scratch format, no separate
-// "onboarding state" to reconcile later. What you type here is an ordinary
-// income row, ordinary recurring expenses and ordinary debts, editable on
-// Monthly and Debts like any other. Returns what was committed so the result
-// step can talk about it.
-function onboardCommit() {
-  const m = currentMonthISO();
-  const income = Number(document.getElementById("onboard-income")?.value) || 0;
-  if (income > 0 && !state.income.some((r) => r.month === m)) {
-    state.income.push({ id: uid(), name: "Income", amount: splitRound2Safe(income), month: m, day: null });
+function setupConfirmDebts(none) {
+  const o = setupState();
+  const drop = new Set(o.ids.debts);
+  if (none) {
+    state.debts = state.debts.filter((d) => !drop.has(d.id));
+    o.ids.debts = [];
+    o.a.debts = "none";
+    const wrap = document.getElementById("onboard-debt-rows");
+    if (wrap) wrap.innerHTML = "";
+    onboardSyncDebtStep();
+    return true;
   }
-  let bills = 0;
-  document.querySelectorAll("#onboard-bill-rows .onboard-row").forEach((row) => {
-    const amount = Number(row.querySelector(".onboard-bill-amount")?.value) || 0;
-    if (!(amount > 0)) return;
-    const name = (row.querySelector(".onboard-bill-name")?.value || "").trim() || "Bill";
-    state.expenses.push({ id: uid(), name, amount: splitRound2Safe(amount), month: m, day: null });
-    bills += amount;
-  });
-  const debts = [];
-  document.querySelectorAll("#onboard-debt-rows .onboard-debt").forEach((row) => {
+  const rows = [...document.querySelectorAll("#onboard-debt-rows .onboard-debt")];
+  if (!rows.length) return setupError(tr("Tap a debt to add it, or tap I don't owe anything."), document.querySelector("#setup-dialog [data-onboard-debt]"));
+  const made = [];
+  for (const row of rows) {
     const spec = ONBOARD_DEBTS[row.dataset.type];
-    if (!spec) return;
-    const balance = splitRound2Safe(row.querySelector(".onboard-debt-balance")?.value);
-    const monthly = splitRound2Safe(row.querySelector(".onboard-debt-monthly")?.value);
-    if (!(balance > 0)) return;
-    const name = (row.querySelector(".onboard-debt-name")?.value || "").trim() || spec.name;
+    if (!spec) continue;
+    const balEl = row.querySelector(".onboard-debt-balance");
+    const balance = setupMoney(balEl?.value);
+    if (!balance) return setupError(tr("Add what you still owe, or remove it."), balEl);
+    const monthly = setupMoney(row.querySelector(".onboard-debt-monthly")?.value);
+    const name = setupText(row.querySelector(".onboard-debt-name")?.value, 60) || tr(spec.name);
+    const dueDay = setupDay(row.querySelector(".onboard-debt-day")?.value);
     let debt;
     if (spec.kind === "installment" && monthly > 0) {
       const monthsLeft = Math.max(1, Math.ceil(balance / monthly));
       debt = {
-        id: uid(), name, balance, apr: 0, minPayment: monthly, dueDay: null,
+        id: uid(), name, balance, apr: 0, minPayment: monthly, dueDay,
         kind: "installment", installment: monthly, monthsLeft, termMonths: monthsLeft,
       };
     } else {
       // An instalment plan with no instalment is not one; keep what was typed
       // as an ordinary balance so the payoff maths flags it rather than
       // inventing a payment.
-      debt = { id: uid(), name, balance, apr: spec.apr, minPayment: monthly, dueDay: null, kind: "standard" };
+      debt = { id: uid(), name, balance, apr: spec.apr, minPayment: monthly, dueDay, kind: "standard" };
     }
     // Same brand guess the Debts form makes from a typed name ("Atome",
     // "Maybank card"), so the row gets its logo tile like any other.
     try { Object.assign(debt, debtBrandFromForm({ get: () => "" }, name)); } catch {}
-    state.debts.push(debt);
-    debts.push(debt);
+    made.push(debt);
+  }
+  state.debts = state.debts.filter((d) => !drop.has(d.id));
+  state.debts.push(...made);
+  o.ids.debts = made.map((d) => d.id);
+  o.a.debts = "set";
+  return true;
+}
+
+/* ---------- 5. Savings goal ---------- */
+
+// Three months of the bills just entered: the usual first emergency fund.
+function setupEmergencySuggestion() {
+  const o = setupState();
+  const bills = o ? o.ids.bills.reduce((s, id) => s + (Number(state.expenses.find((e) => e.id === id)?.amount) || 0), 0) : 0;
+  return bills > 0 ? Math.round(bills * 3) : 0;
+}
+function setupSyncGoal(fill) {
+  document.querySelectorAll("#setup-dialog [data-setup-goal]").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.setupGoal === setupGoal ? "true" : "false");
   });
+  const fields = document.getElementById("setup-goal-fields");
+  if (fields) fields.hidden = !setupGoal;
+  const nameEl = document.getElementById("setup-goal-name");
+  const targetEl = document.getElementById("setup-goal-target");
+  const hint = document.getElementById("setup-goal-hint");
+  const suggest = setupGoal === "emergency" ? setupEmergencySuggestion() : 0;
+  if (fill) {
+    if (nameEl) nameEl.value = fill.name || (SETUP_GOALS[setupGoal] ? tr(SETUP_GOALS[setupGoal]) : "");
+    if (targetEl) targetEl.value = fill.target ? String(fill.target) : (suggest ? String(suggest) : "");
+  }
+  if (hint) {
+    hint.hidden = !suggest;
+    if (suggest) hint.textContent = tr("Three months of your bills: {a}.", { a: fmtMoney(suggest) });
+  }
+}
+function setupPickGoal(key) {
+  // Tapping the picked goal again un-picks it, so "Not now" comes back.
+  if (key === setupGoal) {
+    setupGoal = "";
+    setupSyncGoal(null);
+    setupSyncFoot();
+    return;
+  }
+  const prevAuto = SETUP_GOALS[setupGoal] ? tr(SETUP_GOALS[setupGoal]) : "";
+  const nameEl = document.getElementById("setup-goal-name");
+  const targetEl = document.getElementById("setup-goal-target");
+  const typedName = nameEl && nameEl.value.trim() && nameEl.value !== prevAuto ? nameEl.value : "";
+  const prevSuggest = setupGoal === "emergency" ? String(setupEmergencySuggestion()) : "";
+  const typedTarget = targetEl && targetEl.value && targetEl.value !== prevSuggest ? targetEl.value : "";
+  setupGoal = key;
+  setupSyncGoal({ name: typedName, target: typedTarget });
+  setupSyncFoot();
+  setTimeout(() => document.getElementById(key === "own" && !typedName ? "setup-goal-name" : "setup-goal-target")?.focus(), 60);
+}
+function setupConfirmGoal(none) {
+  const o = setupState();
+  const prior = o.ids.goal ? state.savings.find((g) => g.id === o.ids.goal) : null;
+  if (none) {
+    if (prior) state.savings = state.savings.filter((g) => g.id !== prior.id);
+    o.ids.goal = "";
+    o.a.goal = "none";
+    setupGoal = "";
+    setupSyncGoal(null);
+    return true;
+  }
+  if (!setupGoal) return setupError(tr("Pick a goal, or tap Not now."), document.querySelector("#setup-dialog [data-setup-goal]"));
+  const nameEl = document.getElementById("setup-goal-name");
+  const name = setupText(nameEl?.value, 60);
+  if (!name) return setupError(tr("Give the goal a name."), nameEl);
+  const targetEl = document.getElementById("setup-goal-target");
+  const target = setupMoney(targetEl?.value);
+  if (!target) return setupError(tr("How much do you want to save?"), targetEl);
+  if (prior) Object.assign(prior, { name, target });
+  else {
+    // The same shape the Savings tab's form writes.
+    const g = { id: uid(), createdAt: Date.now(), name, target, current: 0 };
+    state.savings.push(g);
+    o.ids.goal = g.id;
+  }
+  o.a.goal = "set";
+  return true;
+}
+
+/* ---------- 6. Wallets ---------- */
+
+function setupWalletLimit() {
+  const pro = typeof isPro === "function" && isPro();
+  return pro ? Infinity : (typeof FREE_WALLET_LIMIT === "number" ? FREE_WALLET_LIMIT : 3);
+}
+function setupWalletInfo(key) {
+  if (key === "cash") return { name: tr("Cash"), type: "cash" };
+  const b = typeof walletBrandById === "function" ? walletBrandById(key) : null;
+  return b ? { name: b.name, type: b.type } : null;
+}
+function setupRenderWallets() {
+  const rowsEl = document.getElementById("setup-wallet-rows");
+  const chipsEl = document.getElementById("setup-wallet-chips");
+  if (!rowsEl || !chipsEl) return;
+  const focused = document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.setupWalletOpen || document.activeElement.dataset.setupWallet || "") : "";
+  const limit = setupWalletLimit();
+  const full = setupWalletSel.length >= limit;
+  rowsEl.innerHTML = setupWalletSel.map((w, i) => {
+    const info = setupWalletInfo(w.key) || { name: w.name || w.key };
+    return `<div class="setup-wallet-row">
+      <label class="setup-wallet-name" for="sw-open-${i}">${escapeHtml(info.name)}</label>
+      <span class="onboard-field onboard-field-sm">
+        <span class="onboard-cur">${escapeHtml(setupCurLabel())}</span>
+        <input type="number" id="sw-open-${i}" data-setup-wallet-open="${escapeHtml(w.key)}" aria-label="${escapeHtml(tr("{name} balance (optional)", { name: info.name }))}" inputmode="decimal" step="0.01" placeholder="${escapeHtml(tr("Balance"))}" autocomplete="off" value="${escapeHtml(w.opening || "")}" />
+      </span>
+      <button type="button" class="onboard-debt-remove" data-setup-wallet-remove="${escapeHtml(w.key)}" aria-label="${escapeHtml(tr("Remove {name}", { name: info.name }))}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>`;
+  }).join("");
+  const picked = new Set(setupWalletSel.map((w) => w.key));
+  const brands = typeof walletBrands === "function" ? walletBrands() : [];
+  const chip = (key, name) => {
+    const on = picked.has(key);
+    return `<button type="button" class="onboard-chip setup-wallet-chip" data-setup-wallet="${escapeHtml(key)}" aria-pressed="${on ? "true" : "false"}"${!on && full ? " disabled" : ""} translate="no">${escapeHtml(name)}</button>`;
+  };
+  const group = (type, label) => {
+    const list = brands.filter((b) => b.type === type);
+    return list.length
+      ? `<div class="setup-wallet-group"><h3 class="setup-label" id="swg-${type}">${escapeHtml(tr(label))}</h3><div class="onboard-chips" role="group" aria-labelledby="swg-${type}">${list.map((b) => chip(b.id, b.name)).join("")}</div></div>`
+      : "";
+  };
+  chipsEl.innerHTML = `<div class="setup-wallet-group"><div class="onboard-chips" role="group" aria-label="${escapeHtml(tr("Cash"))}">${chip("cash", tr("Cash"))}</div></div>`
+    + group("bank", "Banks") + group("ewallet", "E-wallets");
+  const count = document.getElementById("setup-wallet-count");
+  if (count) {
+    const pro = limit === Infinity;
+    count.hidden = pro;
+    // The limit shows before the wall: the same words as the Wallets card.
+    if (!pro) count.textContent = tr("{u} of {l} free wallets used", { u: setupWalletSel.length, l: limit });
+  }
+  if (focused) {
+    const back = chipsEl.querySelector(`[data-setup-wallet="${CSS.escape(focused)}"]`) || rowsEl.querySelector(`[data-setup-wallet-open="${CSS.escape(focused)}"]`);
+    if (back) back.focus();
+  }
+}
+function setupToggleWallet(key) {
+  const i = setupWalletSel.findIndex((w) => w.key === key);
+  if (i >= 0) setupWalletSel.splice(i, 1);
+  else if (setupWalletSel.length < setupWalletLimit()) setupWalletSel.push({ key, opening: "" });
+  setupError("");
+  setupRenderWallets();
+}
+function setupConfirmWallets() {
+  const o = setupState();
+  if (!setupWalletSel.length) return setupError(tr("Pick at least one place your money sits."), document.querySelector("#setup-wallet-chips [data-setup-wallet]"));
+  const drop = new Set(o.ids.wallets);
+  state.wallets = (state.wallets || []).filter((w) => !drop.has(w.id));
+  if (state.walletLast && drop.has(state.walletLast)) state.walletLast = "";
+  const made = [];
+  for (const w of setupWalletSel) {
+    const info = setupWalletInfo(w.key);
+    if (!info || typeof walletSave !== "function") continue;
+    const opening = Number(w.opening);
+    const res = walletSave({ name: info.name, type: info.type, provider: w.key, opening: Number.isFinite(opening) ? opening : 0, openingDate: todayISO() });
+    if (res && res.wallet) made.push(res.wallet.id);
+  }
+  o.ids.wallets = made;
+  o.a.wallets = made.length ? "set" : "none";
+  return true;
+}
+
+/* ---------- 7. Get paid back ---------- */
+
+function setupFillBanks() {
+  const sel = document.getElementById("setup-bank");
+  if (!sel) return;
+  const banks = (typeof walletBrands === "function" ? walletBrands() : []).filter((b) => b.type === "bank");
+  // The first bank picked on the wallets page leads.
+  const o = setupState();
+  const mine = (o ? o.ids.wallets : []).map((id) => (typeof walletById === "function" ? walletById(id) : null)).find((w) => w && w.type === "bank");
+  sel.innerHTML = banks.map((b) => `<option value="${escapeHtml(b.id)}" translate="no">${escapeHtml(b.name)}</option>`).join("")
+    + `<option value="other">${escapeHtml(tr("Other bank"))}</option>`;
+  if (mine && mine.provider && banks.some((b) => b.id === mine.provider)) sel.value = mine.provider;
+}
+function setupSyncPay() {
+  document.querySelectorAll("#setup-dialog [data-setup-pay]").forEach((b) => {
+    const on = b.dataset.setupPay === setupPay;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+  });
+  const d = document.getElementById("setup-pay-duitnow");
+  const k = document.getElementById("setup-pay-bank");
+  if (d) d.hidden = setupPay !== "duitnow";
+  if (k) k.hidden = setupPay !== "bank";
+}
+function setupConfirmPayback(none) {
+  const s = setupSplit();
+  if (!s) return true;
+  if (none) {
+    s.payTo = [];
+    s.payToEnabled = false;
+    setupState().a.payback = "none";
+    return true;
+  }
+  const v = (id) => setupText(document.getElementById(id)?.value, 40);
+  let rows;
+  if (setupPay === "duitnow") {
+    const id = v("setup-duitnow");
+    if (!id) return setupError(tr("Type your DuitNow ID, or tap Not now."), document.getElementById("setup-duitnow"));
+    rows = [{ label: "DuitNow", value: id }];
+  } else {
+    const acct = v("setup-acct");
+    if (!acct) return setupError(tr("Type your account number, or tap Not now."), document.getElementById("setup-acct"));
+    const sel = document.getElementById("setup-bank");
+    const label = sel && sel.value !== "other" ? sel.options[sel.selectedIndex]?.textContent || "" : tr("Bank");
+    rows = [{ label: setupText(label, 20), value: acct }];
+    const holder = v("setup-acct-name");
+    if (holder) rows.push({ label: tr("Account name"), value: holder });
+  }
+  // Typing it is the opt-in, as with the split composer's once-only block.
+  s.payTo = coerceSplitPayRows(rows);
+  s.payToEnabled = s.payTo.length > 0;
+  setupState().a.payback = "set";
+  return true;
+}
+
+/* ---------- 8. Permissions ---------- */
+
+function setupPermStatus(kind, text) {
+  const card = document.querySelector(`#setup-dialog [data-setup-perm="${kind}"]`);
+  const el = card && card.querySelector(".setup-perm-status");
+  if (!el) return;
+  el.textContent = text || "";
+  el.hidden = !text;
+}
+function setupRenderPerms() {
+  const kinds = setupPermKinds();
+  const o = setupState();
+  document.querySelectorAll("#setup-dialog [data-setup-perm]").forEach((card) => {
+    const kind = card.dataset.setupPerm;
+    card.hidden = !kinds.includes(kind);
+    const ans = o.a[kind] || "";
+    card.dataset.answer = ans;
+  });
+  const backup = setupBackupId();
+  const title = document.getElementById("setup-backup-title");
+  const body = document.getElementById("setup-backup-body");
+  if (title) title.textContent = backup === "icloud" ? tr("Back up to iCloud") : tr("Back up to Google Drive");
+  if (body) {
+    body.textContent = typeof isPro === "function" && isPro()
+      ? tr("Encrypted before it leaves the phone. Pro backs up after every change.")
+      : tr("Encrypted before it leaves the phone. Backing up now is free; automatic backup comes with Pro.");
+  }
+  setupPermStatus("reminders", { on: tr("On. 9am on due days, 8:30pm for the check-in."), blocked: tr("Notifications are off for Duitful. Turn them on in your phone's Settings."), later: tr("Not now. Settings → Reminders turns them on.") }[o.a.reminders] || "");
+  setupPermStatus("alerts", { on: tr("On. Alerts with an amount wait for you to check."), asked: tr("Turn on Duitful in the list Android opened, then come back."), later: tr("Not now. Settings → Bank alerts turns it on.") }[o.a.alerts] || "");
+  setupPermStatus("backup", { on: tr("Backed up."), found: tr("This account already has a Duitful backup, so nothing was replaced. Settings → Cloud backup can restore it."), blocked: tr("Sign in to iCloud in the Settings app first."), later: tr("Not now. Settings → Cloud backup has it.") }[o.a.backup] || "");
+  if (o.a.alerts === "asked" && typeof refreshCaptureAccess === "function") {
+    refreshCaptureAccess().then((on) => {
+      if (on && setupState() && setupState().a.alerts !== "on") { setupState().a.alerts = "on"; save(); if (setupPage === "perms") setupRenderPerms(); }
+    }).catch(() => {});
+  }
+}
+async function setupAllow(kind, btn) {
+  const o = setupState();
+  const endWork = btn && typeof beginWork === "function" ? beginWork(btn) : null;
+  try {
+    if (kind === "reminders") {
+      state.reminders = { ...(state.reminders || {}), enabled: true };
+      if (typeof coerceStreak === "function") {
+        const st = coerceStreak(state.streak);
+        st.enabled = true;
+        st.reminder = true;
+        state.streak = st;
+      }
+      state.reminderAskDone = true;
+      const ok = typeof scheduleNativeReminders === "function" ? await scheduleNativeReminders({ ask: true }) : false;
+      o.a.reminders = ok ? "on" : "blocked";
+      if (typeof renderReminderPrefs === "function") renderReminderPrefs();
+    } else if (kind === "alerts") {
+      const NL = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NotificationListener;
+      try { if (NL && typeof NL.openSettings === "function") NL.openSettings(); } catch {}
+      o.a.alerts = "asked";
+    } else if (kind === "backup") {
+      const id = setupBackupId();
+      const api = id === "icloud" ? window.ICloudSync : window.DriveSync;
+      if (!api) return;
+      if (id === "icloud" && !api.isSignedIn()) { o.a.backup = "blocked"; return; }
+      if (id === "drive" && !api.isSignedIn()) await api.signIn();
+      // Never write over a backup that is already there: it is someone's data.
+      let meta = null;
+      try { meta = await api.getRemoteMeta(); } catch {}
+      if (meta) { o.a.backup = "found"; return; }
+      await runDriveUpload(id);
+      o.a.backup = "on";
+    }
+  } catch (err) {
+    setupError(tr("Couldn't do that just now. You can try again in Settings.") + (err && err.message ? ` ${err.message}` : ""));
+  } finally {
+    if (endWork) endWork();
+    save();
+    if (setupPage === "perms") setupRenderPerms();
+  }
+}
+function setupLater(kind) {
+  const o = setupState();
+  o.a[kind] = "later";
+  if (kind === "reminders") state.reminderAskDone = true;
+  // The Home card asks once; this was that once.
+  if (kind === "alerts") { try { localStorage.setItem("duitful-capture-intro-later", "1"); } catch {} }
   save();
-  renderAll();
-  return { income, bills, debts };
+  setupRenderPerms();
+}
+function setupConfirmPerms() {
+  const o = setupState();
+  // Not answering a card is "Not now".
+  for (const k of setupPermKinds()) if (!o.a[k]) o.a[k] = "later";
+  return true;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && setupActive() && setupPage === "perms") setupRenderPerms();
+});
+
+/* ---------- 8b. Get more with Kira (Free only, 1.104.0) ----------
+   What Pro and Kira AI+ add (kiraBenefits, the same list as the welcome's
+   last card), then the same offer as the welcome (welcome2Offer): "Try
+   free for 14 days" only where a trial is really on offer (phone app,
+   never trialled, the server hasn't said it's used), started only by the
+   tap; and a quiet "See Kira AI+" with the store's price. "Continue
+   with Free" (the page's main button) is always the easy way on. */
+function setupTier() { return typeof kiraTier === "function" ? kiraTier() : "free"; }
+const SETUP_PLAN_NAMES = { free: "Free", trial: "Trial", pro_taste: "Pro", aiplus: "Kira AI+" };
+function setupPlanName() {
+  const t = setupTier();
+  return t === "pro_taste" || t === "aiplus" ? SETUP_PLAN_NAMES[t] : tr(SETUP_PLAN_NAMES[t] || "Free");
+}
+function setupRenderKiraPage() {
+  const free = setupTier() === "free";
+  const offer = free && typeof welcome2Offer === "function" ? welcome2Offer() : "";
+  const list = document.getElementById("setup-benefits");
+  if (list) list.innerHTML = typeof kiraBenefitsHtml === "function" ? kiraBenefitsHtml() : "";
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; return el; };
+  const days = typeof TRIAL_DAYS === "number" ? TRIAL_DAYS : 14;
+  const trial = show("setup-kira-trial", offer === "try");
+  if (trial) trial.textContent = tr("Try free for {n} days", { n: days });
+  const note = show("setup-kira-note", offer === "try");
+  if (note) note.textContent = tr("Pro and Kira chat for {n} days. Nothing is charged, and it ends by itself.", { n: days });
+  // The AI+ link shows beside the trial too: AI+ is its own subscription.
+  const price = free && typeof kiraAiPriceText === "function" ? kiraAiPriceText() : "";
+  show("setup-kira-ai", !!price);
+  const priceEl = document.getElementById("setup-kira-price");
+  if (priceEl) priceEl.textContent = price ? tr("From {price}", { price }) : "";
+  // Already on a plan (a trial started here, then Back): say which.
+  const status = show("setup-kira-status", !free);
+  if (status) status.textContent = tr("You're on {plan}.", { plan: setupPlanName() });
+  setupSyncFoot();
+}
+// Set while the AI+ sheet's close moves the setup on; Continue with Free
+// itself always records "free".
+let setupKiraViaAi = false;
+function setupConfirmKira() {
+  const o = setupState();
+  const tier = setupTier();
+  if (setupKiraViaAi) o.a.kira = "ai";
+  else if (tier === "free") o.a.kira = "free";
+  else if (!o.a.kira) o.a.kira = tier === "trial" ? "trial" : "ai";
+  setupKiraViaAi = false;
+  return true;
+}
+// The paywall's own opt-in path; nothing starts without this tap.
+function setupKiraTrial() {
+  if (typeof startProTrial !== "function" || !startProTrial()) { setupRenderKiraPage(); return; }
+  setupState().a.kira = "trial";
+  save();
+  setupConfirm(false);
+}
+// The AI+ sheet opens over the setup; whatever happens there, closing it
+// moves the setup on.
+function setupKiraAi() {
+  const dlg = document.getElementById("ai-plus-dialog");
+  if (typeof openAiPaywall !== "function" || !dlg) return;
+  setupState().a.kira = "ai";
+  save();
+  openAiPaywall();
+  if (!dlg.open) return;
+  dlg.addEventListener("close", () => {
+    if (!setupActive() || setupPage !== "kira") return;
+    setupKiraViaAi = true;
+    setupConfirm(false);
+  }, { once: true });
 }
 
-// Local rounding helper: split.js may not have loaded, and this must never
-// be the thing that breaks someone's first thirty seconds.
-function splitRound2Safe(n) {
-  return Math.round((Number(n) || 0) * 100) / 100;
-}
-
-// Counts today. The home screen uses the same helper, so the day rate on the
-// result screen and the one on the hero card are the same number.
-function daysRemainingInMonth() {
-  const now = new Date();
-  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  return Math.max(1, last - now.getDate() + 1);
-}
+/* ---------- 9. Your plan ---------- */
 
 // A round, affordable nudge: about a tenth of what's left, in RM 50 steps,
 // between RM 50 and RM 500. Enough to move the date visibly, small enough
@@ -844,6 +1670,23 @@ let onboardResult = null;
 
 function onboardDebtFreeLabel(months) {
   return formatMonthLabel(shiftMonth(currentMonthISO(), months - 1));
+}
+
+function setupFigures() {
+  const o = setupState();
+  const income = o.ids.income ? Number(state.income.find((r) => r.id === o.ids.income)?.amount) || 0 : 0;
+  const bills = o.ids.bills.reduce((s, id) => s + (Number(state.expenses.find((e) => e.id === id)?.amount) || 0), 0);
+  const debts = o.ids.debts.map((id) => state.debts.find((d) => d.id === id)).filter(Boolean);
+  return { income, bills, debts };
+}
+
+function setupRenderPlan() {
+  const { income, bills, debts } = setupFigures();
+  const minSum = debts.reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
+  const extra = onboardExtraSuggestion(income - bills - minSum);
+  onboardResult = { income, bills, debts, extra, extraOn: extra > 0 && Number(state.extraMonthly) === extra };
+  onboardRenderResult();
+  setupRenderChecklist();
 }
 
 function onboardRenderResult() {
@@ -927,18 +1770,6 @@ function onboardRenderResult() {
   }
 }
 
-function onboardShowResult() {
-  const { income, bills, debts } = onboardCommit();
-  const minSum = debts.reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
-  onboardResult = {
-    income, bills, debts,
-    extra: onboardExtraSuggestion(income - bills - minSum),
-    extraOn: false,
-  };
-  onboardRenderResult();
-  onboardShowStep(4);
-}
-
 function onboardToggleExtra() {
   const r = onboardResult;
   if (!r || !r.extra) return;
@@ -949,72 +1780,251 @@ function onboardToggleExtra() {
   onboardRenderResult();
 }
 
-function openOnboard() {
-  const dlg = onboardDialog();
-  if (!dlg) { openGuide({ firstRun: false }); return; } // markup missing: fall back to the tour
-  onboardBillRows = 0;
-  onboardDebtRows = 0;
-  onboardResult = null;
-  const wrap = document.getElementById("onboard-bill-rows");
-  if (wrap) wrap.innerHTML = "";
-  const debtWrap = document.getElementById("onboard-debt-rows");
-  if (debtWrap) debtWrap.innerHTML = "";
-  onboardAddBillRow(false);
-  onboardSyncDebtStep();
-  const inc = document.getElementById("onboard-income");
-  if (inc) inc.value = "";
-  onboardShowStep(1);
-  if (!dlg.open) dlg.showModal();
+function setupRenderChecklist() {
+  const host = document.getElementById("setup-checklist");
+  const o = setupState();
+  if (!host || !o) return;
+  const s = state.split || {};
+  const later = tr("Later");
+  const rows = [];
+  const add = (on, label, value) => rows.push({ on, label, value });
+  add(true, tr("Name"), setupText(s.me, 40));
+  if (setupList.includes("passcode")) add(!vaultIsOpen(), tr("Passcode"), vaultIsOpen() ? tr("Later") : tr("On"));
+  add(setupTier() !== "free", tr("Plan"), setupPlanName());
+  const { income, bills, debts } = setupFigures();
+  add(o.a.income === "set", tr("Income"), o.a.income === "set" ? fmtMoney(income) : tr("No fixed income"));
+  add(o.a.bills === "set", tr("Monthly bills"), o.a.bills === "set" ? `${trn(o.ids.bills.length, "{n} bill", "{n} bills")} · ${fmtMoney(bills)}` : tr("No fixed bills"));
+  add(o.a.debts === "set", tr("Debts"), o.a.debts === "set" ? trn(debts.length, "{n} debt", "{n} debts") : tr("None"));
+  const goal = o.ids.goal ? state.savings.find((g) => g.id === o.ids.goal) : null;
+  add(!!goal, tr("Savings goal"), goal ? `${goal.name} · ${fmtMoney(goal.target)}` : later);
+  add(o.ids.wallets.length > 0, tr("Wallets"), trn(o.ids.wallets.length, "{n} wallet", "{n} wallets"));
+  const pay = typeof coerceSplitPayRows === "function" ? coerceSplitPayRows(s.payTo) : [];
+  add(pay.length > 0, tr("Get paid back"), pay.length ? pay[0].label || tr("On") : later);
+  if (setupList.includes("perms")) {
+    const kinds = setupPermKinds();
+    if (kinds.includes("reminders")) add(o.a.reminders === "on", tr("Reminders"), o.a.reminders === "on" ? tr("On") : later);
+    if (kinds.includes("alerts")) add(o.a.alerts === "on", tr("Bank alerts"), o.a.alerts === "on" ? tr("On") : later);
+    if (kinds.includes("backup")) add(o.a.backup === "on" || o.a.backup === "found", tr("Backup"), o.a.backup === "on" ? tr("Backed up") : o.a.backup === "found" ? tr("Connected") : later);
+  }
+  host.innerHTML = rows.map((r) => `<li class="${r.on ? "is-on" : "is-later"}">
+      <span class="setup-check-mark" aria-hidden="true">${r.on ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 12h10"/></svg>'}</span>
+      <span class="setup-check-label">${escapeHtml(r.label)}</span>
+      <span class="setup-check-value" translate="no">${escapeHtml(r.value)}</span>
+    </li>`).join("");
 }
 
-function closeOnboard() {
-  const dlg = onboardDialog();
-  if (dlg && dlg.open) dlg.close();
-  // Mark it seen in memory whether or not we can persist. Gating the flag
-  // itself on aesKey means that if the key is ever missing here, the user is
-  // asked to set up again on every launch — an onboarding loop, which is far
-  // worse than a flag that fails to survive one restart. Only the write needs
-  // the key.
-  if (!state.guideSeen) {
-    state.guideSeen = true;
-    if (aesKey) save();
-  }
+function setupFinish() {
+  const o = setupState();
+  if (!o) return;
+  o.done = true;
+  o.step = "plan";
+  state.guideSeen = true;
+  // Milestones earned by the answers themselves (a first goal, a first debt)
+  // stay on the Reports card instead of bursting out the moment Home shows.
+  if (typeof milestonePending !== "undefined" && Array.isArray(milestonePending)) milestonePending.length = 0;
+  save();
+  setupCloseQuiet();
+  renderAll();
+  if (typeof flushQuickAction === "function") flushQuickAction();
+  if (typeof drainSharedFiles === "function") drainSharedFiles().catch(() => {});
+  if (typeof kiraHop === "function") kiraHop();
+}
+
+/* ---------- moving between pages ---------- */
+
+let setupBusy = false;
+async function setupConfirm(none) {
+  if (!setupState() || setupBusy) return;
+  setupError("");
+  const page = setupPage;
+  let ok = true;
+  if (page === "passcode") {
+    const btn = document.getElementById("setup-next");
+    setupBusy = true;
+    const end = btn && typeof beginWork === "function" ? beginWork(btn) : null;
+    try { ok = await setupConfirmPasscode(); } finally { setupBusy = false; if (end) end(); }
+    if (!ok || setupPage !== page) return;
+  } else if (page === "name") ok = setupConfirmName();
+  else if (page === "income") ok = setupConfirmIncome(none);
+  else if (page === "bills") ok = setupConfirmBills(none);
+  else if (page === "debts") ok = setupConfirmDebts(none);
+  else if (page === "goal") ok = setupConfirmGoal(none);
+  else if (page === "wallets") ok = setupConfirmWallets();
+  else if (page === "payback") ok = setupConfirmPayback(none);
+  else if (page === "perms") ok = setupConfirmPerms();
+  else if (page === "kira") ok = setupConfirmKira();
+  else if (page === "plan") { setupFinish(); return; }
+  if (!ok) return;
+  // Each page lands as real records the moment it is answered.
+  save();
+  renderAll();
+  setupGoNext();
 }
 
 document.addEventListener("click", (e) => {
-  const btn = e.target instanceof Element ? e.target.closest("[data-onboard], [data-onboard-debt], #onboard-lever") : null;
-  if (!btn) return;
+  const t = e.target instanceof Element ? e.target : null;
+  if (!t || !t.closest("#setup-dialog")) return;
+  const btn = t.closest("button");
+  if (!btn || btn.disabled) return;
+  if (btn.id === "setup-next") { setupConfirm(false); return; }
+  if (btn.id === "setup-none") { setupConfirm(true); return; }
+  if (btn.id === "setup-back") { setupGoBack(); return; }
   if (btn.id === "onboard-lever") { onboardToggleExtra(); return; }
+  if (btn.dataset.setupTheme) {
+    // Settings' own setter: device-only, shows at once, Settings follows.
+    if (typeof setThemeChoice === "function") setThemeChoice(btn.dataset.setupTheme);
+    return;
+  }
+  if (btn.dataset.setupLang) {
+    if (window.I18N && typeof I18N.set === "function") Promise.resolve(I18N.set(btn.dataset.setupLang)).catch(() => {});
+    return;
+  }
+  if (btn.dataset.setupBill) { setupAddBillRow(btn.dataset.setupBill); setupSyncFoot(); return; }
+  if (btn.hasAttribute("data-setup-remove")) {
+    btn.closest(".setup-bill")?.remove();
+    setupSyncBillChips();
+    setupSyncFoot();
+    (document.querySelector("#setup-bill-rows .setup-bill:last-child .setup-bill-amount") || document.querySelector("#setup-dialog [data-setup-bill]"))?.focus();
+    return;
+  }
   if (btn.dataset.onboardDebt) { onboardAddDebtRow(btn.dataset.onboardDebt); return; }
-  const action = btn.dataset.onboard;
-  const step = Number(btn.closest(".onboard-step")?.dataset.onboardStep || 1);
-  if (action === "skip") { closeOnboard(); return; }
-  if (action === "done") { closeOnboard(); return; }
-  if (action === "back") { onboardShowStep(step - 1); return; }
-  if (action === "add-bill") { onboardAddBillRow(true); return; }
-  if (action === "remove-debt") {
+  if (btn.dataset.onboard === "remove-debt") {
     const row = btn.closest(".onboard-debt");
     const wrap = row?.parentElement;
     row?.remove();
     onboardSyncDebtStep();
     (wrap?.querySelector(".onboard-debt:last-child .onboard-debt-balance")
-      || document.querySelector("#onboard-dialog [data-onboard-debt]"))?.focus();
+      || document.querySelector("#setup-dialog [data-onboard-debt]"))?.focus();
     return;
   }
-  if (action === "next") {
-    if (step < 3) onboardShowStep(step + 1);
-    else onboardShowResult();
+  if (btn.dataset.setupGoal) { setupPickGoal(btn.dataset.setupGoal); return; }
+  if (btn.dataset.setupWallet) { setupToggleWallet(btn.dataset.setupWallet); return; }
+  if (btn.dataset.setupWalletRemove) {
+    setupToggleWallet(btn.dataset.setupWalletRemove);
+    document.querySelector("#setup-wallet-chips [data-setup-wallet]")?.focus();
+    return;
+  }
+  if (btn.dataset.setupPay) { setupPay = btn.dataset.setupPay; setupSyncPay(); setupError(""); return; }
+  if (btn.dataset.setupAllow) { setupAllow(btn.dataset.setupAllow, btn); return; }
+  if (btn.id === "setup-kira-trial") { setupKiraTrial(); return; }
+  if (btn.id === "setup-kira-ai") { setupKiraAi(); return; }
+  if (btn.dataset.setupLater) { setupLater(btn.dataset.setupLater); return; }
+});
+
+document.addEventListener("input", (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  if (!t || !t.closest("#setup-dialog")) return;
+  if (t.dataset.setupWalletOpen) {
+    const w = setupWalletSel.find((x) => x.key === t.dataset.setupWalletOpen);
+    if (w) w.opening = t.value;
+    return;
+  }
+  setupSyncFoot();
+});
+
+document.addEventListener("keydown", (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  if (!t || !t.closest("#setup-dialog")) return;
+  // Enter in a single-answer field is Continue.
+  if (e.key === "Enter" && (t.id === "setup-name" || t.id === "setup-income" || t.id === "setup-pass2")) { e.preventDefault(); setupConfirm(false); return; }
+  if (e.key === "Enter" && t.id === "setup-pass") { e.preventDefault(); document.getElementById("setup-pass2")?.focus(); return; }
+  // The look tiles are a radio group: arrows pick the next one.
+  if (t.dataset.setupTheme && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+    e.preventDefault();
+    const tiles = [...document.querySelectorAll("#setup-dialog [data-setup-theme]")];
+    const i = tiles.indexOf(t);
+    const n = tiles[(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? tiles.length - 1 : 1)) % tiles.length];
+    if (n) { n.click(); n.focus(); }
+    return;
+  }
+  // The DuitNow / Bank pills are a radio group: arrows move between them.
+  if (t.dataset.setupPay && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    e.preventDefault();
+    setupPay = setupPay === "duitnow" ? "bank" : "duitnow";
+    setupSyncPay();
+    document.querySelector(`#setup-dialog [data-setup-pay="${setupPay}"]`)?.focus();
   }
 });
 
-// Fires only from the passcode-setup flow (first-run or legacy migration).
-// Returning users never see it; the full tour replays from Settings → About.
-function maybeOpenGuideAfterSetup() {
-  // Checked again when the timer fires: a restore marks the tour seen
-  // (someone bringing their data back knows the app) in the meantime.
-  if (!state.guideSeen) {
-    setTimeout(() => { if (!state.guideSeen) openOnboard(); }, 250);
+window.addEventListener("duitful:lang", () => {
+  if (!setupActive()) return;
+  setupRenderLang();
+  const sel = document.getElementById("setup-payday");
+  if (sel && sel.options[0]) sel.options[0].textContent = tr("Not sure");
+  setupProgressHtml(document.getElementById("setup-step-text"), document.getElementById("setup-bar-fill"), setupList.indexOf(setupPage) + 2, setupList.length + 1);
+  setupSyncFoot();
+  if (setupPage === "wallets") setupRenderWallets();
+  if (setupPage === "perms") setupRenderPerms();
+  if (setupPage === "plan") setupRenderPlan();
+});
+
+/* ---------- "Finish setting up" (Home) ----------
+   For vaults that never saw this setup: one quiet card listing what's
+   missing, each opening the sheet that adds it. Closing it is for good, and
+   so is having everything. */
+function setupHasData() {
+  return !!state && ((state.income?.length || 0) + (state.expenses?.length || 0) + (state.dailyExpenses?.length || 0)
+    + (state.debts?.length || 0) + (state.savings?.length || 0)) > 0;
+}
+function setupFinishMissing() {
+  const s = state.split || {};
+  const out = [];
+  if (!setupText(s.me, 40)) out.push("name");
+  if (!(typeof coerceSplitPayRows === "function" ? coerceSplitPayRows(s.payTo) : []).length) out.push("payto");
+  if (!(typeof activeWallets === "function" ? activeWallets() : []).length) out.push("wallet");
+  if (!(state.savings || []).length) out.push("goal");
+  return out;
+}
+function renderSetupFinish() {
+  const card = document.getElementById("setup-finish");
+  if (!card) return;
+  const eligible = setupEnabled() && !!state && typeof aesKey !== "undefined" && !!aesKey
+    && state.onboard === null && !state.setupCardOff && setupHasData();
+  const missing = eligible ? setupFinishMissing() : [];
+  if (eligible && !missing.length) { state.setupCardOff = true; save(); }
+  const quiet = typeof welcome2Active === "function" && welcome2Active();
+  card.hidden = !eligible || !missing.length || quiet;
+  if (card.hidden) return;
+  const title = document.getElementById("setup-finish-title");
+  if (title) title.textContent = trn(missing.length, "Finish setting up · {n} left", "Finish setting up · {n} left");
+  const labels = { name: tr("Add your name"), payto: tr("Add how friends pay you back"), wallet: tr("Add a wallet"), goal: tr("Add a savings goal") };
+  const list = document.getElementById("setup-finish-list");
+  if (list) {
+    list.innerHTML = missing.map((k) => `<li><button type="button" class="setup-finish-item" data-setup-finish="${k}">
+      <span>${escapeHtml(labels[k])}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button></li>`).join("");
   }
+}
+document.getElementById("setup-finish-close")?.addEventListener("click", () => {
+  if (!state) return;
+  state.setupCardOff = true;
+  save();
+  renderSetupFinish();
+});
+document.getElementById("setup-finish-list")?.addEventListener("click", (e) => {
+  const btn = e.target instanceof Element ? e.target.closest("[data-setup-finish]") : null;
+  if (!btn) return;
+  const k = btn.dataset.setupFinish;
+  if (k === "name" || k === "payto") {
+    if (typeof splitRenderPayTo === "function" && typeof splitShowDialog === "function") {
+      splitRenderPayTo();
+      splitShowDialog(document.getElementById("split-payto-dialog"));
+      setTimeout(() => document.querySelector(k === "name" ? "#split-payto-body [data-payto-me]" : "#split-payto-body [data-payto-value]")?.focus(), 60);
+    }
+  } else if (k === "wallet") {
+    if (typeof openWalletEdit === "function") openWalletEdit();
+  } else if (k === "goal") {
+    if (typeof goAddForm === "function") goAddForm("savings", "form-saving");
+  }
+});
+
+// Counts today. The home screen uses the same helper, so the day rate on the
+// result screen and the one on the hero card are the same number.
+function daysRemainingInMonth() {
+  const now = new Date();
+  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  return Math.max(1, last - now.getDate() + 1);
 }
 
 /* ---------- PWA install banner (one-tap on Android, iOS modal fallback) ---------- */
@@ -1149,6 +2159,7 @@ guideDialog()?.addEventListener("cancel", (e) => {
 const NEW_FEATURES_SEEN_KEY = "duitful.newFeaturesSeen";
 const NEW_FEATURES_FROM_KEY = "duitful.newFeaturesFrom";
 const NEW_FEATURES = [
+  { id: "edit-home", version: "1.101.0", tab: "dashboard", target: ["#btn-edit-home"], label: () => tr("Edit Home") },
   // The chat is AI+ / Pro taste / trial: Free never gets this chip.
   { id: "kira-chat", version: "1.99.0", tab: "dashboard", target: ["#kira-bubble"], label: () => tr("Chat with Kira"), when: () => typeof kiraTier === "function" && kiraTier() !== "free" },
   { id: "money-out-savings", version: "1.95.0", tab: "dashboard", target: ["#kira-bubble"], label: () => tr("To savings in Money out") },

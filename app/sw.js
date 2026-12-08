@@ -15,26 +15,26 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-5d4d2dc2";
+const VERSION = "h-d390ca12";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=87f43922",
-  "/app/script.js?v=c72340f4",
+  "/app/styles.css?v=2b186c07",
+  "/app/script.js?v=9c90912f",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=bad854ee",
+  "/app/i18n-langs.js?v=a8fcd0d7",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=6f9a508b",
-  "/app/i18n-zh.js?v=cba82286",
+  "/app/i18n-ms.js?v=fafba7cf",
+  "/app/i18n-zh.js?v=077545bd",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
   "/app/icloud-sync.js?v=90136797",
   "/app/investments.js?v=39cf34a0",
-  "/app/split.js?v=ccd0cddb",
+  "/app/split.js?v=6d5d22b9",
   "/app/split-recurring.js?v=05bbaca7",
   "/app/receipt-extract.js?v=20e13371",
   "/app/region.js?v=a54b250e",
@@ -50,23 +50,24 @@ const SHELL = [
   "/app/vendor/pdfjs/pdf.min.js?v=978fd1b2",
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
-  "/app/search.js?v=1723d81e",
-  "/app/csv.js?v=5a607cbd",
+  "/app/search.js?v=1d70bca5",
+  "/app/csv.js?v=4d5ceb73",
   "/app/reports.js?v=6b3b772b",
-  "/app/onboarding.js?v=58d870e8",
+  "/app/onboarding.js?v=ae7124b7",
   "/app/kira-seasons.js?v=84d7b80b",
   "/app/kira.js?v=37a63eb2",
   "/app/streak.js?v=95d27c9c",
-  "/app/voice.js?v=7d6396c0",
+  "/app/voice.js?v=8821917e",
   "/app/cloud.js?v=fcd02ad8",
   "/app/capture.js?v=3af549e5",
   "/app/ai-redact.js?v=e6257012",
-  "/app/ai-cloud.js?v=41529498",
-  "/app/pro.js?v=c4217d17",
-  "/app/ocr.js?v=d135377e",
-  "/app/kira-bubble.js?v=bfd7e374",
+  "/app/ai-cloud.js?v=ba4aa414",
+  "/app/pro.js?v=67043695",
+  "/app/ocr.js?v=55cd105a",
+  "/app/kira-bubble.js?v=92dcd6a1",
+  "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
-  "/app/theme-boot.js?v=68fa9ffd",
+  "/app/theme-boot.js?v=89313f86",
   // Brand marks: tiny (0.3–3 KB each) and drawn on the Debts tab, so they are
   // precached rather than fetched on first paint. Add a line when a new logo
   // ships — an unlisted one still works online, it just pops in offline.
