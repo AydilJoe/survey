@@ -2,12 +2,12 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.104.2";
+const APP_VERSION = "1.105.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
 
-/* ---------- theme (System / Light / Dark / Pastel) ---------- */
+/* ---------- theme (System / Light / Dark / Pastel / Ocean) ---------- */
 // Applied immediately at script start (before first paint of the unlock
 // screen) so a forced theme never flashes the wrong surface. Lives in
 // plain localStorage — pre-unlock UI needs it, so it can't sit in the
@@ -15,8 +15,10 @@ const MAX_MONTHS = 600;                  // 50 years cap for simulation
 const THEME_KEY = "duit-tracker.theme";
 // Pastel is a light theme with its own palette and rounded font (Nunito,
 // self-hosted; the @font-face is only fetched once a Pastel page uses it).
-const THEME_SURFACES = { light: "#e8dfd0", dark: "#14110e", pastel: "#fbe6d3" };
-const THEME_FORCED = ["light", "dark", "pastel"];
+// Ocean (1.105.0) is a light theme too: soft blues and sea greens, the
+// default type and corners, only the palette moves.
+const THEME_SURFACES = { light: "#e8dfd0", dark: "#14110e", pastel: "#fbe6d3", ocean: "#dce8f1" };
+const THEME_FORCED = ["light", "dark", "pastel", "ocean"];
 function currentThemeChoice() {
   try {
     const t = localStorage.getItem(THEME_KEY);
@@ -4969,7 +4971,8 @@ function syncPendingCount(force) {
 }
 
 /* Home-screen widget summary (Option D): never balances or amounts.
-   Pushes the user's chosen theme (system / light / dark / pastel), the month
+   Pushes the user's chosen theme (system / light / dark / pastel; Ocean is
+   sent as light, since the widgets have no Ocean palette), the month
    countdown ring (daysLeft, dayPct, month name), the non-numeric budget
    status word (On track / Careful / Over), the review count, and up to two
    upcoming bill names with relative day labels. Cleared on lock so a locked
@@ -4989,7 +4992,10 @@ function widgetWhenLabel(delta) {
   return trn(delta, "in {n} day", "in {n} days");
 }
 function buildWidgetSummary(opts) {
-  const theme = currentThemeChoice();
+  // The native widgets know Light, Dark and Pastel; Ocean is a light theme,
+  // so it shows the Light widget rather than following the phone to dark.
+  const choice = currentThemeChoice();
+  const theme = choice === "ocean" ? "light" : choice;
   const prog = monthProgress();
   const daysLeft = daysRemainingInMonth();
   const dayPct = Math.max(0, Math.min(100, Math.round(prog.pct)));
@@ -8439,6 +8445,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.105.0": [
+    "<strong>Ocean</strong> — A new look in Settings, under Appearance: calm blues and sea greens on light pages, with deep navy text that is easy to read. It stays light even when your phone is in dark mode. Free, like every theme.",
+  ],
   "1.104.2": [
     "<strong>Clearer Kira AI+ purchases</strong> — If your payment goes through but the store can't confirm it straight away, Duitful now says so in plain words and tells you to tap Restore purchases, instead of showing a code. Tapping buy again on a subscription you already paid for now confirms that one.",
   ],

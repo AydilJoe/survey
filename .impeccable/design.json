@@ -768,6 +768,186 @@
           "#f9dab8",
           "#fdf3e7"
         ]
+      },
+      "stage-ocean": {
+        "role": "neutral",
+        "displayName": "Stage (Ocean)",
+        "canonical": "#dce8f1",
+        "tonalRamp": [
+          "#101e28",
+          "#1d3649",
+          "#2c516d",
+          "#3d7299",
+          "#5f96bf",
+          "#92b7d3",
+          "#c5d9e8",
+          "#edf3f8"
+        ]
+      },
+      "bg-ocean": {
+        "role": "neutral",
+        "displayName": "Paper (Ocean)",
+        "canonical": "#eaf2f8",
+        "tonalRamp": [
+          "#0e1e2a",
+          "#19374d",
+          "#265273",
+          "#3673a1",
+          "#5797c7",
+          "#8cb8d9",
+          "#c2d9eb",
+          "#ecf3f9"
+        ]
+      },
+      "card-ocean": {
+        "role": "neutral",
+        "displayName": "White Sheet (Ocean)",
+        "canonical": "#fbfdff",
+        "tonalRamp": [
+          "#001c38",
+          "#003366",
+          "#004d99",
+          "#006bd6",
+          "#1f8fff",
+          "#66b3ff",
+          "#add6ff",
+          "#e5f2ff"
+        ]
+      },
+      "card-soft-ocean": {
+        "role": "neutral",
+        "displayName": "Blue Well (Ocean)",
+        "canonical": "#f0f6fb",
+        "tonalRamp": [
+          "#0c1e2c",
+          "#153651",
+          "#205179",
+          "#2d71a9",
+          "#4e95d0",
+          "#86b7df",
+          "#bfd8ee",
+          "#ebf3fa"
+        ]
+      },
+      "text-ocean": {
+        "role": "primary",
+        "displayName": "Navy Ink (Ocean)",
+        "canonical": "#12263a",
+        "tonalRamp": [
+          "#0d1c2b",
+          "#18334e",
+          "#244c75",
+          "#336ba3",
+          "#548fca",
+          "#8ab2db",
+          "#c1d6ec",
+          "#ecf2f9"
+        ]
+      },
+      "muted-ocean": {
+        "role": "neutral",
+        "displayName": "Muted (Ocean)",
+        "canonical": "#4f6780",
+        "tonalRamp": [
+          "#121c26",
+          "#213345",
+          "#324c67",
+          "#466a91",
+          "#688eb6",
+          "#98b2cd",
+          "#c8d6e4",
+          "#eef2f7"
+        ]
+      },
+      "primary-ocean": {
+        "role": "primary",
+        "displayName": "Calm Blue (Ocean)",
+        "canonical": "#1f5f8b",
+        "tonalRamp": [
+          "#0a1f2e",
+          "#133953",
+          "#1c567d",
+          "#2778af",
+          "#489cd6",
+          "#82bbe3",
+          "#bcdbf0",
+          "#eaf4fa"
+        ]
+      },
+      "brand-ocean": {
+        "role": "secondary",
+        "displayName": "Terracotta (Ocean)",
+        "canonical": "#c8704b",
+        "tonalRamp": [
+          "#2b160d",
+          "#4e2818",
+          "#753c24",
+          "#a45432",
+          "#ca7653",
+          "#dba28a",
+          "#eccdc0",
+          "#f9efeb"
+        ]
+      },
+      "accent-sea-ocean": {
+        "role": "tertiary",
+        "displayName": "Sea Green (Ocean)",
+        "canonical": "#3f8f84",
+        "tonalRamp": [
+          "#112724",
+          "#1f4741",
+          "#2f6a62",
+          "#429589",
+          "#63baae",
+          "#95d0c8",
+          "#c6e6e2",
+          "#edf7f6"
+        ]
+      },
+      "gain-ocean": {
+        "role": "tertiary",
+        "displayName": "Gain (Ocean)",
+        "canonical": "#226b45",
+        "tonalRamp": [
+          "#0e2b1b",
+          "#194d32",
+          "#25744b",
+          "#34a369",
+          "#55c98c",
+          "#8bdab1",
+          "#c1ebd5",
+          "#ecf9f2"
+        ]
+      },
+      "loss-ocean": {
+        "role": "tertiary",
+        "displayName": "Loss (Ocean)",
+        "canonical": "#b42f3d",
+        "tonalRamp": [
+          "#2c0c0f",
+          "#51151b",
+          "#792029",
+          "#aa2c3a",
+          "#d14d5b",
+          "#df868f",
+          "#eebec3",
+          "#faebec"
+        ]
+      },
+      "warn-ocean": {
+        "role": "tertiary",
+        "displayName": "Warn (Ocean)",
+        "canonical": "#93560f",
+        "tonalRamp": [
+          "#331e05",
+          "#5d3609",
+          "#8b510e",
+          "#c27214",
+          "#ea9633",
+          "#f1b774",
+          "#f7d9b5",
+          "#fdf3e8"
+        ]
       }
     },
     "typographyMeta": {

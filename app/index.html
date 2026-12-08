@@ -48,15 +48,15 @@
       #splash .splash-dots { display: inline-flex; gap: 0.35rem; margin-top: 0.15rem; }
       #splash .splash-dots span { width: 6px; height: 6px; border-radius: 50%; background: #8a8178; }
       @media (prefers-color-scheme: dark) {
-        html:not([data-theme="light"]):not([data-theme="pastel"]), html:not([data-theme="light"]):not([data-theme="pastel"]) body { background: #14110e; }
-        html:not([data-theme="light"]):not([data-theme="pastel"]) #splash { background: #14110e; }
-        html:not([data-theme="light"]):not([data-theme="pastel"]) #splash .splash-mark {
+        html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]), html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) body { background: #14110e; }
+        html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #splash { background: #14110e; }
+        html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #splash .splash-mark {
           background: #241e18; border-color: rgba(255, 255, 255, 0.08);
           box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3);
           color: #dd8a63;
         }
-        html:not([data-theme="light"]):not([data-theme="pastel"]) #splash .splash-title { color: #f3ede1; }
-        html:not([data-theme="light"]):not([data-theme="pastel"]) #splash .splash-dots span { background: #a8a097; }
+        html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #splash .splash-title { color: #f3ede1; }
+        html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #splash .splash-dots span { background: #a8a097; }
       }
       html[data-theme="dark"], html[data-theme="dark"] body { background: #14110e; }
       html[data-theme="dark"] #splash { background: #14110e; }
@@ -70,6 +70,10 @@
       html[data-theme="pastel"], html[data-theme="pastel"] body, html[data-theme="pastel"] #splash { background: #f8e3cf; }
       html[data-theme="pastel"] #splash .splash-mark { background: #fde3d1; color: #ec8a5e; }
       html[data-theme="pastel"] #splash .splash-title { color: #3d2b1f; }
+      html[data-theme="ocean"], html[data-theme="ocean"] body, html[data-theme="ocean"] #splash { background: #dce8f1; }
+      html[data-theme="ocean"] #splash .splash-mark { background: #fbfdff; color: #c8704b; }
+      html[data-theme="ocean"] #splash .splash-title { color: #12263a; }
+      html[data-theme="ocean"] #splash .splash-dots span { background: #4f6780; }
     </style>
     <!-- Applies the saved theme before the first paint. Deliberately BLOCKING
          and deliberately above every stylesheet link: it has to finish before
@@ -77,7 +81,7 @@
          waits on that sheet. External because the CSP has no 'unsafe-inline'
          — the inline version this replaced was refused on every load, so
          dark-mode users had been getting a cream flash all along. -->
-    <script src="theme-boot.js?v=68fa9ffd"></script>
+    <script src="theme-boot.js?v=89313f86"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -87,7 +91,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=e0ebf867" />
+    <link rel="stylesheet" href="styles.css?v=6ae3bf4a" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -2008,6 +2012,7 @@
             <button type="button" class="pill" data-theme-choice="light" role="radio" aria-checked="false">Light</button>
             <button type="button" class="pill" data-theme-choice="dark" role="radio" aria-checked="false">Dark</button>
             <button type="button" class="pill" data-theme-choice="pastel" role="radio" aria-checked="false">Pastel</button>
+            <button type="button" class="pill" data-theme-choice="ocean" role="radio" aria-checked="false">Ocean</button>
           </div>
           <label class="field toggle-field festive-field">
             <input type="checkbox" id="pref-festive-kira" checked />
@@ -3252,6 +3257,7 @@
               <button type="button" class="setup-theme" data-setup-theme="light" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="light" aria-hidden="true"></span><span class="setup-theme-name">Light</span></button>
               <button type="button" class="setup-theme" data-setup-theme="dark" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="dark" aria-hidden="true"></span><span class="setup-theme-name">Dark</span></button>
               <button type="button" class="setup-theme" data-setup-theme="pastel" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="pastel" aria-hidden="true"></span><span class="setup-theme-name">Pastel</span></button>
+              <button type="button" class="setup-theme" data-setup-theme="ocean" role="radio" aria-checked="false" tabindex="-1"><span class="setup-theme-tile" data-tile="ocean" aria-hidden="true"></span><span class="setup-theme-name">Ocean</span></button>
             </div>
           </div>
         </section>
@@ -4278,7 +4284,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=70bb1a03"></script>
+    <script src="i18n-langs.js?v=489c4d2c"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
@@ -4303,7 +4309,7 @@
     <script src="wallets.js?v=39628be9"></script>
     <script src="recap.js?v=e4c2c931"></script>
     <script src="brands.js?v=73d9f7dc"></script>
-    <script src="search.js?v=1723d81e"></script>
+    <script src="search.js?v=1d70bca5"></script>
     <script src="csv.js?v=4d5ceb73"></script>
     <script src="reports.js?v=6b3b772b"></script>
     <script src="onboarding.js?v=ae7124b7"></script>
@@ -4319,6 +4325,6 @@
     <script src="ocr.js?v=55cd105a"></script>
     <script src="kira-bubble.js?v=92dcd6a1"></script>
     <script src="home-cards.js?v=c9451b3c"></script>
-    <script src="script.js?v=c503309f"></script>
+    <script src="script.js?v=216d6a2b"></script>
   </body>
 </html>

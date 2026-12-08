@@ -8053,13 +8053,16 @@ check('a failure never strands the button, and says something happened',
   await sp.focus('[data-setup-theme="pastel"]');
   await sp.keyboard.press('ArrowRight');
   await sp.waitForTimeout(100);
+  const look2o = await sp.evaluate(() => ({ theme: document.documentElement.dataset.theme || 'system', settings: document.querySelector('[data-theme-choice="ocean"]').getAttribute('aria-checked') }));
+  await sp.keyboard.press('ArrowRight');
+  await sp.waitForTimeout(100);
   const look2 = await sp.evaluate(() => ({ theme: document.documentElement.dataset.theme || 'system', settings: document.querySelector('[data-theme-choice="system"]').getAttribute('aria-checked') }));
-  check('setup (1.103.0): the look picker starts on System with four live tiles; Pastel applies html[data-theme="pastel"] at once, and Settings shows the same choice (device-only, not the vault)',
-    JSON.stringify(look0.checked) === '["system"]' && look0.tiles === 4
+  check('setup (1.103.0): the look picker starts on System with five live tiles (Ocean since 1.105.0); Pastel applies html[data-theme="pastel"] at once, and Settings shows the same choice (device-only, not the vault)',
+    JSON.stringify(look0.checked) === '["system"]' && look0.tiles === 5
     && look1.theme === 'pastel' && look1.stored === 'pastel' && look1.settings === 'true' && look1.settingsSystem === 'false'
     && look1.tile === 'true' && !look1.inVault && look1.page === 'name', JSON.stringify({ look0, look1 }));
-  check('setup (1.103.0): arrow keys move through the look tiles (Pastel → System wraps round)',
-    look2.theme === 'system' && look2.settings === 'true', JSON.stringify(look2));
+  check('setup (1.103.0): arrow keys move through the look tiles (Pastel → Ocean → System wraps round)',
+    look2o.theme === 'ocean' && look2o.settings === 'true' && look2.theme === 'system' && look2.settings === 'true', JSON.stringify({ look2o, look2 }));
   await sp.fill('#setup-name', 'Mei');
   await sp.click('#setup-next');
   await sp.waitForTimeout(200);
@@ -8111,7 +8114,7 @@ check('a failure never strands the button, and says something happened',
   check('setup (1.103.0): closing the app halfway resumes on the same page with what was confirmed (an unconfirmed page writes nothing)',
     res.open && res.page === 'bills' && res.me === 'Mei' && JSON.stringify(res.income) === '[3000]' && res.bills === 0, JSON.stringify(res));
 
-  // Every page at 360px in English, Malay and Chinese, light / dark / Pastel.
+  // Every page at 360px in English, Malay and Chinese, light / dark / Pastel / Ocean.
   const fits = await sp.evaluate(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const bad = [];
@@ -8120,7 +8123,7 @@ check('a failure never strands the button, and says something happened',
     for (const lang of ['en', 'ms', 'zh']) {
       await I18N.set(lang);
       await wait(150);
-      for (const theme of ['light', 'dark', 'pastel']) {
+      for (const theme of ['light', 'dark', 'pastel', 'ocean']) {
         document.documentElement.dataset.theme = theme;
         for (const p of pages) {
           setupShow(p);
@@ -8161,7 +8164,7 @@ check('a failure never strands the button, and says something happened',
     setupShow('bills');
     return bad;
   });
-  check('setup (1.103.0): every page fits 360px in English, Malay and Chinese, in light, dark and Pastel, with a solid page behind it',
+  check('setup (1.103.0): every page fits 360px in English, Malay and Chinese, in light, dark, Pastel and Ocean, with a solid page behind it',
     fits.length === 0, fits.slice(0, 8).join(' | '));
   // Short: each question and its line stay under 30 words.
   const heads = await sp.evaluate(() => [...document.querySelectorAll('#setup-dialog .setup-head')].map((h) => h.innerText.split(/\s+/).filter(Boolean).length));
@@ -11244,7 +11247,7 @@ check('a real Malaysian lender name fits without an ellipsis',
     return (a + 0.05) / (b + 0.05);
   };
   const results = [];
-  for (const [scheme, forced] of [['light', null], ['dark', null], ['light', 'dark'], ['dark', 'light'], ['light', 'pastel'], ['dark', 'pastel']]) {
+  for (const [scheme, forced] of [['light', null], ['dark', null], ['light', 'dark'], ['dark', 'light'], ['light', 'pastel'], ['dark', 'pastel'], ['light', 'ocean'], ['dark', 'ocean']]) {
     const pg = await b.newPage({ viewport: { width: 420, height: 900 }, colorScheme: scheme });
     await pg.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
     await pg.waitForTimeout(400);
@@ -11265,8 +11268,8 @@ check('a real Malaysian lender name fits without an ellipsis',
   const measured = results.filter(r => !r.skipped);
   // 4.5:1 is the WCAG AA floor for body-sized text.
   const bad = measured.filter(r => r.ratio < 4.5);
-  check('the primary button stays legible in every theme path (system light / dark, forced light / dark, Pastel on a light or dark phone)',
-    measured.length === 6 && bad.length === 0,
+  check('the primary button stays legible in every theme path (system light / dark, forced light / dark, Pastel and Ocean on a light or dark phone)',
+    measured.length === 8 && bad.length === 0,
     JSON.stringify(bad.length ? bad : measured.map(r => `${r.scheme}/${r.forced || '-'}:${r.ratio}`)));
 }
 
@@ -11370,7 +11373,137 @@ check('a real Malaysian lender name fits without an ellipsis',
   const html = readFileSync(path.join(REPO_ROOT, 'app/index.html'), 'utf8');
   check('Pastel: every dark media block in styles.css and the boot paint skips it',
     /"pastel"/.test(themeBoot)
-    && !/html:not\(\[data-theme="light"\]\)(?!:not\(\[data-theme="pastel"\]\))/.test(css + html));
+    && !/html:not\(\[data-theme="light"\]\)(?!:not\(\[data-theme="pastel"\]\):not\(\[data-theme="ocean"\]\))/.test(css + html));
+}
+
+// -- v1.105.0: Ocean theme — a calm light theme of blues and sea greens --
+// Picked in Settings or the setup's look tiles, kept outside the vault,
+// painted before the first frame, light even on a dark-mode phone, the
+// default type (no Pastel font), every text token AA on its surfaces, and
+// five choices still fit one row at 360px in Malay and Chinese.
+{
+  const luminance = (rgb) => {
+    const [r, g, bl] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number)
+      .map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const ratio = (fg, bg) => { const [a, c] = [luminance(fg), luminance(bg)].sort((x, y) => y - x); return (a + 0.05) / (c + 0.05); };
+  const oErr = [];
+
+  // Pick Ocean the way a person does, in Settings → Appearance.
+  const lp = await b.newPage({ viewport: { width: 390, height: 844 } });
+  lp.on('pageerror', (e) => oErr.push(e.message));
+  await lp.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
+  await lp.click('#btn-start-open');
+  await lp.waitForTimeout(900);
+  await lp.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.getElementById('tabbtn-data').click(); });
+  await lp.waitForTimeout(300);
+  await lp.click('[data-theme-choice="ocean"]');
+  await lp.waitForTimeout(400);
+  const picked = await lp.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    stored: localStorage.getItem(THEME_KEY),
+    checked: document.querySelector('[data-theme-choice="ocean"]').getAttribute('aria-checked'),
+    others: [...document.querySelectorAll('[data-theme-choice][aria-checked="true"]')].length,
+    label: document.querySelector('[data-theme-choice="ocean"]').textContent.trim(),
+    tile: document.querySelector('[data-setup-theme="ocean"]')?.getAttribute('aria-checked'),
+    inVault: JSON.stringify(state).includes('ocean'),
+    widget: buildWidgetSummary().theme,
+  }));
+  check('v1.105.0: Ocean theme — picking it in Settings sets data-theme="ocean", stores it outside the vault, checks its pill and the setup tile, and the widgets get the Light look',
+    picked.theme === 'ocean' && picked.stored === 'ocean' && picked.checked === 'true' && picked.others === 1 && picked.label === 'Ocean'
+    && picked.tile === 'true' && !picked.inVault && picked.widget === 'light', JSON.stringify(picked));
+  await lp.close();
+
+  // A fresh load with Ocean stored, on a phone set to dark mode.
+  const op = await b.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+  op.on('pageerror', (e) => oErr.push(e.message));
+  await op.addInitScript(() => localStorage.setItem('duit-tracker.theme', 'ocean'));
+  await op.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
+  const boot = await op.evaluate(() => ({ theme: document.documentElement.dataset.theme,
+    lockBg: getComputedStyle(document.getElementById('lock')).backgroundImage }));
+  await op.click('#btn-start-open');
+  await op.waitForTimeout(900);
+  await op.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await op.waitForTimeout(300);
+  const after = await op.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (n) => { const d = document.createElement('i'); d.style.color = cs.getPropertyValue(n).trim(); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+    const btn = document.createElement('button'); btn.className = 'primary'; btn.textContent = 'Save'; document.body.appendChild(btn);
+    const bcs = getComputedStyle(btn); const button = { fg: bcs.color, bg: bcs.backgroundColor }; btn.remove();
+    return {
+      theme: document.documentElement.dataset.theme,
+      scheme: cs.colorScheme,
+      family: getComputedStyle(document.body).fontFamily,
+      nunito: performance.getEntriesByType('resource').filter(e => /nunito/i.test(e.name)).length,
+      pressed: document.querySelector('[data-theme-choice="ocean"]').getAttribute('aria-checked'),
+      meta: [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.content),
+      radius: cs.getPropertyValue('--r-md').trim(),
+      button,
+      colors: Object.fromEntries(['--card', '--card-soft', '--bg', '--glass-bg-strong', '--text', '--ink2', '--muted', '--primary', '--brand-ink', '--gain', '--loss', '--warn', '--warn-red-ink', '--warn-yellow-ink'].map(n => [n, tok(n)])),
+    };
+  });
+  check('v1.105.0: Ocean theme — survives a reload, painted before the first frame by theme-boot.js, with its own sea-sky lock screen',
+    boot.theme === 'ocean' && after.theme === 'ocean' && after.pressed === 'true' && /linear-gradient/.test(boot.lockBg) && !/horizon/.test(boot.lockBg),
+    JSON.stringify({ boot, theme: after.theme, pressed: after.pressed }));
+  check('v1.105.0: Ocean theme — light even on a dark-mode phone (color-scheme light, pale blue page, status bar tint), default type and corners (no Nunito)',
+    after.scheme === 'light' && luminance(after.colors['--bg']) > 0.7 && after.meta.every(m => m === '#dce8f1')
+    && !/Nunito/.test(after.family) && after.nunito === 0 && after.radius === '14px',
+    JSON.stringify({ scheme: after.scheme, bg: after.colors['--bg'], meta: after.meta, family: after.family, nunito: after.nunito, radius: after.radius }));
+  const c = after.colors;
+  const lows = [];
+  for (const fg of ['--text', '--ink2', '--muted', '--primary', '--brand-ink', '--gain', '--loss', '--warn', '--warn-red-ink', '--warn-yellow-ink'])
+    for (const bg of ['--card', '--card-soft', '--bg', '--glass-bg-strong']) { const r = ratio(c[fg], c[bg]); if (r < 4.5) lows.push(`${fg} on ${bg}: ${r.toFixed(2)}`); }
+  const btnRatio = ratio(after.button.fg, after.button.bg);
+  const rgbOf = (s) => { const [r, g, bl] = s.match(/\d+/g).slice(0, 3).map(Number); return { r, g, b: bl }; };
+  const gain = rgbOf(c['--gain']), loss = rgbOf(c['--loss']), prim = rgbOf(c['--primary']), page = rgbOf(c['--bg']);
+  check('v1.105.0: Ocean theme — every text colour is AA (4.5:1) on its card, inputs, page and balance card, and the blue main button\'s label too',
+    lows.length === 0 && btnRatio >= 4.5 && after.button.bg === c['--primary'], JSON.stringify({ lows, btn: +btnRatio.toFixed(2), button: after.button }));
+  check('v1.105.0: Ocean theme — blue and sea, meanings kept: the page and main colour are blue, gain is green and loss is red',
+    prim.b > prim.r && page.b > page.r && gain.g > gain.r && gain.g > gain.b && loss.r > loss.g * 2,
+    JSON.stringify({ primary: c['--primary'], bg: c['--bg'], gain: c['--gain'], loss: c['--loss'] }));
+  await op.close();
+
+  // Five choices on one row at 360px, in Malay and Chinese, nothing sticking out.
+  const fit = {};
+  for (const lang of ['ms', 'zh']) {
+    const sp = await b.newPage({ viewport: { width: 360, height: 740 } });
+    sp.on('pageerror', (e) => oErr.push(e.message));
+    await sp.addInitScript((l) => { localStorage.setItem('duit-tracker.theme', 'ocean'); localStorage.setItem('duitful.lang', l); }, lang);
+    await sp.goto(`${BASE}/app/index.html`, { waitUntil: 'networkidle' });
+    await sp.click('#btn-start-open');
+    await sp.waitForTimeout(900);
+    await sp.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.getElementById('tabbtn-data').click(); });
+    await sp.waitForTimeout(300);
+    fit[lang] = await sp.evaluate(() => {
+      const row = document.querySelector('.theme-pills');
+      const card = row.closest('.card').getBoundingClientRect();
+      const pills = [...row.querySelectorAll('.pill')];
+      const tops = new Set(pills.map(p => Math.round(p.getBoundingClientRect().top)));
+      const heights = new Set(pills.map(p => p.offsetHeight));
+      return {
+        label: document.querySelector('[data-theme-choice="ocean"]').textContent.trim(),
+        oneRow: tops.size === 1 && heights.size === 1,
+        inside: pills.every(p => { const r = p.getBoundingClientRect(); return r.left >= card.left - 1 && r.right <= card.right + 1 && p.scrollWidth <= p.clientWidth + 1; }),
+        noScroll: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      };
+    });
+    await sp.close();
+  }
+  check('v1.105.0: Ocean theme — Settings shows five choices on one row at 360px in Malay ("Lautan") and Chinese ("海洋"), none cut off, no sideways scroll',
+    fit.ms.label === 'Lautan' && fit.zh.label === '海洋' && ['ms', 'zh'].every(l => fit[l].oneRow && fit[l].inside && fit[l].noScroll), JSON.stringify(fit));
+
+  // Source: the boot paint knows Ocean; every dark block (html or :root) skips it.
+  const css = readFileSync(path.join(REPO_ROOT, 'app/styles.css'), 'utf8');
+  const html = readFileSync(path.join(REPO_ROOT, 'app/index.html'), 'utf8');
+  const themeBoot = readFileSync(path.join(REPO_ROOT, 'app/theme-boot.js'), 'utf8');
+  const guards = (css.replace(/\/\*[\s\S]*?\*\//g, "") + html).match(/:not\(\[data-theme="light"\]\)(?::not\(\[data-theme="[a-z]+"\]\))*/g) || [];
+  check('v1.105.0: Ocean theme — theme-boot.js applies it, every dark media guard skips it, the splash paints it, and it has its own token block and setup swatch',
+    /"ocean"/.test(themeBoot) && guards.length > 10 && guards.every(g => g.includes('[data-theme="ocean"]'))
+    && /html\[data-theme="ocean"\] #splash/.test(html) && /html\[data-theme="ocean"\] \{[^}]*color-scheme: light/.test(css)
+    && /\.setup-theme-tile\[data-tile="ocean"\]/.test(css) && /--preview-ocean-bg/.test(css),
+    JSON.stringify({ guards: guards.length, missing: guards.filter(g => !g.includes('ocean')).slice(0, 3) }));
+  check('v1.105.0: Ocean theme — no page errors', oErr.length === 0, JSON.stringify(oErr));
 }
 
 // -- logos only ship where the catalogue says so, and only where a file exists --

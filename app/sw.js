@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-c31799f9";
+const VERSION = "h-d429de66";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=e0ebf867",
-  "/app/script.js?v=c503309f",
+  "/app/styles.css?v=6ae3bf4a",
+  "/app/script.js?v=216d6a2b",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=70bb1a03",
+  "/app/i18n-langs.js?v=489c4d2c",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=d3f74ec7",
-  "/app/i18n-zh.js?v=ec91c6c6",
+  "/app/i18n-ms.js?v=901856fb",
+  "/app/i18n-zh.js?v=b28558e0",
   "/app/i18n.js?v=e94f1821",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
@@ -50,7 +50,7 @@ const SHELL = [
   "/app/vendor/pdfjs/pdf.min.js?v=978fd1b2",
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
-  "/app/search.js?v=1723d81e",
+  "/app/search.js?v=1d70bca5",
   "/app/csv.js?v=4d5ceb73",
   "/app/reports.js?v=6b3b772b",
   "/app/onboarding.js?v=ae7124b7",
@@ -67,7 +67,7 @@ const SHELL = [
   "/app/kira-bubble.js?v=92dcd6a1",
   "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
-  "/app/theme-boot.js?v=68fa9ffd",
+  "/app/theme-boot.js?v=89313f86",
   // Brand marks: tiny (0.3–3 KB each) and drawn on the Debts tab, so they are
   // precached rather than fetched on first paint. Add a line when a new logo
   // ships — an unlisted one still works online, it just pops in offline.
