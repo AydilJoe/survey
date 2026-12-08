@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.105.0";
+const APP_VERSION = "1.105.1";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8445,6 +8445,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.105.1": [
+    "<strong>Feels more like an app</strong> — On Android, tapping a tab or button no longer flashes a blue box. Buttons just press in, like the rest of your phone.",
+  ],
   "1.105.0": [
     "<strong>Ocean</strong> — A new look in Settings, under Appearance: calm blues and sea greens on light pages, with deep navy text that is easy to read. It stays light even when your phone is in dark mode. Free, like every theme.",
   ],

@@ -18704,6 +18704,25 @@ check('the brand catalogue makes no network calls at all',
       && readSa('{oops').error === 'invalid-json' && readSa(t.slice(0, 40)).error === 'invalid-json' && readSa('').error === 'missing');
   }
 
+  {
+    // v1.105.1: no WebView tap flash on Android; tabs and buttons can't be text-selected by a long press.
+    const tap = await aip.evaluate(() => {
+      const cs = (el) => el ? getComputedStyle(el) : null;
+      const tab = document.getElementById('tabbtn-flow');
+      const btn = document.querySelector('button');
+      return {
+        html: cs(document.documentElement).webkitTapHighlightColor,
+        tab: cs(tab).webkitTapHighlightColor, tabSel: cs(tab).userSelect,
+        btn: cs(btn).webkitTapHighlightColor, btnSel: cs(btn).userSelect,
+        input: cs(document.querySelector('input[type="text"], input[type="number"], textarea'))?.userSelect,
+      };
+    });
+    const clear = (c) => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+    check('v1.105.1: no blue tap highlight anywhere (html, tabs, buttons inherit transparent); tabs and buttons are not text-selectable; inputs still are',
+      clear(tap.html) && clear(tap.tab) && clear(tap.btn) && tap.tabSel === 'none' && tap.btnSel === 'none' && tap.input !== 'none',
+      JSON.stringify(tap));
+  }
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
