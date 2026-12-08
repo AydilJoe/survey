@@ -1,6 +1,6 @@
 # Duitful Roadmap & Backlog
 
-Updated 25 Nov 2026. Streamlined into 4 active tracks + a short Someday bucket.
+Updated 8 Dec 2026 (added 3b, native feel). Earlier update 25 Nov 2026. Streamlined into 4 active tracks + a short Someday bucket.
 Completed items live in [`done/backlog-done.md`](done/backlog-done.md) (plus
 recently shipped: home-screen widgets `1.62.2`, iPhone Vision size cut `1.64.0`,
 horizon welcome `1.64.3`, "New" feature spotlight `1.65.0`, daily check-in
@@ -113,6 +113,58 @@ Full plan: [`assistant-update.md`](assistant-update.md).
    **Shipped in `1.68.1`** (`DuitfulKitTextReader.java` via Play Services Latin
    + Chinese models; removed `@pantrist/capacitor-plugin-ml-kit-text-recognition`
    for a smaller APK).
+
+---
+
+## 3b. Native Feel for 2.0 — the "webby" list (added 8 Dec 2026)
+
+Audit of what still feels like a website inside the Capacitor shell. Plan: fix
+these in 1.106–1.107 and keep Capacitor for 2.0 (25 Dec); a Flutter spike
+(Home, bubble, Money out) is a separate January question.
+
+**Big — fix first**
+1. **Android Back button:** only first-run setup listens (`onboarding.js`
+   `setupGoBack`). Back should close the open sheet, then go back a tab, then
+   leave the app; add a `history` / `backButton` stack (no `popstate` today).
+2. **Browser `confirm()` pop-ups (11):** Reset ×2 (`script.js`), Drive / iCloud
+   restore + disconnect (`cloud.js`), CSV replace (`csv.js`), delete holding
+   (`investments.js`), duplicate receipt (`ocr.js`), end recurring split
+   (`split-recurring.js`), AI+ (`ai-cloud.js`). Replace with one in-app
+   confirm sheet (danger style for Reset / restore).
+3. **Web `<select>` dropdowns (39):** category, wallet, month… → native-style
+   bottom-sheet picker.
+4. **Date / month inputs (13):** WebView picker differs per phone → own sheet
+   or native date picker plugin.
+5. **No tab transition:** `switchTab` just swaps → short slide / fade
+   (reduced motion: none).
+6. **Sheets can't swipe down to close:** add drag-to-dismiss on
+   `dialog.edit-dialog` sheets.
+
+**Medium**
+7. **Sticky hover:** 98 `:hover` rules, only 1 inside `(hover: hover)` → wrap
+   them so taps don't leave buttons lit.
+8. **Few haptics (12 `kiraHaptic` calls):** add to toggles, tab switch,
+   delete, save, picker select.
+9. **Scroll position lost per tab:** remember and restore in `switchTab`.
+10. **Edge bounce / glow:** only 9 inner panels use `overscroll-behavior`;
+    set it on the page too.
+11. **No `text-size-adjust`:** large-text settings act browser-like.
+12. **Number fields (54):** check `inputmode="decimal"` everywhere, no spinners.
+13. **13 `target="_blank"` links** open the browser → in-app browser
+    (`@capacitor/browser`) in the shells.
+14. **Keyboard shoves layout:** bottom bar / sheets jump when it opens.
+
+**Small polish**
+15. Card text selectable on long press (buttons fixed in `1.105.1`).
+16. Long-press on images shows the browser's save / share menu.
+17. Focus rings flash on tap in a few places (`:focus` vs `:focus-visible`).
+18. Brief flash before the splash on cold start.
+19. Toasts look like web banners → native-style snackbar.
+20. Long lists (All entries, statement review) render everything → virtualise.
+21. Heavy `backdrop-filter` blur (radial, voice) drops frames on cheaper
+    Androids → lighter fallback.
+
+Suggested order: 1 + 2 (`1.106.0`), then 7, 6, 5, 8 (`1.107.0`), rest after 2.0.
 
 ---
 
