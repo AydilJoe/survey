@@ -18845,6 +18845,47 @@ check('the brand catalogue makes no network calls at all',
       JSON.stringify(bk));
   }
 
+  {
+    // v1.106.1: the AI+ thanks card asks to turn AI+ on: unticked box,
+    // Let's go disabled until ticked, Turn on later leaves it off.
+    const th = await aip.evaluate(async () => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      const keep = { on: state.aiPlusEnabled, seen: state.aiPlusDisclosureSeen };
+      const tick = () => new Promise((r) => setTimeout(r, 30));
+      const $ = (sel) => document.querySelector(`#kira-thanks-dialog ${sel}`);
+      const out = {};
+      try {
+        state.aiPlusEnabled = false; state.aiPlusDisclosureSeen = false;
+        showKiraPurchaseThanks(); await tick();
+        const dlg = document.getElementById('kira-thanks-dialog');
+        const r = dlg.getBoundingClientRect();
+        out.first = { shown: !!$('#kira-thanks-use-ai'), unticked: $('#kira-thanks-use-ai')?.checked === false,
+          goDisabled: $('.kira-thanks-btn').disabled === true, later: !!$('.kira-thanks-later'),
+          fits: dlg.scrollWidth <= dlg.clientWidth + 1 && r.right <= innerWidth + 1 };
+        $('.kira-thanks-btn').click(); await tick();
+        out.first.stillOff = state.aiPlusEnabled === false && dlg.open;
+        const box = $('#kira-thanks-use-ai'); box.click(); await tick();
+        out.first.goEnabled = $('.kira-thanks-btn').disabled === false;
+        $('.kira-thanks-btn').click(); await tick();
+        out.first.on = state.aiPlusEnabled === true && state.aiPlusDisclosureSeen === true && !dlg.open;
+        state.aiPlusEnabled = false; state.aiPlusDisclosureSeen = false;
+        showKiraPurchaseThanks(); await tick();
+        $('.kira-thanks-later').click(); await tick();
+        out.later = { off: state.aiPlusEnabled === false && state.aiPlusDisclosureSeen === false, closed: !dlg.open };
+        state.aiPlusEnabled = true;
+        showKiraPurchaseThanks(); await tick();
+        out.already = { noBox: !$('#kira-thanks-use-ai'), noLater: !$('.kira-thanks-later'), go: $('.kira-thanks-btn').disabled === false };
+        dlg.close();
+      } finally { state.aiPlusEnabled = keep.on; state.aiPlusDisclosureSeen = keep.seen; save(); }
+      return out;
+    });
+    check('v1.106.1: the AI+ thanks card asks with an unticked box; Let\'s go is disabled until ticked and then turns AI+ on; Turn on later leaves it off; nothing is asked once AI+ is on',
+      th.first.shown && th.first.unticked && th.first.goDisabled && th.first.later && th.first.fits && th.first.stillOff
+      && th.first.goEnabled && th.first.on && th.later.off && th.later.closed
+      && th.already.noBox && th.already.noLater && th.already.go,
+      JSON.stringify(th));
+  }
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
