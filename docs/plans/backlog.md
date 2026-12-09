@@ -51,6 +51,8 @@ nothing saved without the user's tap.
 - **AI+ post-2.0 improvements (backlog — all reuse `/api/ai`, same redaction & confirm-before-save rules):**
   Batch A shipped in **`1.108.0`**: items 1, 2, 4, 8 and the "Retry with
   AI+" half of 9 (details in `CLAUDE.md`, "AI+ batch A (1.108.0)").
+  Batch B shipped in the same **`1.108.0`**: items 3, 5, 6, 7 and the batch
+  half of 9 (details in `CLAUDE.md`, "AI+ batch B (1.108.0)"). All nine are done.
   1. ✅ **Shipped `1.108.0`** (`transfer-read`, Kira & Docs → Payment
      screenshot, share-in third choice). **Bank & e-wallet screenshot reader:** paste or share a MAE, DuitNow,
      TnG eWallet, GrabPay, or SPayLater transfer screenshot to extract amount,
@@ -59,24 +61,29 @@ nothing saved without the user's tap.
      sen, leftover to the organiser). **One-tap restaurant receipt → split bill:** extract line items from a
      group receipt and split SST (6–8%) + 10% service charge proportionally
      across friends.
-  3. **Smart category & wallet picker:** match messy merchant names to the
+  3. ✅ **Shipped `1.108.0`** (`cat-pick`: a "Kira suggests" chip on statement
+     rows and bank-alert cards, a toast after an "Others" spend; cached per payee,
+     learns into Talk to Kira). **Smart category & wallet picker:** match messy merchant names to the
      user's own category list and usual wallet (sending only redacted payee +
      category names, never balances).
   4. ✅ **Shipped `1.108.0`** for iPhone and the web (`tax-match`, "Suggested
      by Kira AI+"; Android keeps the on-device matcher). **LHDN tax-relief receipt detector:** flag receipts that qualify for
      Malaysian tax relief (medical, books, sports, lifestyle, childcare,
      broadband) for 1-tap tagging.
-  5. **EPF / ASB / Tabung Haji statement reader:** import annual statements or
+  5. ✅ **Shipped `1.108.0`** (`fund-read`, text only: Kira & Docs row and the
+     Investments card; updates a holding or sets a goal). **EPF / ASB / Tabung Haji statement reader:** import annual statements or
      dividend PDFs straight into Savings / Investments.
-  6. **BNPL & installment reader:** read SPayLater, Atome, or credit-card EPP
+  6. ✅ **Shipped `1.108.0`** (`bnpl-read`, text only: Kira & Docs row and
+     share-in; fills the Add Debt pay-later form). **BNPL & installment reader:** read SPayLater, Atome, or credit-card EPP
      statements into **Debts** with remaining months and due dates.
-  7. **Kira monthly spending recap:** warm EN / BM / ZH summary built from
+  7. ✅ **Shipped `1.108.0`** (`recap-write` on the Reports recap card, once a
+     day, `recapTextOk` on both ends). **Kira monthly spending recap:** warm EN / BM / ZH summary built from
      aggregated category totals only (never raw transactions or account data).
   8. ✅ **Shipped `1.108.0`** (local detection in statement review, AI+ only
      tidies the name). **Forgotten subscription spotter:** detect recurring charges during bank
      statement import and offer to add them to Recurring Bills.
-  9. ½ **"Retry with AI+" shipped `1.108.0`** (receipt, statement, EA);
-     batch capture still open. **Batch capture & 1-tap "Retry with AI+":** upload 3–5 receipts or
+  9. ✅ **Shipped `1.108.0`**: "Retry with AI+" (receipt, statement, EA) in
+     batch A; batch capture (2–5 receipts, several statement PDFs) in batch B. **Batch capture & 1-tap "Retry with AI+":** upload 3–5 receipts or
      multiple statement months at once, and surface a quick fallback button
      whenever on-device OCR/parsing has low confidence.
 
