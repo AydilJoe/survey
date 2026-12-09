@@ -17,7 +17,27 @@
       drops what it heard), the tour, a page under Home (Reports, Tax, All
       entries) back to Home, any other tab to Home, and only from Home (or
       the lock screen) does the app go to the background, like any Android
-      app. iPhone has no Back button; the web keeps the browser's own. */
+      app. iPhone has no Back button; the web keeps the browser's own.
+
+   1.107.0: the phone shells get html.is-native plus html.is-android /
+   html.is-ios (nfInitPlatform), so styles that only make sense inside the
+   app (no page bounce, no long-press text selection or image menu, lighter
+   blurs on Android) leave the web alone. A sheet can be swiped down to
+   close (nfSwipe*: through the same cancel step as Back), and small taps
+   get a light haptic through kiraHaptic, which honours Settings → Haptics. */
+
+// Marks <html> with the shell it runs in. Returns "android", "ios" or "web".
+function nfInitPlatform() {
+  const cap = window.Capacitor;
+  const native = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+  const plat = native && typeof cap.getPlatform === "function" ? String(cap.getPlatform() || "") : "";
+  const root = document.documentElement;
+  root.classList.toggle("is-native", native);
+  root.classList.toggle("is-android", native && plat === "android");
+  root.classList.toggle("is-ios", native && plat === "ios");
+  return native ? plat || "native" : "web";
+}
+nfInitPlatform();
 
 const nfDialogStack = [];
 (function nfTrackDialogs() {
@@ -128,6 +148,17 @@ function nfConfirmAsk(dlg, message, { title = "", ok = "", cancel = "", danger =
 
 /* ---------- Android Back ---------- */
 
+// Closes a sheet the way Escape does: its own cancel handler first (setup
+// goes back a page, the confirm sheet answers "no"), closed unless that
+// handler kept it. Returns whether the sheet is now closed.
+function nfDismissSheet(dlg) {
+  if (!dlg || !dlg.open) return true;
+  const ev = new Event("cancel", { cancelable: true });
+  dlg.dispatchEvent(ev);
+  if (!ev.defaultPrevented && dlg.open) dlg.close();
+  return !dlg.open;
+}
+
 function nfCloseRowMenus() {
   const open = document.querySelectorAll(".row-menu:not([hidden])");
   open.forEach((menu) => {
@@ -152,9 +183,7 @@ function nativeBack() {
   if (nfCloseRowMenus()) return "menu";
   const dlg = nfTopDialog();
   if (dlg) {
-    const ev = new Event("cancel", { cancelable: true });
-    dlg.dispatchEvent(ev);
-    if (!ev.defaultPrevented && dlg.open) dlg.close();
+    nfDismissSheet(dlg);
     return "sheet";
   }
   const spot = document.getElementById("guide-spotlight");
@@ -179,4 +208,158 @@ function nativeBack() {
   if (!native || !App || typeof App.addListener !== "function") return;
   try { App.addListener("backButton", () => { try { nativeBack(); } catch (err) { console.warn("back failed", err); } }); }
   catch { /* no Back button here */ }
+})();
+
+/* ---------- Swipe down to close a sheet (1.107.0) ---------- */
+
+// Full-screen or gesture-driven sheets keep their own touch handling.
+const NF_SWIPE_SKIP = "#voice-dialog, .voice-stage, .scan-dialog, #radial-dialog, #setup-dialog, #kira-wait-dialog";
+const NF_SWIPE_TOP = 56; // px from the sheet's top edge that always drags
+let nfSwipe = null;
+
+// Close after a drag of dy px (down) on a sheet `height` tall, released at
+// `velocity` px/ms? Past 30% of the sheet, or a quick flick.
+function nfSwipeDecision(dy, height, velocity) {
+  if (!(dy > 0)) return false;
+  return dy > Math.max(1, height) * 0.3 || (velocity > 0.5 && dy > 24);
+}
+
+function nfSwipeAllowed() {
+  if (window.DUITFUL_SWIPE === "on") return true;
+  if (window.DUITFUL_SWIPE === "off") return false;
+  try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch { return false; }
+}
+
+function nfReduceMotion() {
+  try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { return false; }
+}
+
+function nfSwipeReset(dlg) {
+  if (!dlg) return;
+  dlg.classList.remove("nf-dragging", "nf-settling");
+  dlg.style.removeProperty("translate");
+}
+
+// Can a downward drag starting at `target` move the sheet rather than
+// scroll something inside it?
+function nfSwipeCanStart(dlg, target, clientY) {
+  if (!(target instanceof Element)) return false;
+  if (target.closest("input, select, textarea, [contenteditable]:not([contenteditable='false']), [data-no-swipe]")) return false;
+  const inTop = clientY - dlg.getBoundingClientRect().top <= NF_SWIPE_TOP;
+  for (let el = target; el && el !== dlg.parentElement; el = el.parentElement) {
+    const cs = getComputedStyle(el);
+    if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) return false;
+    if (!inTop && el.scrollTop > 0 && /(auto|scroll)/.test(cs.overflowY)) return false;
+    if (el === dlg) break;
+  }
+  return true;
+}
+
+function nfSwipeStart(e) {
+  nfSwipe = null;
+  if (!nfSwipeAllowed() || !e.touches || e.touches.length !== 1) return;
+  const target = e.target instanceof Element ? e.target : null;
+  const dlg = target && target.closest("dialog.edit-dialog[open]");
+  if (!dlg || dlg.matches(NF_SWIPE_SKIP) || dlg.classList.contains("is-morphing")) return;
+  if (nfTopDialog() !== dlg) return;
+  const root = document.documentElement;
+  if (root.classList.contains("kb-open") || dlg.hasAttribute("data-kb-pinned")) return;
+  const t = e.touches[0];
+  if (!nfSwipeCanStart(dlg, target, t.clientY)) return;
+  nfSwipe = { dlg, x0: t.clientX, y0: t.clientY, dy: 0, on: false, samples: [{ y: t.clientY, t: e.timeStamp || Date.now() }] };
+}
+
+function nfSwipeMove(e) {
+  const s = nfSwipe;
+  if (!s || !e.touches || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  const dx = t.clientX - s.x0, dy = t.clientY - s.y0;
+  if (!s.on) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    // Up, or more sideways than down: not ours (scroll, a slider, a row).
+    if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { nfSwipe = null; return; }
+    s.on = true;
+    s.dlg.classList.remove("nf-settling");
+    s.dlg.classList.add("nf-dragging");
+  }
+  if (e.cancelable) e.preventDefault();
+  s.dy = Math.max(0, dy);
+  s.samples.push({ y: t.clientY, t: e.timeStamp || Date.now() });
+  if (s.samples.length > 5) s.samples.shift();
+  s.dlg.style.translate = `0 ${s.dy}px`;
+}
+
+function nfSwipeEnd() {
+  const s = nfSwipe;
+  nfSwipe = null;
+  if (!s || !s.on) return;
+  const a = s.samples[0], b = s.samples[s.samples.length - 1];
+  const velocity = b && a && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;
+  nfSwipeFinish(s.dlg, s.dy, velocity);
+}
+
+// The release: close (sliding the rest of the way when motion is allowed)
+// or spring back. A sheet whose cancel handler keeps it open springs back.
+function nfSwipeFinish(dlg, dy, velocity) {
+  const height = dlg.getBoundingClientRect().height || 1;
+  dlg.classList.remove("nf-dragging");
+  const springBack = () => {
+    if (!dlg.open || nfReduceMotion()) { nfSwipeReset(dlg); return; }
+    dlg.classList.add("nf-settling");
+    dlg.style.translate = "0 0";
+    setTimeout(() => nfSwipeReset(dlg), 240);
+  };
+  if (!nfSwipeDecision(dy, height, velocity)) { springBack(); return "back"; }
+  if (typeof kiraHaptic === "function") kiraHaptic(10, "LIGHT");
+  if (nfReduceMotion()) {
+    if (!nfDismissSheet(dlg)) nfSwipeReset(dlg);
+    else nfSwipeReset(dlg);
+    return "close";
+  }
+  dlg.classList.add("nf-settling");
+  dlg.style.translate = `0 ${Math.round(height + 40)}px`;
+  setTimeout(() => {
+    dlg.classList.remove("nf-settling");
+    if (nfDismissSheet(dlg)) nfSwipeReset(dlg);
+    else springBack();
+  }, 180);
+  return "close";
+}
+
+(function nfBindSwipe() {
+  document.addEventListener("touchstart", nfSwipeStart, { passive: true });
+  document.addEventListener("touchmove", nfSwipeMove, { passive: false });
+  document.addEventListener("touchend", nfSwipeEnd, { passive: true });
+  document.addEventListener("touchcancel", () => {
+    const s = nfSwipe; nfSwipe = null;
+    if (s && s.on) nfSwipeFinish(s.dlg, 0, 0);
+  }, { passive: true });
+  // A sheet closed any other way never keeps a drag offset for next time.
+  document.addEventListener("close", (e) => { if (e.target instanceof HTMLDialogElement) nfSwipeReset(e.target); }, true);
+})();
+
+/* ---------- Light haptics (1.107.0) ---------- */
+
+// Only real taps (the tour, deep links and tests click in code) and only
+// through kiraHaptic, so Settings → Haptics turns every one of them off.
+(function nfBindHaptics() {
+  const buzz = (ms, style) => { if (typeof kiraHaptic === "function") kiraHaptic(ms, style || "LIGHT"); };
+  document.addEventListener("change", (e) => {
+    const el = e.target;
+    if (!e.isTrusted || !(el instanceof HTMLInputElement)) return;
+    if (el.type !== "checkbox" && el.type !== "radio") return;
+    if (el.id === "pref-haptics") return; // says so itself
+    buzz(8);
+  }, true);
+  document.addEventListener("click", (e) => {
+    if (!e.isTrusted || !(e.target instanceof Element)) return;
+    const del = e.target.closest("button.danger, button.ghost-danger, .row-menu button.danger, [data-action='delete']");
+    if (del && !del.disabled && !del.closest("#confirm-dialog")) buzz(12);
+  }, true);
+  // A saved form: a light tap, unless the save already played its own.
+  document.addEventListener("submit", (e) => {
+    if (!e.isTrusted) return;
+    const at = Date.now();
+    setTimeout(() => { if (!(window.kiraSaveFeedbackAt >= at)) buzz(10); }, 0);
+  }, true);
 })();

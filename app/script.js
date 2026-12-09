@@ -6660,10 +6660,14 @@ function flyAmountToBalance(fromEl, amountText, netBefore, netAfter) {
 
 /* ---------- tabs ---------- */
 
+// Where each top-level tab was scrolled to (1.107.0): coming back to Home,
+// Debts or Savings lands where you left it; pages under Home open at the top.
+const tabScrollY = {};
 document.querySelectorAll(".tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
     resetAllSearchQueries();
     const name = btn.dataset.tab;
+    if (currentTabName !== name) tabScrollY[currentTabName] = window.scrollY;
     // All entries and Reports are pages under Home, not tabs of their own:
     // their buttons stay in the DOM (deep links, the tour and data-go-tab
     // all click them) but are hidden, and Home stays lit in the nav.
@@ -6688,7 +6692,10 @@ document.querySelectorAll(".tab").forEach((btn) => {
     if (btn.dataset.parentTab || btn.hidden) {
       window.scrollTo({ top: 0 });
       document.querySelector(`#tab-${name} .subpage-back`)?.focus({ preventScroll: true });
+    } else if (from !== name) {
+      window.scrollTo({ top: tabScrollY[name] || 0, behavior: "instant" });
     }
+    if (from !== name && e && e.isTrusted && typeof kiraHaptic === "function") kiraHaptic(8, "LIGHT");
     if (name === "reports") renderReports();
   });
 });
@@ -7817,7 +7824,11 @@ let editContext = null; // { kind, id }
 
 function numberField(label, name, value, { step = "0.01", min = "0", max } = {}) {
   const maxAttr = max != null ? ` max="${max}"` : "";
-  return `<label class="field"><span>${label}</span><input type="number" name="${name}" step="${step}" min="${min}"${maxAttr} inputmode="decimal" value="${value ?? ""}" /></label>`;
+  // The phone's number pad: whole counts get digits only, money a decimal
+  // point; a field that takes a minus keeps the full keyboard (no minus key
+  // on iPhone's decimal pad).
+  const mode = Number(min) < 0 ? "" : ` inputmode="${String(step) === "1" ? "numeric" : "decimal"}"`;
+  return `<label class="field"><span>${label}</span><input type="number" name="${name}" step="${step}" min="${min}"${maxAttr}${mode} value="${value ?? ""}" /></label>`;
 }
 function textField(label, name, value) {
   return `<label class="field"><span>${label}</span><input type="text" name="${name}" value="${escapeHtml(value ?? "")}" required /></label>`;

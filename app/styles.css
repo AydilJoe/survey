@@ -13744,3 +13744,161 @@ html.no-select-hold * {
 @media (hover: hover) {
   .kira-thanks-later:hover { color: var(--text); background: transparent; }
 }
+
+/* ---------- Native feel (1.107.0) ----------
+   native-feel.js marks the phone shells with html.is-native plus
+   html.is-android / html.is-ios; the web keeps the browser's behaviour.
+   Every :hover above sits inside @media (hover: hover), so a tap never
+   leaves a button lit (e2e parses this file to keep it that way). */
+
+/* Large-text settings scale the app's own type, not the page. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* No rubber-band bounce or edge glow on the page itself. */
+html.is-native,
+html.is-native body { overscroll-behavior-y: none; }
+
+/* A long press on a card doesn't start selecting its words, and a long
+   press on a picture doesn't open the browser's save / share menu. */
+html.is-native body { -webkit-user-select: none; user-select: none; }
+html.is-native :is(input, textarea, [contenteditable]:not([contenteditable="false"]), pre, code,
+  #voice-transcript, .voice-turn-text, .capture-check-list, .ai-preview-body, .pro-refer-url, .split-preview) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.is-native img,
+html.is-native svg { -webkit-touch-callout: none; -webkit-user-drag: none; }
+
+/* iPhone zooms into any field under 16px when it gets focus. */
+html.is-ios :is(.stmt-meta select, .stmt-bal input, #capture-share-dialog textarea) { font-size: 16px; }
+
+/* Number fields: the phone's number pad, no desktop spinner arrows. */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Pickers keep the phone's own wheel / calendar when opened (that is the
+   native part); the closed field matches the other fields: same height,
+   a token-coloured chevron, the date read from the start. */
+select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 1.05rem center, right 0.75rem center;
+  background-size: 0.32rem 0.32rem, 0.32rem 0.32rem;
+  background-repeat: no-repeat;
+}
+.stmt-meta select {
+  background-position: right 0.65rem center, right 0.4rem center;
+  background-size: 0.26rem 0.26rem, 0.26rem 0.26rem;
+}
+select:disabled { opacity: 0.6; }
+select:not(.currency-picker):not(.voice-chip):not([multiple]),
+input[type="date"],
+input[type="month"] { min-height: 2.75rem; }
+.stmt-meta select { min-height: 32px; }
+input[type="date"],
+input[type="month"] { text-align: start; line-height: 1.25; }
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value { text-align: start; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+
+/* Toasts as a snackbar: a bar near the bottom on the inverse surface,
+   actions as text buttons at its end, above the bottom bar and the lifted
+   bubble on phones, inside the safe area in a sheet. */
+:root { --toast-lift: 0px; }
+@media (max-width: 999px) { :root { --toast-lift: var(--bubble-lift, 0px); } }
+@media (min-width: 600px) and (max-width: 999px),
+       (min-width: 440px) and (max-width: 599px) and (max-height: 719px) {
+  :root { --toast-lift: 0px; }
+}
+#toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  bottom: calc(var(--tabbar-h, 0px) + var(--toast-lift) + 12px);
+  width: min(32rem, calc(100vw - var(--rail-w, 0px) - var(--sidebar-w, 0px) - 32px));
+  max-width: none;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--bg);
+  text-align: start;
+  white-space: normal;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--text) 26%, transparent);
+}
+#toast.has-action { display: flex; padding: 0.35rem 0.4rem 0.35rem 1rem; }
+#toast .toast-action {
+  flex: none;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--brand, var(--primary)) 55%, var(--bg));
+  border-radius: var(--r-sm);
+}
+#toast .toast-action:first-of-type { margin-left: auto; }
+#toast .toast-action:active { background: color-mix(in srgb, var(--bg) 14%, transparent); }
+dialog #toast {
+  left: 50%;
+  bottom: calc(var(--sab, 0px) + 12px);
+  width: min(32rem, calc(100vw - 32px));
+}
+#toast { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: no-preference) {
+  #toast:not(.show) { transform: translate(-50%, 14px); }
+}
+.app-toast {
+  bottom: calc(var(--tabbar-h, 0px) + var(--toast-lift) + 12px);
+  max-width: min(32rem, calc(100vw - 32px));
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--bg);
+  padding: 0.7rem 1rem;
+  font-size: 0.92rem;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--text) 26%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-toast, .app-toast.visible { transform: translateX(-50%); transition: opacity 120ms linear; }
+}
+
+/* Long lists draw only the rows on screen; the rest keep their place. */
+.daily-list .daily-entry,
+#stmt-list .stmt-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+/* Cheaper Android phones drop frames under big backdrop blurs: a light
+   blur and a denser scrim from the same tokens instead. */
+html.is-android .edit-dialog::backdrop,
+html.is-android .search-dialog::backdrop { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html.is-android .radial-dialog::backdrop { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html.is-android dialog.voice-stage::backdrop {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg) 88%, var(--text) 6%);
+}
+html.is-android #form-focus-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.is-android .kira-bubble,
+html.is-android .radial-dot { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 999px) {
+  html.is-android .tabs {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    background: color-mix(in srgb, var(--stage) 96%, transparent);
+  }
+}
+
+/* Swipe down to close a sheet: the sheet follows the finger, then either
+   goes or springs back (no spring under reduced motion). */
+dialog.nf-dragging { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.nf-settling { transition: translate 220ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) !important; }
+}

@@ -91,7 +91,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=ceae4f41" />
+    <link rel="stylesheet" href="styles.css?v=57564463" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -1244,7 +1244,7 @@
               </label>
               <label class="field">
                 <span>Real return (%/yr)</span>
-                <input type="number" id="invest-plan-return" step="0.1" min="-10" max="20" inputmode="decimal" />
+                <input type="number" id="invest-plan-return" step="0.1" min="-10" max="20" />
                 <span class="hint">After inflation. 4% is a common long-run guess.</span>
               </label>
               <label class="field toggle-field">
@@ -3761,7 +3761,7 @@
         </div>
         <label class="field">
           <span>What's in it now (<span class="cur-code">MYR</span>)</span>
-          <input type="number" name="wallet-opening" step="0.01" min="-100000000" max="100000000" inputmode="decimal" />
+          <input type="number" name="wallet-opening" step="0.01" min="-100000000" max="100000000" />
           <span class="hint">Entries from today on add to it or take from it.</span>
         </label>
         <details class="form-more" id="wallet-more" data-form-more>
@@ -3819,7 +3819,7 @@
         <p class="hint" id="wallet-adjust-now"></p>
         <label class="field">
           <span>Actual balance (<span class="cur-code">MYR</span>)</span>
-          <input type="number" id="wallet-adjust-amount" step="0.01" min="-100000000" max="100000000" inputmode="decimal" />
+          <input type="number" id="wallet-adjust-amount" step="0.01" min="-100000000" max="100000000" />
         </label>
         <p class="hint" id="wallet-adjust-preview" hidden></p>
         <div class="form-actions">
@@ -4300,11 +4300,11 @@
     <script src="i18n-langs.js?v=0d8fbf63"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
-    <script src="native-feel.js?v=e3f672f2"></script>
+    <script src="native-feel.js?v=d2e74bc7"></script>
     <script src="drive-config.js?v=9aaf242d"></script>
     <script src="drive-sync.js?v=08041907"></script>
     <script src="icloud-sync.js?v=90136797"></script>
-    <script src="investments.js?v=a7c0b7cb"></script>
+    <script src="investments.js?v=3bee0b61"></script>
     <!-- QR encoder (MIT, vendored). Needed on every share dialog, so it
          loads with the shell. The jsQR DECODER is ~250 KB and only used
          when a camera or an image is involved, so split.js injects it on
@@ -4337,8 +4337,8 @@
     <script src="ai-cloud.js?v=cc634c9b"></script>
     <script src="pro.js?v=67043695"></script>
     <script src="ocr.js?v=ca4737de"></script>
-    <script src="kira-bubble.js?v=92dcd6a1"></script>
+    <script src="kira-bubble.js?v=9d6a71d4"></script>
     <script src="home-cards.js?v=c9451b3c"></script>
-    <script src="script.js?v=5980555f"></script>
+    <script src="script.js?v=089e4fe8"></script>
   </body>
 </html>

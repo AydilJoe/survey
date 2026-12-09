@@ -494,7 +494,7 @@ function investmentPanelHtml(h) {
       <div class="invest-panel">
         <label class="field">
           <span>${tr("Top up ({cur}) — negative to withdraw", { cur: escapeHtml(currentCurrency()) })}</span>
-          <input type="number" step="0.01" inputmode="decimal" data-invest-input="topup" data-id="${h.id}" placeholder="${tr("e.g. 200 or −200")}" />
+          <input type="number" step="0.01" data-invest-input="topup" data-id="${h.id}" placeholder="${tr("e.g. 200 or −200")}" />
         </label>
         <div class="button-row">
           <button type="button" class="primary" data-action="invest-topup" data-id="${h.id}">${tr("Record")}</button>

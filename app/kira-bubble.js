@@ -230,6 +230,7 @@ function stopBubbling() {
 }
 
 function kiraPlaySaveFeedback() {
+  window.kiraSaveFeedbackAt = Date.now();
   playBloop();
   kiraHaptic([12, 40, 18], "SUCCESS", 0.9);
 }
