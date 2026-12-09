@@ -1381,6 +1381,8 @@ function splitParseReceiptItems(rawText) {
   const drop = (line, why) => { dropped.push(line); dropReasons.push({ line, why }); };
   let charges = 0;
   let chargeLines = 0;
+  let sst = 0;
+  let service = 0;
   // Biggest figure on a line naming the grand total, used to reconcile below.
   let statedTotal = 0;
   // A name line waiting for the price line beneath it (supermarket layout).
@@ -1413,8 +1415,14 @@ function splitParseReceiptItems(rawText) {
       // The charge itself is the LAST figure on the line — "SST 8% 3.64"
       // leads with a rate, not an amount.
       if (money.length) {
-        charges = splitRound2(charges + money[money.length - 1].value);
+        const fig = money[money.length - 1].value;
+        charges = splitRound2(charges + fig);
         chargeLines += 1;
+        // 1.108.0: which kind of charge, so each person can see the SST and
+        // the service charge inside their share. Only printed lines count.
+        const part = splitChargeKind(line);
+        if (part === "sst") sst = splitRound2(sst + fig);
+        else if (part === "service") service = splitRound2(service + fig);
       } else {
         drop(line, "charge keyword, no amount");
       }
@@ -1517,7 +1525,38 @@ function splitParseReceiptItems(rawText) {
     const without = Math.abs(itemSum - statedTotal);
     if (without <= 0.05 && without < withCharges) { chargesOut = 0; chargeLines = 0; reconciled = true; }
   }
-  return { items, charges: chargesOut, chargeLines, dropped, dropReasons, itemSum, statedTotal, reconciled };
+  // The SST and service figures are slices of the charges bucket, never more.
+  if (reconciled || !(chargesOut > 0) || splitRound2(sst + service) > chargesOut + 0.005) { sst = 0; service = 0; }
+  return { items, charges: chargesOut, chargeLines, dropped, dropReasons, itemSum, statedTotal, reconciled, sst: splitRound2(sst), service: splitRound2(service) };
+}
+
+/* A charge line's kind: "sst" (SST / GST / service tax / cukai — Malaysia's
+   Service Tax is the S in SST), "service" (service charge, SVC, S/C, caj
+   perkhidmatan) or "" (rounding and anything else). */
+function splitChargeKind(line) {
+  const t = String(line || "");
+  if (/\b(SST|GST|SERVICE\s*TAX|TAX|CUKAI)\b/i.test(t)) return "sst";
+  if (/\b(SERVICE(\s*CHARGE)?|SVC|SRV|S\/C|CAJ\s*PERKHIDMATAN)\b/i.test(t)) return "service";
+  return "";
+}
+
+// Like splitApportion, but every leftover sen goes to the organiser (index 0),
+// the same rule as recurring splits (rsShares). Used only for the SST /
+// service breakdown, so the existing charge maths stay exactly as they were.
+function splitApportionOrganiser(cents, weights) {
+  const list = Array.isArray(weights) ? weights : [];
+  const n = list.length;
+  const out = new Array(n).fill(0);
+  const target = Math.round(Number(cents) || 0);
+  if (!n || !target) return out;
+  if (target < 0) return splitApportionOrganiser(-target, list).map((v) => -v);
+  const clean = list.map((w) => (Number(w) > 0 ? Number(w) : 0));
+  const total = clean.reduce((s, w) => s + w, 0);
+  if (!(total > 0)) return splitApportionOrganiser(target, clean.map(() => 1));
+  let used = 0;
+  for (let i = 0; i < n; i++) { out[i] = Math.floor((target * clean[i]) / total); used += out[i]; }
+  out[0] += target - used;
+  return out;
 }
 
 /* A row's unit price, read a second time ("(18.90/ea)"). With the row's
@@ -1653,12 +1692,30 @@ function splitComputeItems(input) {
   // Equal: everyone at the table paid for the same service. Proportional: the
   // person who ordered the lobster pays the service charge on the lobster.
   const weights = proportional ? itemCents.slice() : people.map(() => 1);
-  const chargeShares = splitApportion(chargeCents, weights);
+  let chargeShares = splitApportion(chargeCents, weights);
+  // 1.108.0: the receipt printed its SST and service charge. Each is spread
+  // on its own (leftover sen to the organiser), what's left of the charges
+  // (rounding) the same way, so every share says what it includes.
+  // Σ amount is still exactly items + charges.
+  const sstCents = Math.round(splitRound2(o.sst) * 100);
+  const svcCents = Math.round(splitRound2(o.service) * 100);
+  let sstShares = null, svcShares = null;
+  if (chargeCents > 0 && (sstCents > 0 || svcCents > 0) && sstCents >= 0 && svcCents >= 0 && sstCents + svcCents <= chargeCents && people.length) {
+    sstShares = splitApportionOrganiser(sstCents, weights);
+    svcShares = splitApportionOrganiser(svcCents, weights);
+    const rest = splitApportionOrganiser(chargeCents - sstCents - svcCents, weights);
+    chargeShares = people.map((_, i) => sstShares[i] + svcShares[i] + rest[i]);
+  }
 
   const rows = people.map((p, i) => {
     const parts = noteLines[i].slice();
-    if (chargeShares[i]) parts.push(`charges ${(chargeShares[i] / 100).toFixed(2)}`);
-    return {
+    if (sstShares) {
+      if (sstShares[i]) parts.push(`SST ${(sstShares[i] / 100).toFixed(2)}`);
+      if (svcShares[i]) parts.push(`service ${(svcShares[i] / 100).toFixed(2)}`);
+      const other = chargeShares[i] - sstShares[i] - svcShares[i];
+      if (other) parts.push(`charges ${(other / 100).toFixed(2)}`);
+    } else if (chargeShares[i]) parts.push(`charges ${(chargeShares[i] / 100).toFixed(2)}`);
+    const row = {
       key: p.key,
       name: p.name,
       you: i === 0,
@@ -1667,6 +1724,8 @@ function splitComputeItems(input) {
       amount: splitRound2((itemCents[i] + chargeShares[i]) / 100),
       note: splitText(parts.join(" · "), SPLIT_NOTE_MAX),
     };
+    if (sstShares) { row.sst = splitRound2(sstShares[i] / 100); row.service = splitRound2(svcShares[i] / 100); }
+    return row;
   });
 
   return {
@@ -1913,6 +1972,9 @@ function splitComposeItemsInput() {
     items: c.items,
     charges: c.charges,
     chargesMode: c.chargesMode,
+    // The printed SST / service figures, only while the charges box still
+    // holds what the scan read (an edited box has no breakdown to show).
+    ...(c.chargeScan > 0 && Math.abs(Number(c.charges) - c.chargeScan) < 0.005 ? { sst: c.chargeSst || 0, service: c.chargeService || 0 } : {}),
   };
 }
 
@@ -2176,12 +2238,23 @@ function splitMethodPillsHtml(method) {
       </div>`;
 }
 
+// "includes SST RM 1.20 · service RM 2.00" under a share, only from printed lines.
+function splitIncludesText(p) {
+  const sst = Number(p && p.sst) || 0, svc = Number(p && p.service) || 0;
+  if (sst > 0 && svc > 0) return tr("includes SST {a} · service {b}", { a: fmtMoney(sst), b: fmtMoney(svc) });
+  if (sst > 0) return tr("includes SST {a}", { a: fmtMoney(sst) });
+  if (svc > 0) return tr("includes service {a}", { a: fmtMoney(svc) });
+  return "";
+}
 function splitItemTotalsHtml(calc) {
-  const rows = calc.people.map((p, i) => `
+  const rows = calc.people.map((p, i) => {
+    const inc = splitIncludesText(p);
+    return `
         <div class="split-total-row">
-          <span class="split-total-name">${escapeHtml(p.you ? "You" : splitPersonLabel(p.name, i))}</span>
+          <span class="split-total-name">${escapeHtml(p.you ? "You" : splitPersonLabel(p.name, i))}${inc ? `<span class="split-total-inc">${escapeHtml(inc)}</span>` : ""}</span>
           <span class="split-total-amount">${fmtMoney(p.amount)}</span>
-        </div>`).join("");
+        </div>`;
+  }).join("");
   return `${rows}
         <div class="split-total-row is-sum">
           <span class="split-total-name">Bill total</span>
@@ -2650,6 +2723,12 @@ function splitApplyScan(parsed) {
         who: keys.slice(),
       }));
       c.charges = read.charges;
+      // Printed SST / service charge: spread in proportion to what each
+      // person had, and each share says what it includes.
+      c.chargeScan = read.charges;
+      c.chargeSst = read.sst || 0;
+      c.chargeService = read.service || 0;
+      if (c.chargeSst > 0 || c.chargeService > 0) c.chargesMode = "proportional";
       toast(trn(read.items.length, "{n} item read — check them before you split", "{n} items read — check them before you split"));
     } else {
       toast(tr("Couldn't read the item lines — type them in, or split equally instead."));

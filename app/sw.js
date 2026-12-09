@@ -15,27 +15,27 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-77102448";
+const VERSION = "h-184160ff";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=b0c24821",
+  "/app/styles.css?v=b9395818",
   "/app/script.js?v=2fcd9fb7",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=0d8fbf63",
+  "/app/i18n-langs.js?v=1a969d3a",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=60304013",
-  "/app/i18n-zh.js?v=c759cf93",
+  "/app/i18n-ms.js?v=fa173db8",
+  "/app/i18n-zh.js?v=3560bea0",
   "/app/i18n.js?v=e94f1821",
   "/app/native-feel.js?v=663032ad",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
   "/app/icloud-sync.js?v=90136797",
   "/app/investments.js?v=3bee0b61",
-  "/app/split.js?v=fdca5fbf",
+  "/app/split.js?v=a126f80b",
   "/app/split-recurring.js?v=4d0413ce",
   "/app/receipt-extract.js?v=20e13371",
   "/app/region.js?v=a54b250e",
@@ -62,7 +62,7 @@ const SHELL = [
   "/app/cloud.js?v=a5f0988a",
   "/app/capture.js?v=3af549e5",
   "/app/ai-redact.js?v=e6257012",
-  "/app/ai-cloud.js?v=cc634c9b",
+  "/app/ai-cloud.js?v=f74a6db6",
   "/app/pro.js?v=67043695",
   "/app/ocr.js?v=ca4737de",
   "/app/kira-bubble.js?v=9d6a71d4",

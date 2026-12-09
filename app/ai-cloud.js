@@ -289,6 +289,12 @@ function aiCloudCheck(task, input, output) {
     const text = String((input && input.ocrText) || "");
     const out = {};
     if (output.total !== undefined && aiAmountInText(output.total, text)) out.total = aiFiniteAmt(output.total);
+    // A photo read (Read again with Kira AI+): the server found it in the
+    // model's own transcription of the photo. It is offered to pick, never filled.
+    else if (input && input.image && output.seen === "image" && aiFiniteAmt(output.total) !== null) {
+      out.total = aiFiniteAmt(output.total);
+      out.seen = "image";
+    }
     if (typeof output.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.date)) out.date = output.date;
     const vendor = aiWordsInText(output.vendor, text);
     if (vendor) out.vendor = vendor.slice(0, 80);
@@ -300,6 +306,36 @@ function aiCloudCheck(task, input, output) {
       if (output.itemsCheck === "Check") out.itemsCheck = "Check";
     }
     return Object.keys(out).length ? out : null;
+  }
+  if (task === "transfer-read") {
+    // The server checked the amount against its own transcription of the
+    // screenshot; here only shapes, lists and the account-number strip.
+    const amount = aiFiniteAmt(output.amount);
+    if (amount === null) return null;
+    const out = { amount };
+    if (output.direction === "in" || output.direction === "out") out.direction = output.direction;
+    if (typeof output.counterparty === "string") {
+      const who = output.counterparty.replace(/\d{4,}/g, " ").replace(/[*x•]{2,}\s*\d*/gi, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (who && /[a-z]/i.test(who) && !/https?:|www\./i.test(who)) out.counterparty = who;
+    }
+    if (typeof output.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.date)) out.date = output.date;
+    const prov = aiInList(output.provider, (input && input.providers) || []);
+    if (prov) out.provider = prov;
+    const cat = aiInList(output.category, (input && input.categories) || []);
+    if (cat) out.category = cat;
+    return out;
+  }
+  if (task === "tax-match") {
+    if (!Array.isArray(output.matches)) return null;
+    const ids = new Set(((input && input.items) || []).map((it) => it && String(it.id)));
+    const done = new Set();
+    const matches = [];
+    for (const m of output.matches.slice(0, 16)) {
+      if (!m || !ids.has(String(m.id)) || done.has(String(m.id))) continue;
+      done.add(String(m.id));
+      matches.push({ id: String(m.id), relief: aiInList(m.relief, (input && input.choices) || []) || "" });
+    }
+    return matches.length ? { matches } : null;
   }
   if (task === "split-items") {
     if (!Array.isArray(output.items) || !output.items.length) return null;
@@ -368,12 +404,15 @@ function aiTaskKind(task) {
   if (task === "ea-read" || task === "loan-read") return "document";
   if (task === "voice-entry" || task === "kira-ask") return "voice";
   if (task === "split-match" || task === "split-items") return "split";
+  if (task === "transfer-read") return "screenshot";
+  if (task === "tax-match") return "tax";
   return "payee";
 }
 
 function aiBuildRedactedPreview(task, redacted) {
   if (!redacted || typeof redacted !== "object") return "";
-  const snippet = redacted.ocrText || redacted.text || redacted.sentence || redacted.question || redacted.lines || redacted.raw || redacted.sender || "";
+  const items = Array.isArray(redacted.items) && task === "tax-match" ? redacted.items.map((it) => (it && it.text) || "").join("\n") : "";
+  const snippet = redacted.ocrText || redacted.text || redacted.sentence || redacted.question || redacted.lines || redacted.raw || redacted.sender || items || "";
   const imgNote = redacted.image ? "[downscaled image <=1280px]\n" : "";
   return (imgNote + String(snippet).slice(0, 400)).trim() || task;
 }
@@ -591,6 +630,61 @@ const aiCloudMatchSplit = (input, opts) => aiCloudRun("split-match", input, opts
 const aiCloudTidySplitItems = (input, opts) => aiCloudRun("split-items", input, opts);
 const aiCloudCleanPayee = (raw, opts) => aiCloudRun("payee-clean", { raw: String(raw || "").slice(0, 120) }, opts);
 const aiCloudKiraAsk = (input, opts) => aiCloudRun("kira-ask", input, opts);
+const aiCloudReadTransfer = (input, opts) => aiCloudRun("transfer-read", input, { overlay: true, ...(opts || {}) });
+const aiCloudTaxMatch = (input, opts) => aiCloudRun("tax-match", input, opts);
+
+/* "Read again with Kira AI+" (1.108.0): a downscaled JPEG of a picture already
+   on screen (an <img>, a canvas, a Blob / File or a data URL), at most
+   AI_IMAGE_MAX_SIDE on its longest side and under the server's size cap,
+   as { image: raw base64, imageMime }. Null when it can't be drawn. Nothing is
+   kept: the canvas is emptied straight after. */
+const AI_IMAGE_MAX_SIDE = 1280;
+const AI_IMAGE_MAX_B64 = 1150000;
+async function aiCloudImage(src) {
+  if (!src || typeof document === "undefined") return null;
+  let el = src;
+  let url = "";
+  try {
+    if (typeof Blob !== "undefined" && src instanceof Blob) url = URL.createObjectURL(src);
+    else if (typeof src === "string") url = src;
+    if (url) {
+      el = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("image"));
+        img.src = url;
+      });
+    }
+    const w = el.naturalWidth || el.width || 0;
+    const h = el.naturalHeight || el.height || 0;
+    if (!(w > 0 && h > 0)) return null;
+    const k = Math.min(1, AI_IMAGE_MAX_SIDE / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(el, 0, 0, c.width, c.height);
+    let b64 = "";
+    for (const q of [0.82, 0.7, 0.55, 0.4]) {
+      b64 = String(c.toDataURL("image/jpeg", q)).replace(/^data:[^,]*,/, "");
+      if (b64.length <= AI_IMAGE_MAX_B64) break;
+    }
+    c.width = 0; c.height = 0;
+    return b64 && b64.length <= AI_IMAGE_MAX_B64 ? { image: b64, imageMime: "image/jpeg" } : null;
+  } catch {
+    return null;
+  } finally {
+    if (url && typeof src !== "string") { try { URL.revokeObjectURL(url); } catch {} }
+  }
+}
+
+// The quiet "Read again with Kira AI+" button shows only for a cloud tier that
+// is switched on; Free sees nothing new.
+function aiRetryAllowed() {
+  const tier = typeof kiraTier === "function" ? kiraTier() : "free";
+  return tier !== "free" && aiCloudAllowed();
+}
 
 /* ---------- Pairing & status ---------- */
 async function aiPairStart() {
@@ -1432,6 +1526,10 @@ if (typeof window !== "undefined") {
   window.aiCloudTidySplitItems = aiCloudTidySplitItems;
   window.aiCloudCleanPayee = aiCloudCleanPayee;
   window.aiCloudKiraAsk = aiCloudKiraAsk;
+  window.aiCloudReadTransfer = aiCloudReadTransfer;
+  window.aiCloudTaxMatch = aiCloudTaxMatch;
+  window.aiCloudImage = aiCloudImage;
+  window.aiRetryAllowed = aiRetryAllowed;
   window.pickPlayOffer = pickPlayOffer;
 }
 
