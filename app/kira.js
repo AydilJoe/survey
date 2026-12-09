@@ -532,16 +532,17 @@ function showKiraPurchaseThanks(opts) {
     ? escapeHtml
     : (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   const heading = o.title || t("Duitful AI+ is active.");
-  const sub = o.subtitle || t("Duitful AI+ is ready to help.");
+  // Paying for AI+ didn't switch it on: Settings' Use AI+ (behind the cloud
+  // disclosure) did, and people missed it. The thanks card now asks right
+  // here: an unticked box with the disclosure's essentials; "Let's go" waits
+  // for the tick and turns AI+ on; "Turn on later" (or closing) leaves it off.
+  const offer = o.offerAiToggle !== false && typeof state !== "undefined" && !!state && !state.aiPlusEnabled;
+  const sub = o.subtitle || (offer ? t("One step left: turn it on below.") : t("Duitful AI+ is ready to help."));
   const bubble = t("Thank you! Terima kasih!");
   const cta = t("Let's go");
-  // Paying for AI+ didn't switch it on: Settings' Use AI+ (behind the cloud
-  // disclosure) did, and people missed it. The thanks card now carries that
-  // switch, ticked, with the disclosure's essentials right under it.
-  const offer = o.offerAiToggle !== false && typeof state !== "undefined" && !!state && !state.aiPlusEnabled;
   const offerHtml = offer
     ? '<label class="kira-thanks-use">' +
-        '<input type="checkbox" id="kira-thanks-use-ai" checked />' +
+        '<input type="checkbox" id="kira-thanks-use-ai" />' +
         `<span class="kira-thanks-use-text"><strong>${esc(t("Turn on Kira AI+ now"))}</strong>` +
         `<span class="kira-thanks-use-hint">${esc(t("Only what you ask Kira to read is sent, with ID, account and card numbers removed first. Turn it off anytime in Settings."))}</span></span>` +
       '</label>'
@@ -562,28 +563,31 @@ function showKiraPurchaseThanks(opts) {
       `<h2 class="kira-thanks-title">${esc(heading)}</h2>` +
       `<p class="kira-thanks-sub">${esc(sub)}</p>` +
       offerHtml +
-      `<button type="button" class="primary kira-thanks-btn">${esc(cta)}</button>` +
+      `<button type="button" class="primary kira-thanks-btn"${offer ? " disabled" : ""}>${esc(cta)}</button>` +
+      (offer ? `<button type="button" class="ghost kira-thanks-later">${esc(t("Turn on later"))}</button>` : "") +
     '</div>';
   const btn = dlg.querySelector(".kira-thanks-btn");
-  if (btn) btn.addEventListener("click", () => { if (dlg.open) dlg.close(); });
-  // However the card closes (Let's go, a tap outside, Back), the switch's
-  // state is the answer: ticked turns AI+ on, as Settings' Use AI+ does.
-  if (offer) {
-    dlg.addEventListener("close", () => {
-      const box = dlg.querySelector("#kira-thanks-use-ai");
-      if (!box || !box.checked || typeof state === "undefined" || !state) return;
+  const box = dlg.querySelector("#kira-thanks-use-ai");
+  const later = dlg.querySelector(".kira-thanks-later");
+  if (box && btn) box.addEventListener("change", () => { btn.disabled = !box.checked; });
+  if (btn) btn.addEventListener("click", () => {
+    // Only an explicit tick + Let's go turns AI+ on, as Settings' Use AI+ does.
+    if (offer && box && box.checked && typeof state !== "undefined" && state) {
       state.aiPlusDisclosureSeen = true;
       state.aiPlusEnabled = true;
       if (typeof save === "function") save();
       if (typeof renderAiCloudSettings === "function") renderAiCloudSettings();
-    }, { once: true });
-  }
+    }
+    if (dlg.open) dlg.close();
+  });
+  if (later) later.addEventListener("click", () => { if (dlg.open) dlg.close(); });
   if (typeof dlg.showModal === "function") {
     if (!dlg.open) dlg.showModal();
   } else {
     dlg.setAttribute("open", "");
   }
-  if (btn) btn.focus({ preventScroll: true });
+  // Focus the first thing to do: the box when asking, else Let's go.
+  (box || btn)?.focus({ preventScroll: true });
   const stage = dlg.querySelector(".kira-thanks-stage");
   kiraBurst(stage, 28);
   setTimeout(() => { if (dlg.open) kiraBurst(stage, 20); }, 1550);

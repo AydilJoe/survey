@@ -2284,6 +2284,8 @@
   "The purchase didn't go through. Please try again.": "Pembelian tidak berjaya. Sila cuba lagi.",
   "Turn on Kira AI+ now": "Hidupkan Kira AI+ sekarang",
   "Only what you ask Kira to read is sent, with ID, account and card numbers removed first. Turn it off anytime in Settings.": "Hanya apa yang anda minta Kira baca dihantar, dengan nombor IC, akaun dan kad dibuang dahulu. Matikan bila-bila masa dalam Tetapan.",
+  "Turn on later": "Hidupkan kemudian",
+  "One step left: turn it on below.": "Tinggal satu langkah: hidupkan di bawah.",
   "Welcome": "Selamat datang",
   "What comes in each month?": "Berapa yang masuk setiap bulan?",
   "Your salary. A rough figure is fine.": "Gaji anda. Anggaran kasar pun boleh.",

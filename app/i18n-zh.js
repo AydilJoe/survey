@@ -2284,6 +2284,8 @@
   "The purchase didn't go through. Please try again.": "购买未完成，请重试。",
   "Turn on Kira AI+ now": "立即开启 Kira AI+",
   "Only what you ask Kira to read is sent, with ID, account and card numbers removed first. Turn it off anytime in Settings.": "只会发送你让 Kira 读取的内容，并先删除身份证号、账号和卡号。你可以随时在设置中关闭。",
+  "Turn on later": "稍后开启",
+  "One step left: turn it on below.": "还差一步：在下方开启。",
   "Welcome": "欢迎",
   "What comes in each month?": "每个月进账多少？",
   "Your salary. A rough figure is fine.": "你的工资，大概数字就行。",

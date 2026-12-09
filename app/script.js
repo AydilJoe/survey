@@ -8446,7 +8446,7 @@ $("#btn-clear").addEventListener("click", async () => {
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
   "1.106.1": [
-    "<strong>Kira AI+ starts right away</strong> — After you subscribe, the thank-you card has a switch to turn on Kira AI+ straight away. It's already ticked, so you don't have to find it in Settings.",
+    "<strong>Turn on Kira AI+ right away</strong> — After you subscribe, the thank-you card asks you to turn on Kira AI+ there and then, so you don't have to find it in Settings. Or tap Turn on later.",
   ],
   "1.106.0": [
     "<strong>Back works on Android</strong> — The Back button now closes the open sheet or menu, then takes you back to Home, instead of leaving the app.",
