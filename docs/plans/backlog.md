@@ -41,6 +41,23 @@ on 9 Dec). Launch: **25 Dec 2026**.
 - **Owner, in the consoles:** paste the updated Play description into Play
   Console and the App Store description on the next App Store submission.
 
+### Split ↔ wallets (owner, 9 Dec, from a "How to pay me" screenshot)
+
+Today "How to pay me" (`state.split.payTo`, `splitRenderPayTo` in `split.js`)
+is free text with no link to `state.wallets`, and a repayment
+(`splitRecordRepayment`, `splitMatchIncoming`) lands in no wallet — so a bill
+paid from Maybank leaves that wallet short by whatever friends paid back.
+
+1. **Pick "Where to pay you" from your wallets:** bank / e-wallet wallets
+   offered as rows (brand name filled from `walletBrands()`); only the account
+   number or DuitNow ID is typed, once.
+2. **Repayments land in a wallet:** default the wallet the bill was paid from
+   (the linked spend's `walletId`), changeable; a wallet move in, still a
+   settlement, never income; CSV round-trip.
+3. **Tidy the sheet:** one row + "Add another" instead of four empty rows,
+   the name field only while `state.split.me` is empty, translate the hint /
+   "Where to pay you" / "Include these…" lines (currently English in MS/ZH).
+
 ### Owner decisions
 
 - Send `1.108.0` to Android Production?
