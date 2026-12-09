@@ -2217,7 +2217,7 @@ document.getElementById("scan-retake")?.addEventListener("click", () => {
   startReceiptScan();
 });
 
-function applyScanResult({ direct }) {
+async function applyScanResult({ direct }) {
   const amt = Number(scanAmount.value);
   const vendor = (scanVendor.value || "").trim();
   // Scan-to-split: the same OCR result, prefilling the bill composer instead
@@ -2271,7 +2271,7 @@ function applyScanResult({ direct }) {
 
   if (direct && chosenType === "expense" && Number.isFinite(amt) && amt > 0) {
     const dup = scanDuplicateOf(amt, /^\d{4}-\d{2}-\d{2}$/.test(pickedDate) ? pickedDate : todayISO(), vendor);
-    if (dup && !confirm(vendor ? tr("{a} at {vendor} is already in your spending for that day. Add it again?", { a: fmtMoney(amt), vendor }) : tr("{a} is already in your spending for that day. Add it again?", { a: fmtMoney(amt) }))) return;
+    if (dup && !(await duitfulConfirm(vendor ? tr("{a} at {vendor} is already in your spending for that day. Add it again?", { a: fmtMoney(amt), vendor }) : tr("{a} is already in your spending for that day. Add it again?", { a: fmtMoney(amt) }), { ok: tr("Add again") }))) return;
   }
   if (direct) {
     // The form's own submit does the saving (FX, pools, card balances, the

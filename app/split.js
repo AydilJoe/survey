@@ -3847,10 +3847,13 @@ document.addEventListener("click", (e) => {
   } else if (action === "split-cancel") {
     const found = splitFindPerson(id);
     if (!found) return;
-    if (!confirm(tr("Cancel the request to {name} for {a}? Repayments already recorded stay in your income.", { name: found.person.name, a: fmtMoney(splitPersonRemaining(found.person)) }))) return;
-    splitCancelPerson(id);
-    splitOpenPanel = null;
-    if (typeof renderAll === "function") renderAll();
+    duitfulConfirm(tr("Cancel the request to {name} for {a}? Repayments already recorded stay in your income.", { name: found.person.name, a: fmtMoney(splitPersonRemaining(found.person)) }), { ok: tr("Cancel request"), cancel: tr("Keep it"), danger: true })
+      .then((ok) => {
+        if (!ok) return;
+        splitCancelPerson(id);
+        splitOpenPanel = null;
+        if (typeof renderAll === "function") renderAll();
+      });
   } else if (action === "split-settle-log" || action === "split-settle-plain" || action === "split-settle-receipt") {
     const catEl = splitPanelInput(id, "settle-category");
     const dateEl = splitPanelInput(id, "settle-date");
@@ -3874,10 +3877,13 @@ document.addEventListener("click", (e) => {
   } else if (action === "split-decline") {
     const rec = splitInList().find((r) => r.id === id);
     if (!rec) return;
-    if (!confirm(tr("Decline {name}'s request for {a}?", { name: rec.from, a: fmtMoney(rec.amount) }))) return;
-    splitDeclineIncoming(id);
-    splitOpenPanel = null;
-    if (typeof renderAll === "function") renderAll();
+    duitfulConfirm(tr("Decline {name}'s request for {a}?", { name: rec.from, a: fmtMoney(rec.amount) }), { ok: tr("Decline") })
+      .then((ok) => {
+        if (!ok) return;
+        splitDeclineIncoming(id);
+        splitOpenPanel = null;
+        if (typeof renderAll === "function") renderAll();
+      });
   }
 });
 
@@ -4621,7 +4627,12 @@ async function splitPickDone(recId) {
   let shareUnclaimed = false;
   if (unclaimed.length) {
     const sum = splitRound2(unclaimed.reduce((s2, i) => s2 + rec.pick.items[i].p, 0));
-    shareUnclaimed = !confirm(`${trn(unclaimed.length, "{n} item ({a}) nobody ticked.", "{n} items ({a}) nobody ticked.", { a: fmtMoney(sum) })}\n\n${tr("OK: they're yours.")}\n${tr("Cancel: everyone shares them.")}`);
+    // Not choosing "I'll pay" (Everyone shares, Back, a tap outside) shares
+    // them, as Cancel did in the old pop-up.
+    shareUnclaimed = !(await duitfulConfirm(
+      `${trn(unclaimed.length, "{n} item ({a}) nobody ticked.", "{n} items ({a}) nobody ticked.", { a: fmtMoney(sum) })}\n\n${tr("Who pays for them?")}`,
+      { ok: tr("I'll pay"), cancel: tr("Everyone shares") },
+    ));
   }
   const done = splitPickFinish(recId, { shareUnclaimed });
   if (done) splitOpenShare(done.id, 0);

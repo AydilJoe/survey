@@ -1022,11 +1022,14 @@ document.addEventListener("click", (e) => {
   }
   if (action === "delete-investment") {
     if (!h) return;
-    if (!confirm(tr("Delete holding \"{name}\" ({a})? Its valuations, top-ups and dividends go with it.", { name: h.name, a: fmtMoney(investmentValue(h)) }))) return;
-    state.investments = investmentsList().filter((x) => x.id !== id);
-    openInvestPanel = null;
-    save();
-    renderAll();
+    duitfulConfirm(tr("Delete holding \"{name}\" ({a})? Its valuations, top-ups and dividends go with it.", { name: h.name, a: fmtMoney(investmentValue(h)) }), { ok: tr("Delete"), danger: true })
+      .then((ok) => {
+        if (!ok) return;
+        state.investments = investmentsList().filter((x) => x.id !== id);
+        openInvestPanel = null;
+        save();
+        renderAll();
+      });
     return;
   }
   if (!h) return;

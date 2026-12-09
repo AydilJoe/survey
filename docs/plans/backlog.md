@@ -123,10 +123,13 @@ these in 1.106–1.107 and keep Capacitor for 2.0 (25 Dec); a Flutter spike
 (Home, bubble, Money out) is a separate January question.
 
 **Big — fix first**
-1. **Android Back button:** only first-run setup listens (`onboarding.js`
+*Items 1–2 shipped in `1.106.0` (`app/native-feel.js`). Item 5 already
+existed (`animatePanels` in `switchTab`'s click handler).*
+
+1. ~~**Android Back button:**~~ shipped `1.106.0`. only first-run setup listens (`onboarding.js`
    `setupGoBack`). Back should close the open sheet, then go back a tab, then
    leave the app; add a `history` / `backButton` stack (no `popstate` today).
-2. **Browser `confirm()` pop-ups (11):** Reset ×2 (`script.js`), Drive / iCloud
+2. ~~**Browser `confirm()` pop-ups:**~~ shipped `1.106.0` (all 22). Reset ×2 (`script.js`), Drive / iCloud
    restore + disconnect (`cloud.js`), CSV replace (`csv.js`), delete holding
    (`investments.js`), duplicate receipt (`ocr.js`), end recurring split
    (`split-recurring.js`), AI+ (`ai-cloud.js`). Replace with one in-app

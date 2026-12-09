@@ -13467,3 +13467,24 @@ html.no-select-hold * {
   }
 }
 /* Reduced motion: no entrance at all (spec: colour only on the hold targets). */
+
+/* ---------- In-app confirm (1.106.0, #confirm-dialog, native-feel.js) ----------
+   The app's own sheet for a yes / no question instead of the browser's
+   confirm() box. Short, centred buttons; a destructive answer is filled red
+   so it reads as armed, and focus starts on Cancel. */
+.confirm-dialog { max-width: min(26rem, calc(100vw - 2rem)); }
+.confirm-dialog h2 { margin: 0 0 0.5rem; }
+.confirm-text p { margin: 0 0 0.6rem; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+.confirm-text p:last-child { margin-bottom: 0; }
+.confirm-dialog .form-actions { margin-top: 1.1rem; }
+.confirm-dialog .form-actions button { flex: 1 1 0; min-height: 44px; }
+.confirm-dialog button.confirm-danger {
+  background: var(--danger);
+  color: var(--on-danger);
+  border-color: var(--danger);
+}
+.confirm-dialog button.confirm-danger:hover,
+.confirm-dialog button.confirm-danger:focus-visible {
+  background: var(--danger-hover, var(--danger));
+  border-color: var(--danger-hover, var(--danger));
+}

@@ -2181,11 +2181,13 @@ function taxSetPack(packCode) {
   const t = taxState();
   const next = (typeof packCode === "string" && TAX_PACK_SET.has(packCode.toUpperCase())) ? packCode.toUpperCase() : "";
   if (t.rules) {
-    if (!confirm(tr("Switch to this built-in tax pack and clear your custom rules?"))) {
-      if (taxEl("tax-pack-select")) taxEl("tax-pack-select").value = t.pack || "";
-      return false;
-    }
-    t.rules = null;
+    // Asked in the app's own sheet; the pack switches once the answer is yes.
+    duitfulConfirm(tr("Switch to this built-in tax pack and clear your custom rules?"), { ok: tr("Switch"), danger: true }).then((ok) => {
+      if (!ok) { if (taxEl("tax-pack-select")) taxEl("tax-pack-select").value = t.pack || ""; return; }
+      t.rules = null;
+      taxSetPack(next);
+    });
+    return false;
   }
   t.pack = next;
   t.year = 0;
@@ -2218,11 +2220,18 @@ function taxClaimsLost(data) {
   return taxState().claims.filter((c) => !ids.has(c.relief));
 }
 
+// Losing claims is asked first, in the app's own sheet: the answer comes
+// back as a promise of true / false. Nothing to lose: applied at once, true.
 function taxApplyRules(data) {
-  const t = taxState();
-  const fallback = taxResolveBuiltIn(t.pack).data || TAX_BUILTIN;
+  const fallback = taxResolveBuiltIn(taxState().pack).data || TAX_BUILTIN;
   const lost = taxClaimsLost(data || fallback);
-  if (lost.length && !confirm(trn(lost.length, "{n} claim you made under the current rules has no match in the new ones and will be removed. Continue?", "{n} claims you made under the current rules have no match in the new ones and will be removed. Continue?"))) return false;
+  if (!lost.length) return taxApplyRulesNow(data, lost);
+  return duitfulConfirm(trn(lost.length, "{n} claim you made under the current rules has no match in the new ones and will be removed. Continue?", "{n} claims you made under the current rules have no match in the new ones and will be removed. Continue?"), { ok: tr("Remove and apply"), danger: true })
+    .then((ok) => ok && taxApplyRulesNow(data, lost));
+}
+
+function taxApplyRulesNow(data, lost) {
+  const t = taxState();
   const drop = new Set(lost.map((c) => c.id));
   t.claims = t.claims.filter((c) => !drop.has(c.id));
   t.rules = data || null;
@@ -2235,7 +2244,12 @@ function taxApplyRules(data) {
 function taxSaveRulesFromEditor() {
   const checked = taxCheckRules(taxEl("tax-rules-text").value);
   if (!checked.ok) { taxShowRuleProblems(checked.problems); return; }
-  if (!taxApplyRules(checked.data)) return;
+  const applied = taxApplyRules(checked.data);
+  if (applied && typeof applied.then === "function") { applied.then((ok) => { if (ok) taxRulesSaved(checked); }); return; }
+  if (applied) taxRulesSaved(checked);
+}
+
+function taxRulesSaved(checked) {
   taxEl("tax-rules-dialog").close();
   const cur = typeof currentCurrency === "function" ? currentCurrency() : "";
   toast(cur && cur !== checked.data.currency
@@ -2244,8 +2258,11 @@ function taxSaveRulesFromEditor() {
 }
 
 function taxResetRules() {
-  if (!confirm(tr("Remove your rules and go back to the built-in pack?"))) return;
-  if (taxApplyRules(null)) toast(tr("Back to built-in tax rules"));
+  duitfulConfirm(tr("Remove your rules and go back to the built-in pack?"), { ok: tr("Remove rules") }).then((ok) => {
+    if (!ok) return;
+    const applied = taxApplyRules(null);
+    Promise.resolve(applied).then((done) => { if (done) toast(tr("Back to built-in tax rules")); });
+  });
 }
 
 // Reports filters do.
@@ -3336,9 +3353,9 @@ document.addEventListener("click", (e) => {
     taxEl("btn-tax-rules").focus();
   }
   else if (hit("#btn-tax-disable")) {
-    if (confirm(tr("Stop tracking tax relief? Your claims and receipts are kept; the tax page just hides."))) {
-      taxState().enabled = false; save(); renderAll();
-    }
+    duitfulConfirm(tr("Stop tracking tax relief? Your claims and receipts are kept; the tax page just hides."), { ok: tr("Stop tracking") }).then((ok) => {
+      if (ok) { taxState().enabled = false; save(); renderAll(); }
+    });
   }
   else if (hit("#btn-tax-add") || hit("#btn-tax-vault-add")) taxOpenClaim({});
   else if (hit("#btn-tax-export") || hit("#btn-tax-vault-export")) taxExportClaims();
@@ -3347,8 +3364,11 @@ document.addEventListener("click", (e) => {
   else if (hit("#tax-claim-cancel")) taxCloseClaim();
   else if (hit("#tax-claim-save")) taxSaveClaim();
   else if (hit("#tax-claim-delete")) {
-    if (taxCtx && taxCtx.claimId && confirm(tr("Delete this claim and its receipt?"))) {
-      const id = taxCtx.claimId; taxCloseClaim(); taxDeleteClaim(id);
+    const id = taxCtx && taxCtx.claimId;
+    if (id) {
+      duitfulConfirm(tr("Delete this claim and its receipt?"), { ok: tr("Delete"), danger: true }).then((ok) => {
+        if (ok && taxCtx && taxCtx.claimId === id) { taxCloseClaim(); taxDeleteClaim(id); }
+      });
     }
   }
   else if (hit("#tax-claim-receipt-remove")) {
@@ -3366,10 +3386,9 @@ document.addEventListener("click", (e) => {
   else if (hit("#tax-rules-save")) taxSaveRulesFromEditor();
   else if (hit("#tax-rules-sample")) {
     const box = taxEl("tax-rules-text");
-    if (!box.value.trim() || confirm(tr("Replace what's in the box with Malaysia's rules?"))) {
-      box.value = JSON.stringify({ currency: "MYR", ...TAX_BUILTIN }, null, 1);
-      taxShowRuleProblems([]);
-    }
+    const fill = () => { box.value = JSON.stringify({ currency: "MYR", ...TAX_BUILTIN }, null, 1); taxShowRuleProblems([]); };
+    if (!box.value.trim()) fill();
+    else duitfulConfirm(tr("Replace what's in the box with Malaysia's rules?"), { ok: tr("Replace") }).then((ok) => { if (ok) fill(); });
   }
   // File pickers are real buttons (keyboard-reachable) driving hidden inputs.
   else if ((b = hit("[data-tax-pick]"))) taxEl(b.dataset.taxPick)?.click();

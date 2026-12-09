@@ -809,14 +809,14 @@ document.addEventListener("click", (e) => {
     if (rs && rsSetPaused(id, !rs.paused)) { renderAll(); toast(tr(rs.paused ? "Paused · no requests or reminders" : "Resumed")); }
   } else if (action === "rs-end") {
     const rs = rsFind(id);
-    if (!rs || !window.confirm(tr("End {name}? Past months stay.", { name: rs.name }))) return;
-    rsEnd(id);
-    renderAll();
+    if (!rs) return;
+    duitfulConfirm(tr("End {name}? Past months stay.", { name: rs.name }), { ok: tr("End") })
+      .then((ok) => { if (ok) { rsEnd(id); renderAll(); } });
   } else if (action === "rs-delete") {
     const rs = rsFind(id);
-    if (!rs || !window.confirm(tr("Delete {name}? Its requests stay under Owed to you.", { name: rs.name }))) return;
-    rsDelete(id);
-    renderAll();
+    if (!rs) return;
+    duitfulConfirm(tr("Delete {name}? Its requests stay under Owed to you.", { name: rs.name }), { ok: tr("Delete"), danger: true })
+      .then((ok) => { if (ok) { rsDelete(id); renderAll(); } });
   }
 });
 
