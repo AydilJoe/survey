@@ -1483,6 +1483,7 @@
   "Retirement & pension": "退休与养老金",
   "Childcare & dependants": "托儿与受养人",
   "Other deductible receipt": "其他可抵税收据",
+  "Suggested by Kira AI+": "由 Kira AI+ 建议",
   "Previous month": "上个月",
   "Next month": "下个月",
   "Copy from previous month": "从上个月复制",

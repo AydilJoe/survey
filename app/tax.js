@@ -597,9 +597,18 @@ let taxAiBusy = false;
 const taxAiTried = new Set();
 
 const taxAiWords = (e) => `${String(e.note || "").trim()}|${String(e.category || "").trim()}`.toLowerCase().slice(0, 200);
-function taxAiOn() {
+// The phone's own model (Android's Gemini Nano through aiReadAlert).
+function taxAiDeviceOn() {
   return !TAX_CUSTOM && TAX_PACK_CODE === "MYS" && typeof aiAllowed === "function" && aiAllowed() && typeof isNative === "function" && isNative();
 }
+/* Kira AI+ (1.108.0): the same finder on iPhone and the web, and on an
+   Android phone without the on-device model — task tax-match, one call for
+   up to 8 spends, only their words (note + category, no amounts). Malaysian
+   rules only, a cloud tier that is switched on. */
+function taxAiCloudOn() {
+  return !TAX_CUSTOM && TAX_PACK_CODE === "MYS" && typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof aiCloudTaxMatch === "function";
+}
+function taxAiOn() { return taxAiDeviceOn() || taxAiCloudOn(); }
 // The reliefs the model may choose from in `year`, as name → id.
 function taxAiChoices(year) {
   const live = new Set(taxReliefsFor(year).map((r) => r.id));
@@ -615,6 +624,14 @@ function taxAiRelief(e, year) {
 }
 function taxAiSuggested(e, relief, year) {
   return !!e && !taxSuggestRelief(e.category, e.note, year) && taxAiRelief(e, year) === relief;
+}
+// Who suggested it: "cloud" (Kira AI+) or "" (the phone's own AI).
+function taxAiSource(e) {
+  const hit = e && (taxState().aiMatch || {})[e.id];
+  return hit && hit.s === "cloud" ? "cloud" : "";
+}
+function taxAiTagText(e) {
+  return taxAiSource(e) === "cloud" ? tr("Suggested by Kira AI+") : tr("Suggested by your phone's AI");
 }
 
 // Spends the keywords miss and nobody has decided about or asked the model
@@ -647,8 +664,8 @@ async function taxAiMatchRun(now, opts) {
   let found = 0;
   let batch = null;
   try {
-    const kit = typeof captureAiKit === "function" ? await captureAiKit() : null;
-    if (!kit) return 0;
+    const kit = taxAiDeviceOn() && typeof captureAiKit === "function" ? await captureAiKit() : null;
+    if (!kit) return await taxAiCloudRun(list, opts);
     const t = taxState();
     if (!t.aiMatch) t.aiMatch = {};
     // More than one spend is a batch: the badge fills as answers land (and,
@@ -686,6 +703,50 @@ async function taxAiMatchRun(now, opts) {
     taxAiBusy = false;
     if (batch) { aiBatchStep(batch, batch.total); aiBatchEnd(batch); }
   }
+  return found;
+}
+
+/* The Kira AI+ path: one call for the batch. Automatic checks use it only
+   once the "tax" preview has been accepted (so no sheet ever pops up on its
+   own); "Review my year" (opts.overlay) may ask. A failed call (offline, at
+   the cap, preview declined) caches nothing and changes nothing. */
+async function taxAiCloudRun(list, opts) {
+  if (!taxAiCloudOn()) return 0;
+  const overlay = !!(opts && opts.overlay);
+  if (!overlay && !(state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds.tax)) return 0;
+  const t = taxState();
+  if (!t.aiMatch) t.aiMatch = {};
+  // Each year's own relief names; a batch spanning two years asks per year.
+  const byYear = new Map();
+  for (const e of list) {
+    const y = taxDateToYear(e.date);
+    if (!byYear.has(y)) byYear.set(y, []);
+    byYear.get(y).push(e);
+  }
+  let found = 0;
+  for (const [year, spends] of byYear) {
+    const choices = taxAiChoices(year);
+    const names = Object.keys(choices);
+    if (!names.length) continue;
+    const items = spends.map((e) => ({
+      id: String(e.id),
+      text: `${String(e.note || "").slice(0, 120)}${e.category ? ` (category: ${String(e.category).slice(0, 40)})` : ""}`.trim(),
+    }));
+    for (const e of spends) taxAiTried.add(e.id);
+    let res = null;
+    try { res = await aiCloudTaxMatch({ items, choices: names }, { overlay }); } catch { res = null; }
+    if (!res || !Array.isArray(res.matches)) continue;
+    for (const m of res.matches) {
+      const e = spends.find((x) => String(x.id) === m.id);
+      if (!e) continue;
+      const r = m.relief && choices[m.relief] ? choices[m.relief] : "";
+      t.aiMatch[e.id] = { r, k: taxAiWords(e), s: "cloud" };
+      if (r) found++;
+    }
+  }
+  const ids = Object.keys(t.aiMatch);
+  if (ids.length > TAX_AI_KEEP) for (const id of ids.slice(0, ids.length - TAX_AI_KEEP)) delete t.aiMatch[id];
+  save();
   return found;
 }
 
@@ -734,7 +795,7 @@ const emptyTax = () => ({
   nudges: {},            // { "2026-nov": ms, "2026-final": ms } — season cards done, for people not tracking
   deltaSince: 0,         // ms: spending created after this is "new" (0 = set on first check)
   prompted: [],          // expense ids already asked about as new spending
-  aiMatch: {},           // on-device AI relief matches per expense id (taxAiMatchRun)
+  aiMatch: {},           // AI relief matches per expense id (taxAiMatchRun; s:"cloud" = Kira AI+)
   reviews: {},           // { "2026-nov": ms, "2026-final": ms } — seasonal checks done
   rules: null,           // the person's own country's rules (tax-data.js format), or null = built-in
 });
@@ -817,7 +878,7 @@ function coerceTax(raw) {
       .slice(-TAX_SCAN_KEEP_MAX),
     // On-device AI relief matches: { entryId: { r: relief id or "", k: the words asked about } }.
     aiMatch: t.aiMatch && typeof t.aiMatch === "object"
-      ? Object.fromEntries(Object.entries(t.aiMatch).filter(([k, v]) => typeof k === "string" && v && typeof v.r === "string" && typeof v.k === "string").slice(-TAX_AI_KEEP).map(([k, v]) => [k, { r: v.r, k: v.k }]))
+      ? Object.fromEntries(Object.entries(t.aiMatch).filter(([k, v]) => typeof k === "string" && v && typeof v.r === "string" && typeof v.k === "string").slice(-TAX_AI_KEEP).map(([k, v]) => [k, v.s === "cloud" ? { r: v.r, k: v.k, s: "cloud" } : { r: v.r, k: v.k }]))
       : {},
     rules,
   };
@@ -1835,6 +1896,7 @@ function taxReviewRender() {
     sel.innerHTML = list.map((x) => `<option value="${x.id}">${escapeHtml(x.label)}</option>`).join("");
     sel.value = list.some((x) => x.id === it.relief) ? it.relief : list[0].id;
     taxEl("tax-review-ai").hidden = !taxAiSuggested(e, sel.value, year);
+    taxEl("tax-review-ai").textContent = taxAiTagText(e);
     taxReviewFillSubs(year, taxSuggestSub(sel.value, e.category, e.note, year));
     return;
   }
@@ -2504,7 +2566,7 @@ function taxRenderInbox(year, s, pending) {
       <span class="tax-pill">${escapeHtml(r ? taxShort(r.label) : relief)}</span>
       <span class="hint">${r ? tr("{left} of {cap} left", { left: amt(left), cap: escapeHtml(taxCap(r.cap)) }) : ""}${gain > 0 ? ` · ${tr("saves about {a}", { a: amt(gain) })}` : ""}</span>
     </p>${ai ? `
-    <p class="pending-ai tax-ai-tag">${escapeHtml(tr("Suggested by your phone's AI"))}</p>` : ""}
+    <p class="pending-ai tax-ai-tag">${escapeHtml(taxAiTagText(entry))}</p>` : ""}
     <div class="tax-inbox-actions">
       <button type="button" class="ghost" data-tax-skip="${escapeHtml(entry.id)}">${tr("Not tax")}</button>
       <button type="button" class="primary" data-tax-claim="${escapeHtml(entry.id)}" data-tax-relief="${relief}">${tr("Claim it")}</button>
@@ -3449,6 +3511,7 @@ taxEl("tax-review-relief")?.addEventListener("change", () => {
   if (e) {
     const year = Number(e.date.slice(0, 4));
     taxEl("tax-review-ai").hidden = !taxAiSuggested(e, taxEl("tax-review-relief").value, year);
+    taxEl("tax-review-ai").textContent = taxAiTagText(e);
     taxReviewFillSubs(year, "");
   }
 });

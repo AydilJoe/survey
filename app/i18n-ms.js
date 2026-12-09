@@ -1483,6 +1483,7 @@
   "Retirement & pension": "Persaraan & pencen",
   "Childcare & dependants": "Penjagaan anak & tanggungan",
   "Other deductible receipt": "Resit boleh potong lain",
+  "Suggested by Kira AI+": "Dicadangkan oleh Kira AI+",
   "Previous month": "Bulan sebelumnya",
   "Next month": "Bulan seterusnya",
   "Copy from previous month": "Salin dari bulan lepas",
