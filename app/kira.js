@@ -535,6 +535,17 @@ function showKiraPurchaseThanks(opts) {
   const sub = o.subtitle || t("Duitful AI+ is ready to help.");
   const bubble = t("Thank you! Terima kasih!");
   const cta = t("Let's go");
+  // Paying for AI+ didn't switch it on: Settings' Use AI+ (behind the cloud
+  // disclosure) did, and people missed it. The thanks card now carries that
+  // switch, ticked, with the disclosure's essentials right under it.
+  const offer = o.offerAiToggle !== false && typeof state !== "undefined" && !!state && !state.aiPlusEnabled;
+  const offerHtml = offer
+    ? '<label class="kira-thanks-use">' +
+        '<input type="checkbox" id="kira-thanks-use-ai" checked />' +
+        `<span class="kira-thanks-use-text"><strong>${esc(t("Turn on Kira AI+ now"))}</strong>` +
+        `<span class="kira-thanks-use-hint">${esc(t("Only what you ask Kira to read is sent, with ID, account and card numbers removed first. Turn it off anytime in Settings."))}</span></span>` +
+      '</label>'
+    : "";
 
   let dlg = document.getElementById("kira-thanks-dialog");
   if (!dlg) {
@@ -550,15 +561,29 @@ function showKiraPurchaseThanks(opts) {
       `<div class="kira-thanks-stage" aria-hidden="true">${kiraWithBowMarkup()}</div>` +
       `<h2 class="kira-thanks-title">${esc(heading)}</h2>` +
       `<p class="kira-thanks-sub">${esc(sub)}</p>` +
+      offerHtml +
       `<button type="button" class="primary kira-thanks-btn">${esc(cta)}</button>` +
     '</div>';
   const btn = dlg.querySelector(".kira-thanks-btn");
   if (btn) btn.addEventListener("click", () => { if (dlg.open) dlg.close(); });
+  // However the card closes (Let's go, a tap outside, Back), the switch's
+  // state is the answer: ticked turns AI+ on, as Settings' Use AI+ does.
+  if (offer) {
+    dlg.addEventListener("close", () => {
+      const box = dlg.querySelector("#kira-thanks-use-ai");
+      if (!box || !box.checked || typeof state === "undefined" || !state) return;
+      state.aiPlusDisclosureSeen = true;
+      state.aiPlusEnabled = true;
+      if (typeof save === "function") save();
+      if (typeof renderAiCloudSettings === "function") renderAiCloudSettings();
+    }, { once: true });
+  }
   if (typeof dlg.showModal === "function") {
     if (!dlg.open) dlg.showModal();
   } else {
     dlg.setAttribute("open", "");
   }
+  if (btn) btn.focus({ preventScroll: true });
   const stage = dlg.querySelector(".kira-thanks-stage");
   kiraBurst(stage, 28);
   setTimeout(() => { if (dlg.open) kiraBurst(stage, 20); }, 1550);

@@ -18845,6 +18845,39 @@ check('the brand catalogue makes no network calls at all',
       JSON.stringify(bk));
   }
 
+  {
+    // v1.106.1: the AI+ thanks card carries the Use AI+ switch, ticked.
+    const th = await aip.evaluate(async () => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      const keep = { on: state.aiPlusEnabled, seen: state.aiPlusDisclosureSeen };
+      const tick = () => new Promise((r) => setTimeout(r, 30));
+      const out = {};
+      try {
+        state.aiPlusEnabled = false; state.aiPlusDisclosureSeen = false;
+        showKiraPurchaseThanks(); await tick();
+        const dlg = document.getElementById('kira-thanks-dialog');
+        const box = document.getElementById('kira-thanks-use-ai');
+        const r = dlg.getBoundingClientRect();
+        out.first = { shown: !!box, ticked: !!box?.checked, fits: dlg.scrollWidth <= dlg.clientWidth + 1 && r.right <= innerWidth + 1 };
+        dlg.querySelector('.kira-thanks-btn').click(); await tick();
+        out.first.on = state.aiPlusEnabled === true && state.aiPlusDisclosureSeen === true;
+        state.aiPlusEnabled = false;
+        showKiraPurchaseThanks(); await tick();
+        document.getElementById('kira-thanks-use-ai').checked = false;
+        dlg.querySelector('.kira-thanks-btn').click(); await tick();
+        out.untick = { off: state.aiPlusEnabled === false };
+        state.aiPlusEnabled = true;
+        showKiraPurchaseThanks(); await tick();
+        out.already = { noSwitch: !document.getElementById('kira-thanks-use-ai') };
+        dlg.close();
+      } finally { state.aiPlusEnabled = keep.on; state.aiPlusDisclosureSeen = keep.seen; save(); }
+      return out;
+    });
+    check('v1.106.1: the AI+ thanks card offers "Turn on Kira AI+ now", ticked; "Let\'s go" turns AI+ on, unticked leaves it off, and it is not offered once AI+ is on',
+      th.first.shown && th.first.ticked && th.first.fits && th.first.on && th.untick.off && th.already.noSwitch,
+      JSON.stringify(th));
+  }
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

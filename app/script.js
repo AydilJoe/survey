@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.106.0";
+const APP_VERSION = "1.106.1";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8445,6 +8445,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.106.1": [
+    "<strong>Kira AI+ starts right away</strong> — After you subscribe, the thank-you card has a switch to turn on Kira AI+ straight away. It's already ticked, so you don't have to find it in Settings.",
+  ],
   "1.106.0": [
     "<strong>Back works on Android</strong> — The Back button now closes the open sheet or menu, then takes you back to Home, instead of leaving the app.",
     "<strong>Questions in the app</strong> — \"Are you sure?\" questions now come up in Duitful's own sheet, not a grey browser pop-up.",

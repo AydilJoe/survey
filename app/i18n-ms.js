@@ -2282,6 +2282,8 @@
   "The store says this subscription has ended.": "Kedai menyatakan langganan ini telah tamat.",
   "Your payment went through, but we couldn't confirm it with the store yet. Tap Restore purchases in a few hours. If it still fails, email hello@duitful.app.": "Bayaran anda telah berjaya, tetapi kami belum dapat mengesahkannya dengan kedai. Ketik Pulihkan pembelian dalam beberapa jam. Jika masih gagal, e-mel hello@duitful.app.",
   "The purchase didn't go through. Please try again.": "Pembelian tidak berjaya. Sila cuba lagi.",
+  "Turn on Kira AI+ now": "Hidupkan Kira AI+ sekarang",
+  "Only what you ask Kira to read is sent, with ID, account and card numbers removed first. Turn it off anytime in Settings.": "Hanya apa yang anda minta Kira baca dihantar, dengan nombor IC, akaun dan kad dibuang dahulu. Matikan bila-bila masa dalam Tetapan.",
   "Welcome": "Selamat datang",
   "What comes in each month?": "Berapa yang masuk setiap bulan?",
   "Your salary. A rough figure is fine.": "Gaji anda. Anggaran kasar pun boleh.",

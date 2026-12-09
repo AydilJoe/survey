@@ -13488,3 +13488,29 @@ html.no-select-hold * {
   background: var(--danger-hover, var(--danger));
   border-color: var(--danger-hover, var(--danger));
 }
+
+/* AI+ thanks card (1.106.1): the Use AI+ switch, ticked, so paying turns it
+   on unless the person unticks it. */
+.kira-thanks-use {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  margin: 0 0 0.35rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  background: color-mix(in srgb, var(--brand) 8%, var(--card));
+  text-align: left;
+  cursor: pointer;
+}
+.kira-thanks-use input[type="checkbox"] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--primary);
+}
+.kira-thanks-use-text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.kira-thanks-use-text strong { font-size: 0.95rem; color: var(--text); }
+.kira-thanks-use-hint { font-size: 0.8rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
