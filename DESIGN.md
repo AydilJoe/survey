@@ -340,6 +340,12 @@ The first thing on Home. A caption, the month, then the balance in Fraunces, gre
 ### Home cards (1.101.0)
 The optional dashboard cards on Home are plain cards, never a second balance: a Title, at most one figure in Inter 500 at 1.5rem with tabular digits (the serif stays the balance's), rows like Top spending (name left, figure right, a 6px `--primary` bar at 10% track), and the same quiet full-width ghost link as Today and Top spending. A negative net worth or an over pool is `--loss` (trouble); everything else is ink. Empty states are one muted line, no glyph, no Kira. "Edit Home" is a ghost button centred under the last card. The Edit Home sheet is an `.edit-dialog`: hairline rows with 44px ↑ / ↓ / − icon buttons (the accessible path), a muted six-dot grip shown only under `prefers-reduced-motion: no-preference` (the lifted row takes the Float shadow), "Add a card" as full-width ghost rows with a +, and an underlined muted "Reset to default" beside the one primary Done.
 
+### Toasts (snackbar, 1.107.0)
+`#toast` (and `.app-toast`) is a bar, not a pill: up to 32rem wide with a 16px gutter, `--r-md`, the inverse surface (`--text` fill, `--bg` words), the Float shadow, 48px tall. It sits above the bottom bar and the lifted bubble on phones (`--tabbar-h` + `--toast-lift`), beside the rail / sidebar on wider screens, and at `--sab` + 12px inside an open sheet. Actions (Undo, Split…) are text buttons at its end in a `--brand` tint of `--bg`, no underline. It slides up 14px only under `prefers-reduced-motion: no-preference`.
+
+### Pickers (1.107.0)
+`<select>`, date and month fields keep the phone's own picker (iPhone wheel, Android calendar): only the closed field is styled, the same as a text field, at least 2.75rem tall, with a small `--muted` chevron drawn by two gradients (no image, so it follows every theme). Quiet in-row pickers (`.currency-picker`, `.voice-chip`) keep their own look.
+
 ### List rows
 A name on the left, a tabular figure on the right, a muted meta line under each, hairlines between rows. Row actions are one visible button (Pay, Add) plus a `⋯` menu for Edit and Delete.
 
@@ -349,7 +355,8 @@ Motion here is feedback, not decoration. The tokens are `--ease-out` (`cubic-bez
 - **Select:** the tab you open pops its icon pill into place (320ms); a chosen entry type or chip settles in (240 to 300ms).
 - **Open:** row menus, the balance breakdown and anything behind a disclosure fade down 4px into place (200ms). Dialogs rise 12px over a fading backdrop (280ms).
 - **Arrive:** a new entry lands at the top of Today under a green wash; savings and budget bars grow to their value when drawn.
-- **Close:** instant. The user is done; do not make them watch it leave.
+- **Close:** instant. The user is done; do not make them watch it leave. The one exception (1.107.0) is a sheet swiped down on a phone: it keeps following the finger off the bottom (180ms) or springs back (220ms, none under reduced motion).
+- **Hover (1.107.0):** every `:hover` rule lives inside `@media (hover: hover)`; a tap never leaves a control lit. Put the `:focus-visible` half of a shared rule outside it (e2e parses `styles.css` for this).
 
 **The Reduce Motion Rule.** Every movement sits behind `prefers-reduced-motion: no-preference`. Colour changes stay on for everyone, because they do not move.
 

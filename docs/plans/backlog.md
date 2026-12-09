@@ -124,7 +124,9 @@ these in 1.106–1.107 and keep Capacitor for 2.0 (25 Dec); a Flutter spike
 
 **Big — fix first**
 *Items 1–2 shipped in `1.106.0` (`app/native-feel.js`). Item 5 already
-existed (`animatePanels` in `switchTab`'s click handler).*
+existed (`animatePanels` in `switchTab`'s click handler). `1.107.0` shipped
+6–12, 15–17 and 19–21, kept 3–4 on purpose and deferred 13, 14 and 18
+(reasons inline).*
 
 1. ~~**Android Back button:**~~ shipped `1.106.0`. only first-run setup listens (`onboarding.js`
    `setupGoBack`). Back should close the open sheet, then go back a tab, then
@@ -134,38 +136,51 @@ existed (`animatePanels` in `switchTab`'s click handler).*
    (`investments.js`), duplicate receipt (`ocr.js`), end recurring split
    (`split-recurring.js`), AI+ (`ai-cloud.js`). Replace with one in-app
    confirm sheet (danger style for Reset / restore).
-3. **Web `<select>` dropdowns (39):** category, wallet, month… → native-style
-   bottom-sheet picker.
-4. **Date / month inputs (13):** WebView picker differs per phone → own sheet
-   or native date picker plugin.
+3. **Web `<select>` dropdowns (39):** kept on purpose `1.107.0`. Inside
+   WKWebView and Android WebView a `<select>` already opens the system picker
+   (iOS wheel, Android dialog); a custom sheet would be less native and break
+   every `selectOption` / `.value` caller. Only the closed field was restyled
+   (44px, token chevron).
+4. **Date / month inputs (13):** kept on purpose `1.107.0`, same reason: the
+   system calendar / wheel is the native picker. Closed field restyled to match.
 5. **No tab transition:** `switchTab` just swaps → short slide / fade
    (reduced motion: none).
-6. **Sheets can't swipe down to close:** add drag-to-dismiss on
-   `dialog.edit-dialog` sheets.
+6. ~~**Sheets can't swipe down to close:**~~ shipped `1.107.0` (`nfSwipe*`,
+   through the same cancel step as Back; voice, scan, radial, setup, Kira wait
+   excluded). Grab handle not drawn (would crowd 360px sheet heads).
 
 **Medium**
-7. **Sticky hover:** 98 `:hover` rules, only 1 inside `(hover: hover)` → wrap
-   them so taps don't leave buttons lit.
-8. **Few haptics (12 `kiraHaptic` calls):** add to toggles, tab switch,
-   delete, save, picker select.
-9. **Scroll position lost per tab:** remember and restore in `switchTab`.
-10. **Edge bounce / glow:** only 9 inner panels use `overscroll-behavior`;
-    set it on the page too.
-11. **No `text-size-adjust`:** large-text settings act browser-like.
-12. **Number fields (54):** check `inputmode="decimal"` everywhere, no spinners.
-13. **13 `target="_blank"` links** open the browser → in-app browser
-    (`@capacitor/browser`) in the shells.
-14. **Keyboard shoves layout:** bottom bar / sheets jump when it opens.
+7. ~~**Sticky hover:**~~ shipped `1.107.0`: all 93 `:hover` rules inside
+   `@media (hover: hover)` (e2e enforces).
+8. ~~**Few haptics:**~~ shipped `1.107.0`: tab switch, checkbox, delete, save,
+   swipe-to-close (radial pick already had one), all through `kiraHaptic`.
+9. ~~**Scroll position lost per tab:**~~ shipped `1.107.0` (`tabScrollY`).
+10. ~~**Edge bounce / glow:**~~ shipped `1.107.0` (`html.is-native`).
+11. ~~**No `text-size-adjust`:**~~ shipped `1.107.0`, plus 16px fields on iOS.
+12. ~~**Number fields (54):**~~ shipped `1.107.0`: no spinners; signed fields
+    lost `inputmode="decimal"` (no minus key on iPhone's decimal pad).
+13. **13 `target="_blank"` links** open the browser → deferred: Capacitor
+    already hands them to the system browser; an in-app browser needs
+    `@capacitor/browser`, a new native plugin that only ships with a store
+    build and can't be verified on iOS in CI.
+14. **Keyboard shoves layout:** deferred. `html.kb-open` rules already pin
+    sheets and hide the bar; further changes need a real phone (the e2e check
+    for the bar while typing is flaky).
 
 **Small polish**
-15. Card text selectable on long press (buttons fixed in `1.105.1`).
-16. Long-press on images shows the browser's save / share menu.
-17. Focus rings flash on tap in a few places (`:focus` vs `:focus-visible`).
-18. Brief flash before the splash on cold start.
-19. Toasts look like web banners → native-style snackbar.
-20. Long lists (All entries, statement review) render everything → virtualise.
-21. Heavy `backdrop-filter` blur (radial, voice) drops frames on cheaper
-    Androids → lighter fallback.
+15. ~~Card text selectable on long press~~ shipped `1.107.0` (`html.is-native`).
+16. ~~Long-press on images~~ shipped `1.107.0`.
+17. ~~Focus rings flash on tap~~ checked `1.107.0`: every ring is already
+    `:focus-visible` and the tap highlight is off since `1.105.1`; the only
+    `:focus` rules left are on fields or turn the outline off.
+18. Brief flash before the splash on cold start → deferred: the web side
+    already paints the theme's colour on the first frame (inline splash +
+    `theme-boot.js`); the rest is the native launch screen → WebView handoff
+    (Android `windowBackground` / a SplashScreen plugin), store build only.
+19. ~~Toasts look like web banners~~ shipped `1.107.0` (snackbar).
+20. ~~Long lists~~ shipped `1.107.0` as `content-visibility: auto` on
+    All entries and statement review rows (rows stay in the DOM).
+21. ~~Heavy `backdrop-filter` blur~~ shipped `1.107.0` (`html.is-android`).
 
 Suggested order: 1 + 2 (`1.106.0`), then 7, 6, 5, 8 (`1.107.0`), rest after 2.0.
 

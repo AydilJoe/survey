@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.106.1";
+const APP_VERSION = "1.107.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8456,6 +8456,11 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.107.0": [
+    "<strong>Swipe a sheet away</strong> — Drag any sheet down to close it, the way you would in other phone apps.",
+    "<strong>Comes back where you left it</strong> — Home, Monthly, Debts and Savings remember how far you scrolled.",
+    "<strong>Feels more like a phone app</strong> — Messages pop up as a bar near the bottom with Undo on the side, taps no longer leave buttons lit, and the page no longer bounces or selects text when you hold a card.",
+  ],
   "1.106.1": [
     "<strong>Turn on Kira AI+ right away</strong> — After you subscribe, the thank-you card asks you to turn on Kira AI+ there and then, so you don't have to find it in Settings. Or tap Turn on later.",
   ],

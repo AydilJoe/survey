@@ -294,7 +294,8 @@ function nfSwipeEnd() {
   nfSwipe = null;
   if (!s || !s.on) return;
   const a = s.samples[0], b = s.samples[s.samples.length - 1];
-  const velocity = b && a && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;
+  // Speed over the last few moves; too short a span says nothing.
+  const velocity = b && a && b.t - a.t >= 8 ? (b.y - a.y) / (b.t - a.t) : 0;
   nfSwipeFinish(s.dlg, s.dy, velocity);
 }
 
