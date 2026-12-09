@@ -1,10 +1,28 @@
 # Duitful Roadmap & Backlog
 
-Updated 8 Dec 2026 (added 3b, native feel). Earlier update 25 Nov 2026. Streamlined into 4 active tracks + a short Someday bucket.
-Completed items live in [`done/backlog-done.md`](done/backlog-done.md) (plus
-recently shipped: home-screen widgets `1.62.2`, iPhone Vision size cut `1.64.0`,
-horizon welcome `1.64.3`, "New" feature spotlight `1.65.0`, daily check-in
-streaks `1.66.0`–`1.66.3`, and modularity Phases 0–2).
+Updated 9 Dec 2026 (AI+ post-2.0 list and native feel shipped in `1.106.0`–`1.108.0`).
+Earlier updates 8 Dec and 25 Nov 2026. Completed items live in
+[`done/backlog-done.md`](done/backlog-done.md) (plus recently shipped:
+home-screen widgets `1.62.2`, iPhone Vision size cut `1.64.0`, horizon welcome
+`1.64.3`, "New" feature spotlight `1.65.0`, daily check-in streaks
+`1.66.0`–`1.66.3`, and modularity Phases 0–2).
+
+## What's left (9 Dec 2026, launch 25 Dec)
+
+1. **Store refresh for 2.0 + AI+** (section 4): new App Store iPhone / iPad and
+   Play screenshots in EN + BM, descriptions, Play feature graphic, AI+
+   subscription screenshots. Biggest gap before launch.
+2. **Owner real-device checks** (section 4): `1.107.0` native feel,
+   `1.108.0` AI+ reads against the live model, iPhone Vision scanning, Samsung
+   Android 16 keyboard.
+3. **Owner decisions:** send `1.108.0` to Android Production; raise the
+   TestFlight / App Review AI+ test limit (`SANDBOX_QUOTA_LIMITS`, 10 scans /
+   50 actions) to 100 / 1,000 or keep it. Paying subscribers already get
+   100 / 1,000 (`QUOTA_LIMITS`); Smart replies stay at 2 actions each.
+4. **Deferred native feel** (section 3b): 13 in-app browser, 14 keyboard,
+   18 splash handoff — each needs a store build or a real phone.
+5. **Later:** wallets v2 ideas, Siri / Gemini deep integration (waiting on OS
+   SDKs), Someday list.
 
 ---
 
@@ -37,7 +55,7 @@ nothing saved without the user's tap.
      *"MUHAMMAD ALI BIN ABU"* → *"Ali"*, tidy messy split-by-item receipt lines
      like *"2X TEH O AIS"*, and clean bank payee names like `PYMT*GRAB 8812 KL`
      → `Grab`)
-- **Duitful 2.0 in-scope (building now / Stage B):**
+- **Duitful 2.0 in-scope (shipped: statement ↔ debt / bill matching in `statement.js`, Kira chat `kira-ask` 1.99.0):**
   1. **Statement ↔ Recurring & Debt reconciliation:** match bank statement rows
      to `state.debts` (records real debt payment & lowers balance) and
      `state.expenses` (marks recurring bill paid & updates variable amounts)
@@ -196,7 +214,8 @@ existed (`animatePanels` in `switchTab`'s click handler). `1.107.0` shipped
     All entries and statement review rows (rows stay in the DOM).
 21. ~~Heavy `backdrop-filter` blur~~ shipped `1.107.0` (`html.is-android`).
 
-Suggested order: 1 + 2 (`1.106.0`), then 7, 6, 5, 8 (`1.107.0`), rest after 2.0.
+Status (9 Dec): everything shipped or kept on purpose except 13, 14 and 18,
+which wait for a store build / real phone (after 2.0 is fine).
 
 ---
 
@@ -208,8 +227,16 @@ Suggested order: 1 + 2 (`1.106.0`), then 7, 6, 5, 8 (`1.107.0`), rest after 2.0.
 - **Real-device checks:** test iPhone `1.64.0` Apple Vision scanning (receipts,
   statements, EA) on TestFlight; confirm keyboard fix on Android 16 Samsung;
   check crooked-photo OCR on scanned statements.
-- **Refresh store screenshots and descriptions (after Kira phase 3, before
-  AI+):**
+  - **`1.107.0` native feel** (iPhone + Android): swipe a sheet down to close,
+    scroll memory per tab, haptics, no edge bounce, no iPhone field zoom,
+    selects / date fields still open the system picker, long-press in text
+    boxes still selects, Android blur smooth on a cheaper phone.
+  - **`1.108.0` AI+ against the live model** (only stubbed answers tested so
+    far): Read again on a receipt and an EA form, a DuitNow / MAE screenshot,
+    an SPayLater / Atome statement, an EPF statement, the Kira AI+ recap in
+    BM and ZH, a batch of 3 receipts.
+- **Refresh store screenshots and descriptions (Kira and AI+ have both
+  shipped, so this now covers 2.0 + AI+ together; do before 25 Dec):**
   - **Screenshots.** Re-capture App Store iPhone + iPad (`marketing/app-store/`,
     `capture-ipad.mjs`) and Google Play (`marketing/google-play/`) in EN and BM,
     showing what shipped since the last set:
@@ -221,21 +248,28 @@ Suggested order: 1 + 2 (`1.106.0`), then 7, 6, 5, 8 (`1.107.0`), rest after 2.0.
     - the iOS Share Extension
     - the redesigned split page
     - Google Drive backup on iPhone
+    - 2.0: glance Home, the bubble + radial, Edit Home, first-run setup,
+      Welcome to 2.0, Ocean theme
+    - AI+: Kira chat, Read again, payment screenshot, statement subscription
+      spotter, restaurant split with SST / service
 
     Keep amounts synthetic. No real bank names, merchants or people.
   - **Descriptions.** Update `APP_STORE_LISTING.md` and `PLAY_LISTING.md`
     (EN + BM: short description, full description, keywords, What's New), plus
     `llms.txt` and the landing page features list. Every claim must stay true:
-    - on-device AI only until AI+ ships
-    - iPhone AI = receipts + recap
+    - on-device AI: Android = Gemini Nano; iPhone = receipts, voice and recap
+    - Kira AI+ is cloud (opt-in, redacted, first-send preview per kind,
+      photos sent as a smaller copy)
     - bank alerts = Android only
 
     Drop anything outdated (for example "Drive off on iPhone").
   - **Promo text and feature graphic.** Refresh the Play feature graphic and
     the App Store promotional text, with Kira and the festive look if it's
     in season.
-  - **After AI+ ships:** repeat for AI+ (cloud wording, privacy labels,
-    subscription screenshots per App Store rules).
+  - **AI+ (now shipped):** cloud wording, App Store privacy labels / Play
+    Data safety re-checked against `1.108.0` (payment screenshots, BNPL and
+    fund statement text, category words, recap facts), subscription
+    screenshots per App Store rules.
 - **Manual store steps (owner):**
   - Paste updated Play description from `PLAY_LISTING.md` into Play Console.
   - Paste updated App Store description from `APP_STORE_LISTING.md` on the next
@@ -271,7 +305,7 @@ Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax r
 
 ## Someday / Parked
 
-- **Natural-language search** (nice-to-have AI addition after AI+ v1 ships;
+- **Natural-language search** (AI+ is out, so this is the next AI idea;
   subscription spotting shipped in `1.108.0`).
 - **Self-improving community rules server** ([`self-improving-rules.md`](self-improving-rules.md))
   — deferred since Cloud AI+ (Gemini) already handles unknown layouts cleanly.
