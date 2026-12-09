@@ -59,6 +59,7 @@ const APP_FILES = [
   "ai-cloud.js",
   "pro.js",
   "ocr.js",
+  "transfer-read.js",
   "kira-bubble.js",
   "native-feel.js",
   "home-cards.js",

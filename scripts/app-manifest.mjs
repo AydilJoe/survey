@@ -76,6 +76,7 @@ export const APP_MANIFEST = {
     "ai-cloud.js",
     "pro.js",
     "ocr.js",
+    "transfer-read.js",
     "kira-bubble.js",
     "home-cards.js",
     "script.js",

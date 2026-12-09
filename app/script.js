@@ -4680,6 +4680,7 @@ function aiThinkOverlaySync() {
     return;
   }
   if (aiThinkUi.closeTimer) { clearTimeout(aiThinkUi.closeTimer); aiThinkUi.closeTimer = null; }
+  aiThinkMarkMode(!!fg[fg.length - 1].cloud);
   const task = document.getElementById("ai-think-task");
   const label = fg[fg.length - 1].label;
   if (task) task.textContent = label ? tr(label) : "";
@@ -4767,7 +4768,20 @@ function aiThinkHide() {
   if (!mark || typeof kiraSvg !== "function") return;
   mark.querySelector("svg.sempoa")?.remove();
   mark.insertAdjacentHTML("beforeend", kiraSvg("counting", { ai: true }));
+  mark.dataset.mode = "device";
 })();
+// A Kira AI+ (cloud) call waited on in this sheet (1.108.0): happy Kira and
+// "Kira AI+ is reading…" — the sempoa means on-device AI only.
+function aiThinkMarkMode(cloud) {
+  const mark = document.querySelector("#ai-think .ai-think-mark");
+  const mode = cloud ? "cloud" : "device";
+  const title = document.getElementById("ai-think-title");
+  if (title) title.textContent = cloud ? tr("Kira AI+ is reading…") : tr("Your phone's AI is reading…");
+  if (!mark || typeof kiraSvg !== "function" || mark.dataset.mode === mode) return;
+  mark.querySelector("svg.kira")?.remove();
+  mark.insertAdjacentHTML("beforeend", cloud ? kiraSvg("happy") : kiraSvg("counting", { ai: true }));
+  mark.dataset.mode = mode;
+}
 document.getElementById("ai-think")?.addEventListener("cancel", (e) => { e.preventDefault(); aiThinkHide(); });
 document.getElementById("ai-think-hide")?.addEventListener("click", aiThinkHide);
 // A tap outside the card (on the backdrop) puts it away too: the page needs the screen.

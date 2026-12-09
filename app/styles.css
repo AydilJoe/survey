@@ -7002,12 +7002,14 @@ body.private .pending-match-sub {
    no active state, no shape. These rules give the split dialog the
    same pill language as the rest of the app. */
 .split-dialog .type-pills,
+.transfer-dialog .type-pills,
 .split-dialog .split-method-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
-.split-dialog .pill {
+.split-dialog .pill,
+.transfer-dialog .pill {
   appearance: none;
   -webkit-appearance: none;
   background: var(--card);
@@ -7023,7 +7025,8 @@ body.private .pending-match-sub {
   -webkit-tap-highlight-color: transparent;
 }
 .split-dialog .pill.active,
-.split-dialog .pill[aria-checked="true"] {
+.split-dialog .pill[aria-checked="true"],
+.transfer-dialog .pill[aria-checked="true"] {
   background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);
   border-color: color-mix(in srgb, var(--primary) 50%, transparent);
@@ -9460,6 +9463,10 @@ html.form-focus .card.is-form-focused {
 .stmt-sub { background: var(--card-soft); border: 0.5px solid var(--line); border-radius: var(--r-md); padding: 0.6rem 0.75rem; min-width: 0; }
 .stmt-sub-text { margin: 0 0 0.4rem; font-size: 0.9rem; color: var(--text); overflow-wrap: anywhere; }
 .stmt-sub-lead { display: block; font-size: 0.78rem; color: var(--muted); }
+/* 1.108.0: payment screenshot sheet (transfer-read.js). */
+.transfer-dialog .transfer-dir { margin: 0 0 0.6rem; }
+.transfer-dialog .transfer-note { margin-top: 0.25rem; }
+.shared-in-choices #shared-in-transfer[hidden] { display: none; }
 .stmt-sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 
 /* ══════════ Pastel theme (Settings → Appearance → Pastel) ══════════════

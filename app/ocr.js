@@ -2156,6 +2156,15 @@ function handleSharedFiles(files) {
   const dlg = document.getElementById("shared-in-dialog");
   const n = document.getElementById("shared-in-what");
   if (n) n.textContent = trn(photos.length, "{n} photo shared to Duitful.", "{n} photos shared to Duitful.");
+  // 1.108.0: a payment screenshot is a third choice, only with Kira AI+ on;
+  // the line under the choices then says which one leaves the phone.
+  const cloud = typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof openTransferRead === "function";
+  const xfer = document.getElementById("shared-in-transfer");
+  if (xfer) xfer.hidden = !cloud;
+  const local = document.getElementById("shared-in-local");
+  if (local) local.hidden = cloud;
+  const cloudNote = document.getElementById("shared-in-cloud");
+  if (cloudNote) cloudNote.hidden = !cloud;
   if (dlg && typeof dlg.showModal === "function") dlg.showModal();
   return "ask";
 }
@@ -2170,6 +2179,11 @@ document.getElementById("shared-in-statement")?.addEventListener("click", () => 
   if (!photos.length) return;
   openStatementImport();
   statementFromPhotos(photos).catch(() => {});
+});
+document.getElementById("shared-in-transfer")?.addEventListener("click", () => {
+  document.getElementById("shared-in-dialog")?.close();
+  const [first] = sharedIn.files.splice(0);
+  if (first && typeof openTransferRead === "function") openTransferRead(first);
 });
 document.getElementById("shared-in-cancel")?.addEventListener("click", () => {
   sharedIn.files = [];

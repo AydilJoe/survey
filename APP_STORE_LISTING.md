@@ -322,7 +322,7 @@ requests for ten minutes for rate limiting, then expires). If Apple ever asks, t
 answer is in the privacy policy, section 4.7. Revisit this if the relay ever
 stores anything readable, for example plaintext names for search.
 
-**Optional Duitful AI+ (cloud, off by default):** If a user subscribes to Duitful AI+ and explicitly turns it on in Settings, Duitful sends only the single redacted receipt, statement chunk, document, or short phrase to `/api/ai?op=run` (stateless proxy to Google's Paid Gemini API, no training, zero server storage). Declare **User Content → Other User Content** (and **Photos** for optional receipt/document scans) as **Data Not Linked to You**, used solely for **App Functionality**, **not used for tracking**, and processed ephemerally only when the user opts in.
+**Optional Duitful AI+ (cloud, off by default):** If a user subscribes to Duitful AI+ and explicitly turns it on in Settings, Duitful sends only the single redacted receipt, payment screenshot, statement chunk, document, or short phrase to `/api/ai?op=run` (stateless proxy to Google's Paid Gemini API, no training, zero server storage). Declare **User Content → Other User Content** (and **Photos** for optional receipt/document scans and payment screenshots) as **Data Not Linked to You**, used solely for **App Functionality**, **not used for tracking**, and processed ephemerally only when the user opts in.
 
 ## In-app purchases (attach to the version you submit)
 

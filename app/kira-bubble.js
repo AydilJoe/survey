@@ -549,7 +549,7 @@ function syncKiraHub() {
   const pills = document.querySelectorAll("#kira-hub-dialog [data-hub-pill]");
   pills.forEach((pill) => {
     const key = pill.dataset.hubPill;
-    const isAi = key === "loan" ? true : aiOn;
+    const isAi = key === "loan" || key === "transfer" ? true : aiOn;
     pill.textContent = isAi ? tr("AI+") : tr("Local");
     pill.classList.toggle("is-local", !isAi);
   });
@@ -635,6 +635,12 @@ function initKiraHub() {
     } else if (typeof openAiPaywall === "function") {
       openAiPaywall();
     }
+  });
+
+  // 1.108.0: a payment screenshot, read by Kira AI+ (Free: the AI+ sheet).
+  bubbleEl("hub-doc-transfer")?.addEventListener("click", () => {
+    closeKiraHub();
+    if (typeof openTransferRead === "function") openTransferRead();
   });
 
   bubbleEl("hub-doc-split")?.addEventListener("click", () => {
