@@ -3016,6 +3016,10 @@ function eaRetrySync() {
   const missing = eaUi.res ? eaWantsCloud(eaUi.res) : true;
   btn.hidden = !(dlg && dlg.open && eaUi.photo && !eaUi.assisting && !eaUi.retried && missing
     && typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof aiCloudReadEa === "function");
+  // The sheet's privacy line says what the button sends while it is there.
+  const priv = eaEl("ea-privacy");
+  if (priv) priv.textContent = btn.hidden ? tr("Read on your phone. Nothing is uploaded.")
+    : tr("Read on your phone. Read again sends a smaller copy of page 1 to Kira AI+.");
 }
 async function eaRetryRead() {
   if (!eaUi.photo || eaUi.retried || eaUi.assisting) return;

@@ -398,7 +398,10 @@ function aiMergeStatusSnapshot(status) {
 }
 
 /* ---------- First-send-per-kind redacted preview ---------- */
-function aiTaskKind(task) {
+function aiTaskKind(task, input) {
+  // 1.108.0: a photo (Read again with Kira AI+) is its own kind, so someone
+  // who agreed to send a receipt's or EA form's text sees the picture first.
+  if (input && input.image && (task === "receipt-read" || task === "ea-read")) return "photo";
   if (task === "receipt-read") return "receipt";
   if (task === "statement-read") return "statement";
   if (task === "ea-read" || task === "loan-read") return "document";
@@ -419,7 +422,7 @@ function aiBuildRedactedPreview(task, redacted) {
 
 function aiConfirmFirstSend(task, redacted) {
   if (typeof state === "undefined" || !state) return Promise.resolve(true);
-  const kind = aiTaskKind(task);
+  const kind = aiTaskKind(task, redacted);
   if (state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds[kind]) return Promise.resolve(true);
   if (typeof document === "undefined") return Promise.resolve(true);
   const dlg = document.getElementById("ai-preview-dialog");

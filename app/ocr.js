@@ -1701,6 +1701,8 @@ function scanRetrySync(amount, conf) {
   const unsure = !(Number(amount) > 0) || conf !== "high";
   btn.hidden = !(unsure && !scanRetry.used && typeof aiRetryAllowed === "function" && aiRetryAllowed()
     && typeof aiCloudReadReceipt === "function" && !!(scanPreview && scanPreview.getAttribute("src")));
+  const note = document.getElementById("scan-ai-retry-note");
+  if (note) note.hidden = btn.hidden;
 }
 async function scanRetryRead() {
   const btn = document.getElementById("scan-ai-retry");
@@ -1722,6 +1724,11 @@ async function scanRetryRead() {
   if (seq !== scanRetry.seq || !scanDialog || !scanDialog.open) return null;
   scanRetry.used = true;
   if (btn) { btn.disabled = false; btn.hidden = true; }
+  const retryNote = document.getElementById("scan-ai-retry-note");
+  if (retryNote) retryNote.hidden = true;
+  // The photo went to Kira AI+: "Nothing left your phone" no longer holds.
+  const onDevice = document.getElementById("scan-ai-note");
+  if (onDevice) onDevice.hidden = true;
   const total = res && Number(res.total) > 0 ? Math.round(Number(res.total) * 100) / 100 : 0;
   if (!total) {
     scanStatus.textContent = tr("Kira AI+ couldn't read this one. Your scan is unchanged.");
@@ -1768,6 +1775,8 @@ function openScanDialog() {
   scanRetry.text = ""; scanRetry.used = false; scanRetry.busy = false; scanRetry.seq++;
   const retryOpen = document.getElementById("scan-ai-retry");
   if (retryOpen) { retryOpen.hidden = true; retryOpen.disabled = false; }
+  const retryNoteOpen = document.getElementById("scan-ai-retry-note");
+  if (retryNoteOpen) retryNoteOpen.hidden = true;
   scanStatus.hidden = false;
   for (const id of ["scan-amount-match", "scan-amount-pick", "scan-cat-new", "scan-currency-wrap"]) {
     const el = document.getElementById(id);

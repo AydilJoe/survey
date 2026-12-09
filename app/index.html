@@ -91,7 +91,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=bb6a203d" />
+    <link rel="stylesheet" href="styles.css?v=5effee6f" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -2953,7 +2953,8 @@
               <p class="scan-amount-match" id="scan-amount-match" hidden></p>
               <div class="scan-amount-pick" id="scan-amount-pick" role="group" aria-label="Totals on the receipt" hidden></div>
               <p class="scan-amount-suggest" id="scan-amount-suggest" role="status" hidden></p>
-              <button type="button" class="ghost scan-ai-retry" id="scan-ai-retry" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>Read again with Kira AI+</span></button>
+              <button type="button" class="ghost scan-ai-retry" id="scan-ai-retry" aria-describedby="scan-ai-retry-note" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>Read again with Kira AI+</span></button>
+              <p class="hint scan-ai-retry-note" id="scan-ai-retry-note" hidden>Sends a smaller copy of this photo to Kira AI+.</p>
               <div id="scan-currency-wrap" class="scan-currency-wrap" hidden>
                 <label class="field">
                   <span>Receipt currency</span>
@@ -3662,7 +3663,7 @@
     <dialog id="ea-dialog" class="edit-dialog ea-dialog" aria-labelledby="ea-title">
       <form method="dialog" onsubmit="return false">
         <h2 id="ea-title">EA form</h2>
-        <p class="hint stmt-privacy">Read on your phone. Nothing is uploaded.</p>
+        <p class="hint stmt-privacy" id="ea-privacy">Read on your phone. Nothing is uploaded.</p>
         <div id="ea-pick" class="ea-pick">
           <button type="button" class="primary" id="ea-choose">Choose PDF or photo</button>
           <button type="button" class="ghost" id="ea-scan" hidden>Scan pages</button>
@@ -4353,7 +4354,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=813a8c3e"></script>
+    <script src="i18n-langs.js?v=1bf2b4d4"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="native-feel.js?v=663032ad"></script>
@@ -4374,7 +4375,7 @@
     <script src="ea-extract.js?v=0036c413"></script>
     <script src="tax-data.js?v=a4c433a4"></script>
     <script src="tax-packs.js?v=75dd39d3"></script>
-    <script src="tax.js?v=c1e3807f"></script>
+    <script src="tax.js?v=c1f1df30"></script>
     <script src="statement.js?v=551961bf"></script>
     <script src="wallets.js?v=39628be9"></script>
     <script src="recap.js?v=e4c2c931"></script>
@@ -4390,9 +4391,9 @@
     <script src="cloud.js?v=a5f0988a"></script>
     <script src="capture.js?v=3af549e5"></script>
     <script src="ai-redact.js?v=e6257012"></script>
-    <script src="ai-cloud.js?v=f74a6db6"></script>
+    <script src="ai-cloud.js?v=fe6585dc"></script>
     <script src="pro.js?v=67043695"></script>
-    <script src="ocr.js?v=90ea0a89"></script>
+    <script src="ocr.js?v=035ae8a8"></script>
     <script src="transfer-read.js?v=58bf0490"></script>
     <script src="kira-bubble.js?v=2697b942"></script>
     <script src="home-cards.js?v=c9451b3c"></script>

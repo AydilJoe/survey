@@ -929,5 +929,7 @@
   "Kira AI+ read": "Kira AI+ 读到",
   "Kira AI+ read it again. Check the figure against your receipt before you use it.": "Kira AI+ 已重新读取。使用前请对照收据核对金额。",
   "Kira AI+ couldn't read this one. Nothing was changed.": "Kira AI+ 读不出来。没有任何改动。",
-  "Kira AI+ filled what the form prints. Check each figure before you save.": "Kira AI+ 已填入表格上印的数字。保存前请逐项核对。"
+  "Kira AI+ filled what the form prints. Check each figure before you save.": "Kira AI+ 已填入表格上印的数字。保存前请逐项核对。",
+  "Sends a smaller copy of this photo to Kira AI+.": "会把这张照片的缩小版发送给 Kira AI+。",
+  "Read on your phone. Read again sends a smaller copy of page 1 to Kira AI+.": "在手机上读取。“再读一次”会把第 1 页的缩小版发送给 Kira AI+。"
 }

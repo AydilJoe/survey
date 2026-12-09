@@ -24155,13 +24155,14 @@ check('the brand catalogue makes no network calls at all',
       // AI+ on.
       state.aiSub = { active: true, expiresAt: Date.now() + 864e5 * 30, subToken: 'tok' };
       state.aiPlusDisclosureSeen = true;
-      state.aiPlusPreviewedKinds = { receipt: true, document: true, statement: true, screenshot: true, payee: true };
+      out.kinds = [aiTaskKind('receipt-read', { image: 'x' }), aiTaskKind('ea-read', { image: 'x' }), aiTaskKind('receipt-read', { ocrText: 'x' }), aiTaskKind('ea-read', { text: 'x' })];
+      state.aiPlusPreviewedKinds = { receipt: true, document: true, statement: true, screenshot: true, payee: true, photo: true };
       // (1) Receipt: the total is only offered as a pick.
       answer = (task) => (task === 'receipt-read' ? { total: 23.4, seen: 'image', vendor: 'INVENTED' } : null);
       openScanDialog(); scanPreview.src = url; await wait(80);
       scanRetry.text = 'KEDAI X\nNASI 10.00'; scanRetry.used = false; scanRetrySync(null, 'low');
       const rb = document.getElementById('scan-ai-retry');
-      out.rcpt = { shown: !rb.hidden, label: rb.textContent.trim() };
+      out.rcpt = { shown: !rb.hidden, label: rb.textContent.trim(), note: !document.getElementById('scan-ai-retry-note').hidden };
       rb.click(); await wait(1200);
       const pick = document.getElementById('scan-amount-pick');
       out.rcpt.sent = sent[sent.length - 1] && { task: sent[sent.length - 1].task, image: !!sent[sent.length - 1].input.image };
@@ -24183,6 +24184,7 @@ check('the brand catalogue makes no network calls at all',
       eaUi.text = ''; eaUi.retried = false; eaUi.assisting = false; eaRetrySync();
       const eb = document.getElementById('ea-ai-retry');
       out.ea.shown = !eb.hidden;
+      out.ea.privacy = document.getElementById('ea-privacy').textContent;
       eb.click(); await wait(1200);
       out.ea.values = { ...eaUi.values };
       out.ea.ai = [...eaUi.ai].sort();
@@ -24288,12 +24290,12 @@ check('the brand catalogue makes no network calls at all',
   });
   check('v1.108.0: Free sees no Read again button and no screenshot share choice, the screenshot row opens the AI+ sheet, and nothing is sent',
     C.freeAllowed === false && C.freeRetry === false && C.freeShare === false && C.freeOpen === false && C.freeXferOpen === false && C.freeCalls === 0, JSON.stringify(C));
-  check('v1.108.0: receipt "Read again with Kira AI+" sends the photo, offers the total only as a pick (box stays empty, invented shop not filled), once per scan, and not when the total is sure',
-    C.rcpt.shown && /Read again with Kira AI\+/.test(C.rcpt.label) && C.rcpt.sent && C.rcpt.sent.task === 'receipt-read' && C.rcpt.sent.image
+  check('v1.108.0: receipt "Read again with Kira AI+" says it sends the photo and asks first as its own "photo" kind, sends it, offers the total only as a pick (box stays empty, invented shop not filled), once per scan, and not when the total is sure',
+    C.rcpt.shown && C.rcpt.note && JSON.stringify(C.kinds) === JSON.stringify(['photo', 'photo', 'receipt', 'document']) && /Read again with Kira AI\+/.test(C.rcpt.label) && C.rcpt.sent && C.rcpt.sent.task === 'receipt-read' && C.rcpt.sent.image
       && C.rcpt.box === '' && C.rcpt.vendor !== 'INVENTED' && C.rcpt.pick && C.rcpt.again === false && C.rcpt.used === '23.40' && C.rcpt.sure === false && C.rcpt.fit,
     JSON.stringify(C.rcpt));
   check('v1.108.0: EA "Read again with Kira AI+" keeps page 1 only in memory, fills empty boxes tagged AI+, never the Section B total, and drops the picture on close',
-    C.ea.kept && C.ea.shown && C.ea.values.b1a === 54000 && C.ea.values.d1 === 2400 && C.ea.values.bTotal == null
+    C.ea.kept && C.ea.shown && /page 1 to Kira AI\+/.test(C.ea.privacy) && C.ea.values.b1a === 54000 && C.ea.values.d1 === 2400 && C.ea.values.bTotal == null
       && JSON.stringify(C.ea.ai) === JSON.stringify(['b1a', 'd1']) && C.ea.again === false && C.ea.fit && C.ea.dropped,
     JSON.stringify(C.ea));
   check('v1.108.0: a shared photo offers "Payment screenshot"; the confirm card shows what was read and saves a one-off income; an unread amount saves nothing',
