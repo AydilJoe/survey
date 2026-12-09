@@ -103,6 +103,9 @@ function recapTemplate(f) {
 function recapFactLines(f) {
   const L = [];
   L.push(f.full ? `Period: all of ${formatMonthLabel(f.month)}` : `Period: ${formatMonthLabel(f.month)}, day 1 to ${f.day} (the month is not over)`);
+  // The month as numbers too, so a Malay or Chinese recap may write "12月" or
+  // "Disember 2026" and still pass the number check (1.108.0, Kira AI+).
+  L.push(`Month: ${f.month}${f.full ? "" : `, day ${f.day}`}; previous month: ${f.prev}`);
   L.push(`Spent: ${fmtMoney(f.spent)}`);
   if (f.prevSpent != null) {
     const diff = Math.round((f.spent - f.prevSpent) * 100) / 100;
@@ -122,12 +125,17 @@ function recapNumbers(s) {
     .filter(Number.isFinite);
 }
 const RECAP_ADVICE = /\b(should|must|recommend\w*|suggest\w*|consider|try to|need to|advise\w*|tip)\b/i;
+// Kira AI+ writes Malay and Chinese too (1.108.0): the same rule in each.
+// Keep these three in step with api/_lib/ai/tasks/recap-write.js.
+const RECAP_ADVICE_MS = /\b(sepatutnya|patut(lah)?|harus(lah)?|mesti(lah)?|disyorkan|syorkan|sarankan|disarankan|cadangkan|dicadangkan|cubalah|pertimbangkan|nasihat\w*|tip)\b/i;
+const RECAP_ADVICE_ZH = /应该|应当|建议|必须|最好|不妨|考虑|试着|尝试|推荐|劝你|务必/;
 
 /* The model's text is only used if every number in it is one of the facts',
    it gives no advice, and it stays short. */
 function recapTextOk(text, factLines) {
   const t = String(text || "").trim();
-  if (!t || t.length > 420 || /https?:|www\.|[#*_`]/.test(t) || RECAP_ADVICE.test(t)) return false;
+  if (!t || t.length > 420 || /https?:|www\.|[#*_`<>]/.test(t) || RECAP_ADVICE.test(t)
+    || RECAP_ADVICE_MS.test(t) || RECAP_ADVICE_ZH.test(t)) return false;
   const allowed = recapNumbers(factLines);
   return recapNumbers(t).every((n) => allowed.some((a) => Math.abs(a - n) < 0.005));
 }
@@ -150,6 +158,51 @@ async function recapAskAi(f, key) {
   return recapTextOk(text, lines) ? text : "";
 }
 
+/* Kira AI+ recap (1.108.0): the same fact lines (aggregates only: month and
+   category totals, rises and falls, pool names, bills still due; never a
+   transaction, a shop or an account) go to recap-write, which answers in the
+   app's language (English, Malay, Chinese). Server and phone both keep a text
+   only if recapTextOk passes. At most one call a day per month and language,
+   cached in the vault (state.recapAi, never in the CSV); the text shows only
+   while the facts it was written from are still the facts, else the template.
+   Automatic only once the "recap" preview was agreed to; before that, the
+   card offers one quiet "Write it with Kira AI+". */
+const RECAP_LANGS = new Set(["en", "ms", "zh"]);
+const recapCloud = { busy: false };
+function recapLang() { return (window.I18N && I18N.lang) || "en"; }
+function recapCloudOn() {
+  return RECAP_LANGS.has(recapLang()) && typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof aiCloudWriteRecap === "function";
+}
+function recapCloudSlot(f) { return `${f.month}|${recapLang()}`; }
+function recapCloudCached(f) {
+  const c = state && state.recapAi;
+  return c && c.slot === recapCloudSlot(f) ? c : null;
+}
+async function recapAskCloud(f, opts) {
+  if (recapCloud.busy || !recapCloudOn()) return "";
+  const lines = recapFactLines(f);
+  const today = todayISO();
+  const cached = recapCloudCached(f);
+  if (cached && cached.day === today && !(opts && opts.tap)) return cached.facts === lines ? cached.text : "";
+  recapCloud.busy = true;
+  let text = "";
+  try {
+    const r = await aiCloudWriteRecap({ facts: lines, lang: recapLang() });
+    text = r && typeof r.text === "string" && recapTextOk(r.text, lines) ? r.text : "";
+  } catch { text = ""; } finally { recapCloud.busy = false; }
+  // A refused preview sends nothing and costs nothing: no day is used up.
+  if (!text && !(typeof aiKindPreviewed === "function" && aiKindPreviewed("recap-write"))) return "";
+  state.recapAi = { slot: recapCloudSlot(f), day: today, facts: lines, text };
+  if (typeof save === "function") save();
+  return text;
+}
+function recapShowCloud(textEl, tag, cloudTag, btn, text) {
+  textEl.textContent = text;
+  if (tag) tag.hidden = true;
+  if (cloudTag) cloudTag.hidden = false;
+  if (btn) btn.hidden = true;
+}
+
 function renderRecap() {
   const card = document.getElementById("recap-card");
   if (!card || typeof state === "undefined" || !state) return;
@@ -160,6 +213,26 @@ function renderRecap() {
   if (title) title.textContent = f.full ? tr("{month} recap", { month: formatMonthLabel(f.month) }) : tr("{month} so far", { month: formatMonthLabel(f.month) });
   const textEl = document.getElementById("recap-text");
   const tag = document.getElementById("recap-tag");
+  const cloudTag = document.getElementById("recap-tag-cloud");
+  const btn = document.getElementById("recap-ai-btn");
+  if (cloudTag) cloudTag.hidden = true;
+  if (btn) btn.hidden = true;
+  if (recapCloudOn()) {
+    const lines = recapFactLines(f);
+    const cached = recapCloudCached(f);
+    textEl.textContent = recapTemplate(f);
+    if (tag) tag.hidden = true;
+    if (cached && cached.facts === lines && cached.text) { recapShowCloud(textEl, tag, cloudTag, btn, cached.text); return; }
+    if (!(typeof aiKindPreviewed === "function" && aiKindPreviewed("recap-write"))) {
+      if (btn) btn.hidden = false;
+      return;
+    }
+    if (cached && cached.day === todayISO()) return;   // once a day: the template until tomorrow
+    recapAskCloud(f).then((text) => {
+      if (text && recapFactLines(recapFacts() || f) === lines) recapShowCloud(textEl, tag, cloudTag, btn, text);
+    }).catch(() => {});
+    return;
+  }
   const key = recapKey(f);
   const ai = recapAiCache.get(key);
   textEl.textContent = ai || recapTemplate(f);
@@ -175,3 +248,16 @@ function renderRecap() {
     }
   }).catch(() => {});
 }
+
+document.getElementById("recap-ai-btn")?.addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const f = recapFacts();
+  if (!f || !recapCloudOn()) return;
+  btn.disabled = true;
+  let text = "";
+  try { text = await recapAskCloud(f, { tap: true }); } finally { btn.disabled = false; }
+  if (text) renderRecap();
+  else if (typeof aiKindPreviewed === "function" && aiKindPreviewed("recap-write") && typeof toast === "function") {
+    toast(tr("Kira AI+ couldn't write it this time. Your recap is unchanged."));
+  }
+});

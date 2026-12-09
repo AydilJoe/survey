@@ -1450,6 +1450,8 @@ async function stmtRunAi(items) {
   const opts = { alive: () => stmtUi.items === items && !!stmtEl("stmt-dialog")?.open, onAnswer: stmtShowAiRow };
   try { await statementCloudPayees(items, opts); } catch { /* the review stays as it is */ }
   try { await statementAiSuggest(items, opts); } catch { /* ditto */ }
+  // 1.108.0: what neither placed, Kira AI+ may suggest (a chip, never filled).
+  try { if (typeof catPickStatement === "function" && opts.alive()) await catPickStatement(items); } catch { /* ditto */ }
 }
 
 /* Books the ticked items. Spends go where daily spending goes; debt matches
@@ -1823,6 +1825,7 @@ function renderStatementReview() {
   stmtCloudRefresh();
   stmtRenderWallet();
   stmtSubsRefresh();
+  if (typeof catPickStatementSync === "function") catPickStatementSync();
   const cats = typeof scanAllCategories === "function" ? scanAllCategories() : [];
   const debts = (typeof state !== "undefined" && state && state.debts) || [];
   const expenses = (typeof state !== "undefined" && state && state.expenses) || [];
@@ -1877,7 +1880,7 @@ function renderStatementReview() {
             <option value="income"${it.kind === "income" ? " selected" : ""}>${tr("Income")}</option>
             <option value="move"${it.kind === "move" ? " selected" : ""}>${tr("Not counted")}</option>
           </select>
-          ${catSel}${targetSel}${tag}
+          ${catSel}${typeof catPickStatementChip === "function" ? catPickStatementChip(it, i) : ""}${targetSel}${tag}
           ${stmtUi.parsed.scanned && it.flagged && it.row.balance != null
             ? `<label class="stmt-bal">${tr("Balance")} <input data-stmt-bal="${i}" inputmode="decimal" value="${it.row.balance.toFixed(2)}" /></label>` : ""}
         </div>
@@ -1942,7 +1945,10 @@ function statementImportNow() {
   if (typeof requestReschedule === "function") requestReschedule();
   save();
   renderAll();
+  const more = stmtQueue.list.length > 0;
+  stmtQueue.advancing = more;
   stmtEl("stmt-dialog")?.close();
+  if (more) setTimeout(() => { stmtQueue.advancing = false; statementQueueNext(); }, 0);
   if (typeof kiraPlaySaveFeedback === "function") kiraPlaySaveFeedback();
   if (res.debts || res.bills) {
     const parts = [];
@@ -1956,6 +1962,55 @@ function statementImportNow() {
   }
   return true;
 }
+
+/* Several statement PDFs at once (1.108.0): each is read on the phone, put
+   in date order (oldest first, by the rows it holds), then reviewed and
+   imported one after another through the same review ("Statement 1 of 3");
+   "Skip this one" moves on. A PDF that needs a password or OCR is read when
+   its turn comes. Each import counts on its own (Free: one a month), and the
+   duplicate check sees what the one before it booked. */
+const stmtQueue = { list: [], at: 0, total: 0, wallet: "", fixed: false, advancing: false };
+function stmtQueueClear() { stmtQueue.list = []; stmtQueue.at = 0; stmtQueue.total = 0; stmtQueueSync(); }
+function stmtQueueSync() {
+  const el = stmtEl("stmt-queue");
+  const skip = stmtEl("stmt-skip");
+  const on = stmtQueue.total > 1 && stmtQueue.at > 0;
+  if (el) { el.hidden = !on; if (on) el.textContent = tr("Statement {n} of {m}", { n: stmtQueue.at, m: stmtQueue.total }); }
+  if (skip) skip.hidden = !(on && stmtQueue.at < stmtQueue.total);
+}
+async function statementQueueStart(files) {
+  stmtQueue.wallet = stmtUi.fixed ? stmtUi.wallet : "";
+  stmtQueue.fixed = !!stmtUi.fixed;
+  stmtSay(tr("Reading on your phone…"));
+  const rows = [];
+  for (const file of files.slice(0, 12)) {
+    let read = null, start = "9999";
+    try {
+      read = await readStatementPdf(await file.arrayBuffer());
+      const dates = parseStatement(read).rows.map((r) => r.date).filter(Boolean).sort();
+      if (dates.length) start = dates[0];
+    } catch { read = null; }
+    rows.push({ file, read, start });
+  }
+  rows.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  stmtQueue.list = rows; stmtQueue.at = 0; stmtQueue.total = rows.length;
+  return statementQueueNext();
+}
+function statementQueueNext() {
+  const next = stmtQueue.list.shift();
+  if (!next) { stmtQueueClear(); return null; }
+  stmtQueue.at++;
+  const dlg = stmtEl("stmt-dialog");
+  if (dlg && !dlg.open) openStatementImport(stmtQueue.fixed ? { walletId: stmtQueue.wallet } : undefined);
+  stmtQueueSync();
+  if (next.read) { stmtUi.file = next.file; return showStatementReview(next.read); }
+  return statementFromFile(next.file);
+}
+stmtEl("stmt-skip")?.addEventListener("click", () => { statementQueueNext(); });
+stmtEl("stmt-dialog")?.addEventListener("close", (e) => {
+  if (e.currentTarget.open || stmtQueue.advancing) return;
+  stmtQueueClear();
+});
 
 stmtEl("btn-stmt-import")?.addEventListener("click", openStatementImport);
 stmtEl("btn-stmt-import-daily")?.addEventListener("click", openStatementImport);
@@ -1973,8 +2028,10 @@ stmtEl("stmt-file")?.addEventListener("change", (e) => {
   const files = Array.from(e.target.files || []);
   e.target.value = "";
   const photos = files.filter((f) => /^image\//.test(f.type || ""));
-  const pdf = files.find((f) => !/^image\//.test(f.type || ""));
-  if (pdf) statementFromFile(pdf).catch(() => stmtSay(tr("Couldn't read this PDF.")));
+  const pdfs = files.filter((f) => !/^image\//.test(f.type || ""));
+  const pdf = pdfs[0];
+  if (pdfs.length > 1) statementQueueStart(pdfs).catch(() => stmtSay(tr("Couldn't read this PDF.")));
+  else if (pdf) statementFromFile(pdf).catch(() => stmtSay(tr("Couldn't read this PDF.")));
   else if (photos.length) statementFromPhotos(photos).catch(() => stmtSay(tr("Couldn't read these photos.")));
 });
 stmtEl("stmt-scan")?.addEventListener("click", async () => {

@@ -93,6 +93,11 @@ const emptyState = () => ({
   // Payees the statement review offered as a subscription and you said
   // "Not a bill" (1.108.0). Vault only, kept across CSV import.
   stmtSubsOff: [],
+  // Kira AI+ (1.108.0 batch B), vault only, kept across CSV import: the
+  // recap's one text a day ({ slot: "YYYY-MM|lang", day, facts, text }) and
+  // category suggestions per normalised payee ({ key: { c, w?, at } }).
+  recapAi: null,
+  catPick: {},
   // Wallets (wallets.js): where money sits, the moves and adjustments
   // between them, and the add forms' default wallet.
   wallets: [],
@@ -430,6 +435,10 @@ function coerceState(parsed) {
         : { month: "", imports: 0 },
       statementLast: typeof coerceStatementLast === "function" ? coerceStatementLast(parsed.statementLast) : [],
       stmtSubsOff: typeof coerceStmtSubsOff === "function" ? coerceStmtSubsOff(parsed.stmtSubsOff) : [],
+      recapAi: parsed.recapAi && typeof parsed.recapAi === "object" && typeof parsed.recapAi.slot === "string"
+        ? { slot: parsed.recapAi.slot.slice(0, 20), day: String(parsed.recapAi.day || "").slice(0, 10), facts: String(parsed.recapAi.facts || "").slice(0, 1500), text: String(parsed.recapAi.text || "").slice(0, 420) }
+        : null,
+      catPick: typeof coerceCatPick === "function" ? coerceCatPick(parsed.catPick) : {},
       wallets: typeof coerceWallets === "function" ? safe(() => coerceWallets(parsed.wallets), []) : [],
       walletMoves: typeof coerceWalletMoves === "function" ? safe(() => coerceWalletMoves(parsed.walletMoves), []) : [],
       walletLast: typeof parsed.walletLast === "string" ? parsed.walletLast : "",
@@ -3931,6 +3940,7 @@ function renderAll() {
   // The bubble first: Home's Today Kira steps aside while the bubble is Kira.
   if (typeof kiraBubbleSync === "function") kiraBubbleSync();
   renderDebtLetter();
+  if (typeof renderFundReadBtn === "function") renderFundReadBtn();
   resetEndingBalanceCache();
   resetEffectiveLimitCache();
   const recurResult = autoRecurFromLastMonth();
@@ -4452,7 +4462,7 @@ function renderPending() {
               <span class="pending-amount">${fmtMoney(p.amount)}</span>
             </div>
             <div class="pending-source">${escapeHtml(p.providerName || p.pkg || tr("Notification"))}${p.category ? ` · ${escapeHtml(p.category)}` : ""}</div>
-            ${pendingAiTag(p)}${pendingWrongBtn(p)}
+            ${pendingAiTag(p)}${typeof catPickPendingChip === "function" ? catPickPendingChip(p) : ""}${pendingWrongBtn(p)}
           </div>
           <div class="pending-actions">
             ${p.transfer && p.merchant ? `<button class="pending-quiet" data-action="pending-own" data-id="${p.id}">${tr("This is my account")}</button>` : ""}
@@ -4461,6 +4471,8 @@ function renderPending() {
             <button class="primary" data-action="pending-accept" data-id="${p.id}">${tr("Add")}</button>
           </div>
         </li>`)).join("");
+  // 1.108.0: Kira AI+ may suggest a category for cards still on "Others".
+  if (typeof catPickPendingRun === "function") catPickPendingRun();
 }
 
 /* ---------- On-device AI: the switch, the status, the one-time hello ----------
@@ -7002,6 +7014,8 @@ $("#form-daily").addEventListener("submit", (e) => {
     const loggedId = id;
     toast(`${tr("Spending added")} · ${amountLabel}`, { action: { label: tr("Split"), run: () => splitFromExpense("daily", loggedId) } });
   } else toast(`${tr("Spending added")} · ${amountLabel}`);
+  // 1.108.0: an "Others" spend with a note may get "Kira suggests …" (AI+).
+  if (type === "expense" && typeof catPickAfterSave === "function") catPickAfterSave(id);
   // Kira hops on the toast with a coin: once, motion-safe (kira.js).
   if (typeof kiraHop === "function") kiraHop();
   if (typeof kiraHighlightLanding === "function") {
@@ -8483,6 +8497,10 @@ const RELEASE_NOTES = {
     "<strong>Forgotten subscriptions</strong> — Importing a statement now spots charges that come back every month and offers to add them as a Monthly bill.",
     "<strong>Tax relief on iPhone and the web</strong> — Kira AI+ suggests which of your spends may count for tax relief. Nothing is claimed until you say yes.",
     "<strong>Fair restaurant splits</strong> — Splitting a receipt by items now shares the printed SST and service charge by what each person ordered.",
+    "<strong>Pay-later plans and EPF, ASB or Tabung Haji statements</strong> — With Kira AI+, read a SPayLater, Atome or card instalment statement into Debts, or a fund statement into Savings. You check every figure first.",
+    "<strong>Kira suggests a category</strong> — With Kira AI+, spends left in Others get a one-tap suggestion from your own categories.",
+    "<strong>Your recap, in your language</strong> — Kira AI+ can write the monthly recap in English, Malay or Chinese, from your totals only.",
+    "<strong>Several at once</strong> — Pick up to five receipts, or several statement PDFs, and check them in one go.",
   ],
   "1.107.0": [
     "<strong>Swipe a sheet away</strong> — On your phone, drag a sheet down to close it, the way you would in other phone apps.",

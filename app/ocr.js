@@ -1836,6 +1836,87 @@ function closeScanDialog() {
   else scanDialog.removeAttribute("open");
 }
 
+/* The phone's read of one receipt photo, no sheet attached: ONE path, three
+   engines (ML Kit / Vision natively, else Tesseract with a second, sharper
+   look when the receipt's own sums don't back the first). step(text, pct)
+   reports progress (pct alone moves the bar). Used by the scan sheet and by
+   the batch list (batch-capture.js, 1.108.0), so both read the same way.
+   Resolves { text, lineBoxes }; throws when an engine fails outright. */
+async function receiptRecognize(recognizeInput, step) {
+  step(tr("Preparing the photo…"), null);
+  // Upscale + grayscale + contrast stretch. Null on any canvas trouble, in
+  // which case the original image is recognized exactly as before.
+  const prepared = await receiptPreprocessImage(recognizeInput);
+  const recognizeSource = prepared || recognizeInput;
+  // ONE path, three possible engines. A native reader where it exists
+  // (ML Kit on Android, Vision on iOS); null back from it means "nothing
+  // read" and Tesseract picks the job up as if it had never been tried —
+  // except on iOS, which has no Tesseract: there an empty read goes on to
+  // the confirm sheet like any unreadable photo (pick a figure / type it).
+  let text = null;
+  let lineBoxes = null;
+  const engine = pickOcrEngine(ocrEnv());
+  if (engine === "mlkit" || engine === "vision") {
+    step(tr("Reading the receipt…"), null);
+    text = await runMlKitOcr(recognizeSource);
+    if (text) step(null, 90);
+  }
+  if (text == null && !tesseractAllowed()) text = "";
+  if (text == null) {
+    // Three steps in plain words. The engine's own messages ("Initializing
+    // api", "Loading tesseract core") read as a hang to everyone but us.
+    step(tr("Getting the reader ready (one-time download, about 6 MB)…"), null);
+    const worker = await getTesseractWorker((m) => {
+      if (m.status === "recognizing text") {
+        step(tr("Reading the receipt…"), Math.round((m.progress || 0) * 100));
+      }
+    });
+    // v5+ needs the block tree requested explicitly to hand back word
+    // boxes; older builds reject the extra argument, so fall back to the
+    // plain call.
+    let result;
+    try {
+      result = await worker.recognize(recognizeSource, {}, { blocks: true, text: true });
+    } catch {
+      result = await worker.recognize(recognizeSource);
+    }
+    const data = (result && result.data) || {};
+    // Layout-aware lines when the word boxes are there, the engine's flat
+    // blob when they aren't. Both parsers (expense amount/vendor here, item
+    // split via splitApplyScan reading scan-raw) then see the same
+    // reconstructed text, so a two-column receipt stops arriving as two
+    // separate lists.
+    const read1 = receiptReadWithBoxes(data, prepared);
+    text = read1.text;
+    lineBoxes = read1.boxes;
+    // A second look when the receipt's own sums don't back the first one:
+    // the black-and-white pass reads phone photos far better, the first
+    // pass reads clean scans better, so keep whichever the sums agree with.
+    const first = parseReceiptText(text);
+    const cons1 = receiptConsensusTotal(first.raw || text, Number(first.amount), null);
+    const backed = cons1 && cons1.exact.length >= 2 && Math.abs(cons1.value - Number(first.amount)) < 0.005;
+    if (!backed) {
+      try {
+        step(tr("Taking a closer look…"), null);
+        const sharp = await receiptPreprocessImage(recognizeInput, { threshold: true });
+        if (sharp) {
+          let r2;
+          try { r2 = await worker.recognize(sharp, {}, { blocks: true, text: true }); } catch { r2 = await worker.recognize(sharp); }
+          const d2 = (r2 && r2.data) || {};
+          const read2 = receiptReadWithBoxes(d2, sharp);
+          const text2 = read2.text;
+          const second2 = parseReceiptText(text2);
+          const cons2 = receiptConsensusTotal(second2.raw || text2, Number(second2.amount), null);
+          const s1 = cons1 ? cons1.score : 0, s2 = cons2 ? cons2.score : 0;
+          const photo = !!(prepared && prepared.dataset && prepared.dataset.cropped);
+          if (s2 > s1 || (s2 === s1 && photo) || (first.amount == null && second2.amount != null)) { text = text2; lineBoxes = read2.boxes; }
+        }
+      } catch { /* the first read stands */ }
+    }
+  }
+  return { text, lineBoxes };
+}
+
 let scanOriginalAmount = null;
 let scanOriginalCurrency = null;
 
@@ -1892,77 +1973,12 @@ async function runReceiptOcr(recognizeInput, previewSrc, revokeUrl) {
   const pbEl = scanProgress.closest(".scan-pb");
   if (pbEl) pbEl.hidden = false;
   try {
-    setScanStep(tr("Preparing the photo…"), null);
-    // Upscale + grayscale + contrast stretch. Null on any canvas trouble, in
-    // which case the original image is recognized exactly as before.
-    const prepared = await receiptPreprocessImage(recognizeInput);
-    const recognizeSource = prepared || recognizeInput;
-    // ONE path, three possible engines. A native reader where it exists
-    // (ML Kit on Android, Vision on iOS); null back from it means "nothing
-    // read" and Tesseract picks the job up as if it had never been tried —
-    // except on iOS, which has no Tesseract: there an empty read goes on to
-    // the confirm sheet like any unreadable photo (pick a figure / type it).
-    let text = null;
-    let lineBoxes = null;
-    const engine = pickOcrEngine(ocrEnv());
-    if (engine === "mlkit" || engine === "vision") {
-      setScanStep(tr("Reading the receipt…"), null);
-      text = await runMlKitOcr(recognizeSource);
-      if (text) scanProgress.style.width = "90%";
-    }
-    if (text == null && !tesseractAllowed()) text = "";
-    if (text == null) {
-      // Three steps in plain words. The engine's own messages ("Initializing
-      // api", "Loading tesseract core") read as a hang to everyone but us.
-      setScanStep(tr("Getting the reader ready (one-time download, about 6 MB)…"), null);
-      const worker = await getTesseractWorker((m) => {
-        if (m.status === "recognizing text") {
-          setScanStep(tr("Reading the receipt…"), Math.round((m.progress || 0) * 100));
-        }
-      });
-      // v5+ needs the block tree requested explicitly to hand back word
-      // boxes; older builds reject the extra argument, so fall back to the
-      // plain call.
-      let result;
-      try {
-        result = await worker.recognize(recognizeSource, {}, { blocks: true, text: true });
-      } catch {
-        result = await worker.recognize(recognizeSource);
-      }
-      const data = (result && result.data) || {};
-      // Layout-aware lines when the word boxes are there, the engine's flat
-      // blob when they aren't. Both parsers (expense amount/vendor here, item
-      // split via splitApplyScan reading scan-raw) then see the same
-      // reconstructed text, so a two-column receipt stops arriving as two
-      // separate lists.
-      const read1 = receiptReadWithBoxes(data, prepared);
-      text = read1.text;
-      lineBoxes = read1.boxes;
-      // A second look when the receipt's own sums don't back the first one:
-      // the black-and-white pass reads phone photos far better, the first
-      // pass reads clean scans better, so keep whichever the sums agree with.
-      const first = parseReceiptText(text);
-      const cons1 = receiptConsensusTotal(first.raw || text, Number(first.amount), null);
-      const backed = cons1 && cons1.exact.length >= 2 && Math.abs(cons1.value - Number(first.amount)) < 0.005;
-      if (!backed) {
-        try {
-          setScanStep(tr("Taking a closer look…"), null);
-          const sharp = await receiptPreprocessImage(recognizeInput, { threshold: true });
-          if (sharp) {
-            let r2;
-            try { r2 = await worker.recognize(sharp, {}, { blocks: true, text: true }); } catch { r2 = await worker.recognize(sharp); }
-            const d2 = (r2 && r2.data) || {};
-            const read2 = receiptReadWithBoxes(d2, sharp);
-            const text2 = read2.text;
-            const second2 = parseReceiptText(text2);
-            const cons2 = receiptConsensusTotal(second2.raw || text2, Number(second2.amount), null);
-            const s1 = cons1 ? cons1.score : 0, s2 = cons2 ? cons2.score : 0;
-            const photo = !!(prepared && prepared.dataset && prepared.dataset.cropped);
-            if (s2 > s1 || (s2 === s1 && photo) || (first.amount == null && second2.amount != null)) { text = text2; lineBoxes = read2.boxes; }
-          }
-        } catch { /* the first read stands */ }
-      }
-    }
+    const read = await receiptRecognize(recognizeInput, (msg, pct) => {
+      if (msg == null) { if (pct != null) scanProgress.style.width = `${pct}%`; return; }
+      setScanStep(msg, pct);
+    });
+    let text = read.text;
+    const lineBoxes = read.lineBoxes;
     setScanStep(tr("Checking the total…"), 100);
     let parsed = parseReceiptText(text);
     // The phone's own AI and entity reader, only when the parser is unsure.
@@ -2159,8 +2175,11 @@ document.getElementById("scan-cancel")?.addEventListener("click", () => {
 });
 
 scanInput?.addEventListener("change", async (e) => {
-  const file = e.target.files && e.target.files[0];
+  const files = Array.from(e.target.files || []);
   e.target.value = "";
+  // 1.108.0: several picked at once (not for a split or a recurring bill) go to the batch list.
+  if (files.length > 1 && !window.scanApplyTarget && typeof startBatchReceipts === "function") { startBatchReceipts(files); return; }
+  const file = files[0];
   if (!file) return;
   await scanReceiptFromFile(file);
 });
@@ -2229,11 +2248,15 @@ function handleSharedFiles(files) {
   const dlg = document.getElementById("shared-in-dialog");
   const n = document.getElementById("shared-in-what");
   if (n) n.textContent = trn(photos.length, "{n} photo shared to Duitful.", "{n} photos shared to Duitful.");
+  const rcpt = document.getElementById("shared-in-receipt");
+  if (rcpt) rcpt.textContent = photos.length > 1 ? tr("Receipts") : tr("A receipt");
   // 1.108.0: a payment screenshot is a third choice, only with Kira AI+ on;
   // the line under the choices then says which one leaves the phone.
   const cloud = typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof openTransferRead === "function";
   const xfer = document.getElementById("shared-in-transfer");
   if (xfer) xfer.hidden = !cloud;
+  const bnpl = document.getElementById("shared-in-bnpl");
+  if (bnpl) bnpl.hidden = !(cloud && typeof openBnplRead === "function");
   const local = document.getElementById("shared-in-local");
   if (local) local.hidden = cloud;
   const cloudNote = document.getElementById("shared-in-cloud");
@@ -2243,8 +2266,16 @@ function handleSharedFiles(files) {
 }
 document.getElementById("shared-in-receipt")?.addEventListener("click", async () => {
   document.getElementById("shared-in-dialog")?.close();
-  const [first] = sharedIn.files.splice(0);
+  const photos = sharedIn.files.splice(0);
+  // 1.108.0: two or more receipts go through the batch list, one at a time.
+  if (photos.length > 1 && typeof startBatchReceipts === "function") { startBatchReceipts(photos); return; }
+  const [first] = photos;
   if (first) { window.scanApplyTarget = null; await scanReceiptFromFile(first); }
+});
+document.getElementById("shared-in-bnpl")?.addEventListener("click", () => {
+  document.getElementById("shared-in-dialog")?.close();
+  const photos = sharedIn.files.splice(0);
+  if (photos.length && typeof openBnplRead === "function") openBnplRead(photos);
 });
 document.getElementById("shared-in-statement")?.addEventListener("click", () => {
   document.getElementById("shared-in-dialog")?.close();

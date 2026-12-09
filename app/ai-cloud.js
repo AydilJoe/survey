@@ -337,6 +337,57 @@ function aiCloudCheck(task, input, output) {
     }
     return matches.length ? { matches } : null;
   }
+  // 1.108.0 batch B. The server checked every figure against the text the
+  // phone sent; here shapes and closed lists again, so nothing else gets in.
+  if (task === "bnpl-read") {
+    const text = String((input && input.text) || "");
+    const out = {};
+    const prov = aiInList(output.provider, (input && input.providers) || []);
+    if (prov && aiWordsInText(prov, text)) out.provider = prov;
+    const plan = typeof output.plan === "string" ? aiWordsInText(output.plan.replace(/\d{4,}/g, " ").replace(/\s+/g, " ").trim().slice(0, 60), text) : null;
+    if (plan && /[a-z]/i.test(plan)) out.plan = plan;
+    for (const k of ["outstanding", "monthly"]) if (aiAmountInText(output[k], text)) out[k] = aiFiniteAmt(output[k]);
+    for (const k of ["monthsLeft", "totalMonths"]) {
+      const n = Number(output[k]);
+      if (Number.isInteger(n) && n >= 1 && n <= 120) out[k] = n;
+    }
+    if (typeof output.nextDue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.nextDue)) out.nextDue = output.nextDue;
+    return out.monthly || out.outstanding || out.monthsLeft ? out : null;
+  }
+  if (task === "fund-read") {
+    const text = String((input && input.text) || "");
+    const out = { fund: ["EPF", "ASB", "TH"].includes(output.fund) ? output.fund : "other" };
+    for (const k of ["balance", "dividend", "contributions"]) if (aiAmountInText(output[k], text)) out[k] = aiFiniteAmt(output[k]);
+    const rate = Number(output.rate);
+    if (Number.isFinite(rate) && rate > 0 && rate <= 20 && aiAmountInText(rate, text)) out.rate = aiRound2(rate);
+    const year = Number(output.year);
+    if (Number.isInteger(year) && year >= 2000 && year <= 2100 && text.includes(String(year))) out.year = year;
+    if (typeof output.asOf === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.asOf)) out.asOf = output.asOf;
+    return out.balance || out.dividend ? out : null;
+  }
+  if (task === "cat-pick") {
+    if (!Array.isArray(output.picks)) return null;
+    const ids = new Set(((input && input.items) || []).map((it) => it && String(it.id)));
+    const cats = ((input && input.categories) || []).filter((c) => String(c).toLowerCase() !== "others");
+    const done = new Set();
+    const picks = [];
+    for (const p of output.picks.slice(0, 40)) {
+      if (!p || !ids.has(String(p.id)) || done.has(String(p.id))) continue;
+      done.add(String(p.id));
+      const category = aiInList(p.category, cats);
+      if (!category) continue;
+      const row = { id: String(p.id), category };
+      const wallet = aiInList(p.wallet, (input && input.wallets) || []);
+      if (wallet) row.wallet = wallet;
+      picks.push(row);
+    }
+    return picks.length ? { picks } : null;
+  }
+  if (task === "recap-write") {
+    const text = typeof output.text === "string" ? output.text.replace(/\s+/g, " ").trim() : "";
+    const ok = typeof recapTextOk === "function" ? recapTextOk(text, String((input && input.facts) || "")) : false;
+    return ok ? { text } : null;
+  }
   if (task === "split-items") {
     if (!Array.isArray(output.items) || !output.items.length) return null;
     const items = output.items.filter((it) => it && typeof it.name === "string" && aiFiniteAmt(it.amount) !== null);
@@ -409,13 +460,18 @@ function aiTaskKind(task, input) {
   if (task === "split-match" || task === "split-items") return "split";
   if (task === "transfer-read") return "screenshot";
   if (task === "tax-match") return "tax";
+  // 1.108.0 batch B: each new kind of data asks once, on its own.
+  if (task === "bnpl-read") return "bnpl";
+  if (task === "fund-read") return "fund";
+  if (task === "cat-pick") return "category";
+  if (task === "recap-write") return "recap";
   return "payee";
 }
 
 function aiBuildRedactedPreview(task, redacted) {
   if (!redacted || typeof redacted !== "object") return "";
-  const items = Array.isArray(redacted.items) && task === "tax-match" ? redacted.items.map((it) => (it && it.text) || "").join("\n") : "";
-  const snippet = redacted.ocrText || redacted.text || redacted.sentence || redacted.question || redacted.lines || redacted.raw || redacted.sender || items || "";
+  const items = Array.isArray(redacted.items) && (task === "tax-match" || task === "cat-pick") ? redacted.items.map((it) => (it && it.text) || "").join("\n") : "";
+  const snippet = redacted.ocrText || redacted.text || redacted.sentence || redacted.question || redacted.lines || redacted.raw || redacted.sender || redacted.facts || items || "";
   const imgNote = redacted.image ? "[downscaled image <=1280px]\n" : "";
   return (imgNote + String(snippet).slice(0, 400)).trim() || task;
 }
@@ -635,6 +691,15 @@ const aiCloudCleanPayee = (raw, opts) => aiCloudRun("payee-clean", { raw: String
 const aiCloudKiraAsk = (input, opts) => aiCloudRun("kira-ask", input, opts);
 const aiCloudReadTransfer = (input, opts) => aiCloudRun("transfer-read", input, { overlay: true, ...(opts || {}) });
 const aiCloudTaxMatch = (input, opts) => aiCloudRun("tax-match", input, opts);
+const aiCloudReadBnpl = (input, opts) => aiCloudRun("bnpl-read", input, { overlay: true, ...(opts || {}) });
+const aiCloudReadFund = (input, opts) => aiCloudRun("fund-read", input, { overlay: true, ...(opts || {}) });
+const aiCloudPickCategories = (input, opts) => aiCloudRun("cat-pick", input, opts);
+const aiCloudWriteRecap = (input, opts) => aiCloudRun("recap-write", input, opts);
+// Has this kind of data been shown and agreed to once already? Automatic
+// (unasked) sends wait for it; a tap may ask.
+function aiKindPreviewed(task) {
+  return !!(typeof state !== "undefined" && state && state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds[aiTaskKind(task, null)]);
+}
 
 /* "Read again with Kira AI+" (1.108.0): a downscaled JPEG of a picture already
    on screen (an <img>, a canvas, a Blob / File or a data URL), at most
@@ -1531,6 +1596,11 @@ if (typeof window !== "undefined") {
   window.aiCloudKiraAsk = aiCloudKiraAsk;
   window.aiCloudReadTransfer = aiCloudReadTransfer;
   window.aiCloudTaxMatch = aiCloudTaxMatch;
+  window.aiCloudReadBnpl = aiCloudReadBnpl;
+  window.aiCloudReadFund = aiCloudReadFund;
+  window.aiCloudPickCategories = aiCloudPickCategories;
+  window.aiCloudWriteRecap = aiCloudWriteRecap;
+  window.aiKindPreviewed = aiKindPreviewed;
   window.aiCloudImage = aiCloudImage;
   window.aiRetryAllowed = aiRetryAllowed;
   window.pickPlayOffer = pickPlayOffer;

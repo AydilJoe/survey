@@ -549,7 +549,7 @@ function syncKiraHub() {
   const pills = document.querySelectorAll("#kira-hub-dialog [data-hub-pill]");
   pills.forEach((pill) => {
     const key = pill.dataset.hubPill;
-    const isAi = key === "loan" || key === "transfer" ? true : aiOn;
+    const isAi = key === "loan" || key === "transfer" || key === "bnpl" || key === "fund" ? true : key === "receipts" ? false : aiOn;
     pill.textContent = isAi ? tr("AI+") : tr("Local");
     pill.classList.toggle("is-local", !isAi);
   });
@@ -641,6 +641,21 @@ function initKiraHub() {
   bubbleEl("hub-doc-transfer")?.addEventListener("click", () => {
     closeKiraHub();
     if (typeof openTransferRead === "function") openTransferRead();
+  });
+
+  // 1.108.0 batch B: pay-later plans and fund statements (Kira AI+; Free
+  // gets the AI+ sheet), and several receipts at once (on the phone).
+  bubbleEl("hub-doc-bnpl")?.addEventListener("click", () => {
+    closeKiraHub();
+    if (typeof openBnplRead === "function") openBnplRead();
+  });
+  bubbleEl("hub-doc-fund")?.addEventListener("click", () => {
+    closeKiraHub();
+    if (typeof openFundRead === "function") openFundRead();
+  });
+  bubbleEl("hub-doc-receipts")?.addEventListener("click", () => {
+    closeKiraHub();
+    if (typeof openBatchReceipts === "function") openBatchReceipts();
   });
 
   bubbleEl("hub-doc-split")?.addEventListener("click", () => {

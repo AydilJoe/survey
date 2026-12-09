@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-2a8aa26a";
+const VERSION = "h-0e043a94";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=5effee6f",
-  "/app/script.js?v=59a5555c",
+  "/app/styles.css?v=d3196e55",
+  "/app/script.js?v=77030047",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=1bf2b4d4",
+  "/app/i18n-langs.js?v=08b52785",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=bee58776",
-  "/app/i18n-zh.js?v=d769604a",
+  "/app/i18n-ms.js?v=fd87dc87",
+  "/app/i18n-zh.js?v=04e50d23",
   "/app/i18n.js?v=e94f1821",
   "/app/native-feel.js?v=663032ad",
   "/app/drive-config.js?v=9aaf242d",
@@ -43,16 +43,16 @@ const SHELL = [
   "/app/tax-data.js?v=a4c433a4",
   "/app/tax-packs.js?v=75dd39d3",
   "/app/tax.js?v=c1f1df30",
-  "/app/statement.js?v=551961bf",
+  "/app/statement.js?v=806bd78b",
   "/app/wallets.js?v=39628be9",
-  "/app/recap.js?v=e4c2c931",
+  "/app/recap.js?v=9fb99d9d",
   // pdf.js (Apache-2.0) for statement import: injected only when a PDF is
   // picked, precached so it works offline like jsQR.
   "/app/vendor/pdfjs/pdf.min.js?v=978fd1b2",
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
   "/app/search.js?v=1d70bca5",
-  "/app/csv.js?v=440068c7",
+  "/app/csv.js?v=c89b029a",
   "/app/reports.js?v=6b3b772b",
   "/app/onboarding.js?v=780fa747",
   "/app/kira-seasons.js?v=84d7b80b",
@@ -62,11 +62,14 @@ const SHELL = [
   "/app/cloud.js?v=a5f0988a",
   "/app/capture.js?v=3af549e5",
   "/app/ai-redact.js?v=e6257012",
-  "/app/ai-cloud.js?v=fe6585dc",
+  "/app/ai-cloud.js?v=a34e5339",
   "/app/pro.js?v=67043695",
-  "/app/ocr.js?v=035ae8a8",
+  "/app/ocr.js?v=94345eef",
   "/app/transfer-read.js?v=58bf0490",
-  "/app/kira-bubble.js?v=2697b942",
+  "/app/cat-pick.js?v=c11a61cc",
+  "/app/doc-read.js?v=5959be02",
+  "/app/batch-capture.js?v=d624f166",
+  "/app/kira-bubble.js?v=8ae28be0",
   "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
   "/app/theme-boot.js?v=89313f86",
