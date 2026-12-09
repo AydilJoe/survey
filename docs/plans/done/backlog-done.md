@@ -2,6 +2,12 @@
 
 Moved out of `../backlog.md` on 20 Nov 2026. Completed plan files are in this folder too (`shorter-forms.md`, `statement-scans.md`).
 
+## Split ↔ wallets — done 9 Dec 2026
+
+1. **Pick "Where to pay you" from your wallets:** active bank / e-wallet wallets offered as rows in `splitRenderPayTo` with brand names filled from `walletBrands()` (only the account number or DuitNow ID is typed once), plus quick-add chips for un-added payable wallets; optional `walletId` stored on `state.split.payTo` and never leaked in share payloads.
+2. **Repayments land in a wallet:** `splitRecordRepayment` / `splitSettleFromPayment` default to the linked spend/bill's `walletId` (changeable via `Landed in` in the inline repayment panel and "I've paid" confirm sheet; bank-alert settlements in `acceptSplitMatch` prefer `walletForPkg(p.pkg)`). Normal splits tag `walletId` on the repayment + income row; recurring splits book a `walletMove` in (settlement, never income). Full CSV round-trip for `splitPayTo` and `split-repay` `wallet_id`.
+3. **Tidied "How to pay me" sheet:** 1 row + "Add another" instead of four empty rows, name field hidden behind `As {name} · change` when `state.split.me` is set, and a shorter hint.
+
 ## Translation clean-up: English built in script — shipped 1.64.2
 
 Audited every UI script (`script.js`, `split.js`, `drive-sync.js`, `icloud-sync.js`, `tax.js`, plus verified `split-recurring.js`, `statement.js`, `wallets.js`, `recap.js`, `investments.js`), routed ~250 remaining JS-built English UI strings (capture cards, install guide, Pro celebration & store errors, FX preview/status, CSV import/export, biometric/lock/restore errors, split errors/QR/panels/progress, Drive & iCloud statuses) through `tr()`/`trn()` with natural Malaysian Bahasa Melayu and Simplified Chinese rows, and closed the regression gap with `scripts/build-i18n.mjs --lint` + runtime Malay/Chinese DOM assertions in `tests/e2e.mjs`.

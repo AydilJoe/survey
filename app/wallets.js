@@ -184,8 +184,8 @@ function walletFlows(w, today) {
     } else if (m.from === w.id || m.to === w.id) {
       const other = walletById(m.from === w.id ? m.to : m.from);
       const label = m.from === w.id
-        ? (other ? tr("Moved to {name}", { name: other.name }) : tr("Moved out"))
-        : (other ? tr("Moved from {name}", { name: other.name }) : tr("Moved in"));
+        ? (other ? tr("Moved to {name}", { name: other.name }) : (m.note || tr("Moved out")))
+        : (other ? tr("Moved from {name}", { name: other.name }) : (m.note || tr("Moved in")));
       out.push({ date: m.date, amount: m.from === w.id ? -m.amount : m.amount, label, kind: "move", ref: m.id, at: m.createdAt });
     }
   }

@@ -120,13 +120,17 @@ function coerceSplitPayRows(raw) {
     if (rows.length >= SPLIT_PAY_MAX_ROWS) break;
     let label = "";
     let value = "";
-    if (Array.isArray(r)) { label = r[0]; value = r[1]; }
-    else if (r && typeof r === "object") { label = r.label; value = r.value; }
+    let walletId = "";
+    if (Array.isArray(r)) { label = r[0]; value = r[1]; walletId = r[2] || ""; }
+    else if (r && typeof r === "object") { label = r.label; value = r.value; walletId = r.walletId || ""; }
     else { value = r; }
     label = splitText(label, SPLIT_PAY_LABEL_MAX);
     value = splitText(value, SPLIT_PAY_VALUE_MAX);
+    walletId = typeof walletId === "string" ? walletId.trim().slice(0, 40) : "";
     if (!value) continue;
-    rows.push({ label, value });
+    const row = { label, value };
+    if (walletId) row.walletId = walletId;
+    rows.push(row);
   }
   return rows;
 }
@@ -135,7 +139,12 @@ function coerceSplitPerson(raw) {
   const p = raw && typeof raw === "object" ? raw : {};
   const repayments = (Array.isArray(p.repayments) ? p.repayments : [])
     .filter((r) => r && splitIsDate(r.date) && Number.isFinite(Number(r.amount)))
-    .map((r) => ({ date: r.date, amount: Math.max(0, Number(r.amount)) }))
+    .map((r) => {
+      const row = { date: r.date, amount: Math.max(0, Number(r.amount)) };
+      const wid = typeof r.walletId === "string" ? r.walletId.trim().slice(0, 40) : "";
+      if (wid) row.walletId = wid;
+      return row;
+    })
     .sort((a, b) => (a.date < b.date ? -1 : 1));
   const status = ["open", "settled", "cancelled"].includes(p.status) ? p.status : "open";
   return {
@@ -961,13 +970,41 @@ function splitMatchIncoming(parsed, candidates) {
   };
 }
 
+/* ---------- wallet links ---------- */
+
+// Active bank / e-wallet wallets offered in "Where to pay you".
+function splitPayableWallets() {
+  if (typeof activeWallets !== "function") return [];
+  return activeWallets().filter((w) => w.type === "bank" || w.type === "ewallet");
+}
+
+// Brand name from walletBrands() when linked, else the wallet's own name.
+function splitWalletPayLabel(w) {
+  if (!w) return "";
+  const b = typeof walletBrandById === "function" ? walletBrandById(w.provider) : null;
+  return splitText((b && b.name) || w.name, SPLIT_PAY_LABEL_MAX);
+}
+
+// Default wallet for a repayment: the wallet the linked spend or bill was paid from.
+function splitDefaultRepayWallet(rec) {
+  if (!rec || !rec.expenseId || typeof walletById !== "function") return "";
+  const spend = (state.dailyExpenses || []).find((e) => e.id === rec.expenseId);
+  if (spend && spend.walletId && walletById(spend.walletId)) return spend.walletId;
+  const bill = (state.expenses || []).find((e) => e.id === rec.expenseId);
+  if (bill && bill.walletId && walletById(bill.walletId)) return bill.walletId;
+  return "";
+}
+
 /* ---------- mutations ---------- */
 
 // A repayment is money that actually landed, so it books an income row dated
 // to the month it landed in — not a reduction of the original expense. The
 // expense stays whatever you really paid; that is the "truthful cash flow"
-// rule the whole feature hangs on.
-function splitRecordRepayment(personId, amount, dateISO) {
+// rule the whole feature hangs on. When a wallet is linked (defaulting to the
+// bill's own wallet), the money lands in that wallet too; for a recurring
+// split (where no income row is booked) it lands as a wallet move in, still a
+// settlement and never income.
+function splitRecordRepayment(personId, amount, dateISO, opts) {
   const found = splitFindPerson(personId);
   if (!found) return null;
   const { rec, person } = found;
@@ -976,7 +1013,15 @@ function splitRecordRepayment(personId, amount, dateISO) {
   const paid = splitRound2(Math.min(Math.max(0, Number(amount) || 0), remaining));
   if (paid <= 0) return null;
 
-  person.repayments.push({ date, amount: paid });
+  const rawWid = opts && Object.prototype.hasOwnProperty.call(opts, "walletId")
+    ? String(opts.walletId || "")
+    : splitDefaultRepayWallet(rec);
+  const wallet = rawWid && typeof walletById === "function" ? walletById(rawWid) : null;
+  const walletId = wallet ? wallet.id : "";
+
+  const repRow = { date, amount: paid };
+  if (walletId) repRow.walletId = walletId;
+  person.repayments.push(repRow);
   person.repayments.sort((a, b) => (a.date < b.date ? -1 : 1));
 
   // A month of a recurring split booked only your share, so their payment
@@ -996,7 +1041,13 @@ function splitRecordRepayment(personId, amount, dateISO) {
     note: `${person.name} · ${rec.title}`,
     splitPersonId: person.id,
   };
-  if (entry) state.income.push(entry);
+  let move = null;
+  if (entry) {
+    if (walletId) entry.walletId = walletId;
+    state.income.push(entry);
+  } else if (walletId && typeof walletMove === "function") {
+    move = walletMove("", walletId, paid, date, `${person.name} · ${rec.title}`);
+  }
 
   if (splitPersonRemaining(person) <= 0) {
     person.status = "settled";
@@ -1004,7 +1055,7 @@ function splitRecordRepayment(personId, amount, dateISO) {
   }
   if (typeof kiraBumpStat === "function") kiraBumpStat("splitsMatched");
   save();
-  return { record: rec, person, amount: paid, income: entry, recurring: !!recurring, settled: person.status === "settled" };
+  return { record: rec, person, amount: paid, income: entry, move, walletId, recurring: !!recurring, settled: person.status === "settled" };
 }
 
 /* Settling from a payment that actually landed — a matched bank notification
@@ -1015,14 +1066,14 @@ function splitRecordRepayment(personId, amount, dateISO) {
    sub-RM 1 remainder a rounded transfer leaves behind (RM 23 sent against
    RM 23.50 owed) — the IOU closes, but no phantom 50 sen is booked as income.
    Anything larger stays open and visibly part-paid. */
-function splitSettleFromPayment(personId, amount, dateISO) {
+function splitSettleFromPayment(personId, amount, dateISO, opts) {
   const found = splitFindPerson(personId);
   if (!found) return null;
   const { person } = found;
   const when = splitIsDate(dateISO) ? dateISO : todayISO();
   const remaining = splitPersonRemaining(person);
   const paid = splitRound2(Math.min(Math.max(0, Number(amount) || 0), remaining));
-  const res = splitRecordRepayment(personId, paid, when);
+  const res = splitRecordRepayment(personId, paid, when, opts);
   if (!res) return null;
   const left = splitPersonRemaining(person);
   let writtenOff = 0;
@@ -1815,12 +1866,16 @@ function splitComposeKeys() {
 
 function splitOpenCompose(opts) {
   const o = opts || {};
+  const formWallet = o.fromForm
+    ? (document.querySelector("#form-daily select[data-wallet-picker]")?.value || "")
+    : "";
   splitCompose = {
     mode: o.mode === "loan" ? "loan" : o.mode === "request" ? "request" : "split",
     // "equal" is the whole of Phase 1 and stays the default; "item" is the
     // Phase 2.5 tick-who-ate-what flow.
     method: o.method === "item" ? "item" : "equal",
     expenseId: o.expenseId || "",
+    walletId: typeof o.walletId === "string" ? o.walletId : formWallet,
     title: splitText(o.title, SPLIT_TITLE_MAX),
     date: splitIsDate(o.date) ? o.date : todayISO(),
     total: Number(o.total) > 0 ? splitRound2(o.total) : 0,
@@ -2563,6 +2618,7 @@ function splitLogPaidBill(c, record) {
     category: splitText(c.category, 40) || "Food",
     note: record.title,
   };
+  if (c.walletId && typeof walletById === "function" && walletById(c.walletId)) expense.walletId = c.walletId;
   state.dailyExpenses.push(expense);
   record.expenseId = expense.id;
   // A scanned bill keeps its photo for tax, like any other scanned spend.
@@ -3178,6 +3234,14 @@ function splitRenderPaidPrompt() {
 
   const meta = [rec.title, tr("paid {date}", { date: splitDayLabel(splitPaidPrompt.date) })];
   if (short > 0) meta.push(tr("{a} of {b} would still be owed", { a: fmtMoney(short), b: fmtMoney(remaining) }));
+  const hasWallets = typeof activeWallets === "function" && activeWallets().length > 0;
+  const defWallet = hasWallets ? splitDefaultRepayWallet(rec) : "";
+  const walletField = hasWallets && typeof walletOptions === "function"
+    ? `<label class="field">
+         <span>${tr("Landed in")}</span>
+         <select data-split-paid-wallet>${walletOptions(defWallet)}</select>
+       </label>`
+    : "";
 
   body.innerHTML = `
     <div class="split-paid-summary">
@@ -3185,6 +3249,7 @@ function splitRenderPaidPrompt() {
       <span class="split-paid-amount">${fmtMoney(amount)}</span>
     </div>
     <p class="split-paid-meta">${escapeHtml(meta.join(" · "))}</p>
+    ${walletField}
     <p class="hint">${tr("This is {name}'s word, not a bank confirmation. Check the money actually landed before you settle — nothing is recorded until you do.", { name: escapeHtml(splitPaidPrompt.from) })}</p>
     <div class="form-actions">
       <button type="button" class="ghost" data-action="split-paid-dismiss">Not yet</button>
@@ -3198,42 +3263,108 @@ function splitRenderPaidPrompt() {
 function splitConfirmPaid() {
   if (!splitPaidPrompt) return;
   const { personId, amount, date } = splitPaidPrompt;
+  const walletEl = document.querySelector("#split-paid-body [data-split-paid-wallet]");
   const claimed = splitFindPerson(personId);
   if (claimed && claimed.rec.relay) delete claimed.rec.relay.claims[personId];
-  const res = splitSettleFromPayment(personId, amount, date);
+  const res = splitSettleFromPayment(personId, amount, date, walletEl ? { walletId: walletEl.value } : undefined);
   splitPaidPrompt = null;
   splitCloseDialog(splitPaidDialogEl());
   if (typeof renderAll === "function") renderAll();
   if (!res) { toast(tr("That request is no longer open.")); return; }
   toast(res.settled
-    ? tr("{name} settled — {a} logged as income", { name: res.person.name, a: fmtMoney(res.amount) })
+    ? res.recurring
+      ? tr("{name} paid {a} · settled", { name: res.person.name, a: fmtMoney(res.amount) })
+      : tr("{name} settled — {a} logged as income", { name: res.person.name, a: fmtMoney(res.amount) })
     : tr("{a} recorded · {b} still owed", { a: fmtMoney(res.amount), b: fmtMoney(res.remaining) }));
 }
 
 /* ---------- "How to pay me" ---------- */
 
-function splitRenderPayTo() {
+// Transient draft while the "How to pay me" sheet is open.
+let splitPayToDraft = null;
+
+function splitSyncPayToDraft() {
   const body = document.getElementById("split-payto-body");
-  if (!body) return;
+  if (!body || !splitPayToDraft) return;
+  splitPayToDraft.rows = [...body.querySelectorAll(".split-payto-row")].map((row) => ({
+    label: row.querySelector("[data-payto-label]")?.value || "",
+    value: row.querySelector("[data-payto-value]")?.value || "",
+    walletId: row.dataset.walletId || "",
+  }));
+  const meEl = body.querySelector("[data-payto-me]");
+  if (meEl) splitPayToDraft.me = meEl.value;
+  const enEl = body.querySelector("[data-payto-enabled]");
+  if (enEl) splitPayToDraft.enabled = !!enEl.checked;
+}
+
+function splitRenderPayTo() {
   const s = splitState();
-  const rows = coerceSplitPayRows(s.payTo);
-  while (rows.length < SPLIT_PAY_MAX_ROWS) rows.push({ label: "", value: "" });
+  const saved = coerceSplitPayRows(s.payTo);
+  const payable = splitPayableWallets();
+  let rows;
+  if (saved.length) {
+    rows = saved.map((r) => ({ label: r.label, value: r.value, walletId: r.walletId || "" }));
+  } else if (payable.length) {
+    rows = payable.slice(0, SPLIT_PAY_MAX_ROWS).map((w) => ({
+      label: splitWalletPayLabel(w),
+      value: "",
+      walletId: w.id,
+    }));
+  } else {
+    rows = [{ label: "", value: "", walletId: "" }];
+  }
+  const myName = splitText(s.me, SPLIT_NAME_MAX);
+  splitPayToDraft = {
+    rows,
+    me: myName,
+    askMe: !myName,
+    enabled: !!s.payToEnabled,
+  };
+  splitPaintPayTo();
+}
+
+function splitPaintPayTo() {
+  const body = document.getElementById("split-payto-body");
+  if (!body || !splitPayToDraft) return;
+  const s = splitState();
+  const d = splitPayToDraft;
+  const rows = d.rows.slice(0, SPLIT_PAY_MAX_ROWS);
+  if (!rows.length) rows.push({ label: "", value: "", walletId: "" });
+  const myName = splitText(d.me, SPLIT_NAME_MAX);
+  const nameField = d.askMe || !myName
+    ? `<label class="field">
+         <span>${tr("Your name (shown on the request)")}</span>
+         <input type="text" data-payto-me value="${escapeHtml(d.me)}" maxlength="${SPLIT_NAME_MAX}" placeholder="e.g. Aydil" />
+       </label>`
+    : `<p class="hint split-share-as">${tr("As {name}", { name: escapeHtml(myName) })} · <button type="button" class="hint-link" data-action="split-payto-me-edit">${tr("change")}</button></p>`;
+
+  const usedWalletIds = new Set(rows.map((r) => r.walletId).filter(Boolean));
+  const usedLabels = new Set(rows.map((r) => r.label.trim().toLowerCase()).filter(Boolean));
+  const singleBlank = rows.length === 1 && !rows[0].label.trim() && !rows[0].value.trim();
+  const canAddMore = rows.length < SPLIT_PAY_MAX_ROWS || singleBlank;
+  const walletChips = canAddMore
+    ? splitPayableWallets().filter((w) => !usedWalletIds.has(w.id) && !usedLabels.has(splitWalletPayLabel(w).toLowerCase()))
+    : [];
+
   body.innerHTML = `
-    <p class="hint">Shown to whoever you send a request to, so they can pay you in their own banking app. Duitful never moves money and never generates a DuitNow QR — this is text, nothing more.</p>
-    <label class="field">
-      <span>${tr("Your name (shown on the request)")}</span>
-      <input type="text" data-payto-me value="${escapeHtml(s.me)}" maxlength="${SPLIT_NAME_MAX}" placeholder="e.g. Aydil" />
-    </label>
+    <p class="hint">Shown on requests you send so friends can pay you in their own banking app. Text only — Duitful never moves money.</p>
+    ${nameField}
     <span class="split-people-label">Where to pay you</span>
     <div class="split-payto-rows">
-      ${rows.slice(0, SPLIT_PAY_MAX_ROWS).map((r, i) => `
-        <div class="split-payto-row" data-index="${i}">
+      ${rows.map((r, i) => `
+        <div class="split-payto-row" data-index="${i}"${r.walletId ? ` data-wallet-id="${escapeHtml(r.walletId)}"` : ""}>
           <input type="text" data-payto-label value="${escapeHtml(r.label)}" maxlength="${SPLIT_PAY_LABEL_MAX}" placeholder="DuitNow" aria-label="${escapeHtml(tr("Bank or DuitNow ({n})", { n: i + 1 }))}" />
-          <input type="text" data-payto-value value="${escapeHtml(r.value)}" maxlength="${SPLIT_PAY_VALUE_MAX}" placeholder="012-3456789" inputmode="text" aria-label="${escapeHtml(tr("Account number or ID ({n})", { n: i + 1 }))}" />
+          <input type="text" data-payto-value value="${escapeHtml(r.value)}" maxlength="${SPLIT_PAY_VALUE_MAX}" placeholder="${escapeHtml(r.walletId ? tr("Account number or DuitNow ID") : "012-3456789")}" inputmode="text" aria-label="${escapeHtml(tr("Account number or ID ({n})", { n: i + 1 }))}" />
+          ${rows.length > 1 ? `<button type="button" class="ghost icon-btn split-payto-remove" data-action="split-payto-remove" data-index="${i}" aria-label="${escapeHtml(tr("Remove row"))}">✕</button>` : ""}
         </div>`).join("")}
     </div>
+    ${walletChips.length ? `
+      <div class="split-payto-wallets" aria-label="${escapeHtml(tr("From your wallets"))}">
+        ${walletChips.map((w) => `<button type="button" class="ghost split-payto-wallet-chip" data-action="split-payto-pick-wallet" data-wallet-id="${escapeHtml(w.id)}">+ ${escapeHtml(splitWalletPayLabel(w))}</button>`).join("")}
+      </div>` : ""}
+    ${rows.length < SPLIT_PAY_MAX_ROWS ? `<div class="split-payto-add-row"><button type="button" class="hint-link" data-action="split-payto-add">+ ${tr("Add another")}</button></div>` : ""}
     <label class="field toggle-field">
-      <input type="checkbox" data-payto-enabled${s.payToEnabled ? " checked" : ""} />
+      <input type="checkbox" data-payto-enabled${d.enabled ? " checked" : ""} />
       <span>Include these in the requests I send</span>
     </label>
     ${s.payTo.length ? `<div class="split-payto-preview">${splitPayRowsHtml(s.payTo, { compact: true })}</div>` : ""}
@@ -3248,13 +3379,16 @@ function splitSavePayTo() {
   const body = document.getElementById("split-payto-body");
   if (!body) return;
   const s = splitState();
-  const rows = [...body.querySelectorAll(".split-payto-row")].map((row) => [
-    row.querySelector("[data-payto-label]")?.value || "",
-    row.querySelector("[data-payto-value]")?.value || "",
-  ]);
+  const rows = [...body.querySelectorAll(".split-payto-row")].map((row) => ({
+    label: row.querySelector("[data-payto-label]")?.value || "",
+    value: row.querySelector("[data-payto-value]")?.value || "",
+    walletId: row.dataset.walletId || "",
+  }));
   s.payTo = coerceSplitPayRows(rows);
   s.payToEnabled = !!body.querySelector("[data-payto-enabled]")?.checked;
-  s.me = splitText(body.querySelector("[data-payto-me]")?.value, SPLIT_NAME_MAX);
+  const meEl = body.querySelector("[data-payto-me]");
+  if (meEl) s.me = splitText(meEl.value, SPLIT_NAME_MAX);
+  splitPayToDraft = null;
   save();
   splitCloseDialog(splitPayToDialogEl());
   if (typeof renderAll === "function") renderAll();
@@ -3435,6 +3569,14 @@ function splitPanelHtml(kind, id, person, rec) {
   const panel = splitOpenPanel.panel;
   if (kind === "out" && panel === "repay") {
     const remaining = splitPersonRemaining(person);
+    const hasWallets = typeof activeWallets === "function" && activeWallets().length > 0;
+    const defWallet = hasWallets ? splitDefaultRepayWallet(rec) : "";
+    const walletField = hasWallets && typeof walletOptions === "function"
+      ? `<label class="field">
+           <span>${tr("Landed in")}</span>
+           <select data-split-input="repay-wallet" data-id="${id}">${walletOptions(defWallet)}</select>
+         </label>`
+      : "";
     return `
       <div class="split-panel">
         <div class="grid-2">
@@ -3447,6 +3589,7 @@ function splitPanelHtml(kind, id, person, rec) {
             <input type="date" data-split-input="repay-date" data-id="${id}" value="${todayISO()}" />
           </label>
         </div>
+        ${walletField}
         <div class="button-row">
           <button type="button" class="primary" data-action="split-repay-save" data-id="${id}">Record</button>
           <button type="button" class="ghost" data-action="split-panel-close" data-id="${id}">Cancel</button>
@@ -3839,9 +3982,52 @@ document.addEventListener("click", (e) => {
     splitRenderPayTo();
     splitShowDialog(splitPayToDialogEl());
   } else if (action === "split-payto-cancel") {
+    splitPayToDraft = null;
     splitCloseDialog(splitPayToDialogEl());
   } else if (action === "split-payto-save") {
     splitSavePayTo();
+  } else if (action === "split-payto-me-edit") {
+    splitSyncPayToDraft();
+    if (splitPayToDraft) {
+      splitPayToDraft.askMe = true;
+      splitPaintPayTo();
+      document.querySelector("#split-payto-body [data-payto-me]")?.focus();
+    }
+  } else if (action === "split-payto-add") {
+    splitSyncPayToDraft();
+    if (splitPayToDraft && splitPayToDraft.rows.length < SPLIT_PAY_MAX_ROWS) {
+      splitPayToDraft.rows.push({ label: "", value: "", walletId: "" });
+      splitPaintPayTo();
+      const labels = document.querySelectorAll("#split-payto-body [data-payto-label]");
+      labels[labels.length - 1]?.focus();
+    }
+  } else if (action === "split-payto-pick-wallet") {
+    splitSyncPayToDraft();
+    const wid = btn.dataset.walletId || "";
+    const w = typeof walletById === "function" ? walletById(wid) : null;
+    if (splitPayToDraft && w) {
+      const r0 = splitPayToDraft.rows[0];
+      let focusIdx;
+      if (splitPayToDraft.rows.length === 1 && r0 && !r0.label.trim() && !r0.value.trim()) {
+        splitPayToDraft.rows[0] = { label: splitWalletPayLabel(w), value: "", walletId: w.id };
+        focusIdx = 0;
+      } else if (splitPayToDraft.rows.length < SPLIT_PAY_MAX_ROWS) {
+        splitPayToDraft.rows.push({ label: splitWalletPayLabel(w), value: "", walletId: w.id });
+        focusIdx = splitPayToDraft.rows.length - 1;
+      }
+      if (focusIdx != null) {
+        splitPaintPayTo();
+        document.querySelectorAll("#split-payto-body [data-payto-value]")[focusIdx]?.focus();
+      }
+    }
+  } else if (action === "split-payto-remove") {
+    splitSyncPayToDraft();
+    const idx = Number(btn.dataset.index);
+    if (splitPayToDraft && Number.isInteger(idx) && idx >= 0 && idx < splitPayToDraft.rows.length) {
+      splitPayToDraft.rows.splice(idx, 1);
+      if (!splitPayToDraft.rows.length) splitPayToDraft.rows.push({ label: "", value: "", walletId: "" });
+      splitPaintPayTo();
+    }
   } else if (action === "split-copy-value") {
     // Copies the VALUE only — the account number, never the bank name — so
     // pasting into a banking app needs no trimming.
@@ -3894,16 +4080,21 @@ document.addEventListener("click", (e) => {
     const found = splitFindPerson(id);
     const res = found ? splitRecordRepayment(id, splitPersonRemaining(found.person), todayISO()) : null;
     if (typeof renderAll === "function") renderAll();
-    if (res) toast(tr("{name} settled — {a} logged as income", { name: res.person.name, a: fmtMoney(res.amount) }));
+    if (res) {
+      toast(res.recurring
+        ? tr("{name} paid {a} · settled", { name: res.person.name, a: fmtMoney(res.amount) })
+        : tr("{name} settled — {a} logged as income", { name: res.person.name, a: fmtMoney(res.amount) }));
+    }
   } else if (action === "split-repay-save") {
     const input = splitPanelInput(id, "repay");
     const dateEl = splitPanelInput(id, "repay-date");
+    const walletEl = splitPanelInput(id, "repay-wallet");
     const amount = Number(input && input.value);
     if (!input || !Number.isFinite(amount) || amount <= 0) {
       if (input) { input.value = ""; input.placeholder = tr("Enter a positive amount"); input.focus(); }
       return;
     }
-    const res = splitRecordRepayment(id, amount, dateEl && dateEl.value);
+    const res = splitRecordRepayment(id, amount, dateEl && dateEl.value, walletEl ? { walletId: walletEl.value } : undefined);
     splitOpenPanel = null;
     if (typeof renderAll === "function") renderAll();
     if (res) {

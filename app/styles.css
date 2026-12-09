@@ -6797,6 +6797,27 @@ body.private .recap-text {
   gap: 0.4rem;
   margin-bottom: 0.5rem;
 }
+.split-payto-remove {
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+.split-payto-wallets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+.split-payto-wallet-chip {
+  font-size: 0.82rem;
+  padding: 0.3rem 0.65rem;
+  min-height: 36px;
+  border-radius: 999px;
+}
+.split-payto-add-row {
+  margin-bottom: 0.5rem;
+}
 .split-payto-preview { margin-bottom: 0.5rem; }
 .split-share-hint { margin-top: 0.3rem; }
 .split-share-actions {

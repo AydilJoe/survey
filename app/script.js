@@ -5292,8 +5292,9 @@ function pendingSplitMatchHtml(p) {
 function acceptSplitMatch(pendingId, personId) {
   const p = (state.pendingTxns || []).find((x) => x.id === pendingId);
   if (!p) return;
+  const pkgW = typeof walletForPkg === "function" ? walletForPkg(p.pkg) : null;
   const res = typeof splitSettleFromPayment === "function"
-    ? splitSettleFromPayment(personId, p.amount, todayISO())
+    ? splitSettleFromPayment(personId, p.amount, todayISO(), pkgW ? { walletId: pkgW.id } : undefined)
     : null;
   state.pendingTxns = state.pendingTxns.filter((x) => x.id !== pendingId);
   save();
