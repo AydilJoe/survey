@@ -11,6 +11,8 @@ const TASKS = Object.freeze({
   "split-items": require("./split-items"),
   "payee-clean": require("./payee-clean"),
   "kira-ask": require("./kira-ask"),
+  "transfer-read": require("./transfer-read"),
+  "tax-match": require("./tax-match"),
 });
 
 function getTask(name) {

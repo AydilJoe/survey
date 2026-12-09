@@ -213,7 +213,7 @@ The app **never** sends a prompt to the server. It sends `{ task, input }` to `P
 5. **Timeouts & failures:** Each task has a timeout. A timeout, invalid JSON, or failed check returns `null` and consumes **no quota**.
 6. **Tests (e2e):** Run every task through the real `api/ai.js` handler in memory (like `RELAY_MEMORY=1`) with a stubbed Gemini client: valid output, invalid output (dropped), unknown task (`400`), oversize/unknown input (`400`), redaction, quota fallback, pairing (including 4th-device replace), entitlement (`state.pro || aiSubIsActive()`), and "nothing sent when AI+ is off".
 
-### Task registry (all 13 tasks — new tasks must be added here before any code)
+### Task registry (all 15 tasks — new tasks must be added here before any code)
 
 | Task | Phase | Input (after on-device redaction) | Output (JSON only) | Checks | Bucket |
 |---|---|---|---|---|---|
@@ -225,6 +225,8 @@ The app **never** sends a prompt to the server. It sends `{ task, input }` to `P
 | `split-match` | v1 | alert sender name + alert amount + open splits `[{id, first name, amount}]` | `{ splitId \| null }` | amount equals that split's amount exactly; shown as *"Looks like Ali's share — Yes / No"* | `text` |
 | `split-items` | v1 | receipt item lines (text) + printed subtotal | `{ items[{name, qty, amount}] }` | amounts sum to printed subtotal, otherwise `"Check"` and keep raw lines | `text` |
 | `payee-clean` | v1 | one raw payee or description `<= 120` chars | `{ payee }` | words of `payee` appear in the input | `text` |
+| `transfer-read` | 1.108.0 | one bank / e-wallet transfer or payment screenshot `<= 1280px` + brand names + category list | `{ amount, direction?, counterparty?, date?, provider?, category? }` | the model transcribes the screenshot (`text`, never returned); the amount must be in that transcription or there is no answer; counterparty words in it with account / reference numbers stripped; provider and category from the lists; the app shows a confirm card, nothing books without Save | `scan` |
+| `tax-match` | 1.108.0 | up to 8 spends `{id, text}` (note + category only, no amounts) + that year's `TAX_AI_NAMES` | `{ matches[{id, relief}] }` | relief exactly one of the names or `""`; ids from input; iPhone + web only (Android uses the phone's model); cached in `state.tax.aiMatch` with `s:"cloud"`; nothing claimed without Yes | `text` |
 | `ask-filter` | post-v1 | question `<= 200` chars + category, wallet, payee-group, and month lists | `{ filter{ kind, categories?, wallets?, payeeContains?, from?, to? }, measure: "sum" \| "count" \| "list" }` | every value from lists or a date range; **the phone runs the filter on the vault and does the maths**; answer screen shows the filter used | `text` |
 | `bills-spot` | post-v1 | statement rows (desc + amount + date only, no balances) | `{ bills[{payee, amount, day, rowIds[]}] }` | rows exist and repeat month to month in input; offered as Monthly bills for user to tick | `text` |
 | `relief-match` | post-v1 | one receipt (OCR text) + that year's `TAX_AI_NAMES` | `{ relief \| null }` | relief from list; amount is the entry's, never the AI's (same as `taxAiMatchRun`) | `text` |
