@@ -55,8 +55,7 @@ paid from Maybank leaves that wallet short by whatever friends paid back.
    (the linked spend's `walletId`), changeable; a wallet move in, still a
    settlement, never income; CSV round-trip.
 3. **Tidy the sheet:** one row + "Add another" instead of four empty rows,
-   the name field only while `state.split.me` is empty, translate the hint /
-   "Where to pay you" / "Include these…" lines (currently English in MS/ZH).
+   the name field only while `state.split.me` is empty, a shorter hint.
 
 ### Owner decisions
 
