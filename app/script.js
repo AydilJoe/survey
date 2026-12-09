@@ -6695,7 +6695,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
     } else if (from !== name) {
       window.scrollTo({ top: tabScrollY[name] || 0, behavior: "instant" });
     }
-    if (from !== name && e && e.isTrusted && typeof kiraHaptic === "function") kiraHaptic(8, "LIGHT");
+    if (from !== name && e && e.isTrusted && typeof nfHaptic === "function") nfHaptic(8);
     if (name === "reports") renderReports();
   });
 });
@@ -8457,7 +8457,7 @@ $("#btn-clear").addEventListener("click", async () => {
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
   "1.107.0": [
-    "<strong>Swipe a sheet away</strong> — Drag any sheet down to close it, the way you would in other phone apps.",
+    "<strong>Swipe a sheet away</strong> — On your phone, drag a sheet down to close it, the way you would in other phone apps.",
     "<strong>Comes back where you left it</strong> — Home, Monthly, Debts and Savings remember how far you scrolled.",
     "<strong>Feels more like a phone app</strong> — Messages pop up as a bar near the bottom with Undo on the side, taps no longer leave buttons lit, and the page no longer bounces or selects text when you hold a card.",
   ],

@@ -13770,7 +13770,8 @@ html.is-native img,
 html.is-native svg { -webkit-touch-callout: none; -webkit-user-drag: none; }
 
 /* iPhone zooms into any field under 16px when it gets focus. */
-html.is-ios :is(.stmt-meta select, .stmt-bal input, #capture-share-dialog textarea) { font-size: 16px; }
+html.is-ios :is(.stmt-meta select, .stmt-bal input, .stmt-amt-in, #capture-share-dialog textarea, .tax-rules-dialog textarea,
+  .pro-refer-claim-row input, .tax-pack-select, .scan-dialog .scan-items input, select.voice-chip) { font-size: 16px; }
 
 /* Number fields: the phone's number pad, no desktop spinner arrows. */
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -13793,10 +13794,9 @@ select {
   background-size: 0.26rem 0.26rem, 0.26rem 0.26rem;
 }
 select:disabled { opacity: 0.6; }
-select:not(.currency-picker):not(.voice-chip):not([multiple]),
+select:where(:not(.currency-picker):not(.voice-chip):not([multiple])),
 input[type="date"],
 input[type="month"] { min-height: 2.75rem; }
-.stmt-meta select { min-height: 32px; }
 input[type="date"],
 input[type="month"] { text-align: start; line-height: 1.25; }
 input[type="date"]::-webkit-date-and-time-value,
@@ -13889,11 +13889,7 @@ html.is-android #form-focus-scrim { -webkit-backdrop-filter: none; backdrop-filt
 html.is-android .kira-bubble,
 html.is-android .radial-dot { -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (max-width: 999px) {
-  html.is-android .tabs {
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    background: color-mix(in srgb, var(--stage) 96%, transparent);
-  }
+  html.is-android .tabs { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 }
 
 /* Swipe down to close a sheet: the sheet follows the finger, then either

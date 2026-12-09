@@ -50,6 +50,12 @@ const nfDialogStack = [];
     if (typeof orig !== "function") continue;
     proto[name] = function nfOpen(...args) {
       const r = orig.apply(this, args);
+      // Swipe to close listens on the sheet itself (not the page), so the
+      // page's own scrolling never waits for a non-passive listener.
+      if (this.classList && this.classList.contains("edit-dialog") && !this.nfSwipeBound) {
+        this.nfSwipeBound = true;
+        this.addEventListener("touchmove", (e) => nfSwipeMove(e), { passive: false });
+      }
       const i = nfDialogStack.indexOf(this);
       if (i >= 0) nfDialogStack.splice(i, 1);
       nfDialogStack.push(this);
@@ -275,6 +281,9 @@ function nfSwipeMove(e) {
   const t = e.touches[0];
   const dx = t.clientX - s.x0, dy = t.clientY - s.y0;
   if (!s.on) {
+    // Down and mostly vertical: hold the WebView's own scroll / bounce from
+    // the first pixel, or later moves stop being cancelable.
+    if (dy > 0 && Math.abs(dy) >= Math.abs(dx) && e.cancelable) e.preventDefault();
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
     // Up, or more sideways than down: not ours (scroll, a slider, a row).
     if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { nfSwipe = null; return; }
@@ -311,7 +320,7 @@ function nfSwipeFinish(dlg, dy, velocity) {
     setTimeout(() => nfSwipeReset(dlg), 240);
   };
   if (!nfSwipeDecision(dy, height, velocity)) { springBack(); return "back"; }
-  if (typeof kiraHaptic === "function") kiraHaptic(10, "LIGHT");
+  nfHaptic(10);
   if (nfReduceMotion()) {
     if (!nfDismissSheet(dlg)) nfSwipeReset(dlg);
     else nfSwipeReset(dlg);
@@ -329,7 +338,6 @@ function nfSwipeFinish(dlg, dy, velocity) {
 
 (function nfBindSwipe() {
   document.addEventListener("touchstart", nfSwipeStart, { passive: true });
-  document.addEventListener("touchmove", nfSwipeMove, { passive: false });
   document.addEventListener("touchend", nfSwipeEnd, { passive: true });
   document.addEventListener("touchcancel", () => {
     const s = nfSwipe; nfSwipe = null;
@@ -341,10 +349,15 @@ function nfSwipeFinish(dlg, dy, velocity) {
 
 /* ---------- Light haptics (1.107.0) ---------- */
 
-// Only real taps (the tour, deep links and tests click in code) and only
+// Only in the phone shells (a browser would buzz through navigator.vibrate),
+// only real taps (the tour, deep links and tests click in code), and only
 // through kiraHaptic, so Settings → Haptics turns every one of them off.
+function nfHaptic(ms, style) {
+  if (!document.documentElement.classList.contains("is-native")) return;
+  if (typeof kiraHaptic === "function") kiraHaptic(ms, style || "LIGHT");
+}
 (function nfBindHaptics() {
-  const buzz = (ms, style) => { if (typeof kiraHaptic === "function") kiraHaptic(ms, style || "LIGHT"); };
+  const buzz = nfHaptic;
   document.addEventListener("change", (e) => {
     const el = e.target;
     if (!e.isTrusted || !(el instanceof HTMLInputElement)) return;
@@ -359,7 +372,7 @@ function nfSwipeFinish(dlg, dy, velocity) {
   }, true);
   // A saved form: a light tap, unless the save already played its own.
   document.addEventListener("submit", (e) => {
-    if (!e.isTrusted) return;
+    if (!e.isTrusted || !(e.target instanceof Element) || !e.target.closest("main, dialog.edit-dialog")) return;
     const at = Date.now();
     setTimeout(() => { if (!(window.kiraSaveFeedbackAt >= at)) buzz(10); }, 0);
   }, true);

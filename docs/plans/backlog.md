@@ -156,7 +156,7 @@ existed (`animatePanels` in `switchTab`'s click handler). `1.107.0` shipped
    swipe-to-close (radial pick already had one), all through `kiraHaptic`.
 9. ~~**Scroll position lost per tab:**~~ shipped `1.107.0` (`tabScrollY`).
 10. ~~**Edge bounce / glow:**~~ shipped `1.107.0` (`html.is-native`).
-11. ~~**No `text-size-adjust`:**~~ shipped `1.107.0`, plus 16px fields on iOS.
+11. ~~**No `text-size-adjust`:**~~ shipped `1.107.0` (stops font boosting; Android WebView `textZoom` still follows the system font scale), plus 16px fields on iOS.
 12. ~~**Number fields (54):**~~ shipped `1.107.0`: no spinners; signed fields
     lost `inputmode="decimal"` (no minus key on iPhone's decimal pad).
 13. **13 `target="_blank"` links** open the browser → deferred: Capacitor
