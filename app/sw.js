@@ -15,27 +15,27 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-fc00eaba";
+const VERSION = "h-10aecdb2";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=d3196e55",
-  "/app/script.js?v=77030047",
+  "/app/styles.css?v=e45f5df8",
+  "/app/script.js?v=382e1be8",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=08b52785",
+  "/app/i18n-langs.js?v=bcb68f01",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=fd87dc87",
-  "/app/i18n-zh.js?v=04e50d23",
+  "/app/i18n-ms.js?v=0181f2ff",
+  "/app/i18n-zh.js?v=9d749c36",
   "/app/i18n.js?v=e94f1821",
   "/app/native-feel.js?v=663032ad",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
   "/app/icloud-sync.js?v=90136797",
   "/app/investments.js?v=3bee0b61",
-  "/app/split.js?v=a126f80b",
+  "/app/split.js?v=0bdc4c4e",
   "/app/split-recurring.js?v=4d0413ce",
   "/app/receipt-extract.js?v=20e13371",
   "/app/region.js?v=a54b250e",
@@ -44,7 +44,7 @@ const SHELL = [
   "/app/tax-packs.js?v=75dd39d3",
   "/app/tax.js?v=c1f1df30",
   "/app/statement.js?v=806bd78b",
-  "/app/wallets.js?v=39628be9",
+  "/app/wallets.js?v=07a938a3",
   "/app/recap.js?v=9fb99d9d",
   // pdf.js (Apache-2.0) for statement import: injected only when a PDF is
   // picked, precached so it works offline like jsQR.
@@ -52,7 +52,7 @@ const SHELL = [
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
   "/app/search.js?v=1d70bca5",
-  "/app/csv.js?v=c89b029a",
+  "/app/csv.js?v=d7501dd6",
   "/app/reports.js?v=6b3b772b",
   "/app/onboarding.js?v=780fa747",
   "/app/kira-seasons.js?v=84d7b80b",

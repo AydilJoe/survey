@@ -177,7 +177,7 @@ function toCSV() {
   // account numbers and a CSV backup is the one file users hand around.
   if (typeof splitState === "function") {
     const SP0 = HEADER.indexOf("split_id");
-    const splitRow = (type, cols, sp) => {
+    const splitRow = (type, cols, sp, walletEntry) => {
       const row = Array(W).fill("");
       row[0] = type;
       row[1] = cols.name ?? "";
@@ -186,6 +186,7 @@ function toCSV() {
       row[7] = cols.category ?? "";
       row[8] = cols.note ?? "";
       for (let k = 0; k < sp.length; k++) row[SP0 + k] = sp[k];
+      if (walletEntry) withWallet(row, walletEntry);
       rows.push(row);
     };
     const sp = splitState();
@@ -201,7 +202,7 @@ function toCSV() {
         for (const r of p.repayments || []) {
           splitRow("split-repay", { amount: r.amount, date: r.date }, [
             p.id, "", "", "", "", "", "out",
-          ]);
+          ], r.walletId ? r : null);
         }
       }
     }
@@ -216,7 +217,7 @@ function toCSV() {
     }
     const payRows = typeof coerceSplitPayRows === "function" ? coerceSplitPayRows(sp.payTo) : [];
     for (let i = 0; i < payRows.length; i++) {
-      rows.push(blank(["setting", `splitPayTo${i + 1}`, `${payRows[i].label}|${payRows[i].value}`]));
+      rows.push(withWallet(blank(["setting", `splitPayTo${i + 1}`, `${payRows[i].label}|${payRows[i].value}`]), payRows[i]));
     }
     rows.push(blank(["setting", "splitPayToEnabled", sp.payToEnabled ? "Y" : "N"]));
     if (sp.me) rows.push(blank(["setting", "splitMe", sp.me]));
@@ -914,10 +915,12 @@ function fromCSV(text) {
         // somehow contains one survives intact.
         const at = raw.indexOf("|");
         const slot = Number(key.replace("splitpayto", "")) || splitPayLines.length + 1;
+        const wid = cellAt(row, iWalletId);
         splitPayLines.push({
           slot,
           label: at >= 0 ? raw.slice(0, at) : "",
           value: at >= 0 ? raw.slice(at + 1) : raw,
+          ...(wid ? { walletId: wid } : {}),
         });
       }
     } else if (type === "split-out" || type === "split-in" || type === "split-repay") {
@@ -929,7 +932,10 @@ function fromCSV(text) {
       if (type === "split-repay") {
         if (!splitId || !Number.isFinite(amount) || !isValidDate(rowDate)) continue;
         if (!splitRepayById.has(splitId)) splitRepayById.set(splitId, []);
-        splitRepayById.get(splitId).push({ date: rowDate, amount });
+        const rep = { date: rowDate, amount };
+        const wid = cellAt(row, iWalletId);
+        if (wid) rep.walletId = wid;
+        splitRepayById.get(splitId).push(rep);
         continue;
       }
       if (type === "split-in") {
@@ -1137,7 +1143,7 @@ function fromCSV(text) {
     }
     next.split.payTo = splitPayLines
       .sort((a, b) => a.slot - b.slot)
-      .map((r) => [r.label, r.value]);
+      .map((r) => (r.walletId ? { label: r.label, value: r.value, walletId: r.walletId } : [r.label, r.value]));
     next.split.payToEnabled = splitPayEnabled;
     next.split.me = splitMe;
     next.split.relayOff = splitRelayOff;
@@ -1159,6 +1165,14 @@ function fromCSV(text) {
     const ids = new Set(next.wallets.map((w) => w.id));
     for (const list of [next.income, next.expenses, next.dailyExpenses]) {
       for (const e of list) if (e.walletId && !ids.has(e.walletId)) delete e.walletId;
+    }
+    if (next.split) {
+      for (const p of next.split.payTo || []) if (p.walletId && !ids.has(p.walletId)) delete p.walletId;
+      for (const rec of next.split.out || []) {
+        for (const person of rec.people || []) {
+          for (const r of person.repayments || []) if (r.walletId && !ids.has(r.walletId)) delete r.walletId;
+        }
+      }
     }
     next.walletMoves = coerceWalletMoves(walletMoveRows.map((m) => ({
       ...m, from: ids.has(m.from) ? m.from : "", to: ids.has(m.to) ? m.to : "",

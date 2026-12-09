@@ -24793,6 +24793,195 @@ check('the brand catalogue makes no network calls at all',
   await dCtx.close();
 }
 
+// =========================================================================
+// Split ↔ wallets: pick "Where to pay you" from wallets, tidied sheet,
+// repayments land in a wallet (normal + recurring), and CSV round-trip.
+// =========================================================================
+{
+  const swCtx = await b.newContext({ viewport: { width: 360, height: 800 } });
+  const swPage = await swCtx.newPage();
+  const swErr = [];
+  swPage.on('pageerror', (e) => swErr.push(e.message));
+  await swPage.addInitScript(() => { window.DUITFUL_CONFIRM = 'native'; window.DUITFUL_SETUP = false; });
+  await swPage.goto(`${BASE}/app/index.html`);
+  await swPage.waitForTimeout(500);
+  await swPage.click('#btn-start-open');
+  await swPage.waitForTimeout(1200);
+
+  const sw = await swPage.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const out = {};
+    const s = splitState();
+    s.me = ''; s.payTo = []; s.payToEnabled = false;
+    state.wallets = []; state.walletMoves = [];
+    save();
+
+    // 1) No wallets, no name: 1 empty row + Add another, name input visible, shorter hint.
+    splitRenderPayTo();
+    splitShowDialog(document.getElementById('split-payto-dialog'));
+    await wait(40);
+    out.emptyRows = document.querySelectorAll('#split-payto-body .split-payto-row').length;
+    out.hasAddBtn = !!document.querySelector('#split-payto-body [data-action="split-payto-add"]');
+    out.hasMeInputWhenEmpty = !!document.querySelector('#split-payto-body [data-payto-me]');
+    out.paytoFits360 = document.getElementById('split-payto-dialog').scrollWidth <= document.getElementById('split-payto-dialog').clientWidth + 1;
+    document.querySelector('#split-payto-body [data-action="split-payto-add"]').click();
+    out.afterAddRows = document.querySelectorAll('#split-payto-body .split-payto-row').length;
+    document.querySelector('#split-payto-body [data-action="split-payto-remove"]').click();
+    out.afterRemoveRows = document.querySelectorAll('#split-payto-body .split-payto-row').length;
+    document.getElementById('split-payto-dialog').close();
+
+    // 2) Name already set: name field hidden behind "As {name} · change"; clicking change reveals it.
+    s.me = 'Aydil';
+    save();
+    splitRenderPayTo();
+    splitShowDialog(document.getElementById('split-payto-dialog'));
+    await wait(40);
+    out.meHiddenWhenSet = !document.querySelector('#split-payto-body [data-payto-me]')
+      && !!document.querySelector('#split-payto-body [data-action="split-payto-me-edit"]');
+    document.querySelector('#split-payto-body [data-action="split-payto-me-edit"]').click();
+    out.meShownAfterChange = !!document.querySelector('#split-payto-body [data-payto-me]');
+    document.getElementById('split-payto-dialog').close();
+
+    // 3) Bank / e-wallet wallets offered as rows (brand from walletBrands()); cash & card excluded.
+    const mbb = walletSave({ name: 'My Maybank', type: 'bank', provider: 'maybank', opening: 500, openingDate: todayISO() }).wallet;
+    const tng = walletSave({ name: 'TNG Spend', type: 'ewallet', provider: 'tng', opening: 100, openingDate: todayISO() }).wallet;
+    walletSave({ name: 'Cash', type: 'cash', provider: 'cash', opening: 50, openingDate: todayISO() });
+    save();
+    splitRenderPayTo();
+    splitShowDialog(document.getElementById('split-payto-dialog'));
+    await wait(40);
+    const offered = [...document.querySelectorAll('#split-payto-body .split-payto-row')].map((r) => ({
+      label: r.querySelector('[data-payto-label]').value,
+      walletId: r.dataset.walletId || '',
+    }));
+    out.offered = offered;
+    // Type only the account number on Maybank, leave TNG blank, toggle include on, save.
+    const valInputs = document.querySelectorAll('#split-payto-body [data-payto-value]');
+    valInputs[0].value = '512345678901';
+    document.querySelector('#split-payto-body [data-payto-enabled]').checked = true;
+    splitSavePayTo();
+    out.savedPayTo = state.split.payTo.map((r) => ({ ...r }));
+
+    // Reopening shows only the 1 saved row + chip for the un-added TNG wallet.
+    splitRenderPayTo();
+    splitShowDialog(document.getElementById('split-payto-dialog'));
+    await wait(40);
+    out.reopenRows = document.querySelectorAll('#split-payto-body .split-payto-row').length;
+    const chip = document.querySelector('#split-payto-body [data-action="split-payto-pick-wallet"]');
+    out.reopenChipText = chip ? chip.textContent.trim() : '';
+    if (chip) chip.click();
+    out.afterChipRows = document.querySelectorAll('#split-payto-body .split-payto-row').length;
+    document.getElementById('split-payto-dialog').close();
+
+    // 4) Normal split linked to Maybank spend: repayment defaults to Maybank; changing lands in TNG.
+    const dinner = { id: 'exp-sw-1', createdAt: Date.now(), kind: 'expense', date: todayISO(), amount: 90, category: 'Food', note: 'Dinner', walletId: mbb.id };
+    state.dailyExpenses.push(dinner);
+    const rec = coerceSplitOut({
+      id: 'rec-sw-1', kind: 'split', title: 'Dinner', date: todayISO(), total: 90, expenseId: dinner.id,
+      people: [
+        { id: 'p-sw-ali', name: 'Ali', amount: 30, status: 'open', repayments: [] },
+        { id: 'p-sw-siti', name: 'Siti', amount: 30, status: 'open', repayments: [] },
+        { id: 'p-sw-farid', name: 'Farid', amount: 30, status: 'open', repayments: [] },
+      ],
+    });
+    state.split.out.push(rec);
+    save();
+    // Wire payload must NOT leak walletId.
+    out.wirePay = splitRequestPayload(rec, rec.people[0]).pay;
+
+    // Panel defaults to Maybank (the linked spend's wallet).
+    splitOpenPanel = { id: 'p-sw-ali', panel: 'repay' };
+    const panelHtml = splitPanelHtml('out', 'p-sw-ali', rec.people[0], rec);
+    splitOpenPanel = null;
+    const tmp = document.createElement('div'); tmp.innerHTML = panelHtml;
+    out.panelDefaultWallet = tmp.querySelector('[data-split-input="repay-wallet"]')?.value || '';
+
+    // Default repayment (Ali) lands in Maybank: 500 - 90 + 30 = 440.
+    const rAli = splitRecordRepayment('p-sw-ali', 30, todayISO());
+    out.mbbAfterAli = walletBalance(mbb);
+    out.aliIncomeWallet = rAli.income && rAli.income.walletId;
+    out.aliRepayWallet = rec.people[0].repayments[0].walletId;
+
+    // Override wallet (Siti) lands in TNG: 100 + 30 = 130.
+    splitRecordRepayment('p-sw-siti', 30, todayISO(), { walletId: tng.id });
+    out.tngAfterSiti = walletBalance(tng);
+    out.mbbAfterSiti = walletBalance(mbb);
+
+    // Incoming bank alert from TNG app (Farid) lands in TNG: 130 + 30 = 160.
+    state.pendingTxns = [{
+      id: 'pend-sw-farid', kind: 'split-match', amount: 30, sender: 'FARID',
+      pkg: 'my.com.tngdigital.ewallet', providerName: 'Touch \'n Go eWallet',
+      matches: [{ personId: 'p-sw-farid', name: 'Farid', remaining: 30 }],
+      createdAt: Date.now(),
+    }];
+    acceptSplitMatch('pend-sw-farid', 'p-sw-farid');
+    out.tngAfterFarid = walletBalance(tng);
+
+    // 5) Recurring split repayment with a wallet: books a walletMove in, NO income row.
+    const incBeforeRs = state.income.length;
+    const movesBeforeRs = state.walletMoves.length;
+    const mNow = currentMonthISO();
+    const rsBill = { id: 'exp-rs-sw', name: 'House rent', amount: 500, month: mNow, day: 1, repeatNext: false, walletId: mbb.id };
+    state.expenses.push(rsBill);
+    const rsRec = coerceSplitOut({
+      id: 'rec-rs-sw', kind: 'split', title: 'House rent · Dec', date: todayISO(), total: 1000, expenseId: rsBill.id,
+      people: [{ id: 'p-rs-sw', name: 'Mei', amount: 500, status: 'open', repayments: [] }],
+    });
+    state.split.out.push(rsRec);
+    state.split.recurring.push(coerceRecurring({
+      id: 'rs-sw-1', name: 'House rent', total: 1000, dueDay: 1,
+      plans: [{ from: mNow, total: 1000, people: [{ name: 'Mei', mode: 'fixed', value: 500 }] }],
+      months: { [mNow]: { s: 'sent', total: 1000, mine: 500, recId: rsRec.id, shares: [{ name: 'Mei', amount: 500 }] } },
+    }));
+    const mbbBeforeRsRepay = walletBalance(mbb);
+    const rRs = splitRecordRepayment('p-rs-sw', 500, todayISO());
+    out.rsNoIncome = state.income.length === incBeforeRs && rRs.income === null;
+    out.rsBookedMove = state.walletMoves.length === movesBeforeRs + 1 && !!rRs.move && rRs.move.from === '' && rRs.move.to === mbb.id;
+    out.rsMbbDelta = Math.round((walletBalance(mbb) - mbbBeforeRsRepay) * 100) / 100;
+    out.rsFlowLabel = walletFlows(mbb).find((f) => f.ref === rRs.move.id)?.label || '';
+
+    // 6) CSV round-trip preserves payTo[].walletId, repayments[].walletId, income[].walletId, and wallet balances.
+    const balBefore = { mbb: walletBalance(mbb), tng: walletBalance(tng) };
+    const csvText = toCSV();
+    const re = fromCSV(csvText);
+    const reMbb = re.wallets.find((w) => w.id === mbb.id);
+    const reTng = re.wallets.find((w) => w.id === tng.id);
+    const savedState = state;
+    state = re;
+    const balAfter = { mbb: walletBalance(reMbb), tng: walletBalance(reTng) };
+    state = savedState;
+    out.csvPayToWallet = re.split.payTo[0] && re.split.payTo[0].walletId === mbb.id;
+    const reRec = re.split.out.find((x) => x.id === 'rec-sw-1');
+    out.csvRepayWallet = reRec.people[0].repayments[0].walletId === mbb.id && reRec.people[1].repayments[0].walletId === tng.id;
+    out.csvBalancesMatch = balBefore.mbb === balAfter.mbb && balBefore.tng === balAfter.tng;
+    out.balBefore = balBefore;
+    out.balAfter = balAfter;
+    out.mbbId = mbb.id;
+    out.tngId = tng.id;
+    return out;
+  });
+
+  check('Split ↔ wallets: How to pay me shows 1 row + Add another (not 4), hides name when set, fits 360px',
+    sw.emptyRows === 1 && sw.hasAddBtn && sw.hasMeInputWhenEmpty && sw.paytoFits360
+    && sw.afterAddRows === 2 && sw.afterRemoveRows === 1
+    && sw.meHiddenWhenSet && sw.meShownAfterChange, JSON.stringify(sw));
+  check('Split ↔ wallets: bank/e-wallet wallets offered as rows with brand name from walletBrands(), cash excluded; wire payload drops walletId',
+    sw.offered.length === 2 && sw.offered.some((r) => r.label === 'Maybank' && r.walletId === sw.mbbId)
+    && sw.offered.some((r) => /TNG/.test(r.label) && r.walletId === sw.tngId)
+    && sw.savedPayTo.length === 1 && sw.savedPayTo[0].walletId === sw.mbbId && sw.savedPayTo[0].value === '512345678901'
+    && sw.reopenRows === 1 && /TNG/.test(sw.reopenChipText) && sw.afterChipRows === 2
+    && JSON.stringify(sw.wirePay) === JSON.stringify([['Maybank', '512345678901']]), JSON.stringify(sw));
+  check('Split ↔ wallets: normal repayment defaults to linked spend wallet, changeable, and bank-alert settlement lands in alert wallet',
+    sw.panelDefaultWallet === sw.mbbId && sw.mbbAfterAli === 440 && sw.aliIncomeWallet === sw.mbbId && sw.aliRepayWallet === sw.mbbId
+    && sw.tngAfterSiti === 130 && sw.mbbAfterSiti === 440 && sw.tngAfterFarid === 160, JSON.stringify(sw));
+  check('Split ↔ wallets: recurring split repayment books a wallet move in (still settlement, never income) and shows note in wallet history',
+    sw.rsNoIncome && sw.rsBookedMove && sw.rsMbbDelta === 500 && /Mei/.test(sw.rsFlowLabel), JSON.stringify(sw));
+  check('Split ↔ wallets: CSV round-trip preserves payTo walletId, repayment walletId, and wallet balances',
+    sw.csvPayToWallet && sw.csvRepayWallet && sw.csvBalancesMatch, JSON.stringify(sw));
+  check('Split ↔ wallets: no page errors', swErr.length === 0, JSON.stringify(swErr));
+  await swCtx.close();
+}
+
 await b.close();
 if (server) server.kill();
 dropVendorLink();
