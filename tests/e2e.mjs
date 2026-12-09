@@ -8922,10 +8922,10 @@ check('a failure never strands the button, and says something happened',
     items.income.open.join() === 'income-dialog' && items.income.focus === 'amount'
     && items.incomeSaved.added === 1 && items.incomeSaved.amount === 320.5 && items.incomeSaved.name === 'Freelance bonus' && items.incomeSaved.closed
     && items.scan === true, JSON.stringify({ income: items.income, incomeSaved: items.incomeSaved, scan: items.scan }));
-  check('2.0 radial: Kira/Docs opens unified hub with Free upsell vs Paid meter, 4 doc rows, and accessible voice trigger',
+  check('2.0 radial: Kira/Docs opens unified hub with Free upsell vs Paid meter, 5 doc rows (1.108.0: Payment screenshot), and accessible voice trigger',
     items.kira.open.join() === 'kira-hub-dialog'
     && items.hub.free.open && items.hub.free.title === 'Import Docs' && items.hub.free.badge === 'On-device' && items.hub.free.meterHidden && !items.hub.free.upsellHidden
-    && items.hub.free.docs.join(',') === 'hub-doc-statement,hub-doc-ea,hub-doc-loan,hub-doc-split' && items.hub.free.voiceVisible
+    && items.hub.free.docs.join(',') === 'hub-doc-statement,hub-doc-ea,hub-doc-loan,hub-doc-transfer,hub-doc-split' && items.hub.free.voiceVisible
     && items.hub.paid.title === 'Kira' && items.hub.paid.badge === 'AI+ Active' && !items.hub.paid.meterHidden && /994 of 1,?000 left/.test(items.hub.paid.meterText) && items.hub.paid.upsellHidden
     && !items.hub.voiceFromHub.hubOpen && items.hub.voiceFromHub.voiceOpen, JSON.stringify(items.hub));
   check('2.0 Home Today card: No spend today is absent from the radial and checks in from Home when RM 0 spent',
@@ -19742,7 +19742,7 @@ check('the brand catalogue makes no network calls at all',
   await LE(() => { taxOpenEa(); });
   await lp.setInputFiles('#ea-file', { name: 'ea-en.pdf', mimeType: 'application/pdf', buffer: buildPdf(EA_FIXTURES.english()) });
   await lp.waitForFunction(() => !document.getElementById('ea-review').hidden, null, { timeout: 15000 });
-  const offEa = await LE(() => ({ d1: document.getElementById('ea-in-d1').value, badges: document.querySelectorAll('#ea-dialog .ai-plus-badge').length }));
+  const offEa = await LE(() => ({ d1: document.getElementById('ea-in-d1').value, badges: [...document.querySelectorAll('#ea-dialog .ai-plus-badge')].filter((x) => !x.closest('[hidden]')).length }));
   check('AI+ tax/loan: with AI+ off the loan-letter button is hidden, nothing is sent, and the EA scanner is unchanged',
     offState.hidden && offEa.d1 === '' && offEa.badges === 0 && aiCalls.length === 0, JSON.stringify([offState, offEa, aiCalls]));
   await LE(() => document.getElementById('ea-dialog').close());

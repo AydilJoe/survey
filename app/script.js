@@ -4763,11 +4763,14 @@ function aiThinkHide() {
 // In the sheet, counting Kira holds the badge's sempoa (kira.js): the same
 // beads, counting on the same 2.2s loop. This sheet is the one place the
 // counting mood is drawn — the sempoa only ever means on-device AI at work.
-(function aiThinkKira() {
+function aiThinkKira(cloud) {
+  return cloud ? kiraSvg("happy") : kiraSvg("counting", { ai: true });
+}
+(function aiThinkKiraFirst() {
   const mark = document.querySelector("#ai-think .ai-think-mark");
   if (!mark || typeof kiraSvg !== "function") return;
   mark.querySelector("svg.sempoa")?.remove();
-  mark.insertAdjacentHTML("beforeend", kiraSvg("counting", { ai: true }));
+  mark.insertAdjacentHTML("beforeend", aiThinkKira(false));
   mark.dataset.mode = "device";
 })();
 // A Kira AI+ (cloud) call waited on in this sheet (1.108.0): happy Kira and
@@ -4779,7 +4782,7 @@ function aiThinkMarkMode(cloud) {
   if (title) title.textContent = cloud ? tr("Kira AI+ is reading…") : tr("Your phone's AI is reading…");
   if (!mark || typeof kiraSvg !== "function" || mark.dataset.mode === mode) return;
   mark.querySelector("svg.kira")?.remove();
-  mark.insertAdjacentHTML("beforeend", cloud ? kiraSvg("happy") : kiraSvg("counting", { ai: true }));
+  mark.insertAdjacentHTML("beforeend", aiThinkKira(cloud));
   mark.dataset.mode = mode;
 }
 document.getElementById("ai-think")?.addEventListener("cancel", (e) => { e.preventDefault(); aiThinkHide(); });
