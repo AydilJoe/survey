@@ -92,10 +92,15 @@ In App Store Connect → Duitful → the version waiting for review:
 
 ### Promotional text (170 — editable any time, no review)
 
+EN (159 characters):
 ```
-Now with built-in AI that runs on your iPhone — nothing uploaded. Budget, debts, tax relief and split bills, encrypted on your phone. Built in Malaysia.
+Duitful 2.0 is here — meet Kira, your money helper. Talk to log a spend or split a bill, see what's left today, and keep every ringgit encrypted on your phone.
 ```
-152 characters.
+
+BM (152 characters):
+```
+Duitful 2.0 tiba — kenali Kira, pembantu wang anda. Cakap untuk catat belanja atau bahagi bil, lihat baki hari ini, semuanya disulitkan di telefon anda.
+```
 
 ### Keywords (100, comma-separated, no spaces after commas)
 

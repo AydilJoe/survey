@@ -24917,7 +24917,9 @@ check('the brand catalogue makes no network calls at all',
     acceptSplitMatch('pend-sw-farid', 'p-sw-farid');
     out.tngAfterFarid = walletBalance(tng);
 
-    // 5) Recurring split repayment with a wallet: books a walletMove in, NO income row.
+    // 5) Recurring split repayment: never adds to a wallet (since only your share
+    //    was booked as the Monthly bill) and hides the "Landed in" picker, even on
+    //    a matched Android bank alert.
     const incBeforeRs = state.income.length;
     const movesBeforeRs = state.walletMoves.length;
     const mNow = currentMonthISO();
@@ -24925,20 +24927,34 @@ check('the brand catalogue makes no network calls at all',
     state.expenses.push(rsBill);
     const rsRec = coerceSplitOut({
       id: 'rec-rs-sw', kind: 'split', title: 'House rent · Dec', date: todayISO(), total: 1000, expenseId: rsBill.id,
-      people: [{ id: 'p-rs-sw', name: 'Mei', amount: 500, status: 'open', repayments: [] }],
+      people: [
+        { id: 'p-rs-sw', name: 'Mei', amount: 250, status: 'open', repayments: [] },
+        { id: 'p-rs-sw2', name: 'Dan', amount: 250, status: 'open', repayments: [] },
+      ],
     });
     state.split.out.push(rsRec);
     state.split.recurring.push(coerceRecurring({
       id: 'rs-sw-1', name: 'House rent', total: 1000, dueDay: 1,
-      plans: [{ from: mNow, total: 1000, people: [{ name: 'Mei', mode: 'fixed', value: 500 }] }],
-      months: { [mNow]: { s: 'sent', total: 1000, mine: 500, recId: rsRec.id, shares: [{ name: 'Mei', amount: 500 }] } },
+      plans: [{ from: mNow, total: 1000, people: [{ name: 'Mei', mode: 'fixed', value: 250 }, { name: 'Dan', mode: 'fixed', value: 250 }] }],
+      months: { [mNow]: { s: 'sent', total: 1000, mine: 500, recId: rsRec.id, shares: [{ name: 'Mei', amount: 250 }, { name: 'Dan', amount: 250 }] } },
     }));
+    splitOpenPanel = { id: 'p-rs-sw', panel: 'repay' };
+    const rsPanelHtml = splitPanelHtml('out', 'p-rs-sw', rsRec.people[0], rsRec);
+    splitOpenPanel = null;
+    out.rsHidesWalletPicker = !/data-split-input="repay-wallet"/.test(rsPanelHtml);
     const mbbBeforeRsRepay = walletBalance(mbb);
-    const rRs = splitRecordRepayment('p-rs-sw', 500, todayISO());
+    const tngBeforeRsRepay = walletBalance(tng);
+    const rRs = splitRecordRepayment('p-rs-sw', 250, todayISO(), { walletId: mbb.id });
+    state.pendingTxns = [{
+      id: 'pend-rs-dan', kind: 'split-match', amount: 250, sender: 'DAN',
+      pkg: 'my.com.tngdigital.ewallet', providerName: 'TNG eWallet',
+      matches: [{ personId: 'p-rs-sw2', name: 'Dan', remaining: 250 }],
+      createdAt: Date.now(),
+    }];
+    acceptSplitMatch('pend-rs-dan', 'p-rs-sw2');
     out.rsNoIncome = state.income.length === incBeforeRs && rRs.income === null;
-    out.rsBookedMove = state.walletMoves.length === movesBeforeRs + 1 && !!rRs.move && rRs.move.from === '' && rRs.move.to === mbb.id;
-    out.rsMbbDelta = Math.round((walletBalance(mbb) - mbbBeforeRsRepay) * 100) / 100;
-    out.rsFlowLabel = walletFlows(mbb).find((f) => f.ref === rRs.move.id)?.label || '';
+    out.rsNoWalletMove = state.walletMoves.length === movesBeforeRs && !rRs.walletId;
+    out.rsWalletsUnchanged = walletBalance(mbb) === mbbBeforeRsRepay && walletBalance(tng) === tngBeforeRsRepay;
 
     // 6) CSV round-trip preserves payTo[].walletId, repayments[].walletId, income[].walletId, and wallet balances.
     const balBefore = { mbb: walletBalance(mbb), tng: walletBalance(tng) };
@@ -24974,8 +24990,8 @@ check('the brand catalogue makes no network calls at all',
   check('Split ↔ wallets: normal repayment defaults to linked spend wallet, changeable, and bank-alert settlement lands in alert wallet',
     sw.panelDefaultWallet === sw.mbbId && sw.mbbAfterAli === 440 && sw.aliIncomeWallet === sw.mbbId && sw.aliRepayWallet === sw.mbbId
     && sw.tngAfterSiti === 130 && sw.mbbAfterSiti === 440 && sw.tngAfterFarid === 160, JSON.stringify(sw));
-  check('Split ↔ wallets: recurring split repayment books a wallet move in (still settlement, never income) and shows note in wallet history',
-    sw.rsNoIncome && sw.rsBookedMove && sw.rsMbbDelta === 500 && /Mei/.test(sw.rsFlowLabel), JSON.stringify(sw));
+  check('Split ↔ wallets: recurring split repayment hides Landed in picker and never adds to wallets or income (even on bank alert)',
+    sw.rsHidesWalletPicker && sw.rsNoIncome && sw.rsNoWalletMove && sw.rsWalletsUnchanged, JSON.stringify(sw));
   check('Split ↔ wallets: CSV round-trip preserves payTo walletId, repayment walletId, and wallet balances',
     sw.csvPayToWallet && sw.csvRepayWallet && sw.csvBalancesMatch, JSON.stringify(sw));
   check('Split ↔ wallets: no page errors', swErr.length === 0, JSON.stringify(swErr));

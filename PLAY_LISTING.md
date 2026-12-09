@@ -71,20 +71,21 @@ Duitful: Budget & Debt Tracker
 No "free", "no subscription", "lifetime" or RM figure here — an earlier one was
 rejected for *"keywords that indicate price or promotion"*.
 
+EN (75 chars — recommended for 2.0):
+```
+Meet Kira: track daily spend, debts, tax & split bills. Encrypted on phone.
+```
+
+BM (78 chars):
+```
+Kenali Kira: catat belanja, hutang, cukai & bahagi bil. Disulitkan di telefon.
+```
+
+Previous picks:
 ```
 Your daily spend, debts and tax claims. Encrypted on your phone, no account.
 ```
-76 chars — recommended. Alternatives:
-
-```
-Know what you can spend today. Debts, tax and bills, private on your phone.
-```
-75 chars.
-
-```
-Track duit, debts and paylater plans. Encrypted on your phone.
-```
-62 chars (the previous pick).
+76 chars.
 
 ### Full description
 

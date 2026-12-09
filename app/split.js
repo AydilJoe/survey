@@ -1013,9 +1013,14 @@ function splitRecordRepayment(personId, amount, dateISO, opts) {
   const paid = splitRound2(Math.min(Math.max(0, Number(amount) || 0), remaining));
   if (paid <= 0) return null;
 
-  const rawWid = opts && Object.prototype.hasOwnProperty.call(opts, "walletId")
-    ? String(opts.walletId || "")
-    : splitDefaultRepayWallet(rec);
+  // A month of a recurring split booked only your share, so their payment
+  // settles what they owe and is neither income nor a wallet credit (the
+  // friends' share never left the wallet in Duitful).
+  const recurring = typeof rsMonthOfRecord === "function" ? rsMonthOfRecord(rec.id) : null;
+  const rawWid = recurring ? ""
+    : (opts && Object.prototype.hasOwnProperty.call(opts, "walletId")
+      ? String(opts.walletId || "")
+      : splitDefaultRepayWallet(rec));
   const wallet = rawWid && typeof walletById === "function" ? walletById(rawWid) : null;
   const walletId = wallet ? wallet.id : "";
 
@@ -1024,9 +1029,6 @@ function splitRecordRepayment(personId, amount, dateISO, opts) {
   person.repayments.push(repRow);
   person.repayments.sort((a, b) => (a.date < b.date ? -1 : 1));
 
-  // A month of a recurring split booked only your share, so their payment
-  // settles what they owe and is not income (split-recurring.js).
-  const recurring = typeof rsMonthOfRecord === "function" ? rsMonthOfRecord(rec.id) : null;
   const month = date.slice(0, 7);
   const entry = recurring ? null : {
     id: uid(),
@@ -1041,12 +1043,9 @@ function splitRecordRepayment(personId, amount, dateISO, opts) {
     note: `${person.name} · ${rec.title}`,
     splitPersonId: person.id,
   };
-  let move = null;
   if (entry) {
     if (walletId) entry.walletId = walletId;
     state.income.push(entry);
-  } else if (walletId && typeof walletMove === "function") {
-    move = walletMove("", walletId, paid, date, `${person.name} · ${rec.title}`);
   }
 
   if (splitPersonRemaining(person) <= 0) {
@@ -1055,7 +1054,7 @@ function splitRecordRepayment(personId, amount, dateISO, opts) {
   }
   if (typeof kiraBumpStat === "function") kiraBumpStat("splitsMatched");
   save();
-  return { record: rec, person, amount: paid, income: entry, move, walletId, recurring: !!recurring, settled: person.status === "settled" };
+  return { record: rec, person, amount: paid, income: entry, walletId, recurring: !!recurring, settled: person.status === "settled" };
 }
 
 /* Settling from a payment that actually landed — a matched bank notification
@@ -3234,7 +3233,8 @@ function splitRenderPaidPrompt() {
 
   const meta = [rec.title, tr("paid {date}", { date: splitDayLabel(splitPaidPrompt.date) })];
   if (short > 0) meta.push(tr("{a} of {b} would still be owed", { a: fmtMoney(short), b: fmtMoney(remaining) }));
-  const hasWallets = typeof activeWallets === "function" && activeWallets().length > 0;
+  const isRecurring = typeof rsMonthOfRecord === "function" && !!rsMonthOfRecord(rec.id);
+  const hasWallets = !isRecurring && typeof activeWallets === "function" && activeWallets().length > 0;
   const defWallet = hasWallets ? splitDefaultRepayWallet(rec) : "";
   const walletField = hasWallets && typeof walletOptions === "function"
     ? `<label class="field">
@@ -3569,7 +3569,8 @@ function splitPanelHtml(kind, id, person, rec) {
   const panel = splitOpenPanel.panel;
   if (kind === "out" && panel === "repay") {
     const remaining = splitPersonRemaining(person);
-    const hasWallets = typeof activeWallets === "function" && activeWallets().length > 0;
+    const isRecurring = typeof rsMonthOfRecord === "function" && !!rsMonthOfRecord(rec.id);
+    const hasWallets = !isRecurring && typeof activeWallets === "function" && activeWallets().length > 0;
     const defWallet = hasWallets ? splitDefaultRepayWallet(rec) : "";
     const walletField = hasWallets && typeof walletOptions === "function"
       ? `<label class="field">
