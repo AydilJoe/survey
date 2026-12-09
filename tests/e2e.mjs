@@ -8922,10 +8922,10 @@ check('a failure never strands the button, and says something happened',
     items.income.open.join() === 'income-dialog' && items.income.focus === 'amount'
     && items.incomeSaved.added === 1 && items.incomeSaved.amount === 320.5 && items.incomeSaved.name === 'Freelance bonus' && items.incomeSaved.closed
     && items.scan === true, JSON.stringify({ income: items.income, incomeSaved: items.incomeSaved, scan: items.scan }));
-  check('2.0 radial: Kira/Docs opens unified hub with Free upsell vs Paid meter, 4 doc rows, and accessible voice trigger',
+  check('2.0 radial: Kira/Docs opens unified hub with Free upsell vs Paid meter, 8 doc rows (1.108.0: Payment screenshot, pay-later plan, EPF / ASB / Tabung Haji, several receipts), and accessible voice trigger',
     items.kira.open.join() === 'kira-hub-dialog'
     && items.hub.free.open && items.hub.free.title === 'Import Docs' && items.hub.free.badge === 'On-device' && items.hub.free.meterHidden && !items.hub.free.upsellHidden
-    && items.hub.free.docs.join(',') === 'hub-doc-statement,hub-doc-ea,hub-doc-loan,hub-doc-split' && items.hub.free.voiceVisible
+    && items.hub.free.docs.join(',') === 'hub-doc-statement,hub-doc-ea,hub-doc-loan,hub-doc-transfer,hub-doc-bnpl,hub-doc-fund,hub-doc-receipts,hub-doc-split' && items.hub.free.voiceVisible
     && items.hub.paid.title === 'Kira' && items.hub.paid.badge === 'AI+ Active' && !items.hub.paid.meterHidden && /994 of 1,?000 left/.test(items.hub.paid.meterText) && items.hub.paid.upsellHidden
     && !items.hub.voiceFromHub.hubOpen && items.hub.voiceFromHub.voiceOpen, JSON.stringify(items.hub));
   check('2.0 Home Today card: No spend today is absent from the radial and checks in from Home when RM 0 spent',
@@ -19742,7 +19742,7 @@ check('the brand catalogue makes no network calls at all',
   await LE(() => { taxOpenEa(); });
   await lp.setInputFiles('#ea-file', { name: 'ea-en.pdf', mimeType: 'application/pdf', buffer: buildPdf(EA_FIXTURES.english()) });
   await lp.waitForFunction(() => !document.getElementById('ea-review').hidden, null, { timeout: 15000 });
-  const offEa = await LE(() => ({ d1: document.getElementById('ea-in-d1').value, badges: document.querySelectorAll('#ea-dialog .ai-plus-badge').length }));
+  const offEa = await LE(() => ({ d1: document.getElementById('ea-in-d1').value, badges: [...document.querySelectorAll('#ea-dialog .ai-plus-badge')].filter((x) => !x.closest('[hidden]')).length }));
   check('AI+ tax/loan: with AI+ off the loan-letter button is hidden, nothing is sent, and the EA scanner is unchanged',
     offState.hidden && offEa.d1 === '' && offEa.badges === 0 && aiCalls.length === 0, JSON.stringify([offState, offEa, aiCalls]));
   await LE(() => document.getElementById('ea-dialog').close());
@@ -24066,6 +24066,731 @@ check('the brand catalogue makes no network calls at all',
       && /Payment pending\. Kira AI\+ turns on when it clears\./.test(src) && /iapRefreshOnResume\(\);/.test(src), '');
   check('v1.102.2: no page errors', iErr.length === 0, JSON.stringify(iErr));
   await ictx.close();
+}
+
+// ── v1.108.0: AI+ batch A — Read again with Kira AI+, payment screenshots,
+//    forgotten subscriptions, tax relief finder on iPhone / web, restaurant splits ──
+{
+  const { createRequire } = await import('node:module');
+  const reqC = createRequire(import.meta.url);
+  const xferTask = reqC('../api/_lib/ai/tasks/transfer-read.js');
+  const taxTask = reqC('../api/_lib/ai/tasks/tax-match.js');
+  const rcptTask = reqC('../api/_lib/ai/tasks/receipt-read.js');
+  const eaTask = reqC('../api/_lib/ai/tasks/ea-read.js');
+  const { TASKS } = reqC('../api/_lib/ai/tasks/index.js');
+  const { validateInput: validC } = reqC('../api/_lib/ai/tasks/helpers.js');
+  const shot = 'DuitNow Transfer Successful\nRM 45.60\nTo AHMAD BIN ALI\nAccount 1234 5678 9012\nRef 88123456\n09 Dec 2026, 8:15 PM';
+  const xOk = xferTask.check({ providers: ['Maybank', 'CIMB'], categories: ['Food', 'Transport'] },
+    { text: shot, amount: 45.6, direction: 'out', counterparty: 'AHMAD BIN ALI 1234 5678 9012', date: '2026-12-09', provider: 'Maybank', category: 'Invented' });
+  const xNoAmt = xferTask.check({}, { text: shot, amount: 99.9, direction: 'out' });
+  const xNoText = xferTask.check({}, { amount: 45.6 });
+  const xNoYear = xferTask.check({}, { text: 'RM 12.00 to KEDAI SAYA 9 Dec', amount: 12, date: '2026-12-09', counterparty: 'KEDAI SAYA' });
+  const xAcct = xferTask.check({}, { text: shot, amount: 45.6, counterparty: '1234 5678 9012' });
+  check('v1.108.0: transfer-read keeps only a printed amount, strips account numbers from the name, keeps a date only with its printed year and a provider / category only from the lists sent',
+    xOk && xOk.amount === 45.6 && xOk.direction === 'out' && xOk.counterparty === 'AHMAD BIN ALI' && xOk.date === '2026-12-09' && xOk.provider === 'Maybank' && xOk.category === undefined
+      && xNoAmt === null && xNoText === null && xNoYear && xNoYear.date === undefined && xAcct && xAcct.counterparty === undefined && !('text' in xOk),
+    JSON.stringify({ xOk, xNoAmt, xNoText, xNoYear, xAcct }));
+  const tIn = { items: [{ id: 'a', text: "Watson's · Shopping" }, { id: 'b', text: 'Kinokuniya · Books' }], choices: ['Medical', 'Books'] };
+  const tOut = taxTask.check(tIn, { matches: [{ id: 'a', relief: 'Medical' }, { id: 'a', relief: 'Books' }, { id: 'b', relief: 'Invented' }, { id: 'zz', relief: 'Books' }] });
+  const tBadIn = validC(taxTask.input, { items: Array.from({ length: 9 }, (_, i) => ({ id: String(i), text: 'x' })), choices: ['Medical'] }) !== null;
+  check('v1.108.0: tax-match answers only for the ids sent, once each, and only with a relief from the choices (else ""); more than 8 items is refused',
+    tOut && JSON.stringify(tOut.matches) === JSON.stringify([{ id: 'a', relief: 'Medical' }, { id: 'b', relief: '' }]) && tBadIn
+      && !!TASKS['transfer-read'] && !!TASKS['tax-match'],
+    JSON.stringify({ tOut, tBadIn }));
+  const rImg = rcptTask.check({ ocrText: 'KEDAI X\nNASI 10.00', image: 'abc' }, { text: 'KEDAI X\nNASI 10.00\nTOTAL 23.40', total: 23.4 });
+  const rOcr = rcptTask.check({ ocrText: 'TOTAL 23.40', image: 'abc' }, { text: 'TOTAL 23.40', total: 23.4 });
+  const rNoImg = rcptTask.check({ ocrText: 'KEDAI X\nNASI 10.00' }, { text: 'TOTAL 23.40', total: 23.4 });
+  const eImg = eaTask.check({ image: 'abc' }, { text: 'B1(a) 54,000.00\nD1 2,400.00 2025', b1a: 54000, d1: 2400, e1: 6000, year: 2025 });
+  const eNone = eaTask.check({ image: 'abc' }, { b1a: 54000 });
+  check('v1.108.0: a photo read counts a total printed only in the model\'s own reading as seen:"image" (never without the photo), and an EA photo read keeps only figures it read on the form',
+    rImg && rImg.total === 23.4 && rImg.seen === 'image' && rOcr && rOcr.total === 23.4 && rOcr.seen === undefined && !(rNoImg && rNoImg.total)
+      && eImg && eImg.b1a === 54000 && eImg.d1 === 2400 && eImg.e1 === undefined && eImg.year === 2025 && !eNone,
+    JSON.stringify({ rImg, rOcr, rNoImg, eImg, eNone }));
+
+  const cCtx = await b.newContext({ viewport: { width: 360, height: 780 } });
+  const cp = await cCtx.newPage();
+  const cErr = [];
+  cp.on('pageerror', (e) => cErr.push(e.message));
+  await cp.goto(`${BASE}/app/index.html`);
+  await cp.waitForTimeout(500);
+  await cp.click('#btn-start-open');
+  await cp.waitForTimeout(1200);
+  const C = await cp.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const out = {};
+    const realFetch = window.fetch;
+    const sent = [];
+    let answer = () => null;
+    window.fetch = async (url, init) => {
+      if (String(url).includes('/api/ai')) {
+        const bd = JSON.parse(init.body); sent.push({ task: bd.task, input: bd.input });
+        return new Response(JSON.stringify({ ok: true, result: answer(bd.task, bd.input) }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return realFetch(url, init);
+    };
+    const fits = (el) => el.scrollWidth <= el.clientWidth + 1;
+    const canvas = document.createElement('canvas'); canvas.width = 300; canvas.height = 400;
+    const g = canvas.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 400); g.fillStyle = '#000'; g.font = '20px sans-serif'; g.fillText('TOTAL 23.40', 20, 200);
+    const url = canvas.toDataURL('image/png');
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const file = new File([blob], 'shot.png', { type: 'image/png' });
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    try {
+      // Free: no retry, no third share choice, the screenshot row opens the AI+ sheet.
+      state.aiSub = null; state.aiPlusEnabled = true;
+      out.freeAllowed = aiRetryAllowed();
+      openScanDialog(); scanPreview.src = url; await wait(80);
+      scanRetry.text = 'KEDAI X'; scanRetrySync(null, 'low');
+      out.freeRetry = !document.getElementById('scan-ai-retry').hidden;
+      document.getElementById('scan-dialog').close();
+      handleSharedFiles([file]);
+      out.freeShare = !document.getElementById('shared-in-transfer').hidden;
+      document.getElementById('shared-in-dialog').close();
+      out.freeOpen = openTransferRead();
+      out.freeXferOpen = document.getElementById('transfer-dialog').open;
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      await wait(50);
+      out.freeCalls = sent.length;
+
+      // AI+ on.
+      state.aiSub = { active: true, expiresAt: Date.now() + 864e5 * 30, subToken: 'tok' };
+      state.aiPlusDisclosureSeen = true;
+      out.kinds = [aiTaskKind('receipt-read', { image: 'x' }), aiTaskKind('ea-read', { image: 'x' }), aiTaskKind('receipt-read', { ocrText: 'x' }), aiTaskKind('ea-read', { text: 'x' })];
+      state.aiPlusPreviewedKinds = { receipt: true, document: true, statement: true, screenshot: true, payee: true, photo: true };
+      // (1) Receipt: the total is only offered as a pick.
+      answer = (task) => (task === 'receipt-read' ? { total: 23.4, seen: 'image', vendor: 'INVENTED' } : null);
+      openScanDialog(); scanPreview.src = url; await wait(80);
+      scanRetry.text = 'KEDAI X\nNASI 10.00'; scanRetry.used = false; scanRetrySync(null, 'low');
+      const rb = document.getElementById('scan-ai-retry');
+      out.rcpt = { shown: !rb.hidden, label: rb.textContent.trim(), note: !document.getElementById('scan-ai-retry-note').hidden };
+      rb.click(); await wait(1200);
+      const pick = document.getElementById('scan-amount-pick');
+      out.rcpt.sent = sent[sent.length - 1] && { task: sent[sent.length - 1].task, image: !!sent[sent.length - 1].input.image };
+      out.rcpt.box = document.getElementById('scan-amount').value;
+      out.rcpt.vendor = document.getElementById('scan-vendor').value;
+      out.rcpt.pick = !pick.hidden && !!pick.querySelector('.scan-pick.is-ai[data-scan-use="23.4"]');
+      out.rcpt.again = !rb.hidden;
+      out.rcpt.fit = fits(document.getElementById('scan-dialog'));
+      pick.querySelector('.scan-pick.is-ai')?.click();
+      out.rcpt.used = document.getElementById('scan-amount').value;
+      scanRetry.used = false; scanRetrySync(23.4, 'high');
+      out.rcpt.sure = !rb.hidden;
+      document.getElementById('scan-dialog').close();
+      // EA: page 1 kept in memory, empty boxes filled, total never; dropped on close.
+      answer = (task) => (task === 'ea-read' ? { b1a: 54000, d1: 2400, bTotal: 99999 } : null);
+      taxOpenEa();
+      await readStatementPhotos([url], null, eaKeepOpts()).catch(() => null);
+      out.ea = { kept: !!eaUi.photo };
+      eaUi.text = ''; eaUi.retried = false; eaUi.assisting = false; eaRetrySync();
+      const eb = document.getElementById('ea-ai-retry');
+      out.ea.shown = !eb.hidden;
+      out.ea.privacy = document.getElementById('ea-privacy').textContent;
+      eb.click(); await wait(1200);
+      out.ea.values = { ...eaUi.values };
+      out.ea.ai = [...eaUi.ai].sort();
+      out.ea.again = !eb.hidden;
+      out.ea.fit = fits(document.getElementById('ea-dialog'));
+      document.getElementById('ea-dialog').close(); await wait(50);
+      out.ea.dropped = eaUi.photo === null;
+
+      // (2) Payment screenshot: shared photo -> third choice -> confirm card -> income.
+      answer = (task) => (task === 'transfer-read' ? { amount: 45.6, direction: 'in', counterparty: 'AHMAD', date: '2026-12-09', provider: 'Maybank' } : null);
+      handleSharedFiles([file]);
+      out.xfer = { share: !document.getElementById('shared-in-transfer').hidden, cloudNote: !document.getElementById('shared-in-cloud').hidden };
+      document.getElementById('shared-in-transfer').click();
+      await wait(1500);
+      out.xfer.review = !document.getElementById('transfer-review').hidden;
+      out.xfer.amount = document.getElementById('transfer-amount').value;
+      out.xfer.who = document.getElementById('transfer-who').value;
+      out.xfer.inOn = document.querySelector('#transfer-dir [data-transfer-dir="in"]').getAttribute('aria-checked');
+      out.xfer.fit = fits(document.getElementById('transfer-dialog'));
+      const n0 = state.income.length;
+      document.getElementById('transfer-save').click(); await wait(100);
+      const inc = state.income[state.income.length - 1];
+      out.xfer.income = state.income.length - n0 === 1 ? [inc.name, inc.amount, inc.repeatNext, inc.note] : null;
+      // An amount that isn't read: nothing saved, one line.
+      answer = () => null;
+      openTransferRead(file); await wait(1500);
+      out.xfer.fail = document.getElementById('transfer-status').textContent;
+      out.xfer.failReview = !document.getElementById('transfer-review').hidden;
+      document.getElementById('transfer-dialog').close();
+      out.hub = !!document.querySelector('#hub-doc-transfer');
+
+      // (3) Forgotten subscriptions.
+      state.expenses = []; state.stmtSubsOff = [];
+      state.dailyExpenses.push({ id: 'sub-h1', kind: 'expense', date: '2026-09-14', amount: 54.9, category: 'Entertainment', note: 'NETFLIX.COM', createdAt: 1 });
+      const lines = ['Statement date 30/11/2026', 'Opening balance 1,000.00',
+        '14/10/2026 NETFLIX.COM 8812 54.90 945.10', '20/10/2026 GRAB 8812 20.00 925.10',
+        '14/11/2026 NETFLIX.COM 8812 54.90 870.20', '15/11/2026 SPOTIFY P1234 15.90 854.30',
+        'Closing balance 854.30'].map((t, i) => ({ text: t, page: 1, y: 800 - i * 20 }));
+      openStatementImport();
+      await showStatementReview({ lines }); await wait(300);
+      out.subs = { names: (stmtUi.subs || []).map((s) => s.name), text: document.getElementById('stmt-subs').innerText, fit: fits(document.getElementById('stmt-dialog')) };
+      out.subs.retryGeneric = !document.getElementById('stmt-cloud').hidden && stmtUi.parsed.layout === 'generic';
+      document.querySelector('[data-stmt-sub-add="0"]')?.click(); await wait(200);
+      out.subs.bills = state.expenses.map((e) => [e.name, e.amount, e.repeatNext !== false]);
+      out.subs.after = (stmtUi.subs || []).length;
+      document.getElementById('stmt-dialog').close();
+      state.expenses = [];
+      openStatementImport();
+      await showStatementReview({ lines }); await wait(300);
+      document.querySelector('[data-stmt-sub-off="0"]')?.click(); await wait(100);
+      out.subs.off = [...state.stmtSubsOff];
+      out.subs.offLeft = (stmtUi.subs || []).length;
+      document.getElementById('stmt-dialog').close();
+      out.subs.pure = stmtSubscriptions([{ kind: 'spend', date: '2026-11-03', amount: 30, payee: 'GYM X', row: { desc: 'GYM X' } }], [{ date: '2026-09-03', amount: 30, note: 'GYM X' }], [], []).length;
+      out.subs.csv = /stmtSubsOff/.test(typeof toCSV === 'function' ? toCSV() : '');
+
+      // (4) Tax relief finder through Kira AI+ (no on-device kit on the web).
+      const y = new Date().getFullYear();
+      const d = `${y}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`;
+      state.tax = state.tax || {}; state.tax.enabled = true;
+      const t = taxState(); t.aiMatch = {}; t.claims = []; t.skipped = []; t.deltaSince = Date.now() - 60000;
+      state.dailyExpenses.push({ id: 'tx-a', kind: 'expense', date: d, amount: 42.5, category: 'Shopping', note: 'Toko Serba', createdAt: Date.now() });
+      const choice = Object.keys(taxAiChoices(y))[0] || '';
+      answer = (task, input) => (task === 'tax-match' ? { matches: input.items.map((it) => ({ id: it.id, relief: input.choices.includes(choice) ? choice : '' })) } : null);
+      const before = sent.length;
+      state.aiPlusPreviewedKinds.tax = false;
+      await taxAiMatchRun(new Date());
+      out.tax = { autoNoPreview: sent.length - before };
+      state.aiPlusPreviewedKinds.tax = true;
+      await taxAiMatchRun(new Date());
+      const tx = sent.slice(before).find((s) => s.task === 'tax-match');
+      out.tax.sent = tx ? { keys: Object.keys(tx.input).sort(), itemKeys: Object.keys(tx.input.items[0] || {}).sort(), noAmount: !/42\.5/.test(JSON.stringify(tx.input.items)) } : null;
+      out.tax.cache = t.aiMatch['tx-a'] || null;
+      out.tax.tag = taxAiTagText({ id: 'tx-a' });
+      out.tax.claims = t.claims.length;
+      out.tax.choice = !!choice;
+
+      // (5) Restaurant split: printed SST + service spread by item, leftover sen to you.
+      const raw = ['NASI LEMAK AYAM 12.00', 'TEH TARIK 3.50', 'ROTI CANAI 2.50', 'MEE GORENG 10.00', 'SUBTOTAL 28.00', 'SERVICE CHARGE 10% 2.80', 'SST 6% 1.85', 'TOTAL 32.65'].join('\n');
+      const parsed = splitParseReceiptItems(raw);
+      splitOpenCompose({ mode: 'split', method: 'item' });
+      splitCompose.people = [{ key: 'p1', name: 'Ali' }];
+      splitApplyScan({ raw });
+      const keys = splitComposeKeys();
+      splitCompose.items.forEach((it, i) => { it.who = i === 0 ? [keys[0]] : i === 3 ? [keys[1]] : keys.slice(); });
+      const calc = splitComputeItems(splitComposeItemsInput());
+      splitRenderCompose();
+      out.split = {
+        sst: parsed.sst, service: parsed.service,
+        people: calc.people.map((p) => [p.amount, p.sst, p.service]),
+        total: Math.round(calc.people.reduce((s, p) => s + p.amount * 100, 0)) / 100,
+        inc: [...document.querySelectorAll('.split-total-inc')].map((e) => e.textContent),
+        fit: fits(document.getElementById('split-compose-dialog')),
+      };
+      const plain = splitParseReceiptItems(['NASI 12.00', 'TEH 3.50', 'TOTAL 15.50'].join('\n'));
+      out.split.none = [plain.sst || 0, plain.service || 0];
+      document.querySelectorAll('dialog[open]').forEach((dd) => dd.close());
+    } finally {
+      window.fetch = realFetch;
+      state.aiSub = null;
+    }
+    return out;
+  });
+  check('v1.108.0: Free sees no Read again button and no screenshot share choice, the screenshot row opens the AI+ sheet, and nothing is sent',
+    C.freeAllowed === false && C.freeRetry === false && C.freeShare === false && C.freeOpen === false && C.freeXferOpen === false && C.freeCalls === 0, JSON.stringify(C));
+  check('v1.108.0: receipt "Read again with Kira AI+" says it sends the photo and asks first as its own "photo" kind, sends it, offers the total only as a pick (box stays empty, invented shop not filled), once per scan, and not when the total is sure',
+    C.rcpt.shown && C.rcpt.note && JSON.stringify(C.kinds) === JSON.stringify(['photo', 'photo', 'receipt', 'document']) && /Read again with Kira AI\+/.test(C.rcpt.label) && C.rcpt.sent && C.rcpt.sent.task === 'receipt-read' && C.rcpt.sent.image
+      && C.rcpt.box === '' && C.rcpt.vendor !== 'INVENTED' && C.rcpt.pick && C.rcpt.again === false && C.rcpt.used === '23.40' && C.rcpt.sure === false && C.rcpt.fit,
+    JSON.stringify(C.rcpt));
+  check('v1.108.0: EA "Read again with Kira AI+" keeps page 1 only in memory, fills empty boxes tagged AI+, never the Section B total, and drops the picture on close',
+    C.ea.kept && C.ea.shown && /page 1 to Kira AI\+/.test(C.ea.privacy) && C.ea.values.b1a === 54000 && C.ea.values.d1 === 2400 && C.ea.values.bTotal == null
+      && JSON.stringify(C.ea.ai) === JSON.stringify(['b1a', 'd1']) && C.ea.again === false && C.ea.fit && C.ea.dropped,
+    JSON.stringify(C.ea));
+  check('v1.108.0: a shared photo offers "Payment screenshot"; the confirm card shows what was read and saves a one-off income; an unread amount saves nothing',
+    C.xfer.share && C.xfer.cloudNote && C.xfer.review && C.xfer.amount === '45.60' && C.xfer.who === 'AHMAD' && C.xfer.inOn === 'true' && C.xfer.fit
+      && JSON.stringify(C.xfer.income) === JSON.stringify(['AHMAD', 45.6, false, 'Payment screenshot'])
+      && /couldn't read this one/.test(C.xfer.fail) && C.xfer.failReview === false && C.hub,
+    JSON.stringify(C.xfer));
+  check('v1.108.0: statement import spots a monthly charge (Add as Monthly bill / Not a bill), the dismissal is vault-only, and an unknown layout offers Read again',
+    C.subs.names.length === 1 && /NETFLIX/i.test(C.subs.names[0]) && /Add as Monthly bill/.test(C.subs.text) && C.subs.fit && C.subs.retryGeneric
+      && C.subs.bills.length === 1 && C.subs.bills[0][1] === 54.9 && C.subs.bills[0][2] === true && C.subs.after === 0
+      && C.subs.off.length === 1 && C.subs.offLeft === 0 && C.subs.pure === 0 && C.subs.csv === false,
+    JSON.stringify(C.subs));
+  check('v1.108.0: tax relief finder via Kira AI+ waits for the tax preview, sends note + category text and the relief names only, caches the answer as cloud and labels it "Suggested by Kira AI+", claiming nothing',
+    C.tax.choice && C.tax.autoNoPreview === 0 && C.tax.sent && JSON.stringify(C.tax.sent.keys) === JSON.stringify(['choices', 'items'])
+      && JSON.stringify(C.tax.sent.itemKeys) === JSON.stringify(['id', 'text']) && C.tax.sent.noAmount
+      && C.tax.cache && C.tax.cache.s === 'cloud' && C.tax.tag === 'Suggested by Kira AI+' && C.tax.claims === 0,
+    JSON.stringify(C.tax));
+  check('v1.108.0: a restaurant split spreads the printed SST and service charge by item to the sen, adds up to the receipt, shows "includes SST · service", and invents no charge',
+    C.split.sst === 1.85 && C.split.service === 2.8 && C.split.total === 32.65 && C.split.inc.length >= 2 && C.split.inc.every((s) => /SST/.test(s) && /service/.test(s))
+      && C.split.people.every((p) => p[1] > 0 && p[2] > 0) && JSON.stringify(C.split.none) === '[0,0]' && C.split.fit,
+    JSON.stringify(C.split));
+  // 360px in Malay and Chinese for the new sheets.
+  for (const lang of ['ms', 'zh']) {
+    await cp.evaluate((l) => I18N.set(l), lang);
+    await cp.waitForTimeout(400);
+    const L = await cp.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      state.aiSub = { active: true, expiresAt: Date.now() + 864e5, subToken: 'tok' };
+      const fits = (el) => el.scrollWidth <= el.clientWidth + 1;
+      const r = {};
+      openTransferRead();
+      xferShow({ amount: 1234.56, direction: 'out', counterparty: 'KEDAI MAKAN SELERA KAMPUNG BARU', date: '2026-12-09' });
+      await wait(50);
+      r.xfer = fits(document.getElementById('transfer-dialog'));
+      document.getElementById('transfer-dialog').close();
+      taxOpenEa(); eaUi.photo = { image: 'x', imageMime: 'image/jpeg' }; eaUi.text = 'x'; eaRetrySync();
+      r.ea = !document.getElementById('ea-ai-retry').hidden && fits(document.getElementById('ea-dialog'));
+      r.eaLabel = document.getElementById('ea-ai-retry').textContent.trim();
+      document.getElementById('ea-dialog').close();
+      state.aiSub = null;
+      return r;
+    });
+    check(`v1.108.0: payment screenshot card and the EA Read again button fit 360px in ${lang} and are translated`,
+      L.xfer && L.ea && !/Read again with/.test(L.eaLabel), JSON.stringify(L));
+  }
+  await cp.evaluate(() => I18N.set('en'));
+  check('v1.108.0: no page errors', cErr.length === 0, JSON.stringify(cErr));
+  await cCtx.close();
+}
+
+// ── v1.108.0: AI+ batch B — pay-later plans, EPF / ASB / Tabung Haji, Kira
+//    suggests a category, the Kira AI+ recap, several receipts and statements ──
+{
+  const { createRequire } = await import('node:module');
+  const reqB = createRequire(import.meta.url);
+  const bnplTask = reqB('../api/_lib/ai/tasks/bnpl-read.js');
+  const fundTask = reqB('../api/_lib/ai/tasks/fund-read.js');
+  const catTask = reqB('../api/_lib/ai/tasks/cat-pick.js');
+  const recapTask = reqB('../api/_lib/ai/tasks/recap-write.js');
+  const { TASKS: TASKS_B } = reqB('../api/_lib/ai/tasks/index.js');
+  const { validateInput: validB } = reqB('../api/_lib/ai/tasks/helpers.js');
+  // Synthetic only: an invented plan and an invented fund statement.
+  const bnplText = 'SPayLater Monthly Statement\nItem: Phone case bundle\nOutstanding amount RM 600.00\nMonthly instalment RM 100.00\nInstalments left 6 of 12\nNext due 15/01/2027';
+  const bOk = bnplTask.check({ text: bnplText, providers: ['SPayLater', 'Atome'] },
+    { provider: 'SPayLater', plan: 'Phone case bundle', outstanding: 600, monthly: 100, monthsLeft: 6, totalMonths: 12, nextDue: '2027-01-15' });
+  const bBad = bnplTask.check({ text: bnplText, providers: ['SPayLater', 'Atome'] },
+    { provider: 'Atome', plan: 'Laptop', outstanding: 650, monthly: 120, monthsLeft: 7, totalMonths: 24, nextDue: '2027-02-15' });
+  const bLeft = bnplTask.check({ text: bnplText, providers: [] }, { monthly: 100, monthsLeft: 12, totalMonths: 6 });
+  check('v1.108.0: bnpl-read keeps only a printed provider from the list, printed amounts and counts, and a due date printed in full; nothing printed = nothing',
+    bOk && bOk.provider === 'SPayLater' && bOk.plan === 'Phone case bundle' && bOk.outstanding === 600 && bOk.monthly === 100 && bOk.monthsLeft === 6
+      && bOk.totalMonths === 12 && bOk.nextDue === '2027-01-15' && bBad === null && bLeft && bLeft.monthly === 100 && bLeft.monthsLeft === undefined,
+    JSON.stringify({ bOk, bBad, bLeft }));
+  const fundText = 'KWSP Penyata Ahli 2025\nNo. KP [IC]\nBaki pada 31/12/2025 RM 45,210.55\nDividen 2025 RM 2,401.20 (Kadar 6.15%)\nCaruman tahun ini RM 8,400.00';
+  const fOk = fundTask.check({ text: fundText }, { fund: 'EPF', balance: 45210.55, dividend: 2401.2, rate: 6.15, year: 2025, asOf: '2025-12-31', contributions: 8400, name: 'X', nric: '900101' });
+  const fWrong = fundTask.check({ text: fundText }, { fund: 'ASB', balance: 45210.55 });
+  const fNone = fundTask.check({ text: fundText }, { fund: 'EPF', balance: 50000, dividend: 99 });
+  check('v1.108.0: fund-read names a fund only when the text does, keeps printed figures only and never returns a name or IC',
+    fOk && fOk.fund === 'EPF' && fOk.balance === 45210.55 && fOk.dividend === 2401.2 && fOk.rate === 6.15 && fOk.year === 2025 && fOk.asOf === '2025-12-31'
+      && fOk.contributions === 8400 && !('name' in fOk) && !('nric' in fOk) && fWrong && fWrong.fund === 'other' && fNone === null,
+    JSON.stringify({ fOk, fWrong, fNone }));
+  const cIn = { items: [{ id: 'c0', text: 'kedai buku zxq' }, { id: 'c1', text: 'petrol station' }], categories: ['Food', 'Books', 'Transport', 'Others'], wallets: ['Cash'] };
+  const cOut = catTask.check(cIn, { picks: [{ id: 'c0', category: 'Books', wallet: 'Invented' }, { id: 'c0', category: 'Food' }, { id: 'c1', category: 'Others' }, { id: 'zz', category: 'Food' }] });
+  const cBad = validB(catTask.input, { items: Array.from({ length: 21 }, (_, i) => ({ id: `c${i}`, text: 'x' })), categories: ['Food'] }) !== null;
+  check('v1.108.0: cat-pick answers once per id sent, only with one of the person\'s categories (never "Others") and wallets; more than 20 items is refused',
+    cOut && JSON.stringify(cOut.picks) === JSON.stringify([{ id: 'c0', category: 'Books' }]) && cBad,
+    JSON.stringify({ cOut, cBad }));
+  const facts = 'Month: 2026-11; previous month: 2026-10\nSpent: RM 1,240.00\nBiggest category: Food, RM 410.50';
+  const rOk = recapTask.check({ facts, lang: 'ms' }, { text: 'Bulan 11 anda belanja RM 1,240.00, paling banyak untuk Food (RM 410.50).' });
+  const rNum = recapTask.check({ facts, lang: 'en' }, { text: 'You spent RM 1,300.00 in November.' });
+  const rAdv = [
+    recapTask.check({ facts, lang: 'en' }, { text: 'You spent RM 1,240.00. You should cut Food.' }),
+    recapTask.check({ facts, lang: 'ms' }, { text: 'Anda belanja RM 1,240.00. Anda patut kurangkan Food.' }),
+    recapTask.check({ facts, lang: 'zh' }, { text: '你花了 RM 1,240.00，建议少吃外卖。' }),
+    recapTask.check({ facts, lang: 'en' }, { text: 'You spent RM 1,240.00. See https://x.example' }),
+    recapTask.check({ facts, lang: 'fr' }, { text: 'RM 1,240.00' }),
+  ];
+  check('v1.108.0: recap-write keeps a recap only with the facts\' numbers, no advice in English / Malay / Chinese, no links, in a language it writes',
+    rOk && /1,240\.00/.test(rOk.text) && rNum === null && rAdv.every((x) => x === null)
+      && !!TASKS_B['bnpl-read'] && !!TASKS_B['fund-read'] && !!TASKS_B['cat-pick'] && !!TASKS_B['recap-write'],
+    JSON.stringify({ rOk, rNum, rAdv }));
+
+  const seg = (lines) => [lines.map((t, i) => [40, 780 - i * 18, t, 10])];
+  const bnplPdf = buildPdf(seg(bnplText.split('\n'))).toString('base64');
+  const fundPdf = buildPdf(seg(['KWSP Penyata Ahli 2025', 'No. KP 900101-14-5678', 'Baki pada 31/12/2025 RM 45,210.55',
+    'Dividen 2025 RM 2,401.20 (Kadar 6.15%)', 'Caruman tahun ini RM 8,400.00'])).toString('base64');
+  const g1 = STATEMENT_FIXTURES.genericAccount();
+  const g0 = g1.map((pg) => pg.map(([x, y, t, s]) => [x, y, String(t).replace(/\/10\/2026/, '/09/2026'), s]));
+
+  const dCtx = await b.newContext({ viewport: { width: 360, height: 780 } });
+  const dp = await dCtx.newPage();
+  const dErr = [];
+  dp.on('pageerror', (e) => dErr.push(e.message));
+  await dp.goto(`${BASE}/app/index.html`);
+  await dp.waitForTimeout(500);
+  await dp.click('#btn-start-open');
+  await dp.waitForTimeout(1200);
+  const D = await dp.evaluate(async ({ bnplPdf, fundPdf }) => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = async (fn, ms = 4000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return true; await wait(50); } return false; };
+    const out = {};
+    const realFetch = window.fetch;
+    const sent = [];
+    let answer = () => null;
+    window.fetch = async (url, init) => {
+      if (String(url).includes('/api/ai')) {
+        const bd = JSON.parse(init.body); sent.push({ task: bd.task, input: bd.input });
+        return new Response(JSON.stringify({ ok: true, result: answer(bd.task, bd.input) }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return realFetch(url, init);
+    };
+    const fits = (el) => !!el && el.scrollWidth <= el.clientWidth + 1;
+    const pdfFile = (b64, name) => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name, { type: 'application/pdf' });
+    const closeAll = () => document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const tasksSent = (from) => sent.slice(from).map((s) => s.task);
+    const guard = async (key, fn) => { try { await fn(); } catch (e) { out[key] = { ...(out[key] || {}), err: String(e && e.stack || e) }; } };
+    closeAll();
+    try {
+      // Free: no fund button, the hub rows open the AI+ sheet, nothing is sent.
+      await guard('free', async () => {
+        state.aiSub = null; state.aiPlusEnabled = true; renderAll();
+        out.free = { fundBtn: !document.getElementById('btn-fund-read').hidden };
+        out.free.bnpl = openBnplRead(); out.free.bnplOpen = document.getElementById('bnpl-dialog').open; closeAll();
+        out.free.fund = openFundRead(); out.free.fundOpen = document.getElementById('fund-dialog').open; closeAll();
+        out.free.recapBtn = (renderRecap(), !document.getElementById('recap-ai-btn').hidden);
+        const shot = new File([new Uint8Array([137, 80, 78, 71])], 'plan.png', { type: 'image/png' });
+        handleSharedFiles([shot]);
+        out.free.shareBnpl = !document.getElementById('shared-in-bnpl').hidden;
+        closeAll();
+        out.free.ask = await catPickAsk(['zxq trading'], { tap: true });
+        await wait(50);
+        out.free.calls = sent.length;
+      });
+
+      state.aiSub = { active: true, expiresAt: Date.now() + 864e5 * 30, subToken: 'tok' };
+      state.aiPlusDisclosureSeen = true;
+      state.aiPlusPreviewedKinds = {};
+      out.kinds = ['bnpl-read', 'fund-read', 'cat-pick', 'recap-write'].map((t) => aiTaskKind(t, null));
+
+      // (6) Pay-later plan: the hub row → read on the phone → asks first → fills the Add Debt form.
+      await guard('bnpl', async () => {
+        answer = (task) => (task === 'bnpl-read' ? { provider: 'SPayLater', plan: 'Phone case bundle', outstanding: 600, monthly: 100, monthsLeft: 6, totalMonths: 12, nextDue: '2027-01-15' } : null);
+        const debts0 = (state.debts || []).length;
+        handleSharedFiles([new File([new Uint8Array([137, 80, 78, 71])], 'plan.png', { type: 'image/png' })]);
+        const sb = document.getElementById('shared-in-bnpl');
+        const shareShown = !sb.hidden;
+        const realOpen = window.openBnplRead;
+        let shareGot = 0;
+        window.openBnplRead = (files) => { shareGot = (files || []).length; return true; };
+        sb.click();
+        window.openBnplRead = realOpen;
+        closeAll();
+        document.getElementById('hub-doc-bnpl').click();
+        out.bnpl = { open: document.getElementById('bnpl-dialog').open, shareShown, shareGot };
+        const p = bnplReadFiles([pdfFile(bnplPdf, 'plan.pdf')]);
+        out.bnpl.preview = await until(() => document.getElementById('ai-preview-dialog')?.open);
+        out.bnpl.previewText = document.getElementById('ai-preview-body').textContent.slice(0, 200);
+        document.getElementById('ai-preview-send').click();
+        await p;
+        out.bnpl.review = !document.getElementById('bnpl-review').hidden;
+        out.bnpl.fields = ['bnpl-name', 'bnpl-monthly', 'bnpl-left', 'bnpl-total', 'bnpl-due'].map((id) => document.getElementById(id).value);
+        out.bnpl.outstanding = document.getElementById('bnpl-outstanding').textContent;
+        out.bnpl.fit = fits(document.getElementById('bnpl-dialog'));
+        out.bnpl.filled = bnplToDebtForm();
+        await wait(100);
+        const form = document.getElementById('form-debt');
+        out.bnpl.kind = document.getElementById('debt-kind').value;
+        out.bnpl.form = [form.querySelector('input[name="name"]').value, form.querySelector('#debt-fields-installment [name="installment"]').value,
+          form.querySelector('#debt-fields-installment [name="monthsLeft"]').value, form.querySelector('#debt-fields-installment [name="termMonths"]').value,
+          form.querySelector('input[name="dueDay"]').value];
+        out.bnpl.tags = form.querySelectorAll('[data-ai-fill]').length;
+        out.bnpl.added = (state.debts || []).length - debts0;
+        // Nothing printed back: one line, nothing filled.
+        answer = () => null;
+        openBnplRead();
+        await bnplReadFiles([pdfFile(bnplPdf, 'plan.pdf')]);
+        out.bnpl.fail = document.getElementById('bnpl-status').textContent;
+        out.bnpl.failReview = !document.getElementById('bnpl-review').hidden;
+        closeAll();
+      });
+
+      // (8) EPF statement: IC masked before sending; a holding updated without counting the dividend twice; a goal path.
+      await guard('fund', async () => {
+        state.aiPlusPreviewedKinds.fund = true;
+        renderAll();
+        out.fund = { btn: !document.getElementById('btn-fund-read').hidden };
+        state.investments = [coerceInvestment({ id: 'inv-epf', name: 'My EPF', kind: 'balance', account: 'EPF', balance: 40000 })];
+        state.investments[0].flows = [{ date: '2025-01-01', amount: 40000 }];
+        state.savings = [{ id: 'g-hajj', name: 'Hajj', target: 30000, current: 1000 }];
+        answer = (task) => (task === 'fund-read' ? { fund: 'EPF', balance: 45210.55, dividend: 2401.2, rate: 6.15, year: 2025, asOf: '2025-12-31', contributions: 8400 } : null);
+        const from = sent.length;
+        document.getElementById('btn-fund-read').click();
+        await fundReadFiles([pdfFile(fundPdf, 'kwsp.pdf')]);
+        const fs = sent.slice(from).find((s) => s.task === 'fund-read');
+        out.fund.noIc = !!fs && !/900101|14-5678/.test(fs.input.text) && /45,210\.55/.test(fs.input.text);
+        out.fund.holding = document.getElementById('fund-holding').value;
+        out.fund.balance = document.getElementById('fund-balance').value;
+        out.fund.extra = document.getElementById('fund-extra').textContent;
+        out.fund.fit = fits(document.getElementById('fund-dialog'));
+        out.fund.saved = fundSave();
+        const h = state.investments.find((x) => x.id === 'inv-epf');
+        out.fund.after = { balance: h.balance, value: investmentValue(h), divs: (h.dividends || []).map((d) => [d.date, d.amount, d.reinvested]) };
+        // The same statement again: no second dividend row.
+        openFundRead(); await fundReadFiles([pdfFile(fundPdf, 'kwsp.pdf')]);
+        fundSave();
+        out.fund.divsAgain = (h.dividends || []).length;
+        // To a goal instead.
+        openFundRead(); await fundReadFiles([pdfFile(fundPdf, 'kwsp.pdf')]);
+        document.querySelector('#fund-dest [data-fund-dest="goal"]').click();
+        document.getElementById('fund-goal').value = 'g-hajj';
+        out.fund.goalSaved = fundSave();
+        out.fund.goal = state.savings[0].current;
+        out.fund.investments = state.investments.length;
+        closeAll();
+      });
+
+      // (7) Kira suggests a category: statement review, pending cards, a manual "Others" spend.
+      await guard('cat', async () => {
+        state.catPick = {}; state.voiceLearn = {};
+        answer = (task, input) => (task === 'cat-pick'
+          ? { picks: input.items.map((it) => ({ id: it.id, category: /zxq/.test(it.text) ? 'Shopping' : /qqv/.test(it.text) ? 'Food' : 'Invented' })) } : null);
+        const lines = ['Statement date 30/11/2026', 'Opening balance 1,000.00',
+          '14/11/2026 ZXQ TRADING 8812 54.90 945.10', '20/11/2026 QQV HOLDINGS 8812 20.00 925.10',
+          'Closing balance 925.10'].map((t, i) => ({ text: t, page: 1, y: 800 - i * 20 }));
+        let from = sent.length;
+        openStatementImport();
+        await showStatementReview({ lines }); await wait(400);
+        out.cat = { askShown: !document.getElementById('stmt-catpick').hidden, autoSent: tasksSent(from).filter((t) => t === 'cat-pick').length };
+        document.getElementById('stmt-catpick-ask').click();
+        out.cat.preview = await until(() => document.getElementById('ai-preview-dialog')?.open);
+        document.getElementById('ai-preview-send').click();
+        await until(() => document.querySelector('[data-stmt-catpick]'));
+        const cs = sent.slice(from).find((s) => s.task === 'cat-pick');
+        out.cat.sentKeys = cs ? Object.keys(cs.input).sort() : null;
+        out.cat.sentItems = cs ? cs.input.items.map((it) => it.text) : null;
+        out.cat.noAmount = cs ? !/54|20\.00|945/.test(JSON.stringify(cs.input.items)) : null;
+        out.cat.chips = [...document.querySelectorAll('[data-stmt-catpick]')].map((c) => c.textContent.replace(/\s+/g, ' ').trim());
+        out.cat.askAfter = !document.getElementById('stmt-catpick').hidden;
+        out.cat.fit = fits(document.getElementById('stmt-dialog'));
+        const chip = document.querySelector('[data-stmt-catpick]');
+        const i = Number(chip.dataset.stmtCatpick);
+        chip.click(); await wait(100);
+        out.cat.used = stmtUi.items[i].category;
+        out.cat.learn = state.voiceLearn[catPickKey(stmtUi.items[i].payee)] || null;
+        out.cat.cache = Object.keys(state.catPick).length;
+        closeAll();
+        // Again: cached, nothing re-asked, and automatic now the kind was agreed to.
+        from = sent.length;
+        openStatementImport();
+        await showStatementReview({ lines }); await wait(400);
+        out.cat.reask = tasksSent(from).filter((t) => t === 'cat-pick').length;
+        closeAll();
+        // Pending bank alert card: the chip shows and Use files it.
+        state.pendingTxns = [{ id: 'cp1', createdAt: Date.now(), raw: 'Payment RM 12.00 to QQV HOLDINGS', amount: 12, merchant: 'QQV HOLDINGS', currency: 'MYR' },
+          { id: 'cp2', createdAt: Date.now(), raw: 'Payment RM 8.00 to WWJ STALL', amount: 8, merchant: 'WWJ STALL', currency: 'MYR' }];
+        from = sent.length;
+        renderPending(); await wait(400); renderPending();
+        out.cat.pendingSent = sent.slice(from).filter((s) => s.task === 'cat-pick').map((s) => s.input.items.map((it) => it.text));
+        const pchip = document.querySelector('[data-pending-catpick="cp1"]');
+        out.cat.pendingChip = !!pchip && /Food/.test(pchip.textContent);
+        pchip?.click(); await wait(50);
+        out.cat.pendingCat = state.pendingTxns.find((p) => p.id === 'cp1').category;
+        state.pendingTxns = []; renderPending();
+        // A manual spend saved as Others: a toast with Use.
+        const id = 'cp-man';
+        state.dailyExpenses.push({ id, kind: 'expense', date: todayISO(), amount: 9, category: 'Others', note: 'ZXQ trading', createdAt: Date.now() });
+        catPickAfterSave(id);
+        await until(() => /Kira suggests/.test(document.getElementById('toast')?.textContent || ''));
+        const tEl = document.getElementById('toast');
+        out.cat.toast = tEl ? tEl.textContent : '';
+        tEl?.querySelector('.toast-action')?.click();
+        await wait(50);
+        out.cat.manualCat = state.dailyExpenses.find((e) => e.id === id).category;
+        // A category the person chose is never touched.
+        state.dailyExpenses.push({ id: 'cp-own', kind: 'expense', date: todayISO(), amount: 9, category: 'Bills', note: 'zxq trading', createdAt: Date.now() });
+        catPickAfterSave('cp-own'); await wait(200);
+        out.cat.ownCat = state.dailyExpenses.find((e) => e.id === 'cp-own').category;
+        out.cat.csv = /catPick/.test(typeof toCSV === 'function' ? toCSV() : '');
+        state.dailyExpenses = state.dailyExpenses.filter((e) => !/^cp-/.test(e.id));
+      });
+
+      // (9) Kira AI+ recap: a button before the preview, the facts only, once a day, advice refused.
+      await guard('recap', async () => {
+        const d = todayISO();
+        state.dailyExpenses.push({ id: 'rc-1', kind: 'expense', date: d, amount: 40, category: 'Food', note: 'SECRET NOODLE HOUSE', createdAt: Date.now() });
+        state.recapAi = null;
+        let txt = '';
+        answer = (task, input) => (task === 'recap-write' ? { text: txt || `A calm month so far. ${(input.facts.match(/Spent: (RM [\d,.]+)/) || [])[1] || ''} spent.` } : null);
+        let from = sent.length;
+        renderRecap(); await wait(200);
+        out.recap = { btn: !document.getElementById('recap-ai-btn').hidden, autoSent: tasksSent(from).length, template: document.getElementById('recap-text').textContent };
+        document.getElementById('recap-ai-btn').click();
+        out.recap.preview = await until(() => document.getElementById('ai-preview-dialog')?.open);
+        document.getElementById('ai-preview-send').click();
+        await until(() => !document.getElementById('recap-tag-cloud').hidden);
+        const rs = sent.slice(from).find((s) => s.task === 'recap-write');
+        out.recap.sent = rs ? { keys: Object.keys(rs.input).sort(), lang: rs.input.lang, noNote: !/NOODLE/.test(rs.input.facts) } : null;
+        out.recap.text = document.getElementById('recap-text').textContent;
+        out.recap.tag = !document.getElementById('recap-tag-cloud').hidden;
+        out.recap.cache = state.recapAi && { slot: state.recapAi.slot, day: state.recapAi.day === d };
+        from = sent.length;
+        renderRecap(); await wait(200); renderRecap(); await wait(200);
+        out.recap.again = tasksSent(from).length;
+        // New facts the same day: the template, no second call until tomorrow.
+        state.dailyExpenses.push({ id: 'rc-2', kind: 'expense', date: d, amount: 15, category: 'Transport', note: 'x', createdAt: Date.now() });
+        from = sent.length;
+        renderRecap(); await wait(200);
+        out.recap.sameDay = { calls: tasksSent(from).length, cloud: !document.getElementById('recap-tag-cloud').hidden };
+        // Tomorrow (a stale day): asked again, advice is refused on the phone too.
+        state.recapAi.day = '2000-01-01';
+        txt = 'You should spend less on Food.';
+        from = sent.length;
+        renderRecap(); await wait(400);
+        out.recap.advice = { calls: tasksSent(from).length, cloud: !document.getElementById('recap-tag-cloud').hidden, shown: document.getElementById('recap-text').textContent };
+        out.recap.csv = !!state.recapAi && /recapAi/.test(typeof toCSV === 'function' ? toCSV() : '');
+        out.recap.okTpl = {};
+        for (const l of ['ms', 'zh']) {
+          await I18N.set(l);
+          const f = recapFacts();
+          out.recap.okTpl[l] = !!f && recapTextOk(recapTemplate(f), recapFactLines(f));
+        }
+        await I18N.set('en');
+        state.dailyExpenses = state.dailyExpenses.filter((e) => !/^rc-/.test(e.id));
+        state.recapAi = null;
+      });
+
+      // (10) Several receipts: read one by one, Ready / Check / over the free limit, Save only the ready ones.
+      await guard('batch', async () => {
+        state.aiSub = null;
+        const fake = {
+          'a.png': 'KEDAI MAJU ZXQ\n08/12/2026\nNASI LEMAK 10.00\nTEH TARIK 2.50\nSUBTOTAL 12.50\nTOTAL 12.50\nCASH 20.00\nCHANGE 7.50',
+          'b.png': 'KEDAI QQV\nSOMETHING 9.90\nTOTAL 9.90',
+          'c.png': '',
+        };
+        const realRecognize = window.receiptRecognize;
+        window.receiptRecognize = async (file) => ({ text: fake[file.name] || '', lineBoxes: null });
+        const img = (n) => new File([new Uint8Array([137, 80, 78, 71])], n, { type: 'image/png' });
+        state.ocrUsage = { month: currentMonthISO(), scans: 3 };
+        const pro0 = isPro();
+        const n0 = state.dailyExpenses.length;
+        document.getElementById('hub-doc-receipts').click();
+        out.batch = { open: document.getElementById('batch-dialog').open, pro: pro0, free: document.getElementById('batch-free').textContent };
+        try {
+          const rows = await startBatchReceipts(['a.png', 'c.png', 'b.png', 'b.png'].map(img));
+          out.batch.status = rows.map((r) => r.status);
+          out.batch.ready = rows[0] && [rows[0].amount, rows[0].date, rows[0].vendor];
+          out.batch.summary = document.getElementById('batch-summary').textContent;
+          out.batch.saveLabel = document.getElementById('batch-save').textContent;
+          out.batch.used = state.ocrUsage.scans;
+          out.batch.fit = fits(document.getElementById('batch-dialog'));
+          out.batch.saved = batchSaveReady();
+          out.batch.added = state.dailyExpenses.slice(n0).map((e) => [e.amount, e.note, e.date]);
+          out.batch.stillOpen = document.getElementById('batch-dialog').open;
+          closeAll();
+          await wait(50);
+          out.batch.dropped = batchUi.rows.length;
+          // Over five: only five are read, and it says so.
+          state.ocrUsage = { month: currentMonthISO(), scans: 0 };
+          state.pro = true;
+          const many = await startBatchReceipts(['a.png', 'a.png', 'a.png', 'a.png', 'a.png', 'a.png'].map(img));
+          out.batch.many = [many.length, !document.getElementById('batch-trim').hidden];
+          closeAll();
+          state.pro = false;
+        } finally {
+          window.receiptRecognize = realRecognize;
+          state.dailyExpenses = state.dailyExpenses.slice(0, n0);
+          state.ocrUsage = null;
+        }
+      });
+      closeAll();
+    } finally {
+      window.fetch = realFetch;
+      state.aiSub = null;
+    }
+    return out;
+  }, { bnplPdf, fundPdf });
+  check('v1.108.0 batch B: Free sees no fund button and no recap button; the pay-later and fund rows open the AI+ sheet; nothing is sent',
+    D.free && !D.free.err && D.free.fundBtn === false && D.free.bnpl === false && D.free.bnplOpen === false && D.free.fund === false && D.free.fundOpen === false
+      && D.free.recapBtn === false && D.free.shareBnpl === false && D.free.ask === 0 && D.free.calls === 0, JSON.stringify(D.free));
+  check('v1.108.0 batch B: new send kinds each get their own first-send preview',
+    JSON.stringify(D.kinds) === JSON.stringify(['bnpl', 'fund', 'category', 'recap']), JSON.stringify(D.kinds));
+  check('v1.108.0 batch B: a shared photo offers "Pay-later plan" (AI+ only); a pay-later statement is read on the phone, asked first, and fills the Add Debt form as a pay-later plan tagged AI+ without adding a debt; nothing read = one line',
+    D.bnpl && !D.bnpl.err && D.bnpl.shareShown && D.bnpl.shareGot === 1 && D.bnpl.open && D.bnpl.preview && /SPayLater/.test(D.bnpl.previewText) && D.bnpl.review
+      && JSON.stringify(D.bnpl.fields) === JSON.stringify(['SPayLater — Phone case bundle', '100.00', '6', '12', '2027-01-15'])
+      && /600\.00/.test(D.bnpl.outstanding) && D.bnpl.fit && D.bnpl.filled === 5 && D.bnpl.kind === 'installment'
+      && JSON.stringify(D.bnpl.form) === JSON.stringify(['SPayLater — Phone case bundle', '100', '6', '12', '15']) && D.bnpl.tags >= 4 && D.bnpl.added === 0
+      && /couldn't read this one/.test(D.bnpl.fail) && D.bnpl.failReview === false,
+    JSON.stringify(D.bnpl));
+  check('v1.108.0 batch B: an EPF statement is sent with the IC masked, updates the EPF holding to the printed balance with one reinvested dividend row (not added twice), and can set a goal instead',
+    D.fund && !D.fund.err && D.fund.btn && D.fund.noIc && D.fund.holding === 'inv-epf' && D.fund.balance === '45210.55' && /6\.15%/.test(D.fund.extra) && D.fund.fit
+      && D.fund.saved === 'holding' && D.fund.after.balance === 45210.55 && Math.abs(D.fund.after.value - 45210.55) < 0.01
+      && JSON.stringify(D.fund.after.divs) === JSON.stringify([['2025-12-31', 2401.2, true]]) && D.fund.divsAgain === 1
+      && D.fund.goalSaved === 'goal' && D.fund.goal === 45210.55 && D.fund.investments === 1,
+    JSON.stringify(D.fund));
+  check('v1.108.0 batch B: Kira suggests a category — one quiet ask before the preview, payee words only, chips only with the person\'s categories, Use files it and teaches Talk to Kira, cached (never re-asked), automatic on pending cards after, a toast after a manual "Others" spend, a chosen category untouched, not in the CSV',
+    D.cat && !D.cat.err && D.cat.askShown && D.cat.autoSent === 0 && D.cat.preview && JSON.stringify(D.cat.sentKeys) === JSON.stringify(['categories', 'items', 'wallets'])
+      && D.cat.noAmount && D.cat.chips.length === 2 && D.cat.chips.some((c) => /Kira suggests: Shopping/.test(c)) && D.cat.askAfter === false && D.cat.fit
+      && !!D.cat.used && D.cat.learn && D.cat.learn.kind === 'expense' && D.cat.learn.category === D.cat.used && D.cat.cache === 2 && D.cat.reask === 0
+      && JSON.stringify(D.cat.pendingSent) === JSON.stringify([['wwj stall']]) && D.cat.pendingChip && D.cat.pendingCat === 'Food'
+      && /Kira suggests Shopping/.test(D.cat.toast) && D.cat.manualCat === 'Shopping' && D.cat.ownCat === 'Bills' && D.cat.csv === false,
+    JSON.stringify(D.cat));
+  check('v1.108.0 batch B: the Kira AI+ recap waits for a tap and its preview, sends only the facts (no notes) and the language, shows tagged, at most once a day, and refuses advice; the Malay and Chinese templates pass the same check',
+    D.recap && !D.recap.err && D.recap.btn && D.recap.autoSent === 0 && D.recap.preview && D.recap.sent && JSON.stringify(D.recap.sent.keys) === JSON.stringify(['facts', 'lang'])
+      && D.recap.sent.lang === 'en' && D.recap.sent.noNote && /A calm month so far/.test(D.recap.text) && D.recap.tag && D.recap.cache && D.recap.cache.day
+      && D.recap.again === 0 && D.recap.sameDay.calls === 0 && D.recap.sameDay.cloud === false
+      && D.recap.advice.calls === 1 && D.recap.advice.cloud === false && !/should/.test(D.recap.advice.shown)
+      && D.recap.csv === false && D.recap.okTpl.ms === true && D.recap.okTpl.zh === true,
+    JSON.stringify(D.recap));
+  check('v1.108.0 batch B: several receipts are read one by one — Ready only when the receipt backs the total, Check otherwise, photos past the free limit not read; each read counts as a scan, a failed one gives it back; Save adds only the ready rows; at most five',
+    D.batch && !D.batch.err && D.batch.open && D.batch.pro === false && /2 of 5/.test(D.batch.free)
+      && JSON.stringify(D.batch.status) === JSON.stringify(['ready', 'fail', 'check', 'limit'])
+      && JSON.stringify(D.batch.ready) === JSON.stringify([12.5, '2026-12-08', D.batch.ready[2]]) && /4 receipts/.test(D.batch.summary) && /need a check/.test(D.batch.summary)
+      && /Save 1 ready/.test(D.batch.saveLabel) && D.batch.used === 5 && D.batch.fit && D.batch.saved === 1
+      && D.batch.added.length === 1 && D.batch.added[0][0] === 12.5 && D.batch.stillOpen && D.batch.dropped === 0
+      && D.batch.many[0] === 5 && D.batch.many[1],
+    JSON.stringify(D.batch));
+
+  // Several statement PDFs: oldest first, "Statement 1 of 2", skip moves on.
+  await dp.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); openStatementImport(); });
+  await dp.setInputFiles('#stmt-file', [
+    { name: 'october.pdf', mimeType: 'application/pdf', buffer: buildPdf(g1) },
+    { name: 'september.pdf', mimeType: 'application/pdf', buffer: buildPdf(g0) },
+  ]);
+  await dp.waitForTimeout(2500);
+  const Q = await dp.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const q = {};
+    const first = () => (stmtUi.parsed && stmtUi.parsed.rows || []).map((r) => r.date).filter(Boolean).sort()[0] || '';
+    q.first = first();
+    q.label = document.getElementById('stmt-queue').textContent;
+    q.skip = !document.getElementById('stmt-skip').hidden;
+    q.fit = document.getElementById('stmt-dialog').scrollWidth <= document.getElementById('stmt-dialog').clientWidth + 1;
+    document.getElementById('stmt-skip').click();
+    await wait(2000);
+    q.second = first();
+    q.label2 = document.getElementById('stmt-queue').textContent;
+    q.skip2 = !document.getElementById('stmt-skip').hidden;
+    document.getElementById('stmt-dialog').close();
+    await wait(50);
+    q.cleared = stmtQueue.total === 0 && document.getElementById('stmt-queue').hidden;
+    return q;
+  });
+  check('v1.108.0 batch B: several statement PDFs are reviewed oldest first ("Statement 1 of 2"), Skip moves on, closing ends the queue',
+    /^2026-09/.test(Q.first) && /Statement 1 of 2/.test(Q.label) && Q.skip && Q.fit && /^2026-10/.test(Q.second) && /Statement 2 of 2/.test(Q.label2) && Q.skip2 === false && Q.cleared,
+    JSON.stringify(Q));
+
+  // 360px in Malay and Chinese for the new sheets.
+  for (const lang of ['ms', 'zh']) {
+    await dp.evaluate((l) => I18N.set(l), lang);
+    await dp.waitForTimeout(400);
+    const L = await dp.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const fits = (el) => el.scrollWidth <= el.clientWidth + 1;
+      state.aiSub = { active: true, expiresAt: Date.now() + 864e5, subToken: 'tok' };
+      const r = {};
+      openBnplRead(); bnplShow({ provider: 'Grab PayLater', plan: 'Peti sejuk dua pintu jenama panjang', outstanding: 12345.67, monthly: 1028.81, monthsLeft: 12, totalMonths: 24, nextDue: '2027-01-15' });
+      await wait(50); r.bnpl = fits(document.getElementById('bnpl-dialog')); r.bnplSave = document.getElementById('bnpl-save').textContent.trim();
+      document.getElementById('bnpl-dialog').close();
+      openFundRead(); fundShow({ fund: 'TH', balance: 123456.78, dividend: 4567.89, rate: 3.25, year: 2025, asOf: '2025-12-31', contributions: 12000 });
+      await wait(50); r.fund = fits(document.getElementById('fund-dialog'));
+      document.getElementById('fund-dialog').close();
+      openBatchReceipts();
+      batchUi.rows = [{ status: 'ready', amount: 1234.5, vendor: 'KEDAI MAKAN SELERA KAMPUNG BARU', date: '2026-12-08' }, { status: 'check', amount: 9.9, vendor: '', date: '' }, { status: 'limit', amount: 0, vendor: '', date: '' }];
+      batchRender();
+      await wait(50); r.batch = fits(document.getElementById('batch-dialog')); r.batchSum = document.getElementById('batch-summary').textContent;
+      batchUi.rows = [];
+      document.getElementById('batch-dialog').close();
+      state.aiSub = null;
+      return r;
+    });
+    check(`v1.108.0 batch B: pay-later, fund and several-receipts sheets fit 360px in ${lang} and are translated`,
+      L.bnpl && L.fund && L.batch && !/receipts/.test(L.batchSum) && !/Continue to Add debt/.test(L.bnplSave), JSON.stringify(L));
+  }
+  await dp.evaluate(() => I18N.set('en'));
+  check('v1.108.0 batch B: no page errors', dErr.length === 0, JSON.stringify(dErr));
+  await dCtx.close();
 }
 
 await b.close();

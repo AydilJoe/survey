@@ -1,4 +1,7 @@
 // Task: ea-read (v1, vision, scan bucket) — Borang EA extraction
+// With a photo ("Read again with Kira AI+", 1.108.0) the model transcribes it
+// (`text`) and a figure counts only if it is in the phone's text or that
+// transcription. The transcription is never returned.
 const { IMAGE_MAX_B64, finiteAmount, amountInText, round2 } = require("./helpers");
 
 const EA_NUM_FIELDS = ["b1a", "b1b", "b1c", "b1d", "b1e", "b2", "b3", "b4", "b5", "c", "sectionB", "d1", "d2", "d3", "d4", "d5", "e1", "e2"];
@@ -17,12 +20,14 @@ module.exports = {
     return [
       "Extract Malaysian Borang EA printed figures as JSON only.",
       "Rules: Only return figures literally printed on the Borang EA. Never estimate or calculate missing lines.",
+      input.image ? "Also put in `text` what the form prints, line by line, exactly as shown." : "",
       input.text ? `Redacted text:\n${input.text}` : "",
     ].filter(Boolean).join("\n");
   },
   schema: {
     type: "object",
     properties: {
+      text: { type: "string" },
       year: { type: "number" },
       b1a: { type: "number" },
       b1b: { type: "number" },
@@ -44,8 +49,11 @@ module.exports = {
   },
   check(input, output) {
     if (!output || typeof output !== "object" || Array.isArray(output)) return null;
-    const text = String(input.text || "");
-    const hasText = text.length > 0;
+    const seen = input.image && typeof output.text === "string" ? output.text.slice(0, 16000) : "";
+    const text = seen ? `${String(input.text || "")}\n${seen}` : String(input.text || "");
+    const hasText = text.trim().length > 0;
+    // A photo read with no transcription has nothing to check figures against.
+    if (input.image && !hasText) return null;
     const out = {};
 
     if (typeof output.year === "number" && Number.isInteger(output.year) && output.year >= 2015 && output.year <= 2035) {

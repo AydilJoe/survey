@@ -183,6 +183,30 @@ function aiCheckClarify(raw, input, sentence, keptIndex) {
 }
 
 // Re-checks server output on the phone before anything is surfaced to the user.
+// Batch B (1.108.0): the same rules as api/_lib/ai/tasks/helpers.js
+// intInText / datePrinted and fund-read's FUND_WORDS; keep them in step.
+const AI_FUND_WORDS = {
+  EPF: /\b(epf|kwsp|kumpulan wang simpanan pekerja|employees provident fund)\b/i,
+  ASB: /\b(asb|asnb|amanah saham|permodalan nasional)\b/i,
+  TH: /\b(tabung haji|lembaga tabung haji|lth)\b/i,
+};
+function aiIntInText(n, text) {
+  if (!Number.isInteger(n) || n < 0) return false;
+  return new RegExp(`(?<![\\d.,])${n}(?![\\d]|[.,]\\d)`).test(String(text || ""));
+}
+const AI_MONTH_WORDS = [["jan"], ["feb"], ["mar", "mac"], ["apr"], ["may", "mei"], ["jun"], ["jul", "julai"], ["aug", "ogo", "ogos"], ["sep", "sept"], ["oct", "okt"], ["nov"], ["dec", "dis"]];
+function aiDatePrinted(iso, text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return false;
+  const y = m[1], mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const t = String(text || "");
+  const dd = `0?${d}`, mm = `0?${mo}`;
+  if (new RegExp(`(?<!\\d)(?:${dd}[/.\\-]${mm}[/.\\-]${y}|${y}[/.\\-]${mm}[/.\\-]${dd})(?!\\d)`).test(t)) return true;
+  const names = AI_MONTH_WORDS[mo - 1].join("|");
+  return new RegExp(`(?<!\\d)${dd}(?:st|nd|rd|th)?\\s+(?:${names})[a-z]*\\.?,?\\s+${y}(?!\\d)`, "i").test(t);
+}
+
 function aiCloudCheck(task, input, output) {
   if (!output || typeof output !== "object" || Array.isArray(output)) return null;
   if (task === "payee-clean") {
@@ -289,6 +313,12 @@ function aiCloudCheck(task, input, output) {
     const text = String((input && input.ocrText) || "");
     const out = {};
     if (output.total !== undefined && aiAmountInText(output.total, text)) out.total = aiFiniteAmt(output.total);
+    // A photo read (Read again with Kira AI+): the server found it in the
+    // model's own transcription of the photo. It is offered to pick, never filled.
+    else if (input && input.image && output.seen === "image" && aiFiniteAmt(output.total) !== null) {
+      out.total = aiFiniteAmt(output.total);
+      out.seen = "image";
+    }
     if (typeof output.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.date)) out.date = output.date;
     const vendor = aiWordsInText(output.vendor, text);
     if (vendor) out.vendor = vendor.slice(0, 80);
@@ -300,6 +330,89 @@ function aiCloudCheck(task, input, output) {
       if (output.itemsCheck === "Check") out.itemsCheck = "Check";
     }
     return Object.keys(out).length ? out : null;
+  }
+  if (task === "transfer-read") {
+    // The server checked the amount against its own transcription of the
+    // screenshot; here only shapes, lists and the account-number strip.
+    const amount = aiFiniteAmt(output.amount);
+    if (amount === null) return null;
+    const out = { amount };
+    if (output.direction === "in" || output.direction === "out") out.direction = output.direction;
+    if (typeof output.counterparty === "string") {
+      const who = output.counterparty.replace(/\d{4,}/g, " ").replace(/[*x•]{2,}\s*\d*/gi, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (who && /[a-z]/i.test(who) && !/https?:|www\./i.test(who)) out.counterparty = who;
+    }
+    if (typeof output.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.date)) out.date = output.date;
+    const prov = aiInList(output.provider, (input && input.providers) || []);
+    if (prov) out.provider = prov;
+    const cat = aiInList(output.category, (input && input.categories) || []);
+    if (cat) out.category = cat;
+    return out;
+  }
+  if (task === "tax-match") {
+    if (!Array.isArray(output.matches)) return null;
+    const ids = new Set(((input && input.items) || []).map((it) => it && String(it.id)));
+    const done = new Set();
+    const matches = [];
+    for (const m of output.matches.slice(0, 16)) {
+      if (!m || !ids.has(String(m.id)) || done.has(String(m.id))) continue;
+      done.add(String(m.id));
+      matches.push({ id: String(m.id), relief: aiInList(m.relief, (input && input.choices) || []) || "" });
+    }
+    return matches.length ? { matches } : null;
+  }
+  // 1.108.0 batch B. The server checked every figure against the text the
+  // phone sent; here shapes and closed lists again, so nothing else gets in.
+  if (task === "bnpl-read") {
+    const text = String((input && input.text) || "");
+    const out = {};
+    const prov = aiInList(output.provider, (input && input.providers) || []);
+    if (prov && aiWordsInText(prov, text)) out.provider = prov;
+    const plan = typeof output.plan === "string" ? aiWordsInText(output.plan.replace(/\d{4,}/g, " ").replace(/\s+/g, " ").trim().slice(0, 60), text) : null;
+    if (plan && /[a-z]/i.test(plan)) out.plan = plan;
+    for (const k of ["outstanding", "monthly"]) if (aiAmountInText(output[k], text)) out[k] = aiFiniteAmt(output[k]);
+    for (const k of ["monthsLeft", "totalMonths"]) {
+      const n = Number(output[k]);
+      if (Number.isInteger(n) && n >= 1 && n <= 120 && aiIntInText(n, text)) out[k] = n;
+    }
+    if (out.monthsLeft && out.totalMonths && out.monthsLeft > out.totalMonths) delete out.monthsLeft;
+    if (aiDatePrinted(output.nextDue, text)) out.nextDue = output.nextDue;
+    return out.monthly || out.outstanding || out.monthsLeft ? out : null;
+  }
+  if (task === "fund-read") {
+    const text = String((input && input.text) || "");
+    const fund = typeof output.fund === "string" ? output.fund.trim().toUpperCase() : "";
+    const out = { fund: AI_FUND_WORDS[fund] && AI_FUND_WORDS[fund].test(text) ? fund : "other" };
+    for (const k of ["balance", "dividend", "contributions"]) if (aiAmountInText(output[k], text)) out[k] = aiFiniteAmt(output[k]);
+    const rate = Number(output.rate);
+    if (Number.isFinite(rate) && rate > 0 && rate <= 20 && aiAmountInText(rate, text)) out.rate = aiRound2(rate);
+    const year = Number(output.year);
+    if (Number.isInteger(year) && year >= 2000 && year <= 2100 && text.includes(String(year))) out.year = year;
+    if (aiDatePrinted(output.asOf, text)) out.asOf = output.asOf;
+    return out.balance || out.dividend ? out : null;
+  }
+  if (task === "cat-pick") {
+    if (!Array.isArray(output.picks)) return null;
+    const ids = new Set(((input && input.items) || []).map((it) => it && String(it.id)));
+    const cats = ((input && input.categories) || []).filter((c) => String(c).toLowerCase() !== "others");
+    const done = new Set();
+    const picks = [];
+    for (const p of output.picks.slice(0, 40)) {
+      if (!p || !ids.has(String(p.id)) || done.has(String(p.id))) continue;
+      done.add(String(p.id));
+      const category = aiInList(p.category, cats);
+      if (!category) continue;
+      const row = { id: String(p.id), category };
+      const wallet = aiInList(p.wallet, (input && input.wallets) || []);
+      if (wallet) row.wallet = wallet;
+      picks.push(row);
+    }
+    return picks.length ? { picks } : null;
+  }
+  if (task === "recap-write") {
+    const text = typeof output.text === "string" ? output.text.replace(/\s+/g, " ").trim() : "";
+    const ok = typeof recapTextOk === "function" ? recapTextOk(text, String((input && input.facts) || "")) : false;
+    return ok ? { text } : null;
   }
   if (task === "split-items") {
     if (!Array.isArray(output.items) || !output.items.length) return null;
@@ -362,25 +475,36 @@ function aiMergeStatusSnapshot(status) {
 }
 
 /* ---------- First-send-per-kind redacted preview ---------- */
-function aiTaskKind(task) {
+function aiTaskKind(task, input) {
+  // 1.108.0: a photo (Read again with Kira AI+) is its own kind, so someone
+  // who agreed to send a receipt's or EA form's text sees the picture first.
+  if (input && input.image && (task === "receipt-read" || task === "ea-read")) return "photo";
   if (task === "receipt-read") return "receipt";
   if (task === "statement-read") return "statement";
   if (task === "ea-read" || task === "loan-read") return "document";
   if (task === "voice-entry" || task === "kira-ask") return "voice";
   if (task === "split-match" || task === "split-items") return "split";
+  if (task === "transfer-read") return "screenshot";
+  if (task === "tax-match") return "tax";
+  // 1.108.0 batch B: each new kind of data asks once, on its own.
+  if (task === "bnpl-read") return "bnpl";
+  if (task === "fund-read") return "fund";
+  if (task === "cat-pick") return "category";
+  if (task === "recap-write") return "recap";
   return "payee";
 }
 
 function aiBuildRedactedPreview(task, redacted) {
   if (!redacted || typeof redacted !== "object") return "";
-  const snippet = redacted.ocrText || redacted.text || redacted.sentence || redacted.question || redacted.lines || redacted.raw || redacted.sender || "";
+  const items = Array.isArray(redacted.items) && (task === "tax-match" || task === "cat-pick") ? redacted.items.map((it) => (it && it.text) || "").join("\n") : "";
+  const snippet = redacted.ocrText || redacted.text || redacted.sentence || redacted.question || redacted.lines || redacted.raw || redacted.sender || redacted.facts || items || "";
   const imgNote = redacted.image ? "[downscaled image <=1280px]\n" : "";
   return (imgNote + String(snippet).slice(0, 400)).trim() || task;
 }
 
 function aiConfirmFirstSend(task, redacted) {
   if (typeof state === "undefined" || !state) return Promise.resolve(true);
-  const kind = aiTaskKind(task);
+  const kind = aiTaskKind(task, redacted);
   if (state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds[kind]) return Promise.resolve(true);
   if (typeof document === "undefined") return Promise.resolve(true);
   const dlg = document.getElementById("ai-preview-dialog");
@@ -591,6 +715,70 @@ const aiCloudMatchSplit = (input, opts) => aiCloudRun("split-match", input, opts
 const aiCloudTidySplitItems = (input, opts) => aiCloudRun("split-items", input, opts);
 const aiCloudCleanPayee = (raw, opts) => aiCloudRun("payee-clean", { raw: String(raw || "").slice(0, 120) }, opts);
 const aiCloudKiraAsk = (input, opts) => aiCloudRun("kira-ask", input, opts);
+const aiCloudReadTransfer = (input, opts) => aiCloudRun("transfer-read", input, { overlay: true, ...(opts || {}) });
+const aiCloudTaxMatch = (input, opts) => aiCloudRun("tax-match", input, opts);
+const aiCloudReadBnpl = (input, opts) => aiCloudRun("bnpl-read", input, { overlay: true, ...(opts || {}) });
+const aiCloudReadFund = (input, opts) => aiCloudRun("fund-read", input, { overlay: true, ...(opts || {}) });
+const aiCloudPickCategories = (input, opts) => aiCloudRun("cat-pick", input, opts);
+const aiCloudWriteRecap = (input, opts) => aiCloudRun("recap-write", input, opts);
+// Has this kind of data been shown and agreed to once already? Automatic
+// (unasked) sends wait for it; a tap may ask.
+function aiKindPreviewed(task) {
+  return !!(typeof state !== "undefined" && state && state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds[aiTaskKind(task, null)]);
+}
+
+/* "Read again with Kira AI+" (1.108.0): a downscaled JPEG of a picture already
+   on screen (an <img>, a canvas, a Blob / File or a data URL), at most
+   AI_IMAGE_MAX_SIDE on its longest side and under the server's size cap,
+   as { image: raw base64, imageMime }. Null when it can't be drawn. Nothing is
+   kept: the canvas is emptied straight after. */
+const AI_IMAGE_MAX_SIDE = 1280;
+const AI_IMAGE_MAX_B64 = 1150000;
+async function aiCloudImage(src) {
+  if (!src || typeof document === "undefined") return null;
+  let el = src;
+  let url = "";
+  try {
+    if (typeof Blob !== "undefined" && src instanceof Blob) url = URL.createObjectURL(src);
+    else if (typeof src === "string") url = src;
+    if (url) {
+      el = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("image"));
+        img.src = url;
+      });
+    }
+    const w = el.naturalWidth || el.width || 0;
+    const h = el.naturalHeight || el.height || 0;
+    if (!(w > 0 && h > 0)) return null;
+    const k = Math.min(1, AI_IMAGE_MAX_SIDE / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(el, 0, 0, c.width, c.height);
+    let b64 = "";
+    for (const q of [0.82, 0.7, 0.55, 0.4]) {
+      b64 = String(c.toDataURL("image/jpeg", q)).replace(/^data:[^,]*,/, "");
+      if (b64.length <= AI_IMAGE_MAX_B64) break;
+    }
+    c.width = 0; c.height = 0;
+    return b64 && b64.length <= AI_IMAGE_MAX_B64 ? { image: b64, imageMime: "image/jpeg" } : null;
+  } catch {
+    return null;
+  } finally {
+    if (url && typeof src !== "string") { try { URL.revokeObjectURL(url); } catch {} }
+  }
+}
+
+// The quiet "Read again with Kira AI+" button shows only for a cloud tier that
+// is switched on; Free sees nothing new.
+function aiRetryAllowed() {
+  const tier = typeof kiraTier === "function" ? kiraTier() : "free";
+  return tier !== "free" && aiCloudAllowed();
+}
 
 /* ---------- Pairing & status ---------- */
 async function aiPairStart() {
@@ -1432,6 +1620,15 @@ if (typeof window !== "undefined") {
   window.aiCloudTidySplitItems = aiCloudTidySplitItems;
   window.aiCloudCleanPayee = aiCloudCleanPayee;
   window.aiCloudKiraAsk = aiCloudKiraAsk;
+  window.aiCloudReadTransfer = aiCloudReadTransfer;
+  window.aiCloudTaxMatch = aiCloudTaxMatch;
+  window.aiCloudReadBnpl = aiCloudReadBnpl;
+  window.aiCloudReadFund = aiCloudReadFund;
+  window.aiCloudPickCategories = aiCloudPickCategories;
+  window.aiCloudWriteRecap = aiCloudWriteRecap;
+  window.aiKindPreviewed = aiKindPreviewed;
+  window.aiCloudImage = aiCloudImage;
+  window.aiRetryAllowed = aiRetryAllowed;
   window.pickPlayOffer = pickPlayOffer;
 }
 

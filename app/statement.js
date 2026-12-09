@@ -194,13 +194,17 @@ async function stmtCanvasFromImage(src) {
 
 /* Pages one at a time: get the picture, read it, drop it. say(n, of) shows
    progress. Resolves { pages, lines, scanned: true } or throws "no-text". */
-async function stmtReadScanPages(count, canvasFor, say) {
+async function stmtReadScanPages(count, canvasFor, say, opts) {
   const pages = [];
+  const keepFirst = opts && typeof opts.keepFirst === "function" ? opts.keepFirst : null;
   for (let n = 1; n <= count; n++) {
     if (say) say(n, count);
     const canvas = await canvasFor(n);
     if (!canvas) continue;
     try {
+      // EA only (1.108.0): a downscaled copy of the first page, held in
+      // memory for "Read again with Kira AI+" until the sheet closes.
+      if (keepFirst && n === 1) { try { await keepFirst(canvas); } catch {} }
       const { words, width } = await stmtOcrImage(canvas);
       pages.push(stmtLinesFromWords(words, n, width));
     } finally {
@@ -213,7 +217,7 @@ async function stmtReadScanPages(count, canvasFor, say) {
 }
 
 /* A PDF with no text layer: render each page and read it. */
-async function readStatementScanPdf(data, password, say) {
+async function readStatementScanPdf(data, password, say, opts) {
   const lib = await stmtLoadPdfjs();
   const doc = await lib.getDocument({ data: new Uint8Array(data.slice(0)), password: password || undefined, isEvalSupported: false, useSystemFonts: true }).promise;
   try {
@@ -226,16 +230,16 @@ async function readStatementScanPdf(data, password, say) {
       g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
       await page.render({ canvasContext: g, viewport: vp }).promise;
       return c;
-    }, say);
+    }, say, opts);
   } finally {
     try { doc.destroy(); } catch {}
   }
 }
 
 /* Photos of the pages (or the phone's document scanner), in order. */
-function readStatementPhotos(sources, say) {
+function readStatementPhotos(sources, say, opts) {
   const list = Array.from(sources || []).slice(0, STMT_SCAN_MAX_PAGES);
-  return stmtReadScanPages(list.length, (n) => stmtCanvasFromImage(list[n - 1]), say);
+  return stmtReadScanPages(list.length, (n) => stmtCanvasFromImage(list[n - 1]), say, opts);
 }
 
 /* ---------- small helpers ---------- */
@@ -1063,6 +1067,141 @@ function statementItems(parsed, recon) {
   });
 }
 
+/* ---------- forgotten subscriptions (1.108.0) ----------
+   While a statement is in review, the same payee charged a similar amount
+   (±15%) about a month apart, at least twice across this statement and the
+   spending already in Duitful, and not yet a Monthly bill, is offered as one:
+   "Looks like a subscription: Netflix RM 54.90 monthly · Add as Monthly bill /
+   Not a bill". Worked out on the phone, offline, for everyone. Kira AI+ may
+   only tidy the name (payee-clean), and only once that preview was accepted.
+   "Not a bill" is remembered in the vault (state.stmtSubsOff, normalised
+   payee keys): it changes no figure, so it stays out of the CSV and the
+   device keeps its own on a CSV import, like statementLast. */
+const STMT_SUB_TOL = 0.15;
+const STMT_SUB_MAX = 3;
+const STMT_SUBS_OFF_MAX = 100;
+// The payee with the noise gone: digits, card / ref tails, payment words.
+function stmtSubKey(s) {
+  const t = stmtTokens(String(s || "").replace(/\*/g, " ")).filter((w) => !/\d/.test(w) && !["PYMT", "PMT", "POS", "PURCHASE", "RECURRING", "SUBSCRIPTION", "COM", "WWW", "HTTPS", "HELP", "BILLING", "KUALA", "LUMPUR", "SGP", "SIN", "IRL", "USA", "NLD"].includes(w));
+  return t.slice(0, 2).join(" ");
+}
+function coerceStmtSubsOff(v) {
+  return Array.isArray(v) ? [...new Set(v.filter((k) => typeof k === "string" && k.trim()).map((k) => k.trim().slice(0, 60)))].slice(-STMT_SUBS_OFF_MAX) : [];
+}
+function stmtMonthGap(a, b) {
+  const [ya, ma] = a.split("-").map(Number), [yb, mb] = b.split("-").map(Number);
+  return (yb - ya) * 12 + (mb - ma);
+}
+/* Pure. items: statementItems(); history: dailyExpenses; bills: state.expenses;
+   off: dismissed keys. → [{ key, name, amount, day, date, count, ids[] }]. */
+function stmtSubscriptions(items, history, bills, off) {
+  const skip = new Set(off || []);
+  const groups = new Map();
+  const add = (key, c) => { if (!groups.has(key)) groups.set(key, []); groups.get(key).push(c); };
+  for (const it of items || []) {
+    if (!it || it.kind === "move" || it.kind === "income" || it.kind === "debt" || !it.date || !(it.amount > 0)) continue;
+    const key = stmtSubKey(it.row && it.row.desc ? it.row.desc : it.payee);
+    if (key) add(key, { date: it.date, amount: Number(it.amount), name: it.payee, id: it.id, kind: it.kind, mine: true });
+  }
+  for (const e of history || []) {
+    if (!e || (e.kind || "expense") !== "expense" || !e.date || !(Number(e.amount) > 0)) continue;
+    const key = stmtSubKey(e.note);
+    if (key && groups.has(key)) add(key, { date: e.date, amount: Number(e.amount), name: e.note, id: "", kind: "spend", mine: false });
+  }
+  const out = [];
+  for (const [key, list] of groups) {
+    if (skip.has(key) || list.some((c) => c.kind === "bill")) continue;
+    if ((bills || []).some((b) => b && b.name && (stmtSubKey(b.name) === key || stmtNameMatch(key, b.name)))) continue;
+    // One charge a month, latest first; the same charge seen twice (already
+    // in Duitful and on the statement) counts once.
+    const byMonth = new Map();
+    for (const c of list.sort((a, b) => (a.date < b.date ? 1 : -1))) {
+      const ym = c.date.slice(0, 7);
+      if (!byMonth.has(ym) || (c.mine && !byMonth.get(ym).mine)) byMonth.set(ym, c);
+    }
+    const months = [...byMonth.keys()].sort().reverse();
+    const last = byMonth.get(months[0]);
+    if (!last || !last.mine) continue;
+    // A run of consecutive months with the amount within ±15% of the latest.
+    let run = 1;
+    for (let k = 1; k < months.length; k++) {
+      const c = byMonth.get(months[k]);
+      if (stmtMonthGap(months[k], months[k - 1]) !== 1 || Math.abs(c.amount - last.amount) > last.amount * STMT_SUB_TOL) break;
+      run++;
+    }
+    if (run < 2) continue;
+    out.push({
+      key, name: (stmtClean(String(last.name || "").replace(/\*/g, " ").replace(/\b[A-Z]{0,2}\d{3,}\b/gi, "")) || key).slice(0, 40), amount: last.amount, day: Number(last.date.slice(8, 10)) || 1,
+      date: last.date, count: run, ids: list.filter((c) => c.mine && c.id).map((c) => c.id),
+    });
+  }
+  return out.sort((a, b) => b.count - a.count || b.amount - a.amount).slice(0, STMT_SUB_MAX);
+}
+
+function stmtSubsRefresh() {
+  const box = stmtEl("stmt-subs");
+  if (!box) return;
+  const list = stmtUi.parsed ? stmtSubscriptions(stmtUi.items, state.dailyExpenses, state.expenses, state.stmtSubsOff) : [];
+  stmtUi.subs = list;
+  box.hidden = !list.length;
+  box.innerHTML = list.map((sub, i) => `<div class="stmt-sub" data-stmt-sub="${i}">
+      <p class="stmt-sub-text"><span class="stmt-sub-lead">${escapeHtml(tr("Looks like a subscription"))}</span> <strong>${escapeHtml(sub.name)}</strong> ${escapeHtml(tr("{a} monthly", { a: fmtMoney(sub.amount) }))}${sub.aiPlus ? ' <span class="ai-plus-badge" translate="no">AI+</span>' : ""}</p>
+      <div class="stmt-sub-actions">
+        <button type="button" class="ghost" data-stmt-sub-add="${i}">${escapeHtml(tr("Add as Monthly bill"))}</button>
+        <button type="button" class="stmt-link" data-stmt-sub-off="${i}">${escapeHtml(tr("Not a bill"))}</button>
+      </div>
+    </div>`).join("");
+  stmtSubsTidy(list);
+}
+
+// Kira AI+ tidies a subscription's name, only when payee names were already
+// allowed to go (the payee preview accepted) — never a new question here.
+async function stmtSubsTidy(list) {
+  if (!list.length || !stmtCloudOn() || typeof aiCloudCleanPayee !== "function") return;
+  if (!(state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds.payee)) return;
+  for (const sub of list) {
+    if (sub.aiAsked) continue;
+    sub.aiAsked = true;
+    let res = null;
+    try { res = await aiCloudCleanPayee(sub.name, { skipPreview: true }); } catch { res = null; }
+    const who = res && typeof res.payee === "string" ? stmtClean(res.payee).slice(0, 40) : "";
+    if (!who || who === sub.name || stmtUi.subs !== list) continue;
+    sub.name = who; sub.aiPlus = true;
+    const row = document.querySelector(`[data-stmt-sub="${list.indexOf(sub)}"] strong`);
+    if (row) { row.textContent = who; row.insertAdjacentHTML("afterend", ' <span class="ai-plus-badge" translate="no">AI+</span>'); }
+  }
+}
+
+// Add as Monthly bill: a repeating bill in the month of the latest charge,
+// due that day. The review is worked out again so that charge now marks the
+// bill paid instead of counting as a spend too (edits carry over).
+function stmtSubAdd(i) {
+  const sub = (stmtUi.subs || [])[i];
+  if (!sub) return false;
+  state.expenses = state.expenses || [];
+  state.expenses.push({ id: uid(), name: sub.name, amount: sub.amount, month: sub.date.slice(0, 7), day: sub.day, repeatNext: true });
+  const before = stmtUi.items;
+  stmtUi.items = statementItems(stmtUi.parsed, stmtUi.recon);
+  stmtCarryEdits(before, stmtUi.items);
+  for (const it of stmtUi.items) {
+    const old = before.find((o) => o.id === it.id);
+    if (old && (old.ai || old.aiPlus) && !it.userPayee) { it.payee = old.payee; it.ai = old.ai; it.aiPlus = old.aiPlus; }
+    if (old && old.category && !it.category && it.kind === "spend") it.category = old.category;
+  }
+  save();
+  renderStatementReview();
+  toast(tr("Added {name} as a Monthly bill", { name: sub.name }));
+  return true;
+}
+function stmtSubOff(i) {
+  const sub = (stmtUi.subs || [])[i];
+  if (!sub) return false;
+  state.stmtSubsOff = coerceStmtSubsOff([...(state.stmtSubsOff || []), sub.key]);
+  save();
+  stmtSubsRefresh();
+  return true;
+}
+
 /* On-device AI (only if allowed and present): suggests a category from the
    app's own list and a cleaner payee (only words the description contains),
    for spends that have no category yet. Never reads or writes an amount or a
@@ -1203,7 +1342,11 @@ function stmtCloudRefresh() {
   const box = stmtEl("stmt-cloud");
   if (!box) return;
   const p = stmtUi.parsed, r = stmtUi.recon;
-  box.hidden = !(stmtUi.read && p && !p.aiPlus && r && r.status !== "ok" && stmtCloudOn() && typeof aiCloudReadStatement === "function" && stmtReadText(stmtUi.read));
+  // 1.108.0: also offered when the layout is one Duitful doesn't know
+  // (generic), and only with a cloud tier switched on (Free sees nothing new).
+  const unsure = r && (r.status !== "ok" || p.layout === "generic");
+  const allowed = typeof aiRetryAllowed === "function" ? aiRetryAllowed() : stmtCloudOn();
+  box.hidden = !(stmtUi.read && p && !p.aiPlus && unsure && allowed && typeof aiCloudReadStatement === "function" && stmtReadText(stmtUi.read));
 }
 
 async function statementCloudRead() {
@@ -1307,6 +1450,8 @@ async function stmtRunAi(items) {
   const opts = { alive: () => stmtUi.items === items && !!stmtEl("stmt-dialog")?.open, onAnswer: stmtShowAiRow };
   try { await statementCloudPayees(items, opts); } catch { /* the review stays as it is */ }
   try { await statementAiSuggest(items, opts); } catch { /* ditto */ }
+  // 1.108.0: what neither placed, Kira AI+ may suggest (a chip, never filled).
+  try { if (typeof catPickStatement === "function" && opts.alive()) await catPickStatement(items); } catch { /* ditto */ }
 }
 
 /* Books the ticked items. Spends go where daily spending goes; debt matches
@@ -1679,6 +1824,8 @@ function renderStatementReview() {
   if (stmtUi.parsed.aiPlus) sum.insertAdjacentHTML("beforeend", ` <span class="ai-plus-badge" translate="no">AI+</span>`);
   stmtCloudRefresh();
   stmtRenderWallet();
+  stmtSubsRefresh();
+  if (typeof catPickStatementSync === "function") catPickStatementSync();
   const cats = typeof scanAllCategories === "function" ? scanAllCategories() : [];
   const debts = (typeof state !== "undefined" && state && state.debts) || [];
   const expenses = (typeof state !== "undefined" && state && state.expenses) || [];
@@ -1733,7 +1880,7 @@ function renderStatementReview() {
             <option value="income"${it.kind === "income" ? " selected" : ""}>${tr("Income")}</option>
             <option value="move"${it.kind === "move" ? " selected" : ""}>${tr("Not counted")}</option>
           </select>
-          ${catSel}${targetSel}${tag}
+          ${catSel}${typeof catPickStatementChip === "function" ? catPickStatementChip(it, i) : ""}${targetSel}${tag}
           ${stmtUi.parsed.scanned && it.flagged && it.row.balance != null
             ? `<label class="stmt-bal">${tr("Balance")} <input data-stmt-bal="${i}" inputmode="decimal" value="${it.row.balance.toFixed(2)}" /></label>` : ""}
         </div>
@@ -1798,7 +1945,10 @@ function statementImportNow() {
   if (typeof requestReschedule === "function") requestReschedule();
   save();
   renderAll();
+  const more = stmtQueue.list.length > 0;
+  stmtQueue.advancing = more;
   stmtEl("stmt-dialog")?.close();
+  if (more) setTimeout(() => { stmtQueue.advancing = false; statementQueueNext(); }, 0);
   if (typeof kiraPlaySaveFeedback === "function") kiraPlaySaveFeedback();
   if (res.debts || res.bills) {
     const parts = [];
@@ -1812,6 +1962,55 @@ function statementImportNow() {
   }
   return true;
 }
+
+/* Several statement PDFs at once (1.108.0): each is read on the phone, put
+   in date order (oldest first, by the rows it holds), then reviewed and
+   imported one after another through the same review ("Statement 1 of 3");
+   "Skip this one" moves on. A PDF that needs a password or OCR is read when
+   its turn comes. Each import counts on its own (Free: one a month), and the
+   duplicate check sees what the one before it booked. */
+const stmtQueue = { list: [], at: 0, total: 0, wallet: "", fixed: false, advancing: false };
+function stmtQueueClear() { stmtQueue.list = []; stmtQueue.at = 0; stmtQueue.total = 0; stmtQueueSync(); }
+function stmtQueueSync() {
+  const el = stmtEl("stmt-queue");
+  const skip = stmtEl("stmt-skip");
+  const on = stmtQueue.total > 1 && stmtQueue.at > 0;
+  if (el) { el.hidden = !on; if (on) el.textContent = tr("Statement {n} of {m}", { n: stmtQueue.at, m: stmtQueue.total }); }
+  if (skip) skip.hidden = !(on && stmtQueue.at < stmtQueue.total);
+}
+async function statementQueueStart(files) {
+  stmtQueue.wallet = stmtUi.fixed ? stmtUi.wallet : "";
+  stmtQueue.fixed = !!stmtUi.fixed;
+  stmtSay(tr("Reading on your phone…"));
+  const rows = [];
+  for (const file of files.slice(0, 12)) {
+    let read = null, start = "9999";
+    try {
+      read = await readStatementPdf(await file.arrayBuffer());
+      const dates = parseStatement(read).rows.map((r) => r.date).filter(Boolean).sort();
+      if (dates.length) start = dates[0];
+    } catch { read = null; }
+    rows.push({ file, read, start });
+  }
+  rows.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  stmtQueue.list = rows; stmtQueue.at = 0; stmtQueue.total = rows.length;
+  return statementQueueNext();
+}
+function statementQueueNext() {
+  const next = stmtQueue.list.shift();
+  if (!next) { stmtQueueClear(); return null; }
+  stmtQueue.at++;
+  const dlg = stmtEl("stmt-dialog");
+  if (dlg && !dlg.open) openStatementImport(stmtQueue.fixed ? { walletId: stmtQueue.wallet } : undefined);
+  stmtQueueSync();
+  if (next.read) { stmtUi.file = next.file; return showStatementReview(next.read); }
+  return statementFromFile(next.file);
+}
+stmtEl("stmt-skip")?.addEventListener("click", () => { statementQueueNext(); });
+stmtEl("stmt-dialog")?.addEventListener("close", (e) => {
+  if (e.currentTarget.open || stmtQueue.advancing) return;
+  stmtQueueClear();
+});
 
 stmtEl("btn-stmt-import")?.addEventListener("click", openStatementImport);
 stmtEl("btn-stmt-import-daily")?.addEventListener("click", openStatementImport);
@@ -1829,8 +2028,10 @@ stmtEl("stmt-file")?.addEventListener("change", (e) => {
   const files = Array.from(e.target.files || []);
   e.target.value = "";
   const photos = files.filter((f) => /^image\//.test(f.type || ""));
-  const pdf = files.find((f) => !/^image\//.test(f.type || ""));
-  if (pdf) statementFromFile(pdf).catch(() => stmtSay(tr("Couldn't read this PDF.")));
+  const pdfs = files.filter((f) => !/^image\//.test(f.type || ""));
+  const pdf = pdfs[0];
+  if (pdfs.length > 1) statementQueueStart(pdfs).catch(() => stmtSay(tr("Couldn't read this PDF.")));
+  else if (pdf) statementFromFile(pdf).catch(() => stmtSay(tr("Couldn't read this PDF.")));
   else if (photos.length) statementFromPhotos(photos).catch(() => stmtSay(tr("Couldn't read these photos.")));
 });
 stmtEl("stmt-scan")?.addEventListener("click", async () => {
@@ -1857,6 +2058,12 @@ stmtEl("stmt-pw")?.addEventListener("keydown", (e) => { if (e.key === "Enter") {
 stmtEl("stmt-cancel")?.addEventListener("click", () => { stmtUi.file = null; stmtEl("stmt-dialog")?.close(); });
 stmtEl("stmt-cloud-read")?.addEventListener("click", () => { statementCloudRead(); });
 stmtEl("stmt-import")?.addEventListener("click", statementImportNow);
+stmtEl("stmt-subs")?.addEventListener("click", (e) => {
+  const t = e.target instanceof Element ? e.target.closest("[data-stmt-sub-add], [data-stmt-sub-off]") : null;
+  if (!t) return;
+  if (t.dataset.stmtSubAdd != null) stmtSubAdd(Number(t.dataset.stmtSubAdd));
+  else stmtSubOff(Number(t.dataset.stmtSubOff));
+});
 stmtEl("stmt-wallet")?.addEventListener("change", (e) => {
   stmtUi.wallet = e.target.value;
   stmtUi.walletAuto = false;

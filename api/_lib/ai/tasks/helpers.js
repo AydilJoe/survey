@@ -106,8 +106,32 @@ function validIsoDate(v) {
   return Number.isNaN(d.getTime()) ? null : s;
 }
 
+// A whole number (months left, a year) printed on its own in the text.
+function intInText(n, text) {
+  if (!Number.isInteger(n) || n < 0) return false;
+  return new RegExp(`(?<![\\d.,])${n}(?![\\d]|[.,]\\d)`).test(String(text || ""));
+}
+
+// Is this ISO date printed in the text as a whole date (15/03/2027,
+// 15-03-2027, 15.3.2027, 2027-03-15, 15 Mar 2027, 15 Mac 2027)? The same rule
+// as the app's debtLetterDatePrinted: day, month and year all printed.
+const MONTH_WORDS = [["jan"], ["feb"], ["mar", "mac"], ["apr"], ["may", "mei"], ["jun"], ["jul", "julai"], ["aug", "ogo", "ogos"], ["sep", "sept"], ["oct", "okt"], ["nov"], ["dec", "dis"]];
+function datePrinted(iso, text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return false;
+  const y = m[1], mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const t = String(text || "");
+  const dd = `0?${d}`, mm = `0?${mo}`;
+  if (new RegExp(`(?<!\\d)(?:${dd}[/.\\-]${mm}[/.\\-]${y}|${y}[/.\\-]${mm}[/.\\-]${dd})(?!\\d)`).test(t)) return true;
+  const names = MONTH_WORDS[mo - 1].join("|");
+  return new RegExp(`(?<!\\d)${dd}(?:st|nd|rd|th)?\\s+(?:${names})[a-z]*\\.?,?\\s+${y}(?!\\d)`, "i").test(t);
+}
+
 module.exports = {
   IMAGE_MAX_B64,
+  intInText,
+  datePrinted,
   validateInput,
   round2,
   finiteAmount,

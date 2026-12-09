@@ -15,44 +15,44 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-77102448";
+const VERSION = "h-fc00eaba";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=b0c24821",
-  "/app/script.js?v=2fcd9fb7",
+  "/app/styles.css?v=d3196e55",
+  "/app/script.js?v=77030047",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=0d8fbf63",
+  "/app/i18n-langs.js?v=08b52785",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=60304013",
-  "/app/i18n-zh.js?v=c759cf93",
+  "/app/i18n-ms.js?v=fd87dc87",
+  "/app/i18n-zh.js?v=04e50d23",
   "/app/i18n.js?v=e94f1821",
   "/app/native-feel.js?v=663032ad",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
   "/app/icloud-sync.js?v=90136797",
   "/app/investments.js?v=3bee0b61",
-  "/app/split.js?v=fdca5fbf",
+  "/app/split.js?v=a126f80b",
   "/app/split-recurring.js?v=4d0413ce",
   "/app/receipt-extract.js?v=20e13371",
   "/app/region.js?v=a54b250e",
   "/app/ea-extract.js?v=0036c413",
   "/app/tax-data.js?v=a4c433a4",
   "/app/tax-packs.js?v=75dd39d3",
-  "/app/tax.js?v=d8f9a4f0",
-  "/app/statement.js?v=88b6ccf6",
+  "/app/tax.js?v=c1f1df30",
+  "/app/statement.js?v=806bd78b",
   "/app/wallets.js?v=39628be9",
-  "/app/recap.js?v=e4c2c931",
+  "/app/recap.js?v=9fb99d9d",
   // pdf.js (Apache-2.0) for statement import: injected only when a PDF is
   // picked, precached so it works offline like jsQR.
   "/app/vendor/pdfjs/pdf.min.js?v=978fd1b2",
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
   "/app/search.js?v=1d70bca5",
-  "/app/csv.js?v=61c71b73",
+  "/app/csv.js?v=c89b029a",
   "/app/reports.js?v=6b3b772b",
   "/app/onboarding.js?v=780fa747",
   "/app/kira-seasons.js?v=84d7b80b",
@@ -62,10 +62,14 @@ const SHELL = [
   "/app/cloud.js?v=a5f0988a",
   "/app/capture.js?v=3af549e5",
   "/app/ai-redact.js?v=e6257012",
-  "/app/ai-cloud.js?v=cc634c9b",
+  "/app/ai-cloud.js?v=573a6878",
   "/app/pro.js?v=67043695",
-  "/app/ocr.js?v=ca4737de",
-  "/app/kira-bubble.js?v=9d6a71d4",
+  "/app/ocr.js?v=94345eef",
+  "/app/transfer-read.js?v=58bf0490",
+  "/app/cat-pick.js?v=c11a61cc",
+  "/app/doc-read.js?v=5959be02",
+  "/app/batch-capture.js?v=d624f166",
+  "/app/kira-bubble.js?v=8ae28be0",
   "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
   "/app/theme-boot.js?v=89313f86",

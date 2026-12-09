@@ -280,5 +280,8 @@
   "Show QR": "显示二维码",
   "Hide QR": "隐藏二维码",
   "More options": "更多选项",
-  "Link copied": "链接已复制"
+  "Link copied": "链接已复制",
+  "includes SST {a} · service {b}": "含 SST {a} · 服务费 {b}",
+  "includes SST {a}": "含 SST {a}",
+  "includes service {a}": "含服务费 {a}"
 }

@@ -1,4 +1,9 @@
 // Task: receipt-read (v1, vision, scan bucket)
+// Text read: every figure must be in the phone's OCR text. "Read again with
+// Kira AI+" (1.108.0) also sends the downscaled photo; the model then
+// transcribes it (`text`) and a figure the phone's OCR missed counts only if it
+// is in that transcription, marked `seen: "image"` so the app offers it to pick
+// and never fills it in. The transcription is never returned.
 const { IMAGE_MAX_B64, finiteAmount, amountInText, inList, wordsInText, validIsoDate, round2 } = require("./helpers");
 
 module.exports = {
@@ -9,7 +14,7 @@ module.exports = {
   input: {
     image: { type: "string", max: IMAGE_MAX_B64 },
     imageMime: { type: "string", max: 40 },
-    ocrText: { type: "string", required: true, max: 12000 },
+    ocrText: { type: "string", max: 12000 },
     categories: { type: "string[]", maxItems: 60, maxItemLen: 48 },
   },
   prompt(input) {
@@ -18,13 +23,15 @@ module.exports = {
       "Extract structured receipt fields as JSON only.",
       "Rules: Only return amounts that are literally printed on the receipt. Never invent or guess numbers.",
       cats ? `Allowed categories: [${cats}]. Pick one only if clearly applicable, otherwise omit.` : "",
-      "OCR text from device:",
-      input.ocrText,
+      input.image ? "Also put in `text` what the receipt photo prints, line by line, exactly as shown." : "",
+      input.ocrText ? "OCR text from device:" : "",
+      input.ocrText || "",
     ].filter(Boolean).join("\n");
   },
   schema: {
     type: "object",
     properties: {
+      text: { type: "string" },
       total: { type: "number" },
       date: { type: "string" },
       vendor: { type: "string" },
@@ -46,11 +53,16 @@ module.exports = {
   check(input, output) {
     if (!output || typeof output !== "object" || Array.isArray(output)) return null;
     const out = {};
-    const text = String(input.ocrText || "");
+    const ocr = String(input.ocrText || "");
+    const seen = input.image && typeof output.text === "string" ? output.text.slice(0, 12000) : "";
+    const text = seen ? `${ocr}\n${seen}` : ocr;
+    if (!text.trim()) return null;
 
-    // Total kept ONLY if printed in OCR text (same rule as mergeReceiptOpinion).
+    // Total kept ONLY if printed in OCR text (same rule as mergeReceiptOpinion),
+    // or, for a photo read, in the model's own transcription of the photo.
     if (output.total !== undefined && amountInText(output.total, text)) {
       out.total = finiteAmount(output.total);
+      if (!amountInText(out.total, ocr)) out.seen = "image";
     }
     const date = validIsoDate(output.date);
     if (date) out.date = date;

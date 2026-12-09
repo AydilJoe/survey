@@ -6953,6 +6953,8 @@ body.private .recap-text {
   font-weight: 600;
 }
 .split-total-name { color: var(--ink2); min-width: 0; overflow-wrap: anywhere; }
+/* 1.108.0: what a share includes, from the receipt's printed SST / service lines. */
+.split-total-inc { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
 .split-total-amount {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -7000,12 +7002,16 @@ body.private .pending-match-sub {
    no active state, no shape. These rules give the split dialog the
    same pill language as the rest of the app. */
 .split-dialog .type-pills,
+.transfer-dialog .type-pills,
+.doc-read-dialog .type-pills,
 .split-dialog .split-method-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
-.split-dialog .pill {
+.split-dialog .pill,
+.transfer-dialog .pill,
+.doc-read-dialog .pill {
   appearance: none;
   -webkit-appearance: none;
   background: var(--card);
@@ -7021,7 +7027,9 @@ body.private .pending-match-sub {
   -webkit-tap-highlight-color: transparent;
 }
 .split-dialog .pill.active,
-.split-dialog .pill[aria-checked="true"] {
+.split-dialog .pill[aria-checked="true"],
+.transfer-dialog .pill[aria-checked="true"],
+.doc-read-dialog .pill[aria-checked="true"] {
   background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);
   border-color: color-mix(in srgb, var(--primary) 50%, transparent);
@@ -9453,6 +9461,16 @@ html.form-focus .card.is-form-focused {
 .wallet-flow .icon-btn { min-width: 36px; min-height: 36px; }
 .stmt-wallet { margin: 0.5rem 0; }
 .stmt-wallet-fixed { margin: 0.25rem 0 0.5rem; font-weight: 600; color: var(--text); }
+/* 1.108.0: "Looks like a subscription" cards in the statement review. */
+.stmt-subs { display: grid; gap: 0.5rem; margin: 0.35rem 0 0.6rem; }
+.stmt-sub { background: var(--card-soft); border: 0.5px solid var(--line); border-radius: var(--r-md); padding: 0.6rem 0.75rem; min-width: 0; }
+.stmt-sub-text { margin: 0 0 0.4rem; font-size: 0.9rem; color: var(--text); overflow-wrap: anywhere; }
+.stmt-sub-lead { display: block; font-size: 0.78rem; color: var(--muted); }
+/* 1.108.0: payment screenshot sheet (transfer-read.js). */
+.transfer-dialog .transfer-dir { margin: 0 0 0.6rem; }
+.transfer-dialog .transfer-note { margin-top: 0.25rem; }
+.shared-in-choices #shared-in-transfer[hidden] { display: none; }
+.stmt-sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 
 /* ══════════ Pastel theme (Settings → Appearance → Pastel) ══════════════
    A light theme: cream-peach paper, deep cocoa ink, puffy peach cards, a
@@ -13898,3 +13916,59 @@ dialog.nf-dragging { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   dialog.nf-settling { transition: translate 220ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) !important; }
 }
+
+/* Read again with Kira AI+ (1.108.0): one quiet button, never pre-pressed. */
+.scan-ai-retry-note { margin: 0.25rem 0 0; }
+.scan-ai-retry, .ea-ai-retry { justify-self: start; max-width: 100%; white-space: normal; text-align: start; margin-top: 0.35rem; }
+.scan-pick.is-ai .ai-plus-badge { margin-inline-end: 0.2rem; }
+
+/* ---------- AI+ batch B (1.108.0) ---------- */
+/* Kira suggests a category: a quiet chip, never a filled value. */
+.cat-pick-chip {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem;
+  max-width: 100%; min-height: 32px; padding: 0.25rem 0.65rem;
+  border: 0.5px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--text); font: inherit; font-size: 0.8rem; text-align: start; overflow-wrap: anywhere; cursor: pointer;
+}
+.cat-pick-chip .cat-pick-use { color: var(--primary); font-weight: 600; }
+.pending-main .cat-pick-chip { margin-top: 0.3rem; }
+.stmt-catpick { display: grid; gap: 0.3rem; margin: 0.2rem 0 0.6rem; }
+.stmt-catpick > .ghost, .recap-ai-btn, .fund-read-btn { justify-self: start; max-width: 100%; white-space: normal; text-align: start; }
+.recap-ai-btn { margin-top: 0.4rem; }
+.fund-read-btn { margin: 0 0 0.6rem; }
+.stmt-queue { margin: 0 0 0.3rem; font-weight: 600; color: var(--text); }
+.shared-in-choices #shared-in-bnpl[hidden] { display: none; }
+
+/* Pay-later plans and fund statements (doc-read.js). */
+.doc-read-dialog .doc-read-grid { gap: 0.5rem; }
+.doc-read-dialog .grid-3.doc-read-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.doc-read-dialog .doc-read-grid > .field { min-width: 0; }
+.doc-read-dialog .doc-read-grid input { min-width: 0; width: 100%; }
+.doc-read-dialog .fund-dest { margin: 0.2rem 0 0.6rem; }
+.doc-read-dialog .doc-read-note { margin-top: 0.25rem; }
+#bnpl-outstanding.is-warn { color: var(--warn); }
+@media (max-width: 420px) {
+  .doc-read-dialog .grid-3.doc-read-grid { grid-template-columns: 1fr 1fr; }
+  .doc-read-dialog .grid-3.doc-read-grid > .field:first-child { grid-column: 1 / -1; }
+}
+
+/* Several receipts at once (batch-capture.js). */
+.batch-summary { margin: 0.2rem 0 0.4rem; font-weight: 600; color: var(--text); }
+.batch-list { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.4rem; }
+.batch-open {
+  appearance: none; -webkit-appearance: none;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main amt" "main tag";
+  align-items: center; gap: 0.15rem 0.6rem; width: 100%; min-height: 48px;
+  padding: 0.55rem 0.75rem; border: 0.5px solid var(--line); border-radius: var(--r-md);
+  background: var(--card-soft); color: var(--text); font: inherit; text-align: start; cursor: pointer;
+}
+.batch-open:disabled { cursor: default; opacity: 0.75; }
+.batch-main { grid-area: main; display: grid; min-width: 0; }
+.batch-what { overflow-wrap: anywhere; font-weight: 600; }
+.batch-when { font-size: 0.8rem; color: var(--muted); }
+.batch-amt { grid-area: amt; justify-self: end; font-variant-numeric: tabular-nums; }
+.batch-tag { grid-area: tag; justify-self: end; font-size: 0.75rem; color: var(--muted); }
+.batch-tag.is-ready, .batch-tag.is-saved { color: var(--primary); }
+.batch-tag.is-check, .batch-tag.is-fail, .batch-tag.is-limit { color: var(--warn); }

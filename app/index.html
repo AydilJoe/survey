@@ -91,7 +91,7 @@
          gave up. font-display:swap in the URL covers the swap-in. -->
     <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" /></noscript>
-    <link rel="stylesheet" href="styles.css?v=b0c24821" />
+    <link rel="stylesheet" href="styles.css?v=d3196e55" />
     <!-- Counts installed-app launches only, one hit per launch. External file
          because the CSP above has no 'unsafe-inline' — the inline block this
          replaced was refused by the browser every time it ever loaded.
@@ -1115,6 +1115,7 @@
 
           <p class="hint invest-networth" id="dash-invest-line" hidden></p>
           <p class="hint free-count" data-free-count="investments" hidden></p>
+          <button type="button" class="ghost fund-read-btn" id="btn-fund-read" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>Read an EPF, ASB or Tabung Haji statement</span></button>
           <form id="form-investment" class="invest-form add-form" hidden>
             <div class="type-pills invest-type-pills" role="radiogroup" aria-label="Holding type">
               <button type="button" class="pill active" data-invest-kind="balance" role="radio" aria-checked="true">Balance</button>
@@ -1395,6 +1396,8 @@
           <h2 id="recap-title" translate="no">This month</h2>
           <p class="recap-text" id="recap-text" translate="no"></p>
           <p class="hint recap-tag" id="recap-tag" hidden>Written by your phone's AI from your own figures. Nothing left your phone.</p>
+          <p class="hint recap-tag" id="recap-tag-cloud" hidden><span class="ai-plus-badge" translate="no">AI+</span> Written by Kira AI+ from your month's totals only.</p>
+          <button type="button" class="ghost recap-ai-btn" id="recap-ai-btn" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>Write it with Kira AI+</span></button>
         </div>
 
         <!-- Milestones: real money progress only. renderMilestones in script.js. -->
@@ -2540,6 +2543,34 @@
             </button>
           </li>
           <li>
+            <button type="button" class="kira-hub-doc" id="hub-doc-transfer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 10h5M9.5 13.5h5M12 18h.01"/></svg>
+              <span class="kira-hub-doc-label">Payment screenshot</span>
+              <span class="kira-hub-pill" data-hub-pill="transfer">AI+</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="kira-hub-doc" id="hub-doc-bnpl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h2M11 15h2M15 15h2M3 9h18"/></svg>
+              <span class="kira-hub-doc-label">Pay-later or instalment plan</span>
+              <span class="kira-hub-pill" data-hub-pill="bnpl">AI+</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="kira-hub-doc" id="hub-doc-fund">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/></svg>
+              <span class="kira-hub-doc-label">EPF, ASB or Tabung Haji statement</span>
+              <span class="kira-hub-pill" data-hub-pill="fund">AI+</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="kira-hub-doc" id="hub-doc-receipts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h10v16l-2.5-1.5L13 19l-2.5-1.5L8 19z"/><path d="M5 6v15l2-1"/><path d="M11 8h4M11 11h4"/></svg>
+              <span class="kira-hub-doc-label">Several receipts at once</span>
+              <span class="kira-hub-pill is-local" data-hub-pill="receipts">Local</span>
+            </button>
+          </li>
+          <li>
             <button type="button" class="kira-hub-doc" id="hub-doc-split">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
               <span class="kira-hub-doc-label">Split bill by receipt items</span>
@@ -2946,6 +2977,8 @@
               <p class="scan-amount-match" id="scan-amount-match" hidden></p>
               <div class="scan-amount-pick" id="scan-amount-pick" role="group" aria-label="Totals on the receipt" hidden></div>
               <p class="scan-amount-suggest" id="scan-amount-suggest" role="status" hidden></p>
+              <button type="button" class="ghost scan-ai-retry" id="scan-ai-retry" aria-describedby="scan-ai-retry-note" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>Read again with Kira AI+</span></button>
+              <p class="hint scan-ai-retry-note" id="scan-ai-retry-note" hidden>Sends a smaller copy of this photo to Kira AI+.</p>
               <div id="scan-currency-wrap" class="scan-currency-wrap" hidden>
                 <label class="field">
                   <span>Receipt currency</span>
@@ -3654,7 +3687,7 @@
     <dialog id="ea-dialog" class="edit-dialog ea-dialog" aria-labelledby="ea-title">
       <form method="dialog" onsubmit="return false">
         <h2 id="ea-title">EA form</h2>
-        <p class="hint stmt-privacy">Read on your phone. Nothing is uploaded.</p>
+        <p class="hint stmt-privacy" id="ea-privacy">Read on your phone. Nothing is uploaded.</p>
         <div id="ea-pick" class="ea-pick">
           <button type="button" class="primary" id="ea-choose">Choose PDF or photo</button>
           <button type="button" class="ghost" id="ea-scan" hidden>Scan pages</button>
@@ -3668,6 +3701,7 @@
           <button type="button" class="primary" id="ea-pw-open">Open</button>
         </div>
         <p class="hint" id="ea-status" role="status" aria-live="polite"></p>
+        <button type="button" class="ghost ea-ai-retry" id="ea-ai-retry" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>Read again with Kira AI+</span></button>
         <div id="ea-review" hidden>
           <label class="field ea-year-field">
             <span>Year of income</span>
@@ -3708,9 +3742,10 @@
           </label>
           <button type="button" class="primary" id="stmt-pw-open">Open</button>
         </div>
+        <p class="hint stmt-queue" id="stmt-queue" hidden></p>
         <p class="hint" id="stmt-status" role="status" aria-live="polite"></p>
         <div class="stmt-cloud" id="stmt-cloud" hidden>
-          <button type="button" class="ghost" id="stmt-cloud-read"><span class="ai-plus-badge" translate="no">AI+</span> <span>Read with Duitful AI+ (cloud)</span></button>
+          <button type="button" class="ghost" id="stmt-cloud-read"><span class="ai-plus-badge" translate="no">AI+</span> <span>Read again with Kira AI+</span></button>
           <p class="hint">Sends this statement's text to Duitful AI+, with account numbers, phone numbers and emails removed first. The figures must still add up before anything imports.</p>
         </div>
         <div id="stmt-review" hidden>
@@ -3721,6 +3756,11 @@
             <span class="hint stmt-wallet-hint" id="stmt-wallet-hint" hidden></span>
           </label>
           <p class="hint stmt-wallet-fixed" id="stmt-wallet-fixed" hidden></p>
+          <div class="stmt-subs" id="stmt-subs" hidden></div>
+          <div class="stmt-catpick" id="stmt-catpick" hidden>
+            <button type="button" class="ghost" id="stmt-catpick-ask"><span class="ai-plus-badge" translate="no">AI+</span> <span>Ask Kira AI+ for categories</span></button>
+            <p class="hint">Sends only the payee names of rows with no category, with your category and wallet names. Never amounts or balances.</p>
+          </div>
           <div class="stmt-bar">
             <button type="button" class="stmt-link" id="stmt-all">Select all</button>
             <span class="hint" id="stmt-count"></span>
@@ -3730,6 +3770,7 @@
         </div>
         <div class="form-actions">
           <button type="button" class="ghost" id="stmt-cancel">Cancel</button>
+          <button type="button" class="ghost" id="stmt-skip" hidden>Skip this one</button>
           <button type="button" class="primary" id="stmt-import" hidden>Import</button>
         </div>
       </form>
@@ -3885,10 +3926,179 @@
         <div class="shared-in-choices">
           <button type="button" class="primary" id="shared-in-receipt">A receipt</button>
           <button type="button" class="primary" id="shared-in-statement">Bank statement pages</button>
+          <button type="button" class="ghost" id="shared-in-transfer" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>A payment screenshot</span></button>
+          <button type="button" class="ghost" id="shared-in-bnpl" hidden><span class="ai-plus-badge" translate="no">AI+</span> <span>A pay-later plan</span></button>
         </div>
-        <p class="hint">Read on your phone. Nothing is uploaded.</p>
+        <p class="hint" id="shared-in-local">Read on your phone. Nothing is uploaded.</p>
+        <p class="hint" id="shared-in-cloud" hidden>A receipt or statement pages are read on your phone. A payment screenshot is read by Kira AI+; a pay-later plan is read on your phone, then its text by Kira AI+.</p>
         <div class="form-actions">
           <button type="button" class="ghost" id="shared-in-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Payment screenshot (transfer-read.js, 1.108.0): read by Kira AI+, confirmed here before anything is saved. -->
+    <dialog id="transfer-dialog" class="edit-dialog transfer-dialog" aria-labelledby="transfer-title">
+      <form method="dialog" onsubmit="return false">
+        <h2 id="transfer-title">Payment screenshot</h2>
+        <div id="transfer-pick">
+          <p class="hint">A transfer or payment screenshot from your bank or e-wallet app (MAE, DuitNow, Touch 'n Go, GrabPay, Boost, ShopeePay, SPayLater). Kira AI+ reads it; you check it before anything is saved.</p>
+          <button type="button" class="primary" id="transfer-choose">Choose screenshot</button>
+          <input type="file" id="transfer-file" accept="image/*" hidden />
+        </div>
+        <p class="hint" id="transfer-status" role="status" aria-live="polite" hidden></p>
+        <div id="transfer-review" hidden>
+          <div class="type-pills transfer-dir" id="transfer-dir" role="radiogroup" aria-label="Money in or out">
+            <button type="button" class="pill active" data-transfer-dir="out" role="radio" aria-checked="true">Money out</button>
+            <button type="button" class="pill" data-transfer-dir="in" role="radio" aria-checked="false">Money in</button>
+          </div>
+          <label class="field">
+            <span>Amount</span>
+            <input type="text" id="transfer-amount" inputmode="decimal" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Who</span>
+            <input type="text" id="transfer-who" maxlength="80" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Date</span>
+            <input type="date" id="transfer-date" />
+          </label>
+          <label class="field" id="transfer-wallet-field" hidden>
+            <span>Wallet</span>
+            <select id="transfer-wallet"></select>
+          </label>
+          <label class="field" id="transfer-cat-field">
+            <span>Category</span>
+            <select id="transfer-cat"></select>
+          </label>
+          <p class="hint transfer-note"><span class="ai-plus-badge" translate="no">AI+</span> Read by Kira AI+. Check it against the screenshot before you save.</p>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="ghost" id="transfer-cancel">Cancel</button>
+          <button type="button" class="primary" id="transfer-save" hidden>Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Several receipts at once (batch-capture.js, 1.108.0): read on the phone one by one, Ready rows saved together, the rest checked one at a time. -->
+    <dialog id="batch-dialog" class="edit-dialog batch-dialog" aria-labelledby="batch-title">
+      <form method="dialog" onsubmit="return false">
+        <h2 id="batch-title">Several receipts</h2>
+        <div id="batch-pick">
+          <p class="hint">Pick 2 to 5 receipt photos. Each is read on your phone, like a single scan. Nothing is saved until you choose.</p>
+          <button type="button" class="primary" id="batch-choose">Choose photos</button>
+          <input type="file" id="batch-file" accept="image/*" multiple hidden />
+        </div>
+        <p class="hint free-count" id="batch-free" hidden></p>
+        <p class="hint" id="batch-status" role="status" aria-live="polite" hidden></p>
+        <p class="batch-summary" id="batch-summary" hidden></p>
+        <p class="hint" id="batch-trim" hidden>Up to 5 at a time; the first 5 are here.</p>
+        <ul class="batch-list" id="batch-list"></ul>
+        <div class="form-actions">
+          <button type="button" class="ghost" id="batch-cancel">Close</button>
+          <button type="button" class="primary" id="batch-save" hidden>Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Pay-later / instalment plan (doc-read.js, 1.108.0): read on the phone, Kira AI+ reads the text, the Add Debt form is filled for you to check. -->
+    <dialog id="bnpl-dialog" class="edit-dialog doc-read-dialog" aria-labelledby="bnpl-title">
+      <form method="dialog" onsubmit="return false">
+        <h2 id="bnpl-title">Pay-later or instalment plan</h2>
+        <div id="bnpl-pick">
+          <p class="hint">A statement or screenshot of a pay-later or instalment plan (SPayLater, Atome, Grab PayLater, Boost PayFlex, a card's EPP). Read on your phone first; only its text, with account and phone numbers removed, goes to Kira AI+.</p>
+          <button type="button" class="primary" id="bnpl-choose">Choose PDF or screenshots</button>
+          <input type="file" id="bnpl-file" accept="application/pdf,.pdf,image/*" multiple hidden />
+        </div>
+        <p class="hint" id="bnpl-status" role="status" aria-live="polite" hidden></p>
+        <div id="bnpl-review" hidden>
+          <label class="field">
+            <span>Name</span>
+            <input type="text" id="bnpl-name" maxlength="60" autocomplete="off" />
+          </label>
+          <div class="grid-3 doc-read-grid">
+            <label class="field">
+              <span>Monthly</span>
+              <input type="text" id="bnpl-monthly" inputmode="decimal" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Months left</span>
+              <input type="number" id="bnpl-left" min="1" max="120" step="1" inputmode="numeric" />
+            </label>
+            <label class="field">
+              <span>Total months</span>
+              <input type="number" id="bnpl-total" min="1" max="120" step="1" inputmode="numeric" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Next due</span>
+            <input type="date" id="bnpl-due" />
+          </label>
+          <p class="hint" id="bnpl-outstanding" hidden></p>
+          <p class="hint doc-read-note"><span class="ai-plus-badge" translate="no">AI+</span> Read by Kira AI+. Next, the Add Debt form opens filled in for you to check.</p>
+          <p class="hint free-count" id="bnpl-free" hidden></p>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="ghost" id="bnpl-cancel">Cancel</button>
+          <button type="button" class="primary" id="bnpl-save" hidden>Continue to Add debt</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- EPF / ASB / Tabung Haji statement (doc-read.js, 1.108.0): read on the phone, Kira AI+ reads the text, you pick where it goes. -->
+    <dialog id="fund-dialog" class="edit-dialog doc-read-dialog" aria-labelledby="fund-title">
+      <form method="dialog" onsubmit="return false">
+        <h2 id="fund-title">EPF, ASB or Tabung Haji statement</h2>
+        <div id="fund-pick">
+          <p class="hint">An annual statement or dividend notice. Read on your phone first; only its text, with your IC, member and account numbers removed, goes to Kira AI+. Your name is never read back.</p>
+          <button type="button" class="primary" id="fund-choose">Choose PDF or photos</button>
+          <input type="file" id="fund-file" accept="application/pdf,.pdf,image/*" multiple hidden />
+        </div>
+        <p class="hint" id="fund-status" role="status" aria-live="polite" hidden></p>
+        <div id="fund-review" hidden>
+          <label class="field">
+            <span>Fund</span>
+            <select id="fund-kind">
+              <option value="EPF">EPF</option>
+              <option value="ASB">ASB</option>
+              <option value="TH">Tabung Haji</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <div class="grid-2 doc-read-grid">
+            <label class="field">
+              <span>Balance</span>
+              <input type="text" id="fund-balance" inputmode="decimal" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>As at</span>
+              <input type="date" id="fund-date" />
+            </label>
+          </div>
+          <p class="hint" id="fund-extra" hidden></p>
+          <div class="type-pills fund-dest" id="fund-dest" role="radiogroup" aria-label="Where it goes">
+            <button type="button" class="pill active" data-fund-dest="holding" id="fund-dest-holding" role="radio" aria-checked="true">Investment</button>
+            <button type="button" class="pill" data-fund-dest="goal" id="fund-dest-goal" role="radio" aria-checked="false">Savings goal</button>
+          </div>
+          <label class="field" id="fund-holding-field">
+            <span>Holding</span>
+            <select id="fund-holding"></select>
+          </label>
+          <label class="field" id="fund-goal-field" hidden>
+            <span>Goal</span>
+            <select id="fund-goal"></select>
+          </label>
+          <label class="field" id="fund-dividend-field">
+            <span>Dividend credited</span>
+            <input type="text" id="fund-dividend" inputmode="decimal" autocomplete="off" />
+          </label>
+          <p class="hint doc-read-note"><span class="ai-plus-badge" translate="no">AI+</span> Read by Kira AI+. The balance already includes the dividend, so it isn't added twice. Check it against your statement before you save.</p>
+          <p class="hint free-count" id="fund-free" hidden></p>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="ghost" id="fund-cancel">Cancel</button>
+          <button type="button" class="primary" id="fund-save" hidden>Save</button>
         </div>
       </form>
     </dialog>
@@ -4055,7 +4265,7 @@
         <h3 class="ai-info-group">Duitful AI+ (cloud, optional)</h3>
         <ul class="ai-cloud-list">
           <li>Off by default. Only runs when you subscribe and turn it on in Settings.</li>
-          <li>Reads receipts, statements, Borang EA, loan letters, voice entries, split matches, and Kira questions (tagged AI+).</li>
+          <li>Reads receipts, payment screenshots, statements, Borang EA, loan letters, pay-later plans, EPF / ASB / Tabung Haji statements, voice entries, split matches, tax relief matches, category suggestions, the monthly recap and Kira questions (tagged AI+).</li>
           <li>The microphone level is read as a number only to draw the voice waves; no audio is recorded or sent.</li>
           <li>Redacted on your device first; never sends your vault; zero server storage; Google Paid Tier (no training).</li>
         </ul>
@@ -4297,7 +4507,7 @@
 
     <!-- Languages first: i18n-boot.js loads only the active pack (0 KB for English)
          synchronously before i18n.js walks the static markup. -->
-    <script src="i18n-langs.js?v=0d8fbf63"></script>
+    <script src="i18n-langs.js?v=08b52785"></script>
     <script src="i18n-boot.js?v=e8f35f1d"></script>
     <script src="i18n.js?v=e94f1821"></script>
     <script src="native-feel.js?v=663032ad"></script>
@@ -4311,20 +4521,20 @@
          demand (see splitEnsureJsQR) — the service worker precaches it, so
          scanning still works offline. -->
     <script src="vendor/qr/qrcode.js?v=79ec86f8"></script>
-    <script src="split.js?v=fdca5fbf"></script>
+    <script src="split.js?v=a126f80b"></script>
     <script src="split-recurring.js?v=4d0413ce"></script>
     <script src="receipt-extract.js?v=20e13371"></script>
     <script src="region.js?v=a54b250e"></script>
     <script src="ea-extract.js?v=0036c413"></script>
     <script src="tax-data.js?v=a4c433a4"></script>
     <script src="tax-packs.js?v=75dd39d3"></script>
-    <script src="tax.js?v=d8f9a4f0"></script>
-    <script src="statement.js?v=88b6ccf6"></script>
+    <script src="tax.js?v=c1f1df30"></script>
+    <script src="statement.js?v=806bd78b"></script>
     <script src="wallets.js?v=39628be9"></script>
-    <script src="recap.js?v=e4c2c931"></script>
+    <script src="recap.js?v=9fb99d9d"></script>
     <script src="brands.js?v=73d9f7dc"></script>
     <script src="search.js?v=1d70bca5"></script>
-    <script src="csv.js?v=61c71b73"></script>
+    <script src="csv.js?v=c89b029a"></script>
     <script src="reports.js?v=6b3b772b"></script>
     <script src="onboarding.js?v=780fa747"></script>
     <script src="kira-seasons.js?v=84d7b80b"></script>
@@ -4334,11 +4544,15 @@
     <script src="cloud.js?v=a5f0988a"></script>
     <script src="capture.js?v=3af549e5"></script>
     <script src="ai-redact.js?v=e6257012"></script>
-    <script src="ai-cloud.js?v=cc634c9b"></script>
+    <script src="ai-cloud.js?v=573a6878"></script>
     <script src="pro.js?v=67043695"></script>
-    <script src="ocr.js?v=ca4737de"></script>
-    <script src="kira-bubble.js?v=9d6a71d4"></script>
+    <script src="ocr.js?v=94345eef"></script>
+    <script src="transfer-read.js?v=58bf0490"></script>
+    <script src="cat-pick.js?v=c11a61cc"></script>
+    <script src="doc-read.js?v=5959be02"></script>
+    <script src="batch-capture.js?v=d624f166"></script>
+    <script src="kira-bubble.js?v=8ae28be0"></script>
     <script src="home-cards.js?v=c9451b3c"></script>
-    <script src="script.js?v=2fcd9fb7"></script>
+    <script src="script.js?v=77030047"></script>
   </body>
 </html>
