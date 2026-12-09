@@ -86,6 +86,10 @@ const asMalaysia = () => {
   // hundreds of fresh vaults: it stays off unless a setup check turns it on
   // for its own page (window.DUITFUL_SETUP = true in an init script).
   window.DUITFUL_SETUP = false;
+  // "Are you sure?" questions (1.106.0) open the app's own sheet; the suite
+  // answers them through window.confirm and page.on('dialog') as before.
+  // The confirm-sheet checks turn the sheet on for themselves.
+  window.DUITFUL_CONFIRM = 'native';
   // Festive Kira (1.76.0) follows the calendar. The suite pins Kira's date to
   // an ordinary day (no season) so the older Kira checks never meet a party
   // hat or a calm Ramadan; the festive checks pin their own dates.
@@ -4239,6 +4243,11 @@ const tomorrowISO = await iso(1);
 const oldISO = await iso(-(15));
 const recentISO = await iso(-5);
 const chase = await S(([yday, tmrw, old, recent]) => {
+  // Home's Upcoming shows three rows, due ones first: bills and debts left
+  // by earlier tests that fall due in the next 3 days would push the late
+  // request off the card on some dates. Set them aside for this block.
+  window.__chaseKeep = { expenses: state.expenses, debts: state.debts, income: state.income };
+  state.expenses = []; state.debts = []; state.income = [];
   state.split = emptySplit();
   state.reminders.daysAhead = 3;
   state.reminders.splitOverdue = true;
@@ -4322,6 +4331,11 @@ check('settling (or cancelling) takes a request straight out of the reminders',
   JSON.stringify(chaseSettled.ids) === JSON.stringify(['chase-future'])
   && chaseSettled.overdueRows === 0 && chaseSettled.remindButtons === 0,
   JSON.stringify(chaseSettled));
+await S(() => {
+  const keep = window.__chaseKeep; delete window.__chaseKeep;
+  state.expenses = keep.expenses; state.debts = keep.debts; state.income = keep.income.concat(state.income);
+  save(); renderAll();
+});
 
 // --- the /split page renders a receipt, and hands it off to the app ---
 const paidHandoffCode = await S(async () => {
@@ -13122,7 +13136,7 @@ check('the brand catalogue makes no network calls at all',
         && JSON.stringify(JSON.parse(pageExample)) === JSON.stringify(JSON.parse(fileSample)));
   }
 
-  const own = await S((ex) => {
+  const own = await S(async (ex) => {
     const before = { currency: state.currency, tax: JSON.stringify(state.tax) };
     state.currency = 'EUR';
     state.tax = emptyTax(); state.tax.enabled = true; state.tax.year = 2026;
@@ -13146,7 +13160,8 @@ check('the brand catalogue makes no network calls at all',
     // Survives a save and a reload of the vault (coerceState → coerceTax).
     const again = coerceTax(JSON.parse(JSON.stringify(state.tax)));
     const kept = { claims: again.claims.length, rules: !!again.rules, custom: TAX_CUSTOM };
-    taxApplyRules(null);
+    // Claims would be lost, so it asks first (1.106.0: a promise of the answer).
+    await taxApplyRules(null);
     const back = { custom: TAX_CUSTOM, claims: state.tax.claims.length, ready: taxReady() };
     state.currency = before.currency; state.tax = coerceTax(JSON.parse(before.tax)); save(); renderAll();
     return { off, on, kept, back };
@@ -13639,8 +13654,9 @@ check('the brand catalogue makes no network calls at all',
       // Stop tracking: on the page, not in the dialog, still behind a confirm.
       const stop = $id('btn-tax-disable');
       out.stop = { onPage: !!stop.closest('#tab-tax') && !stop.closest('dialog'), shown: !stop.hidden };
-      window.confirm = () => false; stop.click(); out.stop.declined = state.tax.enabled;
-      window.confirm = () => true; stop.click(); out.stop.stopped = !state.tax.enabled;
+      // The answer lands a tick later (duitfulConfirm, 1.106.0).
+      window.confirm = () => false; stop.click(); await new Promise((r) => setTimeout(r, 0)); out.stop.declined = state.tax.enabled;
+      window.confirm = () => true; stop.click(); await new Promise((r) => setTimeout(r, 0)); out.stop.stopped = !state.tax.enabled;
       const w = $id('tax-page-optin');
       out.welcome = { shown: !w.hidden, rulesCard: !$id('tax-rules-card').hidden, stop: !$id('btn-tax-disable').hidden,
         primaries: w.querySelectorAll('button.primary').length, notNow: [...w.querySelectorAll('button')].find((b) => b.textContent === 'Not now').className,
@@ -18721,6 +18737,112 @@ check('the brand catalogue makes no network calls at all',
     check('v1.105.1: no blue tap highlight anywhere (html, tabs, buttons inherit transparent); tabs and buttons are not text-selectable; inputs still are',
       clear(tap.html) && clear(tap.tab) && clear(tap.btn) && tap.tabSel === 'none' && tap.btnSel === 'none' && tap.input !== 'none',
       JSON.stringify(tap));
+  }
+
+  {
+    // v1.106.0: "are you sure?" opens the app's own sheet, not the browser's
+    // confirm(); no app module calls confirm() any more.
+    const appSrc = (f) => readFileSync(path.join(REPO_ROOT, 'app', f), 'utf8');
+    const rawConfirm = readdirSync(path.join(REPO_ROOT, 'app')).filter((f) => f.endsWith('.js') && !/^i18n|^native-feel\.js$/.test(f))
+      .filter((f) => /(^|[^\w.])(window\.)?confirm\(/.test(appSrc(f).replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
+    const cf = await aip.evaluate(async () => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      const keep = window.DUITFUL_CONFIRM; window.DUITFUL_CONFIRM = undefined;
+      let browserAsked = 0; const realConfirm = window.confirm; window.confirm = () => { browserAsked += 1; return true; };
+      const dlg = document.getElementById('confirm-dialog');
+      const tick = () => new Promise((r) => setTimeout(r, 30));
+      const out = {};
+      try {
+        // Yes: the OK button, with its own words; paragraphs split on a blank line.
+        let p = duitfulConfirm('First line.\n\nSecond part.', { ok: 'Restore' });
+        await tick();
+        out.yes = { open: dlg.open, paras: dlg.querySelectorAll('#confirm-text p').length, ok: document.getElementById('confirm-ok').textContent,
+          cancel: document.getElementById('confirm-cancel').textContent, focus: document.activeElement?.id, cls: document.getElementById('confirm-ok').className };
+        document.getElementById('confirm-ok').click();
+        out.yes.answer = await p; out.yes.closed = !dlg.open;
+        // Danger: red button, focus on Cancel; Cancel says no.
+        p = duitfulConfirm('Delete it?', { ok: 'Delete', danger: true });
+        await tick();
+        out.danger = { cls: document.getElementById('confirm-ok').className, focus: document.activeElement?.id,
+          bg: getComputedStyle(document.getElementById('confirm-ok')).backgroundColor };
+        document.getElementById('confirm-cancel').click();
+        out.danger.answer = await p;
+        // Escape / Back (a cancel event) says no; nativeBack closes it.
+        p = duitfulConfirm('Leave?');
+        await tick();
+        out.back = { did: nativeBack() };
+        out.back.answer = await p; out.back.closed = !dlg.open;
+        // Two at once: the second waits for the first.
+        const a = duitfulConfirm('One?'), b = duitfulConfirm('Two?');
+        await tick();
+        out.queue = { first: document.getElementById('confirm-text').textContent };
+        document.getElementById('confirm-ok').click(); await a; await tick();
+        out.queue.second = document.getElementById('confirm-text').textContent;
+        document.getElementById('confirm-cancel').click();
+        out.queue.answers = [await a, await b];
+        // A real caller: Stop tracking tax asks in the sheet.
+        state.tax.enabled = true; save(); renderAll();
+        document.getElementById('btn-tax-disable')?.click();
+        await tick();
+        out.real = { open: dlg.open, text: document.getElementById('confirm-text').textContent, ok: document.getElementById('confirm-ok').textContent };
+        document.getElementById('confirm-cancel').click(); await tick();
+        out.real.kept = state.tax.enabled;
+        out.browserAsked = browserAsked;
+      } finally {
+        window.confirm = realConfirm; window.DUITFUL_CONFIRM = keep;
+        if (dlg.open) dlg.close();
+      }
+      return out;
+    });
+    check('v1.106.0: no app module calls the browser confirm(); duitfulConfirm asks in #confirm-dialog (OK / Cancel with their own words, danger red with focus on Cancel, Back says no, one at a time) and never opens the browser box',
+      rawConfirm.length === 0
+      && cf.yes.open && cf.yes.paras === 2 && cf.yes.ok === 'Restore' && cf.yes.cancel === 'Cancel' && cf.yes.focus === 'confirm-ok' && cf.yes.cls === 'primary' && cf.yes.answer === true && cf.yes.closed
+      && /confirm-danger/.test(cf.danger.cls) && cf.danger.focus === 'confirm-cancel' && cf.danger.bg !== 'rgba(0, 0, 0, 0)' && cf.danger.answer === false
+      && cf.back.did === 'sheet' && cf.back.answer === false && cf.back.closed
+      && cf.queue.first === 'One?' && cf.queue.second === 'Two?' && cf.queue.answers[0] === true && cf.queue.answers[1] === false
+      && cf.real.open && /Stop tracking tax relief/.test(cf.real.text) && cf.real.ok === 'Stop tracking' && cf.real.kept === true
+      && cf.browserAsked === 0,
+      JSON.stringify({ rawConfirm, cf }));
+
+    // v1.106.0: Android Back goes back one step: menu, top sheet (through
+    // its own cancel handler), a page under Home, a tab, then the background.
+    const bk = await aip.evaluate(async () => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      const tick = (ms = 60) => new Promise((r) => setTimeout(r, ms));
+      const out = {};
+      const leaves = [];
+      const keepCap = window.Capacitor;
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { App: { minimizeApp: async () => { leaves.push('min'); }, exitApp: () => leaves.push('exit') } } };
+      try {
+        // Two sheets: Back closes the top one first.
+        const menu = document.getElementById('menu-dialog');
+        const income = document.getElementById('income-dialog');
+        menu.showModal(); income.showModal();
+        out.s1 = nativeBack(); await tick();
+        out.afterOne = { income: income.open, menu: menu.open };
+        out.s2 = nativeBack(); await tick();
+        out.afterTwo = { menu: menu.open };
+        // A sheet whose cancel handler says no (setup-style): Back runs the
+        // handler and leaves it open.
+        const d = document.createElement('dialog'); document.body.appendChild(d);
+        let handled = 0; d.addEventListener('cancel', (e) => { e.preventDefault(); handled += 1; });
+        d.showModal(); out.custom = { did: nativeBack(), handled, open: d.open }; d.close(); d.remove();
+        // Pages and tabs.
+        switchTab('reports'); await tick();
+        out.reports = { did: nativeBack(), tab: currentTabName }; await tick();
+        switchTab('debts'); await tick();
+        out.debts = { did: nativeBack(), tab: currentTabName }; await tick();
+        out.home = { did: nativeBack(), tab: currentTabName }; await tick();
+        out.leaves = leaves.slice();
+      } finally { window.Capacitor = keepCap; }
+      return out;
+    });
+    check('v1.106.0: Android Back closes the top sheet first, runs a sheet\'s own cancel handler, takes Reports and Debts back to Home, and only from Home sends the app to the background (minimise, not exit)',
+      bk.s1 === 'sheet' && bk.afterOne.income === false && bk.afterOne.menu === true && bk.s2 === 'sheet' && bk.afterTwo.menu === false
+      && bk.custom.did === 'sheet' && bk.custom.handled === 1 && bk.custom.open === true
+      && bk.reports.did === 'tab' && bk.reports.tab === 'dashboard' && bk.debts.did === 'tab' && bk.debts.tab === 'dashboard'
+      && bk.home.did === 'leave' && bk.leaves.join() === 'min',
+      JSON.stringify(bk));
   }
 
   const sk2Real = await aip.evaluate(async () => {

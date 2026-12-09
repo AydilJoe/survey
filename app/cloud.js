@@ -121,9 +121,10 @@ async function checkDriveOnBoot() {
     if (remote && (!newest || remote > newest.remote)) newest = { id, remote };
   }
   if (newest && newest.remote > local) {
-    const ok = confirm(
+    const ok = await duitfulConfirm(
       tr("A newer backup exists in {where} (last edited {when}).", { where: cloudProviders()[newest.id].name, when: formatRelative(newest.remote) }) + "\n\n" +
       tr("Restore it now? Your current data on this device will be replaced."),
+      { ok: tr("Restore"), cancel: tr("Not now") },
     );
     if (ok) await restoreFromDrive(newest.id);
   } else if (needsPush) {
@@ -343,7 +344,7 @@ function renderDriveCard() {
     }
   });
   onClick("btn-drive-signout", async () => {
-    if (!confirm(tr("Disconnect Google Drive? Your local data is unchanged; the encrypted backup stays in your Drive."))) return;
+    if (!(await duitfulConfirm(tr("Disconnect Google Drive? Your local data is unchanged; the encrypted backup stays in your Drive."), { ok: tr("Disconnect") }))) return;
     await DriveSync.signOut();
     renderDriveCard();
   });
@@ -357,7 +358,7 @@ function renderDriveCard() {
     }
   });
   onClick("btn-drive-restore", async () => {
-    if (!confirm(tr("Restore from Google Drive will replace the data on this device. Continue?"))) return;
+    if (!(await duitfulConfirm(tr("Restore from Google Drive will replace the data on this device. Continue?"), { ok: tr("Restore"), danger: true }))) return;
     await restoreFromDrive("drive");
     renderDriveCard();
   });
@@ -377,7 +378,7 @@ function renderDriveCard() {
     finally { endWork(); renderDriveCard(); }
   });
   onClick("btn-icloud-restore", async () => {
-    if (!confirm(tr("Restore from iCloud will replace the data on this device. Continue?"))) return;
+    if (!(await duitfulConfirm(tr("Restore from iCloud will replace the data on this device. Continue?"), { ok: tr("Restore"), danger: true }))) return;
     await restoreFromDrive("icloud");
     renderDriveCard();
   });

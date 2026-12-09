@@ -44,6 +44,7 @@ export const APP_MANIFEST = {
     "i18n-langs.js",
     "i18n-boot.js",
     "i18n.js",
+    "native-feel.js",
     "drive-config.js",
     "drive-sync.js",
     "icloud-sync.js",

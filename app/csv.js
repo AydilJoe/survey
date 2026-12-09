@@ -1219,7 +1219,7 @@ async function importCsvFile(file, { ask = true, statusEl = null, onError = null
     // or trimmed for being over a free limit: the file is the person's own
     // data (kept from Pro, a trial, or another device). Limits only stop
     // adding afterwards.
-    if (ask && !confirm(tr("Replace all current data with the CSV contents?"))) return false;
+    if (ask && !(await duitfulConfirm(tr("Replace all current data with the CSV contents?"), { ok: tr("Replace"), danger: true }))) return false;
 
     // Entitlements + per-device identity are not part of the CSV payload —
     // preserve them across import so a Pro user doesn't lose their unlock

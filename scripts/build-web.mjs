@@ -60,6 +60,7 @@ const APP_FILES = [
   "pro.js",
   "ocr.js",
   "kira-bubble.js",
+  "native-feel.js",
   "home-cards.js",
   "analytics.js",
   "theme-boot.js",

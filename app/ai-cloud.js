@@ -904,7 +904,7 @@ function wireAiCloudSettings() {
         const msg = typeof tr === "function"
           ? tr("3 devices are already connected — replace the oldest device?")
           : "3 devices are already connected — replace the oldest device?";
-        const ok = typeof window !== "undefined" && window.confirm ? window.confirm(msg) : false;
+        const ok = typeof duitfulConfirm === "function" ? await duitfulConfirm(msg, { ok: tr("Replace oldest") }) : false;
         if (ok) res = await aiPairClaim(code, { replaceOldest: true });
       }
       claimBtn.disabled = false;

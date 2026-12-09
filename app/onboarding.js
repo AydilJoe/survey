@@ -738,7 +738,6 @@ let setupList = [];
 let setupPage = "";
 let setupHydrated = {};
 let setupClosing = false;
-let setupBackHandle = null;
 let setupGoal = "";
 let setupWalletSel = [];
 let setupPay = "duitnow";
@@ -782,7 +781,6 @@ function openSetup() {
   setupShow(resume, { restore: true });
   if (!dlg.open) dlg.showModal();
   document.body.classList.add("setup-open");
-  setupBindBack();
   return true;
 }
 // Fires only after a fresh start (Get started / Create passcode). Checked
@@ -793,7 +791,6 @@ function maybeOpenGuideAfterSetup() {
 }
 function setupCloseQuiet() {
   const dlg = setupDialog();
-  setupUnbindBack();
   document.body.classList.remove("setup-open");
   if (dlg && dlg.open) { setupClosing = true; dlg.close(); }
 }
@@ -806,18 +803,8 @@ function setupMarkRestored() {
   setupCloseQuiet();
 }
 
-function setupBindBack() {
-  const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-  if (!App || typeof App.addListener !== "function" || setupBackHandle) return;
-  try { setupBackHandle = App.addListener("backButton", () => setupGoBack()); } catch { setupBackHandle = null; }
-}
-function setupUnbindBack() {
-  const h = setupBackHandle;
-  setupBackHandle = null;
-  if (!h) return;
-  Promise.resolve(h).then((x) => { if (x && typeof x.remove === "function") x.remove(); }).catch(() => {});
-}
-
+// Android Back reaches the sheet as a cancel event (native-feel.js
+// nativeBack), the same as Escape: one page back, never closed.
 (function wireSetupDialog() {
   const dlg = setupDialog();
   if (!dlg) return;
