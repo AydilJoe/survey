@@ -15,14 +15,14 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-6e2d39e2";
+const VERSION = "h-77102448";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=42be3003",
-  "/app/script.js?v=5980555f",
+  "/app/styles.css?v=b0c24821",
+  "/app/script.js?v=2fcd9fb7",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
   "/app/i18n-langs.js?v=0d8fbf63",
@@ -30,11 +30,11 @@ const SHELL = [
   "/app/i18n-ms.js?v=60304013",
   "/app/i18n-zh.js?v=c759cf93",
   "/app/i18n.js?v=e94f1821",
-  "/app/native-feel.js?v=e3f672f2",
+  "/app/native-feel.js?v=663032ad",
   "/app/drive-config.js?v=9aaf242d",
   "/app/drive-sync.js?v=08041907",
   "/app/icloud-sync.js?v=90136797",
-  "/app/investments.js?v=a7c0b7cb",
+  "/app/investments.js?v=3bee0b61",
   "/app/split.js?v=fdca5fbf",
   "/app/split-recurring.js?v=4d0413ce",
   "/app/receipt-extract.js?v=20e13371",
@@ -65,7 +65,7 @@ const SHELL = [
   "/app/ai-cloud.js?v=cc634c9b",
   "/app/pro.js?v=67043695",
   "/app/ocr.js?v=ca4737de",
-  "/app/kira-bubble.js?v=92dcd6a1",
+  "/app/kira-bubble.js?v=9d6a71d4",
   "/app/home-cards.js?v=c9451b3c",
   "/app/analytics.js?v=01a6bc4a",
   "/app/theme-boot.js?v=89313f86",

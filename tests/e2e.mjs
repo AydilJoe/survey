@@ -18886,6 +18886,170 @@ check('the brand catalogue makes no network calls at all',
       JSON.stringify(th));
   }
 
+  {
+    // v1.107.0: native feel. Every :hover rule in styles.css sits inside
+    // @media (hover: hover) (a tap must not leave a button lit); only a
+    // negation like :not(:hover) may stay outside.
+    const css = readFileSync(path.join(REPO_ROOT, 'app', 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length));
+    const stray = [];
+    const walk = (from, to, stack) => {
+      let i = from;
+      while (i < to) {
+        let par = 0, j = i;
+        while (j < to && !(par === 0 && (css[j] === '{' || css[j] === ';' || css[j] === '}'))) { if (css[j] === '(') par++; else if (css[j] === ')') par--; j++; }
+        if (j >= to || css[j] !== '{') { i = j + 1; continue; }
+        let d = 0, k = j;
+        for (; k < to; k++) { if (css[k] === '{') d++; else if (css[k] === '}') { d--; if (d === 0) break; } }
+        const pre = css.slice(i, j).trim();
+        if (/^@(media|supports|container|layer)/.test(pre)) walk(j + 1, k, [...stack, pre]);
+        else if (!pre.startsWith('@') && /:hover/.test(pre.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, ''))
+          && !stack.some((m) => /\(\s*hover\s*:\s*hover\s*\)/.test(m))) stray.push(pre.replace(/\s+/g, ' ').slice(0, 80));
+        i = k + 1;
+      }
+    };
+    walk(0, css.length, []);
+    const hoverRules = (css.match(/:hover/g) || []).length;
+    check('v1.107.0: every :hover rule in styles.css sits inside @media (hover: hover), so a tap on a phone never leaves a control lit',
+      stray.length === 0 && hoverRules > 50, JSON.stringify({ stray, hoverRules }));
+
+    // Number fields: money gets the decimal pad, a field that takes a minus
+    // gets no inputmode (iPhone's decimal pad has no minus key), no spinners.
+    const html = readFileSync(path.join(REPO_ROOT, 'app', 'index.html'), 'utf8');
+    const nums = html.match(/<input[^>]*type="number"[^>]*>/g) || [];
+    const badNum = nums.filter((t) => {
+      const min = Number((t.match(/\smin="([^"]*)"/) || [])[1]);
+      const mode = (t.match(/inputmode="([^"]*)"/) || [])[1] || '';
+      return min < 0 ? mode === 'decimal' || mode === 'numeric' : !/^(decimal|numeric)$/.test(mode);
+    });
+    const nf = await aip.evaluate(() => {
+      const box = document.createElement('div');
+      box.innerHTML = numberField('A', 'amount', 1) + numberField('D', 'day', 1, { step: '1', min: '1', max: '31' }) + numberField('S', 'signed', 1, { min: '-100' });
+      const [a, d, sg] = box.querySelectorAll('input');
+      document.body.appendChild(box);
+      const spin = getComputedStyle(a, '::-webkit-inner-spin-button').webkitAppearance || getComputedStyle(a, '::-webkit-inner-spin-button').appearance;
+      box.remove();
+      return { a: a.getAttribute('inputmode'), d: d.getAttribute('inputmode'), s: sg.getAttribute('inputmode'), spin };
+    });
+    check('v1.107.0: amount fields open the decimal pad, whole counts the number pad, and signed fields (wallet opening / adjust, plan return) keep a keyboard with a minus',
+      nums.length > 40 && badNum.length === 0 && nf.a === 'decimal' && nf.d === 'numeric' && nf.s === null,
+      JSON.stringify({ n: nums.length, badNum, nf }));
+
+    await aip.setViewportSize({ width: 360, height: 760 });
+    const nv = await aip.evaluate(async () => {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      const tick = (ms = 60) => new Promise((r) => setTimeout(r, ms));
+      const out = {};
+      const root = document.documentElement;
+      const keepCap = window.Capacitor;
+      try {
+        // The shells mark <html>; the web never does.
+        out.web0 = { plat: nfInitPlatform(), native: root.classList.contains('is-native') };
+        window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {} };
+        out.android = { plat: nfInitPlatform(), cls: ['is-native', 'is-android', 'is-ios'].map((c) => root.classList.contains(c)),
+          over: getComputedStyle(document.body).overscrollBehaviorY, sel: getComputedStyle(document.querySelector('.tab')).userSelect,
+          inputSel: getComputedStyle(document.querySelector('input[type="text"], textarea')).userSelect,
+          imgDrag: getComputedStyle(document.querySelector('img, svg')).webkitUserDrag };
+        window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} };
+        out.ios = { plat: nfInitPlatform(), cls: ['is-native', 'is-android', 'is-ios'].map((c) => root.classList.contains(c)) };
+      } finally { window.Capacitor = keepCap; out.web = { plat: nfInitPlatform(), native: root.classList.contains('is-native') }; }
+
+      // Swipe down to close: past 30% (or a flick) closes through the cancel
+      // step Back uses; a short drag springs back; a sheet that keeps itself
+      // open on cancel springs back too; nothing is left offset.
+      out.decide = [nfSwipeDecision(120, 300, 0), nfSwipeDecision(60, 300, 0), nfSwipeDecision(40, 300, 0.9), nfSwipeDecision(-80, 300, 2)];
+      const keepSwipe = window.DUITFUL_SWIPE; window.DUITFUL_SWIPE = 'on';
+      const drag = async (dlg, dist, from) => {
+        const at = from || dlg.querySelector('h2') || dlg;
+        const r = dlg.getBoundingClientRect();
+        const t = (y) => new Touch({ identifier: 7, target: at, clientX: r.left + 24, clientY: y });
+        const y0 = r.top + 12;
+        at.dispatchEvent(new TouchEvent('touchstart', { touches: [t(y0)], bubbles: true, cancelable: true }));
+        at.dispatchEvent(new TouchEvent('touchmove', { touches: [t(y0 + 16)], bubbles: true, cancelable: true }));
+        at.dispatchEvent(new TouchEvent('touchmove', { touches: [t(y0 + dist)], bubbles: true, cancelable: true }));
+        const mid = dlg.style.translate;
+        at.dispatchEvent(new TouchEvent('touchend', { touches: [], bubbles: true, cancelable: true }));
+        await tick(650);
+        return { mid, open: dlg.open, left: dlg.style.translate };
+      };
+      try {
+        const inc = document.getElementById('income-dialog');
+        openIncomeModal(); await tick(350);
+        out.short = await drag(inc, 30);
+        out.long = await drag(inc, 420);
+        openIncomeModal(); await tick(350);
+        out.fromField = await drag(inc, 420, inc.querySelector('input'));
+        inc.close();
+        const d = document.createElement('dialog'); d.className = 'edit-dialog'; d.innerHTML = '<h2>Keep</h2><p>x</p>';
+        document.body.appendChild(d);
+        let asked = 0; d.addEventListener('cancel', (e) => { e.preventDefault(); asked += 1; });
+        d.showModal(); await tick(350);
+        out.kept = { ...(await drag(d, 400)), asked };
+        d.close(); d.remove();
+        const radial = document.getElementById('radial-dialog');
+        out.radialSkipped = radial.matches(NF_SWIPE_SKIP) && document.getElementById('voice-dialog').matches(NF_SWIPE_SKIP);
+      } finally { window.DUITFUL_SWIPE = keepSwipe; }
+
+      // Scroll memory: Home comes back where it was (also through Back);
+      // Debts keeps its own; Reports, a page under Home, opens at the top.
+      const pad = document.createElement('div'); pad.style.height = '3000px';
+      const padD = document.createElement('div'); padD.style.height = '3000px';
+      document.getElementById('tab-dashboard').appendChild(pad);
+      document.getElementById('tab-debts').appendChild(padD);
+      try {
+        switchTab('dashboard'); await tick(500);
+        window.scrollTo({ top: 400, behavior: 'instant' }); await tick(80);
+        out.scroll = { home0: Math.round(scrollY) };
+        switchTab('debts'); await tick(500);
+        window.scrollTo({ top: 0, behavior: 'instant' }); await tick(80);
+        switchTab('dashboard'); await tick(500); out.scroll.home1 = Math.round(scrollY);
+        switchTab('debts'); await tick(500); out.scroll.debts = Math.round(scrollY);
+        switchTab('dashboard'); await tick(500);
+        switchTab('reports'); await tick(500); out.scroll.reports = Math.round(scrollY);
+        nativeBack(); await tick(500); out.scroll.back = Math.round(scrollY); out.scroll.tab = currentTabName;
+      } finally { pad.remove(); padD.remove(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+      // Toast: a snackbar inside the viewport, above the bottom bar and the
+      // bubble at 360px, with Undo at its end.
+      toast('Spend saved for Nasi lemak and teh tarik at the mamak', { action: { label: 'Undo', run: () => {} } });
+      await tick(350);
+      const tr = document.getElementById('toast').getBoundingClientRect();
+      const bar = document.querySelector('.tabs').getBoundingClientRect();
+      const bub = document.getElementById('kira-bubble').getBoundingClientRect();
+      const undo = document.querySelector('#toast .toast-action').getBoundingClientRect();
+      out.toast = { left: tr.left, right: tr.right, bottom: tr.bottom, barTop: bar.top, bubTop: bub.top, w: innerWidth, undoEnd: tr.right - undo.right,
+        fill: getComputedStyle(document.getElementById('toast')).backgroundColor };
+      document.getElementById('toast').classList.remove('show', 'has-action');
+
+      // Pickers keep the system picker; the closed field is a 44px field with a token chevron.
+      const sel = document.getElementById('pref-language');
+      const cs = getComputedStyle(sel);
+      out.select = { img: cs.backgroundImage, h: sel.getBoundingClientRect().height || parseFloat(cs.minHeight), minH: parseFloat(cs.minHeight) };
+      return out;
+    });
+    await aip.setViewportSize({ width: 390, height: 844 });
+    check('v1.107.0: the phone shells get html.is-native + is-android / is-ios (no page bounce, cards not selectable, fields still are, pictures not draggable); the web gets none',
+      nv.web0.plat === 'web' && !nv.web0.native && nv.android.plat === 'android' && nv.android.cls.join() === 'true,true,false'
+      && nv.android.over === 'none' && nv.android.sel === 'none' && nv.android.inputSel !== 'none' && nv.android.imgDrag === 'none'
+      && nv.ios.plat === 'ios' && nv.ios.cls.join() === 'true,false,true' && nv.web.plat === 'web' && !nv.web.native,
+      JSON.stringify({ web0: nv.web0, android: nv.android, ios: nv.ios, web: nv.web }));
+    check('v1.107.0: swiping a sheet down past 30% (or a flick) closes it through the Back step; a short drag, a drag from a field or a sheet that keeps itself open springs back with no offset left; voice and radial are left alone',
+      nv.decide.join() === 'true,false,true,false'
+      && nv.short.mid === '0px 30px' && nv.short.open && !nv.short.left
+      && nv.long.mid === '0px 420px' && !nv.long.open && !nv.long.left
+      && !nv.fromField.mid && nv.fromField.open
+      && nv.kept.asked === 1 && nv.kept.open && !nv.kept.left && nv.radialSkipped,
+      JSON.stringify({ decide: nv.decide, short: nv.short, long: nv.long, fromField: nv.fromField, kept: nv.kept, radial: nv.radialSkipped }));
+    check('v1.107.0: each tab remembers its scroll position (Home 400 after Debts and after Back from Reports); Debts keeps its own; Reports opens at the top',
+      nv.scroll.home0 === 400 && nv.scroll.home1 === 400 && nv.scroll.debts === 0 && nv.scroll.reports === 0
+      && nv.scroll.back === 400 && nv.scroll.tab === 'dashboard',
+      JSON.stringify(nv.scroll));
+    check('v1.107.0: the toast is a snackbar at 360px: inside the viewport with a 16px gutter, above the bottom bar and the lifted bubble, Undo at its end; selects are 44px fields with a token chevron',
+      nv.toast.left >= 15 && nv.toast.right <= nv.toast.w - 15 && nv.toast.bottom <= nv.toast.barTop && nv.toast.bottom <= nv.toast.bubTop
+      && nv.toast.undoEnd < 12 && nv.toast.fill !== 'rgba(0, 0, 0, 0)'
+      && /linear-gradient/.test(nv.select.img) && nv.select.minH >= 44,
+      JSON.stringify({ toast: nv.toast, select: nv.select }));
+  }
+
   const sk2Real = await aip.evaluate(async () => {
     const keep = { cap: window.Capacitor, fetch: window.fetch, notify: window.notify, pro: state.pro, aiSub: state.aiSub, purchaseId: state.purchaseId };
     const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

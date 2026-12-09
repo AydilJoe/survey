@@ -372,14 +372,18 @@ input[type="checkbox"], input[type="radio"] {
   appearance: none; background: none; border: 0; margin-right: auto; padding: 0.45rem 0.2rem;
   font: inherit; font-size: 0.8rem; font-weight: 500; color: var(--muted); cursor: pointer; border-radius: var(--r-sm);
 }
-.pending-actions .pending-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .pending-actions .pending-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+}
 .pending-actions .pending-quiet:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 /* Settings → Your own accounts */
 /* "Read by your phone's AI" on a capture card, like #scan-ai-note. */
 .pending-ai { margin: 0.3rem 0 0; font-size: 0.78rem; color: var(--muted); }
 /* "Wrong?" on a card and "Not picked up?" under the list: quiet text. */
 .pending-wrong { appearance: none; background: none; border: 0; padding: 0.35rem 0; margin-top: 0.1rem; font: inherit; font-size: 0.78rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
-.pending-wrong:hover { color: var(--text); }
+@media (hover: hover) {
+  .pending-wrong:hover { color: var(--text); }
+}
 .capture-share { margin: 0.2rem 0 0; }
 .capture-share[hidden] { display: none; }
 .capture-share .pending-quiet { appearance: none; background: none; border: 0; padding: 0.45rem 0; font: inherit; font-size: 0.82rem; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
@@ -406,7 +410,9 @@ input[type="checkbox"], input[type="radio"] {
   font: inherit; font-weight: 600; text-align: start; cursor: pointer;
 }
 .ai-info-open svg { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
-.ai-info-open:hover { background: color-mix(in srgb, var(--text) 6%, var(--card-soft)); }
+@media (hover: hover) {
+  .ai-info-open:hover { background: color-mix(in srgb, var(--text) 6%, var(--card-soft)); }
+}
 .ai-info-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 /* The "What on-device AI does" sheet: one icon, title and line per item. */
 .ai-info-dialog .ai-intro-head h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
@@ -721,7 +727,9 @@ body.loaded #splash {
   cursor: pointer;
   transition: border-color 0.15s ease, transform 0.1s ease;
 }
-.lock-google:hover { border-color: var(--primary); }
+@media (hover: hover) {
+  .lock-google:hover { border-color: var(--primary); }
+}
 .lock-icloud { margin-bottom: 0.6rem; }
 .lock-icloud .lock-google-g { color: var(--primary); }
 .lock-google:active { transform: scale(0.985); }
@@ -998,7 +1006,9 @@ body.private .top-amount {
 .tab:not(.active) .tab-icon svg { stroke-width: 1.8; }
 .tab.active .tab-icon svg { stroke-width: 2.2; }
 .tab:active { transform: scale(0.97); }
-.tab:hover { background: var(--card-soft); }
+@media (hover: hover) {
+  .tab:hover { background: var(--card-soft); }
+}
 .tab.active {
   background: var(--card);
   color: var(--text);
@@ -1458,7 +1468,9 @@ main {
   border-radius: var(--r-sm);
   transition: color 0.18s ease, background 0.18s ease;
 }
-.hero-breakdown-toggle:hover { color: var(--text); background: var(--card-soft); }
+@media (hover: hover) {
+  .hero-breakdown-toggle:hover { color: var(--text); background: var(--card-soft); }
+}
 .hero-breakdown-toggle .chev {
   display: inline-block;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1602,7 +1614,9 @@ main {
   color: inherit;
   transition: opacity 0.15s ease, transform 0.05s ease;
 }
-.debt-glance:hover { opacity: 0.85; }
+@media (hover: hover) {
+  .debt-glance:hover { opacity: 0.85; }
+}
 .debt-glance:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; border-radius: var(--r-sm); }
 .debt-glance:active {
   transform: scale(0.99);
@@ -1696,7 +1710,9 @@ main {
   color: var(--ink2); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
 }
 .subpage-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.subpage-back:hover { background: var(--card-soft); color: var(--text); }
+@media (hover: hover) {
+  .subpage-back:hover { background: var(--card-soft); color: var(--text); }
+}
 .subpage-back:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .subpage-title { margin: 0; font-size: 1.15rem; }
 
@@ -1720,7 +1736,9 @@ main {
 }
 .budget-pool-card #btn-copy-pool-overrides { margin-top: 0.75rem; }
 .add-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.add-toggle:hover { border-color: var(--primary); }
+@media (hover: hover) {
+  .add-toggle:hover { border-color: var(--primary); }
+}
 .add-toggle:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .add-toggle[hidden] { display: none; }
 form.add-form {
@@ -1923,10 +1941,12 @@ button.primary.big {
   font-variant-numeric: tabular-nums;
   transition: all 0.15s ease;
 }
-.quick-amounts button:hover {
-  background: var(--card);
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+@media (hover: hover) {
+  .quick-amounts button:hover {
+    background: var(--card);
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
 }
 .quick-amounts button:active { transform: scale(0.96); }
 
@@ -1968,9 +1988,11 @@ button.primary.big {
   color: var(--text);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
 }
-.recent-chip:hover {
-  border-color: color-mix(in srgb, var(--primary) 32%, transparent);
-  background: var(--card);
+@media (hover: hover) {
+  .recent-chip:hover {
+    border-color: color-mix(in srgb, var(--primary) 32%, transparent);
+    background: var(--card);
+  }
 }
 .recent-chip:active { transform: scale(0.97); }
 .recent-chip.filled {
@@ -2243,7 +2265,9 @@ html:not(.kb-open) dialog.setup-dialog:modal[data-kb-pinned] {
   cursor: pointer;
 }
 .setup-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.setup-back:hover { background: var(--card-soft); color: var(--text); }
+@media (hover: hover) {
+  .setup-back:hover { background: var(--card-soft); color: var(--text); }
+}
 .setup-back:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .setup-back[hidden] { display: none; }
 /* Without Back the bar starts where Back would have been: it never jumps. */
@@ -2613,7 +2637,9 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
   width: 15px; height: 15px; flex: 0 0 auto;
   fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round;
 }
-.onboard-chip:hover { border-color: var(--primary); }
+@media (hover: hover) {
+  .onboard-chip:hover { border-color: var(--primary); }
+}
 .onboard-chip:active { transform: scale(0.97); }
 .onboard-chip:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .onboard-chip:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
@@ -2637,7 +2663,9 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
   font: inherit; font-size: 1rem; font-weight: 600;
   color: var(--text);
 }
-#setup-dialog .onboard-debt-name:hover { border-bottom-color: var(--border); }
+@media (hover: hover) {
+  #setup-dialog .onboard-debt-name:hover { border-bottom-color: var(--border); }
+}
 #setup-dialog .onboard-debt-name:focus { outline: none; box-shadow: none; border-bottom-color: var(--primary); }
 .onboard-debt-rate {
   flex: 0 0 auto;
@@ -2655,7 +2683,9 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
   color: var(--ink2); cursor: pointer;
 }
 .onboard-debt-remove svg { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.onboard-debt-remove:hover { color: var(--loss); background: var(--line); }
+@media (hover: hover) {
+  .onboard-debt-remove:hover { color: var(--loss); background: var(--line); }
+}
 .onboard-debt-remove:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
 .onboard-debt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .onboard-debt-field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
@@ -2728,7 +2758,9 @@ html.kb-open .setup-foot { padding-bottom: 0.6rem; }
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
-.onboard-lever:hover { border-color: var(--gain); }
+@media (hover: hover) {
+  .onboard-lever:hover { border-color: var(--gain); }
+}
 .onboard-lever:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .onboard-lever-box {
   flex: 0 0 auto;
@@ -3206,8 +3238,10 @@ button.primary, .as-button.primary {
   color: var(--card);
   letter-spacing: -0.2px;
 }
-button.primary:hover, .as-button.primary:hover {
-  background: #1f1a17;
+@media (hover: hover) {
+  button.primary:hover, .as-button.primary:hover {
+    background: #1f1a17;
+  }
 }
 /* Dark mode keeps the same idea as light — a primary button is the highest
    contrast thing on the surface — but inverted: light ground gets ink, dark
@@ -3221,9 +3255,11 @@ html[data-theme="dark"] .as-button.primary {
   background: var(--primary);
   color: var(--bg);
 }
-html[data-theme="dark"] button.primary:hover,
-html[data-theme="dark"] .as-button.primary:hover {
-  background: var(--primary-hover);
+@media (hover: hover) {
+  html[data-theme="dark"] button.primary:hover,
+  html[data-theme="dark"] .as-button.primary:hover {
+    background: var(--primary-hover);
+  }
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) button.primary,
@@ -3231,9 +3267,11 @@ html[data-theme="dark"] .as-button.primary:hover {
     background: var(--primary);
     color: var(--bg);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) button.primary:hover,
-  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .as-button.primary:hover {
-    background: var(--primary-hover);
+  @media (hover: hover) {
+    html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) button.primary:hover,
+    html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) .as-button.primary:hover {
+      background: var(--primary-hover);
+    }
   }
 }
 /* Danger buttons are outlined by default (less visually "armed") and only
@@ -3244,13 +3282,21 @@ button.danger {
   color: var(--danger);
   border-color: var(--danger);
 }
-button.danger:hover,
 button.danger:focus-visible {
   background: var(--danger);
   /* White on the dark theme's lighter red was 3.1:1; the token flips to a
      near-black there. */
   color: var(--on-danger);
   border-color: var(--danger);
+}
+@media (hover: hover) {
+  button.danger:hover {
+    background: var(--danger);
+    /* White on the dark theme's lighter red was 3.1:1; the token flips to a
+       near-black there. */
+    color: var(--on-danger);
+    border-color: var(--danger);
+  }
 }
 button.danger:focus-visible {
   outline: 2px solid var(--danger-hover);
@@ -3263,7 +3309,9 @@ button.ghost, .as-button.ghost {
   padding: 0.45rem 0.7rem;
   font-size: 0.85rem;
 }
-button.ghost:hover, .as-button.ghost:hover { background: var(--card-soft); color: var(--text); }
+@media (hover: hover) {
+  button.ghost:hover, .as-button.ghost:hover { background: var(--card-soft); color: var(--text); }
+}
 /* Ghost button with danger affinity — used to visually separate destructive
    actions (e.g. Savings Delete) from primary actions next to them. Stays
    subtle until hover so it doesn't shout, but its color signals consequence. */
@@ -3271,10 +3319,12 @@ button.ghost.ghost-danger {
   color: var(--loss);
   border-color: color-mix(in srgb, var(--loss) 40%, transparent);
 }
-button.ghost.ghost-danger:hover {
-  background: color-mix(in srgb, var(--loss) 10%, transparent);
-  color: var(--loss);
-  border-color: var(--loss);
+@media (hover: hover) {
+  button.ghost.ghost-danger:hover {
+    background: color-mix(in srgb, var(--loss) 10%, transparent);
+    color: var(--loss);
+    border-color: var(--loss);
+  }
 }
 /* Push Savings delete to the far right with a small gap so it can't be
    misclicked from Add. */
@@ -3431,7 +3481,9 @@ button.ghost.icon-btn {
   cursor: pointer;
   border-radius: var(--r-sm);
 }
-.paywall-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .paywall-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+}
 .paywall-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .paywall-link[hidden] { display: none; }
 /* An opened code form takes the full width under the links. */
@@ -3666,9 +3718,11 @@ button.ghost.icon-btn {
   position: absolute;
   inset: -7px -3px;
 }
-.debt-list .quick-pay:hover {
-  background: var(--primary-hover);
-  color: var(--bg);
+@media (hover: hover) {
+  .debt-list .quick-pay:hover {
+    background: var(--primary-hover);
+    color: var(--bg);
+  }
 }
 /* Quick-start template chips for Budget Pools — shown only when the user has
    no user-created pools yet. Pre-fills the form so they don't have to type. */
@@ -3688,11 +3742,13 @@ button.ghost.icon-btn {
   color: var(--ink2);
   border-radius: var(--r-pill);
 }
-.pool-template:hover {
-  background: var(--card-soft);
-  color: var(--text);
-  border-color: var(--primary);
-  border-style: solid;
+@media (hover: hover) {
+  .pool-template:hover {
+    background: var(--card-soft);
+    color: var(--text);
+    border-color: var(--primary);
+    border-style: solid;
+  }
 }
 .pro-refer {
   margin-top: 0.9rem;
@@ -3775,7 +3831,9 @@ button.ghost.icon-btn {
   transition: background 0.15s ease, transform 0.05s ease;
   letter-spacing: -0.1px;
 }
-.scan-btn:hover { background: var(--primary-hover) !important; border-color: var(--primary-hover); }
+@media (hover: hover) {
+  .scan-btn:hover { background: var(--primary-hover) !important; border-color: var(--primary-hover); }
+}
 .scan-btn:active { transform: scale(0.99); }
 .scan-btn .pill-icon svg { width: 18px; height: 18px; stroke: var(--card); }
 
@@ -4250,7 +4308,9 @@ button.ghost.icon-btn {
   box-shadow: none;
   min-height: 0;
 }
-.debt-mini-more:hover { color: var(--primary); background: none; }
+@media (hover: hover) {
+  .debt-mini-more:hover { color: var(--primary); background: none; }
+}
 
 /* ── Brand combobox on the debt form ── */
 .brand-field { position: relative; }
@@ -4290,8 +4350,10 @@ button.ghost.icon-btn {
   border-radius: var(--r-sm);
   cursor: pointer;
 }
-.brand-suggest li:hover,
 .brand-suggest li:focus-visible { background: var(--card-soft); }
+@media (hover: hover) {
+  .brand-suggest li:hover { background: var(--card-soft); }
+}
 .brand-suggest-name { flex: 1; font-weight: 500; font-size: 0.9rem; }
 .brand-suggest-group {
   font-family: var(--font-mono);
@@ -4366,9 +4428,13 @@ button.ghost.icon-btn {
   color: var(--ink2);
   min-height: 0;
 }
-.row-menu button:hover { background: var(--card-soft); color: var(--text); }
+@media (hover: hover) {
+  .row-menu button:hover { background: var(--card-soft); color: var(--text); }
+}
 .row-menu button.danger { color: var(--loss); background: transparent; border: 0; }
-.row-menu button.danger:hover { background: color-mix(in srgb, var(--loss) 10%, transparent); }
+@media (hover: hover) {
+  .row-menu button.danger:hover { background: color-mix(in srgb, var(--loss) 10%, transparent); }
+}
 .debt-list li .row-more, .item-list li .row-more { font-size: 1rem; letter-spacing: 0.05em; }
 /* The badge sits on the meta line now, so it needs to sit on a text baseline
    rather than in the middle of a flex row. */
@@ -4685,7 +4751,9 @@ button.ghost.icon-btn {
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.chip:hover { border-color: var(--primary); }
+@media (hover: hover) {
+  .chip:hover { border-color: var(--primary); }
+}
 .chip.active {
   background: var(--primary); color: var(--bg);
   border-color: var(--primary);
@@ -4871,11 +4939,16 @@ button.ghost.icon-btn {
   overflow: hidden;
   cursor: pointer;
 }
-.currency-picker:hover,
 .currency-picker:focus-visible,
 .currency-picker.is-foreign {
   border-color: var(--border, #ddd);
   color: var(--text);
+}
+@media (hover: hover) {
+  .currency-picker:hover {
+    border-color: var(--border, #ddd);
+    color: var(--text);
+  }
 }
 .fx-row {
   display: flex;
@@ -5160,7 +5233,9 @@ button.ghost.icon-btn {
   text-underline-offset: 2px;
   opacity: 0.85;
 }
-.last-month-line .last-month-edit:hover { opacity: 1; }
+@media (hover: hover) {
+  .last-month-line .last-month-edit:hover { opacity: 1; }
+}
 
 .app-toast {
   position: fixed;
@@ -5276,8 +5351,10 @@ button.ghost.icon-btn {
   font-size: 1.2em;
   color: var(--muted);
 }
-.list-search-clear:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .list-search-clear:hover {
+    color: var(--text);
+  }
 }
 .empty .empty-clear {
   text-decoration: underline;
@@ -5317,9 +5394,11 @@ button.ghost.icon-btn {
   stroke-width: 2;
   transition: opacity 0.15s ease;
 }
-.spending-pie path:hover,
-.spending-pie circle:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .spending-pie path:hover,
+  .spending-pie circle:hover {
+    opacity: 0.85;
+  }
 }
 .spending-legend {
   list-style: none;
@@ -5589,7 +5668,9 @@ button.ghost.icon-btn {
   min-width: 0;
 }
 .spend-cal-cell:active { transform: scale(0.95); }
-.spend-cal-cell:hover { border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+@media (hover: hover) {
+  .spend-cal-cell:hover { border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+}
 .spend-cal-cell.empty {
   background: transparent;
   cursor: default;
@@ -6594,7 +6675,9 @@ body.private .recap-text {
   border-radius: var(--r-md);
   cursor: pointer;
 }
-.split-claim:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+@media (hover: hover) {
+  .split-claim:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+}
 .split-relay-row {
   display: flex;
   flex-wrap: wrap;
@@ -7001,7 +7084,9 @@ body.private .pending-match-sub {
   text-decoration-color: var(--border);
   text-underline-offset: 2px;
 }
-.hint a:hover { color: var(--text); text-decoration-color: currentColor; }
+@media (hover: hover) {
+  .hint a:hover { color: var(--text); text-decoration-color: currentColor; }
+}
 
 /* ---------- Motion: the amount that travels into the balance ----------
    Positioned by script (fixed, transformed), so its box never affects
@@ -7249,7 +7334,10 @@ body.private .pending-match-sub {
 }
 .search-group .search-opt:first-of-type { border-top-left-radius: var(--r-md); border-top-right-radius: var(--r-md); }
 .search-group .search-opt:last-child { border-bottom: none; border-bottom-left-radius: var(--r-md); border-bottom-right-radius: var(--r-md); }
-.search-opt:hover, .search-opt.is-active { background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+.search-opt.is-active { background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+@media (hover: hover) {
+  .search-opt:hover { background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+}
 .search-opt:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; }
 .search-opt-main { grid-area: main; font-size: 0.95rem; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-opt-sub { grid-area: sub; font-size: 0.78rem; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -7399,7 +7487,9 @@ body.private .windfall-row-detail {
   color: var(--text) !important;
   font-weight: 600;
 }
-.scan-btn:hover { background: color-mix(in srgb, var(--primary) 6%, var(--card)) !important; border-color: var(--primary); }
+@media (hover: hover) {
+  .scan-btn:hover { background: color-mix(in srgb, var(--primary) 6%, var(--card)) !important; border-color: var(--primary); }
+}
 .scan-btn .pill-icon svg { stroke: currentColor; }
 .split-entry-row { flex-wrap: wrap; }
 
@@ -7475,9 +7565,15 @@ body.private .windfall-row-detail {
     transition: background 0.2s ease;
   }
   .tabs .tab.active .tab-icon { background: color-mix(in srgb, var(--primary) 14%, transparent); }
-  .tabs .tab:hover { background: transparent; }
-  .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-  .tabs .tab.active:hover .tab-icon { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+  @media (hover: hover) {
+    .tabs .tab:hover { background: transparent; }
+  }
+  @media (hover: hover) {
+    .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+  }
+  @media (hover: hover) {
+    .tabs .tab.active:hover .tab-icon { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+  }
   .tabs .tab > span:not(.tab-icon) { font-size: 0.7rem; }
 
   main { padding-bottom: calc(var(--tabbar-h) + 1.5rem); }
@@ -7577,9 +7673,13 @@ body.private .windfall-row-detail {
 
 /* -- terracotta: where you are -- */
 @media (max-width: 999px) {
-  .tabs .tab.active .tab-icon,
-  .tabs .tab.active:hover .tab-icon { background: color-mix(in srgb, var(--brand) 20%, transparent); color: var(--brand-ink); }
-  .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--brand) 9%, transparent); }
+  .tabs .tab.active .tab-icon { background: color-mix(in srgb, var(--brand) 20%, transparent); color: var(--brand-ink); }
+  @media (hover: hover) {
+    .tabs .tab.active:hover .tab-icon { background: color-mix(in srgb, var(--brand) 20%, transparent); color: var(--brand-ink); }
+  }
+  @media (hover: hover) {
+    .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--brand) 9%, transparent); }
+  }
 }
 @media (min-width: 1000px) {
   .tab.active::before { background: var(--brand); }
@@ -7861,7 +7961,9 @@ body.private .windfall-row-detail {
 .tax-optin-text { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 0; }
 .tax-optin-text strong { font-weight: 600; }
 .tax-optin-text .hint { margin: 0; line-height: 1.45; }
-.tax-optin:hover .tax-entry-go { transform: translateX(3px); color: var(--text); }
+@media (hover: hover) {
+  .tax-optin:hover .tax-entry-go { transform: translateX(3px); color: var(--text); }
+}
 
 /* Reports → Tax: the way in, carrying the number. */
 .tax-entry {
@@ -7875,7 +7977,9 @@ body.private .windfall-row-detail {
 .tax-entry .hint { margin: 0; }
 .tax-entry-go { color: var(--muted); display: grid; place-items: center; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .tax-entry-go svg { width: 1.2rem; height: 1.2rem; }
-.tax-entry:hover .tax-entry-go { transform: translateX(3px); color: var(--text); }
+@media (hover: hover) {
+  .tax-entry:hover .tax-entry-go { transform: translateX(3px); color: var(--text); }
+}
 body.private #tax-entry-figure { filter: blur(7px); user-select: none; }
 
 /* Page head: the year switcher sits with the title and wraps cleanly on narrow screens. */
@@ -7980,7 +8084,9 @@ body.private .tax-hero-figure { filter: blur(7px); user-select: none; pointer-ev
   background: var(--card-soft); border: 0.5px solid var(--line); border-radius: var(--r-sm);
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.tax-tile:hover { border-color: var(--border); }
+@media (hover: hover) {
+  .tax-tile:hover { border-color: var(--border); }
+}
 .tax-tile:active { transform: scale(0.98); }
 .tax-tile.is-open { border-color: var(--text); background: var(--card); box-shadow: 0 2px 10px rgba(36, 31, 26, 0.08); }
 .tax-tile-name { font-weight: 500; font-size: 0.9rem; line-height: 1.25; }
@@ -8028,7 +8134,9 @@ body.private .tax-hero-figure { filter: blur(7px); user-select: none; pointer-ev
 .tax-chip svg { width: 0.95rem; height: 0.95rem; }
 button.ghost.tax-chip.is-ok { color: var(--gain); border-color: color-mix(in srgb, var(--gain) 35%, transparent); }
 button.ghost.tax-chip.is-warn { color: var(--warn); border-color: var(--warn-line); background: var(--warn-bg); }
-button.ghost.tax-chip.is-warn:hover { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+@media (hover: hover) {
+  button.ghost.tax-chip.is-warn:hover { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+}
 
 /* 5. Your details: one line of what was entered, or one prompt to add it. */
 .tax-facts { margin: 0; line-height: 1.55; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -8046,7 +8154,9 @@ button.ghost.tax-chip.is-warn:hover { background: color-mix(in srgb, var(--warn)
   appearance: none; background: none; border: 0; margin: 0; min-height: 44px; padding: 0 0.6rem;
   font: inherit; font-size: 0.85rem; font-weight: 500; color: var(--muted); cursor: pointer; border-radius: var(--r-sm);
 }
-.tax-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .tax-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+}
 .tax-quiet:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .tax-quiet[hidden] { display: none; }
 .tax-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.5rem; margin: 0.2rem 0 0.6rem; }
@@ -8130,7 +8240,9 @@ button.ghost.tax-chip.is-warn:hover { background: color-mix(in srgb, var(--warn)
   background: none; border: 0; padding: 0.45rem 0; min-height: 0; color: var(--ink2); font-size: 0.86rem; cursor: pointer;
   text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
-.tax-link:hover { color: var(--text); }
+@media (hover: hover) {
+  .tax-link:hover { color: var(--text); }
+}
 
 /* Claim dialog */
 .tax-receipt { margin-top: 0.5rem; }
@@ -8167,7 +8279,9 @@ button.ghost.tax-chip.is-warn:hover { background: color-mix(in srgb, var(--warn)
   background: none; border: 0; padding: 0.4rem 0; min-height: 0; flex-shrink: 0; color: var(--ink2); font-size: 0.82rem; cursor: pointer;
   text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
-.tax-review-stop:hover { color: var(--text); }
+@media (hover: hover) {
+  .tax-review-stop:hover { color: var(--text); }
+}
 
 /* File viewer */
 .tax-receipt-files { display: flex; flex-direction: column; gap: 0.8rem; margin: 0.5rem 0; }
@@ -8424,7 +8538,9 @@ html::before {
   border: 0; border-radius: var(--r-pill);
   background: transparent; color: var(--muted); cursor: pointer;
 }
-.scan-close:hover { background: var(--card-soft); color: var(--text); }
+@media (hover: hover) {
+  .scan-close:hover { background: var(--card-soft); color: var(--text); }
+}
 .scan-close:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .scan-body {
   flex: 1 1 auto;
@@ -8542,7 +8658,9 @@ html::before {
   cursor: pointer;
 }
 .scan-dialog .scan-cur::after { content: "▾"; font-size: 0.7rem; opacity: 0.8; }
-.scan-dialog .scan-cur:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+@media (hover: hover) {
+  .scan-dialog .scan-cur:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+}
 .scan-dialog .scan-cur:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .scan-dialog .scan-amount-row input { font-size: 2.1rem; font-variant-numeric: tabular-nums; }
 .scan-amount-match {
@@ -8571,7 +8689,9 @@ html::before {
 }
 .scan-pick strong { font-variant-numeric: tabular-nums; }
 .scan-pick-use { margin-left: auto; color: var(--primary); font-weight: 600; white-space: nowrap; }
-.scan-pick:hover { border-color: var(--primary); }
+@media (hover: hover) {
+  .scan-pick:hover { border-color: var(--primary); }
+}
 .scan-pick:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 .scan-currency-wrap { margin-top: 0.4rem; }
 .scan-currency-wrap[hidden] { display: none; }
@@ -8641,7 +8761,9 @@ html::before {
   min-height: 36px; padding: 0.2rem 0.4rem; font: inherit; font-size: 0.88rem;
   border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: inherit;
 }
-.scan-dialog .scan-items input:hover { border-color: var(--line); }
+@media (hover: hover) {
+  .scan-dialog .scan-items input:hover { border-color: var(--line); }
+}
 .scan-dialog .scan-items input:focus { outline: none; border-color: var(--primary); background: var(--card); }
 .scan-dialog .scan-items .scan-item-name-in { flex: 1 1 auto; min-width: 0; }
 .scan-dialog .scan-items .scan-item-price-in { flex: 0 0 6.5rem; text-align: right; font-variant-numeric: tabular-nums; }
@@ -8748,7 +8870,9 @@ html::before {
   font: 600 0.88rem/1.1 var(--font-sans); cursor: pointer;
 }
 .cloud-tile[hidden] { display: none; }
-.cloud-tile:hover { border-color: var(--primary); }
+@media (hover: hover) {
+  .cloud-tile:hover { border-color: var(--primary); }
+}
 .cloud-tile:active { transform: scale(0.985); }
 .cloud-tile:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .cloud-tile-wrap .apple-ck-hit { border-radius: var(--r-md); }
@@ -8772,7 +8896,10 @@ html::before {
   font-size: 0.85rem; color: var(--muted); cursor: pointer;
 }
 .info-tip > summary::-webkit-details-marker { display: none; }
-.info-tip > summary:hover, .info-tip[open] > summary { color: var(--text); background: var(--card-soft); }
+.info-tip[open] > summary { color: var(--text); background: var(--card-soft); }
+@media (hover: hover) {
+  .info-tip > summary:hover { color: var(--text); background: var(--card-soft); }
+}
 .info-tip > summary:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .info-tip > p { margin: 0.3rem 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
 
@@ -8780,7 +8907,9 @@ html::before {
 .passcode-dialog input { font-size: 1.15rem; }
 .passcode-dialog input[type="password"] { letter-spacing: 0.15em; }
 .passcode-dialog .primary.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-.passcode-dialog .primary.danger:hover { background: var(--danger-hover); }
+@media (hover: hover) {
+  .passcode-dialog .primary.danger:hover { background: var(--danger-hover); }
+}
 .passcode-dialog #passcode-error[hidden], .passcode-dialog #passcode-note[hidden] { display: none; }
 
 /* Settings: About, help, legal and Clear all data, folded at the bottom. */
@@ -8951,7 +9080,9 @@ button:disabled, button[aria-disabled="true"] { transition-property: background-
   display: inline-flex; align-items: center; justify-content: center;
   color: var(--muted); cursor: pointer; border-radius: var(--r-sm);
 }
-.milestone-share:hover { color: var(--text); }
+@media (hover: hover) {
+  .milestone-share:hover { color: var(--text); }
+}
 .milestone-share:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
 .milestone-share svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .milestone-eyebrow {
@@ -8967,7 +9098,9 @@ button:disabled, button[aria-disabled="true"] { transition-property: background-
   min-height: 44px; padding: 0 0.2rem;
   font: inherit; font-size: 0.82rem; font-weight: 500; color: var(--muted); cursor: pointer;
 }
-.milestones-more:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .milestones-more:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+}
 .milestones-more[hidden] { display: none; }
 .milestone-actions { gap: 0.5rem; }
 .milestone-actions button { min-height: 48px; }
@@ -9456,8 +9589,10 @@ html[data-theme="pastel"] .as-button.primary {
     inset 0 -3px 0 color-mix(in srgb, var(--pastel-shade) 18%, transparent),
     0 8px 16px -10px color-mix(in srgb, var(--pastel-action) 90%, transparent);
 }
-html[data-theme="pastel"] button.primary:hover,
-html[data-theme="pastel"] .as-button.primary:hover { background: var(--pastel-action-hover); }
+@media (hover: hover) {
+  html[data-theme="pastel"] button.primary:hover,
+  html[data-theme="pastel"] .as-button.primary:hover { background: var(--pastel-action-hover); }
+}
 html[data-theme="pastel"] button.ghost,
 html[data-theme="pastel"] .as-button.ghost {
   background: var(--card-soft);
@@ -9496,12 +9631,19 @@ html[data-theme="pastel"] .tab.active {
     border-top-color: color-mix(in srgb, var(--accent) 30%, transparent);
   }
   html[data-theme="pastel"] .tabs .tab.active { background: transparent; box-shadow: none; }
-  html[data-theme="pastel"] .tabs .tab.active .tab-icon,
-  html[data-theme="pastel"] .tabs .tab.active:hover .tab-icon {
+  html[data-theme="pastel"] .tabs .tab.active .tab-icon {
     background: var(--card-soft);
     box-shadow: var(--glass-pane-shadow), 0 4px 10px -6px color-mix(in srgb, var(--pastel-shade) 45%, transparent);
   }
-  html[data-theme="pastel"] .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--card-soft) 55%, transparent); }
+  @media (hover: hover) {
+    html[data-theme="pastel"] .tabs .tab.active:hover .tab-icon {
+      background: var(--card-soft);
+      box-shadow: var(--glass-pane-shadow), 0 4px 10px -6px color-mix(in srgb, var(--pastel-shade) 45%, transparent);
+    }
+  }
+  @media (hover: hover) {
+    html[data-theme="pastel"] .tabs .tab:hover .tab-icon { background: color-mix(in srgb, var(--card-soft) 55%, transparent); }
+  }
 }
 
 /* ══════════ Ocean theme (Settings → Appearance → Ocean, 1.105.0) ════════
@@ -9588,8 +9730,10 @@ html[data-theme="ocean"] .as-button.primary {
   background: var(--primary);
   color: var(--card);
 }
-html[data-theme="ocean"] button.primary:hover,
-html[data-theme="ocean"] .as-button.primary:hover { background: var(--primary-hover); }
+@media (hover: hover) {
+  html[data-theme="ocean"] button.primary:hover,
+  html[data-theme="ocean"] .as-button.primary:hover { background: var(--primary-hover); }
+}
 html[data-theme="ocean"] .edit-dialog::backdrop { background: color-mix(in srgb, var(--text) 32%, transparent); }
 
 /* ---------- On-device AI badge (header, phone apps only) ----------
@@ -10065,21 +10209,27 @@ html[data-theme="ocean"] #lock {
   border: 1px solid transparent;
   box-shadow: 0 2px 8px rgba(36, 31, 26, 0.14);
 }
-#lock button.primary:hover { background: var(--primary-hover); }
+@media (hover: hover) {
+  #lock button.primary:hover { background: var(--primary-hover); }
+}
 html[data-theme="dark"] #lock button.primary {
   background: var(--text);
   color: var(--stage);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
-html[data-theme="dark"] #lock button.primary:hover { background: var(--primary-hover); }
+@media (hover: hover) {
+  html[data-theme="dark"] #lock button.primary:hover { background: var(--primary-hover); }
+}
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.primary {
     background: var(--text);
     color: var(--stage);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.primary:hover {
-    background: var(--primary-hover);
+  @media (hover: hover) {
+    html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.primary:hover {
+      background: var(--primary-hover);
+    }
   }
 }
 html[data-theme="pastel"] #lock button.primary {
@@ -10087,13 +10237,17 @@ html[data-theme="pastel"] #lock button.primary {
   color: var(--text);
   font-weight: 800;
 }
-html[data-theme="pastel"] #lock button.primary:hover { background: var(--pastel-action-hover); }
+@media (hover: hover) {
+  html[data-theme="pastel"] #lock button.primary:hover { background: var(--pastel-action-hover); }
+}
 html[data-theme="ocean"] #lock button.primary {
   background: var(--primary);
   color: var(--card);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 22%, transparent);
 }
-html[data-theme="ocean"] #lock button.primary:hover { background: var(--primary-hover); }
+@media (hover: hover) {
+  html[data-theme="ocean"] #lock button.primary:hover { background: var(--primary-hover); }
+}
 
 #lock button.ghost {
   background: var(--card);
@@ -10101,17 +10255,21 @@ html[data-theme="ocean"] #lock button.primary:hover { background: var(--primary-
   border: 1px solid var(--border);
   box-shadow: none;
 }
-#lock button.ghost:hover {
-  background: var(--card-soft);
-  border-color: color-mix(in srgb, var(--text) 24%, transparent);
+@media (hover: hover) {
+  #lock button.ghost:hover {
+    background: var(--card-soft);
+    border-color: color-mix(in srgb, var(--text) 24%, transparent);
+  }
 }
 html[data-theme="dark"] #lock button.ghost {
   background: color-mix(in srgb, var(--text) 13%, var(--card));
   color: var(--text);
   border-color: color-mix(in srgb, var(--text) 15%, transparent);
 }
-html[data-theme="dark"] #lock button.ghost:hover {
-  background: color-mix(in srgb, var(--text) 18%, var(--card));
+@media (hover: hover) {
+  html[data-theme="dark"] #lock button.ghost:hover {
+    background: color-mix(in srgb, var(--text) 18%, var(--card));
+  }
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.ghost {
@@ -10119,8 +10277,10 @@ html[data-theme="dark"] #lock button.ghost:hover {
     color: var(--text);
     border-color: color-mix(in srgb, var(--text) 15%, transparent);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.ghost:hover {
-    background: color-mix(in srgb, var(--text) 18%, var(--card));
+  @media (hover: hover) {
+    html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock button.ghost:hover {
+      background: color-mix(in srgb, var(--text) 18%, var(--card));
+    }
   }
 }
 html[data-theme="pastel"] #lock button.ghost {
@@ -10136,19 +10296,23 @@ html[data-theme="pastel"] #lock button.ghost {
   color: var(--ink2);
   border: 1px solid var(--line);
 }
-#lock .lock-google:hover {
-  background: color-mix(in srgb, var(--text) 10%, var(--stage));
-  border-color: var(--border);
-  color: var(--text);
+@media (hover: hover) {
+  #lock .lock-google:hover {
+    background: color-mix(in srgb, var(--text) 10%, var(--stage));
+    border-color: var(--border);
+    color: var(--text);
+  }
 }
 html[data-theme="dark"] #lock .lock-google {
   background: color-mix(in srgb, var(--text) 7%, var(--stage));
   color: var(--ink2);
   border-color: color-mix(in srgb, var(--text) 10%, transparent);
 }
-html[data-theme="dark"] #lock .lock-google:hover {
-  background: color-mix(in srgb, var(--text) 12%, var(--stage));
-  color: var(--text);
+@media (hover: hover) {
+  html[data-theme="dark"] #lock .lock-google:hover {
+    background: color-mix(in srgb, var(--text) 12%, var(--stage));
+    color: var(--text);
+  }
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock .lock-google {
@@ -10156,9 +10320,11 @@ html[data-theme="dark"] #lock .lock-google:hover {
     color: var(--ink2);
     border-color: color-mix(in srgb, var(--text) 10%, transparent);
   }
-  html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock .lock-google:hover {
-    background: color-mix(in srgb, var(--text) 12%, var(--stage));
-    color: var(--text);
+  @media (hover: hover) {
+    html:not([data-theme="light"]):not([data-theme="pastel"]):not([data-theme="ocean"]) #lock .lock-google:hover {
+      background: color-mix(in srgb, var(--text) 12%, var(--stage));
+      color: var(--text);
+    }
   }
 }
 html[data-theme="pastel"] #lock .lock-google {
@@ -10166,9 +10332,11 @@ html[data-theme="pastel"] #lock .lock-google {
   color: var(--ink2);
   border-color: color-mix(in srgb, var(--brand) 22%, transparent);
 }
-html[data-theme="pastel"] #lock .lock-google:hover {
-  background: color-mix(in srgb, var(--brand) 18%, var(--stage));
-  color: var(--text);
+@media (hover: hover) {
+  html[data-theme="pastel"] #lock .lock-google:hover {
+    background: color-mix(in srgb, var(--brand) 18%, var(--stage));
+    color: var(--text);
+  }
 }
 #lock .lock-google-g {
   width: 1.15rem;
@@ -10198,11 +10366,17 @@ html[data-theme="pastel"] #lock .lock-google:hover {
   padding: 0.35rem 0.25rem;
   transition: color 0.15s ease;
 }
-.lock-legal a:hover,
 .lock-legal a:focus-visible {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .lock-legal a:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 #lock.is-opening .lock-legal { visibility: hidden; }
@@ -10287,9 +10461,11 @@ html.kb-open #lock .lock-legal {
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
-.feature-spot-btn:hover {
-  background: color-mix(in srgb, var(--brand) 15%, var(--card));
-  border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+@media (hover: hover) {
+  .feature-spot-btn:hover {
+    background: color-mix(in srgb, var(--brand) 15%, var(--card));
+    border-color: color-mix(in srgb, var(--brand) 48%, var(--line));
+  }
 }
 .feature-spot-btn:active { transform: scale(0.985); }
 .feature-spot-btn:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
@@ -10340,7 +10516,9 @@ html[data-theme="pastel"] .feature-spot-badge {
   flex: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.feature-spot-dismiss:hover { background: var(--card-soft); color: var(--text); }
+@media (hover: hover) {
+  .feature-spot-dismiss:hover { background: var(--card-soft); color: var(--text); }
+}
 .feature-spot-dismiss:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 .feature-spot-dismiss svg { width: 15px; height: 15px; display: block; }
 
@@ -10393,9 +10571,11 @@ html[data-theme="pastel"] .feature-spot-badge {
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
 }
 .streak-pill[hidden] { display: none; }
-.streak-pill:hover {
-  border-color: color-mix(in srgb, var(--brand-ink) 40%, var(--border));
-  color: var(--text);
+@media (hover: hover) {
+  .streak-pill:hover {
+    border-color: color-mix(in srgb, var(--brand-ink) 40%, var(--border));
+    color: var(--text);
+  }
 }
 .streak-pill:active { transform: scale(0.96); }
 .streak-pill:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
@@ -11095,9 +11275,11 @@ select.voice-chip.voice-cat {
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.ai-plan-card:hover {
-  border-color: color-mix(in srgb, var(--primary) 55%, var(--line));
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .ai-plan-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--line));
+    transform: translateY(-1px);
+  }
 }
 .ai-plan-card--best {
   background: linear-gradient(
@@ -11640,12 +11822,14 @@ html[data-theme="pastel"] {
     radial-gradient(circle at 50% 54%, var(--jelly-a) 0%, var(--jelly-gain-b) 100%);
   color: var(--gain);
 }
-.kira-bubble:hover {
-  box-shadow:
-    0 0 0 4px var(--stage),
-    inset 0 2px 6px var(--jelly-spec),
-    inset 0 -6px 12px var(--jelly-rim),
-    0 10px 26px var(--jelly-glow);
+@media (hover: hover) {
+  .kira-bubble:hover {
+    box-shadow:
+      0 0 0 4px var(--stage),
+      inset 0 2px 6px var(--jelly-spec),
+      inset 0 -6px 12px var(--jelly-rim),
+      0 10px 26px var(--jelly-glow);
+  }
 }
 .kira-bubble:active:not(.is-charging):not(.is-popped) { transform: scale(0.94); }
 .kira-bubble:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
@@ -11779,7 +11963,9 @@ html[data-theme="pastel"] {
 }
 .radial-item:focus { outline: none; }
 .radial-item:focus-visible .radial-dot { outline: 3px solid var(--brand); outline-offset: 3px; }
-.radial-item:hover .radial-dot { transform: scale(1.08); }
+@media (hover: hover) {
+  .radial-item:hover .radial-dot { transform: scale(1.08); }
+}
 .radial-item:active .radial-dot { transform: scale(0.92); }
 .radial-dialog.is-side .radial-item {
   --t: translate(-1.75rem, -50%);
@@ -11918,9 +12104,11 @@ html[data-theme="pastel"] {
   border-color: var(--gain);
   color: var(--card);
 }
-.income-dialog .income-submit:hover {
-  background: color-mix(in srgb, var(--gain) 88%, var(--text));
-  border-color: color-mix(in srgb, var(--gain) 88%, var(--text));
+@media (hover: hover) {
+  .income-dialog .income-submit:hover {
+    background: color-mix(in srgb, var(--gain) 88%, var(--text));
+    border-color: color-mix(in srgb, var(--gain) 88%, var(--text));
+  }
 }
 
 /* Unified Kira / Docs hub sheet */
@@ -11956,8 +12144,10 @@ html[data-theme="pastel"] {
   flex: none;
   white-space: nowrap;
 }
-.kira-hub-talk-btn:hover {
-  background: color-mix(in srgb, var(--brand) 22%, transparent);
+@media (hover: hover) {
+  .kira-hub-talk-btn:hover {
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+  }
 }
 .kira-hub-talk-btn svg { width: 0.95rem; height: 0.95rem; flex: none; }
 .kira-hub-card {
@@ -12021,8 +12211,10 @@ html[data-theme="pastel"] {
   cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-.ai-quality-pill:hover {
-  border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+@media (hover: hover) {
+  .ai-quality-pill:hover {
+    border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+  }
 }
 .ai-quality-pill.active {
   background: color-mix(in srgb, var(--brand) 15%, var(--card));
@@ -12087,7 +12279,9 @@ html[data-theme="pastel"] {
   text-align: left;
   cursor: pointer;
 }
-.kira-hub-doc:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+@media (hover: hover) {
+  .kira-hub-doc:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+}
 .kira-hub-doc svg { width: 1.15rem; height: 1.15rem; flex: none; color: var(--muted); }
 .kira-hub-doc-label { flex: 1; min-width: 0; }
 .kira-hub-pill {
@@ -12129,7 +12323,9 @@ html[data-theme="pastel"] {
   cursor: pointer;
   border-radius: var(--r-sm);
 }
-.menu-item:hover { background: var(--card-soft); }
+@media (hover: hover) {
+  .menu-item:hover { background: var(--card-soft); }
+}
 .menu-item svg { width: 1.2rem; height: 1.2rem; flex: none; color: var(--muted); }
 .menu-item > span { flex: 1; min-width: 0; }
 .menu-kbd {
@@ -12584,7 +12780,9 @@ html.kb-open dialog.voice-stage:modal {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.voice-reply-chip:hover { background: color-mix(in srgb, var(--brand) 20%, var(--card)); }
+@media (hover: hover) {
+  .voice-reply-chip:hover { background: color-mix(in srgb, var(--brand) 20%, var(--card)); }
+}
 /* While Kira waits for a reply (not listening), the stage gives the chat room. */
 dialog.voice-stage:not(.is-listening):has(.voice-turn--ask) .voice-waves { height: 0; }
 dialog.voice-stage:not(.is-listening):has(.voice-turn--ask) .voice-figure { width: 84px; height: 101px; }
@@ -13025,13 +13223,21 @@ html[data-theme="ocean"] .voice-hold-save.is-armed.is-over { background: var(--p
 
 /* An empty stage's Save looks off in every theme: no base rule styles a
    disabled .primary, so the theme fills (dark: --primary) showed it armed. */
-dialog.voice-stage #voice-save:disabled,
-dialog.voice-stage #voice-save:disabled:hover {
+dialog.voice-stage #voice-save:disabled {
   background: color-mix(in srgb, var(--text) 10%, var(--card));
   color: color-mix(in srgb, var(--text) 42%, var(--card));
   box-shadow: none;
   cursor: default;
   transform: none;
+}
+@media (hover: hover) {
+  dialog.voice-stage #voice-save:disabled:hover {
+    background: color-mix(in srgb, var(--text) 10%, var(--card));
+    color: color-mix(in srgb, var(--text) 42%, var(--card));
+    box-shadow: none;
+    cursor: default;
+    transform: none;
+  }
 }
 
 .voice-nudge-chip,
@@ -13483,10 +13689,15 @@ html.no-select-hold * {
   color: var(--on-danger);
   border-color: var(--danger);
 }
-.confirm-dialog button.confirm-danger:hover,
 .confirm-dialog button.confirm-danger:focus-visible {
   background: var(--danger-hover, var(--danger));
   border-color: var(--danger-hover, var(--danger));
+}
+@media (hover: hover) {
+  .confirm-dialog button.confirm-danger:hover {
+    background: var(--danger-hover, var(--danger));
+    border-color: var(--danger-hover, var(--danger));
+  }
 }
 
 /* AI+ thanks card (1.106.1): an unticked "Turn on Kira AI+ now" box;
@@ -13529,5 +13740,161 @@ html.no-select-hold * {
   font-size: 0.88rem;
   font-weight: 600;
 }
-.kira-thanks-later:hover,
 .kira-thanks-later:focus-visible { color: var(--text); background: transparent; }
+@media (hover: hover) {
+  .kira-thanks-later:hover { color: var(--text); background: transparent; }
+}
+
+/* ---------- Native feel (1.107.0) ----------
+   native-feel.js marks the phone shells with html.is-native plus
+   html.is-android / html.is-ios; the web keeps the browser's behaviour.
+   Every :hover above sits inside @media (hover: hover), so a tap never
+   leaves a button lit (e2e parses this file to keep it that way). */
+
+/* Large-text settings scale the app's own type, not the page. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* No rubber-band bounce or edge glow on the page itself. */
+html.is-native,
+html.is-native body { overscroll-behavior-y: none; }
+
+/* A long press on a card doesn't start selecting its words, and a long
+   press on a picture doesn't open the browser's save / share menu. */
+html.is-native body { -webkit-user-select: none; user-select: none; }
+html.is-native :is(input, textarea, [contenteditable]:not([contenteditable="false"]), pre, code,
+  #voice-transcript, .voice-turn-text, .capture-check-list, .ai-preview-body, .pro-refer-url, .split-preview) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.is-native img,
+html.is-native svg { -webkit-touch-callout: none; -webkit-user-drag: none; }
+
+/* iPhone zooms into any field under 16px when it gets focus. */
+html.is-ios :is(.stmt-meta select, .stmt-bal input, .stmt-amt-in, #capture-share-dialog textarea, .tax-rules-dialog textarea,
+  .pro-refer-claim-row input, .tax-pack-select, .scan-dialog .scan-items input, select.voice-chip) { font-size: 16px; }
+
+/* Number fields: the phone's number pad, no desktop spinner arrows. */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Pickers keep the phone's own wheel / calendar when opened (that is the
+   native part); the closed field matches the other fields: same height,
+   a token-coloured chevron, the date read from the start. */
+select {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 1.05rem center, right 0.75rem center;
+  background-size: 0.32rem 0.32rem, 0.32rem 0.32rem;
+  background-repeat: no-repeat;
+}
+.stmt-meta select {
+  background-position: right 0.65rem center, right 0.4rem center;
+  background-size: 0.26rem 0.26rem, 0.26rem 0.26rem;
+}
+select:disabled { opacity: 0.6; }
+select:where(:not(.currency-picker):not(.voice-chip):not([multiple])),
+input[type="date"],
+input[type="month"] { min-height: 2.75rem; }
+input[type="date"],
+input[type="month"] { text-align: start; line-height: 1.25; }
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value { text-align: start; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+
+/* Toasts as a snackbar: a bar near the bottom on the inverse surface,
+   actions as text buttons at its end, above the bottom bar and the lifted
+   bubble on phones, inside the safe area in a sheet. */
+:root { --toast-lift: 0px; }
+@media (max-width: 999px) { :root { --toast-lift: var(--bubble-lift, 0px); } }
+@media (min-width: 600px) and (max-width: 999px),
+       (min-width: 440px) and (max-width: 599px) and (max-height: 719px) {
+  :root { --toast-lift: 0px; }
+}
+#toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  bottom: calc(var(--tabbar-h, 0px) + var(--toast-lift) + 12px);
+  width: min(32rem, calc(100vw - var(--rail-w, 0px) - var(--sidebar-w, 0px) - 32px));
+  max-width: none;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--bg);
+  text-align: start;
+  white-space: normal;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--text) 26%, transparent);
+}
+#toast.has-action { display: flex; padding: 0.35rem 0.4rem 0.35rem 1rem; }
+#toast .toast-action {
+  flex: none;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--brand, var(--primary)) 55%, var(--bg));
+  border-radius: var(--r-sm);
+}
+#toast .toast-action:first-of-type { margin-left: auto; }
+#toast .toast-action:active { background: color-mix(in srgb, var(--bg) 14%, transparent); }
+dialog #toast {
+  left: 50%;
+  bottom: calc(var(--sab, 0px) + 12px);
+  width: min(32rem, calc(100vw - 32px));
+}
+#toast { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: no-preference) {
+  #toast:not(.show) { transform: translate(-50%, 14px); }
+}
+.app-toast {
+  bottom: calc(var(--tabbar-h, 0px) + var(--toast-lift) + 12px);
+  max-width: min(32rem, calc(100vw - 32px));
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--bg);
+  padding: 0.7rem 1rem;
+  font-size: 0.92rem;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--text) 26%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-toast, .app-toast.visible { transform: translateX(-50%); transition: opacity 120ms linear; }
+}
+
+/* Long lists draw only the rows on screen; the rest keep their place. */
+.daily-list .daily-entry,
+#stmt-list .stmt-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+/* Cheaper Android phones drop frames under big backdrop blurs: a light
+   blur and a denser scrim from the same tokens instead. */
+html.is-android .edit-dialog::backdrop,
+html.is-android .search-dialog::backdrop { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html.is-android .radial-dialog::backdrop { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html.is-android dialog.voice-stage::backdrop {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg) 88%, var(--text) 6%);
+}
+html.is-android #form-focus-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.is-android .kira-bubble,
+html.is-android .radial-dot { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 999px) {
+  html.is-android .tabs { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+
+/* Swipe down to close a sheet: the sheet follows the finger, then either
+   goes or springs back (no spring under reduced motion). */
+dialog.nf-dragging { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.nf-settling { transition: translate 220ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) !important; }
+}
