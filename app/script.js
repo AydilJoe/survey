@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.107.0";
+const APP_VERSION = "1.108.0";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8474,6 +8474,13 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.108.0": [
+    "<strong>Read again with Kira AI+</strong> — When your phone isn't sure about a receipt, a statement or an EA form, one tap asks Kira AI+ to read it again. You still check each figure before it's used.",
+    "<strong>Payment screenshots</strong> — With Kira AI+, share a DuitNow or bank transfer screenshot (or pick one from Kira & Docs) and Duitful fills in the amount, who and when for you to confirm.",
+    "<strong>Forgotten subscriptions</strong> — Importing a statement now spots charges that come back every month and offers to add them as a Monthly bill.",
+    "<strong>Tax relief on iPhone and the web</strong> — Kira AI+ suggests which of your spends may count for tax relief. Nothing is claimed until you say yes.",
+    "<strong>Fair restaurant splits</strong> — Splitting a receipt by items now shares the printed SST and service charge by what each person ordered.",
+  ],
   "1.107.0": [
     "<strong>Swipe a sheet away</strong> — On your phone, drag a sheet down to close it, the way you would in other phone apps.",
     "<strong>Comes back where you left it</strong> — Home, Monthly, Debts and Savings remember how far you scrolled.",

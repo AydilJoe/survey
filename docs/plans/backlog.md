@@ -49,16 +49,21 @@ nothing saved without the user's tap.
      strategy, spending Q&A) and run any app action (log spend/income/split/pay
      debt, open scanner or docs) without raw PII leaving the phone.
 - **AI+ post-2.0 improvements (backlog — all reuse `/api/ai`, same redaction & confirm-before-save rules):**
-  1. **Bank & e-wallet screenshot reader:** paste or share a MAE, DuitNow,
+  Batch A shipped in **`1.108.0`**: items 1, 2, 4, 8 and the "Retry with
+  AI+" half of 9 (details in `CLAUDE.md`, "AI+ batch A (1.108.0)").
+  1. ✅ **Shipped `1.108.0`** (`transfer-read`, Kira & Docs → Payment
+     screenshot, share-in third choice). **Bank & e-wallet screenshot reader:** paste or share a MAE, DuitNow,
      TnG eWallet, GrabPay, or SPayLater transfer screenshot to extract amount,
      payee, date, and wallet.
-  2. **One-tap restaurant receipt → split bill:** extract line items from a
+  2. ✅ **Shipped `1.108.0`** (printed SST / service lines spread by item, in
+     sen, leftover to the organiser). **One-tap restaurant receipt → split bill:** extract line items from a
      group receipt and split SST (6–8%) + 10% service charge proportionally
      across friends.
   3. **Smart category & wallet picker:** match messy merchant names to the
      user's own category list and usual wallet (sending only redacted payee +
      category names, never balances).
-  4. **LHDN tax-relief receipt detector:** flag receipts that qualify for
+  4. ✅ **Shipped `1.108.0`** for iPhone and the web (`tax-match`, "Suggested
+     by Kira AI+"; Android keeps the on-device matcher). **LHDN tax-relief receipt detector:** flag receipts that qualify for
      Malaysian tax relief (medical, books, sports, lifestyle, childcare,
      broadband) for 1-tap tagging.
   5. **EPF / ASB / Tabung Haji statement reader:** import annual statements or
@@ -67,9 +72,11 @@ nothing saved without the user's tap.
      statements into **Debts** with remaining months and due dates.
   7. **Kira monthly spending recap:** warm EN / BM / ZH summary built from
      aggregated category totals only (never raw transactions or account data).
-  8. **Forgotten subscription spotter:** detect recurring charges during bank
+  8. ✅ **Shipped `1.108.0`** (local detection in statement review, AI+ only
+     tidies the name). **Forgotten subscription spotter:** detect recurring charges during bank
      statement import and offer to add them to Recurring Bills.
-  9. **Batch capture & 1-tap "Retry with AI+":** upload 3–5 receipts or
+  9. ½ **"Retry with AI+" shipped `1.108.0`** (receipt, statement, EA);
+     batch capture still open. **Batch capture & 1-tap "Retry with AI+":** upload 3–5 receipts or
      multiple statement months at once, and surface a quick fallback button
      whenever on-device OCR/parsing has low confidence.
 
@@ -257,8 +264,8 @@ Owner, 29 Nov 2026: "Can we make the home cards customizable? User can add tax r
 
 ## Someday / Parked
 
-- **Natural-language search & auto-subscription spotting** (nice-to-have AI
-  additions after AI+ v1 ships).
+- **Natural-language search** (nice-to-have AI addition after AI+ v1 ships;
+  subscription spotting shipped in `1.108.0`).
 - **Self-improving community rules server** ([`self-improving-rules.md`](self-improving-rules.md))
   — deferred since Cloud AI+ (Gemini) already handles unknown layouts cleanly.
 - **Bank alerts by SMS** — parked due to strict Google Play SMS permission
