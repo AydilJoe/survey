@@ -36,10 +36,12 @@ on 9 Dec). Launch: **25 Dec 2026**.
   re-checked against `1.108.0` (payment screenshots, BNPL and fund statement
   text, category words, recap facts); subscription screenshots per App Store
   rules.
-- **Promo text and feature graphic.** Refresh the Play feature graphic and
-  the App Store promotional text, with Kira and the festive look.
-- **Owner, in the consoles:** paste the updated Play description into Play
-  Console and the App Store description on the next App Store submission.
+- ~~**Promo text and feature graphic.**~~ Ready (`APP_STORE_LISTING.md`,
+  `PLAY_LISTING.md`, `marketing/google-play/feature-graphic.png` with 2.0 Home
+  + festive Kira).
+- **Owner, in the consoles:** paste the updated Play description / feature
+  graphic into Play Console and the App Store promotional text / description on
+  the next App Store submission.
 
 ### Owner decisions
 
@@ -79,7 +81,9 @@ A Flutter spike (Home, bubble, Money out) is a separate January question.
 
 ## 4. Later
 
-- **Wallets v2 ideas** ([`wallets.md`](wallets.md)).
+- **Wallets v2 ideas** ([`wallets.md`](wallets.md)), including recurring splits
+  ↔ wallets (taking friends' share of a recurring bill out of the wallet when
+  the month is sent, then landing their repayments back into it).
 - **Home cards, if asked:** two small cards side by side on phones, per-card
   options beyond the goal picker.
 

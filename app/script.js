@@ -2,7 +2,7 @@
    State is AES-GCM encrypted with a PBKDF2 key derived from the user's
    passcode. CSV import/export supported. */
 
-const APP_VERSION = "1.109.0";
+const APP_VERSION = "1.109.1";
 const STORAGE_KEY = "duit-tracker.v1";   // legacy plain store (for one-time migration)
 const ENC_KEY = "duit-tracker.enc";      // encrypted record {v, salt, iv, cipher}
 const MAX_MONTHS = 600;                  // 50 years cap for simulation
@@ -8492,6 +8492,9 @@ $("#btn-clear").addEventListener("click", async () => {
 // One bullet list per shipped version. Keep entries short and
 // user-visible — behind-the-scenes work doesn't belong here.
 const RELEASE_NOTES = {
+  "1.109.1": [
+    "<strong>Accurate wallet balances on recurring splits</strong> — Repayments on recurring splits (rent, monthly bills) no longer add to a wallet balance, since only your own share is deducted as the Monthly bill.",
+  ],
   "1.109.0": [
     "<strong>Pick \"Where to pay you\" from your wallets</strong> — Your bank and e-wallet wallets are offered right inside How to pay me with the bank name filled in — just type your account number or DuitNow ID once.",
     "<strong>Repayments land in a wallet</strong> — When a friend pays you back, the money defaults to the wallet you paid the bill from (changeable). Recurring-split repayments land as a wallet move in — never income.",

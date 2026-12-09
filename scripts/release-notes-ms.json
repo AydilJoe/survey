@@ -1,4 +1,7 @@
 {
+  "1.109.1": [
+    "<strong>Baki dompet tepat untuk bahagi berulang</strong> — Bayaran balik daripada bahagi berulang (sewa, bil bulanan) tidak lagi ditambah ke dalam baki dompet kerana hanya bahagian anda yang ditolak sebagai Bil bulanan."
+  ],
   "1.109.0": [
     "<strong>Pilih dompet untuk \"Cara bayar saya\"</strong> — Dompet bank dan e-dompet anda kini ditawarkan terus dalam Cara bayar saya dengan nama bank siap diisi; anda cuma perlu taip nombor akaun atau ID DuitNow sekali.",
     "<strong>Bayaran balik masuk ke dompet</strong> — Apabila kawan membayar balik bil yang dibahagi, wang itu masuk ke dompet yang anda guna untuk membayar bil tersebut secara lalai (boleh ditukar). Untuk bahagi berulang, ia dicatat sebagai pindahan masuk dompet — bukan pendapatan.",
