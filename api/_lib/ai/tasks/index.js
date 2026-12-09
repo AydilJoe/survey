@@ -13,6 +13,10 @@ const TASKS = Object.freeze({
   "kira-ask": require("./kira-ask"),
   "transfer-read": require("./transfer-read"),
   "tax-match": require("./tax-match"),
+  "bnpl-read": require("./bnpl-read"),
+  "fund-read": require("./fund-read"),
+  "cat-pick": require("./cat-pick"),
+  "recap-write": require("./recap-write"),
 });
 
 function getTask(name) {
