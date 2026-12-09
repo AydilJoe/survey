@@ -13913,3 +13913,7 @@ dialog.nf-dragging { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   dialog.nf-settling { transition: translate 220ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) !important; }
 }
+
+/* Read again with Kira AI+ (1.108.0): one quiet button, never pre-pressed. */
+.scan-ai-retry, .ea-ai-retry { justify-self: start; max-width: 100%; white-space: normal; text-align: start; margin-top: 0.35rem; }
+.scan-pick.is-ai .ai-plus-badge { margin-inline-end: 0.2rem; }

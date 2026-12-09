@@ -1687,6 +1687,62 @@ document.addEventListener("click", (e) => {
   scanStatus.textContent = tr("Check it against your receipt, then add it.");
 });
 
+/* "Read again with Kira AI+" (1.108.0). Shown only when the total is still
+   missing or unsure, with a cloud tier switched on (Free sees nothing new).
+   It sends the downscaled photo with the phone's text (receipt-read). The
+   answer never fills the Total box: a total Kira AI+ read is offered as one
+   more figure to pick ("Kira AI+ read RM x · Use this"), and only if it is
+   printed (in the phone's text, or in the model's own reading of the photo).
+   A shop name fills only an empty Shop box. One read per scan. */
+const scanRetry = { text: "", used: false, busy: false, seq: 0 };
+function scanRetrySync(amount, conf) {
+  const btn = document.getElementById("scan-ai-retry");
+  if (!btn) return;
+  const unsure = !(Number(amount) > 0) || conf !== "high";
+  btn.hidden = !(unsure && !scanRetry.used && typeof aiRetryAllowed === "function" && aiRetryAllowed()
+    && typeof aiCloudReadReceipt === "function" && !!(scanPreview && scanPreview.getAttribute("src")));
+}
+async function scanRetryRead() {
+  const btn = document.getElementById("scan-ai-retry");
+  if (scanRetry.busy || scanRetry.used || !scanPreview) return null;
+  const seq = ++scanRetry.seq;
+  scanRetry.busy = true;
+  if (btn) btn.disabled = true;
+  let res = null;
+  try {
+    const img = typeof aiCloudImage === "function" ? await aiCloudImage(scanPreview) : null;
+    const cats = typeof scanAllCategories === "function" ? scanAllCategories().slice(0, 60) : [];
+    const input = { categories: cats };
+    const ocrText = scanRetry.text.slice(0, 12000);
+    if (ocrText.trim()) input.ocrText = ocrText;
+    if (img) { input.image = img.image; input.imageMime = img.imageMime; }
+    if (img || input.ocrText) res = await aiCloudReadReceipt(input);
+  } catch { res = null; }
+  scanRetry.busy = false;
+  if (seq !== scanRetry.seq || !scanDialog || !scanDialog.open) return null;
+  scanRetry.used = true;
+  if (btn) { btn.disabled = false; btn.hidden = true; }
+  const total = res && Number(res.total) > 0 ? Math.round(Number(res.total) * 100) / 100 : 0;
+  if (!total) {
+    scanStatus.textContent = tr("Kira AI+ couldn't read this one. Your scan is unchanged.");
+    scanStatus.hidden = false;
+    return null;
+  }
+  if (res.vendor && scanVendor && !scanVendor.value.trim()) scanVendor.value = res.vendor;
+  const pick = document.getElementById("scan-amount-pick");
+  if (pick) {
+    pick.querySelectorAll(".scan-pick.is-ai").forEach((b) => b.remove());
+    if (!pick.querySelector(".scan-pick-lead")) pick.innerHTML = `<span class="scan-pick-lead">${escapeHtml(tr("Which is the total?"))}</span>`;
+    const lead = pick.querySelector(".scan-pick-lead");
+    lead.insertAdjacentHTML("afterend", `<button type="button" class="scan-pick is-ai" data-scan-use="${total}"><span class="ai-plus-badge" translate="no">AI+</span> ${escapeHtml(tr("Kira AI+ read"))} <strong>${escapeHtml(fmtMoney(total))}</strong> <span class="scan-pick-use">· ${tr("Use this")}</span></button>`);
+    pick.hidden = false;
+  }
+  scanStatus.textContent = tr("Kira AI+ read it again. Check the figure against your receipt before you use it.");
+  scanStatus.hidden = false;
+  return total;
+}
+document.getElementById("scan-ai-retry")?.addEventListener("click", () => { scanRetryRead().catch(() => {}); });
+
 function openScanDialog() {
   if (!scanDialog) return;
   setScanStep(tr("Opening the photo…"), null);
@@ -1709,6 +1765,9 @@ function openScanDialog() {
   if (chipsOpen) chipsOpen.hidden = true;
   const aiNoteOpen = document.getElementById("scan-ai-note");
   if (aiNoteOpen) aiNoteOpen.hidden = true;
+  scanRetry.text = ""; scanRetry.used = false; scanRetry.busy = false; scanRetry.seq++;
+  const retryOpen = document.getElementById("scan-ai-retry");
+  if (retryOpen) { retryOpen.hidden = true; retryOpen.disabled = false; }
   scanStatus.hidden = false;
   for (const id of ["scan-amount-match", "scan-amount-pick", "scan-cat-new", "scan-currency-wrap"]) {
     const el = document.getElementById(id);
@@ -1938,6 +1997,11 @@ async function runReceiptOcr(recognizeInput, previewSrc, revokeUrl) {
     renderScanItems(parsed.raw || "", amount);
     showScanTotalSuggestion(null);
     renderScanTotalState(ex, amount, amountConf, parsed);
+    // 1.108.0: still unsure after the phone (and any text-only AI+ pass):
+    // one quiet "Read again with Kira AI+" that sends the photo.
+    scanRetry.text = String(text || parsed.raw || "");
+    scanRetry.used = false;
+    scanRetrySync(amount, amountConf);
     setScanConfidence(document.getElementById("scan-vendor-conf"),
       vendor ? (ex.vendor.value ? ex.vendor.confidence : parsed.vendorConfidence) : "low");
     // No date on the receipt means the field is showing today as an

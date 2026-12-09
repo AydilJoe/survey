@@ -923,5 +923,11 @@
   "Income saved": "收入已保存",
   "Spending saved": "支出已保存",
   "Kira AI+ is reading…": "Kira AI+ 正在读…",
-  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, voice entries, split matches, tax relief matches and Kira questions (tagged AI+).": "读取收据、付款截图、银行结单、EA 表格、贷款信、语音记账、分账匹配、扣税项目匹配和 Kira 问答（标有 AI+）。"
+  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, voice entries, split matches, tax relief matches and Kira questions (tagged AI+).": "读取收据、付款截图、银行结单、EA 表格、贷款信、语音记账、分账匹配、扣税项目匹配和 Kira 问答（标有 AI+）。",
+  "Read again with Kira AI+": "用 Kira AI+ 再读一次",
+  "Kira AI+ couldn't read this one. Your scan is unchanged.": "Kira AI+ 读不出来。你的扫描没有改动。",
+  "Kira AI+ read": "Kira AI+ 读到",
+  "Kira AI+ read it again. Check the figure against your receipt before you use it.": "Kira AI+ 已重新读取。使用前请对照收据核对金额。",
+  "Kira AI+ couldn't read this one. Nothing was changed.": "Kira AI+ 读不出来。没有任何改动。",
+  "Kira AI+ filled what the form prints. Check each figure before you save.": "Kira AI+ 已填入表格上印的数字。保存前请逐项核对。"
 }

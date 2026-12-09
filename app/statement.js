@@ -194,13 +194,17 @@ async function stmtCanvasFromImage(src) {
 
 /* Pages one at a time: get the picture, read it, drop it. say(n, of) shows
    progress. Resolves { pages, lines, scanned: true } or throws "no-text". */
-async function stmtReadScanPages(count, canvasFor, say) {
+async function stmtReadScanPages(count, canvasFor, say, opts) {
   const pages = [];
+  const keepFirst = opts && typeof opts.keepFirst === "function" ? opts.keepFirst : null;
   for (let n = 1; n <= count; n++) {
     if (say) say(n, count);
     const canvas = await canvasFor(n);
     if (!canvas) continue;
     try {
+      // EA only (1.108.0): a downscaled copy of the first page, held in
+      // memory for "Read again with Kira AI+" until the sheet closes.
+      if (keepFirst && n === 1) { try { await keepFirst(canvas); } catch {} }
       const { words, width } = await stmtOcrImage(canvas);
       pages.push(stmtLinesFromWords(words, n, width));
     } finally {
@@ -213,7 +217,7 @@ async function stmtReadScanPages(count, canvasFor, say) {
 }
 
 /* A PDF with no text layer: render each page and read it. */
-async function readStatementScanPdf(data, password, say) {
+async function readStatementScanPdf(data, password, say, opts) {
   const lib = await stmtLoadPdfjs();
   const doc = await lib.getDocument({ data: new Uint8Array(data.slice(0)), password: password || undefined, isEvalSupported: false, useSystemFonts: true }).promise;
   try {
@@ -226,16 +230,16 @@ async function readStatementScanPdf(data, password, say) {
       g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
       await page.render({ canvasContext: g, viewport: vp }).promise;
       return c;
-    }, say);
+    }, say, opts);
   } finally {
     try { doc.destroy(); } catch {}
   }
 }
 
 /* Photos of the pages (or the phone's document scanner), in order. */
-function readStatementPhotos(sources, say) {
+function readStatementPhotos(sources, say, opts) {
   const list = Array.from(sources || []).slice(0, STMT_SCAN_MAX_PAGES);
-  return stmtReadScanPages(list.length, (n) => stmtCanvasFromImage(list[n - 1]), say);
+  return stmtReadScanPages(list.length, (n) => stmtCanvasFromImage(list[n - 1]), say, opts);
 }
 
 /* ---------- small helpers ---------- */
@@ -1338,7 +1342,11 @@ function stmtCloudRefresh() {
   const box = stmtEl("stmt-cloud");
   if (!box) return;
   const p = stmtUi.parsed, r = stmtUi.recon;
-  box.hidden = !(stmtUi.read && p && !p.aiPlus && r && r.status !== "ok" && stmtCloudOn() && typeof aiCloudReadStatement === "function" && stmtReadText(stmtUi.read));
+  // 1.108.0: also offered when the layout is one Duitful doesn't know
+  // (generic), and only with a cloud tier switched on (Free sees nothing new).
+  const unsure = r && (r.status !== "ok" || p.layout === "generic");
+  const allowed = typeof aiRetryAllowed === "function" ? aiRetryAllowed() : stmtCloudOn();
+  box.hidden = !(stmtUi.read && p && !p.aiPlus && unsure && allowed && typeof aiCloudReadStatement === "function" && stmtReadText(stmtUi.read));
 }
 
 async function statementCloudRead() {

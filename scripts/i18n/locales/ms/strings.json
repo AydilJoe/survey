@@ -923,5 +923,11 @@
   "Income saved": "Pendapatan disimpan",
   "Spending saved": "Perbelanjaan disimpan",
   "Kira AI+ is reading…": "Kira AI+ sedang membaca…",
-  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, voice entries, split matches, tax relief matches and Kira questions (tagged AI+).": "Membaca resit, tangkapan skrin pembayaran, penyata, Borang EA, surat pinjaman, catatan suara, padanan bahagi bil, padanan pelepasan cukai dan soalan Kira (ditanda AI+)."
+  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, voice entries, split matches, tax relief matches and Kira questions (tagged AI+).": "Membaca resit, tangkapan skrin pembayaran, penyata, Borang EA, surat pinjaman, catatan suara, padanan bahagi bil, padanan pelepasan cukai dan soalan Kira (ditanda AI+).",
+  "Read again with Kira AI+": "Baca semula dengan Kira AI+",
+  "Kira AI+ couldn't read this one. Your scan is unchanged.": "Kira AI+ tak dapat membacanya. Imbasan anda tidak berubah.",
+  "Kira AI+ read": "Bacaan Kira AI+",
+  "Kira AI+ read it again. Check the figure against your receipt before you use it.": "Kira AI+ sudah membacanya semula. Semak angka dengan resit anda sebelum menggunakannya.",
+  "Kira AI+ couldn't read this one. Nothing was changed.": "Kira AI+ tak dapat membacanya. Tiada apa-apa yang diubah.",
+  "Kira AI+ filled what the form prints. Check each figure before you save.": "Kira AI+ sudah mengisi apa yang tercetak pada borang. Semak setiap angka sebelum simpan."
 }

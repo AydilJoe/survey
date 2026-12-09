@@ -2906,7 +2906,7 @@ function taxOpenNumbers(focusId) {
    scan quota. The file and pictures are dropped after reading. */
 const EA_TO_FIGURE = { bTotal: "income", d1: "pcb", e1: "epf" };
 const EA_UNUSED = ["d2", "d3", "d4", "d5"];
-const eaUi = { file: null, res: null, values: {}, printedYear: 0, ai: new Set(), seq: 0 };
+const eaUi = { file: null, res: null, values: {}, printedYear: 0, ai: new Set(), seq: 0, photo: null, text: "", assisting: false, retried: false };
 const eaEl = (id) => document.getElementById(id);
 function eaSay(msg) { const el = eaEl("ea-status"); if (el) { el.textContent = msg || ""; el.hidden = !msg; } }
 const eaField = (id) => (typeof EA_FIELDS !== "undefined" ? EA_FIELDS : []).find((f) => f.id === id);
@@ -2929,6 +2929,8 @@ function taxOpenEa() {
   const dlg = eaEl("ea-dialog");
   if (!dlg) return;
   eaUi.file = null; eaUi.res = null; eaUi.values = {}; eaUi.printedYear = 0; eaUi.ai = new Set(); eaUi.seq++;
+  eaUi.photo = null; eaUi.text = ""; eaUi.assisting = false; eaUi.retried = false;
+  eaRetrySync();
   eaEl("ea-pick").hidden = false;
   eaEl("ea-scan").hidden = !(typeof duitfulKit === "function" && duitfulKit("scanDocument"));
   eaEl("ea-password").hidden = true;
@@ -2957,8 +2959,9 @@ async function eaFromFile(file, password) {
       return null;
     }
     if (code !== "scanned" || !data) { eaSay(tr("Couldn't read this PDF.")); return null; }
-    try { read = await readStatementScanPdf(data, password, eaPageSay); }
-    catch { eaSay(tr("Couldn't read any text on this. Try a sharper photo.")); return null; }
+    eaUi.photo = null;
+    try { read = await readStatementScanPdf(data, password, eaPageSay, eaKeepOpts()); }
+    catch { eaSay(tr("Couldn't read any text on this. Try a sharper photo.")); eaUi.seq++; eaUi.text = ""; eaUi.retried = false; eaRetrySync(); return null; }
   }
   eaUi.file = null;
   return eaShow(read);
@@ -2967,8 +2970,9 @@ async function eaFromFile(file, password) {
 async function eaFromPhotos(sources) {
   eaUi.file = null;
   let read;
-  try { read = await readStatementPhotos(sources, eaPageSay); }
-  catch { eaSay(tr("Couldn't read any text on this. Try a sharper photo.")); return null; }
+  eaUi.photo = null;
+  try { read = await readStatementPhotos(sources, eaPageSay, eaKeepOpts()); }
+  catch { eaSay(tr("Couldn't read any text on this. Try a sharper photo.")); eaUi.seq++; eaUi.text = ""; eaUi.retried = false; eaRetrySync(); return null; }
   return eaShow(read);
 }
 
@@ -2977,9 +2981,74 @@ function eaShow(read) {
   // Each read gets its own number, so a late AI+ answer for an earlier file
   // can never land on the one now on screen.
   const seq = ++eaUi.seq;
+  eaUi.text = eaReadText(read);
+  eaUi.retried = false;
+  eaUi.assisting = true;
   const shown = eaShowRes(res);
-  eaCloudAssist(read, res, seq).catch(() => {});
+  eaCloudAssist(read, res, seq).catch(() => {}).finally(() => {
+    if (eaUi.seq !== seq) return;
+    eaUi.assisting = false;
+    eaRetrySync();
+  });
   return shown;
+}
+
+/* "Read again with Kira AI+" (1.108.0). Only for a scanned form or photos
+   (a PDF with a text layer is already read exactly), only with a cloud tier
+   switched on, and only while figures are still missing. The first page is
+   kept downscaled in memory (never in the vault) and dropped when the sheet
+   closes or a new file is picked. The answer fills EMPTY boxes only, tagged
+   AI+; every figure is one the form prints (checked on the server against
+   the phone's text and the model's own reading of the photo); the Section B
+   total is never filled or adjusted. One read per form. */
+function eaKeepOpts() {
+  if (!(typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof aiCloudImage === "function")) return undefined;
+  return { keepFirst: async (canvas) => { eaUi.photo = await aiCloudImage(canvas); } };
+}
+function eaReadText(read) {
+  return ((read && read.lines) || []).map((l) => (typeof l === "string" ? l : String((l && l.text) || ""))).join("\n").slice(0, 16000);
+}
+function eaRetrySync() {
+  const btn = eaEl("ea-ai-retry");
+  if (!btn) return;
+  const dlg = eaEl("ea-dialog");
+  // No figures, or nothing the phone could read at all: still worth a try.
+  const missing = eaUi.res ? eaWantsCloud(eaUi.res) : true;
+  btn.hidden = !(dlg && dlg.open && eaUi.photo && !eaUi.assisting && !eaUi.retried && missing
+    && typeof aiRetryAllowed === "function" && aiRetryAllowed() && typeof aiCloudReadEa === "function");
+}
+async function eaRetryRead() {
+  if (!eaUi.photo || eaUi.retried || eaUi.assisting) return;
+  const seq = eaUi.seq;
+  const res = eaUi.res || { fields: {}, year: 0 };
+  const wasEmpty = !Object.keys(res.fields).length;
+  const btn = eaEl("ea-ai-retry");
+  eaUi.retried = true;
+  eaUi.assisting = true;
+  if (btn) btn.disabled = true;
+  const input = { image: eaUi.photo.image, imageMime: eaUi.photo.imageMime };
+  if (eaUi.text.trim()) input.text = eaUi.text;
+  let ai = null;
+  try { ai = await aiCloudReadEa(input); } catch { ai = null; }
+  if (btn) btn.disabled = false;
+  const dlg = eaEl("ea-dialog");
+  if (!dlg || !dlg.open || eaUi.seq !== seq) return;
+  eaUi.assisting = false;
+  const added = ai && typeof ai === "object" ? eaMergeAi(res, ai, "", { image: true }) : null;
+  if (!added || (!added.ids.size && !added.year)) {
+    eaRetrySync();
+    eaSay(tr("Kira AI+ couldn't read this one. Nothing was changed."));
+    return;
+  }
+  if (wasEmpty) eaShowRes(res);
+  else {
+    for (const id of added.ids) eaUi.values[id] = res.fields[id].value;
+    if (added.year) { eaUi.printedYear = added.year; eaFillYears(res); }
+  }
+  added.ids.forEach((id) => eaUi.ai.add(id));
+  eaRenderKeepFocus();
+  eaRetrySync();
+  eaSay(tr("Kira AI+ filled what the form prints. Check each figure before you save."));
 }
 
 function eaShowRes(res) {
@@ -3024,6 +3093,39 @@ function eaWantsCloud(res) {
   const f = res.fields;
   return !res.year || !Object.keys(f).length || !f.bTotal || !f.d1 || !f.e1 || !f.e2 || !EA_INCOME_PARTS.some((id) => f[id]);
 }
+/* Puts an AI+ answer into EMPTY boxes. With the phone's text (the text-only
+   pass) every figure must be in it; a photo read (opts.image) was already
+   checked by the server against the phone's text plus the model's reading
+   of the photo. The Section B total is never filled. */
+function eaMergeAi(res, ai, text, opts) {
+  const image = !!(opts && opts.image);
+  const printed = (n) => image || aiAmountInText(n, text);
+  const ids = new Set();
+  for (const [k, id] of Object.entries(EA_AI_MAP)) {
+    const n = Number(ai[k]);
+    if (ai[k] == null || !Number.isFinite(n) || n < 0 || res.fields[id]) continue;
+    if (!printed(n)) continue;                                       // printed on the form, or not at all
+    if (eaUi.res === res && eaUi.values[id] != null) continue;      // the user typed there
+    res.fields[id] = { value: Math.round(n * 100) / 100, line: "", ai: true };
+    ids.add(id);
+  }
+  // Pension total (C) only when the form's own C lines weren't found.
+  const c = Number(ai.c);
+  if (ai.c != null && Number.isFinite(c) && c > 0 && !res.fields.c1 && !res.fields.c2 && printed(c)) {
+    res.fields.c1 = { value: Math.round(c * 100) / 100, line: "", ai: true };
+    ids.add("c1");
+  }
+  let year = 0;
+  if (!res.year && Number.isInteger(ai.year) && ai.year >= 2015 && ai.year <= 2035 && (image || text.includes(String(ai.year)))) { year = ai.year; res.year = year; }
+  if (ids.size || year) {
+    // The check is recomputed from what is there; a printed total is never changed.
+    const parts = EA_INCOME_PARTS.filter((id) => res.fields[id]);
+    res.parts = parts;
+    res.sumB = Math.round(parts.reduce((s, id) => s + res.fields[id].value * 100, 0)) / 100;
+    res.totalCheck = !res.fields.bTotal || !parts.length ? "none" : Math.abs(res.fields.bTotal.value - res.sumB) < 0.005 ? "ok" : "mismatch";
+  }
+  return { ids, year };
+}
 async function eaCloudAssist(read, res, seq) {
   if (!(typeof aiCloudAllowed === "function" && aiCloudAllowed() && typeof aiCloudReadEa === "function")) return;
   if (!eaWantsCloud(res)) return;
@@ -3038,29 +3140,10 @@ async function eaCloudAssist(read, res, seq) {
   if (stale) return;
   const nothing = () => eaSay(wasEmpty ? tr("No EA figures found. Is this a Borang EA?") : "");
   if (!ai || typeof ai !== "object") { nothing(); return; }
-  const added = new Set();
-  for (const [k, id] of Object.entries(EA_AI_MAP)) {
-    const n = Number(ai[k]);
-    if (ai[k] == null || !Number.isFinite(n) || n < 0 || res.fields[id]) continue;
-    if (!aiAmountInText(n, text)) continue;                          // printed on the form, or not at all
-    if (eaUi.res === res && eaUi.values[id] != null) continue;      // the user typed there
-    res.fields[id] = { value: Math.round(n * 100) / 100, line: "", ai: true };
-    added.add(id);
-  }
-  // Pension total (C) only when the form's own C lines weren't found.
-  const c = Number(ai.c);
-  if (ai.c != null && Number.isFinite(c) && c > 0 && !res.fields.c1 && !res.fields.c2 && aiAmountInText(c, text)) {
-    res.fields.c1 = { value: Math.round(c * 100) / 100, line: "", ai: true };
-    added.add("c1");
-  }
-  let year = 0;
-  if (!res.year && Number.isInteger(ai.year) && ai.year >= 2015 && ai.year <= 2035 && text.includes(String(ai.year))) { year = ai.year; res.year = year; }
+  const merged = eaMergeAi(res, ai, text, {});
+  const added = merged.ids;
+  const year = merged.year;
   if (!added.size && !year) { nothing(); return; }
-  // The check is recomputed from what is there; a printed total is never changed.
-  const parts = EA_INCOME_PARTS.filter((id) => res.fields[id]);
-  res.parts = parts;
-  res.sumB = Math.round(parts.reduce((s, id) => s + res.fields[id].value * 100, 0)) / 100;
-  res.totalCheck = !res.fields.bTotal || !parts.length ? "none" : Math.abs(res.fields.bTotal.value - res.sumB) < 0.005 ? "ok" : "mismatch";
   if (wasEmpty) {
     eaShowRes(res);
   } else {
@@ -3236,7 +3319,8 @@ eaEl("ea-pw-open")?.addEventListener("click", () => {
   if (eaUi.file && value) eaFromFile(eaUi.file, value).catch(() => eaSay(tr("Couldn't read this PDF.")));
 });
 eaEl("ea-pw")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); eaEl("ea-pw-open")?.click(); } });
-eaEl("ea-cancel")?.addEventListener("click", () => { eaUi.file = null; eaUi.res = null; eaEl("ea-dialog")?.close(); });
+eaEl("ea-cancel")?.addEventListener("click", () => { eaUi.file = null; eaUi.res = null; eaUi.photo = null; eaEl("ea-dialog")?.close(); });
+eaEl("ea-ai-retry")?.addEventListener("click", () => { eaRetryRead().catch(() => {}); });
 eaEl("ea-save")?.addEventListener("click", eaSave);
 eaEl("ea-year")?.addEventListener("change", eaPaint);
 eaEl("ea-review")?.addEventListener("input", (e) => {
@@ -3248,7 +3332,9 @@ eaEl("ea-review")?.addEventListener("input", (e) => {
 });
 // Nothing read stays around once the sheet closes (also on auto-lock).
 eaEl("ea-dialog")?.addEventListener("close", () => {
-  eaUi.file = null; eaUi.res = null; eaUi.values = {};
+  if (eaEl("ea-dialog")?.open) return;
+  eaUi.file = null; eaUi.res = null; eaUi.values = {}; eaUi.photo = null; eaUi.text = "";
+  eaRetrySync();
   if (eaEl("ea-income")) { eaEl("ea-income").innerHTML = ""; eaEl("ea-deduct").innerHTML = ""; eaEl("ea-unused").innerHTML = ""; }
 });
 
