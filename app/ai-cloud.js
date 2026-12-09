@@ -183,6 +183,30 @@ function aiCheckClarify(raw, input, sentence, keptIndex) {
 }
 
 // Re-checks server output on the phone before anything is surfaced to the user.
+// Batch B (1.108.0): the same rules as api/_lib/ai/tasks/helpers.js
+// intInText / datePrinted and fund-read's FUND_WORDS; keep them in step.
+const AI_FUND_WORDS = {
+  EPF: /\b(epf|kwsp|kumpulan wang simpanan pekerja|employees provident fund)\b/i,
+  ASB: /\b(asb|asnb|amanah saham|permodalan nasional)\b/i,
+  TH: /\b(tabung haji|lembaga tabung haji|lth)\b/i,
+};
+function aiIntInText(n, text) {
+  if (!Number.isInteger(n) || n < 0) return false;
+  return new RegExp(`(?<![\\d.,])${n}(?![\\d]|[.,]\\d)`).test(String(text || ""));
+}
+const AI_MONTH_WORDS = [["jan"], ["feb"], ["mar", "mac"], ["apr"], ["may", "mei"], ["jun"], ["jul", "julai"], ["aug", "ogo", "ogos"], ["sep", "sept"], ["oct", "okt"], ["nov"], ["dec", "dis"]];
+function aiDatePrinted(iso, text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return false;
+  const y = m[1], mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+  const t = String(text || "");
+  const dd = `0?${d}`, mm = `0?${mo}`;
+  if (new RegExp(`(?<!\\d)(?:${dd}[/.\\-]${mm}[/.\\-]${y}|${y}[/.\\-]${mm}[/.\\-]${dd})(?!\\d)`).test(t)) return true;
+  const names = AI_MONTH_WORDS[mo - 1].join("|");
+  return new RegExp(`(?<!\\d)${dd}(?:st|nd|rd|th)?\\s+(?:${names})[a-z]*\\.?,?\\s+${y}(?!\\d)`, "i").test(t);
+}
+
 function aiCloudCheck(task, input, output) {
   if (!output || typeof output !== "object" || Array.isArray(output)) return null;
   if (task === "payee-clean") {
@@ -349,20 +373,22 @@ function aiCloudCheck(task, input, output) {
     for (const k of ["outstanding", "monthly"]) if (aiAmountInText(output[k], text)) out[k] = aiFiniteAmt(output[k]);
     for (const k of ["monthsLeft", "totalMonths"]) {
       const n = Number(output[k]);
-      if (Number.isInteger(n) && n >= 1 && n <= 120) out[k] = n;
+      if (Number.isInteger(n) && n >= 1 && n <= 120 && aiIntInText(n, text)) out[k] = n;
     }
-    if (typeof output.nextDue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.nextDue)) out.nextDue = output.nextDue;
+    if (out.monthsLeft && out.totalMonths && out.monthsLeft > out.totalMonths) delete out.monthsLeft;
+    if (aiDatePrinted(output.nextDue, text)) out.nextDue = output.nextDue;
     return out.monthly || out.outstanding || out.monthsLeft ? out : null;
   }
   if (task === "fund-read") {
     const text = String((input && input.text) || "");
-    const out = { fund: ["EPF", "ASB", "TH"].includes(output.fund) ? output.fund : "other" };
+    const fund = typeof output.fund === "string" ? output.fund.trim().toUpperCase() : "";
+    const out = { fund: AI_FUND_WORDS[fund] && AI_FUND_WORDS[fund].test(text) ? fund : "other" };
     for (const k of ["balance", "dividend", "contributions"]) if (aiAmountInText(output[k], text)) out[k] = aiFiniteAmt(output[k]);
     const rate = Number(output.rate);
     if (Number.isFinite(rate) && rate > 0 && rate <= 20 && aiAmountInText(rate, text)) out.rate = aiRound2(rate);
     const year = Number(output.year);
     if (Number.isInteger(year) && year >= 2000 && year <= 2100 && text.includes(String(year))) out.year = year;
-    if (typeof output.asOf === "string" && /^\d{4}-\d{2}-\d{2}$/.test(output.asOf)) out.asOf = output.asOf;
+    if (aiDatePrinted(output.asOf, text)) out.asOf = output.asOf;
     return out.balance || out.dividend ? out : null;
   }
   if (task === "cat-pick") {

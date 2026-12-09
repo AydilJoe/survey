@@ -24440,6 +24440,10 @@ check('the brand catalogue makes no network calls at all',
         out.free.bnpl = openBnplRead(); out.free.bnplOpen = document.getElementById('bnpl-dialog').open; closeAll();
         out.free.fund = openFundRead(); out.free.fundOpen = document.getElementById('fund-dialog').open; closeAll();
         out.free.recapBtn = (renderRecap(), !document.getElementById('recap-ai-btn').hidden);
+        const shot = new File([new Uint8Array([137, 80, 78, 71])], 'plan.png', { type: 'image/png' });
+        handleSharedFiles([shot]);
+        out.free.shareBnpl = !document.getElementById('shared-in-bnpl').hidden;
+        closeAll();
         out.free.ask = await catPickAsk(['zxq trading'], { tap: true });
         await wait(50);
         out.free.calls = sent.length;
@@ -24454,8 +24458,17 @@ check('the brand catalogue makes no network calls at all',
       await guard('bnpl', async () => {
         answer = (task) => (task === 'bnpl-read' ? { provider: 'SPayLater', plan: 'Phone case bundle', outstanding: 600, monthly: 100, monthsLeft: 6, totalMonths: 12, nextDue: '2027-01-15' } : null);
         const debts0 = (state.debts || []).length;
+        handleSharedFiles([new File([new Uint8Array([137, 80, 78, 71])], 'plan.png', { type: 'image/png' })]);
+        const sb = document.getElementById('shared-in-bnpl');
+        const shareShown = !sb.hidden;
+        const realOpen = window.openBnplRead;
+        let shareGot = 0;
+        window.openBnplRead = (files) => { shareGot = (files || []).length; return true; };
+        sb.click();
+        window.openBnplRead = realOpen;
+        closeAll();
         document.getElementById('hub-doc-bnpl').click();
-        out.bnpl = { open: document.getElementById('bnpl-dialog').open };
+        out.bnpl = { open: document.getElementById('bnpl-dialog').open, shareShown, shareGot };
         const p = bnplReadFiles([pdfFile(bnplPdf, 'plan.pdf')]);
         out.bnpl.preview = await until(() => document.getElementById('ai-preview-dialog')?.open);
         out.bnpl.previewText = document.getElementById('ai-preview-body').textContent.slice(0, 200);
@@ -24579,7 +24592,7 @@ check('the brand catalogue makes no network calls at all',
         state.dailyExpenses.push({ id: 'cp-own', kind: 'expense', date: todayISO(), amount: 9, category: 'Bills', note: 'zxq trading', createdAt: Date.now() });
         catPickAfterSave('cp-own'); await wait(200);
         out.cat.ownCat = state.dailyExpenses.find((e) => e.id === 'cp-own').category;
-        out.cat.csv = /catPick|recapAi/.test(typeof toCSV === 'function' ? toCSV() : '');
+        out.cat.csv = /catPick/.test(typeof toCSV === 'function' ? toCSV() : '');
         state.dailyExpenses = state.dailyExpenses.filter((e) => !/^cp-/.test(e.id));
       });
 
@@ -24616,6 +24629,7 @@ check('the brand catalogue makes no network calls at all',
         from = sent.length;
         renderRecap(); await wait(400);
         out.recap.advice = { calls: tasksSent(from).length, cloud: !document.getElementById('recap-tag-cloud').hidden, shown: document.getElementById('recap-text').textContent };
+        out.recap.csv = !!state.recapAi && /recapAi/.test(typeof toCSV === 'function' ? toCSV() : '');
         out.recap.okTpl = {};
         for (const l of ['ms', 'zh']) {
           await I18N.set(l);
@@ -24679,11 +24693,11 @@ check('the brand catalogue makes no network calls at all',
   }, { bnplPdf, fundPdf });
   check('v1.108.0 batch B: Free sees no fund button and no recap button; the pay-later and fund rows open the AI+ sheet; nothing is sent',
     D.free && !D.free.err && D.free.fundBtn === false && D.free.bnpl === false && D.free.bnplOpen === false && D.free.fund === false && D.free.fundOpen === false
-      && D.free.recapBtn === false && D.free.ask === 0 && D.free.calls === 0, JSON.stringify(D.free));
+      && D.free.recapBtn === false && D.free.shareBnpl === false && D.free.ask === 0 && D.free.calls === 0, JSON.stringify(D.free));
   check('v1.108.0 batch B: new send kinds each get their own first-send preview',
     JSON.stringify(D.kinds) === JSON.stringify(['bnpl', 'fund', 'category', 'recap']), JSON.stringify(D.kinds));
-  check('v1.108.0 batch B: a pay-later statement is read on the phone, asked first, and fills the Add Debt form as a pay-later plan tagged AI+ without adding a debt; nothing read = one line',
-    D.bnpl && !D.bnpl.err && D.bnpl.open && D.bnpl.preview && /SPayLater/.test(D.bnpl.previewText) && D.bnpl.review
+  check('v1.108.0 batch B: a shared photo offers "Pay-later plan" (AI+ only); a pay-later statement is read on the phone, asked first, and fills the Add Debt form as a pay-later plan tagged AI+ without adding a debt; nothing read = one line',
+    D.bnpl && !D.bnpl.err && D.bnpl.shareShown && D.bnpl.shareGot === 1 && D.bnpl.open && D.bnpl.preview && /SPayLater/.test(D.bnpl.previewText) && D.bnpl.review
       && JSON.stringify(D.bnpl.fields) === JSON.stringify(['SPayLater — Phone case bundle', '100.00', '6', '12', '2027-01-15'])
       && /600\.00/.test(D.bnpl.outstanding) && D.bnpl.fit && D.bnpl.filled === 5 && D.bnpl.kind === 'installment'
       && JSON.stringify(D.bnpl.form) === JSON.stringify(['SPayLater — Phone case bundle', '100', '6', '12', '15']) && D.bnpl.tags >= 4 && D.bnpl.added === 0
@@ -24707,7 +24721,7 @@ check('the brand catalogue makes no network calls at all',
       && D.recap.sent.lang === 'en' && D.recap.sent.noNote && /A calm month so far/.test(D.recap.text) && D.recap.tag && D.recap.cache && D.recap.cache.day
       && D.recap.again === 0 && D.recap.sameDay.calls === 0 && D.recap.sameDay.cloud === false
       && D.recap.advice.calls === 1 && D.recap.advice.cloud === false && !/should/.test(D.recap.advice.shown)
-      && D.recap.okTpl.ms === true && D.recap.okTpl.zh === true,
+      && D.recap.csv === false && D.recap.okTpl.ms === true && D.recap.okTpl.zh === true,
     JSON.stringify(D.recap));
   check('v1.108.0 batch B: several receipts are read one by one — Ready only when the receipt backs the total, Check otherwise, photos past the free limit not read; each read counts as a scan, a failed one gives it back; Save adds only the ready rows; at most five',
     D.batch && !D.batch.err && D.batch.open && D.batch.pro === false && /2 of 5/.test(D.batch.free)
