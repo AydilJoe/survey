@@ -15,20 +15,20 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-184160ff";
+const VERSION = "h-f28f9f34";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
   "/app/",
   "/app/index.html",
-  "/app/styles.css?v=b9395818",
-  "/app/script.js?v=2fcd9fb7",
+  "/app/styles.css?v=5a02a296",
+  "/app/script.js?v=12fb5495",
   // Languages: registry + boot loader run at startup; packs are precached so
   // switching languages still works offline, without parsing unused packs at boot.
-  "/app/i18n-langs.js?v=1a969d3a",
+  "/app/i18n-langs.js?v=d7727038",
   "/app/i18n-boot.js?v=e8f35f1d",
-  "/app/i18n-ms.js?v=fa173db8",
-  "/app/i18n-zh.js?v=3560bea0",
+  "/app/i18n-ms.js?v=b8cc15a9",
+  "/app/i18n-zh.js?v=e3240e20",
   "/app/i18n.js?v=e94f1821",
   "/app/native-feel.js?v=663032ad",
   "/app/drive-config.js?v=9aaf242d",
@@ -43,7 +43,7 @@ const SHELL = [
   "/app/tax-data.js?v=a4c433a4",
   "/app/tax-packs.js?v=75dd39d3",
   "/app/tax.js?v=d8f9a4f0",
-  "/app/statement.js?v=88b6ccf6",
+  "/app/statement.js?v=88ddeb15",
   "/app/wallets.js?v=39628be9",
   "/app/recap.js?v=e4c2c931",
   // pdf.js (Apache-2.0) for statement import: injected only when a PDF is
@@ -52,7 +52,7 @@ const SHELL = [
   "/app/vendor/pdfjs/pdf.worker.min.js?v=38cde531",
   "/app/brands.js?v=73d9f7dc",
   "/app/search.js?v=1d70bca5",
-  "/app/csv.js?v=61c71b73",
+  "/app/csv.js?v=440068c7",
   "/app/reports.js?v=6b3b772b",
   "/app/onboarding.js?v=780fa747",
   "/app/kira-seasons.js?v=84d7b80b",

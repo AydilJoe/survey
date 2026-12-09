@@ -90,6 +90,9 @@ const emptyState = () => ({
   // Statement imports this month, for the free limit. Kept across CSV import.
   statementUsage: { month: "", imports: 0 },
   statementLast: [],
+  // Payees the statement review offered as a subscription and you said
+  // "Not a bill" (1.108.0). Vault only, kept across CSV import.
+  stmtSubsOff: [],
   // Wallets (wallets.js): where money sits, the moves and adjustments
   // between them, and the add forms' default wallet.
   wallets: [],
@@ -426,6 +429,7 @@ function coerceState(parsed) {
         ? { month: String(parsed.statementUsage.month || ""), imports: Number(parsed.statementUsage.imports) || 0 }
         : { month: "", imports: 0 },
       statementLast: typeof coerceStatementLast === "function" ? coerceStatementLast(parsed.statementLast) : [],
+      stmtSubsOff: typeof coerceStmtSubsOff === "function" ? coerceStmtSubsOff(parsed.stmtSubsOff) : [],
       wallets: typeof coerceWallets === "function" ? safe(() => coerceWallets(parsed.wallets), []) : [],
       walletMoves: typeof coerceWalletMoves === "function" ? safe(() => coerceWalletMoves(parsed.walletMoves), []) : [],
       walletLast: typeof parsed.walletLast === "string" ? parsed.walletLast : "",

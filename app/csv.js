@@ -1235,6 +1235,7 @@ async function importCsvFile(file, { ask = true, statusEl = null, onError = null
     next.ocrUsage = state.ocrUsage;
     next.statementUsage = state.statementUsage;
     next.statementLast = state.statementLast;
+    next.stmtSubsOff = state.stmtSubsOff;
     next.proTrialStartedAt = state.proTrialStartedAt;
     next.firstRunAt = state.firstRunAt;
     next.proNudgeUntil = state.proNudgeUntil;

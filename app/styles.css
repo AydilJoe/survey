@@ -9455,6 +9455,12 @@ html.form-focus .card.is-form-focused {
 .wallet-flow .icon-btn { min-width: 36px; min-height: 36px; }
 .stmt-wallet { margin: 0.5rem 0; }
 .stmt-wallet-fixed { margin: 0.25rem 0 0.5rem; font-weight: 600; color: var(--text); }
+/* 1.108.0: "Looks like a subscription" cards in the statement review. */
+.stmt-subs { display: grid; gap: 0.5rem; margin: 0.35rem 0 0.6rem; }
+.stmt-sub { background: var(--card-soft); border: 0.5px solid var(--line); border-radius: var(--r-md); padding: 0.6rem 0.75rem; min-width: 0; }
+.stmt-sub-text { margin: 0 0 0.4rem; font-size: 0.9rem; color: var(--text); overflow-wrap: anywhere; }
+.stmt-sub-lead { display: block; font-size: 0.78rem; color: var(--muted); }
+.stmt-sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 
 /* ══════════ Pastel theme (Settings → Appearance → Pastel) ══════════════
    A light theme: cream-peach paper, deep cocoa ink, puffy peach cards, a

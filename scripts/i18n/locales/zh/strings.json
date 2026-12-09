@@ -903,5 +903,10 @@
   "Everyone shares": "大家平分",
   "Switch": "切换",
   "Remove and apply": "删除并应用",
-  "Remove rules": "删除规则"
+  "Remove rules": "删除规则",
+  "Looks like a subscription": "看起来是订阅",
+  "{a} monthly": "每月 {a}",
+  "Add as Monthly bill": "加为每月账单",
+  "Not a bill": "不是账单",
+  "Added {name} as a Monthly bill": "已将 {name} 加为每月账单"
 }

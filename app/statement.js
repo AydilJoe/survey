@@ -1063,6 +1063,141 @@ function statementItems(parsed, recon) {
   });
 }
 
+/* ---------- forgotten subscriptions (1.108.0) ----------
+   While a statement is in review, the same payee charged a similar amount
+   (±15%) about a month apart, at least twice across this statement and the
+   spending already in Duitful, and not yet a Monthly bill, is offered as one:
+   "Looks like a subscription: Netflix RM 54.90 monthly · Add as Monthly bill /
+   Not a bill". Worked out on the phone, offline, for everyone. Kira AI+ may
+   only tidy the name (payee-clean), and only once that preview was accepted.
+   "Not a bill" is remembered in the vault (state.stmtSubsOff, normalised
+   payee keys): it changes no figure, so it stays out of the CSV and the
+   device keeps its own on a CSV import, like statementLast. */
+const STMT_SUB_TOL = 0.15;
+const STMT_SUB_MAX = 3;
+const STMT_SUBS_OFF_MAX = 100;
+// The payee with the noise gone: digits, card / ref tails, payment words.
+function stmtSubKey(s) {
+  const t = stmtTokens(String(s || "").replace(/\*/g, " ")).filter((w) => !/\d/.test(w) && !["PYMT", "PMT", "POS", "PURCHASE", "RECURRING", "SUBSCRIPTION", "COM", "WWW", "HTTPS", "HELP", "BILLING", "KUALA", "LUMPUR", "SGP", "SIN", "IRL", "USA", "NLD"].includes(w));
+  return t.slice(0, 2).join(" ");
+}
+function coerceStmtSubsOff(v) {
+  return Array.isArray(v) ? [...new Set(v.filter((k) => typeof k === "string" && k.trim()).map((k) => k.trim().slice(0, 60)))].slice(-STMT_SUBS_OFF_MAX) : [];
+}
+function stmtMonthGap(a, b) {
+  const [ya, ma] = a.split("-").map(Number), [yb, mb] = b.split("-").map(Number);
+  return (yb - ya) * 12 + (mb - ma);
+}
+/* Pure. items: statementItems(); history: dailyExpenses; bills: state.expenses;
+   off: dismissed keys. → [{ key, name, amount, day, date, count, ids[] }]. */
+function stmtSubscriptions(items, history, bills, off) {
+  const skip = new Set(off || []);
+  const groups = new Map();
+  const add = (key, c) => { if (!groups.has(key)) groups.set(key, []); groups.get(key).push(c); };
+  for (const it of items || []) {
+    if (!it || it.kind === "move" || it.kind === "income" || it.kind === "debt" || !it.date || !(it.amount > 0)) continue;
+    const key = stmtSubKey(it.row && it.row.desc ? it.row.desc : it.payee);
+    if (key) add(key, { date: it.date, amount: Number(it.amount), name: it.payee, id: it.id, kind: it.kind, mine: true });
+  }
+  for (const e of history || []) {
+    if (!e || (e.kind || "expense") !== "expense" || !e.date || !(Number(e.amount) > 0)) continue;
+    const key = stmtSubKey(e.note);
+    if (key && groups.has(key)) add(key, { date: e.date, amount: Number(e.amount), name: e.note, id: "", kind: "spend", mine: false });
+  }
+  const out = [];
+  for (const [key, list] of groups) {
+    if (skip.has(key) || list.some((c) => c.kind === "bill")) continue;
+    if ((bills || []).some((b) => b && b.name && (stmtSubKey(b.name) === key || stmtNameMatch(key, b.name)))) continue;
+    // One charge a month, latest first; the same charge seen twice (already
+    // in Duitful and on the statement) counts once.
+    const byMonth = new Map();
+    for (const c of list.sort((a, b) => (a.date < b.date ? 1 : -1))) {
+      const ym = c.date.slice(0, 7);
+      if (!byMonth.has(ym) || (c.mine && !byMonth.get(ym).mine)) byMonth.set(ym, c);
+    }
+    const months = [...byMonth.keys()].sort().reverse();
+    const last = byMonth.get(months[0]);
+    if (!last || !last.mine) continue;
+    // A run of consecutive months with the amount within ±15% of the latest.
+    let run = 1;
+    for (let k = 1; k < months.length; k++) {
+      const c = byMonth.get(months[k]);
+      if (stmtMonthGap(months[k], months[k - 1]) !== 1 || Math.abs(c.amount - last.amount) > last.amount * STMT_SUB_TOL) break;
+      run++;
+    }
+    if (run < 2) continue;
+    out.push({
+      key, name: (stmtClean(String(last.name || "").replace(/\*/g, " ").replace(/\b[A-Z]{0,2}\d{3,}\b/gi, "")) || key).slice(0, 40), amount: last.amount, day: Number(last.date.slice(8, 10)) || 1,
+      date: last.date, count: run, ids: list.filter((c) => c.mine && c.id).map((c) => c.id),
+    });
+  }
+  return out.sort((a, b) => b.count - a.count || b.amount - a.amount).slice(0, STMT_SUB_MAX);
+}
+
+function stmtSubsRefresh() {
+  const box = stmtEl("stmt-subs");
+  if (!box) return;
+  const list = stmtUi.parsed ? stmtSubscriptions(stmtUi.items, state.dailyExpenses, state.expenses, state.stmtSubsOff) : [];
+  stmtUi.subs = list;
+  box.hidden = !list.length;
+  box.innerHTML = list.map((sub, i) => `<div class="stmt-sub" data-stmt-sub="${i}">
+      <p class="stmt-sub-text"><span class="stmt-sub-lead">${escapeHtml(tr("Looks like a subscription"))}</span> <strong>${escapeHtml(sub.name)}</strong> ${escapeHtml(tr("{a} monthly", { a: fmtMoney(sub.amount) }))}${sub.aiPlus ? ' <span class="ai-plus-badge" translate="no">AI+</span>' : ""}</p>
+      <div class="stmt-sub-actions">
+        <button type="button" class="ghost" data-stmt-sub-add="${i}">${escapeHtml(tr("Add as Monthly bill"))}</button>
+        <button type="button" class="stmt-link" data-stmt-sub-off="${i}">${escapeHtml(tr("Not a bill"))}</button>
+      </div>
+    </div>`).join("");
+  stmtSubsTidy(list);
+}
+
+// Kira AI+ tidies a subscription's name, only when payee names were already
+// allowed to go (the payee preview accepted) — never a new question here.
+async function stmtSubsTidy(list) {
+  if (!list.length || !stmtCloudOn() || typeof aiCloudCleanPayee !== "function") return;
+  if (!(state.aiPlusPreviewedKinds && state.aiPlusPreviewedKinds.payee)) return;
+  for (const sub of list) {
+    if (sub.aiAsked) continue;
+    sub.aiAsked = true;
+    let res = null;
+    try { res = await aiCloudCleanPayee(sub.name, { skipPreview: true }); } catch { res = null; }
+    const who = res && typeof res.payee === "string" ? stmtClean(res.payee).slice(0, 40) : "";
+    if (!who || who === sub.name || stmtUi.subs !== list) continue;
+    sub.name = who; sub.aiPlus = true;
+    const row = document.querySelector(`[data-stmt-sub="${list.indexOf(sub)}"] strong`);
+    if (row) { row.textContent = who; row.insertAdjacentHTML("afterend", ' <span class="ai-plus-badge" translate="no">AI+</span>'); }
+  }
+}
+
+// Add as Monthly bill: a repeating bill in the month of the latest charge,
+// due that day. The review is worked out again so that charge now marks the
+// bill paid instead of counting as a spend too (edits carry over).
+function stmtSubAdd(i) {
+  const sub = (stmtUi.subs || [])[i];
+  if (!sub) return false;
+  state.expenses = state.expenses || [];
+  state.expenses.push({ id: uid(), name: sub.name, amount: sub.amount, month: sub.date.slice(0, 7), day: sub.day, repeatNext: true });
+  const before = stmtUi.items;
+  stmtUi.items = statementItems(stmtUi.parsed, stmtUi.recon);
+  stmtCarryEdits(before, stmtUi.items);
+  for (const it of stmtUi.items) {
+    const old = before.find((o) => o.id === it.id);
+    if (old && (old.ai || old.aiPlus) && !it.userPayee) { it.payee = old.payee; it.ai = old.ai; it.aiPlus = old.aiPlus; }
+    if (old && old.category && !it.category && it.kind === "spend") it.category = old.category;
+  }
+  save();
+  renderStatementReview();
+  toast(tr("Added {name} as a Monthly bill", { name: sub.name }));
+  return true;
+}
+function stmtSubOff(i) {
+  const sub = (stmtUi.subs || [])[i];
+  if (!sub) return false;
+  state.stmtSubsOff = coerceStmtSubsOff([...(state.stmtSubsOff || []), sub.key]);
+  save();
+  stmtSubsRefresh();
+  return true;
+}
+
 /* On-device AI (only if allowed and present): suggests a category from the
    app's own list and a cleaner payee (only words the description contains),
    for spends that have no category yet. Never reads or writes an amount or a
@@ -1679,6 +1814,7 @@ function renderStatementReview() {
   if (stmtUi.parsed.aiPlus) sum.insertAdjacentHTML("beforeend", ` <span class="ai-plus-badge" translate="no">AI+</span>`);
   stmtCloudRefresh();
   stmtRenderWallet();
+  stmtSubsRefresh();
   const cats = typeof scanAllCategories === "function" ? scanAllCategories() : [];
   const debts = (typeof state !== "undefined" && state && state.debts) || [];
   const expenses = (typeof state !== "undefined" && state && state.expenses) || [];
@@ -1857,6 +1993,12 @@ stmtEl("stmt-pw")?.addEventListener("keydown", (e) => { if (e.key === "Enter") {
 stmtEl("stmt-cancel")?.addEventListener("click", () => { stmtUi.file = null; stmtEl("stmt-dialog")?.close(); });
 stmtEl("stmt-cloud-read")?.addEventListener("click", () => { statementCloudRead(); });
 stmtEl("stmt-import")?.addEventListener("click", statementImportNow);
+stmtEl("stmt-subs")?.addEventListener("click", (e) => {
+  const t = e.target instanceof Element ? e.target.closest("[data-stmt-sub-add], [data-stmt-sub-off]") : null;
+  if (!t) return;
+  if (t.dataset.stmtSubAdd != null) stmtSubAdd(Number(t.dataset.stmtSubAdd));
+  else stmtSubOff(Number(t.dataset.stmtSubOff));
+});
 stmtEl("stmt-wallet")?.addEventListener("change", (e) => {
   stmtUi.wallet = e.target.value;
   stmtUi.walletAuto = false;
