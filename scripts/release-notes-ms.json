@@ -1,4 +1,9 @@
 {
+  "1.109.0": [
+    "<strong>Pilih dompet untuk \"Cara bayar saya\"</strong> — Dompet bank dan e-dompet anda kini ditawarkan terus dalam Cara bayar saya dengan nama bank siap diisi; anda cuma perlu taip nombor akaun atau ID DuitNow sekali.",
+    "<strong>Bayaran balik masuk ke dompet</strong> — Apabila kawan membayar balik bil yang dibahagi, wang itu masuk ke dompet yang anda guna untuk membayar bil tersebut secara lalai (boleh ditukar). Untuk bahagi berulang, ia dicatat sebagai pindahan masuk dompet — bukan pendapatan.",
+    "<strong>Helaian \"Cara bayar saya\" lebih kemas</strong> — Bermula dengan satu baris dan butang Tambah lagi, serta ruangan nama hanya ditunjukkan jika nama anda belum disimpan."
+  ],
   "1.108.0": [
     "<strong>Baca semula dengan Kira AI+</strong> — Apabila telefon anda kurang pasti tentang resit, penyata atau borang EA, satu ketikan meminta Kira AI+ membacanya semula. Anda tetap menyemak setiap angka sebelum ia digunakan.",
     "<strong>Tangkapan skrin bayaran</strong> — Dengan Kira AI+, kongsi tangkapan skrin DuitNow atau pindahan bank (atau pilih dari Kira & Dokumen) dan Duitful mengisi jumlah, siapa dan bila untuk anda sahkan.",
