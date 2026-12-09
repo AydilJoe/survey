@@ -1,15 +1,17 @@
 # Duitful plans
 
-Updated 25 Nov 2026. Start any of these in a fresh session:
+Updated 9 Dec 2026. Start any of these in a fresh session:
 `"Build <plan> from docs/plans/<file>"`.
 
 | Track | File | Size | Status |
 |---|---|---|---|
-| **1. Duitful AI+** — Gemini API subscription, 3-device pairing & core AI features | `cloud-ai-subscription.md` | Large (3 phases) | Planned 25 Nov 2026 |
-| **2. Assistant Update** — Siri, Google Assistant & Gemini (incl. log + split) | `assistant-update.md` | Large (4 phases) | Planned 25 Nov 2026 |
-| **3. Native platform wins** — iOS Google Drive sync, iOS Share Extension, Android Play Services OCR | `backlog.md` | Small–Medium | Ready to pick up |
-| **4. v2 follow-ups** — Recurring splits v2 (TNB/water scan) & Wallets v2 | `recurring-splits.md`, `wallets.md` | Medium | Ideas / planned |
+| **1. Store refresh for 2.0 + AI+** — screenshots, descriptions, privacy labels | `backlog.md` | Medium | Before 25 Dec launch |
+| **2. Native feel leftovers** — in-app browser, keyboard, splash handoff | `backlog.md` | Small | After 2.0 |
+| **3. Assistant phase 4** — Apple Assistant Schemas, Gemini `@AppFunction` | `assistant-update.md` | Medium | Waiting on OS SDKs |
+| **4. v2 follow-ups** — Wallets v2 | `wallets.md` | Medium | Ideas |
 | *(Parked)* Self-improving community rules server | `self-improving-rules.md` | Large | Parked (Cloud AI+ covers most cases) |
+
+Shipped: Duitful AI+ (`cloud-ai-subscription.md`, `1.74.0`–`1.108.0`), assistant phases 1–3, native platform wins, native feel (`1.106.0`–`1.107.0`) — see `done/backlog-done.md`.
 
 Full streamlined roadmap & manual store steps: [`backlog.md`](backlog.md).
 
