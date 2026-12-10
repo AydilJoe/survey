@@ -1,0 +1,333 @@
+/// The vault on this phone: lock, unlock, first open, save, relock. Mirrors
+/// the web app's handleUnlock / handleSetup / save / relock / rekeyVault and
+/// the lock screen's modes (script.js "lock screen").
+library;
+
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+
+import 'biometric.dart';
+import 'local_store.dart';
+import 'state.dart';
+import 'vault_crypto.dart';
+
+export 'vault_crypto.dart' show kOpenPasscode;
+
+/// What the lock screen shows.
+enum LockMode {
+  /// Reading the store.
+  loading,
+
+  /// No vault yet: Get started / Set a passcode.
+  setup,
+
+  /// A vault with a passcode.
+  unlock,
+
+  /// A vault without a passcode opening itself (the splash).
+  opening,
+
+  /// Unlocked: the app.
+  open,
+}
+
+typedef KeyDeriver = Future<VaultKey> Function(String passcode, String salt);
+
+/// The web app's words, so translations line up later.
+const kOpenRefused = "0000 can't be a passcode. Pick another, or skip it.";
+const kNumbersOnly = 'Numbers only';
+const kMinDigits = 'Min 4 digits';
+const kNoMatch = "Passcodes don't match";
+const kWrongPasscode = 'Incorrect passcode';
+
+/// Backgrounded for longer than this locks again (AUTO_LOCK_MS).
+const Duration kAutoLockAfter = Duration(seconds: 10);
+
+class VaultController extends ChangeNotifier {
+  VaultController({
+    required this.store,
+    this.biometric = const NoBiometricGate(),
+    KeyDeriver? derive,
+    DateTime Function()? clock,
+    this.random,
+  }) : _derive = derive ?? VaultKey.derive,
+       _clock = clock ?? DateTime.now;
+
+  /// Already open, for tests and previews: nothing is written.
+  VaultController.unlocked(DuitfulState s, {DateTime Function()? clock})
+    : store = MemoryLocalStore(),
+      biometric = const NoBiometricGate(),
+      _derive = VaultKey.derive,
+      _clock = clock ?? DateTime.now,
+      random = null,
+      _readOnly = true {
+    state = s;
+    mode = LockMode.open;
+  }
+
+  final LocalStore store;
+  final BiometricGate biometric;
+  final KeyDeriver _derive;
+  final DateTime Function() _clock;
+
+  /// Salts, IVs and ids; a seeded one in tests.
+  final Random? random;
+  bool _readOnly = false;
+
+  LockMode mode = LockMode.loading;
+  DuitfulState state = DuitfulState.empty();
+  VaultKey? _key;
+
+  /// The vault opens without a passcode.
+  bool isOpenVault = false;
+
+  /// Fingerprint / face unlock is on for this vault.
+  bool biometricOn = false;
+
+  /// First open: they chose "Set a passcode", so the fields show.
+  bool wantsPasscode = false;
+
+  /// The line under the form; null when there is nothing wrong.
+  String? error;
+
+  /// Set once after a passcode unlock or setup when the phone can scan and
+  /// it was never offered; the lock screen's host asks once and clears it.
+  String? offerBiometricFor;
+
+  DateTime? _hiddenAt;
+  Future<void> _saveChain = Future.value();
+
+  bool get unlocked => _key != null || _readOnly;
+
+  /// Decide the first lock mode, like the boot block in script.js.
+  Future<void> boot() async {
+    final hasEnc = await store.get(kEncKey) != null;
+    isOpenVault = await store.get(kOpenFlag) == '1';
+    biometricOn = await store.get(kBiometricFlag) == '1';
+    if (hasEnc && isOpenVault) {
+      await _openWithoutPasscode();
+    } else {
+      _set(hasEnc ? LockMode.unlock : LockMode.setup);
+    }
+  }
+
+  Future<void> _openWithoutPasscode() async {
+    _set(LockMode.opening);
+    if (!await unlock(kOpenPasscode, silent: true)) {
+      // The flag was stale: the fixed code no longer opens it.
+      await store.remove(kOpenFlag);
+      isOpenVault = false;
+      _set(LockMode.unlock);
+    }
+  }
+
+  void _set(LockMode m) {
+    mode = m;
+    notifyListeners();
+  }
+
+  void chooseSetPasscode() {
+    wantsPasscode = true;
+    error = null;
+    notifyListeners();
+  }
+
+  /// handleUnlock: false (and the error line) on a wrong passcode.
+  Future<bool> unlock(String passcode, {bool silent = false}) async {
+    final rec = VaultRecord.tryParse(await store.get(kEncKey));
+    if (rec == null) {
+      if (!silent) _fail('No encrypted data.');
+      return false;
+    }
+    try {
+      final key = await _derive(passcode, rec.salt);
+      final plain = await key.decrypt(rec);
+      _key = key;
+      state = DuitfulState.coerce(plain, now: _clock());
+    } catch (_) {
+      if (!silent) _fail(kWrongPasscode);
+      return false;
+    }
+    error = null;
+    if (passcode != kOpenPasscode) await _maybeOfferBiometric(passcode);
+    _set(LockMode.open);
+    return true;
+  }
+
+  /// handleSetup. Returns false with [error] set when the passcode is refused.
+  Future<bool> setup(
+    String passcode,
+    String confirm, {
+    bool open = false,
+    DuitfulState? initial,
+  }) async {
+    final why = passcodeProblem(passcode, confirm, open: open);
+    if (why != null) {
+      _fail(why);
+      return false;
+    }
+    final salt = VaultKey.newSalt(random);
+    _key = await _derive(passcode, salt);
+    state = initial ?? DuitfulState.empty();
+    await _write();
+    if (open) {
+      await store.set(kOpenFlag, '1');
+    } else {
+      await store.remove(kOpenFlag);
+    }
+    isOpenVault = open;
+    wantsPasscode = false;
+    error = null;
+    if (!open) await _maybeOfferBiometric(passcode);
+    _set(LockMode.open);
+    return true;
+  }
+
+  /// The checks handleSetup makes, in its order.
+  static String? passcodeProblem(
+    String passcode,
+    String confirm, {
+    bool open = false,
+  }) {
+    if (!open && passcode == kOpenPasscode) return kOpenRefused;
+    if (!RegExp(r'^\d+$').hasMatch(passcode)) return kNumbersOnly;
+    if (passcode.length < 4) return kMinDigits;
+    if (passcode != confirm) return kNoMatch;
+    return null;
+  }
+
+  void _fail(String why) {
+    error = why;
+    notifyListeners();
+  }
+
+  /// save(): stamp the device and the edit time, then encrypt a snapshot.
+  /// Writes run one after another, so the last save always wins.
+  Future<void> save() {
+    if (_key == null) return Future.value(); // pre-unlock writes are ignored
+    final raw = state.raw;
+    if (raw['deviceId'] is! String || (raw['deviceId'] as String).isEmpty) {
+      raw['deviceId'] = uid(random);
+    }
+    raw['lastEditedAt'] = _clock().toUtc().toIso8601String();
+    notifyListeners();
+    return _saveChain = _saveChain.then((_) => _write());
+  }
+
+  Future<void> _write() async {
+    final key = _key;
+    if (key == null) return;
+    final rec = await key.encrypt(state.raw, random);
+    await store.set(kEncKey, rec.encode());
+  }
+
+  /// relock(): drop the key; nothing to lock without a passcode.
+  void relock() {
+    if (isOpenVault || _key == null) return;
+    _key = null;
+    state = DuitfulState.empty();
+    error = null;
+    _set(LockMode.unlock);
+  }
+
+  /// Auto-lock: away for longer than [kAutoLockAfter].
+  void appHidden() {
+    if (_key != null) _hiddenAt = _clock();
+  }
+
+  void appShown() {
+    final at = _hiddenAt;
+    _hiddenAt = null;
+    if (at != null && _clock().difference(at) > kAutoLockAfter) relock();
+  }
+
+  /// "Forgot passcode? Reset and wipe data".
+  Future<void> resetAndWipe() async {
+    await _saveChain;
+    await store.remove(kEncKey);
+    await store.remove(kOpenFlag);
+    await store.remove(kBiometricFlag);
+    await biometric.disable();
+    _key = null;
+    state = DuitfulState.empty();
+    isOpenVault = false;
+    biometricOn = false;
+    wantsPasscode = false;
+    error = null;
+    _set(LockMode.setup);
+  }
+
+  /// True when [passcode] opens the vault as it is stored now.
+  Future<bool> passcodeMatches(String passcode) async {
+    final rec = VaultRecord.tryParse(await store.get(kEncKey));
+    if (rec == null) return false;
+    try {
+      await (await _derive(passcode, rec.salt)).decrypt(rec);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// rekeyVault: re-encrypt under a new code (or [kOpenPasscode] with
+  /// [open]: no lock from now on). Biometrics follow the new code.
+  Future<void> rekey(String newPass, {bool open = false}) async {
+    await _saveChain;
+    _key = await _derive(newPass, VaultKey.newSalt(random));
+    await _write();
+    if (open) {
+      await store.set(kOpenFlag, '1');
+    } else {
+      await store.remove(kOpenFlag);
+    }
+    isOpenVault = open;
+    if (biometricOn) {
+      if (open || !await biometric.enable(newPass)) await disableBiometric();
+    }
+    notifyListeners();
+  }
+
+  Future<void> _maybeOfferBiometric(String passcode) async {
+    if (biometricOn) return;
+    if (await store.get(kBiometricOffered) == '1') return;
+    if (!await biometric.available()) return;
+    offerBiometricFor = passcode;
+  }
+
+  /// The offer was answered (or dismissed): never ask again.
+  Future<bool> answerBiometricOffer({required bool enable}) async {
+    final pass = offerBiometricFor;
+    offerBiometricFor = null;
+    await store.set(kBiometricOffered, '1');
+    if (!enable || pass == null) return false;
+    return enableBiometric(pass);
+  }
+
+  Future<bool> enableBiometric(String passcode) async {
+    if (!await biometric.enable(passcode)) return false;
+    await store.set(kBiometricFlag, '1');
+    biometricOn = true;
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> disableBiometric() async {
+    await biometric.disable();
+    await store.remove(kBiometricFlag);
+    biometricOn = false;
+    notifyListeners();
+  }
+
+  /// One scan; a cancel or a stale passcode leaves the passcode field.
+  Future<bool> biometricUnlock() async {
+    if (!biometricOn || mode != LockMode.unlock) return false;
+    final pass = await biometric.unlock();
+    if (pass == null) return false;
+    if (await unlock(pass, silent: true)) return true;
+    // The kept passcode no longer opens the vault: switch it off.
+    await disableBiometric();
+    return false;
+  }
+}

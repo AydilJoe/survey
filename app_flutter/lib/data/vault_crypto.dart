@@ -70,10 +70,15 @@ class VaultKey {
 
   /// Derive the key for [passcode] and a record's base64 [salt]. Slow on
   /// purpose (250k rounds); call once per unlock.
-  static Future<VaultKey> derive(String passcode, String salt) async {
+  /// [rounds] is for tests only: a vault is always [kPbkdf2Rounds].
+  static Future<VaultKey> derive(
+    String passcode,
+    String salt, {
+    int rounds = kPbkdf2Rounds,
+  }) async {
     final pbkdf2 = Pbkdf2(
       macAlgorithm: Hmac.sha256(),
-      iterations: kPbkdf2Rounds,
+      iterations: rounds,
       bits: 256,
     );
     final key = await pbkdf2.deriveKeyFromPassword(

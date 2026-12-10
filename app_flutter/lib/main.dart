@@ -1,15 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'data/sample.dart';
-import 'data/state.dart';
-import 'shell/app_shell.dart';
+import 'data/biometric.dart';
+import 'data/local_store.dart';
+import 'data/vault.dart';
+import 'lock/vault_gate.dart';
 import 'theme/theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   registerFontLicences();
-  runApp(const DuitfulApp());
+  LocalStore store;
+  try {
+    store = await FileLocalStore.open();
+  } catch (_) {
+    store = MemoryLocalStore(); // nothing kept, but the app still opens
+  }
+  final vault = VaultController(store: store, biometric: DeviceBiometricGate());
+  unawaited(vault.boot());
+  runApp(DuitfulApp(vault: vault));
 }
 
 /// Inter and Fraunces ship under the SIL Open Font License 1.1; list them on
@@ -30,17 +42,16 @@ void registerFontLicences() {
 class DuitfulApp extends StatelessWidget {
   const DuitfulApp({
     super.key,
+    required this.vault,
     this.now,
     this.themeMode = ThemeMode.system,
-    this.state,
   });
+
+  final VaultController vault;
 
   /// Fixed "now" for tests.
   final DateTime? now;
   final ThemeMode themeMode;
-
-  /// The vault to show; a made-up one until storage is wired in.
-  final DuitfulState? state;
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +61,7 @@ class DuitfulApp extends StatelessWidget {
       theme: buildDuitfulTheme(Brightness.light),
       darkTheme: buildDuitfulTheme(Brightness.dark),
       themeMode: themeMode,
-      home: AppShell(
-        state: state ?? sampleState(now ?? DateTime.now()),
-        now: now,
-      ),
+      home: VaultGate(vault: vault, now: now),
     );
   }
 }

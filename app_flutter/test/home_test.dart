@@ -1,5 +1,6 @@
 import 'package:duitful/data/glance.dart';
 import 'package:duitful/data/sample.dart';
+import 'package:duitful/data/vault.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/money.dart';
 import 'package:duitful/theme/tokens.dart';
@@ -17,7 +18,13 @@ Future<void> pumpApp(
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = Size(width * 3, 780 * 3);
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(DuitfulApp(now: now, themeMode: mode));
+  await tester.pumpWidget(
+    DuitfulApp(
+      vault: VaultController.unlocked(sampleState(now)),
+      now: now,
+      themeMode: mode,
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

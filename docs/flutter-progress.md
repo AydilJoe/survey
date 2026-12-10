@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 18 %**
+**Done: 23 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -15,7 +15,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 4 | Data model and core maths (state coercion, payoff plans incl. Islamic, hero, Upcoming), checked against the web code |
 | ✅ | 2 | Vault encryption in the web app's format (PBKDF2 250k, AES-GCM) |
 | ✅ | 2 | Home drawn from real data |
-|    | 5 | Storage on the phone, lock screen, passcode, open mode, biometrics |
+| ✅ | 5 | Storage on the phone, lock screen, passcode, open mode, fingerprint / face, auto-lock, reset |
 |    | 4 | CSV import and export, same file as the web app |
 |    | 2 | Bubble and the four-bubble radial |
 |    | 4 | Money out sheet: spend, pay debt, to savings |
@@ -24,7 +24,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 |    | 6 | Debts tab: list, add / edit, payoff plan, Islamic financing, paid off |
 |    | 4 | Savings tab: goals, investments, budget pools |
 |    | 3 | Wallets |
-|    | 3 | Settings and the ☰ menu |
+|    | 3 | Settings and the ☰ menu (incl. change / turn off passcode and the fingerprint switch; the vault already supports them) |
 |    | 3 | All entries, search, Reports, monthly recap |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
 |    | 3 | Reminders (local notifications) |
