@@ -1,0 +1,359 @@
+# Made by storeduo. Builds, signs and uploads the app on every push to flutter-release.
+name: Store release
+
+on:
+  push:
+    branches: ["flutter-release"]
+  workflow_dispatch:         # or Actions -> Store release -> Run workflow
+    inputs:
+      android:
+        description: "Build Android (.aab)"
+        type: boolean
+        default: true
+      ios:
+        description: "Build iOS (.ipa)"
+        type: boolean
+        default: true
+      play_track:
+        description: "Google Play track (none = only build the .aab artifact)"
+        type: choice
+        default: internal
+        options: [none, internal, alpha, beta, production]
+      ios_lane:
+        description: "iOS lane (build-only needs no Apple account — emits unsigned IPA for AltStore)"
+        type: choice
+        default: testflight
+        options: [build-only, signed-ipa, testflight]
+
+concurrency:
+  group: storeduo-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: github.event_name != 'workflow_dispatch' || inputs.android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app_flutter
+    env:
+      TRACK: ${{ inputs.play_track || 'internal' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Fails in seconds with a readable list instead of 10 minutes into Gradle.
+      - name: Check signing secrets are present
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_BASE64" ]   || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ]         || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ]      || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repo secret(s):$missing"
+            exit 1
+          fi
+
+      # Decode and open the keystore before spending minutes building.
+      - name: Verify the signing keystore and write key.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n')
+          ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')
+          KEYPW=$(printf '%s' "$KEY_PASSWORD" | tr -d '\r\n')
+          ks="$RUNNER_TEMP/upload.keystore"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          test -s "$ks" || { echo "::error::ANDROID_KEYSTORE_BASE64 decoded to an empty file"; exit 1; }
+          if ! keytool -list -keystore "$ks" -storepass "$PW" > /dev/null 2>&1; then
+            echo "::error::ANDROID_KEYSTORE_PASSWORD does not open the keystore."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$ks" -storepass "$PW" -alias "$ALIAS" > /dev/null 2>&1; then
+            echo "::error::Keystore opens, but has no alias matching ANDROID_KEY_ALIAS."
+            exit 1
+          fi
+          type=$(keytool -list -keystore "$ks" -storepass "$PW" | sed -n 's/^Keystore type: //p')
+          if [ "$type" = "PKCS12" ] && [ "$KEYPW" != "$PW" ]; then
+            echo "::error::PKCS12 keystores use one password: set ANDROID_KEY_PASSWORD equal to ANDROID_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          cat > android/key.properties <<EOF
+          storePassword=$PW
+          keyPassword=$KEYPW
+          keyAlias=$ALIAS
+          storeFile=$ks
+          EOF
+          echo "Keystore ($type) opens; key '$ALIAS' found."
+
+      - name: Read the app ID
+        run: |
+          gradle=""
+          [ -f android/app/build.gradle.kts ] && gradle="android/app/build.gradle.kts"
+          [ -z "$gradle" ] && [ -f android/app/build.gradle ] && gradle="android/app/build.gradle"
+          test -n "$gradle" || { echo "::error::Missing android/app/build.gradle(.kts)"; exit 1; }
+          ID=$(sed -nE 's/.*applicationId[[:space:]]*=?[[:space:]]*([^[:space:]]+).*/\1/p' "$gradle" | tr -d '"' | tr -d "'" | head -1)
+          test -n "$ID" || { echo "::error::No applicationId found in $gradle"; exit 1; }
+          echo "APP_ID=$ID" >> "$GITHUB_ENV"
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      # versionName from pubspec.yaml; versionCode = minutes since
+      # 1 Jan 2025 (UTC), so it always goes up and you never bump it.
+      - name: Build the signed bundle
+        run: |
+          VERSION=$(sed -nE "s/^version:[[:space:]]*['\"]?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p" pubspec.yaml | head -1)
+          test -n "$VERSION" || { echo "::error::No version in pubspec.yaml"; exit 1; }
+          CODE=$(( ($(date -u +%s) - 1735689600) / 60 ))
+          echo "ANDROID_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          flutter build appbundle --release --build-name="$VERSION" --build-number="$CODE"
+
+      # jarsigner exits 0 even for an unsigned bundle, so check its output.
+      - name: Check the bundle is signed
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          test -f "$AAB" || { echo "::error::$AAB was not produced"; exit 1; }
+          out=$(jarsigner -verify "$AAB" 2>&1 || true)
+          echo "$out" | head -5
+          if ! echo "$out" | grep -q "jar verified" || echo "$out" | grep -qi "unsigned"; then
+            echo "::error::The bundle is not signed — check that android/app/build.gradle(.kts) loads key.properties for release signing."
+            exit 1
+          fi
+          cert=$(keytool -printcert -jarfile "$AAB")
+          if echo "$cert" | grep -q "CN=Android Debug"; then
+            echo "::error::The bundle was signed with the Android Debug key — configure android/app/build.gradle(.kts) to use key.properties for release."
+            exit 1
+          fi
+          echo "$cert" | grep -E "Owner|SHA256"
+          ls -lh "$AAB"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-release-aab
+          retention-days: 30
+          if-no-files-found: error
+          path: app_flutter/build/app/outputs/bundle/release/app-release.aab
+
+      - name: Upload the R8 mapping file
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-release-mapping
+          retention-days: 30
+          if-no-files-found: ignore
+          path: app_flutter/build/app/outputs/mapping/release/mapping.txt
+
+      - name: Prepare Google Play upload
+        id: play
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ "$TRACK" = "none" ]; then echo "Play upload not requested."; exit 0; fi
+          if [ -z "$PLAY_JSON" ]; then
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set; skipping Google Play upload. Download the app-release-aab artifact to upload manually."
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$RUNNER_TEMP/play.json" \
+            || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not valid JSON."; exit 1; }
+          echo "ready=1" >> "$GITHUB_OUTPUT"
+
+      - uses: ruby/setup-ruby@v1
+        if: steps.play.outputs.ready == '1'
+        with:
+          ruby-version: "3.3"
+
+      - name: Upload to Google Play
+        if: steps.play.outputs.ready == '1'
+        run: |
+          gem install fastlane -v 2.242.0 --no-document
+          mapping=build/app/outputs/mapping/release/mapping.txt
+          extra=()
+          [ -f "$mapping" ] && extra+=("mapping:$mapping")
+          fastlane run upload_to_play_store \
+            package_name:"$APP_ID" \
+            json_key:"$RUNNER_TEMP/play.json" \
+            aab:build/app/outputs/bundle/release/app-release.aab \
+            "${extra[@]}" \
+            track:"$TRACK" \
+            release_status:completed \
+            metadata_path:fastlane/metadata/android \
+            skip_upload_metadata:true \
+            skip_upload_images:true \
+            skip_upload_screenshots:true
+          echo "Published Android versionCode $ANDROID_VERSION_CODE to Google Play ($TRACK)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore" "$RUNNER_TEMP/play.json" android/key.properties
+
+  ios:
+    if: github.event_name != 'workflow_dispatch' || inputs.ios
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app_flutter
+    env:
+      LANG: en_US.UTF-8      # fastlane refuses to run without a UTF-8 locale
+      LC_ALL: en_US.UTF-8
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
+      IOS_LANE: ${{ inputs.ios_lane || 'testflight' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pick the newest stable Xcode
+        run: |
+          XCODE=$(printf '%s\n' /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "::error::No stable Xcode found on this runner"; exit 1; fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          MAJOR=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          xcodebuild -version
+          if [ "$MAJOR" -lt 27 ]; then
+            echo "::error::Xcode $MAJOR is below the App Store minimum (27, ITMS-90725)."
+            exit 1
+          fi
+
+      # Fails in seconds instead of 15 minutes into fastlane. Skipped for
+      # build-only, which needs no Apple Developer account.
+      - name: Check signing secrets are present
+        if: env.IOS_LANE != 'build-only'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ]    || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ]    || missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repo secret(s):$missing"
+            exit 1
+          fi
+
+      - name: Read the iOS bundle ID
+        run: |
+          PBX=ios/Runner.xcodeproj/project.pbxproj
+          test -f "$PBX" || { echo "::error::Missing $PBX"; exit 1; }
+          ID=$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)"?;.*/\1/p' "$PBX" | grep -v '[$](' | grep -viE 'Tests$' | head -1)
+          test -n "$ID" || { echo "::error::No PRODUCT_BUNDLE_IDENTIFIER found in $PBX"; exit 1; }
+          echo "APP_ID=$ID" >> "$GITHUB_ENV"
+
+      - name: Install Flutter dependencies and build iOS assets
+        run: |
+          VERSION=$(sed -nE "s/^version:[[:space:]]*['\"]?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p" pubspec.yaml | head -1)
+          test -n "$VERSION" || { echo "::error::No version in pubspec.yaml"; exit 1; }
+          CODE=$(( ($(date -u +%s) - 1735689600) / 60 ))
+          flutter pub get
+          flutter build ios --release --no-codesign --build-name="$VERSION" --build-number="$CODE"
+
+      # Answers Apple's export-compliance question for every build. Only
+      # true if the app uses no encryption beyond HTTPS.
+      - name: Patch Info.plist
+        run: |
+          PLIST=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST" \
+            || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install fastlane
+        run: gem install fastlane -v 2.242.0 --no-document
+
+      - name: Build unsigned IPA (no Apple account needed)
+        if: env.IOS_LANE == 'build-only'
+        run: fastlane ios build_only
+
+      - name: Upload unsigned IPA (AltStore sideloading)
+        if: env.IOS_LANE == 'build-only'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-unsigned-ipa
+          retention-days: 14
+          if-no-files-found: error
+          path: app_flutter/build/Runner-unsigned.ipa
+
+      - name: Build, sign and upload to TestFlight
+        if: env.IOS_LANE == 'testflight'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: fastlane ios release_build
+
+      - name: Build and sign IPA (no upload)
+        if: env.IOS_LANE == 'signed-ipa'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          STOREDUO_SKIP_UPLOAD: "1"
+        run: fastlane ios release_build
+
+      - name: Verify the signature
+        if: env.IOS_LANE != 'build-only'
+        run: |
+          set -euo pipefail
+          ipa=build/Runner.ipa
+          test -f "$ipa" || { echo "::error::$ipa was not produced"; exit 1; }
+          work=$(mktemp -d)
+          unzip -q "$ipa" -d "$work"
+          app="$work/Payload/Runner.app"
+          codesign --verify --deep --strict "$app"
+          codesign -dv "$app" 2>&1 | grep -E "Identifier|Authority=Apple Distribution|TeamIdentifier" || true
+          ls -lh "$ipa"
+          rm -rf "$work"
+
+      - name: Upload the signed IPA
+        if: env.IOS_LANE != 'build-only'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-signed-ipa
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            app_flutter/build/Runner.ipa
+            app_flutter/build/*.dSYM.zip
+
+      - name: Keep the Xcode logs if it fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-build-logs
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ~/Library/Logs/gym
+            ~/Library/Logs/fastlane

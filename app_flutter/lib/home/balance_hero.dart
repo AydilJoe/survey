@@ -1,0 +1,315 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/glance.dart';
+import '../money.dart';
+import '../theme/theme.dart';
+import '../theme/tokens.dart';
+
+/// The first thing on Home (`#home-hero`): the month, the balance in
+/// Fraunces (green when positive, red when negative), the spend bar, the
+/// per-day figure and the debt glance. The only serif figure in the app.
+class BalanceHero extends StatelessWidget {
+  const BalanceHero({super.key, required this.glance});
+
+  final HomeGlance glance;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final g = glance;
+    final over = g.spentShare > 1;
+
+    return Container(
+      key: const Key('home-hero'),
+      margin: const EdgeInsets.only(bottom: 13.6),
+      decoration: BoxDecoration(
+        color: c.cardStrong,
+        borderRadius: DuitfulRadii.mdAll,
+        border: Border.all(color: c.border, width: hairline),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            offset: Offset(0, 1),
+            blurRadius: 2,
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // The two soft washes behind the figures (.hero-card::before/after).
+          Positioned(
+            top: -110,
+            right: -90,
+            child: _Wash(size: 220, color: DuitfulColors.tint(c.primary, 0.18)),
+          ),
+          Positioned(
+            bottom: -70,
+            right: -60,
+            child: _Wash(size: 160, color: DuitfulColors.tint(c.accent, 0.22)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(17.6, 20, 17.6, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'BALANCE LEFT THIS MONTH',
+                        style: DuitfulType.label(
+                          c,
+                          size: 10.9,
+                          weight: FontWeight.w500,
+                          color: c.ink2,
+                        ).copyWith(letterSpacing: 1.5),
+                      ),
+                    ),
+                    Text(
+                      monthYear(g.today),
+                      style: DuitfulType.label(c, weight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8.8),
+                BalanceFigure(sen: g.balanceSen),
+                const SizedBox(height: 14.4),
+                _SpendBar(share: g.spentShare, over: over),
+                const SizedBox(height: 4.8),
+                DefaultTextStyle(
+                  style: DuitfulType.label(
+                    c,
+                    size: 12.5,
+                  ).copyWith(fontFeatures: kTabular),
+                  // Full width, so the day sits at the right edge and wraps
+                  // under the spend line on a narrow phone (.hero-meta).
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      children: [
+                        Text(
+                          'Spent ${formatRm(g.outSen)} of ${formatRm(g.incomeSen)}',
+                        ),
+                        Text('Day ${g.today.day}/${g.daysInMonth}'),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text.rich(
+                  key: const Key('hero-target'),
+                  TextSpan(
+                    style: DuitfulType.body(
+                      c,
+                      size: 14.7,
+                    ).copyWith(color: c.ink2),
+                    children: [
+                      const TextSpan(text: '≈ '),
+                      TextSpan(
+                        text: formatRm(g.perDaySen),
+                        style: TextStyle(
+                          color: c.text,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: kTabular,
+                        ),
+                      ),
+                      TextSpan(
+                        text:
+                            ' a day · ${g.daysLeft} ${g.daysLeft == 1 ? 'day' : 'days'} left',
+                      ),
+                    ],
+                  ),
+                ),
+                _DebtGlance(glance: g),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// RM | 1,234 | .56: currency at half size and raised, cents at 0.38 in a
+/// dimmed tone of the same colour.
+class BalanceFigure extends StatelessWidget {
+  const BalanceFigure({super.key, required this.sen});
+
+  final int sen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final parts = MoneyParts.of(sen);
+    final digits = parts.whole.replaceAll(',', '').length;
+    // Steps down for 7 and 10 digit figures (2.15rem, 1.6rem).
+    final size = digits >= 10 ? 25.6 : (digits >= 7 ? 34.4 : 44.0);
+    final colour = sen > 0 ? c.gain : (sen < 0 ? c.danger : c.text);
+    final base = DuitfulType.display(c).copyWith(fontSize: size, color: colour);
+
+    return Semantics(
+      container: true,
+      label: 'Balance left this month ${formatRm(sen)}',
+      excludeSemantics: true,
+      child: Text.rich(
+        key: const Key('hero-balance'),
+        TextSpan(
+          style: base,
+          children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: Transform.translate(
+                offset: Offset(0, -0.45 * size * 0.5),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 2),
+                  child: Text(
+                    parts.prefix.trim(),
+                    style: base.copyWith(
+                      fontSize: size * 0.5,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            TextSpan(text: parts.whole),
+            TextSpan(
+              text: parts.cents,
+              style: TextStyle(
+                fontSize: size * 0.38,
+                letterSpacing: 0,
+                color: sen == 0
+                    ? DuitfulColors.tint(c.text, 0.45)
+                    : DuitfulColors.tint(colour, 0.55),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SpendBar extends StatelessWidget {
+  const _SpendBar({required this.share, required this.over});
+
+  final double share;
+  final bool over;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final pct = (share * 100).round();
+    return Semantics(
+      label: over
+          ? 'Over budget, $pct% of income spent'
+          : '$pct% of income spent',
+      excludeSemantics: true,
+      child: Container(
+        height: 6,
+        decoration: BoxDecoration(
+          color: c.cardSoft,
+          borderRadius: DuitfulRadii.pillAll,
+        ),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: share.clamp(0.0, 1.0),
+          heightFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: DuitfulRadii.pillAll,
+              gradient: LinearGradient(
+                colors: over ? [c.accent3, c.danger] : [c.accent, c.primary],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Total debt and the debt-free date, under a hairline. Debt is not an
+/// error, so the total is plain ink (DESIGN.md, "The Trouble Rule").
+class _DebtGlance extends StatelessWidget {
+  const _DebtGlance({required this.glance});
+
+  final HomeGlance glance;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final g = glance;
+    if (g.debtCount == 0) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(top: 9.6),
+      padding: const EdgeInsets.only(top: 11.2, bottom: 3.2),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: c.line, width: hairline),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  'Total debt',
+                  style: DuitfulType.body(
+                    c,
+                    size: 14.1,
+                  ).copyWith(color: c.ink2, fontWeight: FontWeight.w500),
+                ),
+              ),
+              Text(
+                formatRm(g.debtSen),
+                style: DuitfulType.figure(
+                  c,
+                  size: 16.8,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${g.debtCount} ${g.debtCount == 1 ? 'debt' : 'debts'} · debt-free ${shortMonthYear(g.debtFree)}',
+            style: DuitfulType.label(c, size: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Wash extends StatelessWidget {
+  const _Wash({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color, color.withValues(alpha: 0)],
+            stops: const [0, 0.65],
+          ),
+        ),
+      ),
+    );
+  }
+}

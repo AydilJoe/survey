@@ -1,0 +1,133 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'tokens.dart';
+
+const String kSans = 'Inter';
+const String kSerif = 'Fraunces';
+
+/// Tabular digits for every ringgit amount (DESIGN.md, "Figure").
+const List<FontFeature> kTabular = [FontFeature.tabularFigures()];
+
+/// Type roles from DESIGN.md. Sizes are the CSS rem values at 16px.
+abstract final class DuitfulType {
+  /// The balance on Home. Fraunces 500, 2.75rem, -0.04em.
+  static TextStyle display(DuitfulColors c) => TextStyle(
+    fontFamily: kSerif,
+    fontSize: 44,
+    fontWeight: FontWeight.w500,
+    height: 1,
+    letterSpacing: -1.76,
+    color: c.text,
+  );
+
+  /// The wordmark. Fraunces 600, 1.25rem. Nothing else uses it.
+  static TextStyle wordmark(DuitfulColors c) => TextStyle(
+    fontFamily: kSerif,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 1.5,
+    letterSpacing: -0.2,
+    color: c.text,
+  );
+
+  /// Card headings. Inter 600, 1.15rem, -0.02em.
+  static TextStyle title(DuitfulColors c) => TextStyle(
+    fontFamily: kSans,
+    fontSize: 18.4,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+    letterSpacing: -0.37,
+    color: c.text,
+  );
+
+  /// Row names and prose. Inter 400.
+  static TextStyle body(DuitfulColors c, {double size = 16}) => TextStyle(
+    fontFamily: kSans,
+    fontSize: size,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+    letterSpacing: -0.1,
+    color: c.text,
+  );
+
+  /// Every ringgit amount. Inter 500 with tabular digits; weight, not bold.
+  static TextStyle figure(
+    DuitfulColors c, {
+    double size = 15.2,
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+  }) => TextStyle(
+    fontFamily: kSans,
+    fontSize: size,
+    fontWeight: weight,
+    height: 1.4,
+    letterSpacing: -0.02 * size,
+    fontFeatures: kTabular,
+    color: color ?? c.text,
+  );
+
+  /// Captions, hints, chips, tab labels. Inter 0.72 to 0.85rem.
+  static TextStyle label(
+    DuitfulColors c, {
+    double size = 13.1,
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+  }) => TextStyle(
+    fontFamily: kSans,
+    fontSize: size,
+    fontWeight: weight,
+    height: 1.45,
+    color: color ?? c.muted,
+  );
+}
+
+ThemeData buildDuitfulTheme(Brightness brightness) {
+  final c = brightness == Brightness.dark
+      ? DuitfulColors.dark
+      : DuitfulColors.light;
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: c.primary,
+    onPrimary: brightness == Brightness.dark ? c.bg : c.card,
+    secondary: c.brand,
+    onSecondary: c.card,
+    error: c.danger,
+    onError: c.card,
+    surface: c.card,
+    onSurface: c.text,
+    onSurfaceVariant: c.ink2,
+    outline: c.border,
+    outlineVariant: c.line,
+    inverseSurface: c.text,
+    onInverseSurface: c.bg,
+  );
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: c.bg,
+    canvasColor: c.bg,
+    fontFamily: kSans,
+    dividerColor: c.line,
+    // The web app gives feedback by scaling, not by ink ripples.
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
+    textTheme: TextTheme(
+      displayLarge: DuitfulType.display(c),
+      headlineSmall: DuitfulType.wordmark(c),
+      titleMedium: DuitfulType.title(c),
+      bodyLarge: DuitfulType.body(c),
+      bodyMedium: DuitfulType.body(c, size: 15.2),
+      labelMedium: DuitfulType.label(c),
+    ),
+    // Toast = snackbar: the inverse surface, r-md, floating (DESIGN.md).
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.text,
+      contentTextStyle: DuitfulType.body(c, size: 15.2).copyWith(color: c.bg),
+      shape: const RoundedRectangleBorder(borderRadius: DuitfulRadii.mdAll),
+    ),
+    extensions: [c],
+  );
+}

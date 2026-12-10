@@ -1,0 +1,71 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/theme.dart';
+import '../theme/tokens.dart';
+
+/// A sheet on the page: `card` fill, hairline border, r-md, 1rem padding and
+/// only the Contact shadow (DESIGN.md, "The Flat Sheet Rule").
+class LedgerCard extends StatelessWidget {
+  const LedgerCard({
+    super.key,
+    required this.child,
+    this.color,
+    this.padding = const EdgeInsets.all(16),
+  });
+
+  final Widget child;
+  final Color? color;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 13.6),
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color ?? c.card,
+        borderRadius: DuitfulRadii.mdAll,
+        border: Border.all(color: c.border, width: hairline),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            offset: Offset(0, 1),
+            blurRadius: 2,
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// A card's heading row: Inter title on the left, an optional quiet figure
+/// on the right (`.card-head`).
+class CardHead extends StatelessWidget {
+  const CardHead({super.key, required this.title, this.trailing});
+
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: DuitfulType.title(c)),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
