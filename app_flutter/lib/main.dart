@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/sample.dart';
+import 'data/state.dart';
 import 'shell/app_shell.dart';
 import 'theme/theme.dart';
 
@@ -26,11 +28,19 @@ void registerFontLicences() {
 }
 
 class DuitfulApp extends StatelessWidget {
-  const DuitfulApp({super.key, this.now, this.themeMode = ThemeMode.system});
+  const DuitfulApp({
+    super.key,
+    this.now,
+    this.themeMode = ThemeMode.system,
+    this.state,
+  });
 
   /// Fixed "now" for tests.
   final DateTime? now;
   final ThemeMode themeMode;
+
+  /// The vault to show; a made-up one until storage is wired in.
+  final DuitfulState? state;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +50,10 @@ class DuitfulApp extends StatelessWidget {
       theme: buildDuitfulTheme(Brightness.light),
       darkTheme: buildDuitfulTheme(Brightness.dark),
       themeMode: themeMode,
-      home: AppShell(now: now),
+      home: AppShell(
+        state: state ?? sampleState(now ?? DateTime.now()),
+        now: now,
+      ),
     );
   }
 }

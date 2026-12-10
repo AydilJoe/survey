@@ -1,43 +1,17 @@
-/// What Home shows, and fake figures for the static first build.
-///
-/// Amounts are whole sen. The maths mirrors the web app's Home: the balance
-/// is income minus the month's bills and minimum debt payments minus what
-/// was spent; the per-day figure spreads it over the days left, today
-/// included.
+/// What Home shows, worked out from the vault the way the web app's Home is
+/// (renderDashboard, renderTodayCard, renderUpcoming). Figures arrive in
+/// ringgit and are handed to the widgets as whole sen.
 library;
 
-enum UpcomingKind { bill, debt, income, split }
+import 'ledger.dart';
+import 'payoff.dart';
+import 'state.dart';
 
-class TodayEntry {
-  const TodayEntry({
-    required this.note,
-    required this.category,
-    required this.sen,
-  });
+export 'ledger.dart' show Upcoming, UpcomingKind, TodayRow;
 
-  final String note;
-  final String category;
-  final int sen;
-}
+int toSen(double ringgit) => (ringgit * 100).round();
 
-class UpcomingItem {
-  const UpcomingItem({
-    required this.name,
-    required this.kind,
-    required this.sen,
-    required this.delta,
-  });
-
-  final String name;
-  final UpcomingKind kind;
-  final int sen;
-
-  /// Days from today: 0 today, 1 tomorrow, negative is late.
-  final int delta;
-
-  bool get incoming =>
-      kind == UpcomingKind.income || kind == UpcomingKind.split;
-
+extension UpcomingText on Upcoming {
   /// The day chip, as `renderUpcoming` labels it.
   String get dayLabel => delta < 0
       ? 'Late'
@@ -53,107 +27,117 @@ class UpcomingItem {
     UpcomingKind.split => 'Owed to you',
     UpcomingKind.bill => 'Bill due',
   };
+
+  int get sen => toSen(amount);
 }
 
 /// Home shows three at most: what is coming up first, then what is late, in
 /// date order (`UPCOMING_HOME_MAX` and the pick in `renderUpcoming`).
 const int upcomingHomeMax = 3;
 
-List<UpcomingItem> pickUpcoming(List<UpcomingItem> all) {
-  final sorted = [...all]..sort((a, b) => a.delta.compareTo(b.delta));
+List<Upcoming> pickUpcoming(List<Upcoming> all) {
   final pick = {
-    ...sorted.where((i) => i.delta >= 0),
-    ...sorted.where((i) => i.delta < 0),
+    ...all.where((i) => i.delta >= 0),
+    ...all.where((i) => i.delta < 0),
   }.take(upcomingHomeMax).toSet();
-  return sorted.where(pick.contains).toList();
+  return all.where(pick.contains).toList();
 }
 
 class HomeGlance {
-  const HomeGlance({
+  HomeGlance({
     required this.today,
-    required this.incomeSen,
-    required this.billsSen,
-    required this.spentSen,
+    required this.hero,
     required this.debtSen,
     required this.debtCount,
-    required this.debtFree,
+    required this.debtMeta,
     required this.todayEntries,
     required this.upcoming,
     this.upcomingDays = 3,
+    this.upcomingEnabled = true,
   });
 
-  final DateTime today;
-  final int incomeSen;
-
-  /// Monthly bills plus minimum debt payments.
-  final int billsSen;
-
-  /// Spent day to day this month.
-  final int spentSen;
-  final int debtSen;
-  final int debtCount;
-  final DateTime debtFree;
-  final List<TodayEntry> todayEntries;
-  final List<UpcomingItem> upcoming;
-  final int upcomingDays;
-
-  int get outSen => billsSen + spentSen;
-  int get balanceSen => incomeSen - outSen;
-  int get daysInMonth => DateTime(today.year, today.month + 1, 0).day;
-  int get daysLeft => daysInMonth - today.day + 1;
-  int get perDaySen => balanceSen <= 0 ? 0 : balanceSen ~/ daysLeft;
-  int get todaySen => todayEntries.fold(0, (s, e) => s + e.sen);
-
-  /// Share of income already gone. Above 1 means overspent.
-  double get spentShare => incomeSen <= 0 ? 0 : outSen / incomeSen;
-
-  List<UpcomingItem> get upcomingShown => pickUpcoming(upcoming);
-  int get upcomingMore => upcoming.length - upcomingShown.length;
-
-  /// Fake figures, the same every day apart from the calendar.
-  factory HomeGlance.sample(DateTime now) {
-    final today = DateTime(now.year, now.month, now.day);
+  factory HomeGlance.fromState(DuitfulState s, DateTime now) {
+    final hero = HeroFigures.of(s, now);
+    final totals = debtTotals(s.debts);
+    final prefs = s.raw['reminders'];
+    final enabled = !(prefs is Map && prefs['enabled'] == false);
+    final daysAhead = prefs is Map && numOf(prefs['daysAhead']) > 0
+        ? numOf(prefs['daysAhead']).toInt()
+        : 3;
     return HomeGlance(
-      today: today,
-      incomeSen: 520000,
-      billsSen: 185000,
-      spentSen: 124350,
-      debtSen: 1842000,
-      debtCount: 3,
-      debtFree: DateTime(today.year + 2, today.month + 3),
-      todayEntries: const [
-        TodayEntry(note: 'Nasi lemak', category: 'Food', sen: 850),
-        TodayEntry(note: 'Grab to office', category: 'Transport', sen: 1400),
-        TodayEntry(note: 'Teh tarik', category: 'Food', sen: 280),
-      ],
-      upcoming: const [
-        UpcomingItem(
-          name: 'TNB',
-          kind: UpcomingKind.bill,
-          sen: 8640,
-          delta: -2,
-        ),
-        UpcomingItem(
-          name: 'Unifi',
-          kind: UpcomingKind.bill,
-          sen: 12900,
-          delta: 0,
-        ),
-        UpcomingItem(
-          name: 'Salary',
-          kind: UpcomingKind.income,
-          sen: 520000,
-          delta: 1,
-        ),
-        UpcomingItem(
-          name: 'PTPTN',
-          kind: UpcomingKind.debt,
-          sen: 20000,
-          delta: 3,
-        ),
-      ],
+      today: DateTime(now.year, now.month, now.day),
+      hero: hero,
+      debtSen: toSen(totals.total),
+      debtCount: s.debts.length,
+      debtMeta: s.debts.isEmpty ? '' : debtGlanceMeta(s, now),
+      todayEntries: todayRows(s, now),
+      upcoming: upcomingReminders(s, now, daysAhead: daysAhead),
+      upcomingDays: daysAhead,
+      upcomingEnabled: enabled,
     );
   }
+
+  final DateTime today;
+  final HeroFigures hero;
+  final int debtSen;
+  final int debtCount;
+
+  /// "3 debts · debt-free by March 2029 · next: PTPTN in 3 days".
+  final String debtMeta;
+  final List<TodayRow> todayEntries;
+  final List<Upcoming> upcoming;
+  final int upcomingDays;
+  final bool upcomingEnabled;
+
+  int get incomeSen => toSen(hero.income);
+  int get outSen => toSen(hero.totalOut);
+  int get balanceSen => toSen(hero.net);
+  int get daysInMonth => hero.daysInMonth;
+  int get daysLeft => hero.daysLeft;
+  int get perDaySen => hero.net <= 0 ? 0 : toSen(hero.net / hero.daysLeft);
+
+  /// Share of income already gone; above 1 means overspent. With no income
+  /// the bar shows how far through the month we are instead.
+  double get spentShare => hero.income <= 0
+      ? hero.day / hero.daysInMonth
+      : hero.totalOut / hero.income;
+  bool get hasIncome => hero.income > 0;
+  bool get over => hasIncome && hero.totalOut > hero.income;
+
+  int get todaySen =>
+      toSen(todayEntries.fold<double>(0, (s, e) => s + e.amount));
+  List<TodayRow> get todayShown => todayEntries.take(todayCardMax).toList();
+  int get todayMore => todayEntries.length - todayShown.length;
+
+  List<Upcoming> get upcomingShown =>
+      upcomingEnabled ? pickUpcoming(upcoming) : const [];
+  int get upcomingMore =>
+      upcomingEnabled ? upcoming.length - upcomingShown.length : 0;
+}
+
+/// The debt line under the hero: count, debt-free date from the person's own
+/// plan (strategy and extra), and the next payment due.
+String debtGlanceMeta(DuitfulState s, DateTime now) {
+  final n = s.debts.length;
+  final sim = simulatePayoff(s.debts, s.extraMonthly, s.payoffStrategy);
+  final eta = sim.infeasible
+      ? portfolioTerm(s.debts, 'belowRate')
+      : sim.months > 0
+      ? 'debt-free by ${monthYearOf(shiftMonth(monthIso(now), sim.months - 1))}'
+      : 'all paid off';
+  Upcoming? next;
+  for (final it in upcomingReminders(s, now, daysAhead: 31)) {
+    if (it.kind == UpcomingKind.debt && it.delta >= 0) {
+      next = it;
+      break;
+    }
+  }
+  final nextPart = next == null
+      ? ''
+      : next.delta == 0
+      ? ' · next: ${next.name} today'
+      : ' · next: ${next.name} in ${next.delta} ${next.delta == 1 ? 'day' : 'days'}';
+  return '$n ${n == 1 ? 'debt' : 'debts'} · $eta$nextPart';
 }
 
 const _months = [
@@ -173,12 +157,22 @@ const _months = [
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 String monthYear(DateTime d) => '${_months[d.month - 1]} ${d.year}';
+
+/// "March 2029" for "2029-03".
+String monthYearOf(String iso) {
+  final p = iso.split('-');
+  return monthYear(DateTime(int.parse(p[0]), int.parse(p[1])));
+}
+
 String shortMonthYear(DateTime d) =>
     '${_months[d.month - 1].substring(0, 3)} ${d.year}';
 String dayLine(DateTime d) =>
     '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1].substring(0, 3)}';
 
-String greetingFor(DateTime t) => t.hour < 12
+/// renderGreeting: "Evening" before 5am, so 1am never reads as accusatory.
+String greetingFor(DateTime t) => t.hour < 5
+    ? 'Evening'
+    : t.hour < 12
     ? 'Good morning'
     : t.hour < 18
     ? 'Good afternoon'

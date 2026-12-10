@@ -1,0 +1,133 @@
+{
+  "hero": {
+    "income": 4695,
+    "bills": 1696.3000000000002,
+    "minSum": 565,
+    "debtCharge": 865,
+    "cashSpend": 432.8499999999999,
+    "cashSavings": 200,
+    "cardCharged": 129,
+    "carryOver": 6595.75,
+    "totalOut": 3194.15,
+    "net": 8096.6,
+    "daysLeft": 2
+  },
+  "debts": {
+    "total": 14300,
+    "weighted": 8.706293706293707,
+    "minSum": 565,
+    "voice": "conventional"
+  },
+  "upcoming": [
+    {
+      "kind": "income",
+      "id": "i-mar-f",
+      "delta": 0,
+      "amount": 350
+    },
+    {
+      "kind": "debt",
+      "id": "d-pl",
+      "delta": 0,
+      "amount": 450
+    },
+    {
+      "kind": "expense",
+      "id": "x-mar-astro",
+      "delta": 1,
+      "amount": 99.9
+    },
+    {
+      "kind": "debt",
+      "id": "d-card",
+      "delta": 1,
+      "amount": 115
+    },
+    {
+      "kind": "income",
+      "id": "i-mar",
+      "delta": 1,
+      "amount": 4300
+    },
+    {
+      "kind": "expense",
+      "id": "x-mar-tnb",
+      "delta": 1,
+      "amount": 96.4
+    }
+  ],
+  "upcoming31": [
+    {
+      "kind": "income",
+      "id": "i-mar-f",
+      "delta": 0
+    },
+    {
+      "kind": "debt",
+      "id": "d-pl",
+      "delta": 0
+    },
+    {
+      "kind": "expense",
+      "id": "x-mar-astro",
+      "delta": 1
+    },
+    {
+      "kind": "debt",
+      "id": "d-card",
+      "delta": 1
+    },
+    {
+      "kind": "income",
+      "id": "i-mar",
+      "delta": 1
+    },
+    {
+      "kind": "expense",
+      "id": "x-mar-tnb",
+      "delta": 1
+    }
+  ],
+  "payoff": {
+    "avalanche": {
+      "months": 18,
+      "totalInterest": 896.1477042617554,
+      "infeasible": false,
+      "order": [
+        "d-card",
+        "d-pl"
+      ],
+      "target": "d-card"
+    },
+    "snowball": {
+      "months": 18,
+      "totalInterest": 896.1477042617554,
+      "infeasible": false,
+      "order": [
+        "d-card",
+        "d-pl"
+      ],
+      "target": "d-card"
+    },
+    "cfi": {
+      "months": 18,
+      "totalInterest": 896.1477042617554,
+      "infeasible": false,
+      "order": [
+        "d-card",
+        "d-pl"
+      ],
+      "target": "d-card"
+    },
+    "hybrid": {
+      "months": 18,
+      "totalInterest": 896.1477042617554,
+      "infeasible": false,
+      "order": [
+        "d-card",
+        "d-pl"
+      ],
+      "target": "d-card"
+    }
+  }
+}

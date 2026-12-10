@@ -1,0 +1,28 @@
+{
+  "now": [2026, 12, 10, 9],
+  "state": {
+    "income": [
+      { "id": "inc-salary", "name": "Salary", "amount": 5200, "month": "2026-12", "day": 11, "repeatNext": true }
+    ],
+    "expenses": [
+      { "id": "bill-unifi", "name": "Unifi", "amount": 129, "month": "2026-12", "day": 10, "repeatNext": true },
+      { "id": "bill-rent", "name": "Rent", "amount": 1200, "month": "2026-12", "day": 1, "paidDate": "2026-12-01", "repeatNext": true }
+    ],
+    "debts": [
+      { "id": "debt-ptptn", "name": "PTPTN", "kind": "standard", "balance": 9800, "apr": 1, "minPayment": 200, "dueDay": 13 },
+      { "id": "debt-card", "name": "Maybank card", "kind": "standard", "balance": 4620, "apr": 18, "minPayment": 231, "dueDay": 25 },
+      { "id": "debt-car", "name": "Car (AITAB)", "kind": "islamic", "contract": "aitab", "balance": 3800, "principal": 36000, "totalProfit": 4320, "tenureMonths": 84, "minPayment": 480, "dueDay": 7 }
+    ],
+    "dailyExpenses": [
+      { "id": "e1", "date": "2026-12-10", "kind": "expense", "amount": 8.5, "note": "Nasi lemak", "category": "Food", "createdAt": 3 },
+      { "id": "e2", "date": "2026-12-10", "kind": "expense", "amount": 14, "note": "Grab to office", "category": "Transport", "createdAt": 2 },
+      { "id": "e3", "date": "2026-12-10", "kind": "expense", "amount": 2.8, "note": "Teh tarik", "category": "Food", "createdAt": 1 },
+      { "id": "e4", "date": "2026-12-01", "kind": "expense", "amount": 218.15, "note": "Groceries", "category": "Groceries", "createdAt": 0 }
+    ],
+    "savings": [],
+    "extraMonthly": 0,
+    "payoffStrategy": "avalanche",
+    "monthlyMinSums": {},
+    "reminders": { "enabled": true, "daysAhead": 3 }
+  }
+}

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/glance.dart';
+import '../data/state.dart';
 import '../home/home_screen.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -10,7 +11,10 @@ import 'bottom_bar.dart';
 /// The four tabs behind the bottom bar. Only Home is built so far; the
 /// others say what comes next (docs/flutter-plan.md has the order).
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.now});
+  const AppShell({super.key, required this.state, this.now});
+
+  /// The open vault.
+  final DuitfulState state;
 
   /// Fixed "now" for tests; the real clock otherwise.
   final DateTime? now;
@@ -25,7 +29,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final now = widget.now ?? DateTime.now();
-    final glance = HomeGlance.sample(now);
+    final glance = HomeGlance.fromState(widget.state, now);
     return Scaffold(
       extendBody: true,
       body: IndexedStack(

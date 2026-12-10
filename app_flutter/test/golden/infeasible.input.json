@@ -1,0 +1,17 @@
+{
+  "now": [2026, 8, 31, 23],
+  "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+      { "id": "big", "name": "Big card", "kind": "standard", "balance": 50000, "apr": 24, "minPayment": 500, "dueDay": 31 }
+    ],
+    "dailyExpenses": [
+      { "id": "x", "date": "2026-08-31", "kind": "expense", "amount": 15 }
+    ],
+    "savings": [],
+    "extraMonthly": 0,
+    "payoffStrategy": "cfi",
+    "monthlyMinSums": {}
+  }
+}

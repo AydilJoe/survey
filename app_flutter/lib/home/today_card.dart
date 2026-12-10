@@ -15,7 +15,7 @@ class TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final entries = glance.todayEntries;
+    final entries = glance.todayShown;
     return LedgerCard(
       key: const Key('today-card'),
       child: Column(
@@ -39,9 +39,21 @@ class TodayCard extends StatelessWidget {
               'Nothing logged today.',
               style: DuitfulType.label(c, size: 14.4),
             )
-          else
+          else ...[
             for (final (i, e) in entries.indexed)
-              _TodayRow(entry: e, last: i == entries.length - 1),
+              _TodayRow(
+                entry: e,
+                last: i == entries.length - 1 && glance.todayMore == 0,
+              ),
+            if (glance.todayMore > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 7.2),
+                child: Text(
+                  '+${glance.todayMore} more today',
+                  style: DuitfulType.label(c),
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -51,7 +63,7 @@ class TodayCard extends StatelessWidget {
 class _TodayRow extends StatelessWidget {
   const _TodayRow({required this.entry, required this.last});
 
-  final TodayEntry entry;
+  final TodayRow entry;
   final bool last;
 
   @override
@@ -75,11 +87,12 @@ class _TodayRow extends StatelessWidget {
               TextSpan(
                 style: DuitfulType.body(c, size: 15.2),
                 children: [
-                  TextSpan(text: entry.note),
-                  TextSpan(
-                    text: '  ${entry.category}',
-                    style: DuitfulType.label(c, size: 12.8),
-                  ),
+                  TextSpan(text: entry.label),
+                  if (entry.meta.isNotEmpty)
+                    TextSpan(
+                      text: '  ${entry.meta}',
+                      style: DuitfulType.label(c, size: 12.8),
+                    ),
                 ],
               ),
               maxLines: 1,
@@ -88,8 +101,13 @@ class _TodayRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            formatRm(entry.sen),
-            style: DuitfulType.figure(c, weight: FontWeight.w600),
+            formatRm(toSen(entry.amount)),
+            style: DuitfulType.figure(
+              c,
+              weight: FontWeight.w600,
+              // A deposit into savings is money kept, not spent.
+              color: entry.kind == 'saving' ? c.gain : null,
+            ),
           ),
         ],
       ),

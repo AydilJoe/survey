@@ -1,0 +1,109 @@
+{
+  "hero": {
+    "income": 5200,
+    "bills": 1329,
+    "minSum": 911,
+    "debtCharge": 911,
+    "cashSpend": 243.45000000000002,
+    "cashSavings": 0,
+    "cardCharged": 0,
+    "carryOver": 0,
+    "totalOut": 2483.45,
+    "net": 2716.55,
+    "daysLeft": 22
+  },
+  "debts": {
+    "total": 18220,
+    "weighted": 5.808742816555821,
+    "minSum": 911,
+    "voice": "mixed"
+  },
+  "upcoming": [
+    {
+      "kind": "expense",
+      "id": "bill-unifi",
+      "delta": 0,
+      "amount": 129
+    },
+    {
+      "kind": "income",
+      "id": "inc-salary",
+      "delta": 1,
+      "amount": 5200
+    },
+    {
+      "kind": "debt",
+      "id": "debt-ptptn",
+      "delta": 3,
+      "amount": 200
+    }
+  ],
+  "upcoming31": [
+    {
+      "kind": "expense",
+      "id": "bill-unifi",
+      "delta": 0
+    },
+    {
+      "kind": "income",
+      "id": "inc-salary",
+      "delta": 1
+    },
+    {
+      "kind": "debt",
+      "id": "debt-ptptn",
+      "delta": 3
+    },
+    {
+      "kind": "debt",
+      "id": "debt-card",
+      "delta": 15
+    }
+  ],
+  "payoff": {
+    "avalanche": {
+      "months": 22,
+      "totalInterest": 1244.1799110935224,
+      "infeasible": false,
+      "order": [
+        "debt-car",
+        "debt-card",
+        "debt-ptptn"
+      ],
+      "target": "debt-card"
+    },
+    "snowball": {
+      "months": 22,
+      "totalInterest": 1244.1799110935224,
+      "infeasible": false,
+      "order": [
+        "debt-car",
+        "debt-card",
+        "debt-ptptn"
+      ],
+      "target": "debt-car"
+    },
+    "cfi": {
+      "months": 22,
+      "totalInterest": 1244.1799110935224,
+      "infeasible": false,
+      "order": [
+        "debt-car",
+        "debt-card",
+        "debt-ptptn"
+      ],
+      "target": "debt-car"
+    },
+    "hybrid": {
+      "months": 22,
+      "totalInterest": 1244.1799110935224,
+      "infeasible": false,
+      "order": [
+        "debt-car",
+        "debt-card",
+        "debt-ptptn"
+      ],
+      "target": "debt-card"
+    }
+  }
+}

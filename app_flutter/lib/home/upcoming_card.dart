@@ -54,7 +54,7 @@ class UpcomingCard extends StatelessWidget {
 class _UpcomingTile extends StatelessWidget {
   const _UpcomingTile({required this.item});
 
-  final UpcomingItem item;
+  final Upcoming item;
 
   @override
   Widget build(BuildContext context) {
@@ -104,23 +104,23 @@ class _UpcomingTile extends StatelessWidget {
 class DayChip extends StatelessWidget {
   const DayChip({super.key, required this.item});
 
-  final UpcomingItem item;
+  final Upcoming item;
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final (Color fg, Color bg, Color edge) = switch (item) {
-      UpcomingItem(delta: < 0) => (
+      Upcoming(delta: < 0) => (
         c.danger,
         DuitfulColors.tint(c.primary, 0.18),
         DuitfulColors.tint(c.primary, 0.45),
       ),
-      UpcomingItem(incoming: true) => (
+      Upcoming(incoming: true) => (
         c.gain,
         DuitfulColors.tint(c.gain, 0.12),
         DuitfulColors.tint(c.gain, 0.35),
       ),
-      UpcomingItem(delta: 0) => (
+      Upcoming(delta: 0) => (
         c.danger,
         DuitfulColors.tint(c.primary, 0.12),
         DuitfulColors.tint(c.primary, 0.35),

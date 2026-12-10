@@ -1,4 +1,5 @@
 import 'package:duitful/data/glance.dart';
+import 'package:duitful/data/sample.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/money.dart';
 import 'package:duitful/theme/tokens.dart';
@@ -6,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 final now = DateTime(2026, 12, 10, 9);
-final glance = HomeGlance.sample(now);
+final glance = HomeGlance.fromState(sampleState(now), now);
 
 Future<void> pumpApp(
   WidgetTester tester, {
@@ -51,10 +52,11 @@ void main() {
     expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Next 3 days'), findsOneWidget);
     expect(find.text('Unifi'), findsOneWidget);
+    expect(find.text('Salary'), findsOneWidget);
     expect(find.text('Tmrw'), findsOneWidget);
     expect(find.text('3d'), findsOneWidget);
-    expect(find.text('TNB'), findsNothing); // late, and three are coming up
-    expect(find.text('+1 more coming up'), findsOneWidget);
+    // The car's due day (the 7th) has passed and nothing else is due.
+    expect(find.textContaining('more coming up'), findsNothing);
     semantics.dispose();
   });
 
@@ -72,7 +74,7 @@ void main() {
     final figure = (rich.text as TextSpan).children!.single as TextSpan;
     expect(figure.style!.color, DuitfulColors.light.gain);
     expect(figure.style!.fontFamily, 'Fraunces');
-    expect(figure.toPlainText(), contains('2,106'));
+    expect(figure.toPlainText(), contains('2,716'));
   });
 
   testWidgets('the spend bar fills to the share of income gone', (

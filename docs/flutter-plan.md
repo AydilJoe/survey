@@ -69,3 +69,5 @@ in `app_flutter/` and keeps the live store App ID `com.aydiljoe.duitful`.
    and Ocean later?
 7. **Kira.** Should the mascot be redrawn as Flutter painters, or should we
    ship the SVGs with a renderer package?
+
+Progress, with a percentage: `docs/flutter-progress.md`.

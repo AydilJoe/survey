@@ -17,7 +17,7 @@ class BalanceHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final g = glance;
-    final over = g.spentShare > 1;
+    final over = g.over;
 
     return Container(
       key: const Key('home-hero'),
@@ -75,7 +75,7 @@ class BalanceHero extends StatelessWidget {
                 const SizedBox(height: 8.8),
                 BalanceFigure(sen: g.balanceSen),
                 const SizedBox(height: 14.4),
-                _SpendBar(share: g.spentShare, over: over),
+                _SpendBar(share: g.spentShare, over: over, income: g.hasIncome),
                 const SizedBox(height: 4.8),
                 DefaultTextStyle(
                   style: DuitfulType.label(
@@ -90,39 +90,16 @@ class BalanceHero extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       spacing: 12,
                       children: [
-                        Text(
-                          'Spent ${formatRm(g.outSen)} of ${formatRm(g.incomeSen)}',
-                        ),
+                        Text(spendLine(g)),
                         Text('Day ${g.today.day}/${g.daysInMonth}'),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text.rich(
-                  key: const Key('hero-target'),
-                  TextSpan(
-                    style: DuitfulType.body(
-                      c,
-                      size: 14.7,
-                    ).copyWith(color: c.ink2),
-                    children: [
-                      const TextSpan(text: '≈ '),
-                      TextSpan(
-                        text: formatRm(g.perDaySen),
-                        style: TextStyle(
-                          color: c.text,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: kTabular,
-                        ),
-                      ),
-                      TextSpan(
-                        text:
-                            ' a day · ${g.daysLeft} ${g.daysLeft == 1 ? 'day' : 'days'} left',
-                      ),
-                    ],
-                  ),
-                ),
+                if (g.hasIncome) ...[
+                  const SizedBox(height: 12),
+                  _TargetLine(glance: g),
+                ],
                 _DebtGlance(glance: g),
               ],
             ),
@@ -195,17 +172,26 @@ class BalanceFigure extends StatelessWidget {
 }
 
 class _SpendBar extends StatelessWidget {
-  const _SpendBar({required this.share, required this.over});
+  const _SpendBar({
+    required this.share,
+    required this.over,
+    required this.income,
+  });
 
   final double share;
   final bool over;
+
+  /// Without income the bar shows how far through the month we are.
+  final bool income;
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final pct = (share * 100).round();
     return Semantics(
-      label: over
+      label: !income
+          ? '$pct% of the month gone'
+          : over
           ? 'Over budget, $pct% of income spent'
           : '$pct% of income spent',
       excludeSemantics: true,
@@ -280,11 +266,59 @@ class _DebtGlance extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 2),
-          Text(
-            '${g.debtCount} ${g.debtCount == 1 ? 'debt' : 'debts'} · debt-free ${shortMonthYear(g.debtFree)}',
-            style: DuitfulType.label(c, size: 12),
-          ),
+          Text(g.debtMeta, style: DuitfulType.label(c, size: 12)),
         ],
+      ),
+    );
+  }
+}
+
+/// "Spent RM x of RM y · 62%", with "· over by RM z" when over; without
+/// income this month, the nudge to add it (renderDashboard).
+String spendLine(HomeGlance g) {
+  if (!g.hasIncome) return 'Add income this month to see your spend-vs-budget';
+  final pct = (g.hero.totalOut / g.hero.income * 100).round();
+  final over = g.over ? ' · over by ${formatRm(g.outSen - g.incomeSen)}' : '';
+  return 'Spent ${formatRm(g.outSen)} of ${formatRm(g.incomeSen)} · $pct%$over';
+}
+
+/// "About RM x/day to stay on track", or "RM x over this month", with the
+/// days left (today counts).
+class _TargetLine extends StatelessWidget {
+  const _TargetLine({required this.glance});
+
+  final HomeGlance glance;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final g = glance;
+    final strong = TextStyle(
+      color: c.text,
+      fontWeight: FontWeight.w600,
+      fontFeatures: kTabular,
+    );
+    final left = '${g.daysLeft} ${g.daysLeft == 1 ? 'day' : 'days'} left';
+    final meta = DuitfulType.label(c, size: 12.5);
+    return Text.rich(
+      key: const Key('hero-target'),
+      TextSpan(
+        style: DuitfulType.body(c, size: 14.7).copyWith(color: c.ink2),
+        children: g.balanceSen <= 0
+            ? [
+                TextSpan(
+                  text: '${formatRm(-g.balanceSen)} over',
+                  style: strong,
+                ),
+                const TextSpan(text: ' this month  '),
+                TextSpan(text: left, style: meta),
+              ]
+            : [
+                const TextSpan(text: 'About '),
+                TextSpan(text: '${formatRm(g.perDaySen)}/day', style: strong),
+                const TextSpan(text: ' to stay on track  '),
+                TextSpan(text: left, style: meta),
+              ],
       ),
     );
   }

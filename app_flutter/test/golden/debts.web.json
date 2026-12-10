@@ -1,0 +1,137 @@
+{
+  "hero": {
+    "income": 7800,
+    "bills": 0,
+    "minSum": 2858.73,
+    "debtCharge": 3508.73,
+    "cashSpend": 0,
+    "cashSavings": 0,
+    "cardCharged": 0,
+    "carryOver": 0,
+    "totalOut": 3508.73,
+    "net": 4291.27,
+    "daysLeft": 28
+  },
+  "debts": {
+    "total": 351000.55,
+    "weighted": 4.254096282512051,
+    "minSum": 2858.73,
+    "voice": "mixed"
+  },
+  "upcoming": [
+    {
+      "kind": "debt",
+      "id": "card",
+      "delta": 0,
+      "amount": 320
+    },
+    {
+      "kind": "debt",
+      "id": "bnpl",
+      "delta": 1,
+      "amount": 200
+    },
+    {
+      "kind": "debt",
+      "id": "aitab",
+      "delta": 2,
+      "amount": 694.44
+    },
+    {
+      "kind": "debt",
+      "id": "murabahah",
+      "delta": 4,
+      "amount": 1214.29
+    }
+  ],
+  "upcoming31": [
+    {
+      "kind": "debt",
+      "id": "card",
+      "delta": 0
+    },
+    {
+      "kind": "debt",
+      "id": "bnpl",
+      "delta": 1
+    },
+    {
+      "kind": "debt",
+      "id": "aitab",
+      "delta": 2
+    },
+    {
+      "kind": "debt",
+      "id": "murabahah",
+      "delta": 4
+    },
+    {
+      "kind": "debt",
+      "id": "ptptn",
+      "delta": 27
+    },
+    {
+      "kind": "income",
+      "id": "i1",
+      "delta": 27
+    }
+  ],
+  "payoff": {
+    "avalanche": {
+      "months": 121,
+      "totalInterest": 71702.1312814613,
+      "infeasible": false,
+      "order": [
+        "bnpl",
+        "card",
+        "zero",
+        "aitab",
+        "ptptn",
+        "murabahah"
+      ],
+      "target": "card"
+    },
+    "snowball": {
+      "months": 119,
+      "totalInterest": 65075.37071492378,
+      "infeasible": false,
+      "order": [
+        "bnpl",
+        "zero",
+        "card",
+        "ptptn",
+        "aitab",
+        "murabahah"
+      ],
+      "target": "bnpl"
+    },
+    "cfi": {
+      "months": 119,
+      "totalInterest": 64599.188646129,
+      "infeasible": false,
+      "order": [
+        "bnpl",
+        "zero",
+        "card",
+        "aitab",
+        "ptptn",
+        "murabahah"
+      ],
+      "target": "bnpl"
+    },
+    "hybrid": {
+      "months": 121,
+      "totalInterest": 71748.45010670445,
+      "infeasible": false,
+      "order": [
+        "bnpl",
+        "zero",
+        "card",
+        "aitab",
+        "ptptn",
+        "murabahah"
+      ],
+      "target": "bnpl"
+    }
+  }
+}
