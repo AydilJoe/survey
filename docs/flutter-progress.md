@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 23 %**
+**Done: 27 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -16,7 +16,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Vault encryption in the web app's format (PBKDF2 250k, AES-GCM) |
 | ✅ | 2 | Home drawn from real data |
 | ✅ | 5 | Storage on the phone, lock screen, passcode, open mode, fingerprint / face, auto-lock, reset |
-|    | 4 | CSV import and export, same file as the web app |
+| ✅ | 4 | CSV import and export, same file as the web app (the Settings buttons that pick and share the file come with Settings) |
 |    | 2 | Bubble and the four-bubble radial |
 |    | 4 | Money out sheet: spend, pay debt, to savings |
 |    | 2 | Income sheet |
@@ -24,7 +24,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 |    | 6 | Debts tab: list, add / edit, payoff plan, Islamic financing, paid off |
 |    | 4 | Savings tab: goals, investments, budget pools |
 |    | 3 | Wallets |
-|    | 3 | Settings and the ☰ menu (incl. change / turn off passcode and the fingerprint switch; the vault already supports them) |
+|    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
 |    | 3 | All entries, search, Reports, monthly recap |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
 |    | 3 | Reminders (local notifications) |
@@ -32,7 +32,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 |    | 4 | Pro and AI+ purchases, free limits, paywall |
 |    | 4 | Receipt scan and on-device text reading |
 |    | 4 | Split bills, the relay, recurring splits |
-|    | 3 | Tax relief |
+|    | 3 | Tax relief (incl. checking a vault's own country rules, kept as they are until then) |
 |    | 3 | Kira chat and voice |
 |    | 3 | Android bank-alert capture |
 |    | 3 | Bank statement import |
@@ -49,4 +49,17 @@ Re-run it after changing the web maths:
 
 ```sh
 node app_flutter/tool/web_golden.mjs
+```
+
+`tool/web_csv_golden.mjs` opens the web app in headless Chromium (Playwright)
+at a fixed time, exports a rich vault with the web's own `toCSV()`, imports
+that file and the hand-written `test/golden/csv/*.in.csv` files (an old
+17-column export, odd headers and bad rows) with `fromCSV()`, and writes the
+results to `test/golden/csv/`. It also generates `lib/data/web_tables.g.dart`
+(wallet brands, debt brands, each tax pack's reliefs). `test/csv_test.dart`
+requires the Dart export to be the same file byte for byte and the Dart
+import to give the same vault, fresh ids aside:
+
+```sh
+node app_flutter/tool/web_csv_golden.mjs
 ```

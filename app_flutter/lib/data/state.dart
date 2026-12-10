@@ -8,6 +8,9 @@
 // the web stores them (doubles), and only the UI turns them into sen.
 import 'dart:math';
 
+import 'coerce.dart';
+import 'js.dart';
+
 typedef Json = Map<String, dynamic>;
 
 const payoffStrategies = ['avalanche', 'snowball', 'cfi', 'hybrid'];
@@ -163,48 +166,9 @@ bool _finiteNonNeg(Object? v) {
   return n != null && n.isFinite && n >= 0;
 }
 
-/// coerceDebt: Islamic rows get their three extra fields; a bad extraEffect
-/// or penalty is dropped.
-Json coerceDebt(Json d) {
-  final out = {...d};
-  if (!debtExtraEffects.contains(out['extraEffect'])) {
-    out.remove('extraEffect');
-  }
-  final pen = debtLockInPenaltyPct(out);
-  if (pen > 0) {
-    out['lockInPenaltyPct'] = pen;
-  } else {
-    out.remove('lockInPenaltyPct');
-  }
-  if (out['kind'] != 'islamic') return out;
-  double nn(Object? v) {
-    final n = numOf(v);
-    return n >= 0 ? n : 0;
-  }
-
-  const contracts = [
-    'murabahah',
-    'tawarruq',
-    'ijarah',
-    'aitab',
-    'musharakah',
-    'bba',
-  ];
-  return {
-    ...out,
-    'contract': contracts.contains(out['contract'])
-        ? out['contract']
-        : 'murabahah',
-    'principal': nn(out['principal']),
-    'totalProfit': nn(out['totalProfit']),
-    'tenureMonths': nn(out['tenureMonths']).round(),
-    'apr': 0,
-  };
-}
-
 double debtLockInPenaltyPct(Json d) {
-  final v = numOf(d['lockInPenaltyPct']);
-  if (v <= 0) return 0;
+  final v = jsNumber(d['lockInPenaltyPct']);
+  if (!v.isFinite || v <= 0) return 0;
   final r = double.parse(v.toStringAsFixed(2));
   return r > 20 ? 20 : r;
 }
@@ -262,6 +226,22 @@ Json emptyStateJson() => {
   'recentSearches': <String>[],
   'lastSeenVersion': '',
   'proTrialStartedAt': 0,
+  'kiraStats': Coercer.emptyKiraStats(),
+  'firstRunAt': 0,
+  'proNudgeUntil': 0,
+  'milestones': null,
+  'reminderAskDone': false,
+  'nativeReferrer': '',
+  'proEmail': '',
+  'proRefCode': '',
+  'shariah': Coercer.emptyShariah(),
+  'investPlan': Coercer.emptyInvestPlan(),
+  'split': Coercer.emptySplit(),
+  'tax': Coercer.emptyTax(),
+  'streak': Coercer.emptyStreak(),
+  'homeLayout': null,
+  'onboard': null,
+  'setupCardOff': false,
 };
 
 /// uid(): a random version-4 UUID, as `crypto.randomUUID()` gives the web.
