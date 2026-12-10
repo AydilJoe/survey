@@ -411,13 +411,13 @@ MoneyOutResult addMoneyOut(
       final balance = jsNumber(debt['balance']);
       final applied = amount < balance ? amount : balance;
       final left = balance - applied;
-      debt['balance'] = _num(left > 0 ? left : 0);
+      debt['balance'] = jsonNum(left > 0 ? left : 0);
       entry = {
         'id': id,
         'createdAt': createdAt,
         'kind': 'debt',
         'date': date,
-        'amount': _num(amount),
+        'amount': jsonNum(amount),
         'debtId': debt['id'],
         'debtName': debt['name'],
         'note': note,
@@ -441,13 +441,13 @@ MoneyOutResult addMoneyOut(
       ).where((g) => g['id'] == goalId).firstOrNull;
       if (goal == null) return const MoneyOutRefused();
       final cur = finiteOr0(goal['current']) + amount;
-      goal['current'] = _num(cur > 0 ? cur : 0);
+      goal['current'] = jsonNum(cur > 0 ? cur : 0);
       entry = {
         'id': id,
         'createdAt': createdAt,
         'kind': 'saving',
         'date': date,
-        'amount': _num(amount),
+        'amount': jsonNum(amount),
         'savingId': goal['id'],
         'savingName': goal['name'],
         'note': note,
@@ -459,7 +459,7 @@ MoneyOutResult addMoneyOut(
         'createdAt': createdAt,
         'kind': 'expense',
         'date': date,
-        'amount': _num(amount),
+        'amount': jsonNum(amount),
         'category': category,
         'note': note,
       };
@@ -470,7 +470,7 @@ MoneyOutResult addMoneyOut(
           'debts',
         ).where((d) => d['id'] == cardId).firstOrNull;
         if (card != null) {
-          card['balance'] = _num(finiteOr0(card['balance']) + amount);
+          card['balance'] = jsonNum(finiteOr0(card['balance']) + amount);
           entry['cardDebtId'] = card['id'];
           entry['cardDebtName'] = card['name'];
         }
@@ -488,14 +488,7 @@ MoneyOutResult addMoneyOut(
       }
   }
 
-  // walletTagEntry: a real wallet tags the entry and becomes the default;
-  // "No wallet" while wallets exist clears the default.
-  if (f.wallet.isNotEmpty && _walletById(st, f.wallet) != null) {
-    entry['walletId'] = f.wallet;
-    st['walletLast'] = f.wallet;
-  } else if (_activeWallets(st).isNotEmpty) {
-    st['walletLast'] = '';
-  }
+  walletTagEntry(st, entry, f.wallet);
 
   final list = st['dailyExpenses'];
   if (list is List) {
@@ -506,8 +499,19 @@ MoneyOutResult addMoneyOut(
   return MoneyOutSaved(entry, f.type);
 }
 
+/// walletTagEntry (wallets.js): a real wallet tags the entry and becomes
+/// the default; "No wallet" while wallets exist clears the default.
+void walletTagEntry(Json st, Json entry, String wallet) {
+  if (wallet.isNotEmpty && _walletById(st, wallet) != null) {
+    entry['walletId'] = wallet;
+    st['walletLast'] = wallet;
+  } else if (_activeWallets(st).isNotEmpty) {
+    st['walletLast'] = '';
+  }
+}
+
 /// Whole figures stay whole, as JSON.parse gives them back in the web app.
-num _num(double x) =>
+num jsonNum(double x) =>
     x.isFinite && x == x.truncateToDouble() && x.abs() < 9007199254740992
     ? x.toInt()
     : x;

@@ -11,7 +11,11 @@
 //              the "Paid with" cards, the debt / goal lists, the pool it
 //              picks for a category, the wallet it starts on
 //
-// test/money_out_test.dart requires the Dart port to do the same. Re-run
+// The Income sheet's cases go to test/golden/entries/income.json, from the
+// same base vaults.
+//
+// test/money_out_test.dart and test/income_test.dart require the Dart port
+// to do the same. Re-run
 // after changing the Money out code in the web app:
 //
 //   node app_flutter/tool/web_money_out_golden.mjs
@@ -55,6 +59,18 @@ const CASES = [
   { name: 'save to the second goal', type: 'saving', amount: '10.10', target: 'saving:g-trip' },
   { name: 'save with no goals', type: 'saving', amount: '50', base: 'empty' },
   { name: 'first spend in an empty vault', type: 'expense', amount: '9.90', category: 'Food', base: 'empty' },
+];
+
+// The Income sheet (#form-income-quick), the same way.
+const INCOME_CASES = [
+  { name: 'salary this month', amount: '5200', source: 'Salary' },
+  { name: 'with a pay day, repeating, to a wallet', amount: '350.5', source: '  Freelance  ', day: '15', repeatNext: true, wallet: 'w-maybank' },
+  { name: 'another month', amount: '120', source: 'Refund', month: '2026-11' },
+  { name: 'zero is allowed', amount: '0', source: 'Nothing yet' },
+  { name: 'no wallet while wallets exist', amount: '80', source: 'Sold a chair', wallet: '' },
+  { name: 'the last day of the month', amount: '1000', source: 'Bonus', day: '31' },
+  { name: 'an empty vault', amount: '3000', source: 'Salary', base: 'empty' },
+  { name: 'no source is refused', amount: '50', source: '   ' },
 ];
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: repo, stdio: 'ignore' });
@@ -167,6 +183,8 @@ try {
     const rich = JSON.stringify(state);
     await load(emptyRaw);
     const empty = JSON.stringify(state);
+    window.__moneyOutRich = rich;
+    window.__moneyOutEmpty = empty;
     const outCases = [];
     for (const c of cases) {
       await load(c.base === 'empty' ? empty : rich);
@@ -253,7 +271,58 @@ try {
     };
   }, CASES);
 
+  const income = await p.evaluate(async (cases) => {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const form = document.getElementById('form-income-quick');
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+    const set = (sel, v, ev) => {
+      const el = form.querySelector(sel);
+      el.value = v;
+      if (ev) el.dispatchEvent(new Event(ev, { bubbles: true }));
+    };
+    const rich = window.__moneyOutRich;
+    const empty = window.__moneyOutEmpty;
+    async function load(json) {
+      form.reset();
+      state = JSON.parse(json);
+      renderAll();
+      await tick();
+    }
+    const outCases = [];
+    for (const c of cases) {
+      await load(c.base === 'empty' ? empty : rich);
+      const toastEl = document.getElementById('toast');
+      if (toastEl) toastEl._toast = null;
+      openIncomeModal();
+      set("input[name='amount']", c.amount, 'input');
+      set("input[name='name']", c.source, 'input');
+      if ('month' in c) set("input[name='month']", c.month);
+      if ('day' in c) set("input[name='day']", c.day);
+      if (c.repeatNext) form.querySelector("input[name='repeatNext']").checked = true;
+      if ('wallet' in c) set('select[data-wallet-picker]', c.wallet, 'change');
+      const shown = {
+        title: document.getElementById('income-dialog-title').textContent,
+        month: form.querySelector("input[name='month']").value,
+        wallet: form.querySelector('select[data-wallet-picker]').value,
+      };
+      const realRender = renderAll;
+      renderAll = () => {};
+      try { form.requestSubmit(); } finally { renderAll = realRender; }
+      const was = JSON.parse(c.base === 'empty' ? empty : rich);
+      const changed = {};
+      for (const [k, v] of Object.entries(state)) {
+        if (JSON.stringify(v) !== JSON.stringify(was[k])) changed[k] = JSON.parse(JSON.stringify(v));
+      }
+      const t = document.getElementById('toast');
+      outCases.push({ ...c, shown, changed, toast: t && t._toast ? t._toast.message : null });
+      closeIncomeModal();
+    }
+    return { cases: outCases };
+  }, INCOME_CASES);
+
   if (errors.length) throw new Error(`page errors:\n${errors.join('\n')}`);
+  writeFileSync(path.join(out, 'income.json'), JSON.stringify(income, null, 1) + '\n');
+  console.log(`income.json: ${income.cases.length} cases`);
   mkdirSync(out, { recursive: true });
   writeFileSync(path.join(out, 'money_out.json'), JSON.stringify(result, null, 1) + '\n');
   console.log(`money_out.json: ${result.cases.length} cases`);

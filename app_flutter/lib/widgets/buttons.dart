@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 
-enum ButtonLook { primary, ghost, danger }
+enum ButtonLook { primary, ghost, danger, gain }
 
 class DuitfulButton extends StatefulWidget {
   const DuitfulButton({
@@ -49,6 +49,8 @@ class _DuitfulButtonState extends State<DuitfulButton> {
         null,
       ),
       ButtonLook.ghost => (Colors.transparent, c.ink2, c.line),
+      // The Income sheet's Save (.income-submit): gain, card-coloured text.
+      ButtonLook.gain => (c.gain, c.card, null),
       ButtonLook.danger => (
         Colors.transparent,
         c.danger,

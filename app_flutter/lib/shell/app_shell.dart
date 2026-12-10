@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../add/income_sheet.dart';
 import '../add/money_out_sheet.dart';
 import '../data/glance.dart';
 import '../data/money_out.dart';
@@ -88,6 +89,18 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  Future<void> _openIncome() async {
+    final saved = await showIncomeSheet(
+      context,
+      state: widget.state,
+      now: _now,
+    );
+    if (!mounted || saved == null) return;
+    HapticFeedback.lightImpact();
+    _changed();
+    _say(saved.toast);
+  }
+
   /// A tap on the bubble: a light tick, then the four bubbles fan out.
   Future<void> _openRadial() async {
     HapticFeedback.lightImpact();
@@ -103,18 +116,21 @@ class _AppShellState extends State<AppShell> {
       quota: widget.state.quota(now),
     );
     if (!mounted || picked == null) return;
-    if (picked == RadialAction.outflow) {
-      await _openMoneyOut(MoneyOutType.expense);
-      return;
+    switch (picked) {
+      case RadialAction.outflow:
+        await _openMoneyOut(MoneyOutType.expense);
+      case RadialAction.income:
+        await _openIncome();
+      // The sheets the other items open are the next steps of the plan.
+      case RadialAction.scan:
+        _say('Scanning receipts comes next.');
+      case RadialAction.kira:
+        _say(
+          tier.paid
+              ? 'Kira & Docs comes next.'
+              : 'Reading documents comes next.',
+        );
     }
-    // The sheets the other items open are the next steps of the plan.
-    _say(switch (picked) {
-      RadialAction.scan => 'Scanning receipts comes next.',
-      RadialAction.income => 'Adding income comes next.',
-      RadialAction.kira =>
-        tier.paid ? 'Kira & Docs comes next.' : 'Reading documents comes next.',
-      RadialAction.outflow => '',
-    });
   }
 
   @override

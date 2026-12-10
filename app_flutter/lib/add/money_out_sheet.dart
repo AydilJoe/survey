@@ -12,6 +12,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
+import 'sheet_parts.dart';
 
 /// How the sheet closed.
 sealed class MoneyOutOutcome {
@@ -48,14 +49,9 @@ Future<MoneyOutOutcome?> showMoneyOutSheet(
   MoneyOutType type = MoneyOutType.expense,
   String? date,
 }) {
-  return showModalBottomSheet<MoneyOutOutcome>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: DuitfulColors.tint(const Color(0xFF181411), 0.42),
-    builder: (_) =>
-        MoneyOutSheet(state: state, now: now, type: type, date: date),
+  return showDuitfulSheet<MoneyOutOutcome>(
+    context,
+    (_) => MoneyOutSheet(state: state, now: now, type: type, date: date),
   );
 }
 
@@ -174,87 +170,57 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final insets = MediaQuery.viewInsetsOf(context).bottom;
     final chips = _type == MoneyOutType.expense
         ? moneyOutRecentChips(_st, widget.now.millisecondsSinceEpoch)
         : const <RecentChip>[];
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: insets),
-      child: Container(
-        key: const Key('money-out-sheet'),
-        constraints: const BoxConstraints(maxWidth: 460),
-        margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: DuitfulRadii.mdAll,
-          border: Border.all(color: c.line, width: hairline),
+    return SheetFrame(
+      key: const Key('money-out-sheet'),
+      title: moneyOutTitle(_st),
+      closeKey: const Key('money-out-close'),
+      children: [
+        _pills(c),
+        const SizedBox(height: 12),
+        AmountField(
+          fieldKey: const Key('money-out-amount'),
+          controller: _amount,
+          focusNode: _amountFocus,
+          currency: widget.state.currency,
+          error: _amountError,
+          onSubmitted: _save,
+          onChanged: () {
+            if (_amountError != null) setState(() => _amountError = null);
+          },
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _head(c),
-              const SizedBox(height: 10),
-              _pills(c),
-              const SizedBox(height: 12),
-              _amountField(c),
-              const SizedBox(height: 8),
-              _quickAmounts(c),
-              if (chips.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                _recent(c, chips),
-              ],
-              const SizedBox(height: 6),
-              _moreToggle(c),
-              if (_more) _details(c),
-              if (_needFirst != null) _needFirstRow(c, _needFirst!),
-              const SizedBox(height: 10),
-              DuitfulButton(
-                key: const Key('money-out-save'),
-                label: _type.submitLabel,
-                big: true,
-                onPressed: _save,
-              ),
-            ],
+        const SizedBox(height: 8),
+        _quickAmounts(c),
+        if (chips.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _recent(c, chips),
+        ],
+        const SizedBox(height: 6),
+        MoreToggle(
+          key: const Key('money-out-more'),
+          open: _more,
+          label: moneyOutMoreLabel(
+            _st,
+            open: _more,
+            wallet: moneyOutShowsWallets(_st) ? _wallet : '',
           ),
+          onTap: () => setState(() => _more = !_more),
         ),
-      ),
+        if (_more) _details(c),
+        if (_needFirst != null) _needFirstRow(c, _needFirst!),
+        const SizedBox(height: 10),
+        DuitfulButton(
+          key: const Key('money-out-save'),
+          label: _type.submitLabel,
+          big: true,
+          onPressed: _save,
+        ),
+      ],
     );
   }
-
-  Widget _head(DuitfulColors c) => Row(
-    children: [
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            moneyOutTitle(_st),
-            style: DuitfulType.title(c).copyWith(fontSize: 17.6),
-          ),
-        ),
-      ),
-      Semantics(
-        button: true,
-        label: 'Close',
-        excludeSemantics: true,
-        child: Pressable(
-          key: const Key('money-out-close'),
-          onTap: () => Navigator.of(context).pop(),
-          scale: 0.94,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Center(
-              child: GlyphIcon(Glyph.close, size: 20, color: c.ink2),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
 
   Widget _pills(DuitfulColors c) {
     Widget pill(
@@ -368,74 +334,6 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
     );
   }
 
-  InputDecoration _box(DuitfulColors c, {String? hint, String? error}) =>
-      InputDecoration(
-        hintText: hint,
-        errorText: error,
-        hintStyle: DuitfulType.body(c, size: 15.2).copyWith(color: c.muted),
-        isDense: true,
-        filled: true,
-        fillColor: c.bg,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: DuitfulRadii.smAll,
-          borderSide: BorderSide(color: c.line, width: hairline),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: DuitfulRadii.smAll,
-          borderSide: BorderSide(color: c.line, width: hairline),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: DuitfulRadii.smAll,
-          borderSide: BorderSide(color: c.brandInk, width: 2),
-        ),
-      );
-
-  Widget _label(DuitfulColors c, String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 4.8),
-    child: Text(
-      text,
-      style: DuitfulType.label(
-        c,
-        size: 12.8,
-        weight: FontWeight.w500,
-        color: c.ink2,
-      ),
-    ),
-  );
-
-  Widget _amountField(DuitfulColors c) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _label(c, 'Amount (${widget.state.currency})'),
-      TextField(
-        key: const Key('money-out-amount'),
-        controller: _amount,
-        focusNode: _amountFocus,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'^\d{0,9}(\.\d{0,2})?')),
-        ],
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _save(),
-        onChanged: (_) {
-          if (_amountError != null) setState(() => _amountError = null);
-        },
-        style: DuitfulType.figure(c, size: 24, weight: FontWeight.w500),
-        decoration: _box(c, hint: '0.00', error: _amountError).copyWith(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 15.2,
-            vertical: 14.4,
-          ),
-        ),
-      ),
-    ],
-  );
-
   Widget _quickAmounts(DuitfulColors c) => Wrap(
     spacing: 5.6,
     runSpacing: 5.6,
@@ -487,7 +385,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
   Widget _recent(DuitfulColors c, List<RecentChip> chips) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _label(c, 'Recent'),
+      const FieldLabel('Recent'),
       Wrap(
         spacing: 6.4,
         runSpacing: 6.4,
@@ -561,196 +459,84 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
     ],
   );
 
-  Widget _moreToggle(DuitfulColors c) {
-    final label = moneyOutMoreLabel(
-      _st,
-      open: _more,
-      wallet: moneyOutShowsWallets(_st) ? _wallet : '',
-    );
-    return Semantics(
-      button: true,
-      expanded: _more,
-      label: label,
-      excludeSemantics: true,
-      child: Pressable(
-        key: const Key('money-out-more'),
-        onTap: () => setState(() => _more = !_more),
-        child: SizedBox(
-          height: 44,
-          child: Row(
-            children: [
-              AnimatedRotation(
-                turns: _more ? 0.5 : 0,
-                duration: const Duration(milliseconds: 150),
-                child: Text('▾', style: DuitfulType.label(c, color: c.ink2)),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: DuitfulType.label(
-                    c,
-                    size: 13.6,
-                    weight: FontWeight.w500,
-                    color: c.ink2,
-                  ),
-                ),
-              ),
-            ],
+  Widget _details(DuitfulColors c) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LabelledField(
+          label: 'Date',
+          child: PickerField(
+            key: const Key('money-out-date'),
+            label: 'Date',
+            text: dayLabel(_date),
+            onTap: _pickDate,
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _select(
-    DuitfulColors c,
-    String key,
-    String value,
-    List<Choice> options,
-    ValueChanged<String> onChanged,
-  ) {
-    final safe = options.any((o) => o.value == value)
-        ? value
-        : options.first.value;
-    return DropdownButtonFormField<String>(
-      key: Key(key),
-      initialValue: safe,
-      isExpanded: true,
-      decoration: _box(c),
-      style: DuitfulType.body(c, size: 15.2),
-      dropdownColor: c.card,
-      items: [
-        for (final o in options)
-          DropdownMenuItem(
-            value: o.value,
-            child: Text(o.text, overflow: TextOverflow.ellipsis),
-          ),
-      ],
-      onChanged: (v) => onChanged(v ?? ''),
-    );
-  }
-
-  Widget _details(DuitfulColors c) {
-    final targets = moneyOutTargets(_st, _type);
-    final fields = <Widget>[
-      // Date
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _label(c, 'Date'),
-          Semantics(
-            button: true,
-            label: 'Date, ${_dateLabel(_date)}',
-            excludeSemantics: true,
-            child: Pressable(
-              key: const Key('money-out-date'),
-              onTap: _pickDate,
-              child: InputDecorator(
-                decoration: _box(c),
-                child: Text(
-                  _dateLabel(_date),
-                  style: DuitfulType.body(c, size: 15.2),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      if (_type != MoneyOutType.expense)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _label(c, moneyOutTargetLabel(_type)),
-            _select(
-              c,
-              'money-out-target-${_type.name}',
-              _target,
-              targets,
-              (v) => setState(() {
+        if (_type != MoneyOutType.expense)
+          LabelledField(
+            label: moneyOutTargetLabel(_type),
+            child: ChoiceField(
+              key: Key('money-out-target-${_type.name}'),
+              value: _target,
+              options: moneyOutTargets(_st, _type),
+              onChanged: (v) => setState(() {
                 _target = v;
                 _needFirst = null;
               }),
             ),
-          ],
-        ),
-      if (_type == MoneyOutType.expense)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _label(c, 'Category'),
-            _CategoryField(
+          ),
+        if (_type == MoneyOutType.expense)
+          LabelledField(
+            label: 'Category',
+            child: _CategoryField(
               controller: _category,
               options: moneyOutCategories(_st),
-              decoration: _box(c, hint: 'Food, Transport…'),
+              decoration: fieldBox(c, hint: 'Food, Transport…'),
             ),
-          ],
-        ),
-      if (moneyOutShowsCards(_st, _type))
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _label(c, 'Paid with'),
-            _select(
-              c,
-              'money-out-card',
-              _card,
-              moneyOutCards(_st),
-              (v) => setState(() => _card = v),
+          ),
+        if (moneyOutShowsCards(_st, _type))
+          LabelledField(
+            label: 'Paid with',
+            child: ChoiceField(
+              key: const Key('money-out-card'),
+              value: _card,
+              options: moneyOutCards(_st),
+              onChanged: (v) => setState(() => _card = v),
             ),
-          ],
-        ),
-      if (moneyOutShowsWallets(_st))
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _label(c, 'Wallet'),
-            _select(
-              c,
-              'money-out-wallet',
-              _wallet,
-              moneyOutWallets(_st, _wallet),
-              (v) => setState(() => _wallet = v),
+          ),
+        if (moneyOutShowsWallets(_st))
+          LabelledField(
+            label: 'Wallet',
+            child: ChoiceField(
+              key: const Key('money-out-wallet'),
+              value: _wallet,
+              options: moneyOutWallets(_st, _wallet),
+              onChanged: (v) => setState(() => _wallet = v),
             ),
-          ],
-        ),
-      if (moneyOutShowsPools(_st, _type))
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _label(c, 'Budget pool'),
-            _select(
-              c,
-              'money-out-pool',
-              _pool,
-              moneyOutPools(_st),
-              (v) => setState(() {
+          ),
+        if (moneyOutShowsPools(_st, _type))
+          LabelledField(
+            label: 'Budget pool',
+            child: ChoiceField(
+              key: const Key('money-out-pool'),
+              value: _pool,
+              options: moneyOutPools(_st),
+              onChanged: (v) => setState(() {
                 _pool = v;
                 _poolPicked = true;
               }),
             ),
-          ],
-        ),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _label(c, 'Note (optional)'),
-          TextField(
+          ),
+        LabelledField(
+          label: 'Note (optional)',
+          child: TextField(
             key: const Key('money-out-note'),
             controller: _note,
             textCapitalization: TextCapitalization.sentences,
             style: DuitfulType.body(c, size: 15.2),
-            decoration: _box(c, hint: 'Lunch at mamak'),
+            decoration: fieldBox(c, hint: 'Lunch at mamak'),
           ),
-        ],
-      ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final f in fields)
-          Padding(padding: const EdgeInsets.only(bottom: 9.6), child: f),
+        ),
       ],
     );
   }
@@ -779,28 +565,6 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
       ],
     ),
   );
-}
-
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-/// "10 Dec 2026".
-String _dateLabel(String iso) {
-  final d = DateTime.tryParse(iso);
-  if (d == null) return iso;
-  return '${d.day} ${_months[d.month - 1]} ${d.year}';
 }
 
 /// Category: type anything, or pick one used before (the web's datalist).

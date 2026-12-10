@@ -263,7 +263,7 @@ void main() {
     ) async {
       await pumpApp(tester);
       for (final (k, msg) in [
-        ('income', 'Adding income comes next.'),
+        ('scan', 'Scanning receipts comes next.'),
         ('kira', 'Reading documents comes next.'),
       ]) {
         await openRadial(tester);
