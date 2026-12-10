@@ -131,13 +131,6 @@ void main() {
     expect(find.byKey(const Key('home-hero')).hitTestable(), findsOneWidget);
   });
 
-  testWidgets('the bubble says adding comes next', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('kira-bubble')));
-    await tester.pump();
-    expect(find.text('Adding entries comes next.'), findsOneWidget);
-  });
-
   testWidgets('tabs and the bubble are labelled for screen readers', (
     tester,
   ) async {

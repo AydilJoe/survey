@@ -1,12 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/glance.dart';
 import '../data/state.dart';
+import '../data/tier.dart';
 import '../home/home_screen.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/ledger_card.dart';
 import 'bottom_bar.dart';
+import 'radial.dart';
 
 /// The four tabs behind the bottom bar. Only Home is built so far; the
 /// others say what comes next (docs/flutter-plan.md has the order).
@@ -25,10 +28,41 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   AppTab _tab = AppTab.home;
+  final _bubbleKey = GlobalKey();
+
+  DateTime get _now => widget.now ?? DateTime.now();
+
+  /// A tap on the bubble: a light tick, then the four bubbles fan out.
+  Future<void> _openRadial() async {
+    HapticFeedback.lightImpact();
+    final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final now = _now;
+    final tier = widget.state.tier(now);
+    final picked = await showRadialMenu(
+      context,
+      bubble: rect,
+      tier: tier,
+      quota: widget.state.quota(now),
+    );
+    if (!mounted || picked == null) return;
+    // The sheets each item opens are the next steps of the plan.
+    final what = switch (picked) {
+      RadialAction.scan => 'Scanning receipts comes next.',
+      RadialAction.outflow => 'Adding spending comes next.',
+      RadialAction.income => 'Adding income comes next.',
+      RadialAction.kira =>
+        tier.paid ? 'Kira & Docs comes next.' : 'Reading documents comes next.',
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(what)));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final now = widget.now ?? DateTime.now();
+    final now = _now;
     final glance = HomeGlance.fromState(widget.state, now);
     return Scaffold(
       extendBody: true,
@@ -44,11 +78,9 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: DuitfulBottomBar(
         current: _tab,
         onTab: (t) => setState(() => _tab = t),
-        onBubble: () => ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('Adding entries comes next.')),
-          ),
+        onBubble: _openRadial,
+        bubbleKey: _bubbleKey,
+        bubbleLabel: widget.state.tier(now).paid ? 'Kira: add or ask' : 'Add',
       ),
     );
   }

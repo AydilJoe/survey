@@ -3,7 +3,20 @@ import 'package:material_ui/material_ui.dart';
 /// The web app's inline SVG icons, drawn from the same 24×24 paths
 /// (`app/index.html`), stroke 1.8, round caps and joins. Drawing them keeps
 /// the look without an SVG package.
-enum Glyph { home, monthly, debts, savings, wallet, plus }
+enum Glyph {
+  home,
+  monthly,
+  debts,
+  savings,
+  wallet,
+  plus,
+  scan,
+  moneyOut,
+  moneyIn,
+  sparkle,
+  docs,
+  close,
+}
 
 class GlyphIcon extends StatelessWidget {
   const GlyphIcon(
@@ -104,6 +117,96 @@ class _GlyphPainter extends CustomPainter {
       case Glyph.plus:
         canvas.drawLine(const Offset(12, 5), const Offset(12, 19), line);
         canvas.drawLine(const Offset(5, 12), const Offset(19, 12), line);
+      case Glyph.scan:
+        // M4 7V5a1 1 0 011-1h3l1.5-2h5L16 4h3a1 1 0 011 1v13a1 1 0 01-1 1H5
+        // a1 1 0 01-1-1V7z, circle 12,13 r4
+        const r1 = Radius.circular(1);
+        final p = Path()
+          ..moveTo(4, 7)
+          ..lineTo(4, 5)
+          ..arcToPoint(const Offset(5, 4), radius: r1)
+          ..lineTo(8, 4)
+          ..lineTo(9.5, 2)
+          ..lineTo(14.5, 2)
+          ..lineTo(16, 4)
+          ..lineTo(19, 4)
+          ..arcToPoint(const Offset(20, 5), radius: r1)
+          ..lineTo(20, 18)
+          ..arcToPoint(const Offset(19, 19), radius: r1)
+          ..lineTo(5, 19)
+          ..arcToPoint(const Offset(4, 18), radius: r1)
+          ..close();
+        canvas.drawPath(p, line);
+        canvas.drawCircle(const Offset(12, 13), 4, line);
+      case Glyph.moneyOut:
+        // M7 17L17 7M9 7h8v8
+        canvas.drawLine(const Offset(7, 17), const Offset(17, 7), line);
+        canvas.drawPath(
+          Path()
+            ..moveTo(9, 7)
+            ..lineTo(17, 7)
+            ..lineTo(17, 15),
+          line,
+        );
+      case Glyph.moneyIn:
+        // M17 7L7 17M15 17H7V9
+        canvas.drawLine(const Offset(17, 7), const Offset(7, 17), line);
+        canvas.drawPath(
+          Path()
+            ..moveTo(15, 17)
+            ..lineTo(7, 17)
+            ..lineTo(7, 9),
+          line,
+        );
+      case Glyph.sparkle:
+        final big = Path()
+          ..moveTo(12, 3)
+          ..lineTo(13.9, 8.1)
+          ..lineTo(19, 10)
+          ..lineTo(13.9, 11.9)
+          ..lineTo(12, 17)
+          ..lineTo(10.1, 11.9)
+          ..lineTo(5, 10)
+          ..lineTo(10.1, 8.1)
+          ..close();
+        final small = Path()
+          ..moveTo(18.5, 16)
+          ..lineTo(19.4, 18.1)
+          ..lineTo(21.5, 19)
+          ..lineTo(19.4, 19.9)
+          ..lineTo(18.5, 22)
+          ..lineTo(17.6, 19.9)
+          ..lineTo(15.5, 19)
+          ..lineTo(17.6, 18.1)
+          ..close();
+        canvas.drawPath(big, line);
+        canvas.drawPath(small, line);
+      case Glyph.docs:
+        // M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z
+        // M14 3v5h5M9 13h6M9 17h4
+        final p = Path()
+          ..moveTo(14, 3)
+          ..lineTo(7, 3)
+          ..arcToPoint(const Offset(5, 5), radius: r2, clockwise: false)
+          ..lineTo(5, 19)
+          ..arcToPoint(const Offset(7, 21), radius: r2, clockwise: false)
+          ..lineTo(17, 21)
+          ..arcToPoint(const Offset(19, 19), radius: r2, clockwise: false)
+          ..lineTo(19, 8)
+          ..close();
+        canvas.drawPath(p, line);
+        canvas.drawPath(
+          Path()
+            ..moveTo(14, 3)
+            ..lineTo(14, 8)
+            ..lineTo(19, 8),
+          line,
+        );
+        canvas.drawLine(const Offset(9, 13), const Offset(15, 13), line);
+        canvas.drawLine(const Offset(9, 17), const Offset(13, 17), line);
+      case Glyph.close:
+        canvas.drawLine(const Offset(6, 6), const Offset(18, 18), line);
+        canvas.drawLine(const Offset(18, 6), const Offset(6, 18), line);
     }
   }
 

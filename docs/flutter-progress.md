@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 27 %**
+**Done: 29 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -17,7 +17,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Home drawn from real data |
 | ✅ | 5 | Storage on the phone, lock screen, passcode, open mode, fingerprint / face, auto-lock, reset |
 | ✅ | 4 | CSV import and export, same file as the web app (the Settings buttons that pick and share the file come with Settings) |
-|    | 2 | Bubble and the four-bubble radial |
+| ✅ | 2 | Bubble and the four-bubble radial (Kira / Docs by tier, the AI+ meter; Kira's face on the bubble, the bloop and hold to talk come with Kira and voice; the side layout comes with the rail) |
 |    | 4 | Money out sheet: spend, pay debt, to savings |
 |    | 2 | Income sheet |
 |    | 4 | Monthly tab: income, bills, copy last month |

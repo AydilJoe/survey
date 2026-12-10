@@ -33,11 +33,19 @@ class DuitfulBottomBar extends StatelessWidget {
     required this.current,
     required this.onTab,
     required this.onBubble,
+    this.bubbleKey,
+    this.bubbleLabel = 'Add',
   });
 
   final AppTab current;
   final ValueChanged<AppTab> onTab;
   final VoidCallback onBubble;
+
+  /// Finds the bubble on screen, so the radial comes out of it.
+  final GlobalKey? bubbleKey;
+
+  /// "Kira: add or ask" with Kira, "Add" on Free.
+  final String bubbleLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +95,13 @@ class DuitfulBottomBar extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            child: Center(child: JellyBubble(onTap: onBubble)),
+            child: Center(
+              child: JellyBubble(
+                key: bubbleKey,
+                onTap: onBubble,
+                label: bubbleLabel,
+              ),
+            ),
           ),
         ],
       ),
@@ -156,9 +170,10 @@ class _Tab extends StatelessWidget {
 /// The middle Jelly Bubble, Free look: a crisp + in a dark glossy capsule,
 /// cut from the bar by a 4px stage ring. The one way to add or ask.
 class JellyBubble extends StatelessWidget {
-  const JellyBubble({super.key, required this.onTap});
+  const JellyBubble({super.key, required this.onTap, this.label = 'Add'});
 
   final VoidCallback onTap;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +191,7 @@ class JellyBubble extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Add',
+      label: label,
       onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
