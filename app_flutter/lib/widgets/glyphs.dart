@@ -16,6 +16,8 @@ enum Glyph {
   sparkle,
   docs,
   close,
+  tag,
+  split,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -207,6 +209,36 @@ class _GlyphPainter extends CustomPainter {
       case Glyph.close:
         canvas.drawLine(const Offset(6, 6), const Offset(18, 18), line);
         canvas.drawLine(const Offset(18, 6), const Offset(6, 18), line);
+      case Glyph.tag:
+        // M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z
+        final p = Path()
+          ..moveTo(20.6, 13.4)
+          ..lineTo(13.4, 20.6)
+          ..arcToPoint(const Offset(10.6, 20.6), radius: r2)
+          ..lineTo(3, 13)
+          ..lineTo(3, 3)
+          ..lineTo(13, 3)
+          ..lineTo(20.6, 10.6)
+          ..arcToPoint(const Offset(20.6, 13.4), radius: r2)
+          ..close();
+        canvas.drawPath(p, line);
+        canvas.drawCircle(const Offset(8, 8), 1.5, line);
+      case Glyph.split:
+        // M7 7h11l-3-3M17 17H6l3 3
+        canvas.drawPath(
+          Path()
+            ..moveTo(7, 7)
+            ..lineTo(18, 7)
+            ..lineTo(15, 4),
+          line,
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(17, 17)
+            ..lineTo(6, 17)
+            ..lineTo(9, 20),
+          line,
+        );
     }
   }
 

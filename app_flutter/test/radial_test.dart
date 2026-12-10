@@ -263,7 +263,6 @@ void main() {
     ) async {
       await pumpApp(tester);
       for (final (k, msg) in [
-        ('outflow', 'Adding spending comes next.'),
         ('income', 'Adding income comes next.'),
         ('kira', 'Reading documents comes next.'),
       ]) {

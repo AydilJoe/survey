@@ -407,3 +407,16 @@ String portfolioTerm(List<Json> debts, String key) =>
     debtTerms[portfolioVoice(debts)]![key] ??
     debtTerms['conventional']![key] ??
     '';
+
+/// snapshotCurrentMinSum (script.js, run on every render): keep this month's
+/// minimum payments in `monthlyMinSums`, so paying a debt off later in the
+/// month doesn't rewrite what the month owed. A zero never overwrites an
+/// earlier figure. The next save keeps it.
+void snapshotCurrentMinSum(DuitfulState s, DateTime now) {
+  final m = monthIso(now);
+  final cur = debtTotals(s.debts).minSum;
+  final mins = s.monthlyMinSums;
+  if (cur > 0 || mins[m] == null) {
+    mins[m] = cur == cur.truncateToDouble() ? cur.toInt() : cur;
+  }
+}

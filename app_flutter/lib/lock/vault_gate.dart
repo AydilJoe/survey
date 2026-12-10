@@ -110,7 +110,7 @@ class _VaultGateState extends State<VaultGate> {
         final v = widget.vault;
         if (v.mode != LockMode.open) return LockScreen(vault: v);
         WidgetsBinding.instance.addPostFrameCallback((_) => _maybeOffer());
-        return AppShell(state: v.state, now: widget.now);
+        return AppShell(state: v.state, now: widget.now, onChanged: v.save);
       },
     );
   }

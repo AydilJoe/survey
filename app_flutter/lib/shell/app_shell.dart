@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../add/money_out_sheet.dart';
 import '../data/glance.dart';
+import '../data/money_out.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
+import '../data/upkeep.dart';
 import '../home/home_screen.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -14,13 +17,16 @@ import 'radial.dart';
 /// The four tabs behind the bottom bar. Only Home is built so far; the
 /// others say what comes next (docs/flutter-plan.md has the order).
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.state, this.now});
+  const AppShell({super.key, required this.state, this.now, this.onChanged});
 
   /// The open vault.
   final DuitfulState state;
 
   /// Fixed "now" for tests; the real clock otherwise.
   final DateTime? now;
+
+  /// Saves the vault after the state changed (VaultController.save).
+  final Future<void> Function()? onChanged;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -31,6 +37,56 @@ class _AppShellState extends State<AppShell> {
   final _bubbleKey = GlobalKey();
 
   DateTime get _now => widget.now ?? DateTime.now();
+
+  /// The date the last Money out was saved on: the next sheet starts there,
+  /// as the web form keeps its date after Add.
+  String? _lastDate;
+
+  @override
+  void initState() {
+    super.initState();
+    // renderAll's upkeep when the vault opens; the next save keeps it.
+    renderUpkeep(widget.state, _now);
+  }
+
+  /// After a change: the render upkeep, a save, and a repaint.
+  void _changed() {
+    renderUpkeep(widget.state, _now);
+    widget.onChanged?.call();
+    setState(() {});
+  }
+
+  void _say(String text, {SnackBarAction? action}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text), action: action));
+  }
+
+  Future<void> _openMoneyOut(MoneyOutType type) async {
+    final out = await showMoneyOutSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      type: type,
+      date: _lastDate,
+    );
+    if (!mounted || out == null) return;
+    switch (out) {
+      case MoneyOutDone():
+        _lastDate = out.date;
+        HapticFeedback.lightImpact();
+        _changed();
+        _say(out.saved.toast);
+      case MoneyOutSplit():
+        _say('Splitting bills comes next.');
+      case MoneyOutGoAdd():
+        setState(
+          () => _tab = out.type == MoneyOutType.debt
+              ? AppTab.debts
+              : AppTab.savings,
+        );
+    }
+  }
 
   /// A tap on the bubble: a light tick, then the four bubbles fan out.
   Future<void> _openRadial() async {
@@ -47,17 +103,18 @@ class _AppShellState extends State<AppShell> {
       quota: widget.state.quota(now),
     );
     if (!mounted || picked == null) return;
-    // The sheets each item opens are the next steps of the plan.
-    final what = switch (picked) {
+    if (picked == RadialAction.outflow) {
+      await _openMoneyOut(MoneyOutType.expense);
+      return;
+    }
+    // The sheets the other items open are the next steps of the plan.
+    _say(switch (picked) {
       RadialAction.scan => 'Scanning receipts comes next.',
-      RadialAction.outflow => 'Adding spending comes next.',
       RadialAction.income => 'Adding income comes next.',
       RadialAction.kira =>
         tier.paid ? 'Kira & Docs comes next.' : 'Reading documents comes next.',
-    };
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(what)));
+      RadialAction.outflow => '',
+    });
   }
 
   @override
