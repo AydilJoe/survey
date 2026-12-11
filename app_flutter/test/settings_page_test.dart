@@ -8,6 +8,7 @@ import 'package:duitful/data/vault_crypto.dart';
 import 'package:duitful/lock/restore.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/settings/settings_page.dart';
+import 'package:duitful/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -242,6 +243,26 @@ void main() {
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(app.themeMode, ThemeMode.dark);
       expect(await store.get(kThemeKey), 'dark');
+    });
+
+    testWidgets('Pastel and Ocean are light themes of their own', (
+      tester,
+    ) async {
+      final v = await openSettings(tester);
+      await tapAndWait(tester, find.byKey(const Key('theme-pastel')));
+      var app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.light);
+      expect(
+        app.theme!.extension<DuitfulColors>()!.card,
+        DuitfulColors.pastel.card,
+      );
+      await tapAndWait(tester, find.byKey(const Key('theme-ocean')));
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(
+        app.theme!.extension<DuitfulColors>()!.primary,
+        DuitfulColors.ocean.primary,
+      );
+      expect(v.theme, ThemeChoice.ocean);
     });
 
     testWidgets('Clear all data takes the passcode', (tester) async {

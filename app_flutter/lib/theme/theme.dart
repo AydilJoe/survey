@@ -81,10 +81,13 @@ abstract final class DuitfulType {
   );
 }
 
-ThemeData buildDuitfulTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark
-      ? DuitfulColors.dark
-      : DuitfulColors.light;
+/// [colors] picks a light palette other than the default (Pastel, Ocean).
+ThemeData buildDuitfulTheme(Brightness brightness, {DuitfulColors? colors}) {
+  final c =
+      colors ??
+      (brightness == Brightness.dark
+          ? DuitfulColors.dark
+          : DuitfulColors.light);
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.primary,

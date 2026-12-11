@@ -123,6 +123,52 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
     border: Color(0x24FFFFFF), // rgba(255, 255, 255, 0.14)
   );
 
+  /// Pastel (`html[data-theme="pastel"]`): peach sheets, cocoa ink, deep
+  /// coral. Nunito and the puffy cards come later.
+  static const pastel = DuitfulColors(
+    stage: Color(0xFFF8E3CF),
+    bg: Color(0xFFFCECDC),
+    card: Color(0xFFFDE3D1),
+    cardStrong: Color(0xFFFCD7BF),
+    cardSoft: Color(0xFFFFF2E7),
+    text: Color(0xFF3D2B1F),
+    ink2: Color(0xFF5E4535),
+    muted: Color(0xFF77553F),
+    primary: Color(0xFF9C4325),
+    brand: Color(0xFFEC8A5E),
+    brandInk: Color(0xFFA3461F),
+    accent: Color(0xFF7C9F6D),
+    accent3: Color(0xFFE2A77A),
+    gain: Color(0xFF2C6A3C),
+    danger: Color(0xFFB02E3A),
+    warn: Color(0xFF8F500C),
+    line: Color(0x173D2B1F), // text 9%
+    border: Color(0x243D2B1F), // text 14%
+  );
+
+  /// Ocean (`html[data-theme="ocean"]`, 1.105.0): soft blues and sea
+  /// greens, the palette only.
+  static const ocean = DuitfulColors(
+    stage: Color(0xFFDCE8F1),
+    bg: Color(0xFFEAF2F8),
+    card: Color(0xFFFBFDFF),
+    cardStrong: Color(0xFFE8F2FA),
+    cardSoft: Color(0xFFF0F6FB),
+    text: Color(0xFF12263A),
+    ink2: Color(0xFF34495E),
+    muted: Color(0xFF4F6780),
+    primary: Color(0xFF1F5F8B),
+    brand: Color(0xFFC8704B),
+    brandInk: Color(0xFFA1502F),
+    accent: Color(0xFF3F8F84),
+    accent3: Color(0xFFD2A76C),
+    gain: Color(0xFF226B45),
+    danger: Color(0xFFB42F3D),
+    warn: Color(0xFF93560F),
+    line: Color(0x1712263A), // text 9%
+    border: Color(0x2412263A), // text 14%
+  );
+
   static DuitfulColors of(BuildContext context) =>
       Theme.of(context).extension<DuitfulColors>()!;
 

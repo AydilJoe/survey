@@ -46,11 +46,14 @@ const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
 const kThemeKey = 'duitful.theme';
 
-/// Settings → Appearance. Pastel and Ocean come with their palettes.
+/// Settings → Appearance (THEME_FORCED in script.js): Pastel and Ocean
+/// are light themes of their own.
 enum ThemeChoice {
   system('System'),
   light('Light'),
-  dark('Dark');
+  dark('Dark'),
+  pastel('Pastel'),
+  ocean('Ocean');
 
   const ThemeChoice(this.label);
   final String label;

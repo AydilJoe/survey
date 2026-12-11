@@ -1,9 +1,45 @@
+import 'dart:io';
+
 import 'package:duitful/theme/theme.dart';
 import 'package:duitful/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  // Pastel and Ocean: read straight from the web's theme blocks.
+  for (final (name, c) in const [
+    ('pastel', DuitfulColors.pastel),
+    ('ocean', DuitfulColors.ocean),
+  ]) {
+    test('$name tokens match app/styles.css', () {
+      final css = File('../app/styles.css').readAsStringSync();
+      final start = css.indexOf('html[data-theme="$name"] {');
+      expect(start, greaterThan(0));
+      final block = css.substring(start, css.indexOf('\n}', start));
+      Color token(String t) {
+        final m = RegExp('--$t:\\s*#([0-9a-fA-F]{6});').firstMatch(block);
+        expect(m, isNotNull, reason: '--$t in $name');
+        return Color(int.parse('FF${m!.group(1)}', radix: 16));
+      }
+
+      expect(c.stage, token('stage'));
+      expect(c.bg, token('bg'));
+      expect(c.card, token('card'));
+      expect(c.cardSoft, token('card-soft'));
+      expect(c.cardStrong, token('glass-bg-strong'));
+      expect(c.text, token('text'));
+      expect(c.muted, token('muted'));
+      expect(c.primary, token('primary'));
+      expect(c.brand, token('brand'));
+      expect(c.brandInk, token('brand-ink'));
+      expect(c.accent, token('accent'));
+      expect(c.accent3, token('accent-3'));
+      expect(c.gain, token('gain'));
+      expect(c.danger, token('danger'));
+      expect(c.warn, token('warn'));
+    });
+  }
+
   test('light tokens match app/styles.css', () {
     const c = DuitfulColors.light;
     expect(

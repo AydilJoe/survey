@@ -12,6 +12,7 @@ import 'data/local_store.dart';
 import 'data/vault.dart';
 import 'lock/vault_gate.dart';
 import 'theme/theme.dart';
+import 'theme/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -88,10 +89,19 @@ class DuitfulApp extends StatelessWidget {
       builder: (context, home) => MaterialApp(
         title: 'Duitful',
         debugShowCheckedModeBanner: false,
-        theme: buildDuitfulTheme(Brightness.light),
+        theme: buildDuitfulTheme(
+          Brightness.light,
+          colors: switch (vault.theme) {
+            ThemeChoice.pastel => DuitfulColors.pastel,
+            ThemeChoice.ocean => DuitfulColors.ocean,
+            _ => null,
+          },
+        ),
         darkTheme: buildDuitfulTheme(Brightness.dark),
         themeMode: switch (vault.theme) {
-          ThemeChoice.light => ThemeMode.light,
+          ThemeChoice.light ||
+          ThemeChoice.pastel ||
+          ThemeChoice.ocean => ThemeMode.light,
           ThemeChoice.dark => ThemeMode.dark,
           ThemeChoice.system => themeMode,
         },
