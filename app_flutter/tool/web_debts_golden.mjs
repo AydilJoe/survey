@@ -15,6 +15,8 @@
 //   edits     the edit dialog per debt kind: what it shows, what changed
 //   deletes   Delete with its toast and Undo
 //   paidOff   the "paid off" sheet's words
+//   bulk      "Pay this month's minimums": the rows, the total, and what
+//             Confirm payments booked
 //   form      the APR presets and the Islamic contracts with their notes
 //
 // test/debts_test.dart requires the Dart port to show the same. Re-run after
@@ -159,6 +161,16 @@ const PAID_OFF = [
   { base: 'noSavings', cleared: ['d-p1', 'd-p2'] },
 ];
 
+// "Pay this month's minimums": `payments` logged first, then rows changed
+// (`uncheck`, `amount`) before Confirm.
+const BULK = [
+  { id: 'cards', base: 'cards', payments: [['d-cimb', 60], ['d-ptptn', 50]] },
+  { id: 'plans', base: 'plans' },
+  { id: 'over', base: 'single', amount: { 'd-one': '9000' } },
+  { id: 'none', base: 'cards', uncheck: ['d-mbb1', 'd-ptptn', 'd-mbb2', 'd-cimb'] },
+  { id: 'empty', base: 'empty' },
+];
+
 const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: repo, stdio: 'ignore' });
 const base = `http://127.0.0.1:${PORT}`;
 try {
@@ -187,7 +199,7 @@ try {
   await p.click('#btn-start-open');
   await p.waitForTimeout(1200);
 
-  const result = await p.evaluate(async ({ VIEWS, STRATEGIES, WINDFALL, ADDS, EDITS, DELETES, PAID_OFF }) => {
+  const result = await p.evaluate(async ({ VIEWS, STRATEGIES, WINDFALL, ADDS, EDITS, DELETES, PAID_OFF, BULK }) => {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     const tick = () => new Promise((r) => setTimeout(r, 0));
     const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
@@ -413,15 +425,60 @@ try {
       document.getElementById('debt-paid-dialog').close();
     }
 
-    return { views, windfall, form, adds, edits, deletes, paidOff };
-  }, { VIEWS, STRATEGIES, WINDFALL, ADDS, EDITS, DELETES, PAID_OFF });
+    const bulk = [];
+    for (const c of BULK) {
+      await load(VIEWS[c.base], 'avalanche');
+      for (const [debtId, amount] of c.payments || []) {
+        state.dailyExpenses.push({ id: `p-${debtId}`, kind: 'debt', debtId, amount, date: '2026-12-02', note: '' });
+      }
+      renderAll();
+      await tick();
+      clearToast();
+      openBulkDebtPayDialog();
+      const rowEls = () => [...document.querySelectorAll('#bulk-debt-rows .bulk-debt-row')];
+      for (const row of rowEls()) {
+        const id = row.dataset.debtId;
+        if ((c.uncheck || []).includes(id)) {
+          const cb = row.querySelector("input[name='row-checked']");
+          cb.checked = false;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (c.amount && c.amount[id] != null) {
+          const a = row.querySelector('[data-row-amount]');
+          a.value = c.amount[id];
+          a.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      const shown = {
+        date: document.getElementById('bulk-debt-default-date').value,
+        empty: text(document.querySelector('#bulk-debt-rows .empty-state')) || null,
+        rows: rowEls().map((row) => ({
+          id: row.dataset.debtId,
+          name: text(row.querySelector('div > div')),
+          label: text(row.querySelector('.row-meta')),
+          checked: row.querySelector("input[name='row-checked']").checked,
+          disabled: row.querySelector("input[name='row-checked']").disabled,
+          amount: row.querySelector('[data-row-amount]').value,
+          aria: row.querySelector('[data-row-amount]').getAttribute('aria-label'),
+        })),
+        total: text(document.getElementById('bulk-debt-total')),
+      };
+      const from = JSON.stringify(state);
+      noRender(() => document.getElementById('btn-bulk-debt-confirm').click());
+      const notice = document.getElementById('toast');
+      bulk.push({ ...c, shown, changed: changedFrom(from), toast: toastOf(), notify: notice && notice._toast ? notice._toast.message : null });
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    }
+
+    return { views, windfall, form, adds, edits, deletes, paidOff, bulk };
+  }, { VIEWS, STRATEGIES, WINDFALL, ADDS, EDITS, DELETES, PAID_OFF, BULK });
 
   if (errors.length) throw new Error(`page errors:\n${errors.join('\n')}`);
   mkdirSync(out, { recursive: true });
   writeFileSync(path.join(out, 'debts.json'), `${JSON.stringify(result, null, 1)}\n`);
   const n = Object.keys(result.views).length;
   console.log(`debts.json: ${n} vaults × ${STRATEGIES.length} strategies, ${result.windfall.length} windfall cases, ` +
-    `${result.adds.length} adds, ${result.edits.length} edits, ${result.deletes.length} deletes, ${result.paidOff.length} paid-off sheets`);
+    `${result.adds.length} adds, ${result.edits.length} edits, ${result.deletes.length} deletes, ${result.paidOff.length} paid-off sheets, ${result.bulk.length} bulk pays`);
   await b.close();
 } finally {
   server.kill();

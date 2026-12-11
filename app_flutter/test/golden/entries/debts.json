@@ -5570,5 +5570,407 @@
    ],
    "done": "Celebrate"
   }
+ ],
+ "bulk": [
+  {
+   "id": "cards",
+   "base": "cards",
+   "payments": [
+    [
+     "d-cimb",
+     60
+    ],
+    [
+     "d-ptptn",
+     50
+    ]
+   ],
+   "shown": {
+    "date": "2026-12-10",
+    "empty": null,
+    "rows": [
+     {
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "label": "Balance after: RM 4,050.00",
+      "checked": true,
+      "disabled": false,
+      "amount": "150.00",
+      "aria": "Payment for Maybank"
+     },
+     {
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "label": "RM 150.00 still due (you've paid RM 50.00 this month)",
+      "checked": true,
+      "disabled": false,
+      "amount": "150.00",
+      "aria": "Payment for PTPTN"
+     },
+     {
+      "id": "d-mbb2",
+      "name": "maybank",
+      "label": "Balance after: RM 1,710.00",
+      "checked": true,
+      "disabled": false,
+      "amount": "90.00",
+      "aria": "Payment for maybank "
+     },
+     {
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "label": "✓ already paid this month",
+      "checked": false,
+      "disabled": true,
+      "amount": "0.00",
+      "aria": "Payment for CIMB card"
+     }
+    ],
+    "total": "Total: RM 390.00 in 3 entries"
+   },
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "balance": 4050,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 12
+     },
+     {
+      "kind": "standard",
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 9650,
+      "apr": 1,
+      "minPayment": 200,
+      "dueDay": 28
+     },
+     {
+      "kind": "standard",
+      "id": "d-mbb2",
+      "name": "maybank ",
+      "balance": 1710,
+      "apr": 15,
+      "minPayment": 90,
+      "dueDay": 10
+     },
+     {
+      "kind": "standard",
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "balance": 650,
+      "apr": 17,
+      "minPayment": 60,
+      "dueDay": 1
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "p-d-cimb",
+      "kind": "debt",
+      "debtId": "d-cimb",
+      "amount": 60,
+      "date": "2026-12-02",
+      "note": ""
+     },
+     {
+      "id": "p-d-ptptn",
+      "kind": "debt",
+      "debtId": "d-ptptn",
+      "amount": 50,
+      "date": "2026-12-02",
+      "note": ""
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000108",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 150,
+      "debtId": "d-mbb1",
+      "debtName": "Maybank",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "note": ""
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000109",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 150,
+      "debtId": "d-ptptn",
+      "debtName": "PTPTN",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "note": ""
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000110",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 90,
+      "debtId": "d-mbb2",
+      "debtName": "maybank ",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "note": ""
+     }
+    ]
+   },
+   "toast": null,
+   "notify": null
+  },
+  {
+   "id": "plans",
+   "base": "plans",
+   "shown": {
+    "date": "2026-12-10",
+    "empty": null,
+    "rows": [
+     {
+      "id": "d-atome",
+      "name": "Atome",
+      "label": "Balance after: RM 198.00",
+      "checked": true,
+      "disabled": false,
+      "amount": "99.00",
+      "aria": "Payment for Atome"
+     },
+     {
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "label": "Balance after: RM 300.00",
+      "checked": true,
+      "disabled": false,
+      "amount": "100.00",
+      "aria": "Payment for SPayLater"
+     },
+     {
+      "id": "d-half",
+      "name": "Phone plan",
+      "label": "✓ already paid this month",
+      "checked": false,
+      "disabled": true,
+      "amount": "0.00",
+      "aria": "Payment for Phone plan"
+     },
+     {
+      "id": "d-new",
+      "name": "Home financing",
+      "label": "✓ already paid this month",
+      "checked": false,
+      "disabled": true,
+      "amount": "0.00",
+      "aria": "Payment for Home financing"
+     }
+    ],
+    "total": "Total: RM 199.00 in 2 entries"
+   },
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-atome",
+      "name": "Atome",
+      "balance": 198,
+      "installment": 99,
+      "minPayment": 99,
+      "monthsLeft": 3,
+      "apr": 0,
+      "termMonths": 6,
+      "brand": "atome",
+      "dueDay": 11
+     },
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "balance": 300,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 0,
+      "minPayment": 0,
+      "monthsLeft": -1,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 0,
+      "totalProfit": 0,
+      "tenureMonths": 0,
+      "balance": 300000,
+      "dueDay": null,
+      "minPayment": null,
+      "apr": 0
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "00000000-0000-4000-8000-000000000112",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 99,
+      "debtId": "d-atome",
+      "debtName": "Atome",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "note": ""
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000113",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 100,
+      "debtId": "d-shopee",
+      "debtName": "SPayLater",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "note": ""
+     }
+    ]
+   },
+   "toast": null,
+   "notify": null
+  },
+  {
+   "id": "over",
+   "base": "single",
+   "amount": {
+    "d-one": "9000"
+   },
+   "shown": {
+    "date": "2026-12-10",
+    "empty": null,
+    "rows": [
+     {
+      "id": "d-one",
+      "name": "Only card",
+      "label": "Balance after: RM 4,800.00",
+      "checked": true,
+      "disabled": false,
+      "amount": "9000",
+      "aria": "Payment for Only card"
+     }
+    ],
+    "total": "Total: RM 9,000.00 in 1 entry"
+   },
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 0,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "00000000-0000-4000-8000-000000000115",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 5000,
+      "debtId": "d-one",
+      "debtName": "Only card",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "note": ""
+     }
+    ]
+   },
+   "toast": null,
+   "notify": null
+  },
+  {
+   "id": "none",
+   "base": "cards",
+   "uncheck": [
+    "d-mbb1",
+    "d-ptptn",
+    "d-mbb2",
+    "d-cimb"
+   ],
+   "shown": {
+    "date": "2026-12-10",
+    "empty": null,
+    "rows": [
+     {
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "label": "Balance after: RM 4,050.00",
+      "checked": false,
+      "disabled": false,
+      "amount": "150.00",
+      "aria": "Payment for Maybank"
+     },
+     {
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "label": "Balance after: RM 9,600.00",
+      "checked": false,
+      "disabled": false,
+      "amount": "200.00",
+      "aria": "Payment for PTPTN"
+     },
+     {
+      "id": "d-mbb2",
+      "name": "maybank",
+      "label": "Balance after: RM 1,710.00",
+      "checked": false,
+      "disabled": false,
+      "amount": "90.00",
+      "aria": "Payment for maybank "
+     },
+     {
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "label": "Balance after: RM 590.00",
+      "checked": false,
+      "disabled": false,
+      "amount": "60.00",
+      "aria": "Payment for CIMB card"
+     }
+    ],
+    "total": "Total: RM 0.00 in 0 entries"
+   },
+   "changed": {},
+   "toast": "No debts paid (nothing was checked or amounts were 0).",
+   "notify": "No debts paid (nothing was checked or amounts were 0)."
+  },
+  {
+   "id": "empty",
+   "base": "empty",
+   "shown": {
+    "date": "2026-12-10",
+    "empty": null,
+    "rows": [],
+    "total": ""
+   },
+   "changed": {},
+   "toast": "No debts paid (nothing was checked or amounts were 0).",
+   "notify": "No debts paid (nothing was checked or amounts were 0)."
+  }
  ]
 }

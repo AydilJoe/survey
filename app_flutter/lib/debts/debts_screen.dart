@@ -20,6 +20,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import 'bulk_pay_sheet.dart';
 import 'debt_sheet.dart';
 
 class DebtsScreen extends StatefulWidget {
@@ -127,6 +128,28 @@ class _DebtsScreenState extends State<DebtsScreen> {
       amount: min > 0 ? jsToFixed2(min) : null,
     );
     if (r != null && mounted) widget.onPaid(r);
+  }
+
+  Future<void> _payMinimums() async {
+    final r = await showBulkPaySheet(
+      context,
+      state: widget.state,
+      now: widget.now,
+    );
+    if (r == null || !mounted) return;
+    widget.onChanged();
+    widget.say(
+      r.toast,
+      action: r.count == 0
+          ? null
+          : SnackBarAction(
+              label: 'Undo',
+              onPressed: () {
+                r.undo(_st);
+                widget.onChanged();
+              },
+            ),
+    );
   }
 
   void _setExtra(String text) {
@@ -321,6 +344,13 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 style: DuitfulType.label(c, color: c.warn),
               ),
             ),
+          const SizedBox(height: 12),
+          DuitfulButton(
+            key: const Key('pay-minimums'),
+            label: "Pay this month's minimums",
+            look: ButtonLook.ghost,
+            onPressed: _payMinimums,
+          ),
         ],
       ),
     );

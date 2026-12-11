@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 39 %**
+**Done: 45 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -21,7 +21,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 4 | Money out sheet: spend, pay debt, to savings (other currencies come with Pro, the pool's usage line with budget pools, the toast's Split with Split bills, the tax tip with Tax) |
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
 | ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split; the budget pools card with Savings) |
-|    | 6 | Debts tab: list, add / edit, payoff plan, Islamic financing, paid off (built: the list with Pay, add / edit / delete, the payoff plan, the four strategies, the lump-sum tool, the paid-off sheet; left: Pay this month's minimums) |
+| ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
 |    | 4 | Savings tab: goals, investments, budget pools |
 |    | 3 | Wallets |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
@@ -98,6 +98,15 @@ a test that names it, so it isn't mistaken for a porting slip:
   of Standard · Installment · Islamic.
 - **Debt-free says it once.** The web's sheet read "Debt-free." over
   "Only card is paid off. That was the last one. You're debt-free."
+- **Pay this month's minimums tells the truth.** The web called a debt
+  with no monthly payment set "✓ already paid this month", listed a debt
+  already at zero as a ticked row it then skipped, showed a total of
+  RM 9,000.00 when RM 5,000.00 was owed (and booked RM 5,000.00), kept
+  "Balance after" fixed while the amount changed, and said nothing after
+  Confirm. The app says "No monthly payment set" / "Paid off", counts only
+  what is owed, updates the line as you type, uses one date for every
+  payment (the web had a date per row), and confirms with "Paid 3 debts ·
+  RM 441.00" and Undo.
 - **No link back to where you are.** The plans-near-the-finish rows on the
   Debts tab ended in "1 more plan →", which pointed at the Debts tab
   itself and did nothing; every plan is already in the list above it.
@@ -137,7 +146,8 @@ and records each row, the summary, the payoff card under all four
 strategies and 11 lump-sum cases. It writes `test/golden/entries/debts.json`,
 checked by `test/debts_test.dart` against `lib/data/debts_view.dart` (the
 web's words plus the changes listed above). The same script fills in the
-web's Add debt form 19 times (each kind, a picked brand, both APR presets,
+web's Add debt form 19 times (and "Pay this month's minimums" five times,
+checked by `test/bulk_pay_test.dart`) (each kind, a picked brand, both APR presets,
 what the browser refuses, the free limits), edits 13 debts, deletes two and
 records four paid-off sheets; `test/debt_form_test.dart` checks
 `lib/data/debt_form.dart` against them, and `test/debts_screen_test.dart`

@@ -245,4 +245,21 @@ void main() {
     expect(find.byKey(const Key('windfall-row-0')), findsOneWidget);
     expect(textIn('windfall-row-0', w.rows.first.name), findsOneWidget);
   });
+
+  testWidgets('pay this month\'s minimums: one tap, with Undo', (tester) async {
+    final st = await pumpDebts(tester);
+    final before = {for (final d in debts(st)) d['id']: d['balance']};
+    final entries = (st.raw['dailyExpenses'] as List).length;
+    await tapKey(tester, 'pay-minimums');
+    expect(find.byKey(const Key('bulk-pay-sheet')), findsOneWidget);
+    await tapKey(tester, 'bulk-pay-confirm');
+    expect(find.byKey(const Key('bulk-pay-sheet')), findsNothing);
+    final paid = (st.raw['dailyExpenses'] as List).length - entries;
+    expect(paid, greaterThan(0));
+    expect(find.textContaining('Paid '), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect({for (final d in debts(st)) d['id']: d['balance']}, before);
+    expect((st.raw['dailyExpenses'] as List).length, entries);
+  });
 }
