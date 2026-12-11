@@ -119,7 +119,12 @@ class _VaultGateState extends State<VaultGate> {
             _maybeOffer();
           }
         });
-        return AppShell(state: v.state, now: widget.now, onChanged: v.save);
+        return AppShell(
+          state: v.state,
+          now: widget.now,
+          onChanged: v.save,
+          vault: v,
+        );
       },
     );
   }

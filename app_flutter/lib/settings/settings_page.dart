@@ -1,0 +1,458 @@
+/// Settings (#tab-data in app/index.html), the parts this app has so far:
+/// Security, CSV backup, Appearance, About / Contact / Legal and Clear all
+/// data. Pro, AI, cloud backup, bank statements, reminders, languages and
+/// bank alerts join as their own parts arrive.
+library;
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../data/state.dart';
+import '../data/vault.dart';
+import '../lock/restore.dart' show csvPicker;
+import '../theme/theme.dart';
+import '../theme/tokens.dart';
+import '../widgets/buttons.dart';
+import '../widgets/ledger_card.dart';
+import '../widgets/sub_page.dart';
+import 'passcode_sheet.dart';
+
+/// Hands a finished export to the phone (the share sheet: Files, Drive,
+/// mail …). Tests put their own in its place.
+typedef CsvSharer = Future<void> Function(
+  String fileName,
+  String csv,
+  Rect? origin,
+);
+CsvSharer csvSharer = shareCsvFile;
+
+Future<void> shareCsvFile(String fileName, String csv, Rect? origin) async {
+  final dir = await getTemporaryDirectory();
+  final file = File('${dir.path}${Platform.pathSeparator}$fileName');
+  await file.writeAsString(csv, flush: true);
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(file.path, mimeType: 'text/csv')],
+      fileNameOverrides: [fileName],
+      subject: fileName,
+      sharePositionOrigin: origin,
+    ),
+  );
+}
+
+/// Opens a link or mail outside the app.
+typedef LinkOpener = Future<bool> Function(Uri uri);
+LinkOpener linkOpener = (u) =>
+    launchUrl(u, mode: LaunchMode.externalApplication);
+
+/// "Duitful 1.110.0 (1021884)".
+typedef VersionReader = Future<String> Function();
+VersionReader versionReader = () async {
+  final p = await PackageInfo.fromPlatform();
+  return 'Duitful ${p.version} (${p.buildNumber})';
+};
+
+/// Whether the phone can unlock with a fingerprint or face.
+typedef BiometricCheck = Future<bool> Function(VaultController v);
+BiometricCheck biometricCheck = (v) => v.biometric.available();
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({
+    super.key,
+    required this.vault,
+    required this.now,
+    this.onChanged,
+  });
+
+  final VaultController vault;
+  final DateTime now;
+
+  /// After an import or a clear: the shell redraws.
+  final VoidCallback? onChanged;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  VaultController get _v => widget.vault;
+  String? _importStatus;
+  String _version = '';
+  bool _canBio = false;
+  final _exportKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    versionReader().then((s) {
+      if (mounted) setState(() => _version = s);
+    }, onError: (_) {});
+    biometricCheck(_v).then((ok) {
+      if (mounted) setState(() => _canBio = ok);
+    }, onError: (_) {});
+  }
+
+  void _say(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  // ------------------------------------------------------------- security
+
+  Future<void> _changePasscode() async {
+    if (_v.isOpenVault) {
+      final p1 = await askPasscode(
+        context,
+        title: 'Set a passcode',
+        label: 'New passcode',
+        ok: 'Save',
+        isNew: true,
+      );
+      if (p1 == null || !mounted) return;
+      await _v.setPasscode(p1, p1);
+      _say('Passcode set.');
+      return;
+    }
+    final cur = await askPasscode(
+      context,
+      title: 'Change passcode',
+      label: 'Current passcode',
+      check: _v.passcodeMatches,
+    );
+    if (cur == null || !mounted) return;
+    final p1 = await askPasscode(
+      context,
+      title: 'Change passcode',
+      label: 'New passcode',
+      ok: 'Save',
+      isNew: true,
+      notSameAs: cur,
+    );
+    if (p1 == null || !mounted) return;
+    await _v.rekey(p1);
+    _say('Passcode changed.');
+  }
+
+  Future<void> _turnOffPasscode() async {
+    final cur = await askPasscode(
+      context,
+      title: 'Turn off passcode',
+      label: 'Current passcode',
+      note: 'Duitful will open without asking.',
+      ok: 'Turn off',
+      check: _v.passcodeMatches,
+    );
+    if (cur == null || !mounted) return;
+    await _v.rekey(kOpenPasscode, open: true);
+    _say('Passcode off.');
+  }
+
+  Future<void> _biometric(bool on) async {
+    if (!on) {
+      await _v.disableBiometric();
+      return;
+    }
+    final cur = await askPasscode(
+      context,
+      title: 'Unlock with fingerprint / Face ID',
+      label: 'Current passcode',
+      check: _v.passcodeMatches,
+    );
+    if (cur == null || !mounted) return;
+    if (!await _v.enableBiometric(cur) && mounted) {
+      _say("Couldn't turn it on. Try again.");
+    }
+  }
+
+  // ------------------------------------------------------------------ csv
+
+  Future<void> _export() async {
+    final box = _exportKey.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    final name = 'duitful-${dayIso(widget.now)}.csv';
+    try {
+      await csvSharer(name, _v.exportCsv(), origin);
+    } catch (_) {
+      if (mounted) _say("Couldn't share the file. Try again.");
+    }
+  }
+
+  Future<void> _import() async {
+    final text = await csvPicker();
+    if (text == null || !mounted) return;
+    final ok = await duitfulConfirm(
+      context,
+      'Replace all current data with the CSV contents?',
+      ok: 'Replace',
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    final why = await _v.importCsv(text);
+    if (!mounted) return;
+    if (why != null) {
+      setState(() => _importStatus = 'Import failed: $why');
+      return;
+    }
+    final s = _v.state;
+    int n(String k) => s.raw[k] is List ? (s.raw[k] as List).length : 0;
+    var line =
+        'Imported ${n('income')} income, ${n('expenses')} expense, '
+        '${n('debts')} debt, ${n('dailyExpenses')} daily, '
+        '${n('savings')} savings, ${n('investments')} investment rows.';
+    if (_v.lastImport?.legacyCards ?? false) {
+      line +=
+          " This file is from an older version of Duitful, which didn't save "
+          'which spends went on a credit card, so they count as cash here. If '
+          'you charged spends to a card, update Duitful where you made this '
+          'file, export again and import the new file.';
+    }
+    setState(() => _importStatus = line);
+    widget.onChanged?.call();
+  }
+
+  // ---------------------------------------------------------------- clear
+
+  Future<void> _clear() async {
+    final open = _v.isOpenVault;
+    final ok = await askPasscode(
+      context,
+      title: 'Clear all data',
+      note: "Erases everything on this device. This can't be undone.",
+      label: open ? 'Type DELETE' : 'Passcode',
+      text: open,
+      ok: 'Erase everything',
+      danger: true,
+      wrong: open ? 'Type DELETE to confirm.' : 'Wrong passcode.',
+      check: open
+          ? (v) async => v.toUpperCase() == 'DELETE'
+          : _v.passcodeMatches,
+    );
+    if (ok == null || !mounted) return;
+    await _v.clearAll();
+    widget.onChanged?.call();
+    if (mounted) _say('All data cleared.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _v,
+      builder: (context, _) {
+        final c = DuitfulColors.of(context);
+        Text hint(String s, {Key? key}) =>
+            Text(s, key: key, style: DuitfulType.label(c, size: 14));
+        Widget row(List<Widget> buttons) => Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Wrap(spacing: 8, runSpacing: 8, children: buttons),
+        );
+        final open = _v.isOpenVault;
+        return SubPage(
+          title: 'Settings',
+          children: [
+            LedgerCard(
+              key: const Key('settings-security'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'Security'),
+                  hint(
+                    open
+                        ? 'No passcode set.'
+                        : 'Locked with your passcode. Lose it and nobody can '
+                              'recover your data.',
+                    key: const Key('security-hint'),
+                  ),
+                  _link(
+                    c,
+                    'How it’s protected',
+                    'https://duitful.app/privacy/',
+                  ),
+                  row([
+                    DuitfulButton(
+                      key: const Key('btn-change-passcode'),
+                      label: open ? 'Set a passcode' : 'Change passcode',
+                      onPressed: _changePasscode,
+                    ),
+                    if (!open)
+                      DuitfulButton(
+                        key: const Key('btn-remove-passcode'),
+                        label: 'Turn off passcode',
+                        look: ButtonLook.ghost,
+                        onPressed: _turnOffPasscode,
+                      ),
+                  ]),
+                  if (!open && (_canBio || _v.biometricOn)) ...[
+                    const SizedBox(height: 8),
+                    // Its own Material, so the ink shows on the card.
+                    Material(
+                      type: MaterialType.transparency,
+                      child: SwitchListTile(
+                        key: const Key('toggle-biometric'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          'Unlock with fingerprint / Face ID',
+                          style: DuitfulType.body(c, size: 15),
+                        ),
+                        subtitle: Text(
+                          'Your passcode still works. This turns off if your '
+                          'enrolled fingerprints or faces change.',
+                          style: DuitfulType.label(c, size: 12.5),
+                        ),
+                        value: _v.biometricOn,
+                        onChanged: _biometric,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-csv'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'CSV backup'),
+                  hint(
+                    'A copy you keep. Import it to restore or move devices.',
+                  ),
+                  row([
+                    DuitfulButton(
+                      key: _exportKey,
+                      label: 'Export CSV',
+                      onPressed: _export,
+                    ),
+                    DuitfulButton(
+                      key: const Key('btn-import'),
+                      label: 'Import CSV',
+                      onPressed: _import,
+                    ),
+                  ]),
+                  if (_importStatus != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: hint(
+                          _importStatus!,
+                          key: const Key('import-status'),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-appearance'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'Appearance'),
+                  Semantics(
+                    label: 'Theme',
+                    container: true,
+                    child: Wrap(
+                      spacing: 6,
+                      children: [
+                        for (final t in ThemeChoice.values)
+                          ChoiceChip(
+                            key: Key('theme-${t.name}'),
+                            label: Text(t.label),
+                            selected: _v.theme == t,
+                            showCheckmark: false,
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              _v.setTheme(t);
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-about'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'About'),
+                  hint(_version, key: const Key('about-version')),
+                  const SizedBox(height: 14),
+                  const CardHead(title: 'Contact'),
+                  hint('Bugs, ideas, help — I read every one.'),
+                  row([
+                    DuitfulButton(
+                      key: const Key('btn-email'),
+                      label: 'Email hello@duitful.app',
+                      onPressed: () => linkOpener(
+                        Uri.parse(
+                          'mailto:hello@duitful.app?subject=Duitful%20feedback',
+                        ),
+                      ),
+                    ),
+                    DuitfulButton(
+                      key: const Key('btn-whatsapp'),
+                      label: 'WhatsApp',
+                      look: ButtonLook.ghost,
+                      onPressed: () =>
+                          linkOpener(Uri.parse('https://wa.me/60134932131')),
+                    ),
+                  ]),
+                  const SizedBox(height: 8),
+                  hint(
+                    'Duitful is a product of Codyl Enterprise · +60 13-493 2131',
+                  ),
+                  const SizedBox(height: 14),
+                  const CardHead(title: 'Legal'),
+                  row([
+                    DuitfulButton(
+                      label: 'Privacy policy',
+                      look: ButtonLook.ghost,
+                      onPressed: () =>
+                          linkOpener(Uri.parse('https://duitful.app/privacy/')),
+                    ),
+                    DuitfulButton(
+                      label: 'Terms of service',
+                      look: ButtonLook.ghost,
+                      onPressed: () =>
+                          linkOpener(Uri.parse('https://duitful.app/terms/')),
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-danger'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'Danger zone'),
+                  DuitfulButton(
+                    key: const Key('btn-clear'),
+                    label: 'Clear all data',
+                    look: ButtonLook.danger,
+                    onPressed: _clear,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _link(DuitfulColors c, String label, String url) => Align(
+    alignment: Alignment.centerLeft,
+    child: LinkButton(label: label, onTap: () => linkOpener(Uri.parse(url))),
+  );
+}

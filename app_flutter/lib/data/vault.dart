@@ -44,6 +44,21 @@ const kNumbersOnly = 'Numbers only';
 const kMinDigits = 'Min 4 digits';
 const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
+const kThemeKey = 'duitful.theme';
+
+/// Settings → Appearance. Pastel and Ocean come with their palettes.
+enum ThemeChoice {
+  system('System'),
+  light('Light'),
+  dark('Dark');
+
+  const ThemeChoice(this.label);
+  final String label;
+
+  static ThemeChoice parse(String? v) =>
+      values.firstWhere((t) => t.name == v, orElse: () => system);
+}
+
 const kNotCsv = "That file isn't a Duitful CSV export.";
 
 /// Where a vault on the start screen came back from: the app says welcome
@@ -127,6 +142,7 @@ class VaultController extends ChangeNotifier {
 
   /// Decide the first lock mode, like the boot block in script.js.
   Future<void> boot() async {
+    await loadTheme();
     var hasEnc = await store.get(kEncKey) != null;
     final mover = legacy;
     if (!hasEnc && mover != null) {
@@ -248,6 +264,77 @@ class VaultController extends ChangeNotifier {
     restored = Restored('csv', legacyCards: imported.legacyCards);
     notifyListeners();
     return true;
+  }
+
+  /// Settings → Import CSV (importCsvFile): the file's data replaces this
+  /// vault's in place, this device's own fields kept. Null when it worked,
+  /// else why not; [lastImport] says what came in.
+  Future<String?> importCsv(String text) async {
+    final CsvImport imported;
+    try {
+      imported = fromCsv(
+        text,
+        coercer: Coercer(now: _clock(), random: random),
+      );
+    } on CsvFormatError catch (e) {
+      return '$kNotCsv ${e.message}';
+    } catch (_) {
+      return kNotCsv;
+    }
+    final next = DuitfulState.coerce(
+      keepDeviceFields(imported.state, state.raw),
+      now: _clock(),
+    );
+    next.raw['guideSeen'] = true;
+    _replace(next.raw);
+    lastImport = imported;
+    await save();
+    return null;
+  }
+
+  /// What the last Settings import brought in.
+  CsvImport? lastImport;
+
+  /// Settings → Export CSV.
+  String exportCsv() => toCsv(
+    state.raw,
+    coercer: Coercer(now: _clock(), random: random),
+  );
+
+  /// Settings → Clear all data: an empty vault under the same passcode.
+  /// Unlike the web, Pro, the trial and this device's counters stay: they
+  /// were bought or used here, not data.
+  Future<void> clearAll() async {
+    final next = DuitfulState.coerce(
+      keepDeviceFields(DuitfulState.empty().raw, state.raw),
+      now: _clock(),
+    );
+    next.raw['guideSeen'] = true;
+    _replace(next.raw);
+    await save();
+  }
+
+  /// The same [state] object keeps its identity, so every screen holding
+  /// it sees the new data.
+  void _replace(Json raw) {
+    state.raw
+      ..clear()
+      ..addAll(raw);
+  }
+
+  /// The look: system, light or dark (device-only, like the web's
+  /// localStorage theme).
+  ThemeChoice theme = ThemeChoice.system;
+
+  Future<void> loadTheme() async {
+    theme = ThemeChoice.parse(await store.get(kThemeKey));
+    notifyListeners();
+  }
+
+  Future<void> setTheme(ThemeChoice t) async {
+    theme = t;
+    notifyListeners();
+    await store.set(kThemeKey, t.name);
   }
 
   /// Set on a restore from the start screen until the welcome is shown.

@@ -29,6 +29,8 @@ import '../savings/holding_sheet.dart';
 import '../savings/savings_screen.dart';
 import '../search/search_sheet.dart';
 import '../reports/reports_page.dart';
+import '../settings/settings_page.dart';
+import '../data/vault.dart' show VaultController;
 import '../data/reports.dart' show ReportsFilter;
 import 'bottom_bar.dart';
 import 'menu_sheet.dart';
@@ -37,7 +39,16 @@ import 'radial.dart';
 /// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
 /// of what's still to come).
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.state, this.now, this.onChanged});
+  const AppShell({
+    super.key,
+    required this.state,
+    this.now,
+    this.onChanged,
+    this.vault,
+  });
+
+  /// The vault itself, for Settings (passcode, CSV, look, Clear all data).
+  final VaultController? vault;
 
   /// The open vault.
   final DuitfulState state;
@@ -185,6 +196,24 @@ class _AppShellState extends State<AppShell> {
     if (mounted) setState(() {});
   }
 
+  /// A page under Home: Settings.
+  Future<void> _openSettings() async {
+    final v = widget.vault;
+    if (v == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => SettingsPage(
+          vault: v,
+          now: _now,
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   /// Reports' filters last for the session, not in the vault (as the
   /// web's reportsState).
   ReportsFilter _reportsFilter = const ReportsFilter();
@@ -264,6 +293,8 @@ class _AppShellState extends State<AppShell> {
     switch (pick) {
       case MenuPick.search:
         await _openSearch();
+      case MenuPick.settings:
+        await _openSettings();
       case MenuPick.allEntries:
         await _openAllEntries();
       case MenuPick.reports:

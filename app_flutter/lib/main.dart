@@ -81,13 +81,23 @@ class DuitfulApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Duitful',
-      debugShowCheckedModeBanner: false,
-      theme: buildDuitfulTheme(Brightness.light),
-      darkTheme: buildDuitfulTheme(Brightness.dark),
-      themeMode: themeMode,
-      home: VaultGate(vault: vault, now: now),
+    // The page below is the same widget each time, so a save rebuilds
+    // only the app's frame.
+    return ListenableBuilder(
+      listenable: vault,
+      builder: (context, home) => MaterialApp(
+        title: 'Duitful',
+        debugShowCheckedModeBanner: false,
+        theme: buildDuitfulTheme(Brightness.light),
+        darkTheme: buildDuitfulTheme(Brightness.dark),
+        themeMode: switch (vault.theme) {
+          ThemeChoice.light => ThemeMode.light,
+          ThemeChoice.dark => ThemeMode.dark,
+          ThemeChoice.system => themeMode,
+        },
+        home: home,
+      ),
+      child: VaultGate(vault: vault, now: now),
     );
   }
 }

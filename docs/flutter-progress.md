@@ -32,7 +32,7 @@ final Flutter release is 2.0.0.
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
 | ✅ | 4 | Savings tab: goals (add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (the card, the plan sheet, Stop planning), zakat (the card, nisab / haul / 2.5 %, the settings sheet, Mark zakat paid, Stop tracking) |
 | ✅ | 3 | Wallets: the card, the detail sheet, add / edit with the bank or e-wallet pick, Move money, Adjust to actual, Archive, the pickers in Money out and Income (the All entries filter, Import statement from a wallet and the bank-alert link come with their own parts below) |
-|    | 3 | Settings and the rest of the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
+|    | 3 | Settings and the rest of the ☰ menu (done: ☰ → Settings with set / change / turn off passcode, the fingerprint switch, Export CSV through the share sheet, Import CSV, System / Light / Dark, About, Contact, Legal, Clear all data; next: Pastel and Ocean, currency, the preference switches) |
 | ✅ | 3 | All entries, search, Reports, monthly recap (the ☰ menu with Search / All entries / Reports / Wallets; Reports: the recap card, presets and Custom, kinds, category, the headline and its comparison, the pie, the trend, Top 5 opening the edit sheet, filters kept for the session; the Portfolio value chart comes with the investment history, the tax cards with Tax, the AI recap with AI+) |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
 |    | 3 | Reminders (local notifications) |
@@ -54,6 +54,14 @@ The web app is the reference, but where it has a bug, a dead end or an odd
 flow, the Flutter app does better on purpose. Each one is listed here, with
 a test that names it, so it isn't mistaken for a porting slip:
 
+- **Export CSV saves a real file.** Inside the phone app the web copied the
+  CSV to the clipboard ("paste it into Notes…"); the app hands
+  `duitful-<date>.csv` to the share sheet (Files, Drive, mail).
+  `settings_page_test.dart`: "Export CSV shares a dated file".
+- **Clear all data keeps Pro.** The web reset the whole vault, so a bought
+  Pro, a used trial and this device's scan counters went with it until a
+  restore; the app empties the data and keeps those, as Import CSV does.
+  `settings_page_test.dart`: "Clear all data empties it, Pro stays".
 - **Copy from previous month keeps what makes a row.** The web copied only
   name, amount, month and day, so a copied rent left its budget pool, a
   one-off became repeating and a USD income lost its currency. The app keeps

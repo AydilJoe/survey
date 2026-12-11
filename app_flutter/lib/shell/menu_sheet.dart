@@ -1,6 +1,6 @@
 /// ☰ (#menu-dialog in app/index.html): the places that moved off the tab
-/// bar in 2.0. Only the ones this app has yet are listed; Settings, Kira &
-/// Docs, Tax, Help and What's new join as their parts arrive.
+/// bar in 2.0. Only the ones this app has yet are listed; Kira & Docs,
+/// Tax, Help and What's new join as their parts arrive.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +12,7 @@ import '../widgets/glyphs.dart';
 
 enum MenuPick {
   search('Search', Glyph.search, 'menu-search'),
+  settings('Settings', Glyph.settings, 'menu-settings'),
   allEntries('All entries', Glyph.monthly, 'menu-all-entries'),
   reports('Reports', Glyph.reports, 'menu-reports'),
   wallets('Wallets', Glyph.wallet, 'menu-wallets');
