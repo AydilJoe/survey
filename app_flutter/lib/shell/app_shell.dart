@@ -28,6 +28,8 @@ import '../savings/goal_sheet.dart';
 import '../savings/holding_sheet.dart';
 import '../savings/savings_screen.dart';
 import '../search/search_sheet.dart';
+import '../reports/reports_page.dart';
+import '../data/reports.dart' show ReportsFilter;
 import 'bottom_bar.dart';
 import 'menu_sheet.dart';
 import 'radial.dart';
@@ -183,6 +185,26 @@ class _AppShellState extends State<AppShell> {
     if (mounted) setState(() {});
   }
 
+  /// Reports' filters last for the session, not in the vault (as the
+  /// web's reportsState).
+  ReportsFilter _reportsFilter = const ReportsFilter();
+
+  /// A page under Home: Reports.
+  Future<void> _openReports() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => ReportsPage(
+          state: widget.state,
+          now: _now,
+          filter: _reportsFilter,
+          onFilter: (f) => _reportsFilter = f,
+          onEdit: _editEntry,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   Future<void> _addDebt() async {
     final saved = await showDebtSheet(context, state: widget.state, now: _now);
     if (!mounted || saved == null) return;
@@ -244,6 +266,8 @@ class _AppShellState extends State<AppShell> {
         await _openSearch();
       case MenuPick.allEntries:
         await _openAllEntries();
+      case MenuPick.reports:
+        await _openReports();
       case MenuPick.wallets:
         setState(() => _tab = AppTab.savings);
     }
@@ -375,7 +399,7 @@ class _AppShellState extends State<AppShell> {
       case SearchTarget.allEntries:
         await _openAllEntries();
       case SearchTarget.reports:
-        _say('Reports comes next.');
+        await _openReports();
       case SearchTarget.upcoming:
         setState(() => _tab = AppTab.home);
       case SearchTarget.calendar ||

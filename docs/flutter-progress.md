@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 52 %**
+**Done: 55 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -33,7 +33,7 @@ final Flutter release is 2.0.0.
 | ✅ | 4 | Savings tab: goals (add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (the card, the plan sheet, Stop planning), zakat (the card, nisab / haul / 2.5 %, the settings sheet, Mark zakat paid, Stop tracking) |
 | ✅ | 3 | Wallets: the card, the detail sheet, add / edit with the bank or e-wallet pick, Move money, Adjust to actual, Archive, the pickers in Money out and Income (the All entries filter, Import statement from a wallet and the bank-alert link come with their own parts below) |
 |    | 3 | Settings and the rest of the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
-|    | 3 | All entries, search, Reports, monthly recap (All entries, search and the ☰ menu with Search / All entries / Wallets done; Reports and the recap next) |
+| ✅ | 3 | All entries, search, Reports, monthly recap (the ☰ menu with Search / All entries / Reports / Wallets; Reports: the recap card, presets and Custom, kinds, category, the headline and its comparison, the pie, the trend, Top 5 opening the edit sheet, filters kept for the session; the Portfolio value chart comes with the investment history, the tax cards with Tax, the AI recap with AI+) |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
 |    | 3 | Reminders (local notifications) |
 |    | 3 | Backups: iCloud, Google Drive |

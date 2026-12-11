@@ -20,6 +20,7 @@ enum Glyph {
   split,
   menu,
   search,
+  reports,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -217,6 +218,12 @@ class _GlyphPainter extends CustomPainter {
         // circle cx11 cy11 r6.5, M20 20l-4.2-4.2
         canvas.drawCircle(const Offset(11, 11), 6.5, line);
         canvas.drawLine(const Offset(20, 20), const Offset(15.8, 15.8), line);
+      case Glyph.reports:
+        // Three bars on a baseline: M4 20h16 M7 16v-5 M12 16V6 M17 16v-8
+        canvas.drawLine(const Offset(4, 20), const Offset(20, 20), line);
+        canvas.drawLine(const Offset(7, 16), const Offset(7, 11), line);
+        canvas.drawLine(const Offset(12, 16), const Offset(12, 6), line);
+        canvas.drawLine(const Offset(17, 16), const Offset(17, 8), line);
       case Glyph.close:
         canvas.drawLine(const Offset(6, 6), const Offset(18, 18), line);
         canvas.drawLine(const Offset(18, 6), const Offset(6, 18), line);
