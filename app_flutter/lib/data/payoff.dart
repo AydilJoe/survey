@@ -180,12 +180,48 @@ class PayoffStep {
     required this.rate,
     required this.paidAtMonth,
     required this.settledBySinkingFund,
+    this.islamic = false,
+    this.extraEffect = 'reduces_interest',
+    this.sinkingTargetAmount = 0,
+    this.penaltyPaid = 0,
   });
   final String id;
   final String name;
   final double rate;
   final int? paidAtMonth;
   final bool settledBySinkingFund;
+  final bool islamic;
+  final String extraEffect;
+
+  /// What the settlement fund had to reach (balance + lock-in penalty).
+  final double sinkingTargetAmount;
+  final double penaltyPaid;
+}
+
+/// The debt extra cash goes to first, as it stood before the plan ran. (The
+/// web returned the same object after the run, so its balance read RM 0.00
+/// and its cash-flow index 0.0; the port keeps the starting figures.)
+class PayoffTarget {
+  const PayoffTarget({
+    required this.id,
+    required this.name,
+    required this.rate,
+    required this.islamic,
+    required this.extraEffect,
+    required this.balance,
+    required this.minPayment,
+  });
+  final String id;
+  final String name;
+  final double rate;
+  final bool islamic;
+  final String extraEffect;
+  final double balance;
+  final double minPayment;
+
+  /// payoffCfiScore: balance ÷ minimum, the smaller the sooner it frees cash.
+  double get cfiScore =>
+      minPayment > 0 ? balance / minPayment : double.infinity;
 }
 
 class PayoffResult {
@@ -196,7 +232,7 @@ class PayoffResult {
     required this.totalPenalty,
     required this.order,
     required this.infeasible,
-    this.targetId,
+    this.target,
   });
   final String strategy;
   final int months;
@@ -204,7 +240,18 @@ class PayoffResult {
   final double totalPenalty;
   final List<PayoffStep> order;
   final bool infeasible;
-  final String? targetId;
+  final PayoffTarget? target;
+
+  String? get targetId => target?.id;
+
+  /// The first debt the plan clears (the order's head).
+  PayoffStep? get firstCleared => order.isEmpty ? null : order.first;
+
+  /// Debts cleared in one go from a settlement fund, in clearing order.
+  List<PayoffStep> get sinkingTargets => [
+    for (final d in order)
+      if (d.settledBySinkingFund) d,
+  ];
 }
 
 PayoffResult simulatePayoff(
@@ -229,7 +276,18 @@ PayoffResult simulatePayoff(
     );
   }
 
-  final initialTarget = _rankForExtra(working, strat, extra).firstOrNull;
+  final first = _rankForExtra(working, strat, extra).firstOrNull;
+  final initialTarget = first == null
+      ? null
+      : PayoffTarget(
+          id: first.id,
+          name: first.name,
+          rate: first.rate,
+          islamic: first.islamic,
+          extraEffect: first.extraEffect,
+          balance: first.balance,
+          minPayment: first.minPayment,
+        );
   final initialMinSum = working.fold<double>(0, (s, d) => s + d.minPayment);
   var month = 0;
   var totalInterest = 0.0;
@@ -339,7 +397,7 @@ PayoffResult simulatePayoff(
     totalInterest: totalInterest,
     totalPenalty: totalPenalty,
     infeasible: infeasible,
-    targetId: initialTarget?.id,
+    target: initialTarget,
     order: [
       for (final d in ordered)
         PayoffStep(
@@ -348,6 +406,10 @@ PayoffResult simulatePayoff(
           rate: d.rate,
           paidAtMonth: d.paidAtMonth,
           settledBySinkingFund: d.settledBySinkingFund,
+          islamic: d.islamic,
+          extraEffect: d.extraEffect,
+          sinkingTargetAmount: d.sinkingTargetAmount,
+          penaltyPaid: double.parse(d.penaltyPaid.toStringAsFixed(2)),
         ),
     ],
   );
@@ -419,4 +481,157 @@ void snapshotCurrentMinSum(DuitfulState s, DateTime now) {
   if (cur > 0 || mins[m] == null) {
     mins[m] = cur == cur.truncateToDouble() ? cur.toInt() : cur;
   }
+}
+
+/// One debt's row in "What if I pay a lump sum?" (simulateWindfall).
+class WindfallOption {
+  const WindfallOption({
+    required this.id,
+    required this.name,
+    required this.extraEffect,
+    required this.eligible,
+    required this.reason,
+    this.shortfall = 0,
+    this.settlementCost = 0,
+    this.applied = 0,
+    this.clearedNow = false,
+    this.interestSaved = 0,
+    this.penalty = 0,
+    this.netSaved = 0,
+    this.monthsSaved = 0,
+    this.freedMonthly = 0,
+  });
+  final String id;
+  final String name;
+  final String extraEffect;
+  final bool eligible;
+
+  /// needs_full_settlement, no_savings, penalty_exceeds_savings or ok.
+  final String reason;
+  final double shortfall;
+  final double settlementCost;
+  final double applied;
+  final bool clearedNow;
+  final double interestSaved;
+  final double penalty;
+  final double netSaved;
+  final int monthsSaved;
+  final double freedMonthly;
+
+  bool get penaltyExceedsSavings => penalty > 0 && netSaved <= 0;
+}
+
+class WindfallResult {
+  const WindfallResult(this.baseline, this.lumpSum, this.options, this.best);
+  final PayoffResult baseline;
+  final double lumpSum;
+
+  /// Best first: eligible rows by net saving, then months, then cash freed.
+  final List<WindfallOption> options;
+  final WindfallOption? best;
+}
+
+double _fixed2(double x) => double.parse(x.toStringAsFixed(2));
+
+/// simulateWindfall: a one-off lump sum tried on each active debt, keeping
+/// to how extra payments work on it (a full-settlement-only loan needs the
+/// whole balance plus its lock-in penalty; a no-savings plan saves nothing
+/// but can still free its monthly bill).
+WindfallResult simulateWindfall(
+  List<Json> debts,
+  double extraMonthly,
+  double lumpSum,
+  String strategy,
+) {
+  final strat = normalizePayoffStrategy(strategy);
+  final lump = lumpSum > 0 ? lumpSum : 0.0;
+  final active = [
+    for (final d in debts)
+      if (numOf(d['balance']) > 0) d,
+  ];
+  final baseline = simulatePayoff(active, extraMonthly, strat);
+  if (lump <= 0 || active.isEmpty || baseline.infeasible) {
+    return WindfallResult(baseline, lump, const [], null);
+  }
+  final options = <WindfallOption>[];
+  for (final d in active) {
+    final effect = debtExtraEffect(d);
+    final penaltyPct = debtLockInPenaltyPct(d);
+    final bal = numOf(d['balance']);
+    final settlementCost = bal * (1 + penaltyPct / 100);
+    final id = '${d['id'] ?? ''}';
+    final name = '${d['name'] ?? ''}';
+    if (effect == 'full_settlement_only' && lump + 0.005 < settlementCost) {
+      options.add(
+        WindfallOption(
+          id: id,
+          name: name,
+          extraEffect: effect,
+          eligible: false,
+          reason: 'needs_full_settlement',
+          shortfall: _fixed2(settlementCost - lump),
+          settlementCost: _fixed2(settlementCost),
+        ),
+      );
+      continue;
+    }
+    final applied = effect == 'full_settlement_only'
+        ? bal
+        : (lump < bal ? lump : bal);
+    final penalty = applied * (penaltyPct / 100);
+    final clearedNow = applied >= bal - 0.005;
+    final next = [
+      for (final x in active)
+        if (identical(x, d))
+          {...x, 'balance': _fixed2(bal - applied < 0 ? 0 : bal - applied)}
+        else
+          x,
+    ];
+    final after = simulatePayoff(next, extraMonthly, strat);
+    final saved = baseline.totalInterest - after.totalInterest;
+    final interestSaved = saved > 0 ? saved : 0.0;
+    final netSaved = _fixed2(interestSaved - penalty);
+    final months = baseline.months - after.months;
+    final freed = clearedNow
+        ? _fixed2(isIslamic(d) ? islamicInstalment(d) : numOf(d['minPayment']))
+        : 0.0;
+    options.add(
+      WindfallOption(
+        id: id,
+        name: name,
+        extraEffect: effect,
+        eligible: effect != 'no_savings' || clearedNow,
+        reason: effect == 'no_savings'
+            ? 'no_savings'
+            : (netSaved < 0 ? 'penalty_exceeds_savings' : 'ok'),
+        applied: _fixed2(applied),
+        clearedNow: clearedNow,
+        interestSaved: _fixed2(interestSaved),
+        penalty: _fixed2(penalty),
+        netSaved: netSaved,
+        monthsSaved: months > 0 ? months : 0,
+        freedMonthly: freed,
+      ),
+    );
+  }
+  int rank(WindfallOption o) => o.eligible && !o.penaltyExceedsSavings ? 0 : 1;
+  _stableSort(options, (a, b) {
+    var c = rank(a) - rank(b);
+    if (c != 0) return c;
+    c = _cmp(b.netSaved, a.netSaved);
+    if (c != 0) return c;
+    c = b.monthsSaved - a.monthsSaved;
+    if (c != 0) return c;
+    return _cmp(b.freedMonthly, a.freedMonthly);
+  });
+  WindfallOption? best;
+  for (final o in options) {
+    if (o.eligible &&
+        !o.penaltyExceedsSavings &&
+        (o.netSaved > 0 || o.monthsSaved > 0 || o.freedMonthly > 0)) {
+      best = o;
+      break;
+    }
+  }
+  return WindfallResult(baseline, lump, options, best);
 }

@@ -1,0 +1,3598 @@
+{
+ "views": {
+  "cards": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "balance": 4200,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 12
+     },
+     {
+      "kind": "standard",
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 9800,
+      "apr": 1,
+      "minPayment": 200,
+      "dueDay": 28
+     },
+     {
+      "kind": "standard",
+      "id": "d-mbb2",
+      "name": "maybank ",
+      "balance": 1800,
+      "apr": 15,
+      "minPayment": 90,
+      "dueDay": 10
+     },
+     {
+      "kind": "standard",
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "balance": 650,
+      "apr": 17,
+      "minPayment": 60,
+      "dueDay": 1
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 500,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 300,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 500
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000002",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-mbb1",
+     "name": "Maybank (1)",
+     "dup": "(1)",
+     "balance": "RM 4,200.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due in 2 days",
+      "cls": "soon"
+     },
+     "setup": null,
+     "meta": [
+      "APR 18.00% · due in 2 days",
+      "Min RM 150.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Maybank",
+     "more": "More actions for Maybank"
+    },
+    {
+     "id": "d-cimb",
+     "name": "CIMB card",
+     "dup": null,
+     "balance": "RM 650.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 1st",
+      "cls": "past"
+     },
+     "setup": null,
+     "meta": [
+      "APR 17.00% · due 1st",
+      "Min RM 60.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for CIMB card",
+     "more": "More actions for CIMB card"
+    },
+    {
+     "id": "d-mbb2",
+     "name": "maybank (2)",
+     "dup": "(2)",
+     "balance": "RM 1,800.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due today",
+      "cls": "today"
+     },
+     "setup": null,
+     "meta": [
+      "APR 15.00% · due today",
+      "Min RM 90.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for maybank ",
+     "more": "More actions for maybank "
+    },
+    {
+     "id": "d-ptptn",
+     "name": "PTPTN",
+     "dup": null,
+     "balance": "RM 9,800.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 28th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 1.00% · due 28th",
+      "Min RM 200.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for PTPTN",
+     "more": "More actions for PTPTN"
+    }
+   ],
+   "summary": {
+    "total": "RM 16,450.00",
+    "apr": "7.50%",
+    "banner": "RM 16,450.00",
+    "bannerSub": "4 debts · weighted APR 7.50%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "1 yr 10 mo",
+     "monthsTitle": null,
+     "interest": "RM 748.09",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Maybank first (18.00%) — the highest rate. Everything else gets its minimum.",
+      "bold": "Maybank"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Maybank",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Oct 2027",
+       "empty": null
+      },
+      {
+       "name": "CIMB card",
+       "detail": "APR 17.00%",
+       "eta": "Cleared Oct 2027",
+       "empty": null
+      },
+      {
+       "name": "maybank",
+       "detail": "APR 15.00%",
+       "eta": "Cleared Dec 2027",
+       "empty": null
+      },
+      {
+       "name": "PTPTN",
+       "detail": "APR 1.00%",
+       "eta": "Cleared Sept 2028",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "1 yr 10 mo",
+     "monthsTitle": null,
+     "interest": "RM 776.42",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to CIMB card first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "CIMB card"
+     },
+     "compare": "First cleared in 2 mo · vs Avalanche: +RM 28.33 more interest",
+     "order": [
+      {
+       "name": "CIMB card",
+       "detail": "APR 17.00%",
+       "eta": "Cleared Jan 2027",
+       "empty": null
+      },
+      {
+       "name": "maybank",
+       "detail": "APR 15.00%",
+       "eta": "Cleared May 2027",
+       "empty": null
+      },
+      {
+       "name": "Maybank",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Dec 2027",
+       "empty": null
+      },
+      {
+       "name": "PTPTN",
+       "detail": "APR 1.00%",
+       "eta": "Cleared Sept 2028",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "1 yr 10 mo",
+     "monthsTitle": null,
+     "interest": "RM 776.42",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to CIMB card first (index 0.0) — frees RM 60.00/mo the fastest.",
+      "bold": "CIMB card"
+     },
+     "compare": "First cleared in 2 mo · vs Avalanche: +RM 28.33 more interest",
+     "order": [
+      {
+       "name": "CIMB card",
+       "detail": "APR 17.00%",
+       "eta": "Cleared Jan 2027",
+       "empty": null
+      },
+      {
+       "name": "maybank",
+       "detail": "APR 15.00%",
+       "eta": "Cleared May 2027",
+       "empty": null
+      },
+      {
+       "name": "Maybank",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Dec 2027",
+       "empty": null
+      },
+      {
+       "name": "PTPTN",
+       "detail": "APR 1.00%",
+       "eta": "Cleared Sept 2028",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "1 yr 10 mo",
+     "monthsTitle": null,
+     "interest": "RM 751.16",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to CIMB card (17.00%), then highest rate next.",
+      "bold": "CIMB card"
+     },
+     "compare": "First cleared in 2 mo · vs Avalanche: +RM 3.07 more interest",
+     "order": [
+      {
+       "name": "CIMB card",
+       "detail": "APR 17.00%",
+       "eta": "Cleared Jan 2027",
+       "empty": null
+      },
+      {
+       "name": "Maybank",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Oct 2027",
+       "empty": null
+      },
+      {
+       "name": "maybank",
+       "detail": "APR 15.00%",
+       "eta": "Cleared Dec 2027",
+       "empty": null
+      },
+      {
+       "name": "PTPTN",
+       "detail": "APR 1.00%",
+       "eta": "Cleared Sept 2028",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "islamic": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "islamic",
+      "id": "d-pf",
+      "name": "Personal financing",
+      "contract": "tawarruq",
+      "principal": 20000,
+      "totalProfit": 4000,
+      "tenureMonths": 60,
+      "balance": 12000,
+      "dueDay": 10,
+      "minPayment": 400,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-car",
+      "name": "Car",
+      "contract": "aitab",
+      "principal": 60000,
+      "totalProfit": 15000,
+      "tenureMonths": 108,
+      "balance": 40000,
+      "dueDay": 5,
+      "minPayment": 694.44,
+      "apr": 0
+     },
+     {
+      "kind": "standard",
+      "id": "d-visa",
+      "name": "Visa",
+      "balance": 3000,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 25
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 1244.44,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 500,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 1244.44
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000007",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-visa",
+     "name": "Visa",
+     "dup": null,
+     "balance": "RM 3,000.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 25th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 18.00% · due 25th",
+      "Min RM 150.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Visa",
+     "more": "More actions for Visa"
+    },
+    {
+     "id": "d-pf",
+     "name": "Personal financing",
+     "dup": null,
+     "balance": "RM 12,000.00",
+     "long": false,
+     "balanceTitle": "Outstanding principal. Bank statement shows RM 14,400.00 (sale price incl. unearned profit).",
+     "badge": {
+      "text": "Tawarruq",
+      "setup": false,
+      "islamic": true
+     },
+     "due": {
+      "text": "due today",
+      "cls": "today"
+     },
+     "setup": null,
+     "meta": [
+      "Tawarruq36 of 60 months left · due today",
+      "RM 400.00/mo"
+     ],
+     "progress": null,
+     "ibra": [
+      "Settle today ≈ RM 12,000.00",
+      "ibra' ≈ RM 2,400.00 saved"
+     ],
+     "pay": "Record a payment for Personal financing",
+     "more": "More actions for Personal financing"
+    },
+    {
+     "id": "d-car",
+     "name": "Car",
+     "dup": null,
+     "balance": "RM 40,000.00",
+     "long": false,
+     "balanceTitle": "Outstanding principal. Bank statement shows RM 50,000.00 (sale price incl. unearned profit).",
+     "badge": {
+      "text": "AITAB",
+      "setup": false,
+      "islamic": true
+     },
+     "due": {
+      "text": "due 5th",
+      "cls": "past"
+     },
+     "setup": null,
+     "meta": [
+      "AITAB72 of 108 months left · due 5th",
+      "RM 694.44/mo"
+     ],
+     "progress": null,
+     "ibra": [
+      "Settle today ≈ RM 40,000.00",
+      "ibra' ≈ RM 10,000.00 saved"
+     ],
+     "pay": "Record a payment for Car",
+     "more": "More actions for Car"
+    }
+   ],
+   "summary": {
+    "total": "RM 55,000.00",
+    "apr": "6.70%",
+    "banner": "RM 55,000.00",
+    "bannerSub": "3 debts · weighted rate 6.70%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest + profit"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "3 yr",
+     "monthsTitle": null,
+     "interest": "RM 6,199.55",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Visa first (18.00%) — the highest rate. Everything else gets its minimum.",
+      "bold": "Visa"
+     },
+     "compare": "Settlement fund: save RM 20,000.00 to clear Car in full (Nov 2029).",
+     "order": [
+      {
+       "name": "Visa",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Apr 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal financing",
+       "detail": "Profit rate 7.87% eff.",
+       "eta": "Cleared Mar 2028",
+       "empty": null
+      },
+      {
+       "name": "Car",
+       "detail": "Profit rate 5.50% eff. · Full settlement",
+       "eta": "Settled Nov 2029",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "3 yr",
+     "monthsTitle": null,
+     "interest": "RM 6,199.55",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Visa first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "Visa"
+     },
+     "compare": "First cleared in 5 mo · Same cost and timeline as Avalanche. Settlement fund: save RM 20,000.00 to clear Car in full (Nov 2029).",
+     "order": [
+      {
+       "name": "Visa",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Apr 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal financing",
+       "detail": "Profit rate 7.87% eff.",
+       "eta": "Cleared Mar 2028",
+       "empty": null
+      },
+      {
+       "name": "Car",
+       "detail": "Profit rate 5.50% eff. · Full settlement",
+       "eta": "Settled Nov 2029",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "3 yr",
+     "monthsTitle": null,
+     "interest": "RM 6,199.55",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Visa first (index 0.0) — frees RM 150.00/mo the fastest.",
+      "bold": "Visa"
+     },
+     "compare": "First cleared in 5 mo · Same cost and timeline as Avalanche. Settlement fund: save RM 20,000.00 to clear Car in full (Nov 2029).",
+     "order": [
+      {
+       "name": "Visa",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Apr 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal financing",
+       "detail": "Profit rate 7.87% eff.",
+       "eta": "Cleared Mar 2028",
+       "empty": null
+      },
+      {
+       "name": "Car",
+       "detail": "Profit rate 5.50% eff. · Full settlement",
+       "eta": "Settled Nov 2029",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "3 yr",
+     "monthsTitle": null,
+     "interest": "RM 6,199.55",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Visa (18.00%), then highest rate next.",
+      "bold": "Visa"
+     },
+     "compare": "First cleared in 5 mo · Same cost and timeline as Avalanche. Settlement fund: save RM 20,000.00 to clear Car in full (Nov 2029).",
+     "order": [
+      {
+       "name": "Visa",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Apr 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal financing",
+       "detail": "Profit rate 7.87% eff.",
+       "eta": "Cleared Mar 2028",
+       "empty": null
+      },
+      {
+       "name": "Car",
+       "detail": "Profit rate 5.50% eff. · Full settlement",
+       "eta": "Settled Nov 2029",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "plans": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-atome",
+      "name": "Atome",
+      "balance": 297,
+      "installment": 99,
+      "minPayment": 99,
+      "monthsLeft": 3,
+      "apr": 0,
+      "termMonths": 6,
+      "brand": "atome",
+      "dueDay": 11
+     },
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "balance": 400,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 0,
+      "minPayment": 0,
+      "monthsLeft": -1,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 0,
+      "totalProfit": 0,
+      "tenureMonths": 0,
+      "balance": 300000,
+      "dueDay": null,
+      "minPayment": null,
+      "apr": 0
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 199,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 0,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 199
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000012",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-atome",
+     "name": "ATAtome",
+     "dup": null,
+     "balance": "RM 297.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": {
+      "text": "Installment",
+      "setup": false,
+      "islamic": false
+     },
+     "due": {
+      "text": "due in 1 day",
+      "cls": "soon"
+     },
+     "setup": null,
+     "meta": [
+      "Installment3 of 6 paid · due in 1 day",
+      "RM 99.00/mo"
+     ],
+     "progress": {
+      "title": "3 of 6 payments made",
+      "width": "50%"
+     },
+     "ibra": null,
+     "pay": "Record a payment for Atome",
+     "more": "More actions for Atome"
+    },
+    {
+     "id": "d-shopee",
+     "name": "SPSPayLater",
+     "dup": null,
+     "balance": "RM 400.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": {
+      "text": "Installment",
+      "setup": false,
+      "islamic": false
+     },
+     "due": {
+      "text": "due 15th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "Installment4 months left · due 15th",
+      "RM 100.00/mo"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for SPayLater",
+     "more": "More actions for SPayLater"
+    },
+    {
+     "id": "d-half",
+     "name": "PPPhone plan",
+     "dup": null,
+     "balance": "RM 500.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": null,
+     "setup": "Finish setup: monthly amount and months →",
+     "meta": null,
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Phone plan",
+     "more": "More actions for Phone plan"
+    },
+    {
+     "id": "d-new",
+     "name": "Home financing",
+     "dup": null,
+     "balance": "RM 300,000.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": null,
+     "setup": "Finish setup: principal, profit and tenure →",
+     "meta": null,
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Home financing",
+     "more": "More actions for Home financing"
+    }
+   ],
+   "summary": {
+    "total": "RM 301,197.00",
+    "apr": "0.00%",
+    "banner": "RM 301,197.00",
+    "bannerSub": "4 debts · weighted profit rate 0.00%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total profit charged"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover profit charges — debt-free date unreachable.",
+     "interest": "—",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Home financing first (0.00% eff.) — the highest rate. Everything else gets its minimum.",
+      "bold": "Home financing"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Atome",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Feb 2027",
+       "empty": null
+      },
+      {
+       "name": "SPayLater",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Phone plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "—",
+       "empty": null
+      },
+      {
+       "name": "Home financing",
+       "detail": "Profit rate 0.00% eff.",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover profit charges — debt-free date unreachable.",
+     "interest": "—",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Atome first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "Atome"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Atome",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Feb 2027",
+       "empty": null
+      },
+      {
+       "name": "SPayLater",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Phone plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Jun 2027",
+       "empty": null
+      },
+      {
+       "name": "Home financing",
+       "detail": "Profit rate 0.00% eff.",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover profit charges — debt-free date unreachable.",
+     "interest": "—",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Atome first (index 0.0) — frees RM 99.00/mo the fastest.",
+      "bold": "Atome"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Atome",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Feb 2027",
+       "empty": null
+      },
+      {
+       "name": "SPayLater",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Phone plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Jun 2027",
+       "empty": null
+      },
+      {
+       "name": "Home financing",
+       "detail": "Profit rate 0.00% eff.",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover profit charges — debt-free date unreachable.",
+     "interest": "—",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Home financing (0.00% eff.), then highest rate next.",
+      "bold": "Home financing"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Atome",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Feb 2027",
+       "empty": null
+      },
+      {
+       "name": "SPayLater",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Phone plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "—",
+       "empty": null
+      },
+      {
+       "name": "Home financing",
+       "detail": "Profit rate 0.00% eff.",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "stall": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-big",
+      "name": "Old card",
+      "balance": 20000,
+      "apr": 24,
+      "minPayment": 100,
+      "dueDay": 3
+     },
+     {
+      "kind": "standard",
+      "id": "d-small",
+      "name": "Store card",
+      "balance": 800,
+      "apr": 12,
+      "minPayment": 40,
+      "dueDay": 20
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 140,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 0,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 140
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000017",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-big",
+     "name": "Old card",
+     "dup": null,
+     "balance": "RM 20,000.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 3rd",
+      "cls": "past"
+     },
+     "setup": null,
+     "meta": [
+      "APR 24.00% · due 3rd",
+      "Min RM 100.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Old card",
+     "more": "More actions for Old card"
+    },
+    {
+     "id": "d-small",
+     "name": "Store card",
+     "dup": null,
+     "balance": "RM 800.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 20th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 12.00% · due 20th",
+      "Min RM 40.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Store card",
+     "more": "More actions for Store card"
+    }
+   ],
+   "summary": {
+    "total": "RM 20,800.00",
+    "apr": "23.54%",
+    "banner": "RM 20,800.00",
+    "bannerSub": "2 debts · weighted APR 23.54%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover interest — debt-free date unreachable.",
+     "interest": "—",
+     "stall": "⚠︎ Your minimums + extra (RM 140.00/mo) don't cover the current monthly interest (RM 408.00/mo). Debt will grow — add more to the extra payment.",
+     "target": {
+      "text": "Anything extra goes to Old card first (24.00%) — the highest rate. Everything else gets its minimum.",
+      "bold": "Old card"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Store card",
+       "detail": "APR 12.00%",
+       "eta": "Cleared Oct 2028",
+       "empty": null
+      },
+      {
+       "name": "Old card",
+       "detail": "APR 24.00%",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover interest — debt-free date unreachable.",
+     "interest": "—",
+     "stall": "⚠︎ Your minimums + extra (RM 140.00/mo) don't cover the current monthly interest (RM 408.00/mo). Debt will grow — add more to the extra payment.",
+     "target": {
+      "text": "Anything extra goes to Store card first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "Store card"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Store card",
+       "detail": "APR 12.00%",
+       "eta": "Cleared Oct 2028",
+       "empty": null
+      },
+      {
+       "name": "Old card",
+       "detail": "APR 24.00%",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover interest — debt-free date unreachable.",
+     "interest": "—",
+     "stall": "⚠︎ Your minimums + extra (RM 140.00/mo) don't cover the current monthly interest (RM 408.00/mo). Debt will grow — add more to the extra payment.",
+     "target": {
+      "text": "Anything extra goes to Store card first (index 0.0) — frees RM 40.00/mo the fastest.",
+      "bold": "Store card"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Store card",
+       "detail": "APR 12.00%",
+       "eta": "Cleared Oct 2028",
+       "empty": null
+      },
+      {
+       "name": "Old card",
+       "detail": "APR 24.00%",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "∞",
+     "monthsTitle": "Payments too low to cover interest — debt-free date unreachable.",
+     "interest": "—",
+     "stall": "⚠︎ Your minimums + extra (RM 140.00/mo) don't cover the current monthly interest (RM 408.00/mo). Debt will grow — add more to the extra payment.",
+     "target": {
+      "text": "Quick-win first: extra goes to Old card (24.00%), then highest rate next.",
+      "bold": "Old card"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Store card",
+       "detail": "APR 12.00%",
+       "eta": "Cleared Oct 2028",
+       "empty": null
+      },
+      {
+       "name": "Old card",
+       "detail": "APR 24.00%",
+       "eta": "—",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "lockin": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-loan",
+      "name": "Personal loan",
+      "balance": 15000,
+      "apr": 8,
+      "minPayment": 450,
+      "dueDay": 7,
+      "extraEffect": "full_settlement_only",
+      "lockInPenaltyPct": 3
+     },
+     {
+      "kind": "standard",
+      "id": "d-card",
+      "name": "Card",
+      "balance": 2500,
+      "apr": 18,
+      "minPayment": 100,
+      "dueDay": 18
+     },
+     {
+      "kind": "standard",
+      "id": "d-free",
+      "name": "Zero-rate plan",
+      "balance": 1200,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 22
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 650,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 200,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 650
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000022",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-card",
+     "name": "Card",
+     "dup": null,
+     "balance": "RM 2,500.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 18th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 18.00% · due 18th",
+      "Min RM 100.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Card",
+     "more": "More actions for Card"
+    },
+    {
+     "id": "d-loan",
+     "name": "Personal loan",
+     "dup": null,
+     "balance": "RM 15,000.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 7th",
+      "cls": "past"
+     },
+     "setup": null,
+     "meta": [
+      "APR 8.00% · due 7th",
+      "Min RM 450.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Personal loan",
+     "more": "More actions for Personal loan"
+    },
+    {
+     "id": "d-free",
+     "name": "Zero-rate plan",
+     "dup": null,
+     "balance": "RM 1,200.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 22nd",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 0.00% · due 22nd",
+      "Min RM 100.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Zero-rate plan",
+     "more": "More actions for Zero-rate plan"
+    }
+   ],
+   "summary": {
+    "total": "RM 18,700.00",
+    "apr": "8.82%",
+    "banner": "RM 18,700.00",
+    "bannerSub": "3 debts · weighted APR 8.82%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "2 yr 1 mo",
+     "monthsTitle": null,
+     "interest": "RM 2,118.93",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Card first (18.00%) — the highest rate. Everything else gets its minimum.",
+      "bold": "Card"
+     },
+     "compare": "Settlement fund: save RM 5,678.26 to clear Personal loan in full (Dec 2028).",
+     "order": [
+      {
+       "name": "Card",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Aug 2027",
+       "empty": null
+      },
+      {
+       "name": "Zero-rate plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Nov 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal loan",
+       "detail": "APR 8.00% · Full settlement",
+       "eta": "Settled Dec 2028",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "2 yr 1 mo",
+     "monthsTitle": null,
+     "interest": "RM 2,190.47",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Zero-rate plan first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "Zero-rate plan"
+     },
+     "compare": "First cleared in 4 mo · vs Avalanche: +RM 71.54 more interest Settlement fund: save RM 5,678.26 to clear Personal loan in full (Dec 2028).",
+     "order": [
+      {
+       "name": "Zero-rate plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Card",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Sept 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal loan",
+       "detail": "APR 8.00% · Full settlement",
+       "eta": "Settled Dec 2028",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "2 yr 1 mo",
+     "monthsTitle": null,
+     "interest": "RM 2,190.47",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Zero-rate plan first (index 0.0) — frees RM 100.00/mo the fastest.",
+      "bold": "Zero-rate plan"
+     },
+     "compare": "First cleared in 4 mo · vs Avalanche: +RM 71.54 more interest Settlement fund: save RM 5,678.26 to clear Personal loan in full (Dec 2028).",
+     "order": [
+      {
+       "name": "Zero-rate plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Card",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Sept 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal loan",
+       "detail": "APR 8.00% · Full settlement",
+       "eta": "Settled Dec 2028",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "2 yr 1 mo",
+     "monthsTitle": null,
+     "interest": "RM 2,138.70",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Card (18.00%), then highest rate next.",
+      "bold": "Card"
+     },
+     "compare": "First cleared in 8 mo · vs Avalanche: +RM 19.77 more interest Settlement fund: save RM 5,678.26 to clear Personal loan in full (Dec 2028).",
+     "order": [
+      {
+       "name": "Zero-rate plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Jul 2027",
+       "empty": null
+      },
+      {
+       "name": "Card",
+       "detail": "APR 18.00%",
+       "eta": "Cleared Sept 2027",
+       "empty": null
+      },
+      {
+       "name": "Personal loan",
+       "detail": "APR 8.00% · Full settlement",
+       "eta": "Settled Dec 2028",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "single": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 200,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 100,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 200
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000027",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-one",
+     "name": "Only card",
+     "dup": null,
+     "balance": "RM 5,000.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 14th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 16.00% · due 14th",
+      "Min RM 200.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Only card",
+     "more": "More actions for Only card"
+    }
+   ],
+   "summary": {
+    "total": "RM 5,000.00",
+    "apr": "16.00%",
+    "banner": "RM 5,000.00",
+    "bannerSub": "1 debt · weighted APR 16.00%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "1 yr 7 mo",
+     "monthsTitle": null,
+     "interest": "RM 692.24",
+     "stall": null,
+     "target": null,
+     "compare": null,
+     "order": [
+      {
+       "name": "Only card",
+       "detail": "APR 16.00%",
+       "eta": "Cleared Jun 2028",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "1 yr 7 mo",
+     "monthsTitle": null,
+     "interest": "RM 692.24",
+     "stall": null,
+     "target": null,
+     "compare": null,
+     "order": [
+      {
+       "name": "Only card",
+       "detail": "APR 16.00%",
+       "eta": "Cleared Jun 2028",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "1 yr 7 mo",
+     "monthsTitle": null,
+     "interest": "RM 692.24",
+     "stall": null,
+     "target": null,
+     "compare": null,
+     "order": [
+      {
+       "name": "Only card",
+       "detail": "APR 16.00%",
+       "eta": "Cleared Jun 2028",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "1 yr 7 mo",
+     "monthsTitle": null,
+     "interest": "RM 692.24",
+     "stall": null,
+     "target": null,
+     "compare": null,
+     "order": [
+      {
+       "name": "Only card",
+       "detail": "APR 16.00%",
+       "eta": "Cleared Jun 2028",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "noSavings": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-p1",
+      "name": "Laptop plan",
+      "balance": 1200,
+      "installment": 200,
+      "minPayment": 200,
+      "monthsLeft": 6,
+      "apr": 0,
+      "termMonths": 12
+     },
+     {
+      "kind": "installment",
+      "id": "d-p2",
+      "name": "Sofa plan",
+      "balance": 600,
+      "installment": 150,
+      "minPayment": 150,
+      "monthsLeft": 4,
+      "apr": 0
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 350,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 50,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 350
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000032",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-p1",
+     "name": "LPLaptop plan",
+     "dup": null,
+     "balance": "RM 1,200.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": {
+      "text": "Installment",
+      "setup": false,
+      "islamic": false
+     },
+     "due": null,
+     "setup": null,
+     "meta": [
+      "Installment6 of 12 paid",
+      "RM 200.00/mo"
+     ],
+     "progress": {
+      "title": "6 of 12 payments made",
+      "width": "50%"
+     },
+     "ibra": null,
+     "pay": "Record a payment for Laptop plan",
+     "more": "More actions for Laptop plan"
+    },
+    {
+     "id": "d-p2",
+     "name": "SPSofa plan",
+     "dup": null,
+     "balance": "RM 600.00",
+     "long": false,
+     "balanceTitle": null,
+     "badge": {
+      "text": "Installment",
+      "setup": false,
+      "islamic": false
+     },
+     "due": null,
+     "setup": null,
+     "meta": [
+      "Installment4 months left",
+      "RM 150.00/mo"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Sofa plan",
+     "more": "More actions for Sofa plan"
+    }
+   ],
+   "summary": {
+    "total": "RM 1,800.00",
+    "apr": "0.00%",
+    "banner": "RM 1,800.00",
+    "bannerSub": "2 debts · weighted APR 0.00%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "6 mo",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "None of these debts save interest from paying early — stick to minimums, or switch to Snowball or Cash flow to free a monthly bill sooner.",
+      "bold": null
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Sofa plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Laptop plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared May 2027",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "5 mo",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Sofa plan first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "Sofa plan"
+     },
+     "compare": "First cleared in 3 mo · vs Avalanche: 1 mo faster",
+     "order": [
+      {
+       "name": "Sofa plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Feb 2027",
+       "empty": null
+      },
+      {
+       "name": "Laptop plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Apr 2027",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "5 mo",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Sofa plan first (index 0.0) — frees RM 150.00/mo the fastest.",
+      "bold": "Sofa plan"
+     },
+     "compare": "First cleared in 3 mo · vs Avalanche: 1 mo faster",
+     "order": [
+      {
+       "name": "Sofa plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Feb 2027",
+       "empty": null
+      },
+      {
+       "name": "Laptop plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Apr 2027",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "6 mo",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "None of these debts save interest from paying early — stick to minimums, or switch to Snowball or Cash flow to free a monthly bill sooner.",
+      "bold": null
+     },
+     "compare": "First cleared in 4 mo · Same cost and timeline as Avalanche.",
+     "order": [
+      {
+       "name": "Sofa plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared Mar 2027",
+       "empty": null
+      },
+      {
+       "name": "Laptop plan",
+       "detail": "APR 0.00% · No early savings",
+       "eta": "Cleared May 2027",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "big": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-home",
+      "name": "Home loan",
+      "balance": 1250000,
+      "apr": 4.2,
+      "minPayment": 6500,
+      "dueDay": 1
+     },
+     {
+      "kind": "standard",
+      "id": "d-tiny",
+      "name": "Tiny",
+      "balance": 0.5,
+      "apr": 10,
+      "minPayment": 0.5,
+      "dueDay": 30
+     }
+    ],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 6500.5,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 0,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 6500.5
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000037",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [
+    {
+     "id": "d-tiny",
+     "name": "Tiny",
+     "dup": null,
+     "balance": "RM 0.50",
+     "long": false,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 30th",
+      "cls": ""
+     },
+     "setup": null,
+     "meta": [
+      "APR 10.00% · due 30th",
+      "Min RM 0.50"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Tiny",
+     "more": "More actions for Tiny"
+    },
+    {
+     "id": "d-home",
+     "name": "Home loan",
+     "dup": null,
+     "balance": "RM 1,250,000.00",
+     "long": true,
+     "balanceTitle": null,
+     "badge": null,
+     "due": {
+      "text": "due 1st",
+      "cls": "past"
+     },
+     "setup": null,
+     "meta": [
+      "APR 4.20% · due 1st",
+      "Min RM 6,500.00"
+     ],
+     "progress": null,
+     "ibra": null,
+     "pay": "Record a payment for Home loan",
+     "more": "More actions for Home loan"
+    }
+   ],
+   "summary": {
+    "total": "RM 1,250,000.50",
+    "apr": "4.20%",
+    "banner": "RM 1,250,000.50",
+    "bannerSub": "2 debts · weighted APR 4.20%",
+    "cardHidden": false,
+    "payoffHidden": false,
+    "empty": [],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "26 yr 8 mo",
+     "monthsTitle": null,
+     "interest": "RM 829,840.56",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Tiny first (10.00%) — the highest rate. Everything else gets its minimum.",
+      "bold": "Tiny"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": "Tiny",
+       "detail": "APR 10.00%",
+       "eta": "Cleared Dec 2026",
+       "empty": null
+      },
+      {
+       "name": "Home loan",
+       "detail": "APR 4.20%",
+       "eta": "Cleared Jul 2053",
+       "empty": null
+      }
+     ]
+    },
+    "snowball": {
+     "months": "26 yr 8 mo",
+     "monthsTitle": null,
+     "interest": "RM 829,840.56",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Tiny first (RM 0.00) — the smallest balance, for the fastest win.",
+      "bold": "Tiny"
+     },
+     "compare": "First cleared in 1 mo · Same cost and timeline as Avalanche.",
+     "order": [
+      {
+       "name": "Tiny",
+       "detail": "APR 10.00%",
+       "eta": "Cleared Dec 2026",
+       "empty": null
+      },
+      {
+       "name": "Home loan",
+       "detail": "APR 4.20%",
+       "eta": "Cleared Jul 2053",
+       "empty": null
+      }
+     ]
+    },
+    "cfi": {
+     "months": "26 yr 8 mo",
+     "monthsTitle": null,
+     "interest": "RM 829,840.56",
+     "stall": null,
+     "target": {
+      "text": "Anything extra goes to Tiny first (index 0.0) — frees RM 0.50/mo the fastest.",
+      "bold": "Tiny"
+     },
+     "compare": "First cleared in 1 mo · Same cost and timeline as Avalanche.",
+     "order": [
+      {
+       "name": "Tiny",
+       "detail": "APR 10.00%",
+       "eta": "Cleared Dec 2026",
+       "empty": null
+      },
+      {
+       "name": "Home loan",
+       "detail": "APR 4.20%",
+       "eta": "Cleared Jul 2053",
+       "empty": null
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "26 yr 8 mo",
+     "monthsTitle": null,
+     "interest": "RM 829,840.56",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Tiny (10.00%), then highest rate next.",
+      "bold": "Tiny"
+     },
+     "compare": "First cleared in 1 mo · Same cost and timeline as Avalanche.",
+     "order": [
+      {
+       "name": "Tiny",
+       "detail": "APR 10.00%",
+       "eta": "Cleared Dec 2026",
+       "empty": null
+      },
+      {
+       "name": "Home loan",
+       "detail": "APR 4.20%",
+       "eta": "Cleared Jul 2053",
+       "empty": null
+      }
+     ]
+    }
+   }
+  },
+  "empty": {
+   "state": {
+    "income": [],
+    "expenses": [],
+    "debts": [],
+    "dailyExpenses": [],
+    "savings": [],
+    "investments": [],
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 0,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     }
+    ],
+    "extraMonthly": 0,
+    "payoffStrategy": "avalanche",
+    "currency": "MYR",
+    "fx": {
+     "anchor": "EUR",
+     "rates": {},
+     "fetched_at": null,
+     "stale": false
+    },
+    "monthlyMinSums": {
+     "2026-12": 0
+    },
+    "lastOpenedMonth": "2026-12",
+    "reminders": {
+     "enabled": true,
+     "daysAhead": 3,
+     "notifications": false,
+     "lastNotified": {},
+     "splitOverdue": true
+    },
+    "pro": false,
+    "license": null,
+    "ocrUsage": {
+     "month": "",
+     "scans": 0
+    },
+    "statementUsage": {
+     "month": "",
+     "imports": 0
+    },
+    "statementLast": [],
+    "stmtSubsOff": [],
+    "recapAi": null,
+    "catPick": {},
+    "wallets": [],
+    "walletMoves": [],
+    "walletLast": "",
+    "pendingTxns": [],
+    "ownAccounts": [],
+    "aiEnabled": true,
+    "voiceLearn": {},
+    "captureDiag": {
+     "lastDrainAt": 0,
+     "items": []
+    },
+    "aiIntroSeen": false,
+    "aiIntroShownOn": "",
+    "aiPlusEnabled": false,
+    "aiPlusDisclosureSeen": false,
+    "aiPlusPreviewedKinds": {},
+    "aiSub": null,
+    "purchaseId": "",
+    "guideSeen": false,
+    "deviceId": "00000000-0000-4000-8000-000000000042",
+    "lastEditedAt": "2026-12-10T01:00:00.000Z",
+    "driveAutoSync": true,
+    "icloudBackup": true,
+    "recentSearches": [],
+    "lastSeenVersion": "",
+    "proTrialStartedAt": 0,
+    "kiraStats": {
+     "voiceLogged": 0,
+     "receiptsRead": 0,
+     "splitsMatched": 0,
+     "day12Dismissed": false
+    },
+    "firstRunAt": 0,
+    "proNudgeUntil": 0,
+    "milestones": {},
+    "reminderAskDone": false,
+    "nativeReferrer": "",
+    "proEmail": "",
+    "proRefCode": "",
+    "shariah": {
+     "enabled": false,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    },
+    "investPlan": {
+     "enabled": false,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    "split": {
+     "out": [],
+     "in": [],
+     "names": [],
+     "me": "",
+     "payTo": [],
+     "payToEnabled": false,
+     "relayOff": false,
+     "relayNotifyOff": false,
+     "meAsked": false,
+     "recurring": []
+    },
+    "tax": {
+     "enabled": false,
+     "pack": "",
+     "year": 0,
+     "spouse": false,
+     "children": 0,
+     "childrenPre": 0,
+     "childrenTertiary": 0,
+     "disabledChildren": 0,
+     "disabledSelf": false,
+     "disabledSpouse": false,
+     "figures": {},
+     "claims": [],
+     "skipped": [],
+     "hintSeen": false,
+     "introSeen": false,
+     "introDays": [],
+     "nudges": {},
+     "deltaSince": 0,
+     "prompted": [],
+     "reviews": {},
+     "scans": [],
+     "aiMatch": {},
+     "rules": null
+    },
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    },
+    "homeLayout": null,
+    "onboard": null,
+    "setupCardOff": false
+   },
+   "rows": [],
+   "summary": {
+    "total": "RM 0.00",
+    "apr": "0.00%",
+    "banner": "RM 0.00",
+    "bannerSub": null,
+    "cardHidden": true,
+    "payoffHidden": true,
+    "empty": [
+     "No debts yet Add one to see your debt-free date. Add a debt"
+    ],
+    "terms": [
+     [
+      "totalInterest",
+      "Total interest"
+     ]
+    ]
+   },
+   "payoff": {
+    "avalanche": {
+     "months": "—",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Tiny (10.00%), then highest rate next.",
+      "bold": "Tiny"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": null,
+       "detail": null,
+       "eta": null,
+       "empty": "No debts yet."
+      }
+     ]
+    },
+    "snowball": {
+     "months": "—",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Tiny (10.00%), then highest rate next.",
+      "bold": "Tiny"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": null,
+       "detail": null,
+       "eta": null,
+       "empty": "No debts yet."
+      }
+     ]
+    },
+    "cfi": {
+     "months": "—",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Tiny (10.00%), then highest rate next.",
+      "bold": "Tiny"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": null,
+       "detail": null,
+       "eta": null,
+       "empty": "No debts yet."
+      }
+     ]
+    },
+    "hybrid": {
+     "months": "—",
+     "monthsTitle": null,
+     "interest": "RM 0.00",
+     "stall": null,
+     "target": {
+      "text": "Quick-win first: extra goes to Tiny (10.00%), then highest rate next.",
+      "bold": "Tiny"
+     },
+     "compare": null,
+     "order": [
+      {
+       "name": null,
+       "detail": null,
+       "eta": null,
+       "empty": "No debts yet."
+      }
+     ]
+    }
+   }
+  }
+ },
+ "windfall": [
+  {
+   "view": "cards",
+   "lump": 1000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Maybank",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 192.77 · 1 mo sooner"
+    },
+    {
+     "name": "maybank",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 165.22 · 1 mo sooner"
+    },
+    {
+     "name": "CIMB card",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 57.99 · frees RM 60.00/mo"
+    },
+    {
+     "name": "PTPTN",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 17.98 · 1 mo sooner"
+    }
+   ]
+  },
+  {
+   "view": "cards",
+   "lump": 8000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Maybank",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 545.74 · 2 mo sooner · frees RM 150.00/mo"
+    },
+    {
+     "name": "maybank",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 213.23 · frees RM 90.00/mo"
+    },
+    {
+     "name": "PTPTN",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 121.65 · 10 mo sooner"
+    },
+    {
+     "name": "CIMB card",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 57.99 · frees RM 60.00/mo"
+    }
+   ]
+  },
+  {
+   "view": "islamic",
+   "lump": 5000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Personal financing",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 888.89 · 4 mo sooner"
+    },
+    {
+     "name": "Visa",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 60.66 · frees RM 150.00/mo"
+    },
+    {
+     "name": "Car",
+     "best": false,
+     "muted": true,
+     "detail": "Needs full settlement (RM 40,000.00 — short by RM 35,000.00). Park it in savings until ready."
+    }
+   ]
+  },
+  {
+   "view": "islamic",
+   "lump": 45000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Car",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 5,000.00 · 20 mo sooner · frees RM 694.44/mo"
+    },
+    {
+     "name": "Personal financing",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 1,066.67 · frees RM 400.00/mo"
+    },
+    {
+     "name": "Visa",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 60.66 · frees RM 150.00/mo"
+    }
+   ]
+  },
+  {
+   "view": "lockin",
+   "lump": 2000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Card",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 269.97 · 3 mo sooner"
+    },
+    {
+     "name": "Zero-rate plan",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 0.00 interest · clears bill and frees RM 100.00/mo."
+    },
+    {
+     "name": "Personal loan",
+     "best": false,
+     "muted": true,
+     "detail": "Needs full settlement (RM 15,450.00 — short by RM 13,450.00). Park it in savings until ready."
+    }
+   ]
+  },
+  {
+   "view": "lockin",
+   "lump": 16000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Personal loan",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 1,478.26 · 13 mo sooner · frees RM 450.00/mo · after RM 450.00 penalty"
+    },
+    {
+     "name": "Card",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 190.68 · frees RM 100.00/mo"
+    },
+    {
+     "name": "Zero-rate plan",
+     "best": false,
+     "muted": false,
+     "detail": "Saves RM 0.00 interest · clears bill and frees RM 100.00/mo."
+    }
+   ]
+  },
+  {
+   "view": "noSavings",
+   "lump": 600,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Sofa plan",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 0.00 interest · clears bill and frees RM 150.00/mo."
+    },
+    {
+     "name": "Laptop plan",
+     "best": false,
+     "muted": true,
+     "detail": "Saves RM 0.00 interest — better used elsewhere."
+    }
+   ]
+  },
+  {
+   "view": "stall",
+   "lump": 3000,
+   "hidden": false,
+   "hint": "Check your monthly minimums first.",
+   "rows": []
+  },
+  {
+   "view": "single",
+   "lump": 0,
+   "hidden": true,
+   "hint": null,
+   "rows": []
+  },
+  {
+   "view": "single",
+   "lump": 6000,
+   "hidden": false,
+   "hint": null,
+   "rows": [
+    {
+     "name": "Only card",
+     "best": true,
+     "muted": false,
+     "detail": "Saves RM 692.24 · 19 mo sooner · frees RM 200.00/mo"
+    }
+   ]
+  },
+  {
+   "view": "empty",
+   "lump": 500,
+   "hidden": true,
+   "hint": null,
+   "rows": []
+  }
+ ]
+}

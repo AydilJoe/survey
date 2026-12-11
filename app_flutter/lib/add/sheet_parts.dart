@@ -4,6 +4,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/glance.dart' show shortMonth;
 import '../data/money_out.dart' show Choice;
 import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
@@ -362,7 +363,7 @@ const kMonthNames = [
 String dayLabel(String iso) {
   final d = DateTime.tryParse(iso);
   if (d == null) return iso;
-  return '${d.day} ${kMonthNames[d.month - 1].substring(0, 3)} ${d.year}';
+  return '${d.day} ${shortMonth(d.month)} ${d.year}';
 }
 
 /// "December 2026".
@@ -449,7 +450,7 @@ Future<String?> showMonthPicker(BuildContext context, String current) {
                               ),
                             ),
                             child: Text(
-                              kMonthNames[m - 1].substring(0, 3),
+                              shortMonth(m),
                               style: DuitfulType.body(c, size: 14.4),
                             ),
                           ),

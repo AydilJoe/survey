@@ -64,6 +64,21 @@ a test that names it, so it isn't mistaken for a porting slip:
 - **Edited amounts have the same cap as new ones** (the web's edit sheet had
   none), with a message that says why: "That’s too large. Up to
   100,000,000."
+- **A due day that passed says so.** The web's debt row said "due 1st" on
+  the 10th, the same words as a day still to come. The app says "was due
+  1st" (a debt paid this month still says "paid this month").
+- **Snowball and Cash flow name the right figure.** The web read the first
+  debt's balance after the plan had already paid it off, so it said "pay
+  Card first (RM 0.00)" and "(index 0.0)". The app shows the balance and
+  index you start from.
+- **A debt with no monthly payment is named, not blamed on you.** A new
+  instalment with no payment set made the web say "Payments too low …
+  unreachable" in a tooltip, and could even pick it as the debt to pay
+  first. The app says "Finish setting up Phone plan to see your debt-free
+  date." on the card and won't put an unfinished debt first.
+- **A lump sum on an interest-free debt reads straight.** The web said
+  "Saves RM 0.00 interest". The app says "No interest saved · clears it and
+  frees RM 50.00/mo." or "No interest to save — better used elsewhere."
 
 ## Parity checks
 
@@ -92,6 +107,14 @@ months (rows, totals, the copy button and hint, the calendar's cells and
 day panels). It writes `test/golden/entries/monthly.json`, checked by
 `test/monthly_test.dart` (the web's results plus the changes listed above);
 `test/monthly_screen_test.dart` drives the tab.
+
+`tool/web_debts_golden.mjs` opens nine vaults in the web app's Debts tab
+(cards, Islamic financing with ibra', unfinished instalments, payments that
+never catch up, a lock-in, one debt, interest-free, a big mortgage, none)
+and records each row, the summary, the payoff card under all four
+strategies and 11 lump-sum cases. It writes `test/golden/entries/debts.json`,
+checked by `test/debts_test.dart` against `lib/data/debts_view.dart` (the
+web's words plus the changes listed above).
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum

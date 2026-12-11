@@ -13,7 +13,7 @@
 //   away lost every repeating bill.
 // - An edited amount has the same cap as a new one.
 import 'csv.dart' show parseDay;
-import 'glance.dart' show monthYearOf, shortMonthYear, toSen;
+import 'glance.dart' show kShortMonths, monthYearOf, shortMonthYear, toSen;
 import 'income_entry.dart' show streakTouchToday;
 import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount, walletTagEntry;
@@ -731,20 +731,7 @@ class CalPanel {
 }
 
 const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _mo = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+const _mo = kShortMonths;
 
 /// formatDayLabel.
 String dayTitle(String iso, DateTime now) {

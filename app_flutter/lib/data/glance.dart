@@ -156,6 +156,26 @@ const _months = [
 ];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+/// Short month names as the web app's en-MY dates write them: "Sept", not
+/// "Sep".
+const kShortMonths = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sept',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "Sept" for 9.
+String shortMonth(int month) => kShortMonths[month - 1];
+
 String monthYear(DateTime d) => '${_months[d.month - 1]} ${d.year}';
 
 /// "March 2029" for "2029-03".
@@ -164,10 +184,9 @@ String monthYearOf(String iso) {
   return monthYear(DateTime(int.parse(p[0]), int.parse(p[1])));
 }
 
-String shortMonthYear(DateTime d) =>
-    '${_months[d.month - 1].substring(0, 3)} ${d.year}';
+String shortMonthYear(DateTime d) => '${shortMonth(d.month)} ${d.year}';
 String dayLine(DateTime d) =>
-    '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1].substring(0, 3)}';
+    '${_days[d.weekday - 1]} ${d.day} ${shortMonth(d.month)}';
 
 /// renderGreeting: "Evening" before 5am, so 1am never reads as accusatory.
 String greetingFor(DateTime t) => t.hour < 5
