@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 49 %**
+**Done: 52 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -23,7 +23,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split) |
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
 | ✅ | 4 | Savings tab: goals (add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (the card, the plan sheet, Stop planning), zakat (the card, nisab / haul / 2.5 %, the settings sheet, Mark zakat paid, Stop tracking) |
-|    | 3 | Wallets |
+| ✅ | 3 | Wallets: the card, the detail sheet, add / edit with the bank or e-wallet pick, Move money, Adjust to actual, Archive, the pickers in Money out and Income (the All entries filter, Import statement from a wallet and the bank-alert link come with their own parts below) |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
 |    | 3 | All entries, search, Reports, monthly recap |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
@@ -207,6 +207,22 @@ a test that names it, so it isn't mistaken for a porting slip:
 - **Zakat dates read as dates.** "Paid 2025-05-01" is "Paid 1 May 2025",
   like the haul line, and the nisab bar tells a screen reader how far along
   it is (the web hid it).
+- **A wallet's balance can't be dated in the future.** The web took a move
+  dated 2027-02-01 ("Moved RM 5.00" in the toast) and a balance "on"
+  2027-01-01, then left both out of every balance until that day came. The
+  date pickers stop at today and a typed future day is named ("Pick a day up
+  to today.").
+- **Adjust to actual asks for a figure.** With the box empty the web's
+  Adjust did nothing and said nothing; the app says "Enter what's in it
+  now."
+- **A wallet's opening the box can't read is named, not saved as 0.**
+- **Archive and the ✕ on a move have Undo.** The ✕ in the detail sheet
+  deleted a move or adjustment at once; the sheet now shows "Move deleted ·
+  Undo". Archiving goes back to the card, where its Undo shows.
+- **The detail sheet says when it leaves movements out** (the web stopped
+  at 40 without a word), and a day from another year carries the year.
+- **No "0 of 3 free wallets used" before there's a wallet**, as with goals
+  and holdings.
 
 ## Parity checks
 
@@ -288,6 +304,16 @@ dialog (bad figures, each basis, a haul in the future), Mark zakat paid four
 times and Stop tracking. It writes `test/golden/entries/zakat.json`, checked
 by `test/zakat_test.dart` against `lib/data/zakat.dart`;
 `test/zakat_card_test.dart` drives the card and its sheet.
+
+`tool/web_wallets_golden.mjs` opens five vaults in the web app's Savings tab
+(none, one, a busy month with every kind of entry, move and adjustment plus
+an archived wallet, three, four) and records the Wallets card and every
+wallet's detail sheet, fills in the add / edit sheet 17 times (each kind of
+pick, a typed name, blanks, bad and negative openings, dates, the free limit,
+Pro, edits), archives three times, moves money nine times, adjusts six times
+and deletes two moves. It writes `test/golden/entries/wallets.json`, checked
+by `test/wallets_test.dart` against `lib/data/wallets.dart`;
+`test/wallets_card_test.dart` drives the card and its sheets.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum
