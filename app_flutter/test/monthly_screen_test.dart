@@ -93,31 +93,32 @@ void main() {
     expect(inside('month-label', 'January 2027'), findsOneWidget);
   });
 
-  testWidgets('Copy from previous month copies, then says nothing is left', (
+  testWidgets('Copy from previous month copies, says so, and Undo works', (
     tester,
   ) async {
     final st = await pumpMonthly(tester);
     await tapKey(tester, 'month-next');
     expect(inside('copy-prev-hint', copyPrevHint('2027-01')), findsOneWidget);
     await tapKey(tester, 'copy-prev');
-    final jan = [
+    List<Object?> jan() => [
       for (final k in ['income', 'expenses'])
         for (final r in rows(st, k))
           if (r['month'] == '2027-01') r['name'],
     ];
-    expect(jan, unorderedEquals(['Salary', 'Unifi', 'Rent']));
+    expect(jan(), unorderedEquals(['Salary', 'Unifi', 'Rent']));
+    expect(find.text('Copied 3 entries from December 2026.'), findsOneWidget);
     expect(inside('income-card', 'Salary'), findsOneWidget);
     expect(inside('bill-card', 'Unifi'), findsOneWidget);
-    // A second copy finds nothing new.
-    await tapKey(tester, 'copy-prev');
+    // Nothing left to copy: no button to tap for nothing, just the note.
+    expect(find.byKey(const Key('copy-prev')), findsNothing);
     expect(
       inside('copy-prev-hint', copyPrevNothing('2027-01')),
       findsOneWidget,
     );
-    // The note belongs to that month only.
-    await tapKey(tester, 'month-prev');
-    await tapKey(tester, 'month-next');
-    expect(inside('copy-prev-hint', copyPrevHint('2027-01')), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(jan(), isEmpty);
+    expect(find.byKey(const Key('copy-prev')), findsOneWidget);
   });
 
   testWidgets('Add on Recurring expenses saves a bill for that month', (
@@ -182,6 +183,12 @@ void main() {
     await rowAction(tester, 'bill-unifi', 'edit');
     expect(find.byKey(const Key('flow-edit-sheet')), findsOneWidget);
     expect(find.text('Edit expense'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('flow-edit-amount')),
+      '100000001',
+    );
+    await tapKey(tester, 'flow-edit-save');
+    expect(find.text('That’s too large. Up to 100,000,000.'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('flow-edit-amount')), '139');
     await tapKey(tester, 'flow-edit-save');
     expect(find.byKey(const Key('flow-edit-sheet')), findsNothing);

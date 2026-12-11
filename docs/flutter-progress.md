@@ -40,6 +40,31 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 |    | 3 | First-run setup, Kira, streak, Home cards |
 |    | 2 | Widgets, Siri / Shortcuts, Open with Duitful |
 
+## Better than the web app
+
+The web app is the reference, but where it has a bug, a dead end or an odd
+flow, the Flutter app does better on purpose. Each one is listed here, with
+a test that names it, so it isn't mistaken for a porting slip:
+
+- **Copy from previous month keeps what makes a row.** The web copied only
+  name, amount, month and day, so a copied rent left its budget pool, a
+  one-off became repeating and a USD income lost its currency. The app keeps
+  the repeat switch, the pool and the currency (never the wallet, like the
+  new-month copy).
+- **No dead-end copy button.** The web showed "Copy from previous month"
+  even when everything was already there, and only said so after the tap.
+  The app shows the button only when it would copy something (otherwise the
+  "Nothing to copy" line), and the copy says how many rows came across, with
+  Undo.
+- **A month away doesn't lose your bills.** The web's new-month copy looked
+  only at the calendar month before, so skipping a month in the app (no
+  open in November) meant December got nothing. The app fills every missed
+  month in turn, up to a year, and says "Copied 4 entries into November 2026
+  and December 2026."
+- **Edited amounts have the same cap as new ones** (the web's edit sheet had
+  none), with a message that says why: "That’s too large. Up to
+  100,000,000."
+
 ## Parity checks
 
 `tool/web_golden.mjs` runs the web app's own functions from `app/script.js`
@@ -65,7 +90,8 @@ amounts included), rows edited and deleted, Copy from previous month, the
 new-month copy (`autoRecurFromLastMonth`), and what the tab shows for five
 months (rows, totals, the copy button and hint, the calendar's cells and
 day panels). It writes `test/golden/entries/monthly.json`, checked by
-`test/monthly_test.dart`; `test/monthly_screen_test.dart` drives the tab.
+`test/monthly_test.dart` (the web's results plus the changes listed above);
+`test/monthly_screen_test.dart` drives the tab.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum

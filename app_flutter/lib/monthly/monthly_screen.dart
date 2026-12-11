@@ -53,25 +53,28 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
   /// The day the calendar panel shows, or null; cleared on a new month.
   String? _calDay;
 
-  /// "Nothing to copy — …" after a copy that found nothing, for this month.
-  String? _copyNote;
-
   @override
   void didUpdateWidget(MonthlyScreen old) {
     super.didUpdateWidget(old);
-    if (old.month != widget.month) {
-      _calDay = null;
-      _copyNote = null;
-    }
+    if (old.month != widget.month) _calDay = null;
   }
 
+  /// The button shows only when there is something to copy, so a tap always
+  /// does something; the toast says how many and offers Undo.
   void _copy() {
-    final added = copyFromPrevious(_st, _m, uid);
-    if (added == 0) {
-      setState(() => _copyNote = copyPrevNothing(_m));
-      return;
-    }
+    final done = copyFromPrevious(_st, _m, uid);
+    if (done.count == 0) return;
     widget.onChanged();
+    widget.say(
+      done.toast,
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () {
+          done.undo(_st);
+          widget.onChanged();
+        },
+      ),
+    );
   }
 
   Future<void> _add(FlowKind k) async {
@@ -131,7 +134,9 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
+    // The month before has rows: offer the copy, or say it's all here.
     final canCopy = flowCanCopy(_st, _m);
+    final toCopy = canCopy ? copyPrevCount(_st, _m) : 0;
     return PageColumn(
       key: const Key('monthly-screen'),
       children: [
@@ -173,7 +178,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                   ),
                 ],
               ),
-              if (canCopy) ...[
+              if (toCopy > 0) ...[
                 const SizedBox(height: 10),
                 DuitfulButton(
                   key: const Key('copy-prev'),
@@ -182,8 +187,16 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  _copyNote ?? copyPrevHint(_m),
+                  copyPrevHint(_m),
                   key: const Key('copy-prev-hint'),
+                  style: DuitfulType.label(c),
+                ),
+              ] else if (canCopy) ...[
+                const SizedBox(height: 8),
+                Text(
+                  copyPrevNothing(_m),
+                  key: const Key('copy-prev-hint'),
+                  textAlign: TextAlign.center,
                   style: DuitfulType.label(c),
                 ),
               ],

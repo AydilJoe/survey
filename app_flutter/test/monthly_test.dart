@@ -36,6 +36,31 @@ String Function() idsFrom(Json before, Json changed) {
   return () => ids[i++];
 }
 
+/// The web's copy result with the fields the port keeps on purpose: each
+/// added row gets its source row's repeat switch, pool and currency.
+Json keptOnCopy(Json before, Json changed, String month) {
+  final prev = shiftMonth(month, -1);
+  final out = jsonCopy(changed) as Json;
+  for (final k in FlowKind.values) {
+    final had = {for (final x in (before[k.key] as List)) (x as Map)['id']};
+    final rows = out[k.key];
+    if (rows is! List) continue;
+    for (final x in rows.cast<Json>()) {
+      if (had.contains(x['id'])) continue;
+      final from = (before[k.key] as List).cast<Json>().firstWhere(
+        (y) => y['month'] == prev && y['name'] == x['name'],
+      );
+      x['repeatNext'] = from['repeatNext'] != false;
+      if (from['fx'] != null) x['fx'] = jsonCopy(from['fx']);
+      if (from['budgetPoolId'] != null) {
+        x['budgetPoolId'] = from['budgetPoolId'];
+        x['budgetPoolName'] = from['budgetPoolName'];
+      }
+    }
+  }
+  return out;
+}
+
 FlowKind kindOf(Json c) =>
     c['kind'] == 'income' ? FlowKind.income : FlowKind.bill;
 
@@ -165,14 +190,32 @@ void main() {
         }
         final before = jsonCopy(st) as Json;
         final changed = c['changed'] as Json;
-        final added = copyFromPrevious(st, month, idsFrom(before, changed));
-        expect(st, equals({...before, ...changed}));
+        final pending = copyPrevCount(st, month);
+        final done = copyFromPrevious(st, month, idsFrom(before, changed));
+        expect(done.count, pending);
+        // The web's rows, plus what the port keeps on purpose: the repeat
+        // switch, the pool and the foreign currency of the row copied.
+        expect(st, equals({...before, ...keptOnCopy(before, changed, month)}));
         expect(
-          added == 0 ? copyPrevNothing(month) : copyPrevHint(month),
+          done.count == 0 ? copyPrevNothing(month) : copyPrevHint(month),
           c['hint'],
         );
+        done.undo(st);
+        expect(st, equals(before));
       });
     }
+
+    test('the toast counts what was copied and Undo takes it back', () {
+      final st = base({'base': 'rich'});
+      final before = jsonCopy(st) as Json;
+      var n = 0;
+      final done = copyFromPrevious(st, '2027-01', () => 'j${n++}');
+      expect(done.count, greaterThan(1));
+      expect(done.toast, 'Copied ${done.count} entries from December 2026.');
+      expect(copyPrevCount(st, '2027-01'), 0);
+      done.undo(st);
+      expect(st, equals(before));
+    });
   });
 
   group('a new month copies last month\'s repeating rows', () {
@@ -188,6 +231,131 @@ void main() {
         expect(r.toast, c['toast']);
       });
     }
+  });
+
+  group('better than the web app', () {
+    Json vault(String last) => {
+      'lastOpenedMonth': last,
+      'income': <dynamic>[
+        {
+          'id': 'sal',
+          'name': 'Salary',
+          'amount': 5000,
+          'month': last,
+          'day': 25,
+          'repeatNext': true,
+        },
+      ],
+      'expenses': <dynamic>[
+        {
+          'id': 'rent',
+          'name': 'Rent',
+          'amount': 1200,
+          'month': last,
+          'day': 1,
+          'repeatNext': true,
+          'budgetPoolId': 'p-house',
+          'budgetPoolName': 'House',
+        },
+        {
+          'id': 'once',
+          'name': 'Repairs',
+          'amount': 300,
+          'month': last,
+          'repeatNext': false,
+        },
+      ],
+    };
+
+    List<String> monthsOf(Json st, String name) => [
+      for (final k in FlowKind.values)
+        for (final x in (st[k.key] as List).cast<Json>())
+          if (x['name'] == name) x['month'] as String,
+    ];
+
+    test('a month away still brings the rent: the gap is filled', () {
+      // Last opened in October; November was never opened.
+      final st = vault('2026-10');
+      var n = 0;
+      final r = autoRecurFromLastMonth(st, now, () => 'r${n++}');
+      expect(monthsOf(st, 'Rent'), ['2026-10', '2026-11', '2026-12']);
+      expect(monthsOf(st, 'Salary'), ['2026-10', '2026-11', '2026-12']);
+      expect(monthsOf(st, 'Repairs'), ['2026-10']);
+      expect(r.copied, 4);
+      expect(r.into, ['2026-11', '2026-12']);
+      expect(r.toast, 'Copied 4 entries into November 2026 and December 2026.');
+      final dec = (st['expenses'] as List).cast<Json>().firstWhere(
+        (x) => x['name'] == 'Rent' && x['month'] == '2026-12',
+      );
+      expect(dec['budgetPoolId'], 'p-house');
+      expect(st['lastOpenedMonth'], '2026-12');
+      // Never twice.
+      expect(autoRecurFromLastMonth(st, now, () => 'again').copied, 0);
+    });
+
+    test('a long time away fills at most a year', () {
+      final st = vault('2024-06');
+      // Rows two years back don't reach; a year's months are filled from
+      // the month before the first one, which is empty.
+      final r = autoRecurFromLastMonth(st, now, () => 'x');
+      expect(r.copied, 0);
+      expect(r.toast, isNull);
+      expect(st['lastOpenedMonth'], '2026-12');
+    });
+
+    test('a clock that went back copies only into this month', () {
+      final st = vault('2026-11')..['lastOpenedMonth'] = '2027-03';
+      var n = 0;
+      final r = autoRecurFromLastMonth(st, now, () => 'c${n++}');
+      expect(r.into, ['2026-12']);
+      expect(r.toast, 'Copied 2 entries from November 2026.');
+    });
+
+    test('Copy from previous month keeps pool, repeat switch, currency', () {
+      final st = vault('2026-11');
+      (st['income'] as List).add({
+        'id': 'fx',
+        'name': 'Upwork',
+        'amount': 420,
+        'month': '2026-11',
+        'fx': {'currency': 'USD', 'amount': 100, 'rate': 4.2},
+      });
+      var n = 0;
+      final done = copyFromPrevious(st, '2026-12', () => 'k${n++}');
+      expect(done.count, 4);
+      Json copied(String name) => [
+        for (final k in FlowKind.values)
+          ...(st[k.key] as List).cast<Json>().where(
+            (x) => x['name'] == name && x['month'] == '2026-12',
+          ),
+      ].single;
+      expect(copied('Rent')['budgetPoolId'], 'p-house');
+      expect(copied('Rent')['budgetPoolName'], 'House');
+      expect(copied('Rent')['repeatNext'], true);
+      // A one-off stays a one-off: it won't come back next month.
+      expect(copied('Repairs')['repeatNext'], false);
+      expect(copied('Upwork')['fx'], {
+        'currency': 'USD',
+        'amount': 100,
+        'rate': 4.2,
+      });
+    });
+
+    test('an edited amount has the same cap as a new one', () {
+      final st = vault('2026-12');
+      final before = jsonCopy(st) as Json;
+      final r = editFlowRow(
+        st,
+        FlowKind.bill,
+        'rent',
+        FlowEditForm.of(flowRow(st, FlowKind.bill, 'rent')!)
+            .copyWith(amount: '100000001'),
+      );
+      expect(r, isA<FlowRefused>());
+      expect((r as FlowRefused).field, 'amount');
+      expect(r.message, 'That’s too large. Up to 100,000,000.');
+      expect(st, equals(before));
+    });
   });
 
   group('what the tab shows', () {

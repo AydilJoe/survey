@@ -3,6 +3,15 @@
 // for income and bills, deleteWithUndo, #btn-copy-prev and
 // autoRecurFromLastMonth in app/script.js). Checked against the web app by
 // test/monthly_test.dart (tool/web_monthly_golden.mjs).
+//
+// Where the web app has a bug the port does better, on purpose (listed in
+// docs/flutter-progress.md, "Better than the web app"):
+// - Copy from previous month keeps a row's repeat switch, budget pool and
+//   foreign currency; the web dropped them, so a copied rent left its pool.
+// - The new-month copy fills every month the app wasn't opened in (up to a
+//   year); the web copied only from the calendar month before, so a month
+//   away lost every repeating bill.
+// - An edited amount has the same cap as a new one.
 import 'csv.dart' show parseDay;
 import 'glance.dart' show monthYearOf, shortMonthYear, toSen;
 import 'income_entry.dart' show streakTouchToday;
@@ -110,21 +119,16 @@ class FlowSaved extends FlowResult {
 final _dayRe = RegExp(r'^\d{1,2}$');
 final _monthRe = RegExp(r'^\d{4}-(0[1-9]|1[0-2])$');
 
-FlowRefused? _check(
-  String name,
-  String amountText,
-  String dayText, {
-  bool cap = true,
-}) {
+FlowRefused? _check(String name, String amountText, String dayText) {
   final n = name.trim();
   if (n.isEmpty) return const FlowRefused('name', 'Give it a name.');
   final raw = amountText.trim();
   final amount = jsNumber(raw);
-  if (raw.isEmpty ||
-      !amount.isFinite ||
-      amount < 0 ||
-      (cap && amount > kMaxAmount)) {
+  if (raw.isEmpty || !amount.isFinite || amount < 0) {
     return const FlowRefused('amount', 'Enter an amount.');
+  }
+  if (amount > kMaxAmount) {
+    return const FlowRefused('amount', 'That’s too large. Up to 100,000,000.');
   }
   final d = dayText.trim();
   if (d.isNotEmpty && (!_dayRe.hasMatch(d) || parseDay(d) == null)) {
@@ -258,7 +262,7 @@ String? flowFxHint(Json row) {
 FlowResult editFlowRow(Json st, FlowKind k, String id, FlowEditForm f) {
   final it = flowRow(st, k, id);
   if (it == null) return const FlowRefused('gone', 'That row is gone.');
-  final refused = _check(f.name, f.amount, f.day, cap: false);
+  final refused = _check(f.name, f.amount, f.day);
   if (refused != null) return refused;
   it['name'] = f.name.trim();
   it['amount'] = jsonNum(jsNumber(f.amount.trim()));
@@ -308,12 +312,12 @@ FlowDeleted? deleteFlowRow(Json st, FlowKind k, String id) {
 
 // ---------------------------------------------------------------- copying
 
-/// "Copy from previous month": every income and bill of the month before
-/// that [month] doesn't already have (same name and amount). Returns how
-/// many were added.
-int copyFromPrevious(Json st, String month, String Function() newId) {
+/// The rows "Copy from previous month" would add to [month]: every income
+/// and bill of the month before that [month] doesn't already have (same name
+/// and amount), keeping its repeat switch, pool and foreign currency.
+List<(FlowKind, Json)> _copyPlan(Json st, String month) {
   final prev = shiftMonth(month, -1);
-  var added = 0;
+  final plan = <(FlowKind, Json)>[];
   for (final k in FlowKind.values) {
     final rows = _list(st, k);
     final have = {
@@ -324,18 +328,70 @@ int copyFromPrevious(Json st, String month, String Function() newId) {
       final amount = k == FlowKind.bill ? _template(x) : x['amount'];
       final key = _key(x['name'], amount);
       if (have.contains(key)) continue;
-      _rawList(st, k).add(<String, dynamic>{
-        'id': newId(),
-        'name': x['name'],
-        'amount': amount,
-        'month': month,
-        'day': x['day'],
-      });
+      plan.add((
+        k,
+        _carried(x, amount, month, repeat: x['repeatNext'] != false),
+      ));
       have.add(key);
-      added++;
     }
   }
-  return added;
+  return plan;
+}
+
+/// A copy of [x] for [month]: what both copies carry across.
+Json _carried(Json x, Object? amount, String month, {required bool repeat}) {
+  final fx = x['fx'];
+  final pool = x['budgetPoolId'];
+  return <String, dynamic>{
+    'name': x['name'],
+    'amount': amount,
+    'month': month,
+    'day': x['day'],
+    'repeatNext': repeat,
+    if (fx != null && fx != false && fx != '' && fx != 0)
+      'fx': fx is Map ? Map<String, dynamic>.from(fx) : fx,
+    if (pool != null && pool != false && pool != '' && pool != 0) ...{
+      'budgetPoolId': pool,
+      'budgetPoolName': x['budgetPoolName'],
+    },
+  };
+}
+
+/// How many rows Copy from previous month would add: the button shows only
+/// when it would do something.
+int copyPrevCount(Json st, String month) => _copyPlan(st, month).length;
+
+/// What a copy added, so its toast can offer Undo.
+class FlowCopied {
+  const FlowCopied(this.from, this.ids);
+
+  /// The month copied from.
+  final String from;
+  final List<String> ids;
+
+  int get count => ids.length;
+
+  /// "Copied 3 entries from November 2026."
+  String get toast =>
+      'Copied $count ${count == 1 ? 'entry' : 'entries'} from '
+      '${monthYearOf(from)}.';
+
+  void undo(Json st) {
+    for (final k in FlowKind.values) {
+      _rawList(st, k).removeWhere((x) => x is Map && ids.contains(x['id']));
+    }
+  }
+}
+
+/// "Copy from previous month": adds [_copyPlan]'s rows, ids from [newId].
+FlowCopied copyFromPrevious(Json st, String month, String Function() newId) {
+  final ids = <String>[];
+  for (final (k, row) in _copyPlan(st, month)) {
+    final id = newId();
+    _rawList(st, k).add(<String, dynamic>{'id': id, ...row});
+    ids.add(id);
+  }
+  return FlowCopied(shiftMonth(month, -1), ids);
 }
 
 /// The hint under the copy button.
@@ -347,20 +403,41 @@ String copyPrevNothing(String month) =>
     'Nothing to copy — ${monthYearOf(month)} already has those entries.';
 
 class RecurResult {
-  const RecurResult(this.copied, this.fromMonth);
+  const RecurResult(this.copied, this.fromMonth, [this.into = const []]);
   final int copied;
+
+  /// The calendar month before this one (the web's "from").
   final String? fromMonth;
 
-  /// "Copied 2 entries from November 2026.", or null when nothing was.
-  String? get toast => copied == 0
-      ? null
-      : 'Copied $copied ${copied == 1 ? 'entry' : 'entries'} from '
-            '${monthYearOf(fromMonth!)}.';
+  /// The months that got rows, oldest first: more than one after a month or
+  /// more away.
+  final List<String> into;
+
+  /// "Copied 2 entries from November 2026.", or "Copied 4 entries into
+  /// November 2026 and December 2026." after a month away; null when nothing
+  /// was copied.
+  String? get toast {
+    if (copied == 0) return null;
+    final n = '$copied ${copied == 1 ? 'entry' : 'entries'}';
+    if (into.length < 2) return 'Copied $n from ${monthYearOf(fromMonth!)}.';
+    final first = monthYearOf(into.first);
+    final last = monthYearOf(into.last);
+    return into.length == 2
+        ? 'Copied $n into $first and $last.'
+        : 'Copied $n into $first to $last.';
+  }
 }
 
-/// autoRecurFromLastMonth: the first time the app opens in a new month, last
-/// month's repeating income and bills come across (never twice: the pointer
-/// moves first). The very first open only records the month.
+/// How far back a new-month copy fills months the app wasn't opened in.
+const kRecurMaxMonths = 12;
+
+final _monthIsoRe = RegExp(r'^\d{4}-(0[1-9]|1[0-2])$');
+
+/// autoRecurFromLastMonth: the first time the app opens in a new month, the
+/// repeating income and bills come across (never twice: the pointer moves
+/// first). The very first open only records the month. Every month since the
+/// last open is filled in turn (up to [kRecurMaxMonths]), each from the one
+/// before it, so a month away doesn't drop the rent.
 RecurResult autoRecurFromLastMonth(
   Json st,
   DateTime now,
@@ -375,40 +452,49 @@ RecurResult autoRecurFromLastMonth(
   if (last == cur) return const RecurResult(0, null);
   st['lastOpenedMonth'] = cur;
   final prev = shiftMonth(cur, -1);
+  // The months to fill: after the last open, at most a year, always this one.
+  var start = last is String && _monthIsoRe.hasMatch(last)
+      ? shiftMonth(last, 1)
+      : cur;
+  final earliest = shiftMonth(cur, 1 - kRecurMaxMonths);
+  if (start.compareTo(earliest) < 0) start = earliest;
+  if (start.compareTo(cur) > 0) start = cur;
+  var copied = 0;
+  final into = <String>[];
+  for (var m = start; m.compareTo(cur) <= 0; m = shiftMonth(m, 1)) {
+    final n = _recurInto(st, m, newId);
+    if (n > 0) into.add(m);
+    copied += n;
+  }
+  return RecurResult(copied, prev, into);
+}
+
+/// One month of the new-month copy: the repeating rows of the month before
+/// [month] that [month] doesn't have yet.
+int _recurInto(Json st, String month, String Function() newId) {
+  final from = shiftMonth(month, -1);
   var copied = 0;
   for (final k in FlowKind.values) {
     final rows = _list(st, k);
     final have = {
       for (final x in rows)
-        if (x['month'] == cur) _key(x['name'], x['amount']),
+        if (x['month'] == month) _key(x['name'], x['amount']),
     };
     for (final x in rows.where(
-      (x) => x['month'] == prev && x['repeatNext'] != false,
+      (x) => x['month'] == from && x['repeatNext'] != false,
     )) {
       final amount = k == FlowKind.bill ? _template(x) : x['amount'];
       final key = _key(x['name'], amount);
       if (have.contains(key)) continue;
-      final fx = x['fx'];
-      final pool = x['budgetPoolId'];
       _rawList(st, k).add(<String, dynamic>{
         'id': newId(),
-        'name': x['name'],
-        'amount': amount,
-        'month': cur,
-        'day': x['day'],
-        'repeatNext': true,
-        if (fx != null && fx != false && fx != '' && fx != 0)
-          'fx': fx is Map ? Map<String, dynamic>.from(fx) : fx,
-        if (pool != null && pool != false && pool != '' && pool != 0) ...{
-          'budgetPoolId': pool,
-          'budgetPoolName': x['budgetPoolName'],
-        },
+        ..._carried(x, amount, month, repeat: true),
       });
       have.add(key);
       copied++;
     }
   }
-  return RecurResult(copied, prev);
+  return copied;
 }
 
 // ---------------------------------------------------------------- the lists
