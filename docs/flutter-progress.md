@@ -22,7 +22,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
 | ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split; the budget pools card with Savings) |
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
-|    | 4 | Savings tab: goals, investments, budget pools |
+|    | 4 | Savings tab: goals (done: add / edit / delete with Undo, Add money through Money out, reached), investments, retirement, zakat, budget pools |
 |    | 3 | Wallets |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
 |    | 3 | All entries, search, Reports, monthly recap |
@@ -110,6 +110,28 @@ a test that names it, so it isn't mistaken for a porting slip:
 - **No link back to where you are.** The plans-near-the-finish rows on the
   Debts tab ended in "1 more plan →", which pointed at the Debts tab
   itself and did nothing; every plan is already in the list above it.
+- **Adding money to a goal is booked.** The web's goal card had its own
+  amount box whose Add raised the goal's figure and nothing else: the money
+  stayed in the month's balance and never showed in the entries, while
+  Money out's "To savings" booked the same deposit properly. The card's Add
+  money now opens that Money out sheet on the goal (date, wallet, Undo);
+  Edit still sets the figure outright for money saved before Duitful.
+- **A goal just short of its target reads 99 %.** The web rounded 2,990 of
+  3,000 up to "100%" beside "RM 10.00 to go".
+- **A goal with no target says so.** The web showed "0%", "RM 300.00 of
+  RM 0.00" and "reached" for one (an old CSV), while never counting it as
+  reached. The app shows "RM 300.00 saved · No target yet".
+- **The goal form says why it won't save.** On the web a target of 0, a
+  blank target in the edit dialog or a name of spaces did nothing at all.
+  The app says "Enter a target above 0." / "Enter a name.", add and edit
+  share the RM 100,000,000 cap (the web's edit had none), the free limit
+  shows when the sheet opens instead of after it's filled in, and
+  "Current" is "Saved so far".
+- **A goal below zero can still be edited.** A goal saved at -50 (an old
+  CSV) opened in the web's edit dialog as "-50", which its own check then
+  refused, so even a rename failed. It opens as 0, what its card shows.
+- **Two goals reached at once are both cheered.** The web named only the
+  last one.
 
 ## Parity checks
 
@@ -152,6 +174,14 @@ what the browser refuses, the free limits), edits 13 debts, deletes two and
 records four paid-off sheets; `test/debt_form_test.dart` checks
 `lib/data/debt_form.dart` against them, and `test/debts_screen_test.dart`
 drives the tab.
+
+`tool/web_savings_golden.mjs` opens five vaults in the web app's Savings
+tab (goals at, near, past and without a target, below zero, five and six
+goals, none) and records each card and the free count, fills in Add goal 10
+times, edits 10 goals, deletes two and records four goals reaching their
+target. It writes `test/golden/entries/savings.json`, checked by
+`test/goals_test.dart` against `lib/data/goals.dart` (the web's words plus
+the changes listed above); `test/savings_screen_test.dart` drives the tab.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum

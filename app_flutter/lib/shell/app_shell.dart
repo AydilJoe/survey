@@ -6,6 +6,8 @@ import '../add/money_out_sheet.dart';
 import '../data/debt_form.dart'
     show debtBalances, debtsClearedSince, paidOffView;
 import '../data/glance.dart';
+import '../data/goals.dart'
+    show goalsReachedMap, goalsReachedSince, goalsReachedToast;
 import '../data/money_out.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
@@ -15,14 +17,12 @@ import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../home/home_screen.dart';
 import '../monthly/monthly_screen.dart';
-import '../theme/theme.dart';
-import '../theme/tokens.dart';
-import '../widgets/ledger_card.dart';
+import '../savings/savings_screen.dart';
 import 'bottom_bar.dart';
 import 'radial.dart';
 
-/// The four tabs behind the bottom bar. Home, Monthly and Debts are built;
-/// Savings says what comes next (docs/flutter-plan.md has the order).
+/// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
+/// of what's still to come).
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.state, this.now, this.onChanged});
 
@@ -58,10 +58,16 @@ class _AppShellState extends State<AppShell> {
   /// off never cheers.
   late Map<String, double> _debtSeen;
 
+  /// Each goal: reached or not at the last change (checkGoalsReached).
+  late Map<String, bool> _goalSeen;
+
+  final _savingsKey = GlobalKey<SavingsScreenState>();
+
   @override
   void initState() {
     super.initState();
     _debtSeen = debtBalances(widget.state.raw);
+    _goalSeen = goalsReachedMap(widget.state.raw);
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -93,6 +99,14 @@ class _AppShellState extends State<AppShell> {
       final view = paidOffView(raw, cleared);
       Future.delayed(const Duration(milliseconds: 350), () {
         if (mounted) showPaidOffSheet(context, view);
+      });
+    }
+    final reached = goalsReachedToast(goalsReachedSince(_goalSeen, raw));
+    _goalSeen = goalsReachedMap(raw);
+    if (reached != null) {
+      // After the save's own toast, as the web's comes 400ms later.
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (mounted) _say(reached);
       });
     }
   }
@@ -128,7 +142,13 @@ class _AppShellState extends State<AppShell> {
         final debt = out.type == MoneyOutType.debt;
         setState(() => _tab = debt ? AppTab.debts : AppTab.savings);
         // goAddForm: the tab opens with its add form.
-        if (debt) _addDebt();
+        if (debt) {
+          _addDebt();
+        } else {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _savingsKey.currentState?.addGoal(),
+          );
+        }
     }
   }
 
@@ -209,7 +229,14 @@ class _AppShellState extends State<AppShell> {
             say: _say,
             onPaid: _onMoneyOut,
           ),
-          const ComingNext(tab: AppTab.savings),
+          SavingsScreen(
+            key: _savingsKey,
+            state: widget.state,
+            now: now,
+            onChanged: _changed,
+            say: _say,
+            onSaved: _onMoneyOut,
+          ),
         ],
       ),
       bottomNavigationBar: DuitfulBottomBar(
@@ -219,37 +246,6 @@ class _AppShellState extends State<AppShell> {
         bubbleKey: _bubbleKey,
         bubbleLabel: widget.state.tier(now).paid ? 'Kira: add or ask' : 'Add',
       ),
-    );
-  }
-}
-
-class ComingNext extends StatelessWidget {
-  const ComingNext({super.key, required this.tab});
-
-  final AppTab tab;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = DuitfulColors.of(context);
-    return PageColumn(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 12, 2, 16),
-          child: Semantics(
-            header: true,
-            child: Text(
-              tab.label,
-              style: DuitfulType.title(c).copyWith(fontSize: 22),
-            ),
-          ),
-        ),
-        LedgerCard(
-          child: Text(
-            '${tab.label} isn’t built yet. It will match the web app’s ${tab.label} tab.',
-            style: DuitfulType.body(c, size: 15.2).copyWith(color: c.muted),
-          ),
-        ),
-      ],
     );
   }
 }
