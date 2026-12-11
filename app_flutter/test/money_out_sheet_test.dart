@@ -210,7 +210,9 @@ void main() {
     await tester.tap(find.text('Add a debt'));
     await tester.pumpAndSettle();
     expect(sheet, findsNothing);
-    expect(find.textContaining('Debts isn’t built yet'), findsOneWidget);
+    // The Debts tab opens with its Add debt sheet, as the web's form does.
+    expect(find.byKey(const Key('debts-screen')), findsOneWidget);
+    expect(find.byKey(const Key('debt-sheet')), findsOneWidget);
   });
 
   testWidgets('a recent spend fills the form', (tester) async {

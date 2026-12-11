@@ -21,7 +21,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 4 | Money out sheet: spend, pay debt, to savings (other currencies come with Pro, the pool's usage line with budget pools, the toast's Split with Split bills, the tax tip with Tax) |
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
 | ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split; the budget pools card with Savings) |
-|    | 6 | Debts tab: list, add / edit, payoff plan, Islamic financing, paid off |
+|    | 6 | Debts tab: list, add / edit, payoff plan, Islamic financing, paid off (built: the list with Pay, add / edit / delete, the payoff plan, the four strategies, the lump-sum tool, the paid-off sheet; left: Pay this month's minimums) |
 |    | 4 | Savings tab: goals, investments, budget pools |
 |    | 3 | Wallets |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
@@ -79,6 +79,28 @@ a test that names it, so it isn't mistaken for a porting slip:
 - **A lump sum on an interest-free debt reads straight.** The web said
   "Saves RM 0.00 interest". The app says "No interest saved · clears it and
   frees RM 50.00/mo." or "No interest to save — better used elsewhere."
+- **Adding and editing a debt ask the same things.** The web's edit dialog
+  had other labels ("Financed (RM)" vs "Financed amount"), took a balance
+  of RM 200,000,000 that adding refuses, and turned down a 1.25% early
+  settlement penalty because of a step rule. The app uses one sheet for
+  both, with the same labels and limits.
+- **A form that can't be saved says why.** On the web, Add debt with a
+  blank name, no months left or no financed amount did nothing at all, and
+  a card with no balance was added owing RM 0.00. The app names the missing
+  field ("Enter the months left.") and doesn't add an empty card.
+- **The figures that matter aren't hidden.** The due day (it drives the
+  "due in 3 days" line and the reminder) and, for Islamic financing,
+  "Months already paid" (it sets the balance: leave it out and a loan three
+  years in shows the full amount) sat under More on the web; the app asks
+  them with the other figures. Only the early-payment rule and penalty stay
+  under "Paying early".
+- **Plain names for the kinds:** Card / loan · Pay later · Islamic, instead
+  of Standard · Installment · Islamic.
+- **Debt-free says it once.** The web's sheet read "Debt-free." over
+  "Only card is paid off. That was the last one. You're debt-free."
+- **No link back to where you are.** The plans-near-the-finish rows on the
+  Debts tab ended in "1 more plan →", which pointed at the Debts tab
+  itself and did nothing; every plan is already in the list above it.
 
 ## Parity checks
 
@@ -114,7 +136,12 @@ never catch up, a lock-in, one debt, interest-free, a big mortgage, none)
 and records each row, the summary, the payoff card under all four
 strategies and 11 lump-sum cases. It writes `test/golden/entries/debts.json`,
 checked by `test/debts_test.dart` against `lib/data/debts_view.dart` (the
-web's words plus the changes listed above).
+web's words plus the changes listed above). The same script fills in the
+web's Add debt form 19 times (each kind, a picked brand, both APR presets,
+what the browser refuses, the free limits), edits 13 debts, deletes two and
+records four paid-off sheets; `test/debt_form_test.dart` checks
+`lib/data/debt_form.dart` against them, and `test/debts_screen_test.dart`
+drives the tab.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum

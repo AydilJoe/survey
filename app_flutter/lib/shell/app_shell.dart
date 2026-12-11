@@ -3,11 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/income_sheet.dart';
 import '../add/money_out_sheet.dart';
+import '../data/debt_form.dart'
+    show debtBalances, debtsClearedSince, paidOffView;
 import '../data/glance.dart';
 import '../data/money_out.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../data/upkeep.dart';
+import '../debts/debt_sheet.dart';
+import '../debts/debts_screen.dart';
+import '../debts/paid_off_sheet.dart';
 import '../home/home_screen.dart';
 import '../monthly/monthly_screen.dart';
 import '../theme/theme.dart';
@@ -16,8 +21,8 @@ import '../widgets/ledger_card.dart';
 import 'bottom_bar.dart';
 import 'radial.dart';
 
-/// The four tabs behind the bottom bar. Home and Monthly are built; the
-/// others say what comes next (docs/flutter-plan.md has the order).
+/// The four tabs behind the bottom bar. Home, Monthly and Debts are built;
+/// Savings says what comes next (docs/flutter-plan.md has the order).
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.state, this.now, this.onChanged});
 
@@ -48,9 +53,15 @@ class _AppShellState extends State<AppShell> {
   /// Income sheet starts on it too.
   late String _month = monthIso(_now);
 
+  /// Each debt's balance at the last change, so a debt that reaches zero
+  /// is celebrated once (checkDebtsPaidOff). Data that arrives already paid
+  /// off never cheers.
+  late Map<String, double> _debtSeen;
+
   @override
   void initState() {
     super.initState();
+    _debtSeen = debtBalances(widget.state.raw);
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -75,6 +86,15 @@ class _AppShellState extends State<AppShell> {
     setState(() {});
     final toast = recur.toast;
     if (toast != null) _say(toast);
+    final raw = widget.state.raw;
+    final cleared = debtsClearedSince(_debtSeen, raw);
+    _debtSeen = debtBalances(raw);
+    if (cleared.isNotEmpty) {
+      final view = paidOffView(raw, cleared);
+      Future.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) showPaidOffSheet(context, view);
+      });
+    }
   }
 
   void _say(String text, {SnackBarAction? action}) {
@@ -92,6 +112,10 @@ class _AppShellState extends State<AppShell> {
       date: _lastDate,
     );
     if (!mounted || out == null) return;
+    _onMoneyOut(out);
+  }
+
+  void _onMoneyOut(MoneyOutOutcome out) {
     switch (out) {
       case MoneyOutDone():
         _lastDate = out.date;
@@ -101,12 +125,18 @@ class _AppShellState extends State<AppShell> {
       case MoneyOutSplit():
         _say('Splitting bills comes next.');
       case MoneyOutGoAdd():
-        setState(
-          () => _tab = out.type == MoneyOutType.debt
-              ? AppTab.debts
-              : AppTab.savings,
-        );
+        final debt = out.type == MoneyOutType.debt;
+        setState(() => _tab = debt ? AppTab.debts : AppTab.savings);
+        // goAddForm: the tab opens with its add form.
+        if (debt) _addDebt();
     }
+  }
+
+  Future<void> _addDebt() async {
+    final saved = await showDebtSheet(context, state: widget.state, now: _now);
+    if (!mounted || saved == null) return;
+    _changed();
+    if (saved.toast != null) _say(saved.toast!);
   }
 
   Future<void> _openIncome() async {
@@ -172,7 +202,13 @@ class _AppShellState extends State<AppShell> {
             onChanged: _changed,
             say: _say,
           ),
-          const ComingNext(tab: AppTab.debts),
+          DebtsScreen(
+            state: widget.state,
+            now: now,
+            onChanged: _changed,
+            say: _say,
+            onPaid: _onMoneyOut,
+          ),
           const ComingNext(tab: AppTab.savings),
         ],
       ),

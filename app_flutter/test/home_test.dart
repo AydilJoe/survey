@@ -123,7 +123,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('tab-debts')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Debts isn’t built yet'), findsOneWidget);
+    expect(find.byKey(const Key('debts-screen')), findsOneWidget);
     expect(find.byKey(const Key('home-hero')).hitTestable(), findsNothing);
 
     await tester.tap(find.byKey(const Key('tab-home')));

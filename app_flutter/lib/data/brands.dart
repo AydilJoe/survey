@@ -104,3 +104,51 @@ BrandLook brandResolve(Json d) {
     monogram: brandMonogram(brand == null ? name : brand['name'] as String),
   );
 }
+
+/// The name box's suggestions (brandSearch): brands whose name or an alias
+/// contains what was typed, those starting with it first, then by name.
+List<Map<String, Object>> brandSearch(String query, [int limit = 6]) {
+  final q = query.toLowerCase().trim();
+  if (q.isEmpty) return const [];
+  final hits = <(Map<String, Object>, int)>[];
+  for (final b in kDebtBrands) {
+    var best = -1;
+    final aliases = [
+      (b['name'] as String).toLowerCase(),
+      ...(b['match'] as List).cast<String>(),
+    ];
+    for (final alias in aliases) {
+      final at = alias.indexOf(q);
+      if (at < 0) continue;
+      final score = at == 0 ? 0 : 1;
+      if (best < 0 || score < best) best = score;
+    }
+    if (best >= 0) hits.add((b, best));
+  }
+  hits.sort((a, b) {
+    final s = a.$2.compareTo(b.$2);
+    if (s != 0) return s;
+    return (a.$1['name'] as String).toLowerCase().compareTo(
+      (b.$1['name'] as String).toLowerCase(),
+    );
+  });
+  return [for (final h in hits.take(limit)) h.$1];
+}
+
+/// The brand a typed name belongs to (brandGuess): the longest alias found
+/// anywhere in it, so "shopee paylater" beats bare "shopee"; '' for none.
+String brandGuess(String name) {
+  final s = name.toLowerCase();
+  if (s.trim().isEmpty) return '';
+  String hit = '';
+  var hitLen = 0;
+  for (final b in kDebtBrands) {
+    for (final alias in (b['match'] as List).cast<String>()) {
+      if (s.contains(alias) && alias.length > hitLen) {
+        hit = b['id'] as String;
+        hitLen = alias.length;
+      }
+    }
+  }
+  return hit;
+}

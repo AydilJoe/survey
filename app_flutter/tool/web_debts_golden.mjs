@@ -9,6 +9,13 @@
 //             payoff card (months, interest, stall warning, where extra goes,
 //             the comparison with Avalanche, the order with its dates)
 //   windfall  per vault and lump sum: the "what if" rows
+//   adds      the Add debt form filled in and submitted (kind pills, brand
+//             pick, APR preset, the Islamic preview, what the browser's own
+//             checks refuse, the free limit), with what changed in the vault
+//   edits     the edit dialog per debt kind: what it shows, what changed
+//   deletes   Delete with its toast and Undo
+//   paidOff   the "paid off" sheet's words
+//   form      the APR presets and the Islamic contracts with their notes
 //
 // test/debts_test.dart requires the Dart port to show the same. Re-run after
 // changing the Debts code in the web app:
@@ -104,6 +111,54 @@ const WINDFALL = [
   ['single', 0], ['single', 6000], ['empty', 500],
 ];
 
+// Add debt form. `base` is the vault it starts from; `f` the fields as typed.
+const ADDS = [
+  { id: 'card', base: 'single', kind: 'standard', f: { name: 'Maybank Visa', balance: '4200', apr: '18', minPayment: '150', dueDay: '12' } },
+  { id: 'card-rule', base: 'single', kind: 'standard', f: { name: 'Car loan', balance: '38000', apr: '3.5', minPayment: '900', extraEffect: 'full_settlement_only', lockInPenaltyPct: '2.5' } },
+  { id: 'card-penalty-over', base: 'single', kind: 'standard', f: { name: 'Home loan', balance: '300000', apr: '4.3', minPayment: '1500', lockInPenaltyPct: '25' } },
+  { id: 'card-blank', base: 'single', kind: 'standard', f: { name: 'Store card' } },
+  { id: 'card-spaces', base: 'single', kind: 'standard', f: { name: '   ', balance: '100', apr: '10', minPayment: '10' } },
+  { id: 'card-day0', base: 'single', kind: 'standard', f: { name: 'Card', balance: '1000', apr: '15', minPayment: '50', dueDay: '0' } },
+  { id: 'card-huge', base: 'single', kind: 'standard', f: { name: 'Card', balance: '200000000', apr: '15', minPayment: '50' } },
+  { id: 'card-preset', base: 'single', kind: 'standard', preset: '3.5', f: { name: 'Myvi', balance: '30000', minPayment: '600' } },
+  { id: 'card-preset-card', base: 'single', kind: 'standard', preset: '17', f: { name: 'Visa', balance: '3000', minPayment: '150' } },
+  { id: 'plan', base: 'single', kind: 'installment', f: { name: 'Atome — phone', installment: '99', monthsLeft: '3', termMonths: '6', dueDay: '11' } },
+  { id: 'plan-picked', base: 'single', kind: 'installment', brand: 'spaylater', f: { name: 'Shopee sofa', installment: '150', monthsLeft: '4' } },
+  { id: 'plan-term-short', base: 'single', kind: 'installment', f: { name: 'Sofa', installment: '150', monthsLeft: '5', termMonths: '2' } },
+  { id: 'plan-no-months', base: 'single', kind: 'installment', f: { name: 'Laptop', installment: '200' } },
+  { id: 'plan-gated', base: 'noSavings', kind: 'installment', f: {} },
+  { id: 'islamic', base: 'single', kind: 'islamic', f: { name: 'Personal financing', contract: 'tawarruq', principal: '20000', totalProfit: '4000', tenureMonths: '60', monthsPaid: '24', dueDay: '10' } },
+  { id: 'islamic-new', base: 'single', kind: 'islamic', f: { name: 'Car', contract: 'aitab', principal: '60000', totalProfit: '15000', tenureMonths: '108' } },
+  { id: 'islamic-no-principal', base: 'single', kind: 'islamic', f: { name: 'Home', contract: 'musharakah', tenureMonths: '360' } },
+  { id: 'islamic-at-limit', base: 'lockin', kind: 'islamic', f: { name: 'Home financing', contract: 'musharakah', principal: '400000', totalProfit: '350000', tenureMonths: '420', monthsPaid: '36' } },
+  { id: 'over-limit', base: 'lockin', kind: 'standard', f: { name: 'Fourth card', balance: '500', apr: '15', minPayment: '50' } },
+];
+// Edit dialog: `debt` in vault `base`, fields changed as `f`.
+const EDITS = [
+  { id: 'card', base: 'cards', debt: 'd-cimb', f: { balance: '500', apr: '15', minPayment: '50', dueDay: '5' } },
+  { id: 'card-rule', base: 'lockin', debt: 'd-loan', f: { extraEffect: '', lockInPenaltyPct: '' } },
+  { id: 'card-rule-set', base: 'lockin', debt: 'd-card', f: { extraEffect: 'no_savings', lockInPenaltyPct: '1.25' } },
+  { id: 'card-name-blank', base: 'cards', debt: 'd-cimb', f: { name: '' } },
+  { id: 'card-huge', base: 'cards', debt: 'd-cimb', f: { balance: '200000000' } },
+  { id: 'card-zero', base: 'single', debt: 'd-one', f: { balance: '0' } },
+  { id: 'plan', base: 'plans', debt: 'd-atome', f: { monthsLeft: '2', termMonths: '' } },
+  { id: 'plan-rename', base: 'plans', debt: 'd-shopee', f: { name: 'Atome sofa' } },
+  { id: 'plan-finish', base: 'plans', debt: 'd-half', f: { installment: '100', monthsLeft: '5' } },
+  { id: 'plan-done', base: 'noSavings', debt: 'd-p2', f: { monthsLeft: '0' } },
+  { id: 'islamic', base: 'islamic', debt: 'd-pf', f: { monthsPaid: '30' } },
+  { id: 'islamic-finish', base: 'plans', debt: 'd-new', f: { principal: '400000', totalProfit: '350000', tenureMonths: '420', monthsPaid: '24', dueDay: '1' } },
+  { id: 'islamic-contract', base: 'islamic', debt: 'd-car', f: { contract: 'ijarah' } },
+];
+const DELETES = [{ base: 'cards', debt: 'd-ptptn' }, { base: 'plans', debt: 'd-atome' }];
+// The paid-off sheet: these debts reach zero in that vault (`paid` adds a
+// logged payment first).
+const PAID_OFF = [
+  { base: 'cards', cleared: ['d-cimb'], paid: 650 },
+  { base: 'single', cleared: ['d-one'] },
+  { base: 'lockin', cleared: ['d-card', 'd-free'], paid: 300 },
+  { base: 'noSavings', cleared: ['d-p1', 'd-p2'] },
+];
+
 const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: repo, stdio: 'ignore' });
 const base = `http://127.0.0.1:${PORT}`;
 try {
@@ -132,7 +187,7 @@ try {
   await p.click('#btn-start-open');
   await p.waitForTimeout(1200);
 
-  const result = await p.evaluate(async ({ VIEWS, STRATEGIES, WINDFALL }) => {
+  const result = await p.evaluate(async ({ VIEWS, STRATEGIES, WINDFALL, ADDS, EDITS, DELETES, PAID_OFF }) => {
     document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     const tick = () => new Promise((r) => setTimeout(r, 0));
     const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
@@ -178,6 +233,7 @@ try {
       payoffHidden: hidden(document.getElementById('payoff-card')),
       empty: [...document.querySelectorAll('#list-debt > li:not([data-id])')].map((li) => text(li)),
       terms: [...document.querySelectorAll('#tab-debts [data-term]')].map((el) => [el.dataset.term, text(el)]),
+      freeCount: hidden(document.querySelector('[data-free-count=debts]')) ? null : text(document.querySelector('[data-free-count=debts]')),
     });
     const payoffNow = () => {
       const months = document.getElementById('stat-months');
@@ -232,14 +288,140 @@ try {
       });
       input.value = '';
     }
-    return { views, windfall };
-  }, { VIEWS, STRATEGIES, WINDFALL });
+    // ---- the forms
+    const toastEl = () => document.getElementById('toast');
+    const clearToast = () => { const t = toastEl(); if (t) t._toast = null; };
+    const toastOf = () => { const t = toastEl(); return t && t._toast ? t._toast.message : null; };
+    const actionsOf = () => { const t = toastEl(); return t && t._toast ? t._toast.actions.map((a) => a.label) : []; };
+    const noRender = (fn) => { const real = renderAll; renderAll = () => {}; try { fn(); } finally { renderAll = real; } };
+    const changedFrom = (wasJson) => {
+      const was = JSON.parse(wasJson);
+      const changed = {};
+      for (const [k, v] of Object.entries(state)) {
+        if (JSON.stringify(v) !== JSON.stringify(was[k])) changed[k] = JSON.parse(JSON.stringify(v));
+      }
+      return changed;
+    };
+    const paywall = () => {
+      const d = document.getElementById('paywall-dialog');
+      const open = !!(d && d.open);
+      const reason = open ? text(document.getElementById('paywall-reason')) : null;
+      if (open) d.close();
+      return open ? reason : null;
+    };
+    const invalidOf = (form) => [...form.querySelectorAll('input, select')].filter((el) => !el.disabled && !el.checkValidity()).map((el) => el.name);
+    const sel = document.getElementById('debt-apr-preset');
+    const form = {
+      aprPresets: [...sel.querySelectorAll('optgroup')].map((g) => ({
+        group: g.label,
+        options: [...g.querySelectorAll('option')].map((o) => ({ value: o.value, label: text(o), effect: o.dataset.extraEffect || null })),
+      })),
+      aprPrompt: text(sel.querySelector('option[value=""]')),
+      contracts: ISLAMIC_CONTRACTS.map((c) => ({ ...c })),
+      extraEffects: [...document.querySelectorAll('#debt-extra-effect option')].map((o) => [o.value, text(o)]),
+    };
+
+    const adds = [];
+    const df = document.getElementById('form-debt');
+    for (const c of ADDS) {
+      await load(VIEWS[c.base], 'avalanche');
+      df.reset();
+      setDebtKind('standard');
+      clearToast();
+      const from = JSON.stringify(state);
+      df.querySelector(`.debt-type-pills .pill[data-debt-kind="${c.kind}"]`).click();
+      const kindNow = document.getElementById('debt-kind').value;
+      const gated = paywall();
+      const set = (name, v) => {
+        const el = df.querySelector(`[name="${name}"]`);
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      for (const [k, v] of Object.entries(c.f)) set(k, v);
+      if (c.brand) document.getElementById('debt-brand').value = c.brand;
+      if (c.preset) {
+        sel.value = c.preset;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      const shown = {
+        kind: kindNow,
+        apr: df.querySelector('[name=apr]').value,
+        extraEffect: df.querySelector('[name=extraEffect]').value,
+        preview: text(document.getElementById('islamic-preview')) || null,
+        contractNote: kindNow === 'islamic' ? text(document.getElementById('debt-contract-note')) : null,
+        swatch: text(document.getElementById('debt-brand-swatch')) || null,
+      };
+      const valid = df.checkValidity();
+      const invalid = invalidOf(df);
+      noRender(() => df.requestSubmit());
+      adds.push({ ...c, shown, gatedOnPill: gated, valid, invalid, changed: changedFrom(from), toast: toastOf(), paywall: paywall() });
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    }
+
+    const edits = [];
+    const ef = document.getElementById('edit-form');
+    for (const c of EDITS) {
+      await load(VIEWS[c.base], 'avalanche');
+      clearToast();
+      openEditDialog('debt', c.debt);
+      const shown = {
+        title: text(document.getElementById('edit-title')),
+        fields: Object.fromEntries([...ef.querySelectorAll('#edit-fields input, #edit-fields select')].map((el) => [el.name, el.value])),
+        labels: [...ef.querySelectorAll('#edit-fields label.field > span:first-child')].map((el) => text(el)),
+        hints: [...ef.querySelectorAll('#edit-fields p.hint')].map((el) => text(el)),
+      };
+      for (const [k, v] of Object.entries(c.f)) {
+        const el = ef.querySelector(`[name="${k}"]`);
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const before = JSON.stringify(state);
+      const valid = ef.checkValidity();
+      const invalid = invalidOf(ef);
+      noRender(() => ef.requestSubmit());
+      edits.push({ ...c, shown, valid, invalid, changed: changedFrom(before), toast: toastOf(), open: document.getElementById('edit-dialog').open });
+      if (document.getElementById('edit-dialog').open) document.getElementById('edit-dialog').close();
+    }
+
+    const deletes = [];
+    for (const c of DELETES) {
+      await load(VIEWS[c.base], 'avalanche');
+      clearToast();
+      const from = JSON.stringify(state);
+      const btn = document.querySelector(`#list-debt button[data-action='delete-debt'][data-id='${c.debt}']`);
+      noRender(() => btn.click());
+      deletes.push({ ...c, changed: changedFrom(from), toast: toastOf(), actions: actionsOf() });
+    }
+
+    const paidOff = [];
+    for (const c of PAID_OFF) {
+      await load(VIEWS[c.base], 'avalanche');
+      const cleared = state.debts.filter((d) => c.cleared.includes(d.id));
+      if (c.paid) {
+        state.dailyExpenses.push({ id: 'pay-1', kind: 'debt', debtId: c.cleared[0], amount: c.paid, date: '2026-12-09', note: '' });
+      }
+      cleared.forEach((d) => { d.balance = 0; });
+      showDebtPaidOff(cleared);
+      paidOff.push({
+        ...c,
+        title: text(document.getElementById('debt-paid-title')),
+        sub: text(document.getElementById('debt-paid-sub')),
+        stats: [...document.querySelectorAll('#debt-paid-stats li')].map((li) => text(li)),
+        done: text(document.getElementById('debt-paid-done')),
+      });
+      document.getElementById('debt-paid-dialog').close();
+    }
+
+    return { views, windfall, form, adds, edits, deletes, paidOff };
+  }, { VIEWS, STRATEGIES, WINDFALL, ADDS, EDITS, DELETES, PAID_OFF });
 
   if (errors.length) throw new Error(`page errors:\n${errors.join('\n')}`);
   mkdirSync(out, { recursive: true });
   writeFileSync(path.join(out, 'debts.json'), `${JSON.stringify(result, null, 1)}\n`);
   const n = Object.keys(result.views).length;
-  console.log(`debts.json: ${n} vaults × ${STRATEGIES.length} strategies, ${result.windfall.length} windfall cases`);
+  console.log(`debts.json: ${n} vaults × ${STRATEGIES.length} strategies, ${result.windfall.length} windfall cases, ` +
+    `${result.adds.length} adds, ${result.edits.length} edits, ${result.deletes.length} deletes, ${result.paidOff.length} paid-off sheets`);
   await b.close();
 } finally {
   server.kill();

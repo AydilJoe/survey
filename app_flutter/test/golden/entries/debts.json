@@ -307,7 +307,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "4 debts · Free adds up to 3. Yours stay."
    },
    "payoff": {
     "avalanche": {
@@ -758,7 +759,8 @@
       "totalInterest",
       "Total interest + profit"
      ]
-    ]
+    ],
+    "freeCount": "1 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -1204,7 +1206,8 @@
       "totalInterest",
       "Total profit charged"
      ]
-    ]
+    ],
+    "freeCount": "3 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -1602,7 +1605,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "2 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -1985,7 +1989,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "3 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -2328,7 +2333,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "1 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -2650,7 +2656,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "2 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -3000,7 +3007,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "2 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -3288,7 +3296,8 @@
       "totalInterest",
       "Total interest"
      ]
-    ]
+    ],
+    "freeCount": "0 of 3 free debts used · Islamic financing doesn't count"
    },
    "payoff": {
     "avalanche": {
@@ -3593,6 +3602,1973 @@
    "hidden": true,
    "hint": null,
    "rows": []
+  }
+ ],
+ "form": {
+  "aprPresets": [
+   {
+    "group": "Credit card — BNM tiers it by your payment record",
+    "options": [
+     {
+      "value": "15",
+      "label": "15% — paid on time all 12 of the last 12 months",
+      "effect": null
+     },
+     {
+      "value": "17",
+      "label": "17% — paid on time 10 of the last 12",
+      "effect": null
+     },
+     {
+      "value": "18",
+      "label": "18% — anything else (the cap)",
+      "effect": null
+     }
+    ]
+   },
+   {
+    "group": "Loans",
+    "options": [
+     {
+      "value": "4.3",
+      "label": "4.3% — housing loan (SBR 2.75% plus spread)",
+      "effect": null
+     },
+     {
+      "value": "3.5",
+      "label": "3.5% — car loan / Hire Purchase (flat rate, full settlement only)",
+      "effect": "full_settlement_only"
+     },
+     {
+      "value": "10",
+      "label": "10% — personal loan (fixed rate, 8–15%)",
+      "effect": "full_settlement_only"
+     },
+     {
+      "value": "1",
+      "label": "1% — PTPTN (ujrah on the outstanding balance)",
+      "effect": null
+     }
+    ]
+   }
+  ],
+  "aprPrompt": "Pick a typical Malaysian rate…",
+  "contracts": [
+   {
+    "id": "murabahah",
+    "label": "Murabahah",
+    "note": "Cost-plus sale (personal financing)"
+   },
+   {
+    "id": "tawarruq",
+    "label": "Tawarruq",
+    "note": "Commodity murabahah (most MY personal financing)"
+   },
+   {
+    "id": "bba",
+    "label": "BBA",
+    "note": "Bai' Bithaman Ajil (deferred-payment sale)"
+   },
+   {
+    "id": "aitab",
+    "label": "AITAB",
+    "note": "Al-Ijarah Thumma Al-Bai' (car financing)"
+   },
+   {
+    "id": "ijarah",
+    "label": "Ijarah",
+    "note": "Lease financing"
+   },
+   {
+    "id": "musharakah",
+    "label": "Musharakah Mutanaqisah",
+    "note": "Diminishing partnership (home financing)"
+   }
+  ],
+  "extraEffects": [
+   [
+    "",
+    "Auto (based on loan type)"
+   ],
+   [
+    "reduces_interest",
+    "Cuts interest / profit right away"
+   ],
+   [
+    "full_settlement_only",
+    "Full early settlement only (car / fixed loan)"
+   ],
+   [
+    "no_savings",
+    "No interest saved by paying early"
+   ]
+  ]
+ },
+ "adds": [
+  {
+   "id": "card",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "Maybank Visa",
+    "balance": "4200",
+    "apr": "18",
+    "minPayment": "150",
+    "dueDay": "12"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "18",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "MV"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000059",
+      "name": "Maybank Visa",
+      "balance": 4200,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 12,
+      "kind": "standard"
+     }
+    ]
+   },
+   "toast": "Debt added: Maybank Visa",
+   "paywall": null
+  },
+  {
+   "id": "card-rule",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "Car loan",
+    "balance": "38000",
+    "apr": "3.5",
+    "minPayment": "900",
+    "extraEffect": "full_settlement_only",
+    "lockInPenaltyPct": "2.5"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "3.5",
+    "extraEffect": "full_settlement_only",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "CL"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000061",
+      "name": "Car loan",
+      "balance": 38000,
+      "apr": 3.5,
+      "minPayment": 900,
+      "dueDay": null,
+      "kind": "standard",
+      "extraEffect": "full_settlement_only",
+      "lockInPenaltyPct": 2.5
+     }
+    ]
+   },
+   "toast": "Debt added: Car loan",
+   "paywall": null
+  },
+  {
+   "id": "card-penalty-over",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "Home loan",
+    "balance": "300000",
+    "apr": "4.3",
+    "minPayment": "1500",
+    "lockInPenaltyPct": "25"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "4.3",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "HL"
+   },
+   "gatedOnPill": null,
+   "valid": false,
+   "invalid": [
+    "lockInPenaltyPct"
+   ],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "card-blank",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "Store card"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "SC"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000064",
+      "name": "Store card",
+      "balance": 0,
+      "apr": 0,
+      "minPayment": 0,
+      "dueDay": null,
+      "kind": "standard"
+     }
+    ]
+   },
+   "toast": "Debt added: Store card",
+   "paywall": null
+  },
+  {
+   "id": "card-spaces",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "   ",
+    "balance": "100",
+    "apr": "10",
+    "minPayment": "10"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "10",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": null
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "card-day0",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "Card",
+    "balance": "1000",
+    "apr": "15",
+    "minPayment": "50",
+    "dueDay": "0"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "15",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "CA"
+   },
+   "gatedOnPill": null,
+   "valid": false,
+   "invalid": [
+    "dueDay"
+   ],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "card-huge",
+   "base": "single",
+   "kind": "standard",
+   "f": {
+    "name": "Card",
+    "balance": "200000000",
+    "apr": "15",
+    "minPayment": "50"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "15",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "CA"
+   },
+   "gatedOnPill": null,
+   "valid": false,
+   "invalid": [
+    "balance"
+   ],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "card-preset",
+   "base": "single",
+   "kind": "standard",
+   "preset": "3.5",
+   "f": {
+    "name": "Myvi",
+    "balance": "30000",
+    "minPayment": "600"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "3.5",
+    "extraEffect": "full_settlement_only",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "MY"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000069",
+      "name": "Myvi",
+      "balance": 30000,
+      "apr": 3.5,
+      "minPayment": 600,
+      "dueDay": null,
+      "kind": "standard",
+      "extraEffect": "full_settlement_only"
+     }
+    ]
+   },
+   "toast": "Debt added: Myvi",
+   "paywall": null
+  },
+  {
+   "id": "card-preset-card",
+   "base": "single",
+   "kind": "standard",
+   "preset": "17",
+   "f": {
+    "name": "Visa",
+    "balance": "3000",
+    "minPayment": "150"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "17",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "VI"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000071",
+      "name": "Visa",
+      "balance": 3000,
+      "apr": 17,
+      "minPayment": 150,
+      "dueDay": null,
+      "kind": "standard"
+     }
+    ]
+   },
+   "toast": "Debt added: Visa",
+   "paywall": null
+  },
+  {
+   "id": "plan",
+   "base": "single",
+   "kind": "installment",
+   "f": {
+    "name": "Atome — phone",
+    "installment": "99",
+    "monthsLeft": "3",
+    "termMonths": "6",
+    "dueDay": "11"
+   },
+   "shown": {
+    "kind": "installment",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "AP"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000073",
+      "name": "Atome — phone",
+      "balance": 297,
+      "apr": 0,
+      "minPayment": 99,
+      "dueDay": 11,
+      "kind": "installment",
+      "installment": 99,
+      "monthsLeft": 3,
+      "termMonths": 6,
+      "brand": "atome"
+     }
+    ]
+   },
+   "toast": "Debt added: Atome — phone",
+   "paywall": null
+  },
+  {
+   "id": "plan-picked",
+   "base": "single",
+   "kind": "installment",
+   "brand": "spaylater",
+   "f": {
+    "name": "Shopee sofa",
+    "installment": "150",
+    "monthsLeft": "4"
+   },
+   "shown": {
+    "kind": "installment",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "SS"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000075",
+      "name": "Shopee sofa",
+      "balance": 600,
+      "apr": 0,
+      "minPayment": 150,
+      "dueDay": null,
+      "kind": "installment",
+      "installment": 150,
+      "monthsLeft": 4,
+      "termMonths": 4,
+      "brand": "spaylater"
+     }
+    ]
+   },
+   "toast": "Debt added: Shopee sofa",
+   "paywall": null
+  },
+  {
+   "id": "plan-term-short",
+   "base": "single",
+   "kind": "installment",
+   "f": {
+    "name": "Sofa",
+    "installment": "150",
+    "monthsLeft": "5",
+    "termMonths": "2"
+   },
+   "shown": {
+    "kind": "installment",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "SO"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000077",
+      "name": "Sofa",
+      "balance": 750,
+      "apr": 0,
+      "minPayment": 150,
+      "dueDay": null,
+      "kind": "installment",
+      "installment": 150,
+      "monthsLeft": 5,
+      "termMonths": 5
+     }
+    ]
+   },
+   "toast": "Debt added: Sofa",
+   "paywall": null
+  },
+  {
+   "id": "plan-no-months",
+   "base": "single",
+   "kind": "installment",
+   "f": {
+    "name": "Laptop",
+    "installment": "200"
+   },
+   "shown": {
+    "kind": "installment",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "LA"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "plan-gated",
+   "base": "noSavings",
+   "kind": "installment",
+   "f": {},
+   "shown": {
+    "kind": "standard",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": null,
+    "swatch": "LA"
+   },
+   "gatedOnPill": "Free tracks 1 pay-later plan. Pro tracks every Atome, SPayLater and Grab PayLater plan.",
+   "valid": false,
+   "invalid": [
+    "name"
+   ],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "islamic",
+   "base": "single",
+   "kind": "islamic",
+   "f": {
+    "name": "Personal financing",
+    "contract": "tawarruq",
+    "principal": "20000",
+    "totalProfit": "4000",
+    "tenureMonths": "60",
+    "monthsPaid": "24",
+    "dueDay": "10"
+   },
+   "shown": {
+    "kind": "islamic",
+    "apr": "",
+    "extraEffect": "",
+    "preview": "Instalment RM 400.00/mo · total payable RM 24,000.00 · effective rate ≈ 7.87% p.a. (comparable to a conventional APR).",
+    "contractNote": "Commodity murabahah (most MY personal financing)",
+    "swatch": "PF"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000081",
+      "name": "Personal financing",
+      "balance": 12000,
+      "apr": 0,
+      "minPayment": 400,
+      "dueDay": 10,
+      "kind": "islamic",
+      "contract": "tawarruq",
+      "principal": 20000,
+      "totalProfit": 4000,
+      "tenureMonths": 60
+     }
+    ],
+    "shariah": {
+     "enabled": true,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    }
+   },
+   "toast": "Debt added: Personal financing",
+   "paywall": null
+  },
+  {
+   "id": "islamic-new",
+   "base": "single",
+   "kind": "islamic",
+   "f": {
+    "name": "Car",
+    "contract": "aitab",
+    "principal": "60000",
+    "totalProfit": "15000",
+    "tenureMonths": "108"
+   },
+   "shown": {
+    "kind": "islamic",
+    "apr": "",
+    "extraEffect": "",
+    "preview": "Instalment RM 694.44/mo · total payable RM 75,000.00 · effective rate ≈ 5.50% p.a. (comparable to a conventional APR).",
+    "contractNote": "Al-Ijarah Thumma Al-Bai' (car financing)",
+    "swatch": "CA"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 5000,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000083",
+      "name": "Car",
+      "balance": 60000,
+      "apr": 0,
+      "minPayment": 694.44,
+      "dueDay": null,
+      "kind": "islamic",
+      "contract": "aitab",
+      "principal": 60000,
+      "totalProfit": 15000,
+      "tenureMonths": 108
+     }
+    ],
+    "shariah": {
+     "enabled": true,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    }
+   },
+   "toast": "Debt added: Car",
+   "paywall": null
+  },
+  {
+   "id": "islamic-no-principal",
+   "base": "single",
+   "kind": "islamic",
+   "f": {
+    "name": "Home",
+    "contract": "musharakah",
+    "tenureMonths": "360"
+   },
+   "shown": {
+    "kind": "islamic",
+    "apr": "",
+    "extraEffect": "",
+    "preview": null,
+    "contractNote": "Diminishing partnership (home financing)",
+    "swatch": "HO"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {},
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "islamic-at-limit",
+   "base": "lockin",
+   "kind": "islamic",
+   "f": {
+    "name": "Home financing",
+    "contract": "musharakah",
+    "principal": "400000",
+    "totalProfit": "350000",
+    "tenureMonths": "420",
+    "monthsPaid": "36"
+   },
+   "shown": {
+    "kind": "islamic",
+    "apr": "",
+    "extraEffect": "",
+    "preview": "Instalment RM 1,785.71/mo · total payable RM 750,000.00 · effective rate ≈ 4.99% p.a. (comparable to a conventional APR).",
+    "contractNote": "Diminishing partnership (home financing)",
+    "swatch": "HF"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-loan",
+      "name": "Personal loan",
+      "balance": 15000,
+      "apr": 8,
+      "minPayment": 450,
+      "dueDay": 7,
+      "extraEffect": "full_settlement_only",
+      "lockInPenaltyPct": 3
+     },
+     {
+      "kind": "standard",
+      "id": "d-card",
+      "name": "Card",
+      "balance": 2500,
+      "apr": 18,
+      "minPayment": 100,
+      "dueDay": 18
+     },
+     {
+      "kind": "standard",
+      "id": "d-free",
+      "name": "Zero-rate plan",
+      "balance": 1200,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 22
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000086",
+      "name": "Home financing",
+      "balance": 365714.29,
+      "apr": 0,
+      "minPayment": 1785.71,
+      "dueDay": null,
+      "kind": "islamic",
+      "contract": "musharakah",
+      "principal": 400000,
+      "totalProfit": 350000,
+      "tenureMonths": 420
+     }
+    ],
+    "shariah": {
+     "enabled": true,
+     "zakatEnabled": false,
+     "nisabBasis": "gold",
+     "goldPrice": 0,
+     "silverPrice": 0,
+     "customNisab": 0,
+     "otherAssets": 0,
+     "deductibles": 0,
+     "includeSavings": true,
+     "haulStart": "",
+     "history": []
+    }
+   },
+   "toast": "Debt added: Home financing",
+   "paywall": null
+  },
+  {
+   "id": "over-limit",
+   "base": "lockin",
+   "kind": "standard",
+   "f": {
+    "name": "Fourth card",
+    "balance": "500",
+    "apr": "15",
+    "minPayment": "50"
+   },
+   "shown": {
+    "kind": "standard",
+    "apr": "15",
+    "extraEffect": "",
+    "preview": "Instalment RM 1,785.71/mo · total payable RM 750,000.00 · effective rate ≈ 4.99% p.a. (comparable to a conventional APR).",
+    "contractNote": null,
+    "swatch": "FC"
+   },
+   "gatedOnPill": null,
+   "valid": true,
+   "invalid": [],
+   "changed": {},
+   "toast": null,
+   "paywall": "Free tracks 3 debts. Pro tracks every one."
+  }
+ ],
+ "edits": [
+  {
+   "id": "card",
+   "base": "cards",
+   "debt": "d-cimb",
+   "f": {
+    "balance": "500",
+    "apr": "15",
+    "minPayment": "50",
+    "dueDay": "5"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "CIMB card",
+     "balance": "650",
+     "apr": "17",
+     "minPayment": "60",
+     "dueDay": "1",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Balance (RM)",
+     "APR (%)",
+     "Min (RM)",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": []
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "balance": 4200,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 12
+     },
+     {
+      "kind": "standard",
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 9800,
+      "apr": 1,
+      "minPayment": 200,
+      "dueDay": 28
+     },
+     {
+      "kind": "standard",
+      "id": "d-mbb2",
+      "name": "maybank ",
+      "balance": 1800,
+      "apr": 15,
+      "minPayment": 90,
+      "dueDay": 10
+     },
+     {
+      "kind": "standard",
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "balance": 500,
+      "apr": 15,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "card-rule",
+   "base": "lockin",
+   "debt": "d-loan",
+   "f": {
+    "extraEffect": "",
+    "lockInPenaltyPct": ""
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Personal loan",
+     "balance": "15000",
+     "apr": "8",
+     "minPayment": "450",
+     "dueDay": "7",
+     "extraEffect": "full_settlement_only",
+     "lockInPenaltyPct": "3"
+    },
+    "labels": [
+     "Name",
+     "Balance (RM)",
+     "APR (%)",
+     "Min (RM)",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": []
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-loan",
+      "name": "Personal loan",
+      "balance": 15000,
+      "apr": 8,
+      "minPayment": 450,
+      "dueDay": 7
+     },
+     {
+      "kind": "standard",
+      "id": "d-card",
+      "name": "Card",
+      "balance": 2500,
+      "apr": 18,
+      "minPayment": 100,
+      "dueDay": 18
+     },
+     {
+      "kind": "standard",
+      "id": "d-free",
+      "name": "Zero-rate plan",
+      "balance": 1200,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 22
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "card-rule-set",
+   "base": "lockin",
+   "debt": "d-card",
+   "f": {
+    "extraEffect": "no_savings",
+    "lockInPenaltyPct": "1.25"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Card",
+     "balance": "2500",
+     "apr": "18",
+     "minPayment": "100",
+     "dueDay": "18",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Balance (RM)",
+     "APR (%)",
+     "Min (RM)",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": []
+   },
+   "valid": false,
+   "invalid": [
+    "lockInPenaltyPct"
+   ],
+   "changed": {},
+   "toast": null,
+   "open": true
+  },
+  {
+   "id": "card-name-blank",
+   "base": "cards",
+   "debt": "d-cimb",
+   "f": {
+    "name": ""
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "CIMB card",
+     "balance": "650",
+     "apr": "17",
+     "minPayment": "60",
+     "dueDay": "1",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Balance (RM)",
+     "APR (%)",
+     "Min (RM)",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": []
+   },
+   "valid": false,
+   "invalid": [
+    "name"
+   ],
+   "changed": {},
+   "toast": null,
+   "open": true
+  },
+  {
+   "id": "card-huge",
+   "base": "cards",
+   "debt": "d-cimb",
+   "f": {
+    "balance": "200000000"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "CIMB card",
+     "balance": "650",
+     "apr": "17",
+     "minPayment": "60",
+     "dueDay": "1",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Balance (RM)",
+     "APR (%)",
+     "Min (RM)",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": []
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "balance": 4200,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 12
+     },
+     {
+      "kind": "standard",
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 9800,
+      "apr": 1,
+      "minPayment": 200,
+      "dueDay": 28
+     },
+     {
+      "kind": "standard",
+      "id": "d-mbb2",
+      "name": "maybank ",
+      "balance": 1800,
+      "apr": 15,
+      "minPayment": 90,
+      "dueDay": 10
+     },
+     {
+      "kind": "standard",
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "balance": 200000000,
+      "apr": 17,
+      "minPayment": 60,
+      "dueDay": 1
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "card-zero",
+   "base": "single",
+   "debt": "d-one",
+   "f": {
+    "balance": "0"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Only card",
+     "balance": "5000",
+     "apr": "16",
+     "minPayment": "200",
+     "dueDay": "14",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Balance (RM)",
+     "APR (%)",
+     "Min (RM)",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": []
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-one",
+      "name": "Only card",
+      "balance": 0,
+      "apr": 16,
+      "minPayment": 200,
+      "dueDay": 14
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "plan",
+   "base": "plans",
+   "debt": "d-atome",
+   "f": {
+    "monthsLeft": "2",
+    "termMonths": ""
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Atome",
+     "installment": "99",
+     "monthsLeft": "3",
+     "termMonths": "6",
+     "dueDay": "11",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Monthly (RM)",
+     "Months left",
+     "Total months",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Interest-free installment (Atome / SPayLater style). Balance = monthly × months left."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-atome",
+      "name": "Atome",
+      "balance": 198,
+      "installment": 99,
+      "minPayment": 99,
+      "monthsLeft": 2,
+      "apr": 0,
+      "brand": "atome",
+      "dueDay": 11
+     },
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "balance": 400,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 0,
+      "minPayment": 0,
+      "monthsLeft": -1,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 0,
+      "totalProfit": 0,
+      "tenureMonths": 0,
+      "balance": 300000,
+      "dueDay": null,
+      "minPayment": null,
+      "apr": 0
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "plan-rename",
+   "base": "plans",
+   "debt": "d-shopee",
+   "f": {
+    "name": "Atome sofa"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "SPayLater",
+     "installment": "100",
+     "monthsLeft": "4",
+     "termMonths": "",
+     "dueDay": "15",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Monthly (RM)",
+     "Months left",
+     "Total months",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Interest-free installment (Atome / SPayLater style). Balance = monthly × months left. Set total months to show progress — how many payments you've already made can't be worked out from the balance alone."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-atome",
+      "name": "Atome",
+      "balance": 297,
+      "installment": 99,
+      "minPayment": 99,
+      "monthsLeft": 3,
+      "apr": 0,
+      "termMonths": 6,
+      "brand": "atome",
+      "dueDay": 11
+     },
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "Atome sofa",
+      "balance": 400,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15,
+      "brand": "atome"
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 0,
+      "minPayment": 0,
+      "monthsLeft": -1,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 0,
+      "totalProfit": 0,
+      "tenureMonths": 0,
+      "balance": 300000,
+      "dueDay": null,
+      "minPayment": null,
+      "apr": 0
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "plan-finish",
+   "base": "plans",
+   "debt": "d-half",
+   "f": {
+    "installment": "100",
+    "monthsLeft": "5"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Phone plan",
+     "installment": "0",
+     "monthsLeft": "0",
+     "termMonths": "",
+     "dueDay": "",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Monthly (RM)",
+     "Months left",
+     "Total months",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Interest-free installment (Atome / SPayLater style). Balance = monthly × months left. Set total months to show progress — how many payments you've already made can't be worked out from the balance alone."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-atome",
+      "name": "Atome",
+      "balance": 297,
+      "installment": 99,
+      "minPayment": 99,
+      "monthsLeft": 3,
+      "apr": 0,
+      "termMonths": 6,
+      "brand": "atome",
+      "dueDay": 11
+     },
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "balance": 400,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 5,
+      "apr": 0,
+      "dueDay": null
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 0,
+      "totalProfit": 0,
+      "tenureMonths": 0,
+      "balance": 300000,
+      "dueDay": null,
+      "minPayment": null,
+      "apr": 0
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "plan-done",
+   "base": "noSavings",
+   "debt": "d-p2",
+   "f": {
+    "monthsLeft": "0"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Sofa plan",
+     "installment": "150",
+     "monthsLeft": "4",
+     "termMonths": "",
+     "dueDay": "",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Monthly (RM)",
+     "Months left",
+     "Total months",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Interest-free installment (Atome / SPayLater style). Balance = monthly × months left. Set total months to show progress — how many payments you've already made can't be worked out from the balance alone."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-p1",
+      "name": "Laptop plan",
+      "balance": 1200,
+      "installment": 200,
+      "minPayment": 200,
+      "monthsLeft": 6,
+      "apr": 0,
+      "termMonths": 12
+     },
+     {
+      "kind": "installment",
+      "id": "d-p2",
+      "name": "Sofa plan",
+      "balance": 0,
+      "installment": 150,
+      "minPayment": 150,
+      "monthsLeft": 0,
+      "apr": 0,
+      "dueDay": null
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "islamic",
+   "base": "islamic",
+   "debt": "d-pf",
+   "f": {
+    "monthsPaid": "30"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Personal financing",
+     "contract": "tawarruq",
+     "principal": "20000",
+     "totalProfit": "4000",
+     "tenureMonths": "60",
+     "monthsPaid": "24",
+     "dueDay": "10",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Contract",
+     "Financed (RM)",
+     "Total profit (RM)",
+     "Tenure (months)",
+     "Months paid",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Fixed profit, no compounding. Balance shown is outstanding principal — settling today costs that, with the unearned profit rebated as ibra'."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "islamic",
+      "id": "d-pf",
+      "name": "Personal financing",
+      "contract": "tawarruq",
+      "principal": 20000,
+      "totalProfit": 4000,
+      "tenureMonths": 60,
+      "balance": 10000,
+      "dueDay": 10,
+      "minPayment": 400,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-car",
+      "name": "Car",
+      "contract": "aitab",
+      "principal": 60000,
+      "totalProfit": 15000,
+      "tenureMonths": 108,
+      "balance": 40000,
+      "dueDay": 5,
+      "minPayment": 694.44,
+      "apr": 0
+     },
+     {
+      "kind": "standard",
+      "id": "d-visa",
+      "name": "Visa",
+      "balance": 3000,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 25
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "islamic-finish",
+   "base": "plans",
+   "debt": "d-new",
+   "f": {
+    "principal": "400000",
+    "totalProfit": "350000",
+    "tenureMonths": "420",
+    "monthsPaid": "24",
+    "dueDay": "1"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Home financing",
+     "contract": "musharakah",
+     "principal": "0",
+     "totalProfit": "0",
+     "tenureMonths": "0",
+     "monthsPaid": "0",
+     "dueDay": "",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Contract",
+     "Financed (RM)",
+     "Total profit (RM)",
+     "Tenure (months)",
+     "Months paid",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Fixed profit, no compounding. Balance shown is outstanding principal — settling today costs that, with the unearned profit rebated as ibra'."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-atome",
+      "name": "Atome",
+      "balance": 297,
+      "installment": 99,
+      "minPayment": 99,
+      "monthsLeft": 3,
+      "apr": 0,
+      "termMonths": 6,
+      "brand": "atome",
+      "dueDay": 11
+     },
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "balance": 400,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 0,
+      "minPayment": 0,
+      "monthsLeft": -1,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 400000,
+      "totalProfit": 350000,
+      "tenureMonths": 420,
+      "balance": 377142.86,
+      "dueDay": 1,
+      "minPayment": 1785.71,
+      "apr": 0
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "islamic-contract",
+   "base": "islamic",
+   "debt": "d-car",
+   "f": {
+    "contract": "ijarah"
+   },
+   "shown": {
+    "title": "Edit debt",
+    "fields": {
+     "name": "Car",
+     "contract": "aitab",
+     "principal": "60000",
+     "totalProfit": "15000",
+     "tenureMonths": "108",
+     "monthsPaid": "36",
+     "dueDay": "5",
+     "extraEffect": "",
+     "lockInPenaltyPct": ""
+    },
+    "labels": [
+     "Name",
+     "Contract",
+     "Financed (RM)",
+     "Total profit (RM)",
+     "Tenure (months)",
+     "Months paid",
+     "Due day (1–31)",
+     "Extra payment rule",
+     "Early settlement penalty (%)"
+    ],
+    "hints": [
+     "Fixed profit, no compounding. Balance shown is outstanding principal — settling today costs that, with the unearned profit rebated as ibra'."
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "debts": [
+     {
+      "kind": "islamic",
+      "id": "d-pf",
+      "name": "Personal financing",
+      "contract": "tawarruq",
+      "principal": 20000,
+      "totalProfit": 4000,
+      "tenureMonths": 60,
+      "balance": 12000,
+      "dueDay": 10,
+      "minPayment": 400,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-car",
+      "name": "Car",
+      "contract": "ijarah",
+      "principal": 60000,
+      "totalProfit": 15000,
+      "tenureMonths": 108,
+      "balance": 40000,
+      "dueDay": 5,
+      "minPayment": 694.44,
+      "apr": 0
+     },
+     {
+      "kind": "standard",
+      "id": "d-visa",
+      "name": "Visa",
+      "balance": 3000,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 25
+     }
+    ]
+   },
+   "toast": null,
+   "open": false
+  }
+ ],
+ "deletes": [
+  {
+   "base": "cards",
+   "debt": "d-ptptn",
+   "changed": {
+    "debts": [
+     {
+      "kind": "standard",
+      "id": "d-mbb1",
+      "name": "Maybank",
+      "balance": 4200,
+      "apr": 18,
+      "minPayment": 150,
+      "dueDay": 12
+     },
+     {
+      "kind": "standard",
+      "id": "d-mbb2",
+      "name": "maybank ",
+      "balance": 1800,
+      "apr": 15,
+      "minPayment": 90,
+      "dueDay": 10
+     },
+     {
+      "kind": "standard",
+      "id": "d-cimb",
+      "name": "CIMB card",
+      "balance": 650,
+      "apr": 17,
+      "minPayment": 60,
+      "dueDay": 1
+     }
+    ]
+   },
+   "toast": "Deleted PTPTN",
+   "actions": [
+    "Undo"
+   ]
+  },
+  {
+   "base": "plans",
+   "debt": "d-atome",
+   "changed": {
+    "debts": [
+     {
+      "kind": "installment",
+      "id": "d-shopee",
+      "name": "SPayLater",
+      "balance": 400,
+      "installment": 100,
+      "minPayment": 100,
+      "monthsLeft": 4,
+      "apr": 0,
+      "dueDay": 15
+     },
+     {
+      "kind": "installment",
+      "id": "d-half",
+      "name": "Phone plan",
+      "balance": 500,
+      "installment": 0,
+      "minPayment": 0,
+      "monthsLeft": -1,
+      "apr": 0
+     },
+     {
+      "kind": "islamic",
+      "id": "d-new",
+      "name": "Home financing",
+      "contract": "musharakah",
+      "principal": 0,
+      "totalProfit": 0,
+      "tenureMonths": 0,
+      "balance": 300000,
+      "dueDay": null,
+      "minPayment": null,
+      "apr": 0
+     }
+    ]
+   },
+   "toast": "Deleted Atome",
+   "actions": [
+    "Undo"
+   ]
+  }
+ ],
+ "paidOff": [
+  {
+   "base": "cards",
+   "cleared": [
+    "d-cimb"
+   ],
+   "paid": 650,
+   "title": "CIMB card is paid off.",
+   "sub": "3 to go. Next up: Maybank.",
+   "stats": [
+    "RM 650.00 paid with Duitful",
+    "RM 60.00 a month freed up"
+   ],
+   "done": "Keep going"
+  },
+  {
+   "base": "single",
+   "cleared": [
+    "d-one"
+   ],
+   "title": "Debt-free.",
+   "sub": "Only card is paid off. That was the last one. You're debt-free.",
+   "stats": [
+    "RM 200.00 a month freed up"
+   ],
+   "done": "Celebrate"
+  },
+  {
+   "base": "lockin",
+   "cleared": [
+    "d-card",
+    "d-free"
+   ],
+   "paid": 300,
+   "title": "2 debts paid off.",
+   "sub": "1 to go. Next up: Personal loan.",
+   "stats": [
+    "Card, Zero-rate plan",
+    "RM 300.00 paid with Duitful",
+    "RM 200.00 a month freed up"
+   ],
+   "done": "Keep going"
+  },
+  {
+   "base": "noSavings",
+   "cleared": [
+    "d-p1",
+    "d-p2"
+   ],
+   "title": "Debt-free.",
+   "sub": "2 debts paid off. Those were the last ones. You're debt-free.",
+   "stats": [
+    "Laptop plan, Sofa plan",
+    "RM 350.00 a month freed up"
+   ],
+   "done": "Celebrate"
   }
  ]
 }

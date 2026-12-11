@@ -48,10 +48,19 @@ Future<MoneyOutOutcome?> showMoneyOutSheet(
   required DateTime now,
   MoneyOutType type = MoneyOutType.expense,
   String? date,
+  String? target,
+  String? amount,
 }) {
   return showDuitfulSheet<MoneyOutOutcome>(
     context,
-    (_) => MoneyOutSheet(state: state, now: now, type: type, date: date),
+    (_) => MoneyOutSheet(
+      state: state,
+      now: now,
+      type: type,
+      date: date,
+      target: target,
+      amount: amount,
+    ),
   );
 }
 
@@ -62,12 +71,18 @@ class MoneyOutSheet extends StatefulWidget {
     required this.now,
     this.type = MoneyOutType.expense,
     this.date,
+    this.target,
+    this.amount,
   });
 
   final DuitfulState state;
   final DateTime now;
   final MoneyOutType type;
   final String? date;
+
+  /// Pay debt from a debt row: that debt (`debt:<id>`) and its minimum.
+  final String? target;
+  final String? amount;
 
   @override
   State<MoneyOutSheet> createState() => _MoneyOutSheetState();
@@ -93,7 +108,11 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
   @override
   void initState() {
     super.initState();
-    _target = moneyOutTargets(_st, _type).first.value;
+    final targets = moneyOutTargets(_st, _type);
+    _target = targets.any((t) => t.value == widget.target)
+        ? widget.target!
+        : targets.first.value;
+    if (widget.amount != null) _amount.text = widget.amount!;
     _category.addListener(_suggestPool);
   }
 

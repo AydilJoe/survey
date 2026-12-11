@@ -90,3 +90,10 @@ extension DuitfulStateTier on DuitfulState {
   KiraTier tier(DateTime now) => kiraTier(raw, now);
   KiraQuota? quota(DateTime now) => kiraQuota(raw, now);
 }
+
+/// isPro() in app/pro.js: Lifetime Pro, an active trial or an active AI+
+/// subscription. The free limits only apply without it.
+bool isPro(Json raw, int nowMs) =>
+    jsTruthy(raw['pro']) ||
+    isTrialActive(raw, nowMs) ||
+    aiSubIsActive(raw['aiSub'], nowMs);
