@@ -5,7 +5,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/js.dart' show jsNumber;
 import '../data/money_out.dart';
+import '../data/pools.dart' show poolPreview;
 import '../data/state.dart';
 import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
@@ -536,14 +538,31 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
         if (moneyOutShowsPools(_st, _type))
           LabelledField(
             label: 'Budget pool',
-            child: ChoiceField(
-              key: const Key('money-out-pool'),
-              value: _pool,
-              options: moneyOutPools(_st),
-              onChanged: (v) => setState(() {
-                _pool = v;
-                _poolPicked = true;
-              }),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChoiceField(
+                  key: const Key('money-out-pool'),
+                  value: _pool,
+                  options: moneyOutPools(_st),
+                  onChanged: (v) => setState(() {
+                    _pool = v;
+                    _poolPicked = true;
+                  }),
+                ),
+                ListenableBuilder(
+                  listenable: _amount,
+                  builder: (context, _) => PoolLine(
+                    key: const Key('money-out-pool-line'),
+                    preview: poolPreview(
+                      _st,
+                      _pool,
+                      jsNumber(_amount.text.trim()),
+                      _date.substring(0, 7),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         LabelledField(

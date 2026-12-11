@@ -20,9 +20,9 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Bubble and the four-bubble radial (Kira / Docs by tier, the AI+ meter; Kira's face on the bubble, the bloop and hold to talk come with Kira and voice; the side layout comes with the rail) |
 | ✅ | 4 | Money out sheet: spend, pay debt, to savings (other currencies come with Pro, the pool's usage line with budget pools, the toast's Split with Split bills, the tax tip with Tax) |
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
-| ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split; the budget pools card with Savings) |
+| ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split) |
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
-|    | 4 | Savings tab: goals (done: add / edit / delete with Undo, Add money through Money out, reached), investments, retirement, zakat, budget pools |
+|    | 4 | Savings tab: goals (done: add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (done: the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments, retirement, zakat |
 |    | 3 | Wallets |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
 |    | 3 | All entries, search, Reports, monthly recap |
@@ -132,6 +132,28 @@ a test that names it, so it isn't mistaken for a porting slip:
   refused, so even a rename failed. It opens as 0, what its card shows.
 - **Two goals reached at once are both cheered.** The web named only the
   last one.
+- **The pool form says why it won't save.** A name of spaces or a name
+  already taken was a toast after Save on the web, and a limit of 0 was
+  left to the browser's own check. The app names the field ("Enter a
+  name.", 'A pool named "Shopping" already exists.', "Enter a limit above
+  0."), and Free's one-pool limit shows when the sheet opens.
+- **A limit of 0 for one month is refused, not ignored.** The web closed
+  the form and quietly kept the old figure; the app says "Enter a limit
+  above 0, or leave it empty."
+- **A pool with no limit says so.** "RM 40.00 of RM 0.00" reads "RM 40.00
+  spent · no limit set", like Money out's line already did.
+- **A pool isn't listed in months before it existed** (unless something
+  there is tagged to it). The web showed a pool made in November as "RM
+  0.00 of RM 0.00" in October.
+- **"Copy overrides from last month" only shows when it does something.**
+  The web showed it in every month (it always copied into today's month)
+  and said "No overrides found" after a tap. The app shows it on today's
+  month while last month has a limit to copy, never overwrites a limit
+  this month already has (the web did), and offers Undo.
+- **The pool line counts the entry's own month.** Money out and the bill
+  sheet show where this entry puts the pool in the month of its date (or
+  the bill's month); the web always counted today's month, so a spend
+  dated last month was measured against this month's pool.
 
 ## Parity checks
 
@@ -182,6 +204,16 @@ times, edits 10 goals, deletes two and records four goals reaching their
 target. It writes `test/golden/entries/savings.json`, checked by
 `test/goals_test.dart` against `lib/data/goals.dart` (the web's words plus
 the changes listed above); `test/savings_screen_test.dart` drives the tab.
+
+`tool/web_pools_golden.mjs` opens five vaults in the web app's Monthly tab
+(pools over, near and under their limits, rollover, a month's own limit,
+pools made part-way through, the Debt pool, no limit, none) and records the
+Budget Pools card for 10 months, fills in the pool form 21 times (templates,
+renames, every Pro gate, what the browser refuses), deletes two pools, flips
+the Active switch, copies last month's limits three times and records nine
+of Money out's pool lines. It writes `test/golden/entries/pools.json`,
+checked by `test/pools_test.dart` against `lib/data/pools.dart`;
+`test/pools_card_test.dart` drives the card, the sheet and both pool lines.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum

@@ -550,3 +550,37 @@ class DayField extends StatelessWidget {
     );
   }
 }
+
+/// The line under a pool picker (Money out, a bill): where this entry puts
+/// the pool in its month. Red past the limit, amber from 80 %.
+class PoolLine extends StatelessWidget {
+  const PoolLine({super.key, required this.preview});
+  final ({String text, String? tone})? preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = preview;
+    if (p == null) return const SizedBox.shrink();
+    final c = DuitfulColors.of(context);
+    final color = switch (p.tone) {
+      'red' => c.danger,
+      'yellow' => c.warn,
+      _ => c.ink2,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          p.text,
+          style: DuitfulType.label(
+            c,
+            size: 12.5,
+            weight: p.tone == null ? FontWeight.w400 : FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ),
+    );
+  }
+}

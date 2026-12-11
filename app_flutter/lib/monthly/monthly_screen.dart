@@ -1,8 +1,9 @@
 // The Monthly tab (#tab-flow in app/index.html): the month switcher with
 // "Copy from previous month", the spending calendar with a day's panel, and
-// the Income and Recurring expenses lists with their totals. Each row's ⋯
-// holds Edit, Split this bill (bills) and Delete (with Undo). Figures come
-// from lib/data/monthly.dart, checked against the web app.
+// the Income and Recurring expenses lists with their totals, and the Budget
+// Pools card between them (pools_card.dart). Each row's ⋯ holds Edit, Split
+// this bill (bills) and Delete (with Undo). Figures come from
+// lib/data/monthly.dart, checked against the web app.
 import 'package:material_ui/material_ui.dart';
 
 import '../add/bill_sheet.dart';
@@ -16,6 +17,7 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'flow_edit_sheet.dart';
+import 'pools_card.dart';
 
 class MonthlyScreen extends StatefulWidget {
   const MonthlyScreen({
@@ -222,6 +224,16 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
             onRow: (id, action) => _rowAction(k, id, action),
           ),
           const SizedBox(height: 12),
+          if (k == FlowKind.income) ...[
+            PoolsCard(
+              state: widget.state,
+              month: _m,
+              now: widget.now,
+              onChanged: widget.onChanged,
+              say: widget.say,
+            ),
+            const SizedBox(height: 12),
+          ],
         ],
       ],
     );

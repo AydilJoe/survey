@@ -4,6 +4,7 @@
 // (lib/data/monthly.dart).
 import 'package:material_ui/material_ui.dart';
 
+import '../data/js.dart' show jsNumber;
 import '../data/money_out.dart'
     show
         MoneyOutType,
@@ -14,6 +15,7 @@ import '../data/money_out.dart'
         moneyOutSuggestPool,
         moneyOutWallets;
 import '../data/monthly.dart';
+import '../data/pools.dart' show poolPreview;
 import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -164,11 +166,28 @@ class _BillSheetState extends State<BillSheet> {
         if (moneyOutShowsPools(_st, MoneyOutType.expense))
           LabelledField(
             label: 'Budget pool',
-            child: ChoiceField(
-              key: const Key('bill-pool'),
-              value: _pool,
-              options: moneyOutPools(_st),
-              onChanged: (v) => setState(() => _pool = v),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChoiceField(
+                  key: const Key('bill-pool'),
+                  value: _pool,
+                  options: moneyOutPools(_st),
+                  onChanged: (v) => setState(() => _pool = v),
+                ),
+                ListenableBuilder(
+                  listenable: _amount,
+                  builder: (context, _) => PoolLine(
+                    key: const Key('bill-pool-line'),
+                    preview: poolPreview(
+                      _st,
+                      _pool,
+                      jsNumber(_amount.text.trim()),
+                      _month,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         SwitchRow(
