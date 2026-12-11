@@ -63,7 +63,9 @@ platform :ios do
       configuration: "Release",
       export_method: "app-store",
       codesigning_identity: "Apple Distribution",
-      xcargs: "MARKETING_VERSION=#{version} CURRENT_PROJECT_VERSION=#{build}",
+      # Swift Package plugins (Flutter's default) bring resource-bundle
+      # targets that Xcode signs too; they need the team, not a profile.
+      xcargs: "MARKETING_VERSION=#{version} CURRENT_PROJECT_VERSION=#{build} DEVELOPMENT_TEAM=#{team_id}",
       export_options: {
         method: "app-store",
         signingStyle: "manual",
