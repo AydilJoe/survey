@@ -584,3 +584,84 @@ class PoolLine extends StatelessWidget {
     );
   }
 }
+
+/// Category: type anything, or pick one used before (the web's datalist).
+class CategoryField extends StatefulWidget {
+  const CategoryField({
+    super.key,
+    this.fieldKey,
+    required this.controller,
+    required this.options,
+    required this.decoration,
+  });
+
+  /// On the text field itself, for tests.
+  final Key? fieldKey;
+  final TextEditingController controller;
+  final List<String> options;
+  final InputDecoration decoration;
+
+  @override
+  State<CategoryField> createState() => _CategoryFieldState();
+}
+
+class _CategoryFieldState extends State<CategoryField> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final options = widget.options;
+    return RawAutocomplete<String>(
+      textEditingController: widget.controller,
+      focusNode: _focus,
+      optionsBuilder: (v) {
+        final q = v.text.trim().toLowerCase();
+        return options.where((o) => q.isEmpty || o.toLowerCase().contains(q));
+      },
+      fieldViewBuilder: (context, ctrl, focus, onSubmit) => TextField(
+        key: widget.fieldKey,
+        controller: ctrl,
+        focusNode: focus,
+        textCapitalization: TextCapitalization.words,
+        style: DuitfulType.body(c, size: 15.2),
+        decoration: widget.decoration,
+        onSubmitted: (_) => onSubmit(),
+      ),
+      optionsViewBuilder: (context, onSelected, list) => Align(
+        alignment: Alignment.topLeft,
+        child: Material(
+          color: c.card,
+          elevation: 4,
+          borderRadius: DuitfulRadii.smAll,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 200, maxWidth: 320),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              children: [
+                for (final o in list)
+                  InkWell(
+                    onTap: () => onSelected(o),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      child: Text(o, style: DuitfulType.body(c, size: 15.2)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

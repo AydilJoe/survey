@@ -176,6 +176,9 @@ const kShortMonths = [
 /// "Sept" for 9.
 String shortMonth(int month) => kShortMonths[month - 1];
 
+/// "September" for 9.
+String longMonth(int month) => _months[month - 1];
+
 String monthYear(DateTime d) => '${_months[d.month - 1]} ${d.year}';
 
 /// "March 2029" for "2029-03".
