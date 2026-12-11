@@ -227,6 +227,11 @@ a test that names it, so it isn't mistaken for a porting slip:
   All entries" landed on the list's own simpler filter, which often showed
   nothing; the filter is now search's matcher, so several words, an
   amount, a month ("oct", "24/10"), a pool or a card find their entries.
+- **The pills say what they are.** The web kept a legend behind "What do
+  the pill colors mean?"; each pill on All entries says "Debt payment",
+  "Savings deposit", "Charged to this card" or "Wallet" on a long press and
+  to a screen reader. A filter that finds nothing offers Clear search, and
+  the empty page's "Add an entry" opens Money out.
 - **Editing a card spend moves the card.** The web changed a card's balance
   only on Delete, so a spend edited from RM 89.90 to RM 50 and then deleted
   took RM 50 off the card instead of what was charged.

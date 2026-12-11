@@ -5,12 +5,16 @@ import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/sub_page.dart' show LinkButton;
 
 /// Today, at a glance (`#today-card`): what was logged today and its total.
 class TodayCard extends StatelessWidget {
-  const TodayCard({super.key, required this.glance});
+  const TodayCard({super.key, required this.glance, this.onAllEntries});
 
   final HomeGlance glance;
+
+  /// The "All entries" link under the list.
+  final VoidCallback? onAllEntries;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +58,18 @@ class TodayCard extends StatelessWidget {
                 ),
               ),
           ],
+          if (onAllEntries != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: LinkButton(
+                  key: const Key('today-all-entries'),
+                  label: 'All entries',
+                  onTap: onAllEntries!,
+                ),
+              ),
+            ),
         ],
       ),
     );

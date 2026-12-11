@@ -15,6 +15,7 @@ import '../data/upkeep.dart';
 import '../debts/debt_sheet.dart';
 import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
+import '../entries/all_entries_page.dart';
 import '../home/home_screen.dart';
 import '../monthly/monthly_screen.dart';
 import '../savings/savings_screen.dart';
@@ -152,6 +153,25 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  /// A page under Home: All entries.
+  Future<void> _openAllEntries({String query = ''}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => AllEntriesPage(
+          state: widget.state,
+          now: _now,
+          query: query,
+          onChanged: _changed,
+          onAdd: () {
+            Navigator.of(ctx).pop();
+            _openMoneyOut(MoneyOutType.expense);
+          },
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   Future<void> _addDebt() async {
     final saved = await showDebtSheet(context, state: widget.state, now: _now);
     if (!mounted || saved == null) return;
@@ -213,7 +233,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _tab.index,
         children: [
-          HomeScreen(glance: glance, now: now),
+          HomeScreen(glance: glance, now: now, onAllEntries: _openAllEntries),
           MonthlyScreen(
             state: widget.state,
             now: now,

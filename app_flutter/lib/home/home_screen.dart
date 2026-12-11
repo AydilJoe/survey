@@ -11,10 +11,16 @@ import 'upcoming_card.dart';
 /// The glance Home: no forms, just where you stand. Balance, Today,
 /// Upcoming, in the web app's order.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.glance, required this.now});
+  const HomeScreen({
+    super.key,
+    required this.glance,
+    required this.now,
+    this.onAllEntries,
+  });
 
   final HomeGlance glance;
   final DateTime now;
+  final VoidCallback? onAllEntries;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         AppHeader(now: now),
         BalanceHero(glance: glance),
-        TodayCard(glance: glance),
+        TodayCard(glance: glance, onAllEntries: onAllEntries),
         UpcomingCard(glance: glance),
       ],
     );
