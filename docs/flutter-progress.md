@@ -32,8 +32,8 @@ final Flutter release is 2.0.0.
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
 | ✅ | 4 | Savings tab: goals (add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (the card, the plan sheet, Stop planning), zakat (the card, nisab / haul / 2.5 %, the settings sheet, Mark zakat paid, Stop tracking) |
 | ✅ | 3 | Wallets: the card, the detail sheet, add / edit with the bank or e-wallet pick, Move money, Adjust to actual, Archive, the pickers in Money out and Income (the All entries filter, Import statement from a wallet and the bank-alert link come with their own parts below) |
-|    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
-|    | 3 | All entries, search, Reports, monthly recap |
+|    | 3 | Settings and the rest of the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
+|    | 3 | All entries, search, Reports, monthly recap (All entries, search and the ☰ menu with Search / All entries / Wallets done; Reports and the recap next) |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
 |    | 3 | Reminders (local notifications) |
 |    | 3 | Backups: iCloud, Google Drive |

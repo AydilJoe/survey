@@ -8,7 +8,10 @@ import '../data/debt_form.dart'
 import '../data/glance.dart';
 import '../data/goals.dart'
     show goalsReachedMap, goalsReachedSince, goalsReachedToast;
+import '../data/entries.dart' show deleteEntry;
 import '../data/money_out.dart';
+import '../data/monthly.dart' show FlowKind;
+import '../data/search.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../data/upkeep.dart';
@@ -16,10 +19,17 @@ import '../debts/debt_sheet.dart';
 import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
+import '../entries/entry_edit_sheet.dart';
 import '../home/home_screen.dart';
+import '../monthly/flow_edit_sheet.dart';
 import '../monthly/monthly_screen.dart';
+import '../monthly/pool_sheet.dart';
+import '../savings/goal_sheet.dart';
+import '../savings/holding_sheet.dart';
 import '../savings/savings_screen.dart';
+import '../search/search_sheet.dart';
 import 'bottom_bar.dart';
+import 'menu_sheet.dart';
 import 'radial.dart';
 
 /// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
@@ -118,13 +128,14 @@ class _AppShellState extends State<AppShell> {
       ..showSnackBar(SnackBar(content: Text(text), action: action));
   }
 
-  Future<void> _openMoneyOut(MoneyOutType type) async {
+  Future<void> _openMoneyOut(MoneyOutType type, {String? amount}) async {
     final out = await showMoneyOutSheet(
       context,
       state: widget.state,
       now: _now,
       type: type,
       date: _lastDate,
+      amount: amount,
     );
     if (!mounted || out == null) return;
     _onMoneyOut(out);
@@ -224,6 +235,166 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  /// ☰ on the header.
+  Future<void> _openMenu() async {
+    final pick = await showMenuSheet(context);
+    if (!mounted || pick == null) return;
+    switch (pick) {
+      case MenuPick.search:
+        await _openSearch();
+      case MenuPick.allEntries:
+        await _openAllEntries();
+      case MenuPick.wallets:
+        setState(() => _tab = AppTab.savings);
+    }
+  }
+
+  /// Search, then whatever the pick asks for (app/search.js's acts).
+  Future<void> _openSearch() async {
+    final act = await showSearchSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      onChanged: () => widget.onChanged?.call(),
+    );
+    if (!mounted || act == null) return;
+    switch (act) {
+      case SearchOpenEntry(:final id):
+        await _editEntry(id);
+      case SearchShowAll(:final query):
+        await _openAllEntries(query: query);
+      case SearchOpenFlow(:final kind, :final id):
+        final saved = await showFlowEditSheet(
+          context,
+          state: widget.state,
+          kind: kind == 'income' ? FlowKind.income : FlowKind.bill,
+          id: id,
+        );
+        if (mounted && saved) _changed();
+      case SearchOpenDebt(:final id):
+        setState(() => _tab = AppTab.debts);
+        final r = await showDebtSheet(
+          context,
+          state: widget.state,
+          now: _now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+      case SearchOpenGoal(:final type, :final id):
+        await _editGoal(type, id);
+      case SearchGo(:final target):
+        await _go(target);
+      case SearchAddSpend(:final amount):
+        await _openMoneyOut(
+          MoneyOutType.expense,
+          amount: amount == amount.roundToDouble()
+              ? amount.toStringAsFixed(0)
+              : amount.toString(),
+        );
+      case SearchUseRecent():
+        break; // stays inside the sheet
+    }
+  }
+
+  /// An entry's edit sheet, where it is (openDailyEditDialog); a delete
+  /// from it has Undo, as in All entries.
+  Future<void> _editEntry(String id) async {
+    final out = await showEntryEditSheet(
+      context,
+      state: widget.state,
+      id: id,
+      now: _now,
+    );
+    if (!mounted || out == null) return;
+    switch (out) {
+      case EntryEditOutcome.saved:
+        _changed();
+      case EntryEditOutcome.delete:
+        final raw = widget.state.raw;
+        final done = deleteEntry(raw, id);
+        if (done == null) return;
+        HapticFeedback.mediumImpact();
+        _changed();
+        _say(
+          done.toast,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              done.undo(raw);
+              _changed();
+            },
+          ),
+        );
+    }
+  }
+
+  /// A goal on Savings, a pool on Monthly, a holding on Savings: the tab,
+  /// then its edit sheet.
+  Future<void> _editGoal(String type, String id) async {
+    final now = _now;
+    switch (type) {
+      case 'saving':
+        setState(() => _tab = AppTab.savings);
+        final r = await showGoalSheet(
+          context,
+          state: widget.state,
+          now: now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+      case 'pool':
+        setState(() => _tab = AppTab.monthly);
+        final r = await showPoolSheet(
+          context,
+          state: widget.state,
+          now: now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+      default:
+        setState(() => _tab = AppTab.savings);
+        final r = await showHoldingSheet(
+          context,
+          state: widget.state,
+          now: now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+    }
+  }
+
+  /// A feature result: the sheet or the tab it lives on.
+  Future<void> _go(SearchTarget t) async {
+    switch (t) {
+      case SearchTarget.addSpend:
+        await _openMoneyOut(MoneyOutType.expense);
+      case SearchTarget.payDebt:
+        await _openMoneyOut(MoneyOutType.debt);
+      case SearchTarget.saveGoal:
+        await _openMoneyOut(MoneyOutType.saving);
+      case SearchTarget.allEntries:
+        await _openAllEntries();
+      case SearchTarget.reports:
+        _say('Reports comes next.');
+      case SearchTarget.upcoming:
+        setState(() => _tab = AppTab.home);
+      case SearchTarget.calendar ||
+          SearchTarget.income ||
+          SearchTarget.pools ||
+          SearchTarget.bills:
+        setState(() => _tab = AppTab.monthly);
+      case SearchTarget.debts || SearchTarget.payoff:
+        setState(() => _tab = AppTab.debts);
+      case SearchTarget.wallets ||
+          SearchTarget.moveMoney ||
+          SearchTarget.goals ||
+          SearchTarget.investments ||
+          SearchTarget.retirement ||
+          SearchTarget.zakat:
+        setState(() => _tab = AppTab.savings);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = _now;
@@ -233,7 +404,12 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _tab.index,
         children: [
-          HomeScreen(glance: glance, now: now, onAllEntries: _openAllEntries),
+          HomeScreen(
+            glance: glance,
+            now: now,
+            onAllEntries: _openAllEntries,
+            onMenu: _openMenu,
+          ),
           MonthlyScreen(
             state: widget.state,
             now: now,

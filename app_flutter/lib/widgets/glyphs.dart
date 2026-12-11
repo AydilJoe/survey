@@ -18,6 +18,8 @@ enum Glyph {
   close,
   tag,
   split,
+  menu,
+  search,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -206,6 +208,15 @@ class _GlyphPainter extends CustomPainter {
         );
         canvas.drawLine(const Offset(9, 13), const Offset(15, 13), line);
         canvas.drawLine(const Offset(9, 17), const Offset(13, 17), line);
+      case Glyph.menu:
+        // M4 7h16M4 12h16M4 17h16
+        for (final y in const [7.0, 12.0, 17.0]) {
+          canvas.drawLine(Offset(4, y), Offset(20, y), line);
+        }
+      case Glyph.search:
+        // circle cx11 cy11 r6.5, M20 20l-4.2-4.2
+        canvas.drawCircle(const Offset(11, 11), 6.5, line);
+        canvas.drawLine(const Offset(20, 20), const Offset(15.8, 15.8), line);
       case Glyph.close:
         canvas.drawLine(const Offset(6, 6), const Offset(18, 18), line);
         canvas.drawLine(const Offset(18, 6), const Offset(6, 18), line);

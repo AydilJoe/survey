@@ -16,17 +16,21 @@ class HomeScreen extends StatelessWidget {
     required this.glance,
     required this.now,
     this.onAllEntries,
+    this.onMenu,
   });
 
   final HomeGlance glance;
   final DateTime now;
   final VoidCallback? onAllEntries;
 
+  /// ☰: Search, All entries, Wallets (the rest as their parts arrive).
+  final VoidCallback? onMenu;
+
   @override
   Widget build(BuildContext context) {
     return PageColumn(
       children: [
-        AppHeader(now: now),
+        AppHeader(now: now, onMenu: onMenu),
         BalanceHero(glance: glance),
         TodayCard(glance: glance, onAllEntries: onAllEntries),
         UpcomingCard(glance: glance),
@@ -62,9 +66,10 @@ class PageColumn extends StatelessWidget {
 
 /// The wallet mark in a small card tile, the serif wordmark, a greeting.
 class AppHeader extends StatelessWidget {
-  const AppHeader({super.key, required this.now});
+  const AppHeader({super.key, required this.now, this.onMenu});
 
   final DateTime now;
+  final VoidCallback? onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +108,19 @@ class AppHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (onMenu != null)
+            IconButton(
+              key: const Key('btn-menu'),
+              tooltip: 'Menu',
+              onPressed: onMenu,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                backgroundColor: c.card,
+                side: BorderSide(color: c.line, width: hairline),
+                shape: RoundedRectangleBorder(borderRadius: DuitfulRadii.mdAll),
+              ),
+              icon: GlyphIcon(Glyph.menu, size: 22, color: c.text),
+            ),
         ],
       ),
     );
