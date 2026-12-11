@@ -6,6 +6,9 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
 **Done: 52 %**
 
+TestFlight builds (internal testers, from the `flutter-release` branch) at
+65 %, 80 % and 100 %; 100 % ships as 2.0.
+
 | Done | Weight | Part |
 | :--: | -----: | ---- |
 | ✅ | 2 | Theme and design tokens (light, dark) |
