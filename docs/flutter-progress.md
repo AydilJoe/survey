@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 45 %**
+**Done: 49 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -22,7 +22,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
 | ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split) |
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
-|    | 4 | Savings tab: goals (done: add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (done: the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (done: the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (done: the card, the plan sheet, Stop planning), zakat |
+| ✅ | 4 | Savings tab: goals (add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (the card, the plan sheet, Stop planning), zakat (the card, nisab / haul / 2.5 %, the settings sheet, Mark zakat paid, Stop tracking) |
 |    | 3 | Wallets |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
 |    | 3 | All entries, search, Reports, monthly recap |
@@ -190,6 +190,23 @@ a test that names it, so it isn't mistaken for a porting slip:
   whole age from 10 to 100.", "Pick an age after your age now (30).",
   "Enter a return from −10 to 20 (% a year)."); a minus return can be typed
   on a phone keyboard. "Set it up" opens the questions straight away.
+- **Zakat is paid once per haul.** The web kept "Mark zakat paid" and the
+  same figure after paying, so a second tap paid it twice (two history rows,
+  two RM 1,125.00 spends). Once paid, the card says "Paid RM 1,125.00 on
+  10 December 2026. The next is due when this haul completes in 354 days."
+  and the button comes back when that haul completes. Paying early inside a
+  haul is still allowed, and a payment has Undo.
+- **No pay button with nothing to pay.** The web's button answered "No zakat
+  due yet — you're below nisab." even when no nisab was set at all; the app
+  shows "Mark zakat paid" only while something is due.
+- **The zakat settings say what's wrong.** The web saved each box as it
+  changed and turned −5, "abc" or −100 into 0 without a word, and took a haul
+  start in the future (2027-03-01). The sheet saves on Done, names the box
+  ("Enter a price, or leave it empty for now.", "Pick a day up to today."),
+  its date picker stops at today, and a haul date can be cleared.
+- **Zakat dates read as dates.** "Paid 2025-05-01" is "Paid 1 May 2025",
+  like the haul line, and the nisab bar tells a screen reader how far along
+  it is (the web hid it).
 
 ## Parity checks
 
@@ -261,6 +278,16 @@ retirement plan 11 ways and edits it four times. It writes
 `test/golden/entries/invest.json`, checked by `test/invest_test.dart` against
 `lib/data/investments.dart` and `lib/data/retirement.dart`;
 `test/invest_card_test.dart` drives both cards and their sheets.
+
+`tool/web_zakat_golden.mjs` opens 16 vaults in the web app's Savings tab
+(zakat off, no nisab for each basis, below and above nisab, a haul running,
+one day left, complete, below nisab mid-haul, silver, custom, savings left
+out, debts above the wealth, five past payments, exactly at nisab) and
+records the Zakat card, Set it up twice, five runs through the settings
+dialog (bad figures, each basis, a haul in the future), Mark zakat paid four
+times and Stop tracking. It writes `test/golden/entries/zakat.json`, checked
+by `test/zakat_test.dart` against `lib/data/zakat.dart`;
+`test/zakat_card_test.dart` drives the card and its sheet.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum

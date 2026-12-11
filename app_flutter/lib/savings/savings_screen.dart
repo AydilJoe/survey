@@ -1,7 +1,8 @@
 // The Savings tab (#tab-savings in app/index.html). Goals: each goal's card
 // with its bar, Add money and ⋯ (Edit, Delete with Undo); then Investments
-// (investments_card.dart) and Retirement (plan_card.dart). Every figure and
-// line comes from lib/data/, checked against the web app.
+// (investments_card.dart), Retirement (plan_card.dart) and Zakat
+// (zakat_card.dart). Every figure and line comes from lib/data/, checked
+// against the web app.
 //
 // The web's card had its own amount box whose Add raised the goal without
 // booking anything, so the money never left the month's balance and never
@@ -23,6 +24,7 @@ import '../widgets/ledger_card.dart';
 import 'goal_sheet.dart';
 import 'investments_card.dart';
 import 'plan_card.dart';
+import 'zakat_card.dart';
 
 class SavingsScreen extends StatefulWidget {
   const SavingsScreen({
@@ -183,6 +185,13 @@ class SavingsScreenState extends State<SavingsScreen> {
           state: widget.state,
           now: widget.now,
           onChanged: widget.onChanged,
+        ),
+        const SizedBox(height: 12),
+        ZakatCard(
+          state: widget.state,
+          now: widget.now,
+          onChanged: widget.onChanged,
+          say: widget.say,
         ),
         const SizedBox(height: 12),
       ],
