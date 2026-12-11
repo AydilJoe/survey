@@ -9,6 +9,11 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
 
+Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
+the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
+on the stores. Each Flutter build stays above the live app's version. The
+final Flutter release is 2.0.0.
+
 | Done | Weight | Part |
 | :--: | -----: | ---- |
 | ✅ | 2 | Theme and design tokens (light, dark) |
