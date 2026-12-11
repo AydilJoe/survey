@@ -9,13 +9,14 @@ import '../data/state.dart';
 import '../data/tier.dart';
 import '../data/upkeep.dart';
 import '../home/home_screen.dart';
+import '../monthly/monthly_screen.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/ledger_card.dart';
 import 'bottom_bar.dart';
 import 'radial.dart';
 
-/// The four tabs behind the bottom bar. Only Home is built so far; the
+/// The four tabs behind the bottom bar. Home and Monthly are built; the
 /// others say what comes next (docs/flutter-plan.md has the order).
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.state, this.now, this.onChanged});
@@ -43,18 +44,37 @@ class _AppShellState extends State<AppShell> {
   /// as the web form keeps its date after Add.
   String? _lastDate;
 
+  /// The month the Monthly tab shows (the web's selectedMonth); the radial's
+  /// Income sheet starts on it too.
+  late String _month = monthIso(_now);
+
   @override
   void initState() {
     super.initState();
-    // renderAll's upkeep when the vault opens; the next save keeps it.
-    renderUpkeep(widget.state, _now);
+    // renderAll's upkeep when the vault opens. A new month that copied last
+    // month's repeating rows says so and saves at once, as the web does.
+    // The save waits for the first frame: it notifies the vault's listeners,
+    // which can't rebuild while this build is running.
+    final before = widget.state.raw['lastOpenedMonth'];
+    final recur = renderUpkeep(widget.state, _now);
+    final moved = before != widget.state.raw['lastOpenedMonth'];
+    final toast = recur.toast;
+    if (moved || toast != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.onChanged?.call();
+        if (toast != null) _say(toast);
+      });
+    }
   }
 
   /// After a change: the render upkeep, a save, and a repaint.
   void _changed() {
-    renderUpkeep(widget.state, _now);
+    final recur = renderUpkeep(widget.state, _now);
     widget.onChanged?.call();
     setState(() {});
+    final toast = recur.toast;
+    if (toast != null) _say(toast);
   }
 
   void _say(String text, {SnackBarAction? action}) {
@@ -94,6 +114,7 @@ class _AppShellState extends State<AppShell> {
       context,
       state: widget.state,
       now: _now,
+      month: _month,
     );
     if (!mounted || saved == null) return;
     HapticFeedback.lightImpact();
@@ -143,7 +164,14 @@ class _AppShellState extends State<AppShell> {
         index: _tab.index,
         children: [
           HomeScreen(glance: glance, now: now),
-          const ComingNext(tab: AppTab.monthly),
+          MonthlyScreen(
+            state: widget.state,
+            now: now,
+            month: _month,
+            onMonth: (m) => setState(() => _month = m),
+            onChanged: _changed,
+            say: _say,
+          ),
           const ComingNext(tab: AppTab.debts),
           const ComingNext(tab: AppTab.savings),
         ],

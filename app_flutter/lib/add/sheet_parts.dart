@@ -465,3 +465,87 @@ Future<String?> showMonthPicker(BuildContext context, String current) {
     },
   );
 }
+
+/// A label with a switch on the right; the whole row toggles it.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.activeColor,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final Color? activeColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return Semantics(
+      toggled: value,
+      label: label,
+      excludeSemantics: true,
+      onTap: () => onChanged(!value),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label, style: DuitfulType.body(c, size: 15.2)),
+              ),
+              Switch.adaptive(
+                value: value,
+                activeTrackColor: activeColor ?? c.primary,
+                onChanged: onChanged,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A whole day of the month, 1–31: the Pay day / Due day box.
+class DayField extends StatelessWidget {
+  const DayField({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    this.hint = 'e.g. 25',
+    this.error,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String hint;
+  final String? error;
+  final VoidCallback? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      keyboardType: TextInputType.number,
+      maxLength: 2,
+      buildCounter: (
+        _, {
+        required currentLength,
+        required isFocused,
+        maxLength,
+      }) => null,
+      onChanged: (_) => onChanged?.call(),
+      style: DuitfulType.body(c, size: 15.2),
+      decoration: fieldBox(c, hint: hint, error: error),
+    );
+  }
+}

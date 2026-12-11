@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 35 %**
+**Done: 39 %**
 
 | Done | Weight | Part |
 | :--: | -----: | ---- |
@@ -20,7 +20,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Bubble and the four-bubble radial (Kira / Docs by tier, the AI+ meter; Kira's face on the bubble, the bloop and hold to talk come with Kira and voice; the side layout comes with the rail) |
 | ✅ | 4 | Money out sheet: spend, pay debt, to savings (other currencies come with Pro, the pool's usage line with budget pools, the toast's Split with Split bills, the tax tip with Tax) |
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
-|    | 4 | Monthly tab: income, bills, copy last month |
+| ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split; the budget pools card with Savings) |
 |    | 6 | Debts tab: list, add / edit, payoff plan, Islamic financing, paid off |
 |    | 4 | Savings tab: goals, investments, budget pools |
 |    | 3 | Wallets |
@@ -57,9 +57,20 @@ debt, to savings, refused amounts, an empty vault) and writes what each Save
 did to `test/golden/entries/money_out.json`, with what the sheet offers
 (recent chips, categories, the pickers). `test/money_out_test.dart` requires
 the same records. The same script fills in the Income sheet for 8 cases and
-writes `test/golden/entries/income.json`, checked by `test/income_test.dart`. `lib/data/upkeep.dart` holds what `renderAll()` changes in
-the vault on every render (so far the Debt pool and this month's minimum
-payments); the app runs it when the vault opens and after each change.
+writes `test/golden/entries/income.json`, checked by `test/income_test.dart`.
+
+`tool/web_monthly_golden.mjs` loads a rich vault into the web app's Monthly
+tab and records 34 cases: bills added (refused day 0, negative and over-cap
+amounts included), rows edited and deleted, Copy from previous month, the
+new-month copy (`autoRecurFromLastMonth`), and what the tab shows for five
+months (rows, totals, the copy button and hint, the calendar's cells and
+day panels). It writes `test/golden/entries/monthly.json`, checked by
+`test/monthly_test.dart`; `test/monthly_screen_test.dart` drives the tab.
+
+`lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
+render (so far the new-month copy, the Debt pool and this month's minimum
+payments); the app runs it when the vault opens and after each change, and
+says "Copied {n} entries from {month}." when the new-month copy ran.
 
 `tool/web_csv_golden.mjs` opens the web app in headless Chromium (Playwright)
 at a fixed time, exports a rich vault with the web's own `toCSV()`, imports

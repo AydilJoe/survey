@@ -1,9 +1,11 @@
 // What the web app's renderAll() changes in the vault on every render, ported
-// so far: the system Debt pool (ensureDebtPool) and this month's minimum
-// payments (snapshotCurrentMinSum). The app runs it when the vault opens and
-// after each change, before saving; later parts add their own steps
-// (repeating income and bills, the streak, milestones).
+// so far: last month's repeating income and bills on a new month
+// (autoRecurFromLastMonth), the system Debt pool (ensureDebtPool) and this
+// month's minimum payments (snapshotCurrentMinSum). The app runs it when the
+// vault opens and after each change, before saving; later parts add their
+// own steps (the streak, milestones).
 import 'csv.dart' show systemDebtPoolColor, systemDebtPoolId;
+import 'monthly.dart';
 import 'payoff.dart';
 import 'state.dart';
 
@@ -47,8 +49,15 @@ Json ensureDebtPool(DuitfulState s, DateTime now) {
   return pool.cast<String, dynamic>();
 }
 
-/// The render-time upkeep, in renderAll's order.
-void renderUpkeep(DuitfulState s, DateTime now) {
+/// The render-time upkeep, in renderAll's order. Returns what the new-month
+/// copy did, so the app can say "Copied 2 entries from November 2026."
+RecurResult renderUpkeep(
+  DuitfulState s,
+  DateTime now, {
+  String Function()? newId,
+}) {
+  final recur = autoRecurFromLastMonth(s.raw, now, newId ?? uid);
   ensureDebtPool(s, now);
   snapshotCurrentMinSum(s, now);
+  return recur;
 }

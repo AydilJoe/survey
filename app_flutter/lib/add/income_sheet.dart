@@ -18,9 +18,11 @@ Future<IncomeSaved?> showIncomeSheet(
   required DuitfulState state,
   required DateTime now,
   String? month,
+  bool repeatNext = false,
 }) => showDuitfulSheet<IncomeSaved>(
   context,
-  (_) => IncomeSheet(state: state, now: now, month: month),
+  (_) =>
+      IncomeSheet(state: state, now: now, month: month, repeatNext: repeatNext),
 );
 
 class IncomeSheet extends StatefulWidget {
@@ -29,6 +31,7 @@ class IncomeSheet extends StatefulWidget {
     required this.state,
     required this.now,
     this.month,
+    this.repeatNext = false,
   });
 
   final DuitfulState state;
@@ -36,6 +39,10 @@ class IncomeSheet extends StatefulWidget {
 
   /// The month on screen (selectedMonth); this month when not given.
   final String? month;
+
+  /// "Repeat next month" ticked to start with: the Monthly tab's form starts
+  /// ticked, the radial's Income sheet doesn't.
+  final bool repeatNext;
 
   @override
   State<IncomeSheet> createState() => _IncomeSheetState();
@@ -52,7 +59,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
   final _amountFocus = FocusNode();
   final _sourceFocus = FocusNode();
   final _dayFocus = FocusNode();
-  bool _repeat = false;
+  late bool _repeat = widget.repeatNext;
   bool _more = false;
   IncomeRefused? _error;
 
@@ -204,34 +211,12 @@ class _IncomeSheetState extends State<IncomeSheet> {
                 onChanged: (v) => setState(() => _wallet = v),
               ),
             ),
-          Semantics(
-            toggled: _repeat,
+          SwitchRow(
+            key: const Key('income-repeat'),
             label: 'Repeat next month',
-            excludeSemantics: true,
-            onTap: () => setState(() => _repeat = !_repeat),
-            child: GestureDetector(
-              key: const Key('income-repeat'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _repeat = !_repeat),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Repeat next month',
-                        style: DuitfulType.body(c, size: 15.2),
-                      ),
-                    ),
-                    Switch.adaptive(
-                      value: _repeat,
-                      activeTrackColor: c.gain,
-                      onChanged: (v) => setState(() => _repeat = v),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            value: _repeat,
+            activeColor: c.gain,
+            onChanged: (v) => setState(() => _repeat = v),
           ),
         ],
         const SizedBox(height: 10),
