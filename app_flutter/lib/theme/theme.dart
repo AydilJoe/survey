@@ -2,25 +2,28 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-const String kSans = 'Inter';
-const String kSerif = 'Fraunces';
+/// 2.0: one family, Instrument Sans (SIL OFL 1.1), for everything; its
+/// tabular figures carry the amounts.
+const String kSans = 'Instrument Sans';
+const String kSerif = kSans;
 
 /// Tabular digits for every ringgit amount (DESIGN.md, "Figure").
 const List<FontFeature> kTabular = [FontFeature.tabularFigures()];
 
 /// Type roles from DESIGN.md. Sizes are the CSS rem values at 16px.
 abstract final class DuitfulType {
-  /// The balance on Home. Fraunces 500, 2.75rem, -0.04em.
+  /// The balance on Home: 44, weight 500, -0.02em, tabular.
   static TextStyle display(DuitfulColors c) => TextStyle(
     fontFamily: kSerif,
     fontSize: 44,
     fontWeight: FontWeight.w500,
     height: 1,
-    letterSpacing: -1.76,
+    letterSpacing: -0.88,
+    fontFeatures: kTabular,
     color: c.text,
   );
 
-  /// The wordmark. Fraunces 600, 1.25rem. Nothing else uses it.
+  /// The wordmark and page titles: 600, 20.
   static TextStyle wordmark(DuitfulColors c) => TextStyle(
     fontFamily: kSerif,
     fontSize: 20,
@@ -30,7 +33,7 @@ abstract final class DuitfulType {
     color: c.text,
   );
 
-  /// Card headings. Inter 600, 1.15rem, -0.02em.
+  /// Card headings. Instrument Sans 600, 1.15rem, -0.02em.
   static TextStyle title(DuitfulColors c) => TextStyle(
     fontFamily: kSans,
     fontSize: 18.4,
@@ -40,7 +43,7 @@ abstract final class DuitfulType {
     color: c.text,
   );
 
-  /// Row names and prose. Inter 400.
+  /// Row names and prose. Instrument Sans 400.
   static TextStyle body(DuitfulColors c, {double size = 16}) => TextStyle(
     fontFamily: kSans,
     fontSize: size,
@@ -50,7 +53,7 @@ abstract final class DuitfulType {
     color: c.text,
   );
 
-  /// Every ringgit amount. Inter 500 with tabular digits; weight, not bold.
+  /// Every ringgit amount. Instrument Sans 500 with tabular digits; weight, not bold.
   static TextStyle figure(
     DuitfulColors c, {
     double size = 15.2,
@@ -66,7 +69,7 @@ abstract final class DuitfulType {
     color: color ?? c.text,
   );
 
-  /// Captions, hints, chips, tab labels. Inter 0.72 to 0.85rem.
+  /// Captions, hints, chips, tab labels. Instrument Sans 0.72 to 0.85rem.
   static TextStyle label(
     DuitfulColors c, {
     double size = 13.1,

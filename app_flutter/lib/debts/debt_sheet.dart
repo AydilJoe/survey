@@ -474,7 +474,7 @@ class _DebtSheetState extends State<DebtSheet> {
                   brandMonogram(b['name'] as String),
                   style: TextStyle(
                     fontSize: 9,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: _hex(b['ink'] as String),
                   ),
                 ),

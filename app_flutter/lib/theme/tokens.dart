@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colour tokens, copied from the `:root` block and the dark block at the top
-/// of `app/styles.css`. DESIGN.md says what each colour is allowed to mean:
+/// Colour tokens. Paper and Carbon are the 2.0 direction
+/// (`docs/flutter-uiux-2.0.md`); Pastel and Ocean are copied from
+/// `app/styles.css`. DESIGN.md says what each colour is allowed to mean:
 /// ink for text and actions, terracotta (`brand`) for identity and focus,
 /// `gain` for money in, `danger` only for trouble.
 @immutable
@@ -81,46 +82,50 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
   /// Card and control outlines (transparent ink).
   final Color border;
 
+  /// Paper (2.0, `docs/flutter-uiux-2.0.md`): a ruled ledger page in
+  /// ballpoint ink. Cool paper, blue-black ink, ballpoint blue for actions
+  /// and where you are, red ink only for trouble and the margin rule.
   static const light = DuitfulColors(
-    stage: Color(0xFFE9E1D3),
-    bg: Color(0xFFEFE9DD),
-    card: Color(0xFFF9F5ED),
-    cardStrong: Color(0xFFFBF8F2),
-    cardSoft: Color(0xFFF2ECE0),
-    text: Color(0xFF241F1A),
-    ink2: Color(0xFF574E45),
-    muted: Color(0xFF6E6458),
-    primary: Color(0xFF1C2B38),
-    brand: Color(0xFFC8704B),
-    brandInk: Color(0xFFA65533),
-    accent: Color(0xFF6F9457),
-    accent3: Color(0xFFC99A68),
-    gain: Color(0xFF3D6F45),
-    danger: Color(0xFFBD3A42),
-    warn: Color(0xFFA8631A),
-    line: Color(0x17241F1A), // rgba(36, 31, 26, 0.09)
-    border: Color(0x26241F1A), // rgba(36, 31, 26, 0.15)
+    stage: Color(0xFFE6E9EE),
+    bg: Color(0xFFF4F5F7),
+    card: Color(0xFFFAFBFC),
+    cardStrong: Color(0xFFFAFBFC),
+    cardSoft: Color(0xFFEAEDF1),
+    text: Color(0xFF141A2B),
+    ink2: Color(0xFF3D4559),
+    muted: Color(0xFF5B6378),
+    primary: Color(0xFF1F3A8A),
+    brand: Color(0xFF2747A8),
+    brandInk: Color(0xFF1F3A8A),
+    accent: Color(0xFF2E7D5B),
+    accent3: Color(0xFFA37624),
+    gain: Color(0xFF1E6B47),
+    danger: Color(0xFFC2323B),
+    warn: Color(0xFF94570B),
+    line: Color(0x17141A2B), // ink 9%
+    border: Color(0x24141A2B), // ink 14%
   );
 
+  /// Carbon (2.0 dark): the carbon copy of the same page.
   static const dark = DuitfulColors(
-    stage: Color(0xFF131110),
-    bg: Color(0xFF191614),
-    card: Color(0xFF221E1A),
-    cardStrong: Color(0xFF282320),
-    cardSoft: Color(0xFF2B2622),
-    text: Color(0xFFF3EDE1),
-    ink2: Color(0xFFC4BDB0),
-    muted: Color(0xFFA8A097),
-    primary: Color(0xFFE8D5B9),
-    brand: Color(0xFFDD8A63),
-    brandInk: Color(0xFFDD8A63),
-    accent: Color(0xFF8FB277),
-    accent3: Color(0xFFE4C089),
-    gain: Color(0xFF7EAA7E),
-    danger: Color(0xFFE07277),
-    warn: Color(0xFFE0A44F),
-    line: Color(0x14FFFFFF), // rgba(255, 255, 255, 0.08)
-    border: Color(0x24FFFFFF), // rgba(255, 255, 255, 0.14)
+    stage: Color(0xFF0B0D14),
+    bg: Color(0xFF10131C),
+    card: Color(0xFF151925),
+    cardStrong: Color(0xFF1A1F2C),
+    cardSoft: Color(0xFF1E2331),
+    text: Color(0xFFE8EAF2),
+    ink2: Color(0xFFB9BFCE),
+    muted: Color(0xFF959CAE),
+    primary: Color(0xFFB4C4F5),
+    brand: Color(0xFF8BA5F2),
+    brandInk: Color(0xFF9DB3F4),
+    accent: Color(0xFF6FBF97),
+    accent3: Color(0xFFE0B655),
+    gain: Color(0xFF72C79C),
+    danger: Color(0xFFF07A80),
+    warn: Color(0xFFE8A855),
+    line: Color(0x14FFFFFF), // white 8%
+    border: Color(0x24FFFFFF), // white 14%
   );
 
   /// Pastel (`html[data-theme="pastel"]`): peach sheets, cocoa ink, deep

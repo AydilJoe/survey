@@ -331,7 +331,7 @@ class _Row extends StatelessWidget {
             text: piece,
             style: hit
                 ? TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     backgroundColor: DuitfulColors.tint(c.accent3, 0.28),
                   )
                 : null,

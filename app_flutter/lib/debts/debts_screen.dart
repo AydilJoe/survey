@@ -598,7 +598,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 TextSpan(text: l.text.substring(0, at)),
                 TextSpan(
                   text: b,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 TextSpan(text: l.text.substring(at + b!.length)),
               ],
@@ -758,7 +758,7 @@ class _BrandTile extends StatelessWidget {
       look.monogram,
       style: TextStyle(
         fontSize: size * 0.38,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: _hex(look.ink),
       ),
     ),

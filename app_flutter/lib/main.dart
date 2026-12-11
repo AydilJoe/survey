@@ -51,13 +51,12 @@ Future<void> moveReceipts(LegacyMover mover) async {
   }
 }
 
-/// Inter and Fraunces ship under the SIL Open Font License 1.1; list them on
+/// Instrument Sans ships under the SIL Open Font License 1.1; list it on
 /// the licences page next to the packages.
 void registerFontLicences() {
   LicenseRegistry.addLicense(() async* {
     for (final (family, file) in const [
-      ('Inter', 'assets/fonts/OFL-Inter.txt'),
-      ('Fraunces', 'assets/fonts/OFL-Fraunces.txt'),
+      ('Instrument Sans', 'assets/fonts/OFL-InstrumentSans.txt'),
     ]) {
       yield LicenseEntryWithLineBreaks([
         family,

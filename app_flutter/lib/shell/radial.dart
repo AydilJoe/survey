@@ -363,44 +363,28 @@ class _RadialMenuState extends State<RadialMenu>
   }
 }
 
-/// --jelly-a / --jelly-b / --jelly-gain-b and the dark jelly of Money out.
+/// 2.0: solid discs. Money out is the ink disc, Income a soft green
+/// paper, the rest plain card. One hard offset shadow; no glow, no gloss.
 BoxDecoration _dotDecoration(DuitfulColors c, bool dark, RadialAction? a) {
-  const white = Color(0xFFFFFFFF);
-  const black = Color(0xFF000000);
-  final jellyA = dark
-      ? Color.lerp(white, c.cardSoft, 0.84 / 0.94)!.withValues(alpha: 0.94)
-      : DuitfulColors.mix(white, 0.86, c.card);
-  final jellyB = dark
-      ? DuitfulColors.mix(c.card, 0.86, black)
-      : Color.lerp(c.stage, c.brand, 12 / 84)!.withValues(alpha: 0.84);
-  final border = dark
-      ? DuitfulColors.tint(c.text, 0.32)
-      : DuitfulColors.mix(white, 0.78, c.border);
-  final glow = DuitfulColors.tint(c.brand, dark ? 0.38 : 0.28);
-  List<Color> colors;
-  switch (a) {
-    case RadialAction.outflow:
-      final base = dark ? c.brand : c.primary;
-      colors = [
-        DuitfulColors.mix(base, 0.86, white),
-        DuitfulColors.mix(base, dark ? 0.83 : 0.94, black),
-      ];
-    case RadialAction.income:
-      final gainB = DuitfulColors.mix(c.gain, dark ? 0.28 : 0.22, c.card);
-      colors = [jellyA, gainB];
-    default:
-      colors = [jellyA, jellyB];
-  }
+  final fill = switch (a) {
+    RadialAction.outflow => dark ? c.brand : c.primary,
+    RadialAction.income => DuitfulColors.mix(c.gain, 0.14, c.card),
+    _ => c.card,
+  };
   return BoxDecoration(
     shape: BoxShape.circle,
-    gradient: RadialGradient(
-      center: const Alignment(0, 0.08),
-      radius: 0.75,
-      colors: colors,
-    ),
-    border: Border.all(color: border, width: 1.5),
+    color: fill,
+    border: a == RadialAction.outflow
+        ? null
+        : Border.all(color: c.border, width: 1),
     boxShadow: [
-      BoxShadow(color: glow, blurRadius: 22, offset: const Offset(0, 8)),
+      BoxShadow(
+        color: DuitfulColors.tint(
+          dark ? const Color(0xFF000000) : c.text,
+          0.18,
+        ),
+        offset: const Offset(0, 2),
+      ),
     ],
   );
 }

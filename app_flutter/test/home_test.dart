@@ -34,7 +34,7 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('Duitful'), findsOneWidget);
-    expect(find.text('BALANCE LEFT THIS MONTH'), findsOneWidget);
+    expect(find.text('Balance left this month'), findsOneWidget);
     expect(find.text('December 2026'), findsOneWidget);
     expect(
       find.bySemanticsLabel(
@@ -67,7 +67,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a positive balance is green, Fraunces', (tester) async {
+  testWidgets('a positive balance is green, Instrument Sans', (tester) async {
     await pumpApp(tester);
     final rich = tester.widget<RichText>(
       find
@@ -80,7 +80,7 @@ void main() {
     // Text.rich wraps our span in one carrying the default style.
     final figure = (rich.text as TextSpan).children!.single as TextSpan;
     expect(figure.style!.color, DuitfulColors.light.gain);
-    expect(figure.style!.fontFamily, 'Fraunces');
+    expect(figure.style!.fontFamily, 'Instrument Sans');
     expect(figure.toPlainText(), contains('2,716'));
   });
 

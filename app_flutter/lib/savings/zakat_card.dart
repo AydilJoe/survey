@@ -274,7 +274,7 @@ class ZakatCard extends StatelessWidget {
               style: DuitfulType.figure(
                 c,
                 size: 14,
-                weight: total ? FontWeight.w700 : FontWeight.w500,
+                weight: total ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
           ],

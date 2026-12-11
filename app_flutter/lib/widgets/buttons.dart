@@ -1,5 +1,5 @@
 /// Buttons as DESIGN.md has them: one filled (ink, or warm sand in dark
-/// mode), the rest outlined; 8px corners; Inter 600; a 0.98 press.
+/// mode), the rest outlined; 8px corners; Instrument Sans 600; a 0.98 press.
 library;
 
 import 'package:material_ui/material_ui.dart';

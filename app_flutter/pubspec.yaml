@@ -68,20 +68,13 @@ flutter:
   # never fetches fonts at runtime. Licences are registered in main.dart.
   assets:
     - assets/legacy_move.js
-    - assets/fonts/OFL-Inter.txt
-    - assets/fonts/OFL-Fraunces.txt
+    - assets/fonts/OFL-InstrumentSans.txt
   fonts:
-    - family: Inter
+    - family: Instrument Sans
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/InstrumentSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Inter-Medium.ttf
+        - asset: assets/fonts/InstrumentSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
-          weight: 600
-    - family: Fraunces
-      fonts:
-        - asset: assets/fonts/Fraunces-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Fraunces-SemiBold.ttf
+        - asset: assets/fonts/InstrumentSans-SemiBold.ttf
           weight: 600

@@ -5,9 +5,9 @@ import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 
-/// The first thing on Home (`#home-hero`): the month, the balance in
-/// Fraunces (green when positive, red when negative), the spend bar, the
-/// per-day figure and the debt glance. The only serif figure in the app.
+/// The first thing on Home (`#home-hero`): the month, the balance (green
+/// when positive, red when negative), the spend bar, the per-day figure and
+/// the debt glance, under the ledger's red margin rule.
 class BalanceHero extends StatelessWidget {
   const BalanceHero({super.key, required this.glance});
 
@@ -19,37 +19,23 @@ class BalanceHero extends StatelessWidget {
     final g = glance;
     final over = g.over;
 
+    // 2.0: the page's head, not a card. The ledger's red margin rule runs
+    // down its left side; no box, no washes behind the figure.
     return Container(
       key: const Key('home-hero'),
-      margin: const EdgeInsets.only(bottom: 13.6),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: c.cardStrong,
-        borderRadius: DuitfulRadii.mdAll,
-        border: Border.all(color: c.border, width: hairline),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            offset: Offset(0, 1),
-            blurRadius: 2,
+        border: Border(
+          left: BorderSide(
+            color: DuitfulColors.tint(c.danger, 0.55),
+            width: 1.5,
           ),
-        ],
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // The two soft washes behind the figures (.hero-card::before/after).
-          Positioned(
-            top: -110,
-            right: -90,
-            child: _Wash(size: 220, color: DuitfulColors.tint(c.primary, 0.18)),
-          ),
-          Positioned(
-            bottom: -70,
-            right: -60,
-            child: _Wash(size: 160, color: DuitfulColors.tint(c.accent, 0.22)),
-          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(17.6, 20, 17.6, 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 4, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -57,13 +43,13 @@ class BalanceHero extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'BALANCE LEFT THIS MONTH',
+                        'Balance left this month',
                         style: DuitfulType.label(
                           c,
-                          size: 10.9,
+                          size: 13,
                           weight: FontWeight.w500,
                           color: c.ink2,
-                        ).copyWith(letterSpacing: 1.5),
+                        ),
                       ),
                     ),
                     Text(
@@ -72,11 +58,11 @@ class BalanceHero extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8.8),
+                const SizedBox(height: 8),
                 BalanceFigure(sen: g.balanceSen),
-                const SizedBox(height: 14.4),
+                const SizedBox(height: 16),
                 _SpendBar(share: g.spentShare, over: over, income: g.hasIncome),
-                const SizedBox(height: 4.8),
+                const SizedBox(height: 8),
                 DefaultTextStyle(
                   style: DuitfulType.label(
                     c,
@@ -208,9 +194,7 @@ class _SpendBar extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: DuitfulRadii.pillAll,
-              gradient: LinearGradient(
-                colors: over ? [c.accent3, c.danger] : [c.accent, c.primary],
-              ),
+              color: over ? c.danger : c.primary,
             ),
           ),
         ),
@@ -319,30 +303,6 @@ class _TargetLine extends StatelessWidget {
                 const TextSpan(text: ' to stay on track  '),
                 TextSpan(text: left, style: meta),
               ],
-      ),
-    );
-  }
-}
-
-class _Wash extends StatelessWidget {
-  const _Wash({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-            stops: const [0, 0.65],
-          ),
-        ),
       ),
     );
   }

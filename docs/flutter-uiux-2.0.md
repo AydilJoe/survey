@@ -83,18 +83,30 @@ labels.
 The full screen-by-screen audit runs at the 80 % build, with screenshots of
 every screen in all four themes.
 
-## Decisions for the owner
+## Decisions (answered by the owner)
 
-1. **The look itself.** Hallmark's gate 65 lists "cream paper, a serif
-   display and a terracotta accent" as an AI-default look, and that is
-   Duitful's own look (Fraunces, terracotta, warm paper), chosen before
-   these tools existed. The plan keeps it: it is the brand, the icon and the
-   landing page. Say if you'd rather explore a new direction for 2.0.
-2. **The category pie.** unslop and Hallmark both prefer one highlighted
-   series over six colours. Keep the web's pie, or move Reports to a ranked
-   bar list with one accent?
-3. **Kira and the jelly bubble.** They break the "no bounce" rule on
-   purpose. The plan keeps them, behind reduced motion.
+1. **A new direction for 2.0: "a ruled ledger page in ballpoint ink".**
+   Flutter only; the web app, icon and landing page stay as they are.
+   - Paper (light): cool paper `#F4F5F7`, blue-black ink `#141A2B`,
+     ballpoint blue `#1F3A8A` as the one accent. Carbon (dark): `#10131C`
+     with pale ink-blue `#B4C4F5`.
+   - Red ink only for trouble, plus the hero's margin rule.
+   - One family, Instrument Sans (OFL), weights 400 / 500 / 600 only,
+     tabular figures. Fraunces and Inter are gone.
+   - Cards are ruled sections: a hairline above, no box, no shadow.
+   - Bars, discs and buttons are solid: no gradients, no glow, no gloss,
+     no washes or blobs. One hard 2px offset shadow on the bubble and the
+     radial discs.
+   - Sentence case; no tracked caps.
+   - Every ink role is at least 4.5:1 on bg, card and soft paper
+     (`test/theme_test.dart`).
+2. **Reports: a ranked bar list with one accent.** Biggest first; only the
+   top category's bar is ink blue, the rest are quiet grey.
+3. **Kira and the bubble stay**, restyled: a solid ink disc, no gloss or
+   glow, press scale 0.97. Jelly and Kira motion stay behind reduced
+   motion.
+
+The redesign started at 55%; every screen built from here follows it.
 
 ## Order of the pass
 

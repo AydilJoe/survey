@@ -285,8 +285,8 @@ class _ReportsPageState extends State<ReportsPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Pie always shows expenses — debt & savings are separate '
-                'kinds.',
+                'This list always shows spending — debt payments and savings '
+                'are separate kinds.',
                 key: const Key('reports-kind-note'),
                 style: DuitfulType.label(c, size: 12),
               ),
@@ -298,70 +298,71 @@ class _ReportsPageState extends State<ReportsPage> {
               style: DuitfulType.label(c, size: 14),
             )
           else
-            LayoutBuilder(
-              builder: (context, box) {
-                final pie = Semantics(
-                  image: true,
-                  label: v.slices
-                      .map((s) => '${s.name} ${s.amount}, ${s.pct}')
-                      .join('; '),
-                  child: SizedBox.square(
-                    dimension: 150,
-                    child: CustomPaint(painter: _PiePainter(v.slices, c.card)),
-                  ),
-                );
-                final legend = Column(
-                  children: [for (final s in v.slices) _legendRow(c, s)],
-                );
-                return box.maxWidth >= 420
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          pie,
-                          const SizedBox(width: 16),
-                          Expanded(child: legend),
-                        ],
-                      )
-                    : Column(
-                        children: [pie, const SizedBox(height: 12), legend],
-                      );
-              },
+            Semantics(
+              container: true,
+              label: v.slices
+                  .map((s) => '${s.name} ${s.amount}, ${s.pct}')
+                  .join('; '),
+              child: ExcludeSemantics(
+                child: Column(
+                  children: [
+                    for (final (i, s) in v.slices.indexed)
+                      _legendRow(c, s, max: v.slices.first.value, top: i == 0),
+                  ],
+                ),
+              ),
             ),
         ],
       ),
     );
   }
 
-  Widget _legendRow(DuitfulColors c, PieSlice s) => Padding(
+  /// 2.0: a ranked list, biggest first. One accent: only the top
+  /// category's bar is ink blue; the rest are quiet grey.
+  Widget _legendRow(
+    DuitfulColors c,
+    PieSlice s, {
+    required double max,
+    required bool top,
+  }) => Padding(
     key: Key('reports-legend-${s.name}'),
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: Color(kChartColors[s.colour]),
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
                 s.name,
                 style: DuitfulType.label(c, size: 14, color: c.text),
               ),
-              Text(
-                '${s.pct} · ${s.count}',
-                style: DuitfulType.label(c, size: 12),
+            ),
+            Text(
+              '${s.pct} · ${s.count}  ',
+              style: DuitfulType.label(c, size: 12),
+            ),
+            Text(s.amount, style: DuitfulType.figure(c, size: 14)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        LayoutBuilder(
+          builder: (context, box) => Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              height: 4,
+              width: max <= 0
+                  ? 0
+                  : (box.maxWidth * s.value / max).clamp(2.0, box.maxWidth),
+              decoration: BoxDecoration(
+                color: top ? c.primary : DuitfulColors.tint(c.muted, 0.45),
+                borderRadius: BorderRadius.circular(2),
               ),
-            ],
+            ),
           ),
         ),
-        Text(s.amount, style: DuitfulType.figure(c, size: 14)),
       ],
     ),
   );
@@ -489,35 +490,4 @@ class _ReportsPageState extends State<ReportsPage> {
       ),
     );
   }
-}
-
-/// The doughnut: one arc per slice, a card-coloured hole.
-class _PiePainter extends CustomPainter {
-  _PiePainter(this.slices, this.hole);
-  final List<PieSlice> slices;
-  final Color hole;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final total = slices.fold(0.0, (s, x) => s + x.value);
-    if (total <= 0) return;
-    final rect = Offset.zero & size;
-    var a = -math.pi / 2;
-    final p = Paint()..style = PaintingStyle.fill;
-    for (final s in slices) {
-      final sweep = s.value / total * math.pi * 2;
-      p.color = Color(kChartColors[s.colour]);
-      canvas.drawArc(rect, a, sweep, true, p);
-      a += sweep;
-    }
-    canvas.drawCircle(
-      rect.center,
-      size.shortestSide * 0.3,
-      Paint()..color = hole,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PiePainter old) =>
-      old.slices != slices || old.hole != hole;
 }
