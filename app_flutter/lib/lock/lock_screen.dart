@@ -155,6 +155,16 @@ class _LockScreenState extends State<LockScreen> {
                     const _Welcome(),
                   ],
                   if (!splash) const SizedBox(height: 18),
+                  if (v.movedFromOldApp && v.mode == LockMode.unlock) ...[
+                    Text(
+                      'Your Duitful data from the previous version is here. '
+                      'Unlock it with the same passcode.',
+                      key: const Key('lock-moved'),
+                      textAlign: TextAlign.center,
+                      style: DuitfulType.body(c, size: 14.4),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   if (_showForm) ..._form(c, setup),
                   if (v.biometricOn && v.mode == LockMode.unlock) ...[
                     const SizedBox(height: 10),

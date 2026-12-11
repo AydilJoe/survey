@@ -224,6 +224,48 @@ a test that names it, so it isn't mistaken for a porting slip:
 - **No "0 of 3 free wallets used" before there's a wallet**, as with goals
   and holdings.
 
+## Moving data over
+
+The Flutter app replaces the Capacitor app under the same app ID, so the
+old app's WebView storage is still on the phone when 2.0 installs as an
+update. On the first start with no vault, `lib/data/legacy.dart` opens a
+hidden WebView at the old app's own address (`https://localhost`, then
+`http://localhost` on Android; `capacitor://localhost` on iPhone), where the
+WebView sees that app's localStorage and IndexedDB, and
+`assets/legacy_move.js` reads them out:
+
+- the vault (`duit-tracker.enc`, still encrypted with the person's
+  passcode), whether it opens without one, and the phone's own choices
+  (language, theme, sounds, what was already seen). Not the old
+  fingerprint unlock, the cloud sign-ins, the pre-encryption store or
+  debug. The lock screen then says "Your Duitful data from the previous
+  version is here. Unlock it with the same passcode." An open vault opens
+  by itself.
+- after that, the receipt photos kept for tax (IndexedDB
+  `duitful-receipts`), still sealed with the vault's key, one file each in
+  the app's support folder.
+
+It only reads; the old storage is never changed or deleted. It runs once:
+`duitful.legacyChecked` records what it found, so a vault wiped later
+never comes back, and a storage that couldn't be read is tried again on
+the next start. The native side is generic (run a script at an address,
+pass its messages back): `LegacyMove.kt` and `DuitfulLegacyMove` in
+`AppDelegate.swift`, channel `duitful/legacy`, nothing sent to the
+network.
+
+`tool/legacy_move_check.mjs` runs the script in Chromium against storage
+seeded the way the web app writes it (a 200 KB photo, a damaged record, an
+empty profile that must not gain a database); `test/legacy_test.dart`
+covers the rules with a fake WebView, `test/lock_test.dart` the line.
+
+**Still needed before this row counts:** restore from a CSV, iCloud or
+Drive backup on the first screen (the way in when the old storage can't be
+read), and a test on real phones. PR CI compiles the Kotlin but not the
+Swift; iOS builds only on the `flutter-release` branch. On each phone:
+install the live store app, add data with a passcode and a receipt photo,
+then install the Flutter internal-test build over it as an update, and
+check the lock screen line, the passcode, the entries and the photos.
+
 ## Parity checks
 
 `tool/web_golden.mjs` runs the web app's own functions from `app/script.js`

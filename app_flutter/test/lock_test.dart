@@ -25,6 +25,7 @@ void main() {
   Future<VaultController> pumpApp(
     WidgetTester tester, {
     double width = 360,
+    bool moved = false,
   }) async {
     tester.view.devicePixelRatio = 3;
     tester.view.physicalSize = Size(width * 3, 780 * 3);
@@ -36,6 +37,7 @@ void main() {
       random: Random(3),
     );
     await tester.runAsync(v.boot);
+    v.movedFromOldApp = moved;
     await tester.pumpWidget(
       DuitfulApp(vault: v, now: day, themeMode: ThemeMode.light),
     );
@@ -72,6 +74,33 @@ void main() {
     expect(find.byKey(const Key('home-hero')), findsOneWidget);
     expect(store.data[kOpenFlag], '1');
     expect(store.data[kEncKey], isNotNull);
+  });
+
+  testWidgets('an ordinary unlock has no moved line', (tester) async {
+    await seedVault('2468');
+    await pumpApp(tester);
+    expect(find.byKey(const Key('lock-moved')), findsNothing);
+  });
+
+  testWidgets('the moved line shows above the passcode field', (tester) async {
+    await seedVault('2468');
+    await pumpApp(tester, moved: true);
+    final line = find.byKey(const Key('lock-moved'));
+    expect(line, findsOneWidget);
+    expect(
+      find.text(
+        'Your Duitful data from the previous version is here. '
+        'Unlock it with the same passcode.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(line).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('lock-input'))).dy),
+    );
+    await tester.enterText(find.byKey(const Key('lock-input')), '2468');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
   });
 
   testWidgets('Set a passcode: two fields, checked, then in', (tester) async {

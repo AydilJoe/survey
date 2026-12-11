@@ -62,6 +62,7 @@ flutter:
   # Inter and Fraunces, as in app/styles.css. Bundled (SIL OFL 1.1) so the app
   # never fetches fonts at runtime. Licences are registered in main.dart.
   assets:
+    - assets/legacy_move.js
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-Fraunces.txt
   fonts:

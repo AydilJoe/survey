@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'data/biometric.dart';
+import 'data/legacy.dart';
 import 'data/local_store.dart';
 import 'data/vault.dart';
 import 'lock/vault_gate.dart';
@@ -19,9 +22,32 @@ Future<void> main() async {
   } catch (_) {
     store = MemoryLocalStore(); // nothing kept, but the app still opens
   }
-  final vault = VaultController(store: store, biometric: DeviceBiometricGate());
-  unawaited(vault.boot());
+  // The previous version's data, on the first start after the update.
+  final mover = LegacyMover(
+    store: store,
+    web: ChannelLegacyWebView(),
+    origins: legacyOrigins(defaultTargetPlatform),
+    loadScript: () => rootBundle.loadString('assets/legacy_move.js'),
+  );
+  final vault = VaultController(
+    store: store,
+    biometric: DeviceBiometricGate(),
+    legacy: mover,
+  );
+  unawaited(vault.boot().then((_) => moveReceipts(mover)));
   runApp(DuitfulApp(vault: vault));
+}
+
+/// The receipt photos come after the vault, while the lock screen shows.
+Future<void> moveReceipts(LegacyMover mover) async {
+  try {
+    final base = await getApplicationSupportDirectory();
+    await mover.moveReceipts(
+      Directory('${base.path}${Platform.pathSeparator}receipts'),
+    );
+  } catch (_) {
+    // Tried again on the next start.
+  }
 }
 
 /// Inter and Fraunces ship under the SIL Open Font License 1.1; list them on

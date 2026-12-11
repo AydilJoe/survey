@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'biometric.dart';
+import 'legacy.dart';
 import 'local_store.dart';
 import 'state.dart';
 import 'vault_crypto.dart';
@@ -52,6 +53,7 @@ class VaultController extends ChangeNotifier {
     KeyDeriver? derive,
     DateTime Function()? clock,
     this.random,
+    this.legacy,
   }) : _derive = derive ?? VaultKey.derive,
        _clock = clock ?? DateTime.now;
 
@@ -62,6 +64,7 @@ class VaultController extends ChangeNotifier {
       _derive = VaultKey.derive,
       _clock = clock ?? DateTime.now,
       random = null,
+      legacy = null,
       _readOnly = true {
     state = s;
     mode = LockMode.open;
@@ -74,6 +77,12 @@ class VaultController extends ChangeNotifier {
 
   /// Salts, IVs and ids; a seeded one in tests.
   final Random? random;
+
+  /// Brings the Capacitor app's vault over on a start with none.
+  final LegacyMover? legacy;
+
+  /// The vault on this start came over from the previous version.
+  bool movedFromOldApp = false;
   bool _readOnly = false;
 
   LockMode mode = LockMode.loading;
@@ -103,7 +112,16 @@ class VaultController extends ChangeNotifier {
 
   /// Decide the first lock mode, like the boot block in script.js.
   Future<void> boot() async {
-    final hasEnc = await store.get(kEncKey) != null;
+    var hasEnc = await store.get(kEncKey) != null;
+    final mover = legacy;
+    if (!hasEnc && mover != null) {
+      try {
+        movedFromOldApp = await mover.moveVault() == LegacyMove.moved;
+      } catch (_) {
+        movedFromOldApp = false;
+      }
+      hasEnc = await store.get(kEncKey) != null;
+    }
     isOpenVault = await store.get(kOpenFlag) == '1';
     biometricOn = await store.get(kBiometricFlag) == '1';
     if (hasEnc && isOpenVault) {

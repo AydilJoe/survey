@@ -52,10 +52,11 @@ in `app_flutter/` and keeps the live store App ID `com.aydiljoe.duitful`.
 
 ## Open questions for you
 
-1. **Upgrading live users.** The Flutter build replaces the Capacitor app under
-   the same ID. Its data sits in WebView `localStorage`, which Flutter can't
-   read cleanly. Should the last Capacitor release push a CSV or iCloud/Drive
-   backup first, or should Flutter try to read the old WebView storage?
+1. ~~**Upgrading live users.**~~ Decided: both. Flutter reads the old
+   WebView storage itself on first start (see "Moving data over" in
+   `docs/flutter-progress.md`), and restore from iCloud, Drive or a CSV
+   stays as the way in when that fails. A bridge update in the Capacitor
+   app is still open: it isn't needed for the move, only extra safety.
 2. **Build numbers.** Play needs a `versionCode` above the live one (time-based
    today), and TestFlight a higher build. What version do we start at (2.0.0?),
    and do we keep the time-based scheme?
