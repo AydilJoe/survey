@@ -10,7 +10,8 @@ TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
 
 After the 80 % build: a dedicated UI / UX polish pass (spacing, sizes,
-motion, screen by screen), before the last parts.
+motion, screen by screen), before the last parts. Plan:
+`docs/flutter-uiux-2.0.md`.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
