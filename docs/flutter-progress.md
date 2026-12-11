@@ -22,7 +22,7 @@ web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 | ✅ | 2 | Income sheet: amount, source, month, pay day, wallet, repeat next month (the currency picker comes with Pro, opening on the month on screen with the Monthly tab) |
 | ✅ | 4 | Monthly tab: month switcher, spending calendar and day panel, income and recurring expenses (add, edit, delete with Undo), copy last month, the new-month copy at open (Split this bill comes with Split) |
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
-|    | 4 | Savings tab: goals (done: add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (done: the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments, retirement, zakat |
+|    | 4 | Savings tab: goals (done: add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (done: the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (done: the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (done: the card, the plan sheet, Stop planning), zakat |
 |    | 3 | Wallets |
 |    | 3 | Settings and the ☰ menu (incl. change / turn off passcode, the fingerprint switch, Import / Export CSV; the vault and the CSV code already support them) |
 |    | 3 | All entries, search, Reports, monthly recap |
@@ -154,6 +154,42 @@ a test that names it, so it isn't mistaken for a porting slip:
   sheet show where this entry puts the pool in the month of its date (or
   the bill's month); the web always counted today's month, so a spend
   dated last month was measured against this month's pool.
+- **The holding form says why it won't save.** The web saved a blank
+  value as RM 0.00 and did nothing at all for a name of spaces, a unit
+  price of 0 or blank units. The app names the field ("Enter its current
+  value, or 0.", "Enter a name.", "Enter the unit price, above 0."), the
+  edit form too (a blank cost basis was saved as 0), and Free's three-holding
+  limit shows when the sheet opens.
+- **A withdrawal can't take out more than the holding has.** The web booked
+  a RM 20,000 withdrawal from a RM 12,000 holding, set it to 0 and showed
+  "Contributed -RM 8,500.00". The app says "That's more than it holds
+  (RM 12,000.00)."
+- **A reinvested dividend dated in the past is valued today.** The web
+  stamped today's whole value on the dividend's date, so an EPF dividend
+  for last December put this year's balance in last year's history (and
+  the Reports chart). The app adds the dividend on its date and values the
+  holding today.
+- **A flat return reads 0.00%.** The web showed "−0.00%" in red for a
+  holding that hadn't moved.
+- **A return that can't be worked out says so.** A holding that lost
+  everything showed "needs 90+ days of history" after two years; the app
+  says "can't be worked out from these figures". A missing return on a row
+  gives its reason beside it (the web hid it in a hover title phones don't
+  have).
+- **Unit prices keep their decimals and dates read as dates.** "5,000 units
+  × RM 1.23" is "× RM 1.2345", "Valued 2026-12-01" is "Valued 1 Dec 2026",
+  and a cost worked out from units × price is kept to the sen (the web kept
+  RM 1,823.9999999999998).
+- **No "0 of 3 free holdings used" before there's anything.** The count
+  shows once a holding is added, as with goals.
+- **Delete has Undo** instead of a question first.
+- **The retirement plan says what's wrong instead of changing it.** The web
+  saved each box as it changed, quietly turned an age of 150 into 100, a
+  blank age into 30 and a 50 % return into 20 %, and let you retire before
+  your age now. The plan sheet saves on Done and names the box ("Enter a
+  whole age from 10 to 100.", "Pick an age after your age now (30).",
+  "Enter a return from −10 to 20 (% a year)."); a minus return can be typed
+  on a phone keyboard. "Set it up" opens the questions straight away.
 
 ## Parity checks
 
@@ -214,6 +250,17 @@ the Active switch, copies last month's limits three times and records nine
 of Money out's pool lines. It writes `test/golden/entries/pools.json`,
 checked by `test/pools_test.dart` against `lib/data/pools.dart`;
 `test/pools_card_test.dart` drives the card, the sheet and both pool lines.
+
+`tool/web_invest_golden.mjs` opens ten vaults in the web app's Savings tab
+(three kinds of holding, zakat on, too young for a return, a loss, a holding
+wiped out, a withdrawal, no dividends, three and four holdings, none) and
+records the Investments card, fills in Add holding 13 times (both kinds,
+blanks, the free limit, Pro), tops up six times, updates the value five
+times, records six dividends, edits nine holdings, deletes two, sets up the
+retirement plan 11 ways and edits it four times. It writes
+`test/golden/entries/invest.json`, checked by `test/invest_test.dart` against
+`lib/data/investments.dart` and `lib/data/retirement.dart`;
+`test/invest_card_test.dart` drives both cards and their sheets.
 
 `lib/data/upkeep.dart` holds what `renderAll()` changes in the vault on every
 render (so far the new-month copy, the Debt pool and this month's minimum
