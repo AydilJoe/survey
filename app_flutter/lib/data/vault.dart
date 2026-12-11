@@ -9,6 +9,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'biometric.dart';
+import 'coerce.dart';
+import 'csv.dart';
 import 'legacy.dart';
 import 'local_store.dart';
 import 'state.dart';
@@ -42,6 +44,19 @@ const kNumbersOnly = 'Numbers only';
 const kMinDigits = 'Min 4 digits';
 const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
+const kNotCsv = "That file isn't a Duitful CSV export.";
+
+/// Where a vault on the start screen came back from: the app says welcome
+/// back once (showRestoreCelebration), then clears it.
+class Restored {
+  const Restored(this.from, {this.legacyCards = false});
+
+  /// "csv" (later "icloud" and "drive").
+  final String from;
+
+  /// The CSV predates the card columns: its card spends count as cash.
+  final bool legacyCards;
+}
 
 /// Backgrounded for longer than this locks again (AUTO_LOCK_MS).
 const Duration kAutoLockAfter = Duration(seconds: 10);
@@ -201,6 +216,52 @@ class VaultController extends ChangeNotifier {
     if (!open) await _maybeOfferBiometric(passcode);
     _set(LockMode.open);
     return true;
+  }
+
+  /// The start screen's restore from a CSV export: a new vault without a
+  /// passcode, as Get started makes, holding the file's data (this
+  /// device's own fields kept, as importCsvFile does). False with [error]
+  /// set when the file isn't a Duitful export.
+  Future<bool> restoreCsv(String text) async {
+    final CsvImport imported;
+    try {
+      imported = fromCsv(
+        text,
+        coercer: Coercer(now: _clock(), random: random),
+      );
+    } on CsvFormatError catch (e) {
+      _fail('$kNotCsv ${e.message}');
+      return false;
+    } catch (_) {
+      _fail(kNotCsv);
+      return false;
+    }
+    final next = DuitfulState.coerce(
+      keepDeviceFields(imported.state, DuitfulState.empty().raw),
+      now: _clock(),
+    );
+    // Someone bringing data back never sees the tour.
+    next.raw['guideSeen'] = true;
+    if (!await setup(kOpenPasscode, kOpenPasscode, open: true, initial: next)) {
+      return false;
+    }
+    restored = Restored('csv', legacyCards: imported.legacyCards);
+    notifyListeners();
+    return true;
+  }
+
+  /// Set on a restore from the start screen until the welcome is shown.
+  Restored? restored;
+
+  /// Gives an open vault a passcode, or a new one: the problem, or null
+  /// once it is saved. Fingerprint / face is offered as after setup.
+  Future<String?> setPasscode(String passcode, String confirm) async {
+    final why = passcodeProblem(passcode, confirm);
+    if (why != null) return why;
+    await rekey(passcode);
+    await _maybeOfferBiometric(passcode);
+    notifyListeners();
+    return null;
   }
 
   /// The checks handleSetup makes, in its order.

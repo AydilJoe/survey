@@ -13,6 +13,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'lock_screen.dart';
+import 'restore.dart';
 
 class VaultGate extends StatefulWidget {
   const VaultGate({super.key, required this.vault, this.now});
@@ -109,7 +110,15 @@ class _VaultGateState extends State<VaultGate> {
       builder: (context, _) {
         final v = widget.vault;
         if (v.mode != LockMode.open) return LockScreen(vault: v);
-        WidgetsBinding.instance.addPostFrameCallback((_) => _maybeOffer());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (v.restored != null) {
+            // Welcome back first; the fingerprint offer waits for it.
+            showWelcomeBack(context, v).then((_) => _maybeOffer());
+          } else {
+            _maybeOffer();
+          }
+        });
         return AppShell(state: v.state, now: widget.now, onChanged: v.save);
       },
     );

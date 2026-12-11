@@ -13,6 +13,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
+import 'restore.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key, required this.vault});
@@ -29,6 +30,8 @@ class _LockScreenState extends State<LockScreen> {
   final _passFocus = FocusNode();
   bool _busy = false;
   bool _skipBusy = false;
+  bool _restoreBusy = false;
+  String? _pickError;
   bool _bioTried = false;
   LockMode? _lastMode;
 
@@ -110,6 +113,26 @@ class _LockScreenState extends State<LockScreen> {
     () => v.setup(kOpenPasscode, kOpenPasscode, open: true),
     skip: true,
   );
+
+  /// "Restore from a CSV file": the file's data in a new vault.
+  Future<void> _restoreCsv() async {
+    if (_busy || _skipBusy || _restoreBusy) return;
+    setState(() => _pickError = null);
+    String? text;
+    try {
+      text = await csvPicker();
+    } catch (_) {
+      if (mounted) setState(() => _pickError = "Couldn't open that file.");
+      return;
+    }
+    if (text == null || !mounted) return;
+    setState(() => _restoreBusy = true);
+    try {
+      await v.restoreCsv(text);
+    } finally {
+      if (mounted) setState(() => _restoreBusy = false);
+    }
+  }
 
   Future<void> _forgot() async {
     if (!await duitfulConfirm(
@@ -200,12 +223,25 @@ class _LockScreenState extends State<LockScreen> {
                       ),
                     ],
                   ],
-                  if (v.error != null) ...[
+                  if (setup) ...[
+                    const SizedBox(height: 16),
+                    const _Or(),
+                    const SizedBox(height: 10),
+                    DuitfulButton(
+                      key: const Key('restore-csv'),
+                      label: 'Restore from a CSV file',
+                      look: ButtonLook.ghost,
+                      icon: const Icon(Icons.description_outlined),
+                      busy: _restoreBusy,
+                      onPressed: _restoreCsv,
+                    ),
+                  ],
+                  if ((v.error ?? _pickError) != null) ...[
                     const SizedBox(height: 10),
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        v.error!,
+                        (v.error ?? _pickError)!,
                         key: const Key('lock-error'),
                         textAlign: TextAlign.center,
                         style: DuitfulType.label(c, size: 14, color: c.warn),
@@ -239,7 +275,7 @@ class _LockScreenState extends State<LockScreen> {
       style: DuitfulType.label(c, size: 12.5).copyWith(letterSpacing: 0.25),
     ),
     const SizedBox(height: 10),
-    _PasscodeField(
+    PasscodeField(
       key: const Key('lock-input'),
       controller: _pass,
       focusNode: _passFocus,
@@ -250,7 +286,7 @@ class _LockScreenState extends State<LockScreen> {
     ),
     if (setup) ...[
       const SizedBox(height: 9),
-      _PasscodeField(
+      PasscodeField(
         key: const Key('lock-confirm'),
         controller: _confirm,
         label: 'Confirm passcode',
@@ -304,6 +340,31 @@ class _Brand extends StatelessWidget {
             'Duitful',
             style: DuitfulType.wordmark(c).copyWith(fontSize: 21.6),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The "or" between starting fresh and bringing data back.
+class _Or extends StatelessWidget {
+  const _Or();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    Widget line() => Expanded(
+      child: Container(height: hairline, color: c.line),
+    );
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          line(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text('or', style: DuitfulType.label(c, size: 12.5)),
+          ),
+          line(),
         ],
       ),
     );
@@ -368,8 +429,8 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-class _PasscodeField extends StatelessWidget {
-  const _PasscodeField({
+class PasscodeField extends StatelessWidget {
+  const PasscodeField({
     super.key,
     required this.controller,
     required this.label,

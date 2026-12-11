@@ -839,7 +839,10 @@ Object? _jsonOrNull(String raw) {
 /// version wrote. Throws [CsvFormatError] when it isn't a Duitful CSV.
 CsvImport fromCsv(String text, {Coercer? coercer}) {
   final c = coercer ?? Coercer(now: DateTime.now());
-  final rows = parseCsv(text);
+  // A file saved again from Excel ("CSV UTF-8") starts with a byte order
+  // mark, which the web read as part of the first header and so refused
+  // with "missing 'type' column".
+  final rows = parseCsv(text.startsWith('\uFEFF') ? text.substring(1) : text);
   if (rows.isEmpty) throw CsvFormatError('Empty CSV');
   final header = rows[0].map((h) => h.trim().toLowerCase()).toList();
   int idx(String n) => header.indexOf(n);

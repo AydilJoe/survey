@@ -223,6 +223,37 @@ a test that names it, so it isn't mistaken for a porting slip:
   at 40 without a word), and a day from another year carries the year.
 - **No "0 of 3 free wallets used" before there's a wallet**, as with goals
   and holdings.
+- **All entries' filter finds what search finds.** Search's "Show all 8 in
+  All entries" landed on the list's own simpler filter, which often showed
+  nothing; the filter is now search's matcher, so several words, an
+  amount, a month ("oct", "24/10"), a pool or a card find their entries.
+- **Editing a card spend moves the card.** The web changed a card's balance
+  only on Delete, so a spend edited from RM 89.90 to RM 50 and then deleted
+  took RM 50 off the card instead of what was charged.
+- **Undo puts back only what the delete did.** The web's Undo restored the
+  whole vault, so a spend logged or a debt paid while the toast showed was
+  lost. The app puts the entry back and undoes only its own steps.
+- **A debt payment in search is named after its debt** ("PTPTN · Debt
+  payment"), not "Debt", as All entries and Reports name it.
+- **Reports compares like with like.** "This month" (1–10 December) was set
+  against the ten days just before (21–30 November) and "Last month" lost
+  October's 1st. The app compares with the same days of last month (as the
+  recap does), the same days of last week, the month before and the three
+  months before.
+- **A custom range typed backwards is read forwards** instead of showing
+  nothing, and an empty range says so instead of drawing a row of empty
+  bars. The note "Pie always shows expenses" shows when Expense is
+  unticked (the web checked the wrong thing and never showed it).
+- **The recap names a category once** when it both took and rose the most.
+- **A restored vault doesn't stay open without saying so.** After a CSV
+  restore the web left the data with no passcode and never mentioned it.
+  "Welcome back." says "It opens without a passcode for now: anyone
+  holding this phone can see it." with a Set a passcode button right
+  there; the old-card-spends note sits in the same sheet instead of a
+  passing toast.
+- **A CSV saved again from Excel restores.** Excel's "CSV UTF-8" starts the
+  file with a byte order mark, which the web read as part of the first
+  column's name and refused ("CSV missing 'type' column").
 
 ## Moving data over
 
@@ -258,9 +289,14 @@ seeded the way the web app writes it (a 200 KB photo, a damaged record, an
 empty profile that must not gain a database); `test/legacy_test.dart`
 covers the rules with a fake WebView, `test/lock_test.dart` the line.
 
-**Still needed before this row counts:** restore from a CSV, iCloud or
-Drive backup on the first screen (the way in when the old storage can't be
-read), and a test on real phones. PR CI compiles the Kotlin but not the
+When the old storage can't be read, the first screen has "Restore from a
+CSV file" (`lib/lock/restore.dart`, `VaultController.restoreCsv`): the
+file's data in a new vault without a passcode, as the web's restore makes,
+then "Welcome back." with what came back (`test/restore_test.dart`).
+
+**Still needed before this row counts:** restore from an iCloud or Drive
+backup on the same screen (with the Backups part), and a test on real
+phones. PR CI compiles the Kotlin but not the
 Swift; iOS builds only on the `flutter-release` branch. On each phone:
 install the live store app, add data with a passcode and a receipt photo,
 then install the Flutter internal-test build over it as an update, and
