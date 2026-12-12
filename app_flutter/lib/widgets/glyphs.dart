@@ -24,6 +24,10 @@ enum Glyph {
   settings,
   more,
   check,
+  back,
+  chevronDown,
+  chevronUp,
+  lock,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -253,6 +257,43 @@ class _GlyphPainter extends CustomPainter {
           ..moveTo(5, 12.5)
           ..lineTo(10, 17.5)
           ..lineTo(19, 7);
+        canvas.drawPath(p, line);
+      case Glyph.back:
+        final p = Path()
+          ..moveTo(19, 12)
+          ..lineTo(5, 12)
+          ..moveTo(11, 6)
+          ..lineTo(5, 12)
+          ..lineTo(11, 18);
+        canvas.drawPath(p, line);
+      case Glyph.chevronDown:
+        final p = Path()
+          ..moveTo(6, 9.5)
+          ..lineTo(12, 15.5)
+          ..lineTo(18, 9.5);
+        canvas.drawPath(p, line);
+      case Glyph.chevronUp:
+        final p = Path()
+          ..moveTo(6, 14.5)
+          ..lineTo(12, 8.5)
+          ..lineTo(18, 14.5);
+        canvas.drawPath(p, line);
+      case Glyph.lock:
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(5, 10.5, 14, 10),
+            const Radius.circular(2.5),
+          ),
+          line,
+        );
+        final p = Path()
+          ..moveTo(8.5, 10.5)
+          ..lineTo(8.5, 7.5)
+          ..arcToPoint(
+            const Offset(15.5, 7.5),
+            radius: const Radius.circular(3.5),
+          )
+          ..lineTo(15.5, 10.5);
         canvas.drawPath(p, line);
       case Glyph.close:
         canvas.drawLine(const Offset(6, 6), const Offset(18, 18), line);

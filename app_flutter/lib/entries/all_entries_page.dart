@@ -7,6 +7,8 @@ library;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glyphs.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/entries.dart';
 import '../data/money_out.dart' show Choice;
@@ -209,13 +211,25 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
     style: DuitfulType.body(c, size: 15.2),
     onChanged: (_) => setState(() => _limit = kEntriesPage),
     decoration: fieldBox(c, hint: 'Filter entries…').copyWith(
-      prefixIcon: Icon(Icons.search, color: c.muted, size: 20),
+      prefixIcon: uiIcon(
+        c,
+        Glyph.search,
+        Icons.search,
+        color: c.muted,
+        size: 20,
+      ),
       suffixIcon: _filter.text.isEmpty
           ? null
           : IconButton(
               key: const Key('entries-filter-clear'),
               tooltip: 'Clear search',
-              icon: Icon(Icons.close, color: c.muted, size: 18),
+              icon: uiIcon(
+                c,
+                Glyph.close,
+                Icons.close,
+                color: c.muted,
+                size: 18,
+              ),
               onPressed: () => setState(() => _filter.clear()),
             ),
     ),

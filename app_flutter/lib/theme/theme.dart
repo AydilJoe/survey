@@ -134,6 +134,26 @@ ThemeData buildDuitfulTheme(Brightness brightness, {DuitfulColors? colors}) {
       contentTextStyle: DuitfulType.body(c, size: 15.2).copyWith(color: c.bg),
       shape: const RoundedRectangleBorder(borderRadius: DuitfulRadii.mdAll),
     ),
+    // Soft themes: round pills, no outline; the picked one takes the
+    // green wash. Classic keeps Material's chips.
+    chipTheme: c.classic
+        ? null
+        : ChipThemeData(
+            shape: const StadiumBorder(),
+            side: BorderSide.none,
+            backgroundColor: c.bg,
+            selectedColor: c.cardStrong,
+            checkmarkColor: c.primary,
+            labelStyle: DuitfulType.body(
+              c,
+              size: 14.5,
+            ).copyWith(fontWeight: FontWeight.w600, color: c.ink2),
+            secondaryLabelStyle: DuitfulType.body(
+              c,
+              size: 14.5,
+            ).copyWith(fontWeight: FontWeight.w600, color: c.primary),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          ),
     extensions: [c],
   );
 }

@@ -9,6 +9,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/tab_bits.dart';
+
 import '../data/search.dart';
 import '../data/state.dart';
 import '../theme/theme.dart';
@@ -127,7 +129,12 @@ class _SearchSheetState extends State<SearchSheet> {
                         key: const Key('search-back'),
                         tooltip: 'Close search',
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(Icons.arrow_back, color: c.text),
+                        icon: uiIcon(
+                          c,
+                          Glyph.back,
+                          Icons.arrow_back,
+                          color: c.text,
+                        ),
                       ),
                       Expanded(
                         child: TextField(
@@ -157,7 +164,12 @@ class _SearchSheetState extends State<SearchSheet> {
                                     key: const Key('search-clear'),
                                     tooltip: 'Clear search',
                                     onPressed: () => _setQuery(''),
-                                    icon: Icon(Icons.close, color: c.muted),
+                                    icon: uiIcon(
+                                      c,
+                                      Glyph.close,
+                                      Icons.close,
+                                      color: c.muted,
+                                    ),
                                   ),
                           ),
                           onChanged: (v) {

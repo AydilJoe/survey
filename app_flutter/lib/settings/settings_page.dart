@@ -19,6 +19,7 @@ import '../lock/restore.dart' show csvPicker;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'passcode_sheet.dart';
@@ -263,7 +264,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Security'),
+                  const CardHead(title: 'Security', glyph: Glyph.lock),
                   hint(
                     open
                         ? 'No passcode set.'
@@ -320,7 +321,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'CSV backup'),
+                  const CardHead(title: 'CSV backup', glyph: Glyph.docs),
                   hint(
                     'A copy you keep. Import it to restore or move devices.',
                   ),
@@ -355,7 +356,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Appearance'),
+                  const CardHead(title: 'Appearance', glyph: Glyph.sparkle),
                   Semantics(
                     label: 'Theme',
                     container: true,
@@ -365,6 +366,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         for (final t in ThemeChoice.values)
                           ChoiceChip(
                             key: Key('theme-${t.name}'),
+                            avatar: c.classic ? null : _swatch(t),
                             label: Text(t.label),
                             selected: _v.theme == t,
                             showCheckmark: false,
@@ -384,7 +386,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'About'),
+                  const CardHead(title: 'About', glyph: Glyph.wallet),
                   hint(_version, key: const Key('about-version')),
                   const SizedBox(height: 14),
                   const CardHead(title: 'Contact'),
@@ -435,7 +437,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Danger zone'),
+                  const CardHead(title: 'Danger zone', glyph: Glyph.close),
                   DuitfulButton(
                     key: const Key('btn-clear'),
                     label: 'Clear all data',
@@ -448,6 +450,38 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         );
       },
+    );
+  }
+
+  /// Two overlapping dots in a theme's own colours, on its chip.
+  Widget _swatch(ThemeChoice t) {
+    final p = switch (t) {
+      ThemeChoice.dark => DuitfulColors.dark,
+      ThemeChoice.aisKacang => DuitfulColors.aisKacang,
+      ThemeChoice.riso => DuitfulColors.riso,
+      ThemeChoice.classic => DuitfulColors.classicLight,
+      ThemeChoice.system || ThemeChoice.light => DuitfulColors.light,
+    };
+    Widget dot(Color fill) => Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        color: fill,
+        shape: BoxShape.circle,
+        border: Border.all(color: p.text.withValues(alpha: 0.15)),
+      ),
+    );
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: 22,
+        height: 14,
+        child: Stack(
+          children: [
+            dot(p.cardStrong),
+            Positioned(left: 8, child: dot(p.primary)),
+          ],
+        ),
+      ),
     );
   }
 

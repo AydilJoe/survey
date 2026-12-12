@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../add/sheet_parts.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/bubbles.dart';
 import '../widgets/glyphs.dart';
 
 enum MenuPick {
@@ -44,7 +45,14 @@ class MenuSheet extends StatelessWidget {
               key: Key(m.key),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               minTileHeight: 48,
-              leading: GlyphIcon(m.glyph, size: 22, color: c.text),
+              leading: c.classic
+                  ? GlyphIcon(m.glyph, size: 22, color: c.text)
+                  : GlyphBubble(
+                      glyph: m.glyph,
+                      fill: bubbleFillFor(c, m.label),
+                      ink: c.text,
+                      size: 38,
+                    ),
               title: Text(m.label, style: DuitfulType.body(c)),
               onTap: () => Navigator.of(context).pop(m),
             ),

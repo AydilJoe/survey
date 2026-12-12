@@ -42,7 +42,17 @@ class _DuitfulButtonState extends State<DuitfulButton> {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final soft = !c.classic;
     final (bg, fg, side) = switch (widget.look) {
+      // Soft themes: a green pill, a quiet filled pill and a red-washed
+      // pill; no outlines.
+      ButtonLook.primary when soft => (c.primary, dark ? c.bg : c.card, null),
+      ButtonLook.ghost when soft => (c.bg, c.ink2, null),
+      ButtonLook.danger when soft => (
+        DuitfulColors.tint(c.danger, 0.12),
+        c.danger,
+        null,
+      ),
       ButtonLook.primary => (
         dark ? c.primary : c.text,
         dark ? c.bg : c.card,
@@ -82,12 +92,17 @@ class _DuitfulButtonState extends State<DuitfulButton> {
         duration: Duration(milliseconds: _down ? 60 : 220),
         child: Material(
           color: bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: DuitfulRadii.smAll,
-            side: side == null ? BorderSide.none : BorderSide(color: side),
-          ),
+          shape: soft
+              ? const StadiumBorder()
+              : RoundedRectangleBorder(
+                  borderRadius: DuitfulRadii.smAll,
+                  side: side == null
+                      ? BorderSide.none
+                      : BorderSide(color: side),
+                ),
           child: InkWell(
-            borderRadius: DuitfulRadii.smAll,
+            customBorder: soft ? const StadiumBorder() : null,
+            borderRadius: soft ? null : DuitfulRadii.smAll,
             onTap: enabled ? widget.onPressed : null,
             onHighlightChanged: (v) => setState(() => _down = v),
             child: ConstrainedBox(

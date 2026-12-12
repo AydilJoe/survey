@@ -4,6 +4,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/tab_bits.dart';
+import '../widgets/glyphs.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/pools.dart';
 import '../data/state.dart';
@@ -279,7 +282,13 @@ class _Swatch extends StatelessWidget {
                 ),
               ),
               child: selected
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  ? uiIcon(
+                      c,
+                      Glyph.check,
+                      Icons.check,
+                      size: 16,
+                      color: Colors.white,
+                    )
                   : null,
             ),
           ),

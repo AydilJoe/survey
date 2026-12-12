@@ -505,10 +505,19 @@ class _DebtsScreenState extends State<DebtsScreen> {
                       ).copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  Icon(
-                    _windfallOpen ? Icons.expand_less : Icons.expand_more,
-                    color: c.muted,
-                  ),
+                  _windfallOpen
+                      ? uiIcon(
+                          c,
+                          Glyph.chevronUp,
+                          Icons.expand_less,
+                          color: c.muted,
+                        )
+                      : uiIcon(
+                          c,
+                          Glyph.chevronDown,
+                          Icons.expand_more,
+                          color: c.muted,
+                        ),
                 ],
               ),
             ),

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'tab_bits.dart';
+import 'glyphs.dart';
+
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 
@@ -39,7 +42,12 @@ class SubPage extends StatelessWidget {
                         key: const Key('sub-page-back'),
                         tooltip: 'Back',
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: Icon(Icons.arrow_back, color: c.text),
+                        icon: uiIcon(
+                          c,
+                          Glyph.back,
+                          Icons.arrow_back,
+                          color: c.text,
+                        ),
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -47,8 +55,14 @@ class SubPage extends StatelessWidget {
                           header: true,
                           child: Text(
                             title,
-                            style: DuitfulType.wordmark(c)
-                                .copyWith(fontSize: 22, height: 1.2),
+                            style: c.classic
+                                ? DuitfulType.wordmark(c)
+                                      .copyWith(fontSize: 22, height: 1.2)
+                                : DuitfulType.title(c).copyWith(
+                                    fontSize: 26,
+                                    height: 1.15,
+                                    letterSpacing: -0.5,
+                                  ),
                           ),
                         ),
                       ),

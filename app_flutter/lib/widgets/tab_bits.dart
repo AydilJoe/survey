@@ -89,3 +89,15 @@ class AddButton extends StatelessWidget {
 Widget moreIcon(DuitfulColors c) => c.classic
     ? Icon(Icons.more_horiz, color: c.muted)
     : GlyphIcon(Glyph.more, size: 22, color: c.muted);
+
+/// One icon in either look: the hand-drawn glyph in soft themes, the
+/// Material icon in Classic.
+Widget uiIcon(
+  DuitfulColors c,
+  Glyph glyph,
+  IconData classic, {
+  double size = 24,
+  Color? color,
+}) => c.classic
+    ? Icon(classic, size: size, color: color)
+    : GlyphIcon(glyph, size: size, color: color, stroke: 2);

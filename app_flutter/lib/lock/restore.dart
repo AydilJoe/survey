@@ -9,6 +9,9 @@ import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/tab_bits.dart';
+import '../widgets/glyphs.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/state.dart';
 import '../data/vault.dart';
@@ -142,7 +145,13 @@ class WelcomeBackSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    Icon(Icons.check, size: 16, color: c.gain),
+                    uiIcon(
+                      c,
+                      Glyph.check,
+                      Icons.check,
+                      size: 16,
+                      color: c.gain,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(s, style: DuitfulType.label(c, size: 14)),

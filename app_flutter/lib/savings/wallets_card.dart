@@ -11,6 +11,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/glyphs.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/money_out.dart' show Choice;
 import '../data/state.dart';
@@ -397,7 +399,13 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
                   IconButton(
                     key: Key('wallet-flow-delete-${r.deleteRef}'),
                     tooltip: 'Delete',
-                    icon: const Icon(Icons.close, size: 18),
+                    icon: uiIcon(
+                      c,
+                      Glyph.close,
+                      Icons.close,
+                      size: 18,
+                      color: c.muted,
+                    ),
                     onPressed: () => _delete(r.deleteRef!),
                   ),
               ],

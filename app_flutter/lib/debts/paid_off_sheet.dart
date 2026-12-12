@@ -5,6 +5,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/tab_bits.dart';
+import '../widgets/glyphs.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/debt_form.dart';
 import '../theme/theme.dart';
@@ -38,7 +41,13 @@ class PaidOffSheet extends StatelessWidget {
               shape: BoxShape.circle,
               color: DuitfulColors.tint(c.gain, 0.14),
             ),
-            child: Icon(Icons.check_rounded, size: 38, color: c.gain),
+            child: uiIcon(
+              c,
+              Glyph.check,
+              Icons.check_rounded,
+              size: 38,
+              color: c.gain,
+            ),
           ),
         ),
         Text(
@@ -53,7 +62,7 @@ class PaidOffSheet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(
               children: [
-                Icon(Icons.check, size: 16, color: c.gain),
+                uiIcon(c, Glyph.check, Icons.check, size: 16, color: c.gain),
                 const SizedBox(width: 8),
                 Expanded(child: Text(s, style: DuitfulType.label(c, size: 14))),
               ],

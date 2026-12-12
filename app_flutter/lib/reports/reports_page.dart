@@ -13,6 +13,7 @@ import '../data/reports.dart';
 import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 
@@ -84,7 +85,7 @@ class _ReportsPageState extends State<ReportsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CardHead(title: recap.title),
+                CardHead(title: recap.title, glyph: Glyph.sparkle),
                 Text(
                   recapText(recap),
                   key: const Key('recap-text'),
@@ -277,6 +278,7 @@ class _ReportsPageState extends State<ReportsPage> {
         children: [
           CardHead(
             title: 'Spending by category',
+            glyph: Glyph.tag,
             trailing: v.spendTotal.isEmpty
                 ? null
                 : Text(v.spendTotal, style: DuitfulType.label(c, size: 12)),
@@ -374,7 +376,7 @@ class _ReportsPageState extends State<ReportsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CardHead(title: 'Trend'),
+          CardHead(title: 'Trend', glyph: Glyph.reports),
           Text(
             v.trendHint,
             key: const Key('reports-trend-hint'),
@@ -454,7 +456,7 @@ class _ReportsPageState extends State<ReportsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CardHead(title: 'Top 5 entries'),
+          CardHead(title: 'Top 5 entries', glyph: Glyph.moneyOut),
           if (v.top.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

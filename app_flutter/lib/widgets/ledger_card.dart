@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import 'bubbles.dart';
+import 'glyphs.dart';
 
 /// A card on the page. Soft (2.0): a rounded, filled card with no border
 /// or shadow. Classic: the original sheet: `card` fill, hairline border,
@@ -56,10 +58,13 @@ class LedgerCard extends StatelessWidget {
 /// A card's heading row: title on the left, an optional quiet figure
 /// on the right (`.card-head`).
 class CardHead extends StatelessWidget {
-  const CardHead({super.key, required this.title, this.trailing});
+  const CardHead({super.key, required this.title, this.trailing, this.glyph});
 
   final String title;
   final Widget? trailing;
+
+  /// Soft themes put this glyph in a round badge before the title.
+  final Glyph? glyph;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +72,20 @@ class CardHead extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
+        crossAxisAlignment: glyph != null && !c.classic
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
+          if (glyph != null && !c.classic) ...[
+            GlyphBubble(
+              glyph: glyph!,
+              fill: bubbleFillFor(c, title),
+              ink: c.text,
+              size: 34,
+            ),
+            const SizedBox(width: 10),
+          ],
           Expanded(
             child: Semantics(
               header: true,
