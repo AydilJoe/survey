@@ -311,7 +311,7 @@ class _GoalTile extends StatelessWidget {
                     minimumSize: const Size(44, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
-                  child: const Text('Add money'),
+                  child: Text(c.classic ? 'Add money' : 'Add'),
                 ),
               ),
               PopupMenuButton<String>(

@@ -815,40 +815,81 @@ class _DebtRowTile extends StatelessWidget {
                 LetterBubble(name: row.name, size: 34),
                 const SizedBox(width: 10),
               ],
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    text: row.name,
+              if (c.classic) ...[
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: row.name,
+                      children: [
+                        if (row.dup != null)
+                          TextSpan(
+                            text: ' (${row.dup})',
+                            style: TextStyle(color: c.muted),
+                          ),
+                      ],
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    style: DuitfulType.body(
+                      c,
+                      size: 15.5,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Tooltip(
+                  message: row.balanceNote ?? '',
+                  triggerMode: row.balanceNote == null
+                      ? TooltipTriggerMode.manual
+                      : TooltipTriggerMode.tap,
+                  child: Text(
+                    row.balance,
+                    key: Key('debt-balance-${row.id}'),
+                    style: DuitfulType.figure(
+                      c,
+                      size: row.long ? 14 : 16,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ] else
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (row.dup != null)
+                      Text.rich(
                         TextSpan(
-                          text: ' (${row.dup})',
-                          style: TextStyle(color: c.muted),
+                          text: row.name,
+                          children: [
+                            if (row.dup != null)
+                              TextSpan(
+                                text: ' (${row.dup})',
+                                style: TextStyle(color: c.muted),
+                              ),
+                          ],
                         ),
+                        overflow: TextOverflow.ellipsis,
+                        style: DuitfulType.body(
+                          c,
+                          size: 15.5,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      Tooltip(
+                        message: row.balanceNote ?? '',
+                        triggerMode: row.balanceNote == null
+                            ? TooltipTriggerMode.manual
+                            : TooltipTriggerMode.tap,
+                        child: Text(
+                          row.balance,
+                          key: Key('debt-balance-${row.id}'),
+                          style: DuitfulType.figure(
+                            c,
+                            size: row.long ? 14 : 16,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  overflow: TextOverflow.ellipsis,
-                  style: DuitfulType.body(
-                    c,
-                    size: 15.5,
-                  ).copyWith(fontWeight: FontWeight.w600),
                 ),
-              ),
-              Tooltip(
-                message: row.balanceNote ?? '',
-                triggerMode: row.balanceNote == null
-                    ? TooltipTriggerMode.manual
-                    : TooltipTriggerMode.tap,
-                child: Text(
-                  row.balance,
-                  key: Key('debt-balance-${row.id}'),
-                  style: DuitfulType.figure(
-                    c,
-                    size: row.long ? 14 : 16,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-              ),
               const SizedBox(width: 4),
               Semantics(
                 button: true,
