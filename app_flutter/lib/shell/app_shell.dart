@@ -1,5 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../haptics.dart';
 
 import '../add/income_sheet.dart';
 import '../add/money_out_sheet.dart';
@@ -158,7 +159,7 @@ class _AppShellState extends State<AppShell> {
     switch (out) {
       case MoneyOutDone():
         _lastDate = out.date;
-        HapticFeedback.lightImpact();
+        Haptics.light();
         _changed();
         _say(out.saved.toast);
       case MoneyOutSplit():
@@ -249,14 +250,14 @@ class _AppShellState extends State<AppShell> {
       month: _month,
     );
     if (!mounted || saved == null) return;
-    HapticFeedback.lightImpact();
+    Haptics.light();
     _changed();
     _say(saved.toast);
   }
 
   /// A tap on the bubble: a light tick, then the four bubbles fan out.
   Future<void> _openRadial() async {
-    HapticFeedback.lightImpact();
+    Haptics.light();
     final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final rect = box.localToGlobal(Offset.zero) & box.size;
@@ -368,7 +369,7 @@ class _AppShellState extends State<AppShell> {
         final raw = widget.state.raw;
         final done = deleteEntry(raw, id);
         if (done == null) return;
-        HapticFeedback.mediumImpact();
+        Haptics.medium();
         _changed();
         _say(
           done.toast,

@@ -6,6 +6,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
+
 import '../add/money_out_sheet.dart';
 import '../data/brands.dart';
 import '../data/debt_form.dart';
@@ -164,7 +166,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
   }
 
   void _setStrategy(String id) {
-    HapticFeedback.selectionClick();
+    Haptics.selection();
     _st['payoffStrategy'] = id;
     widget.onChanged();
   }

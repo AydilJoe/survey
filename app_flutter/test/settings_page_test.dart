@@ -5,8 +5,10 @@ import 'package:duitful/data/biometric.dart';
 import 'package:duitful/data/local_store.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/data/vault_crypto.dart';
+import 'package:duitful/haptics.dart';
 import 'package:duitful/lock/restore.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/money.dart';
 import 'package:duitful/settings/settings_page.dart';
 import 'package:duitful/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +57,31 @@ void main() {
   });
 
   group('the vault', () {
+    test('Currency changes the display and is saved; Haptics is per device',
+        () async {
+      final v = make();
+      await v.boot();
+      await v.setup('1234', '1234');
+      expect(formatRm(123450), 'RM\u00a01,234.50');
+      await v.setCurrency('USD');
+      expect(v.state.raw['currency'], 'USD');
+      expect(formatRm(123450), '\$1,234.50');
+      await v.setCurrency('nope');
+      expect(v.state.raw['currency'], 'USD');
+      await v.setCurrency('MYR');
+      expect(formatRm(123450), 'RM\u00a01,234.50');
+
+      expect(v.haptics, isTrue);
+      await v.setHaptics(false);
+      expect(hapticsOn, isFalse);
+      expect(await store.get(kHapticsOffKey), '1');
+      final again = make();
+      await again.loadTheme();
+      expect(again.haptics, isFalse);
+      await again.setHaptics(true);
+      expect(hapticsOn, isTrue);
+    });
+
     test('Import CSV replaces the data and keeps Pro', () async {
       final v = make();
       await v.boot();

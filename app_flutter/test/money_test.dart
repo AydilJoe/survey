@@ -22,4 +22,18 @@ void main() {
     expect(p.whole, '2,106');
     expect(p.cents, '.50');
   });
+
+  test('other display currencies use their own country format', () {
+    addTearDown(() => displayCurrency = 'MYR');
+    displayCurrency = 'EUR';
+    expect(formatRm(123456), '1.234,56\u00a0€');
+    expect(formatRmShort(10000), '100\u00a0€');
+    final p = MoneyParts.of(-123456);
+    expect([p.prefix, p.whole, p.cents], ['-', '1.234', ',56\u00a0€']);
+    displayCurrency = 'JPY';
+    expect(formatRm(123456), '¥1,235');
+    displayCurrency = 'INR';
+    expect(formatRm(123456789), '₹12,34,567.89');
+    expect(kCurrencies.length, kCurrencyLocale.length);
+  });
 }

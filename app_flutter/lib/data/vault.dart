@@ -8,6 +8,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../haptics.dart';
+import '../money.dart';
 import 'biometric.dart';
 import 'coerce.dart';
 import 'csv.dart';
@@ -45,6 +47,7 @@ const kMinDigits = 'Min 4 digits';
 const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
 const kThemeKey = 'duitful.theme';
+const kHapticsOffKey = 'duitful.hapticsOff';
 
 /// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
 /// kacang and Riso are light themes of their own; Classic is the original
@@ -337,7 +340,32 @@ class VaultController extends ChangeNotifier {
 
   Future<void> loadTheme() async {
     theme = ThemeChoice.parse(await store.get(kThemeKey));
+    haptics = await store.get(kHapticsOffKey) != '1';
+    hapticsOn = haptics;
     notifyListeners();
+  }
+
+  /// Settings → Haptics (device-only, the web's `duitful.hapticsOff`).
+  bool haptics = true;
+
+  Future<void> setHaptics(bool on) async {
+    haptics = on;
+    hapticsOn = on;
+    notifyListeners();
+    await store.set(kHapticsOffKey, on ? '' : '1');
+  }
+
+  /// Settings → Currency: the display only; amounts stay as saved.
+  Future<void> setCurrency(String code) {
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(code)) return Future.value();
+    state.raw['currency'] = code;
+    return save();
+  }
+
+  @override
+  void notifyListeners() {
+    displayCurrency = state.currency.toUpperCase();
+    super.notifyListeners();
   }
 
   Future<void> setTheme(ThemeChoice t) async {

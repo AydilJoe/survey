@@ -7,6 +7,9 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
+
+import '../haptics.dart';
+
 import 'package:flutter/services.dart';
 
 import '../data/tier.dart';
@@ -155,7 +158,7 @@ class _RadialMenuState extends State<RadialMenu>
   void _pick(RadialAction a) {
     if (_closing) return;
     _closing = true;
-    HapticFeedback.selectionClick();
+    Haptics.selection();
     Navigator.of(context).pop(a);
   }
 

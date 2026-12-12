@@ -2,8 +2,9 @@
 // app/script.js): which debt, how many are left and the next one up, what
 // was paid through the app and what it frees each month. Words from
 // paidOffView in lib/data/debt_form.dart.
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../haptics.dart';
 
 import '../widgets/tab_bits.dart';
 import '../widgets/glyphs.dart';
@@ -15,7 +16,7 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 
 Future<void> showPaidOffSheet(BuildContext context, PaidOffView v) {
-  HapticFeedback.heavyImpact();
+  Haptics.heavy();
   return showDuitfulSheet<void>(context, (_) => PaidOffSheet(view: v));
 }
 

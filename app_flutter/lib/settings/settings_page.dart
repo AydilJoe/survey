@@ -6,13 +6,18 @@ library;
 
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../haptics.dart';
+
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../add/sheet_parts.dart' show ChoiceField, FieldLabel;
+import '../data/money_out.dart' show Choice;
+import '../money.dart' show kCurrencies;
 import '../data/state.dart';
 import '../data/vault.dart';
 import '../lock/restore.dart' show csvPicker;
@@ -371,11 +376,51 @@ class _SettingsPageState extends State<SettingsPage> {
                             selected: _v.theme == t,
                             showCheckmark: false,
                             onSelected: (_) {
-                              HapticFeedback.selectionClick();
+                              Haptics.selection();
                               _v.setTheme(t);
                             },
                           ),
                       ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-preferences'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'Preferences', glyph: Glyph.settings),
+                  const FieldLabel('Currency'),
+                  KeyedSubtree(
+                    key: const Key('pref-currency'),
+                    child: ChoiceField(
+                      value: widget.vault.state.currency.toUpperCase(),
+                      options: [
+                        for (final (code, name) in kCurrencies)
+                          Choice(code, '$code — $name'),
+                      ],
+                      onChanged: (code) async {
+                        await _v.setCurrency(code);
+                        widget.onChanged?.call();
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  hint('Changes the display only. Amounts stay as saved.'),
+                  const SizedBox(height: 4),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-haptics'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Haptics',
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: _v.haptics,
+                      onChanged: (on) => _v.setHaptics(on),
                     ),
                   ),
                 ],

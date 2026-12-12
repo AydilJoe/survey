@@ -7,6 +7,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/brands.dart';
 import '../data/debt_form.dart';
@@ -132,7 +134,7 @@ class _DebtSheetState extends State<DebtSheet> {
 
   void _setKind(DebtKind k) {
     if (k == _f.kind) return;
-    HapticFeedback.selectionClick();
+    Haptics.selection();
     setState(() {
       _gate = debtGate(_st, k, pro: _pro);
       // At the free limit the kind stays, and the line says why.

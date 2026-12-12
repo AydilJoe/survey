@@ -4,6 +4,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
+
 import '../add/sheet_parts.dart';
 import '../data/bulk_pay.dart';
 import '../data/state.dart';
@@ -74,7 +76,7 @@ class _BulkPaySheetState extends State<BulkPaySheet> {
 
   void _confirm() {
     final r = bulkPay(widget.state, widget.now, _picks, _date, uid);
-    HapticFeedback.lightImpact();
+    Haptics.light();
     Navigator.of(context).pop(r);
   }
 

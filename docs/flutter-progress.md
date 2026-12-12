@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 55 %**
+**Done: 58 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -36,7 +36,7 @@ final Flutter release is 2.0.0.
 | ✅ | 6 | Debts tab: the list with Pay, add / edit / delete with Undo, the payoff plan and extra payment, Islamic financing, the four strategies, the lump-sum tool, Pay this month's minimums, the paid-off sheet (Read a loan letter comes with AI+; the split cards below it with Split; Kira and confetti on the paid-off sheet with Kira) |
 | ✅ | 4 | Savings tab: goals (add / edit / delete with Undo, Add money through Money out, reached), budget pools on the Monthly tab (the card, add / edit / delete with Undo, Active, copy last month's limits, the pool line in Money out and bills), investments (the card with return, yield and accounts, add / edit / delete with Undo, Top up, Update value, Dividend), retirement (the card, the plan sheet, Stop planning), zakat (the card, nisab / haul / 2.5 %, the settings sheet, Mark zakat paid, Stop tracking) |
 | ✅ | 3 | Wallets: the card, the detail sheet, add / edit with the bank or e-wallet pick, Move money, Adjust to actual, Archive, the pickers in Money out and Income (the All entries filter, Import statement from a wallet and the bank-alert link come with their own parts below) |
-|    | 3 | Settings and the rest of the ☰ menu (done: ☰ → Settings with set / change / turn off passcode, the fingerprint switch, Export CSV through the share sheet, Import CSV, System / Light / Dark / Pastel / Ocean (Pastel's Nunito and puffy cards later), About, Contact, Legal, Clear all data; next: the display currency, the Haptics switch) |
+| ✅ | 3 | Settings and the rest of the ☰ menu (set / change / turn off passcode, the fingerprint switch, Export CSV through the share sheet, Import CSV, the themes, the display currency (46, each in its own country's format, display only), the Haptics switch (device-only), About, Contact, Legal, Clear all data; language, reminders, backups and the Pro card come with their own parts below) |
 | ✅ | 3 | All entries, search, Reports, monthly recap (the ☰ menu with Search / All entries / Reports / Wallets; Reports: the recap card, presets and Custom, kinds, category, the headline and its comparison, the pie, the trend, Top 5 opening the edit sheet, filters kept for the session; the Portfolio value chart comes with the investment history, the tax cards with Tax, the AI recap with AI+) |
 |    | 4 | Languages: English, Bahasa Melayu, Chinese |
 |    | 3 | Reminders (local notifications) |

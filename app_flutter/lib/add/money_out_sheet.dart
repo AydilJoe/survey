@@ -2,8 +2,9 @@
 // debt, To savings. Amount first, quick amounts and recent spends under it,
 // the rest behind "More details". Save writes through addMoneyOut
 // (lib/data/money_out.dart), the web app's own rules.
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../haptics.dart';
 
 import '../data/js.dart' show jsNumber;
 import '../data/money_out.dart';
@@ -136,7 +137,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
 
   void _setType(MoneyOutType t) {
     if (t == _type) return;
-    HapticFeedback.selectionClick();
+    Haptics.selection();
     setState(() {
       if (moneyOutOpensDetails(_st, t)) _more = true;
       _type = t;

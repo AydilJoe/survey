@@ -4,8 +4,9 @@
 /// and their words come from allEntriesView in lib/data/entries.dart.
 library;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../haptics.dart';
 
 import '../widgets/glyphs.dart';
 
@@ -90,7 +91,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
   void _delete(String id) {
     final done = deleteEntry(_raw, id);
     if (done == null) return;
-    HapticFeedback.mediumImpact();
+    Haptics.medium();
     _changed();
     _say(
       done.toast,
