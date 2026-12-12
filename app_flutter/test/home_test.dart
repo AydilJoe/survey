@@ -188,4 +188,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  test('the greeting uses the setup name, else stays plain', () {
+    final morning = DateTime(2026, 12, 10, 9);
+    final s = sampleState(morning);
+    s.raw['split'] = {...(s.raw['split'] as Map? ?? {}), 'me': '  Mira  Tan '};
+    expect(greetName(s), 'Mira Tan');
+    expect(greetingWithName(morning, greetName(s)), 'Good morning, Mira Tan');
+    (s.raw['split'] as Map)['me'] = '';
+    expect(greetingWithName(morning, greetName(s)), 'Good morning');
+  });
+
+  testWidgets('Home greets by name', (tester) async {
+    final s = sampleState(now);
+    s.raw['split'] = {...(s.raw['split'] as Map? ?? {}), 'me': 'Mira'};
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(360 * 3, 780 * 3);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      DuitfulApp(vault: VaultController.unlocked(s), now: now),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Mira'), findsOneWidget);
+  });
 }

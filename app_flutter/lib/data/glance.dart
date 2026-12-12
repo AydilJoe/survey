@@ -54,6 +54,7 @@ class HomeGlance {
     required this.upcoming,
     this.upcomingDays = 3,
     this.upcomingEnabled = true,
+    this.name = '',
   });
 
   factory HomeGlance.fromState(DuitfulState s, DateTime now) {
@@ -73,6 +74,7 @@ class HomeGlance {
       todayEntries: todayRows(s, now),
       upcoming: upcomingReminders(s, now, daysAhead: daysAhead),
       upcomingDays: daysAhead,
+      name: greetName(s),
       upcomingEnabled: enabled,
     );
   }
@@ -88,6 +90,9 @@ class HomeGlance {
   final List<Upcoming> upcoming;
   final int upcomingDays;
   final bool upcomingEnabled;
+
+  /// The name asked for at setup (`state.split.me`), or '' when none.
+  final String name;
 
   int get incomeSen => toSen(hero.income);
   int get outSen => toSen(hero.totalOut);
@@ -192,6 +197,19 @@ String dayLine(DateTime d) =>
     '${_days[d.weekday - 1]} ${d.day} ${shortMonth(d.month)}';
 
 /// renderGreeting: "Evening" before 5am, so 1am never reads as accusatory.
+/// The person's name as they typed it at setup (`state.split.me`),
+/// one line, or '' when they gave none.
+String greetName(DuitfulState s) {
+  final split = s.raw['split'];
+  final me = split is Map ? split['me'] : null;
+  if (me is! String) return '';
+  return me.replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+/// "Good morning, Aydil" with a name; the plain greeting without one.
+String greetingWithName(DateTime t, String name) =>
+    name.isEmpty ? greetingFor(t) : '${greetingFor(t)}, $name';
+
 String greetingFor(DateTime t) => t.hour < 5
     ? 'Evening'
     : t.hour < 12

@@ -31,7 +31,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return PageColumn(
       children: [
-        AppHeader(now: now, onMenu: onMenu),
+        AppHeader(now: now, onMenu: onMenu, name: glance.name),
         BalanceHero(glance: glance),
         TodayCard(glance: glance, onAllEntries: onAllEntries),
         UpcomingCard(glance: glance),
@@ -67,9 +67,12 @@ class PageColumn extends StatelessWidget {
 
 /// The wallet mark in a small card tile, the serif wordmark, a greeting.
 class AppHeader extends StatelessWidget {
-  const AppHeader({super.key, required this.now, this.onMenu});
+  const AppHeader({super.key, required this.now, this.onMenu, this.name = ''});
 
   final DateTime now;
+
+  /// Greets by name when there is one.
+  final String name;
   final VoidCallback? onMenu;
 
   @override
@@ -122,7 +125,9 @@ class AppHeader extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  greetingFor(now),
+                  greetingWithName(now, name),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: DuitfulType.title(c)
                       .copyWith(fontSize: 23, height: 1.2, letterSpacing: -0.5),
                 ),
@@ -175,7 +180,9 @@ class AppHeader extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${greetingFor(now)} · ${dayLine(now)}',
+                  '${greetingWithName(now, name)} · ${dayLine(now)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: DuitfulType.label(c),
                 ),
               ],
