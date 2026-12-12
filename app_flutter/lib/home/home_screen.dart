@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/glance.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/bubbles.dart';
 import '../widgets/glyphs.dart';
 import 'balance_hero.dart';
 import 'today_card.dart';
@@ -74,6 +75,78 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
+    if (!c.classic) return _softHeader(c);
+    return _classicHeader(c);
+  }
+
+  /// Soft: a wallet bubble, the greeting as the page's title, and a round
+  /// menu button.
+  Widget _softHeader(DuitfulColors c) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
+      child: Row(
+        children: [
+          GlyphBubble(
+            glyph: Glyph.wallet,
+            fill: DuitfulColors.tint(c.brand, 0.2),
+            ink: c.brand,
+            size: 46,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Duitful',
+                        style: DuitfulType.label(
+                          c,
+                          size: 13,
+                          weight: FontWeight.w600,
+                          color: c.brandInk,
+                        ),
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        '  ·  ${dayLine(now)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  greetingFor(now),
+                  style: DuitfulType.title(c)
+                      .copyWith(fontSize: 23, height: 1.2, letterSpacing: -0.5),
+                ),
+              ],
+            ),
+          ),
+          if (onMenu != null)
+            IconButton(
+              key: const Key('btn-menu'),
+              tooltip: 'Menu',
+              onPressed: onMenu,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(46, 46),
+                backgroundColor: c.card,
+                shape: const CircleBorder(),
+              ),
+              icon: GlyphIcon(Glyph.menu, size: 22, color: c.text, stroke: 2),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _classicHeader(DuitfulColors c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 4, 2, 16),
       child: Row(

@@ -4,6 +4,8 @@ import '../data/glance.dart';
 import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/bubbles.dart';
+import '../widgets/glyphs.dart';
 
 /// The first thing on Home (`#home-hero`): the month, the balance (green
 /// when positive, red when negative), the spend bar, the per-day figure and
@@ -92,10 +94,31 @@ class BalanceHero extends StatelessWidget {
                               ),
                       ),
                     ),
-                    Text(
-                      monthYear(g.today),
-                      style: DuitfulType.label(c, weight: FontWeight.w500),
-                    ),
+                    if (c.classic)
+                      Text(
+                        monthYear(g.today),
+                        style: DuitfulType.label(c, weight: FontWeight.w500),
+                      )
+                    else
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: DuitfulColors.tint(c.card, 0.75),
+                          borderRadius: DuitfulRadii.pillAll,
+                        ),
+                        child: Text(
+                          monthYear(g.today),
+                          style: DuitfulType.label(
+                            c,
+                            size: 12.5,
+                            weight: FontWeight.w600,
+                            color: c.ink2,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -124,7 +147,13 @@ class BalanceHero extends StatelessWidget {
                 ),
                 if (g.hasIncome) ...[
                   const SizedBox(height: 12),
-                  _TargetLine(glance: g),
+                  if (c.classic)
+                    _TargetLine(glance: g)
+                  else
+                    _Tile(
+                      glyph: Glyph.monthly,
+                      child: _TargetLine(glance: g),
+                    ),
                 ],
                 _DebtGlance(glance: g),
               ],
@@ -222,9 +251,9 @@ class _SpendBar extends StatelessWidget {
           : '$pct% of income spent',
       excludeSemantics: true,
       child: Container(
-        height: 6,
+        height: c.classic ? 6 : 12,
         decoration: BoxDecoration(
-          color: c.cardSoft,
+          color: c.classic ? c.cardSoft : DuitfulColors.tint(c.card, 0.75),
           borderRadius: DuitfulRadii.pillAll,
         ),
         alignment: Alignment.centerLeft,
@@ -262,6 +291,43 @@ class _DebtGlance extends StatelessWidget {
     final c = DuitfulColors.of(context);
     final g = glance;
     if (g.debtCount == 0) return const SizedBox.shrink();
+    if (!c.classic) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: _Tile(
+          glyph: Glyph.debts,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Total debt',
+                      style: DuitfulType.body(
+                        c,
+                        size: 14.5,
+                      ).copyWith(fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  Text(
+                    formatRm(g.debtSen),
+                    style: DuitfulType.figure(
+                      c,
+                      size: 16.5,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              Text(g.debtMeta, style: DuitfulType.label(c, size: 12)),
+            ],
+          ),
+        ),
+      );
+    }
     return Container(
       margin: const EdgeInsets.only(top: 9.6),
       padding: const EdgeInsets.only(top: 11.2, bottom: 3.2),
@@ -374,6 +440,39 @@ class _Wash extends StatelessWidget {
             stops: const [0, 0.65],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Soft: a white-ish tile inside the balance card, a glyph bubble on the
+/// left.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.glyph, required this.child});
+
+  final Glyph glyph;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: DuitfulColors.tint(c.card, 0.75),
+        borderRadius: DuitfulRadii.mdAll,
+      ),
+      child: Row(
+        children: [
+          GlyphBubble(
+            glyph: glyph,
+            fill: c.cardStrong,
+            ink: c.primary,
+            size: 36,
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: child),
+        ],
       ),
     );
   }

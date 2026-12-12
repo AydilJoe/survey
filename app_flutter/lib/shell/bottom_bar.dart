@@ -56,6 +56,58 @@ class DuitfulBottomBar extends StatelessWidget {
       child: _Tab(tab: t, selected: t == current, onTap: () => onTab(t)),
     );
 
+    if (!c.classic) {
+      // Soft: a floating rounded bar, inset from the edges, the bubble
+      // sitting in its middle.
+      return SizedBox(
+        height: kBubbleLift + kBarHeight + bottom + 10,
+        child: Stack(
+          children: [
+            Positioned(
+              top: kBubbleLift,
+              left: 12,
+              right: 12,
+              bottom: bottom + 10,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: const BorderRadius.all(Radius.circular(33)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: DuitfulColors.tint(c.text, 0.10),
+                      offset: const Offset(0, 4),
+                      blurRadius: 16,
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    tab(AppTab.home),
+                    tab(AppTab.monthly),
+                    const SizedBox(width: kBubbleSize + 8),
+                    tab(AppTab.debts),
+                    tab(AppTab.savings),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: JellyBubble(
+                  key: bubbleKey,
+                  onTap: onBubble,
+                  label: bubbleLabel,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return SizedBox(
       height: kBubbleLift + kBarHeight + bottom,
       child: Stack(
@@ -139,13 +191,20 @@ class _Tab extends StatelessWidget {
                 height: 28,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: selected ? DuitfulColors.tint(c.brand, 0.2) : null,
+                  color: selected
+                      ? (c.classic
+                            ? DuitfulColors.tint(c.brand, 0.2)
+                            : c.cardStrong)
+                      : null,
                   borderRadius: DuitfulRadii.pillAll,
                 ),
                 child: GlyphIcon(
                   tab.glyph,
                   size: 22,
-                  color: selected ? c.brandInk : c.muted,
+                  stroke: c.classic ? 1.8 : 2.1,
+                  color: selected
+                      ? (c.classic ? c.brandInk : c.primary)
+                      : c.muted,
                 ),
               ),
               const SizedBox(height: 3),

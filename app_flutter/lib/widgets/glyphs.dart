@@ -41,9 +41,15 @@ class GlyphIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(painter: _GlyphPainter(glyph, c, stroke)),
+    // Centred and square whatever box it lands in, so a glyph is never
+    // stretched by a parent's tight height or width.
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: SizedBox.square(
+        dimension: size,
+        child: CustomPaint(painter: _GlyphPainter(glyph, c, stroke)),
+      ),
     );
   }
 }
@@ -57,7 +63,10 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24, size.height / 24);
+    // One scale for both axes: a glyph never warps.
+    final k = (size.shortestSide) / 24;
+    canvas.translate((size.width - 24 * k) / 2, (size.height - 24 * k) / 2);
+    canvas.scale(k, k);
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

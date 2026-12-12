@@ -96,8 +96,23 @@ void main() {
     final fill = tester.getSize(
       find.descendant(of: bar, matching: find.byType(DecoratedBox)),
     );
-    expect(fill.height, 6);
+    expect(fill.height, 12); // 2.0 soft themes: a chunky bar
     expect(fill.width, greaterThan(100));
+  });
+
+  testWidgets('tab icons stay square in the selected pill (no warping)', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final paints = find.descendant(
+      of: find.byKey(const Key('tab-home')),
+      matching: find.byType(CustomPaint),
+    );
+    for (final e in paints.evaluate()) {
+      final size = (e.renderObject! as RenderBox).size;
+      if (size.isEmpty) continue;
+      expect(size.width, size.height);
+    }
   });
 
   testWidgets('bottom bar: Home · Monthly · bubble · Debts · Savings', (

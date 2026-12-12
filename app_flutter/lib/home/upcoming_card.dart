@@ -60,12 +60,17 @@ class _UpcomingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8.8),
-      decoration: BoxDecoration(
-        color: c.card,
-        borderRadius: DuitfulRadii.mdAll,
-        border: Border.all(color: c.line, width: hairline),
-      ),
+      padding: c.classic
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8.8)
+          : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: c.classic
+          ? BoxDecoration(
+              color: c.card,
+              borderRadius: DuitfulRadii.mdAll,
+              border: Border.all(color: c.line, width: hairline),
+            )
+          // Soft: a filled pebble on the card, no border.
+          : BoxDecoration(color: c.bg, borderRadius: DuitfulRadii.mdAll),
       child: Row(
         children: [
           DayChip(item: item),
@@ -132,12 +137,14 @@ class DayChip extends StatelessWidget {
       ),
     };
     return Container(
-      constraints: const BoxConstraints(minWidth: 38.4),
-      padding: const EdgeInsets.symmetric(horizontal: 6.4, vertical: 4),
+      constraints: BoxConstraints(minWidth: c.classic ? 38.4 : 46),
+      padding: c.classic
+          ? const EdgeInsets.symmetric(horizontal: 6.4, vertical: 4)
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: DuitfulRadii.smAll,
-        border: Border.all(color: edge, width: hairline),
+        borderRadius: c.classic ? DuitfulRadii.smAll : DuitfulRadii.pillAll,
+        border: c.classic ? Border.all(color: edge, width: hairline) : null,
       ),
       child: Text(
         item.dayLabel,

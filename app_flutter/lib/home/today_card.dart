@@ -4,6 +4,7 @@ import '../data/glance.dart';
 import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/bubbles.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart' show LinkButton;
 
@@ -85,6 +86,51 @@ class _TodayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
+    if (!c.classic) return _soft(c);
+    return _classic(c);
+  }
+
+  /// Soft: a letter bubble for the category, the name over it, the amount.
+  Widget _soft(DuitfulColors c) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          LetterBubble(name: entry.meta.isEmpty ? entry.label : entry.meta),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(text: entry.label),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DuitfulType.body(
+                    c,
+                    size: 15.5,
+                  ).copyWith(fontWeight: FontWeight.w500, height: 1.3),
+                ),
+                if (entry.meta.isNotEmpty)
+                  Text(entry.meta, style: DuitfulType.label(c, size: 12.5)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            formatRm(toSen(entry.amount)),
+            style: DuitfulType.figure(
+              c,
+              weight: FontWeight.w600,
+              color: entry.kind == 'saving' ? c.gain : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _classic(DuitfulColors c) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8.8),
       decoration: BoxDecoration(
