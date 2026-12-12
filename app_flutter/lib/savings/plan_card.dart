@@ -14,6 +14,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../i18n.dart';
 
 class PlanCard extends StatelessWidget {
   const PlanCard({
@@ -89,7 +90,7 @@ class PlanCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Retirement',
+                    tr('Retirement'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
@@ -118,7 +119,7 @@ class PlanCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Coast number today', style: DuitfulType.label(c, size: 12)),
+          Text(tr('Coast number today'), style: DuitfulType.label(c, size: 12)),
           Text(
             card.coast,
             key: const Key('plan-coast'),
@@ -156,7 +157,7 @@ class PlanCard extends StatelessWidget {
             children: [
               DuitfulButton(
                 key: const Key('plan-edit'),
-                label: 'Edit plan',
+                label: tr('Edit plan'),
                 onPressed: () => _editPlan(context),
               ),
               const Spacer(),
@@ -166,7 +167,7 @@ class PlanCard extends StatelessWidget {
                   setPlanEnabled(_st, false);
                   onChanged();
                 },
-                child: const Text('Stop planning'),
+                child: Text(tr('Stop planning')),
               ),
             ],
           ),
@@ -288,7 +289,7 @@ class _PlanSheetState extends State<PlanSheet> {
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('plan-sheet'),
-      title: 'Your retirement plan',
+      title: tr('Your retirement plan'),
       closeKey: const Key('plan-close'),
       children: [
         Row(
@@ -313,14 +314,14 @@ class _PlanSheetState extends State<PlanSheet> {
         ),
         SwitchRow(
           key: const Key('plan-include-savings'),
-          label: 'Count my savings-goal balances towards the pot',
+          label: tr('Count my savings-goal balances towards the pot'),
           value: _include,
           onChanged: (v) => setState(() => _include = v),
         ),
         MoreToggle(
           key: const Key('plan-more'),
           open: _more,
-          label: 'More',
+          label: tr('More'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more)
@@ -332,7 +333,7 @@ class _PlanSheetState extends State<PlanSheet> {
         const SizedBox(height: 6),
         DuitfulButton(
           key: const Key('plan-done'),
-          label: 'Done',
+          label: tr('Done'),
           big: true,
           onPressed: _save,
         ),

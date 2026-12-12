@@ -10,6 +10,7 @@ import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
+import '../i18n.dart';
 
 /// Opens [child] as a bottom sheet over a dimmed backdrop.
 Future<T?> showDuitfulSheet<T>(BuildContext context, WidgetBuilder child) =>
@@ -92,7 +93,7 @@ class SheetFrame extends StatelessWidget {
                   ),
                   Semantics(
                     button: true,
-                    label: 'Close',
+                    label: tr('Close'),
                     excludeSemantics: true,
                     child: Pressable(
                       key: closeKey,
@@ -432,7 +433,7 @@ Future<String?> showMonthPicker(BuildContext context, String current) {
           title: Row(
             children: [
               IconButton(
-                tooltip: 'Previous year',
+                tooltip: tr('Previous year'),
                 onPressed: () => set(() => year--),
                 icon: Text('‹', style: DuitfulType.title(c)),
               ),
@@ -445,7 +446,7 @@ Future<String?> showMonthPicker(BuildContext context, String current) {
                 ),
               ),
               IconButton(
-                tooltip: 'Next year',
+                tooltip: tr('Next year'),
                 onPressed: () => set(() => year++),
                 icon: Text('›', style: DuitfulType.title(c)),
               ),

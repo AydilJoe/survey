@@ -6,6 +6,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/glyphs.dart';
+import '../i18n.dart';
 
 /// The first thing on Home (`#home-hero`): the month, the balance (green
 /// when positive, red when negative), the spend bar, the per-day figure and
@@ -305,7 +306,7 @@ class _DebtGlance extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Total debt',
+                      tr('Total debt'),
                       style: DuitfulType.body(
                         c,
                         size: 14.5,
@@ -345,7 +346,7 @@ class _DebtGlance extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Total debt',
+                  tr('Total debt'),
                   style: DuitfulType.body(
                     c,
                     size: 14.1,
@@ -395,27 +396,25 @@ class _TargetLine extends StatelessWidget {
       fontWeight: FontWeight.w600,
       fontFeatures: kTabular,
     );
-    final left = '${g.daysLeft} ${g.daysLeft == 1 ? 'day' : 'days'} left';
+    final left = trn(g.daysLeft, '{n} day left', '{n} days left');
     final meta = DuitfulType.label(c, size: 12.5);
     return Text.rich(
       key: const Key('hero-target'),
       TextSpan(
         style: DuitfulType.body(c, size: 14.7).copyWith(color: c.ink2),
-        children: g.balanceSen <= 0
-            ? [
-                TextSpan(
-                  text: '${formatRm(-g.balanceSen)} over',
-                  style: strong,
-                ),
-                const TextSpan(text: ' this month  '),
-                TextSpan(text: left, style: meta),
-              ]
-            : [
-                const TextSpan(text: 'About '),
-                TextSpan(text: '${formatRm(g.perDaySen)}/day', style: strong),
-                const TextSpan(text: ' to stay on track  '),
-                TextSpan(text: left, style: meta),
-              ],
+        children: [
+          for (final (text, bold)
+              in g.balanceSen <= 0
+                  ? trParts('<strong>{a} over</strong> this month', {
+                      'a': formatRm(-g.balanceSen),
+                    })
+                  : trParts('About <strong>{a}</strong> to stay on track', {
+                      'a': '${formatRm(g.perDaySen)}${tr('/day')}',
+                    }))
+            TextSpan(text: text, style: bold ? strong : null),
+          const TextSpan(text: '  '),
+          TextSpan(text: left, style: meta),
+        ],
       ),
     );
   }

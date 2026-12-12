@@ -5,6 +5,7 @@ import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/ledger_card.dart';
+import '../i18n.dart';
 
 /// Upcoming (`#upcoming-card`): three at most, then "+{n} more coming up".
 class UpcomingCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class UpcomingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CardHead(
-            title: 'Upcoming',
+            title: tr('Upcoming'),
             trailing: Text(
               'Next $n ${n == 1 ? 'day' : 'days'}',
               style: DuitfulType.label(

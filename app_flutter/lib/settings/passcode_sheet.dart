@@ -11,6 +11,7 @@ import '../lock/lock_screen.dart' show PasscodeField;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// The answer, or null when the sheet was closed.
 Future<String?> askPasscode(
@@ -151,8 +152,8 @@ class _PasscodeSheetState extends State<_PasscodeSheet> {
             key: const Key('passcode-b'),
             controller: _b,
             focusNode: _bFocus,
-            label: 'Confirm passcode',
-            hint: 'Confirm passcode',
+            label: tr('Confirm passcode'),
+            hint: tr('Confirm passcode'),
             onSubmitted: (_) => _submit(),
           ),
         ],

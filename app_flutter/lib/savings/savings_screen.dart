@@ -32,6 +32,7 @@ import '../widgets/summary_card.dart';
 import '../widgets/glyphs.dart';
 import '../data/glance.dart' show toSen;
 import '../money.dart';
+import '../i18n.dart';
 
 class SavingsScreen extends StatefulWidget {
   const SavingsScreen({
@@ -89,7 +90,7 @@ class SavingsScreenState extends State<SavingsScreen> {
     widget.say(
       d.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           d.undo(_st);
           widget.onChanged();
@@ -118,7 +119,7 @@ class SavingsScreenState extends State<SavingsScreen> {
     return SummaryCard(
       key: const Key('savings-summary'),
       glyph: Glyph.savings,
-      label: 'Saved in your goals',
+      label: tr('Saved in your goals'),
       figure: formatRm(toSen(t.current)),
       sub: [
         '$n ${n == 1 ? 'goal' : 'goals'}',
@@ -138,8 +139,8 @@ class SavingsScreenState extends State<SavingsScreen> {
     return PageColumn(
       key: const Key('savings-screen'),
       children: [
-        const TabTitle(
-          title: 'Savings',
+        TabTitle(
+          title: tr('Savings'),
           subtitle: "Goals, wallets and what you've put away",
         ),
         if (cards.isNotEmpty) _savedSummary(),
@@ -161,14 +162,14 @@ class SavingsScreenState extends State<SavingsScreen> {
                     child: Semantics(
                       header: true,
                       child: Text(
-                        'Goals',
+                        tr('Goals'),
                         style: DuitfulType.title(c).copyWith(fontSize: 17),
                       ),
                     ),
                   ),
                   Semantics(
                     button: true,
-                    label: 'Add a savings goal',
+                    label: tr('Add a savings goal'),
                     excludeSemantics: true,
                     child: AddButton(
                       key: const Key('add-goal'),
@@ -320,15 +321,18 @@ class _GoalTile extends StatelessWidget {
                 icon: moreIcon(c),
                 onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     key: Key('goal-edit'),
                     value: 'edit',
-                    child: Text('Edit'),
+                    child: Text(tr('Edit')),
                   ),
                   PopupMenuItem(
                     key: const Key('goal-delete'),
                     value: 'delete',
-                    child: Text('Delete', style: TextStyle(color: c.danger)),
+                    child: Text(
+                      tr('Delete'),
+                      style: TextStyle(color: c.danger),
+                    ),
                   ),
                 ],
               ),

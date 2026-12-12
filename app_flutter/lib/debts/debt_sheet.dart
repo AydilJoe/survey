@@ -19,6 +19,7 @@ import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// Resolves with the save (the vault is already changed), or null.
 Future<DebtSaved?> showDebtSheet(
@@ -255,12 +256,12 @@ class _DebtSheetState extends State<DebtSheet> {
           DebtKind.islamic => _islamic(c, cur),
         },
         LabelledField(
-          label: 'Due day (1–31)',
+          label: tr('Due day (1–31)'),
           child: DayField(
             key: const Key('debt-day'),
             controller: _c['dueDay']!,
             focusNode: _focus['dueDay']!,
-            hint: 'Optional. A reminder on the day.',
+            hint: tr('Optional. A reminder on the day.'),
             error: _errors['dueDay'],
             onChanged: () => _clear('dueDay'),
           ),
@@ -268,12 +269,12 @@ class _DebtSheetState extends State<DebtSheet> {
         MoreToggle(
           key: const Key('debt-more'),
           open: _more,
-          label: 'Paying early',
+          label: tr('Paying early'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more) ...[
           LabelledField(
-            label: 'Extra payment rule',
+            label: tr('Extra payment rule'),
             child: ChoiceField(
               key: const Key('debt-effect'),
               value: _f.extraEffect,
@@ -289,7 +290,7 @@ class _DebtSheetState extends State<DebtSheet> {
           _text(
             'lockInPenaltyPct',
             'Early settlement penalty (%)',
-            hint: 'Optional, e.g. 2–3% on housing loans',
+            hint: tr('Optional, e.g. 2–3% on housing loans'),
           ),
         ],
         if (hint != null) _note(c, hint),
@@ -319,7 +320,7 @@ class _DebtSheetState extends State<DebtSheet> {
       child: TextButton(
         key: const Key('debt-apr-preset'),
         onPressed: _pickPreset,
-        child: const Text('Not sure of your rate? Pick a typical one'),
+        child: Text(tr('Not sure of your rate? Pick a typical one')),
       ),
     ),
   ];
@@ -344,7 +345,7 @@ class _DebtSheetState extends State<DebtSheet> {
     final preview = islamicPreview(_f);
     return [
       LabelledField(
-        label: 'Contract',
+        label: tr('Contract'),
         child: ChoiceField(
           key: const Key('debt-contract'),
           value: _f.contract,
@@ -357,14 +358,14 @@ class _DebtSheetState extends State<DebtSheet> {
         'principal',
         'Financed amount ($cur)',
         money: true,
-        hint: 'On your offer letter',
+        hint: tr('On your offer letter'),
         onChanged: () => setState(() {}),
       ),
       _text(
         'totalProfit',
         'Total profit ($cur)',
         money: true,
-        hint: 'For the whole tenure, on your offer letter',
+        hint: tr('For the whole tenure, on your offer letter'),
         onChanged: () => setState(() {}),
       ),
       Row(
@@ -384,7 +385,7 @@ class _DebtSheetState extends State<DebtSheet> {
               'monthsPaid',
               'Months already paid',
               whole: true,
-              hint: 'Empty if it just started',
+              hint: tr('Empty if it just started'),
             ),
           ),
         ],

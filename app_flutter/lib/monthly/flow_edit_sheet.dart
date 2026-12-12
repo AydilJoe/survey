@@ -12,6 +12,7 @@ import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// Resolves true once saved (the vault is already changed).
 Future<bool> showFlowEditSheet(
@@ -120,7 +121,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
       closeKey: const Key('flow-edit-close'),
       children: [
         LabelledField(
-          label: 'Name',
+          label: tr('Name'),
           child: TextField(
             key: const Key('flow-edit-name'),
             controller: _name,
@@ -157,10 +158,10 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
           children: [
             Expanded(
               child: LabelledField(
-                label: 'Month',
+                label: tr('Month'),
                 child: PickerField(
                   key: const Key('flow-edit-month'),
-                  label: 'Month',
+                  label: tr('Month'),
                   text: monthLabel(_month),
                   onTap: () async {
                     final m = await showMonthPicker(context, _month);
@@ -187,7 +188,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
         ),
         SwitchRow(
           key: const Key('flow-edit-repeat'),
-          label: 'Repeat next month',
+          label: tr('Repeat next month'),
           value: _repeat,
           activeColor: _bill ? null : c.gain,
           onChanged: (v) => setState(() => _repeat = v),
@@ -214,7 +215,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
           ),
         if (_bill && _pool != null)
           LabelledField(
-            label: 'Budget pool',
+            label: tr('Budget pool'),
             child: ChoiceField(
               key: const Key('flow-edit-pool'),
               value: _pool!,
@@ -225,7 +226,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('flow-edit-save'),
-          label: 'Save',
+          label: tr('Save'),
           look: _bill ? ButtonLook.primary : ButtonLook.gain,
           big: true,
           onPressed: _save,

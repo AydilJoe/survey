@@ -38,6 +38,7 @@ import '../data/reports.dart' show ReportsFilter;
 import 'bottom_bar.dart';
 import 'menu_sheet.dart';
 import 'radial.dart';
+import '../i18n.dart';
 
 /// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
 /// of what's still to come).
@@ -166,7 +167,7 @@ class _AppShellState extends State<AppShell> {
         _changed();
         _say(out.saved.toast);
       case MoneyOutSplit():
-        _say('Splitting bills comes next.');
+        _say(tr('Splitting bills comes next.'));
       case MoneyOutGoAdd():
         final debt = out.type == MoneyOutType.debt;
         setState(() => _tab = debt ? AppTab.debts : AppTab.savings);
@@ -280,7 +281,7 @@ class _AppShellState extends State<AppShell> {
         await _openIncome();
       // The sheets the other items open are the next steps of the plan.
       case RadialAction.scan:
-        _say('Scanning receipts comes next.');
+        _say(tr('Scanning receipts comes next.'));
       case RadialAction.kira:
         _say(
           tier.paid
@@ -377,7 +378,7 @@ class _AppShellState extends State<AppShell> {
         _say(
           done.toast,
           action: SnackBarAction(
-            label: 'Undo',
+            label: tr('Undo'),
             onPressed: () {
               done.undo(raw);
               _changed();

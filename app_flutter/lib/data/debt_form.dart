@@ -17,6 +17,7 @@ import 'monthly.dart' show jsToFixed;
 import 'money_out.dart' show jsonNum, kMaxAmount;
 import 'payoff.dart';
 import 'state.dart';
+import '../i18n.dart';
 
 enum DebtKind {
   standard('Card / loan'),
@@ -686,7 +687,7 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
   ];
   if (left.isEmpty) {
     return PaidOffView(
-      title: 'Debt-free.',
+      title: tr('Debt-free.'),
       sub:
           '${title.substring(0, title.length - 1)}. '
           '${cleared.length == 1 ? 'That was the last one.' : 'Those were the last ones.'}',

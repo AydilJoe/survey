@@ -21,6 +21,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'sheet_parts.dart';
+import '../i18n.dart';
 
 /// Resolves with the saved bill (the vault is already changed), or null.
 Future<FlowSaved?> showBillSheet(
@@ -119,11 +120,11 @@ class _BillSheetState extends State<BillSheet> {
     final c = DuitfulColors.of(context);
     return SheetFrame(
       key: const Key('bill-sheet'),
-      title: 'Add a recurring expense',
+      title: tr('Add a recurring expense'),
       closeKey: const Key('bill-close'),
       children: [
         LabelledField(
-          label: 'Item',
+          label: tr('Item'),
           child: TextField(
             key: const Key('bill-name'),
             controller: _name,
@@ -136,7 +137,7 @@ class _BillSheetState extends State<BillSheet> {
             style: DuitfulType.body(c, size: 15.2),
             decoration: fieldBox(
               c,
-              hint: 'e.g. Rent',
+              hint: tr('e.g. Rent'),
               error: _errorFor('name'),
             ),
           ),
@@ -153,19 +154,19 @@ class _BillSheetState extends State<BillSheet> {
         ),
         const SizedBox(height: 9.6),
         LabelledField(
-          label: 'Due day (1–31)',
+          label: tr('Due day (1–31)'),
           child: DayField(
             key: const Key('bill-day'),
             controller: _day,
             focusNode: _dayFocus,
-            hint: 'Optional. A reminder on the day.',
+            hint: tr('Optional. A reminder on the day.'),
             error: _errorFor('day'),
             onChanged: () => _clear('day'),
           ),
         ),
         if (moneyOutShowsPools(_st, MoneyOutType.expense))
           LabelledField(
-            label: 'Budget pool',
+            label: tr('Budget pool'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -192,22 +193,22 @@ class _BillSheetState extends State<BillSheet> {
           ),
         SwitchRow(
           key: const Key('bill-repeat'),
-          label: 'Repeat next month',
+          label: tr('Repeat next month'),
           value: _repeat,
           onChanged: (v) => setState(() => _repeat = v),
         ),
         MoreToggle(
           key: const Key('bill-more'),
           open: _more,
-          label: 'More details',
+          label: tr('More details'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more) ...[
           LabelledField(
-            label: 'Month',
+            label: tr('Month'),
             child: PickerField(
               key: const Key('bill-month'),
-              label: 'Month',
+              label: tr('Month'),
               text: monthLabel(_month),
               onTap: () async {
                 final m = await showMonthPicker(context, _month);
@@ -217,7 +218,7 @@ class _BillSheetState extends State<BillSheet> {
           ),
           if (moneyOutShowsWallets(_st))
             LabelledField(
-              label: 'Wallet',
+              label: tr('Wallet'),
               child: ChoiceField(
                 key: const Key('bill-wallet'),
                 value: _wallet,

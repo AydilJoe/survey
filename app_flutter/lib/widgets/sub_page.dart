@@ -5,6 +5,7 @@ import 'glyphs.dart';
 
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../i18n.dart';
 
 /// A page under Home (All entries, Reports): Back and the page's title over
 /// one phone column. The system Back goes back too.
@@ -40,7 +41,7 @@ class SubPage extends StatelessWidget {
                     children: [
                       IconButton(
                         key: const Key('sub-page-back'),
-                        tooltip: 'Back',
+                        tooltip: tr('Back'),
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: uiIcon(
                           c,

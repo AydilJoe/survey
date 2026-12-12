@@ -16,14 +16,15 @@ import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount;
 import 'monthly.dart' show jsToFixed;
 import 'state.dart';
+import '../i18n.dart';
 
 const kFreeSavingLimit = 5;
 
 /// The empty state: title, body, button.
-const kGoalsEmpty = (
-  title: 'No savings goals yet',
-  body: 'Even RM 50 a month adds up.',
-  action: 'Add a goal',
+({String title, String body, String action}) get kGoalsEmpty => (
+  title: tr('No savings goals yet'),
+  body: tr('Even RM 50 a month adds up.'),
+  action: tr('Add a goal'),
 );
 
 List<Json> _goals(Json st) => [

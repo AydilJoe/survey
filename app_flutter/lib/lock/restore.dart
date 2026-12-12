@@ -19,6 +19,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'lock_screen.dart' show PasscodeField;
+import '../i18n.dart';
 
 /// Asks for a file and returns its text, or null when none was picked.
 typedef CsvPicker = Future<String?> Function();
@@ -29,8 +30,8 @@ CsvPicker csvPicker = pickCsvWithSelector;
 /// CSV files carry several types depending on the app that saved them
 /// (Excel says vnd.ms-excel, a chat app often octet-stream), so the picker
 /// lets them all through and the import says when one isn't an export.
-const _csvTypes = XTypeGroup(
-  label: 'CSV',
+XTypeGroup get _csvTypes => XTypeGroup(
+  label: tr('CSV'),
   extensions: ['csv'],
   mimeTypes: [
     'text/csv',
@@ -48,7 +49,7 @@ const _csvTypes = XTypeGroup(
 );
 
 Future<String?> pickCsvWithSelector() async {
-  final file = await openFile(acceptedTypeGroups: const [_csvTypes]);
+  final file = await openFile(acceptedTypeGroups: [_csvTypes]);
   if (file == null) return null;
   // A file saved from Excel may not be UTF-8: read what can be read and let
   // the import judge it.
@@ -130,7 +131,7 @@ class WelcomeBackSheet extends StatelessWidget {
         final open = vault.isOpenVault;
         return SheetFrame(
           key: const Key('restore-sheet'),
-          title: 'Welcome back.',
+          title: tr('Welcome back.'),
           titleColor: c.gain,
           closeKey: const Key('restore-close'),
           children: [
@@ -177,7 +178,7 @@ class WelcomeBackSheet extends StatelessWidget {
               const SizedBox(height: 8),
               DuitfulButton(
                 key: const Key('restore-set-passcode'),
-                label: 'Set a passcode',
+                label: tr('Set a passcode'),
                 look: ButtonLook.ghost,
                 icon: const Icon(Icons.lock_outline),
                 onPressed: () => showPasscodeSheet(context, vault),
@@ -240,27 +241,27 @@ class _PasscodeSheetState extends State<PasscodeSheet> {
     final c = DuitfulColors.of(context);
     return SheetFrame(
       key: const Key('passcode-sheet'),
-      title: 'Set a passcode',
+      title: tr('Set a passcode'),
       closeKey: const Key('passcode-close'),
       children: [
         Text(
-          'Duitful will ask for it each time it opens.',
+          tr('Duitful will ask for it each time it opens.'),
           style: DuitfulType.label(c, size: 14),
         ),
         const SizedBox(height: 12),
         PasscodeField(
           key: const Key('passcode-new'),
           controller: _pass,
-          label: 'Passcode',
-          hint: 'New passcode (min 4 digits)',
+          label: tr('Passcode'),
+          hint: tr('New passcode (min 4 digits)'),
           autofocus: true,
         ),
         const SizedBox(height: 9),
         PasscodeField(
           key: const Key('passcode-confirm'),
           controller: _confirm,
-          label: 'Confirm passcode',
-          hint: 'Confirm',
+          label: tr('Confirm passcode'),
+          hint: tr('Confirm'),
           onSubmitted: (_) => _save(),
         ),
         if (_error != null) ...[
@@ -278,7 +279,7 @@ class _PasscodeSheetState extends State<PasscodeSheet> {
         const SizedBox(height: 12),
         DuitfulButton(
           key: const Key('passcode-save'),
-          label: 'Save passcode',
+          label: tr('Save passcode'),
           big: true,
           busy: _busy,
           onPressed: _save,

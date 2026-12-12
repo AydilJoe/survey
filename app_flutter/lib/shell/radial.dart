@@ -17,6 +17,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
 import 'bottom_bar.dart';
+import '../i18n.dart';
 
 enum RadialAction { scan, outflow, income, kira }
 
@@ -298,7 +299,7 @@ class _RadialMenuState extends State<RadialMenu>
         height: kBubbleSize,
         child: Semantics(
           button: true,
-          label: 'Close',
+          label: tr('Close'),
           onTap: _closeBack,
           excludeSemantics: true,
           child: Pressable(
@@ -357,7 +358,7 @@ class _RadialMenuState extends State<RadialMenu>
             scopesRoute: true,
             namesRoute: true,
             explicitChildNodes: true,
-            label: 'Add or ask',
+            label: tr('Add or ask'),
             child: Stack(children: children),
           ),
         ),

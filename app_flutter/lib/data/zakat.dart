@@ -20,6 +20,7 @@ import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount;
 import 'monthly.dart' show jsToFixed;
 import 'state.dart';
+import '../i18n.dart';
 
 const kNisabGoldG = 85;
 const kNisabSilverG = 595;
@@ -28,10 +29,10 @@ const kZakatRate = 2.5;
 /// A lunar year.
 const kHaulDays = 354;
 
-const kZakatOptin = (
-  title: 'Zakat on wealth',
-  body: 'Nisab, haul and the 2.5%, worked out on this phone.',
-  action: 'Set it up',
+({String title, String body, String action}) get kZakatOptin => (
+  title: tr('Zakat on wealth'),
+  body: tr('Nisab, haul and the 2.5%, worked out on this phone.'),
+  action: tr('Set it up'),
 );
 
 const _months = [

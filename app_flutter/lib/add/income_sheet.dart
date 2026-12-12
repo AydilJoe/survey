@@ -11,6 +11,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'sheet_parts.dart';
+import '../i18n.dart';
 
 /// Resolves with the saved income (the vault is already changed), or null.
 Future<IncomeSaved?> showIncomeSheet(
@@ -117,7 +118,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
     final c = DuitfulColors.of(context);
     return SheetFrame(
       key: const Key('income-sheet'),
-      title: 'Add income',
+      title: tr('Add income'),
       titleColor: c.gain,
       closeKey: const Key('income-close'),
       children: [
@@ -132,7 +133,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
         ),
         const SizedBox(height: 9.6),
         LabelledField(
-          label: 'Source',
+          label: tr('Source'),
           child: TextField(
             key: const Key('income-source'),
             controller: _source,
@@ -144,7 +145,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
             style: DuitfulType.body(c, size: 15.2),
             decoration: fieldBox(
               c,
-              hint: 'e.g. Salary',
+              hint: tr('e.g. Salary'),
               error: _errorFor('source'),
             ),
           ),
@@ -152,7 +153,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
         MoreToggle(
           key: const Key('income-more'),
           open: _more,
-          label: 'More details',
+          label: tr('More details'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more) ...[
@@ -161,10 +162,10 @@ class _IncomeSheetState extends State<IncomeSheet> {
             children: [
               Expanded(
                 child: LabelledField(
-                  label: 'Month',
+                  label: tr('Month'),
                   child: PickerField(
                     key: const Key('income-month'),
-                    label: 'Month',
+                    label: tr('Month'),
                     text: monthLabel(_month),
                     onTap: () async {
                       final m = await showMonthPicker(context, _month);
@@ -176,7 +177,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
               const SizedBox(width: 9.6),
               Expanded(
                 child: LabelledField(
-                  label: 'Pay day',
+                  label: tr('Pay day'),
                   child: TextField(
                     key: const Key('income-day'),
                     controller: _day,
@@ -203,7 +204,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
           ),
           if (moneyOutShowsWallets(_st))
             LabelledField(
-              label: 'Wallet',
+              label: tr('Wallet'),
               child: ChoiceField(
                 key: const Key('income-wallet'),
                 value: _wallet,
@@ -213,7 +214,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
             ),
           SwitchRow(
             key: const Key('income-repeat'),
-            label: 'Repeat next month',
+            label: tr('Repeat next month'),
             value: _repeat,
             activeColor: c.gain,
             onChanged: (v) => setState(() => _repeat = v),
@@ -222,7 +223,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('income-save'),
-          label: 'Save income',
+          label: tr('Save income'),
           look: ButtonLook.gain,
           big: true,
           onPressed: _save,

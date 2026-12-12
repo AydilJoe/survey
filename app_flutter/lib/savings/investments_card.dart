@@ -16,6 +16,7 @@ import 'holding_sheet.dart';
 import 'invest_action_sheet.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
+import '../i18n.dart';
 
 class InvestmentsCard extends StatelessWidget {
   const InvestmentsCard({
@@ -70,7 +71,7 @@ class InvestmentsCard extends StatelessWidget {
     say(
       d.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           d.undo(_st);
           onChanged();
@@ -99,7 +100,7 @@ class InvestmentsCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Investments',
+                    tr('Investments'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
@@ -116,7 +117,7 @@ class InvestmentsCard extends StatelessWidget {
                 ),
               Semantics(
                 button: true,
-                label: 'Add an investment holding',
+                label: tr('Add an investment holding'),
                 excludeSemantics: true,
                 child: AddButton(
                   key: const Key('add-holding'),
@@ -151,7 +152,7 @@ class InvestmentsCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   DuitfulButton(
                     key: const Key('invest-empty-add'),
-                    label: 'Add a holding',
+                    label: tr('Add a holding'),
                     look: ButtonLook.ghost,
                     onPressed: () => _add(context),
                   ),
@@ -166,7 +167,7 @@ class InvestmentsCard extends StatelessWidget {
                 Expanded(
                   child: _Stat(
                     key: const Key('invest-mwr'),
-                    label: 'Return (money-weighted)',
+                    label: tr('Return (money-weighted)'),
                     value: perf.mwr,
                     color: _tone(c, perf.mwrTone),
                     sub: perf.mwrSub,
@@ -176,7 +177,7 @@ class InvestmentsCard extends StatelessWidget {
                 Expanded(
                   child: _Stat(
                     key: const Key('invest-yoc'),
-                    label: 'Yield on cost',
+                    label: tr('Yield on cost'),
                     value: perf.yoc,
                     sub: perf.yocSub,
                   ),
@@ -325,7 +326,7 @@ class _HoldingTile extends StatelessWidget {
                     ),
                     if (row.zakat)
                       Semantics(
-                        label: 'Counted in your zakat base',
+                        label: tr('Counted in your zakat base'),
                         excludeSemantics: true,
                         child: Text(
                           '●',
@@ -353,7 +354,7 @@ class _HoldingTile extends StatelessWidget {
                     child: Semantics(
                       label: row.editLabel,
                       excludeSemantics: true,
-                      child: const Text('Edit'),
+                      child: Text(tr('Edit')),
                     ),
                   ),
                   PopupMenuItem(
@@ -362,7 +363,10 @@ class _HoldingTile extends StatelessWidget {
                     child: Semantics(
                       label: row.deleteLabel,
                       excludeSemantics: true,
-                      child: Text('Delete', style: TextStyle(color: c.danger)),
+                      child: Text(
+                        tr('Delete'),
+                        style: TextStyle(color: c.danger),
+                      ),
                     ),
                   ),
                 ],

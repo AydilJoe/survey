@@ -15,6 +15,7 @@ import '../widgets/ledger_card.dart';
 import 'pool_sheet.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
+import '../i18n.dart';
 
 class PoolsCard extends StatelessWidget {
   const PoolsCard({
@@ -56,7 +57,7 @@ class PoolsCard extends StatelessWidget {
     say(
       d.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           d.undo(_st);
           onChanged();
@@ -82,7 +83,7 @@ class PoolsCard extends StatelessWidget {
         say(
           r.toast,
           action: SnackBarAction(
-            label: 'Undo',
+            label: tr('Undo'),
             onPressed: () {
               r.undo(_st);
               onChanged();
@@ -111,14 +112,14 @@ class PoolsCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Budget Pools',
+                    tr('Budget Pools'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
               ),
               Semantics(
                 button: true,
-                label: 'Add a budget pool',
+                label: tr('Add a budget pool'),
                 excludeSemantics: true,
                 child: AddButton(
                   key: const Key('add-pool'),
@@ -158,7 +159,7 @@ class PoolsCard extends StatelessWidget {
             ),
           if (card.templates) ...[
             const SizedBox(height: 6),
-            Text('Start with:', style: DuitfulType.label(c, size: 12.5)),
+            Text(tr('Start with:'), style: DuitfulType.label(c, size: 12.5)),
             const SizedBox(height: 4),
             Wrap(
               spacing: 8,
@@ -177,7 +178,7 @@ class PoolsCard extends StatelessWidget {
             const SizedBox(height: 8),
             DuitfulButton(
               key: const Key('pool-copy'),
-              label: 'Copy overrides from last month',
+              label: tr('Copy overrides from last month'),
               look: ButtonLook.ghost,
               onPressed: _copy,
             ),
@@ -240,12 +241,15 @@ class _PoolRow extends StatelessWidget {
               if (row.active != null) ...[
                 Semantics(
                   toggled: row.active,
-                  label: 'Active: picked first for new spending',
+                  label: tr('Active: picked first for new spending'),
                   excludeSemantics: true,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Active', style: DuitfulType.label(c, size: 12.5)),
+                      Text(
+                        tr('Active'),
+                        style: DuitfulType.label(c, size: 12.5),
+                      ),
                       Transform.scale(
                         scale: 0.8,
                         child: Switch.adaptive(
@@ -263,15 +267,18 @@ class _PoolRow extends StatelessWidget {
                   icon: moreIcon(c),
                   onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                   itemBuilder: (_) => [
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       key: Key('pool-edit'),
                       value: 'edit',
-                      child: Text('Edit'),
+                      child: Text(tr('Edit')),
                     ),
                     PopupMenuItem(
                       key: const Key('pool-delete'),
                       value: 'delete',
-                      child: Text('Delete', style: TextStyle(color: c.danger)),
+                      child: Text(
+                        tr('Delete'),
+                        style: TextStyle(color: c.danger),
+                      ),
                     ),
                   ],
                 ),

@@ -11,6 +11,7 @@ import '../data/tier.dart' show isPro;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// Resolves with the save (the vault is already changed), or null.
 Future<GoalSaved?> showGoalSheet(
@@ -130,7 +131,7 @@ class _GoalSheetState extends State<GoalSheet> {
         _text(
           'name',
           'What are you saving for?',
-          hint: 'Emergency fund, Umrah, new phone…',
+          hint: tr('Emergency fund, Umrah, new phone…'),
           autofocus: !_editing,
         ),
         Row(

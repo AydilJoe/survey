@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/glyphs.dart';
+import '../i18n.dart';
 
 enum MenuPick {
   search('Search', Glyph.search, 'menu-search'),
@@ -34,7 +35,7 @@ class MenuSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     return SheetFrame(
-      title: 'Menu',
+      title: tr('Menu'),
       closeKey: const Key('menu-close'),
       children: [
         // Its own Material, so the tap's ink shows on the sheet's card.

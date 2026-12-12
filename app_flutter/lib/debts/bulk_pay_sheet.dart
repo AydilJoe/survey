@@ -12,6 +12,7 @@ import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// Resolves with what was booked (the vault is already changed), or null.
 Future<BulkPaid?> showBulkPaySheet(
@@ -85,14 +86,14 @@ class _BulkPaySheetState extends State<BulkPaySheet> {
     final c = DuitfulColors.of(context);
     return SheetFrame(
       key: const Key('bulk-pay-sheet'),
-      title: 'Pay monthly minimums',
+      title: tr('Pay monthly minimums'),
       closeKey: const Key('bulk-pay-close'),
       children: [
         LabelledField(
-          label: 'Date for all payments',
+          label: tr('Date for all payments'),
           child: PickerField(
             key: const Key('bulk-pay-date'),
-            label: 'Date for all payments',
+            label: tr('Date for all payments'),
             text: dayLabel(_date),
             onTap: _pickDate,
           ),
@@ -110,7 +111,7 @@ class _BulkPaySheetState extends State<BulkPaySheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('bulk-pay-confirm'),
-          label: 'Confirm payments',
+          label: tr('Confirm payments'),
           big: true,
           onPressed: _anything ? _confirm : null,
         ),

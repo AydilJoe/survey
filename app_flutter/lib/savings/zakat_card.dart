@@ -17,6 +17,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../i18n.dart';
 
 class ZakatCard extends StatelessWidget {
   const ZakatCard({
@@ -49,7 +50,7 @@ class ZakatCard extends StatelessWidget {
     say(
       paid.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           paid.undo(_st);
           onChanged();
@@ -116,7 +117,7 @@ class ZakatCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Zakat on wealth',
+                    tr('Zakat on wealth'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
@@ -144,7 +145,7 @@ class ZakatCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Zakat due (2.5%)', style: DuitfulType.label(c, size: 12)),
+          Text(tr('Zakat due (2.5%)'), style: DuitfulType.label(c, size: 12)),
           Text(
             card.due,
             key: const Key('zakat-due'),
@@ -159,7 +160,7 @@ class ZakatCard extends StatelessWidget {
           Semantics(
             key: const Key('zakat-bar'),
             container: true,
-            label: 'Towards nisab',
+            label: tr('Towards nisab'),
             value: '${(card.fill * 100).round()}%',
             excludeSemantics: true,
             child: ClipRRect(
@@ -194,14 +195,14 @@ class ZakatCard extends StatelessWidget {
               if (card.canPay) ...[
                 DuitfulButton(
                   key: const Key('zakat-paid'),
-                  label: 'Mark zakat paid',
+                  label: tr('Mark zakat paid'),
                   onPressed: _pay,
                 ),
                 const SizedBox(width: 8),
               ],
               DuitfulButton(
                 key: const Key('zakat-edit'),
-                label: 'Edit',
+                label: tr('Edit'),
                 look: card.canPay ? ButtonLook.ghost : ButtonLook.primary,
                 onPressed: () => _edit(context),
               ),
@@ -232,10 +233,12 @@ class ZakatCard extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           Text(
-            'An estimate, not a fatwa. Zakat rules vary by state and by '
-            'asset type; confirm the final figure with your state zakat '
-            'authority before paying. Nisab weights are fixed by fiqh; only '
-            'the metal price changes.',
+            tr(
+              'An estimate, not a fatwa. Zakat rules vary by state and by '
+              'asset type; confirm the final figure with your state zakat '
+              'authority before paying. Nisab weights are fixed by fiqh; only '
+              'the metal price changes.',
+            ),
             key: const Key('zakat-foot'),
             style: DuitfulType.label(c, size: 12),
           ),
@@ -247,7 +250,7 @@ class ZakatCard extends StatelessWidget {
                 setZakatEnabled(_st, false);
                 onChanged();
               },
-              child: const Text('Stop tracking'),
+              child: Text(tr('Stop tracking')),
             ),
           ),
         ],
@@ -367,11 +370,11 @@ class _ZakatSheetState extends State<ZakatSheet> {
         "Today's price: your state zakat office (LZS, PPZ-MAIWP, LZNK…).";
     return SheetFrame(
       key: const Key('zakat-sheet'),
-      title: 'Zakat settings',
+      title: tr('Zakat settings'),
       closeKey: const Key('zakat-close'),
       children: [
         LabelledField(
-          label: 'Nisab basis',
+          label: tr('Nisab basis'),
           child: ChoiceField(
             key: const Key('zakat-basis'),
             value: _basis,
@@ -402,7 +405,7 @@ class _ZakatSheetState extends State<ZakatSheet> {
           _ => _box('goldPrice', 'Gold price ($cur/gram)', help: priceHelp),
         },
         LabelledField(
-          label: 'Haul started',
+          label: tr('Haul started'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -411,7 +414,7 @@ class _ZakatSheetState extends State<ZakatSheet> {
                   Expanded(
                     child: PickerField(
                       key: const Key('zakat-haul'),
-                      label: 'Haul started',
+                      label: tr('Haul started'),
                       text: _haul.isEmpty ? 'Not set' : zakatIsoDay(_haul),
                       onTap: _pickHaul,
                     ),
@@ -420,7 +423,7 @@ class _ZakatSheetState extends State<ZakatSheet> {
                     TextButton(
                       key: const Key('zakat-haul-clear'),
                       onPressed: () => setState(() => _haul = ''),
-                      child: const Text('Clear'),
+                      child: Text(tr('Clear')),
                     ),
                 ],
               ),
@@ -454,14 +457,14 @@ class _ZakatSheetState extends State<ZakatSheet> {
         ),
         SwitchRow(
           key: const Key('zakat-include-savings'),
-          label: 'Count my savings-goal balances as zakatable',
+          label: tr('Count my savings-goal balances as zakatable'),
           value: _include,
           onChanged: (v) => setState(() => _include = v),
         ),
         const SizedBox(height: 6),
         DuitfulButton(
           key: const Key('zakat-done'),
-          label: 'Done',
+          label: tr('Done'),
           big: true,
           onPressed: _save,
         ),

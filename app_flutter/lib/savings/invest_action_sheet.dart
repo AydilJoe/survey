@@ -12,6 +12,7 @@ import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 enum InvestAction { topUp, revalue, dividend }
 
@@ -176,23 +177,23 @@ class _InvestActionSheetState extends State<InvestActionSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              'Revaluation only — no money moved in or out.',
+              tr('Revaluation only — no money moved in or out.'),
               style: DuitfulType.label(c, size: 12.5),
             ),
           ),
         if (widget.action == InvestAction.dividend) ...[
           LabelledField(
-            label: 'Date',
+            label: tr('Date'),
             child: PickerField(
               key: const Key('invest-dividend-date'),
-              label: 'Date',
+              label: tr('Date'),
               text: dayLabel(_date),
               onTap: _pickDate,
             ),
           ),
           SwitchRow(
             key: const Key('invest-dividend-reinvested'),
-            label: 'Reinvested (added back to this holding)',
+            label: tr('Reinvested (added back to this holding)'),
             value: _reinvested,
             onChanged: (v) => setState(() => _reinvested = v),
           ),

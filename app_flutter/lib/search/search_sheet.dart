@@ -16,6 +16,7 @@ import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
+import '../i18n.dart';
 
 /// The scopes, as the web's data-search-scope pills.
 const kSearchScopes = [
@@ -127,7 +128,7 @@ class _SearchSheetState extends State<SearchSheet> {
                     children: [
                       IconButton(
                         key: const Key('search-back'),
-                        tooltip: 'Close search',
+                        tooltip: tr('Close search'),
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: uiIcon(
                           c,
@@ -147,7 +148,7 @@ class _SearchSheetState extends State<SearchSheet> {
                           textInputAction: TextInputAction.search,
                           style: DuitfulType.body(c),
                           decoration: InputDecoration(
-                            hintText: 'Search entries, debts, settings…',
+                            hintText: tr('Search entries, debts, settings…'),
                             isDense: true,
                             prefixIcon: Padding(
                               padding: const EdgeInsets.all(10),
@@ -162,7 +163,7 @@ class _SearchSheetState extends State<SearchSheet> {
                                 ? null
                                 : IconButton(
                                     key: const Key('search-clear'),
-                                    tooltip: 'Clear search',
+                                    tooltip: tr('Clear search'),
                                     onPressed: () => _setQuery(''),
                                     icon: uiIcon(
                                       c,
@@ -306,7 +307,7 @@ class _GroupHead extends StatelessWidget {
               onPressed: onClear,
               style: TextButton.styleFrom(minimumSize: const Size(44, 36)),
               child: Text(
-                'Clear',
+                tr('Clear'),
                 style: DuitfulType.label(
                   c,
                   weight: FontWeight.w600,

@@ -20,16 +20,17 @@ import 'investments.dart' show investmentsTotals;
 import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount;
 import 'state.dart';
+import '../i18n.dart';
 
 /// The 4% rule: a pot that can pay 4% of itself a year.
 const kSafeWithdrawal = 4;
 const kPlanAgeMin = 10, kPlanAgeMax = 100;
 const kPlanReturnMin = -10, kPlanReturnMax = 20;
 
-const kPlanOptin = (
-  title: 'Retirement',
+({String title, String body, String action}) get kPlanOptin => (
+  title: tr('Retirement'),
   body: "How big a pot you need, and whether you're on track.",
-  action: 'Set it up',
+  action: tr('Set it up'),
 );
 
 class InvestPlan {

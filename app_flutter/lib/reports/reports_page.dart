@@ -16,6 +16,7 @@ import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
+import '../i18n.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({
@@ -77,7 +78,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final v = reportsView(_raw, _f, widget.now);
     final recap = recapFacts(_raw, dayIso(widget.now));
     return SubPage(
-      title: 'Reports',
+      title: tr('Reports'),
       children: [
         if (recap != null)
           LedgerCard(
@@ -159,9 +160,9 @@ class _ReportsPageState extends State<ReportsPage> {
             key: const Key('reports-category'),
             initialValue: v.category,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Category'),
+            decoration: InputDecoration(labelText: tr('Category')),
             items: [
-              const DropdownMenuItem(value: '', child: Text('All categories')),
+              DropdownMenuItem(value: '', child: Text(tr('All categories'))),
               for (final cat in v.categories)
                 DropdownMenuItem(value: cat, child: Text(cat)),
             ],
@@ -277,7 +278,7 @@ class _ReportsPageState extends State<ReportsPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CardHead(
-            title: 'Spending by category',
+            title: tr('Spending by category'),
             glyph: Glyph.tag,
             trailing: v.spendTotal.isEmpty
                 ? null
@@ -287,15 +288,17 @@ class _ReportsPageState extends State<ReportsPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'This list always shows spending — debt payments and savings '
-                'are separate kinds.',
+                tr(
+                  'This list always shows spending — debt payments and savings '
+                  'are separate kinds.',
+                ),
                 key: const Key('reports-kind-note'),
                 style: DuitfulType.label(c, size: 12),
               ),
             ),
           if (v.slices.isEmpty)
             Text(
-              'No categorized spending in this period.',
+              tr('No categorized spending in this period.'),
               key: const Key('reports-pie-empty'),
               style: DuitfulType.label(c, size: 14),
             )
@@ -376,7 +379,7 @@ class _ReportsPageState extends State<ReportsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CardHead(title: 'Trend', glyph: Glyph.reports),
+          CardHead(title: tr('Trend'), glyph: Glyph.reports),
           Text(
             v.trendHint,
             key: const Key('reports-trend-hint'),
@@ -385,7 +388,7 @@ class _ReportsPageState extends State<ReportsPage> {
           const SizedBox(height: 10),
           if (v.trend.isEmpty)
             Text(
-              'Nothing logged in this period.',
+              tr('Nothing logged in this period.'),
               style: DuitfulType.label(c, size: 14),
             )
           else
@@ -456,12 +459,12 @@ class _ReportsPageState extends State<ReportsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CardHead(title: 'Top 5 entries', glyph: Glyph.moneyOut),
+          CardHead(title: tr('Top 5 entries'), glyph: Glyph.moneyOut),
           if (v.top.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Nothing logged in this period.',
+                tr('Nothing logged in this period.'),
                 style: DuitfulType.label(c, size: 14),
               ),
             ),

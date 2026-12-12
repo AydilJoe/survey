@@ -30,6 +30,7 @@ import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'passcode_sheet.dart';
+import '../i18n.dart';
 
 /// Hands a finished export to the phone (the share sheet: Files, Drive,
 /// mail …). Tests put their own in its place.
@@ -156,48 +157,48 @@ class _SettingsPageState extends State<SettingsPage> {
     if (_v.isOpenVault) {
       final p1 = await askPasscode(
         context,
-        title: 'Set a passcode',
-        label: 'New passcode',
-        ok: 'Save',
+        title: tr('Set a passcode'),
+        label: tr('New passcode'),
+        ok: tr('Save'),
         isNew: true,
       );
       if (p1 == null || !mounted) return;
       await _v.setPasscode(p1, p1);
-      _say('Passcode set.');
+      _say(tr('Passcode set.'));
       return;
     }
     final cur = await askPasscode(
       context,
-      title: 'Change passcode',
-      label: 'Current passcode',
+      title: tr('Change passcode'),
+      label: tr('Current passcode'),
       check: _v.passcodeMatches,
     );
     if (cur == null || !mounted) return;
     final p1 = await askPasscode(
       context,
-      title: 'Change passcode',
-      label: 'New passcode',
-      ok: 'Save',
+      title: tr('Change passcode'),
+      label: tr('New passcode'),
+      ok: tr('Save'),
       isNew: true,
       notSameAs: cur,
     );
     if (p1 == null || !mounted) return;
     await _v.rekey(p1);
-    _say('Passcode changed.');
+    _say(tr('Passcode changed.'));
   }
 
   Future<void> _turnOffPasscode() async {
     final cur = await askPasscode(
       context,
-      title: 'Turn off passcode',
-      label: 'Current passcode',
+      title: tr('Turn off passcode'),
+      label: tr('Current passcode'),
       note: 'Duitful will open without asking.',
-      ok: 'Turn off',
+      ok: tr('Turn off'),
       check: _v.passcodeMatches,
     );
     if (cur == null || !mounted) return;
     await _v.rekey(kOpenPasscode, open: true);
-    _say('Passcode off.');
+    _say(tr('Passcode off.'));
   }
 
   Future<void> _biometric(bool on) async {
@@ -207,8 +208,8 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     final cur = await askPasscode(
       context,
-      title: 'Unlock with fingerprint / Face ID',
-      label: 'Current passcode',
+      title: tr('Unlock with fingerprint / Face ID'),
+      label: tr('Current passcode'),
       check: _v.passcodeMatches,
     );
     if (cur == null || !mounted) return;
@@ -238,7 +239,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await duitfulConfirm(
       context,
       'Replace all current data with the CSV contents?',
-      ok: 'Replace',
+      ok: tr('Replace'),
       danger: true,
     );
     if (!ok || !mounted) return;
@@ -271,11 +272,11 @@ class _SettingsPageState extends State<SettingsPage> {
     final open = _v.isOpenVault;
     final ok = await askPasscode(
       context,
-      title: 'Clear all data',
+      title: tr('Clear all data'),
       note: "Erases everything on this device. This can't be undone.",
       label: open ? 'Type DELETE' : 'Passcode',
       text: open,
-      ok: 'Erase everything',
+      ok: tr('Erase everything'),
       danger: true,
       wrong: open ? 'Type DELETE to confirm.' : 'Wrong passcode.',
       check: open
@@ -285,7 +286,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (ok == null || !mounted) return;
     await _v.clearAll();
     widget.onChanged?.call();
-    if (mounted) _say('All data cleared.');
+    if (mounted) _say(tr('All data cleared.'));
   }
 
   @override
@@ -302,19 +303,21 @@ class _SettingsPageState extends State<SettingsPage> {
         );
         final open = _v.isOpenVault;
         return SubPage(
-          title: 'Settings',
+          title: tr('Settings'),
           children: [
             LedgerCard(
               key: const Key('settings-security'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Security', glyph: Glyph.lock),
+                  CardHead(title: tr('Security'), glyph: Glyph.lock),
                   hint(
                     open
-                        ? 'No passcode set.'
-                        : 'Locked with your passcode. Lose it and nobody can '
-                              'recover your data.',
+                        ? tr('No passcode set.')
+                        : tr(
+                            'Locked with your passcode. Lose it and nobody '
+                            'can recover your data.',
+                          ),
                     key: const Key('security-hint'),
                   ),
                   _link(
@@ -331,7 +334,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     if (!open)
                       DuitfulButton(
                         key: const Key('btn-remove-passcode'),
-                        label: 'Turn off passcode',
+                        label: tr('Turn off passcode'),
                         look: ButtonLook.ghost,
                         onPressed: _turnOffPasscode,
                       ),
@@ -345,12 +348,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         key: const Key('toggle-biometric'),
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          'Unlock with fingerprint / Face ID',
+                          tr('Unlock with fingerprint / Face ID'),
                           style: DuitfulType.body(c, size: 15),
                         ),
                         subtitle: Text(
-                          'Your passcode still works. This turns off if your '
-                          'enrolled fingerprints or faces change.',
+                          tr(
+                            'Your passcode still works. This turns off if your '
+                            'enrolled fingerprints or faces change.',
+                          ),
                           style: DuitfulType.label(c, size: 12.5),
                         ),
                         value: _v.biometricOn,
@@ -366,19 +371,21 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'CSV backup', glyph: Glyph.docs),
+                  CardHead(title: tr('CSV backup'), glyph: Glyph.docs),
                   hint(
-                    'A copy you keep. Import it to restore or move devices.',
+                    tr(
+                      'A copy you keep. Import it to restore or move devices.',
+                    ),
                   ),
                   row([
                     DuitfulButton(
                       key: _exportKey,
-                      label: 'Export CSV',
+                      label: tr('Export CSV'),
                       onPressed: _export,
                     ),
                     DuitfulButton(
                       key: const Key('btn-import'),
-                      label: 'Import CSV',
+                      label: tr('Import CSV'),
                       onPressed: _import,
                     ),
                   ]),
@@ -401,9 +408,9 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Appearance', glyph: Glyph.sparkle),
+                  CardHead(title: tr('Appearance'), glyph: Glyph.sparkle),
                   Semantics(
-                    label: 'Theme',
+                    label: tr('Theme'),
                     container: true,
                     child: Wrap(
                       spacing: 6,
@@ -431,8 +438,26 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Preferences', glyph: Glyph.settings),
-                  const FieldLabel('Currency'),
+                  CardHead(title: tr('Preferences'), glyph: Glyph.settings),
+                  FieldLabel(tr('Language')),
+                  KeyedSubtree(
+                    key: const Key('pref-language'),
+                    child: ChoiceField(
+                      value: _v.language,
+                      options: [
+                        Choice('auto', tr("Phone's language")),
+                        // Each language names itself.
+                        for (final (code, name) in kLanguages)
+                          Choice(code, name),
+                      ],
+                      onChanged: (code) async {
+                        await _v.setLanguage(code);
+                        widget.onChanged?.call();
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FieldLabel(tr('Currency')),
                   KeyedSubtree(
                     key: const Key('pref-currency'),
                     child: ChoiceField(
@@ -448,7 +473,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  hint('Changes the display only. Amounts stay as saved.'),
+                  hint(tr('Changes the display only. Amounts stay as saved.')),
                   const SizedBox(height: 4),
                   Material(
                     type: MaterialType.transparency,
@@ -456,7 +481,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       key: const Key('pref-haptics'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        'Haptics',
+                        tr('Haptics'),
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _v.haptics,
@@ -471,8 +496,8 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Reminders', glyph: Glyph.monthly),
-                  const FieldLabel('Show upcoming items this many days ahead'),
+                  CardHead(title: tr('Reminders'), glyph: Glyph.monthly),
+                  FieldLabel(tr('Show upcoming items this many days ahead')),
                   SizedBox(
                     width: 120,
                     child: TextField(
@@ -497,7 +522,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       row([
                         DuitfulButton(
                           key: const Key('btn-enable-notifications'),
-                          label: 'Allow notifications',
+                          label: tr('Allow notifications'),
                           look: ButtonLook.ghost,
                           onPressed: _allowNotif,
                         ),
@@ -507,9 +532,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         padding: const EdgeInsets.only(top: 10),
                         child: hint(
                           _notif!
-                              ? 'Notifications: on. Reminders arrive at 9am '
-                                    'on each due date.'
-                              : 'Notifications: off.',
+                              ? tr(
+                                  'Notifications: on. Reminders arrive at 9am '
+                                  'on each due date.',
+                                )
+                              : tr('Notifications: off.'),
                           key: const Key('notifications-status'),
                         ),
                       ),
@@ -522,15 +549,15 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'About', glyph: Glyph.wallet),
+                  CardHead(title: tr('About'), glyph: Glyph.wallet),
                   hint(_version, key: const Key('about-version')),
                   const SizedBox(height: 14),
-                  const CardHead(title: 'Contact'),
-                  hint('Bugs, ideas, help — I read every one.'),
+                  CardHead(title: tr('Contact')),
+                  hint(tr('Bugs, ideas, help — I read every one.')),
                   row([
                     DuitfulButton(
                       key: const Key('btn-email'),
-                      label: 'Email hello@duitful.app',
+                      label: tr('Email hello@duitful.app'),
                       onPressed: () => linkOpener(
                         Uri.parse(
                           'mailto:hello@duitful.app?subject=Duitful%20feedback',
@@ -539,7 +566,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     DuitfulButton(
                       key: const Key('btn-whatsapp'),
-                      label: 'WhatsApp',
+                      label: tr('WhatsApp'),
                       look: ButtonLook.ghost,
                       onPressed: () =>
                           linkOpener(Uri.parse('https://wa.me/60134932131')),
@@ -547,19 +574,22 @@ class _SettingsPageState extends State<SettingsPage> {
                   ]),
                   const SizedBox(height: 8),
                   hint(
-                    'Duitful is a product of Codyl Enterprise · +60 13-493 2131',
+                    tr(
+                      'Duitful is a product of Codyl Enterprise · '
+                      '+60 13-493 2131',
+                    ),
                   ),
                   const SizedBox(height: 14),
-                  const CardHead(title: 'Legal'),
+                  CardHead(title: tr('Legal')),
                   row([
                     DuitfulButton(
-                      label: 'Privacy policy',
+                      label: tr('Privacy policy'),
                       look: ButtonLook.ghost,
                       onPressed: () =>
                           linkOpener(Uri.parse('https://duitful.app/privacy/')),
                     ),
                     DuitfulButton(
-                      label: 'Terms of service',
+                      label: tr('Terms of service'),
                       look: ButtonLook.ghost,
                       onPressed: () =>
                           linkOpener(Uri.parse('https://duitful.app/terms/')),
@@ -573,10 +603,10 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CardHead(title: 'Danger zone', glyph: Glyph.close),
+                  CardHead(title: tr('Danger zone'), glyph: Glyph.close),
                   DuitfulButton(
                     key: const Key('btn-clear'),
-                    label: 'Clear all data',
+                    label: tr('Clear all data'),
                     look: ButtonLook.danger,
                     onPressed: _clear,
                   ),

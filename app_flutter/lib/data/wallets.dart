@@ -24,6 +24,7 @@ import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount;
 import 'state.dart';
 import 'web_tables.g.dart' show kWalletBrands;
+import '../i18n.dart';
 
 const kFreeWalletLimit = 3;
 const kWalletNameMax = 40;
@@ -229,7 +230,7 @@ List<WalletFlow> walletFlows(Json st, Json w, String today) {
           WalletFlow(
             date: date,
             amount: amount,
-            label: 'Adjusted to actual',
+            label: tr('Adjusted to actual'),
             kind: 'adjust',
             ref: jsString(m['id']),
             at: at,
@@ -434,7 +435,7 @@ WalletDetailView? walletDetail(Json st, String id, DateTime now) {
           deleteRef: f.deletable ? f.ref : null,
         ),
       (
-        label: 'Opening balance',
+        label: tr('Opening balance'),
         date: walletDay(jsString(w['openingDate']), now),
         amount: _rm(finiteOr0(w['opening'])),
         isIn: false,

@@ -24,6 +24,7 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
+import '../i18n.dart';
 
 typedef Say = void Function(String text, {SnackBarAction? action});
 
@@ -134,14 +135,14 @@ class _WalletsCardState extends State<WalletsCard> {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Wallets',
+                    tr('Wallets'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
               ),
               Semantics(
                 button: true,
-                label: 'Add a wallet',
+                label: tr('Add a wallet'),
                 excludeSemantics: true,
                 child: AddButton(
                   key: const Key('add-wallet'),
@@ -187,7 +188,7 @@ class _WalletsCardState extends State<WalletsCard> {
                 children: [
                   DuitfulButton(
                     key: const Key('wallet-move'),
-                    label: 'Move money',
+                    label: tr('Move money'),
                     look: ButtonLook.ghost,
                     onPressed: () => _move(''),
                   ),
@@ -335,13 +336,13 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
             children: [
               DuitfulButton(
                 key: const Key('wallet-detail-move'),
-                label: 'Move money',
+                label: tr('Move money'),
                 look: ButtonLook.ghost,
                 onPressed: () => Navigator.of(context).pop(_Next.move),
               ),
               DuitfulButton(
                 key: const Key('wallet-detail-adjust'),
-                label: 'Adjust to actual',
+                label: tr('Adjust to actual'),
                 look: ButtonLook.ghost,
                 onPressed: () => Navigator.of(context).pop(_Next.adjust),
               ),
@@ -367,7 +368,7 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
                 TextButton(
                   key: const Key('wallet-undo'),
                   onPressed: _undo,
-                  child: const Text('Undo'),
+                  child: Text(tr('Undo')),
                 ),
               ],
             ),
@@ -398,7 +399,7 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
                 if (r.deleteRef != null)
                   IconButton(
                     key: Key('wallet-flow-delete-${r.deleteRef}'),
-                    tooltip: 'Delete',
+                    tooltip: tr('Delete'),
                     icon: uiIcon(
                       c,
                       Glyph.close,
@@ -423,14 +424,14 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
           children: [
             DuitfulButton(
               key: const Key('wallet-detail-edit'),
-              label: 'Edit',
+              label: tr('Edit'),
               look: ButtonLook.ghost,
               onPressed: () => Navigator.of(context).pop(_Next.edit),
             ),
             const Spacer(),
             DuitfulButton(
               key: const Key('wallet-detail-done'),
-              label: 'Done',
+              label: tr('Done'),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
@@ -526,7 +527,7 @@ class _WalletSheetState extends State<WalletSheet> {
         widget.say(
           r.toast,
           action: SnackBarAction(
-            label: 'Undo',
+            label: tr('Undo'),
             onPressed: () {
               r.undo(_st);
               widget.onChanged();
@@ -582,11 +583,11 @@ class _WalletSheetState extends State<WalletSheet> {
             ),
           ),
         LabelledField(
-          label: 'Bank or e-wallet',
+          label: tr('Bank or e-wallet'),
           child: _ProviderField(value: _f.provider, onChanged: _pick),
         ),
         LabelledField(
-          label: 'Name',
+          label: tr('Name'),
           child: TextField(
             key: const Key('wallet-name'),
             controller: _name,
@@ -601,7 +602,7 @@ class _WalletSheetState extends State<WalletSheet> {
             style: DuitfulType.body(c, size: 15.2),
             decoration: fieldBox(c, error: _errors['name']).copyWith(
               counterText: '',
-              helperText: 'Change it if you like, e.g. Maybank savings.',
+              helperText: tr('Change it if you like, e.g. Maybank savings.'),
             ),
           ),
         ),
@@ -611,7 +612,7 @@ class _WalletSheetState extends State<WalletSheet> {
             child: TextButton(
               key: const Key('wallet-ask-bank'),
               onPressed: _askBank,
-              child: const Text('Ask us to add your bank'),
+              child: Text(tr('Ask us to add your bank')),
             ),
           ),
         LabelledField(
@@ -635,7 +636,9 @@ class _WalletSheetState extends State<WalletSheet> {
             },
             style: DuitfulType.body(c, size: 15.2),
             decoration: fieldBox(c, error: _errors['opening']).copyWith(
-              helperText: 'Entries from that day on add to it or take from it.',
+              helperText: tr(
+                'Entries from that day on add to it or take from it.',
+              ),
               helperMaxLines: 2,
             ),
           ),
@@ -643,18 +646,18 @@ class _WalletSheetState extends State<WalletSheet> {
         MoreToggle(
           key: const Key('wallet-more'),
           open: _more,
-          label: 'More',
+          label: tr('More'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more) ...[
           LabelledField(
-            label: 'Balance on',
+            label: tr('Balance on'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 PickerField(
                   key: const Key('wallet-date'),
-                  label: 'Balance on',
+                  label: tr('Balance on'),
                   text: dayLabel(_f.date),
                   onTap: _pickDate,
                 ),
@@ -674,7 +677,7 @@ class _WalletSheetState extends State<WalletSheet> {
             ),
           ),
           LabelledField(
-            label: 'Type',
+            label: tr('Type'),
             child: ChoiceField(
               key: const Key('wallet-type'),
               value: _f.type,
@@ -702,7 +705,7 @@ class _WalletSheetState extends State<WalletSheet> {
             const Spacer(),
             DuitfulButton(
               key: const Key('wallet-save'),
-              label: 'Save',
+              label: tr('Save'),
               onPressed: _save,
             ),
           ],
@@ -847,18 +850,18 @@ class _WalletMoveSheetState extends State<WalletMoveSheet> {
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('wallet-move-sheet'),
-      title: 'Move money',
+      title: tr('Move money'),
       closeKey: const Key('wallet-move-close'),
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
-            'Not counted as spending or income.',
+            tr('Not counted as spending or income.'),
             style: DuitfulType.label(c),
           ),
         ),
         LabelledField(
-          label: 'From',
+          label: tr('From'),
           child: ChoiceField(
             key: const Key('wallet-move-from'),
             value: _from,
@@ -870,7 +873,7 @@ class _WalletMoveSheetState extends State<WalletMoveSheet> {
           ),
         ),
         LabelledField(
-          label: 'To',
+          label: tr('To'),
           child: ChoiceField(
             key: const Key('wallet-move-to'),
             value: _to,
@@ -915,21 +918,21 @@ class _WalletMoveSheetState extends State<WalletMoveSheet> {
         MoreToggle(
           key: const Key('wallet-move-more'),
           open: _more,
-          label: 'More',
+          label: tr('More'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more) ...[
           LabelledField(
-            label: 'Date',
+            label: tr('Date'),
             child: PickerField(
               key: const Key('wallet-move-date'),
-              label: 'Date',
+              label: tr('Date'),
               text: dayLabel(_date),
               onTap: _pickDate,
             ),
           ),
           LabelledField(
-            label: 'Note',
+            label: tr('Note'),
             child: TextField(
               key: const Key('wallet-move-note'),
               controller: _note,
@@ -942,7 +945,7 @@ class _WalletMoveSheetState extends State<WalletMoveSheet> {
         const SizedBox(height: 6),
         DuitfulButton(
           key: const Key('wallet-move-save'),
-          label: 'Move',
+          label: tr('Move'),
           big: true,
           onPressed: _save,
         ),
@@ -1042,7 +1045,7 @@ class _WalletAdjustSheetState extends State<WalletAdjustSheet> {
           ),
         DuitfulButton(
           key: const Key('wallet-adjust-save'),
-          label: 'Adjust',
+          label: tr('Adjust'),
           big: true,
           onPressed: _save,
         ),

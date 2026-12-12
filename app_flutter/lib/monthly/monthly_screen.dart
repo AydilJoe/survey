@@ -20,6 +20,7 @@ import 'flow_edit_sheet.dart';
 import 'pools_card.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
+import '../i18n.dart';
 
 class MonthlyScreen extends StatefulWidget {
   const MonthlyScreen({
@@ -72,7 +73,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
     widget.say(
       done.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           done.undo(_st);
           widget.onChanged();
@@ -117,7 +118,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
         );
         if (saved && mounted) widget.onChanged();
       case 'split':
-        widget.say('Splitting bills comes next.');
+        widget.say(tr('Splitting bills comes next.'));
       case 'delete':
         final d = deleteFlowRow(_st, k, id);
         if (d == null) return;
@@ -125,7 +126,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
         widget.say(
           d.toast,
           action: SnackBarAction(
-            label: 'Undo',
+            label: tr('Undo'),
             onPressed: () {
               d.undo(_st);
               widget.onChanged();
@@ -144,8 +145,8 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
     return PageColumn(
       key: const Key('monthly-screen'),
       children: [
-        const TabTitle(
-          title: 'Monthly',
+        TabTitle(
+          title: tr('Monthly'),
           subtitle: "Money in and out, month by month",
         ),
         LedgerCard(
@@ -158,7 +159,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                 children: [
                   _NavButton(
                     key: const Key('month-prev'),
-                    label: 'Previous month',
+                    label: tr('Previous month'),
                     text: '‹',
                     onTap: () => widget.onMonth(shiftMonth(_m, -1)),
                   ),
@@ -172,7 +173,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                   ),
                   _NavButton(
                     key: const Key('month-next'),
-                    label: 'Next month',
+                    label: tr('Next month'),
                     text: '›',
                     onTap: () => widget.onMonth(shiftMonth(_m, 1)),
                   ),
@@ -182,7 +183,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                 const SizedBox(height: 10),
                 DuitfulButton(
                   key: const Key('copy-prev'),
-                  label: 'Copy from previous month',
+                  label: tr('Copy from previous month'),
                   onPressed: _copy,
                 ),
                 const SizedBox(height: 6),
@@ -334,7 +335,7 @@ class _CalendarCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Spending calendar',
+                    tr('Spending calendar'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
@@ -365,7 +366,10 @@ class _CalendarCard extends StatelessWidget {
           ...weeks,
           if (picked != null) _DayPanel(panel: calPanel(st, picked!, now)),
           const SizedBox(height: 6),
-          Text('Tap a day to see what you spent.', style: DuitfulType.label(c)),
+          Text(
+            tr('Tap a day to see what you spent.'),
+            style: DuitfulType.label(c),
+          ),
         ],
       ),
     );
@@ -485,7 +489,7 @@ class _DayPanel extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           if (panel.rows.isEmpty)
-            Text('No entries on this day.', style: DuitfulType.label(c)),
+            Text(tr('No entries on this day.'), style: DuitfulType.label(c)),
           for (final r in panel.rows)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
@@ -574,7 +578,7 @@ class _FlowCard extends StatelessWidget {
           Divider(color: c.line, height: 18),
           Row(
             children: [
-              Text('Total: ', style: DuitfulType.label(c)),
+              Text(tr('Total: '), style: DuitfulType.label(c)),
               Text(
                 flowTotal(st, kind, month),
                 key: Key('$name-total'),
@@ -667,7 +671,7 @@ class _FlowRowTile extends StatelessWidget {
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
-                        '✓ Paid',
+                        tr('✓ Paid'),
                         style: DuitfulType.label(
                           c,
                           size: 11.2,
@@ -697,21 +701,21 @@ class _FlowRowTile extends StatelessWidget {
             icon: moreIcon(c),
             onSelected: onAction,
             itemBuilder: (_) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 key: Key('row-edit'),
                 value: 'edit',
-                child: Text('Edit'),
+                child: Text(tr('Edit')),
               ),
               if (!income)
-                const PopupMenuItem(
+                PopupMenuItem(
                   key: Key('row-split'),
                   value: 'split',
-                  child: Text('Split this bill'),
+                  child: Text(tr('Split this bill')),
                 ),
               PopupMenuItem(
                 key: const Key('row-delete'),
                 value: 'delete',
-                child: Text('Delete', style: TextStyle(color: c.danger)),
+                child: Text(tr('Delete'), style: TextStyle(color: c.danger)),
               ),
             ],
           ),

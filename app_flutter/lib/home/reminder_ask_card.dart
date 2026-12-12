@@ -17,6 +17,7 @@ import '../widgets/bubbles.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
+import '../i18n.dart';
 
 enum _Phase { checking, offer, dates, blocked, closed }
 
@@ -96,7 +97,7 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
     final rows = reminderAskUndated(widget.state, widget.now);
     if (rows.isEmpty) {
       _finish();
-      widget.say('Reminders are on — 9am on each due date.');
+      widget.say(tr('Reminders are on — 9am on each due date.'));
       return;
     }
     setState(() {
@@ -110,7 +111,9 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
 
   void _no() {
     _finish();
-    widget.say('No reminders. You can turn them on in Settings → Reminders.');
+    widget.say(
+      tr('No reminders. You can turn them on in Settings → Reminders.'),
+    );
   }
 
   void _saveDays() {
@@ -174,13 +177,13 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
             actions([
               DuitfulButton(
                 key: const Key('reminder-ask-yes'),
-                label: 'Turn on reminders',
+                label: tr('Turn on reminders'),
                 busy: _busy,
                 onPressed: _yes,
               ),
               DuitfulButton(
                 key: const Key('reminder-ask-no'),
-                label: 'Not now',
+                label: tr('Not now'),
                 look: ButtonLook.ghost,
                 onPressed: _no,
               ),
@@ -216,7 +219,7 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
                             LengthLimitingTextInputFormatter(2),
                           ],
                           style: DuitfulType.body(c, size: 15.2),
-                          decoration: fieldBox(c, hint: 'Day'),
+                          decoration: fieldBox(c, hint: tr('Day')),
                         ),
                       ),
                     ),
@@ -226,12 +229,12 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
             actions([
               DuitfulButton(
                 key: const Key('reminder-ask-save'),
-                label: 'Save due dates',
+                label: tr('Save due dates'),
                 onPressed: _saveDays,
               ),
               DuitfulButton(
                 key: const Key('reminder-ask-later'),
-                label: 'Later',
+                label: tr('Later'),
                 look: ButtonLook.ghost,
                 onPressed: _finish,
               ),
@@ -246,7 +249,7 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
             actions([
               DuitfulButton(
                 key: const Key('reminder-ask-ok'),
-                label: 'OK',
+                label: tr('OK'),
                 look: ButtonLook.ghost,
                 onPressed: _finish,
               ),

@@ -21,6 +21,7 @@ import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'entry_edit_sheet.dart';
 import '../widgets/tab_bits.dart';
+import '../i18n.dart';
 
 class AllEntriesPage extends StatefulWidget {
   const AllEntriesPage({
@@ -96,7 +97,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
     _say(
       done.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           done.undo(_raw);
           _changed();
@@ -110,7 +111,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
       case 'edit':
         _edit(row.id);
       case 'split':
-        _say('Splitting bills comes next.');
+        _say(tr('Splitting bills comes next.'));
       case 'delete':
         _delete(row.id);
     }
@@ -128,7 +129,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
     );
     return SubPage(
       key: const Key('all-entries'),
-      title: 'All entries',
+      title: tr('All entries'),
       children: [
         LedgerCard(
           child: Column(
@@ -138,14 +139,14 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
                 children: [
                   Expanded(
                     child: _Stat(
-                      label: 'This month',
+                      label: tr('This month'),
                       value: v.monthTotal,
                       valueKey: const Key('entries-month-total'),
                     ),
                   ),
                   Expanded(
                     child: _Stat(
-                      label: 'Entries',
+                      label: tr('Entries'),
                       value: '${v.monthCount}',
                       valueKey: const Key('entries-month-count'),
                     ),
@@ -155,7 +156,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
               const SizedBox(height: 14),
               if (v.walletFilter.isNotEmpty)
                 LabelledField(
-                  label: 'Wallet',
+                  label: tr('Wallet'),
                   child: ChoiceField(
                     key: const Key('entries-wallet'),
                     value: v.wallet,
@@ -211,7 +212,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
     textInputAction: TextInputAction.search,
     style: DuitfulType.body(c, size: 15.2),
     onChanged: (_) => setState(() => _limit = kEntriesPage),
-    decoration: fieldBox(c, hint: 'Filter entries…').copyWith(
+    decoration: fieldBox(c, hint: tr('Filter entries…')).copyWith(
       prefixIcon: uiIcon(
         c,
         Glyph.search,
@@ -223,7 +224,7 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
           ? null
           : IconButton(
               key: const Key('entries-filter-clear'),
-              tooltip: 'Clear search',
+              tooltip: tr('Clear search'),
               icon: uiIcon(
                 c,
                 Glyph.close,
@@ -352,21 +353,21 @@ class _EntryTile extends StatelessWidget {
             icon: moreIcon(c),
             onSelected: onAction,
             itemBuilder: (_) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 key: Key('entry-edit'),
                 value: 'edit',
-                child: Text('Edit'),
+                child: Text(tr('Edit')),
               ),
               if (row.canSplit)
-                const PopupMenuItem(
+                PopupMenuItem(
                   key: Key('entry-split'),
                   value: 'split',
-                  child: Text('Split this bill'),
+                  child: Text(tr('Split this bill')),
                 ),
               PopupMenuItem(
                 key: const Key('entry-delete'),
                 value: 'delete',
-                child: Text('Delete', style: TextStyle(color: c.danger)),
+                child: Text(tr('Delete'), style: TextStyle(color: c.danger)),
               ),
             ],
           ),
@@ -456,10 +457,10 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         children: [
-          Text('No entries yet', style: DuitfulType.title(c)),
+          Text(tr('No entries yet'), style: DuitfulType.title(c)),
           const SizedBox(height: 4),
           Text(
-            'Log a spend to see it here.',
+            tr('Log a spend to see it here.'),
             textAlign: TextAlign.center,
             style: DuitfulType.label(c),
           ),
@@ -467,7 +468,7 @@ class _Empty extends StatelessWidget {
             const SizedBox(height: 10),
             DuitfulButton(
               key: const Key('entries-empty-add'),
-              label: 'Add an entry',
+              label: tr('Add an entry'),
               onPressed: onAdd!,
             ),
           ],
@@ -498,7 +499,7 @@ class _NoMatch extends StatelessWidget {
           if (onClear != null)
             LinkButton(
               key: const Key('entries-no-match-clear'),
-              label: 'Clear search',
+              label: tr('Clear search'),
               onTap: onClear!,
             ),
         ],

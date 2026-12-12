@@ -8,6 +8,7 @@ import '../widgets/glyphs.dart';
 import 'balance_hero.dart';
 import 'today_card.dart';
 import 'upcoming_card.dart';
+import '../i18n.dart';
 
 /// The glance Home: no forms, just where you stand. Balance, Today,
 /// Upcoming, in the web app's order.
@@ -110,7 +111,7 @@ class AppHeader extends StatelessWidget {
                     Semantics(
                       header: true,
                       child: Text(
-                        'Duitful',
+                        tr('Duitful'),
                         style: DuitfulType.label(
                           c,
                           size: 13,
@@ -142,7 +143,7 @@ class AppHeader extends StatelessWidget {
           if (onMenu != null)
             IconButton(
               key: const Key('btn-menu'),
-              tooltip: 'Menu',
+              tooltip: tr('Menu'),
               onPressed: onMenu,
               style: IconButton.styleFrom(
                 minimumSize: const Size(46, 46),
@@ -180,7 +181,7 @@ class AppHeader extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Duitful',
+                    tr('Duitful'),
                     style: DuitfulType.wordmark(c).copyWith(height: 1.2),
                   ),
                 ),
@@ -196,7 +197,7 @@ class AppHeader extends StatelessWidget {
           if (onMenu != null)
             IconButton(
               key: const Key('btn-menu'),
-              tooltip: 'Menu',
+              tooltip: tr('Menu'),
               onPressed: onMenu,
               style: IconButton.styleFrom(
                 minimumSize: const Size(44, 44),

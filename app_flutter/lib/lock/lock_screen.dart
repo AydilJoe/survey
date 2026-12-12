@@ -14,6 +14,7 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import 'restore.dart';
+import '../i18n.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key, required this.vault});
@@ -138,7 +139,7 @@ class _LockScreenState extends State<LockScreen> {
     if (!await duitfulConfirm(
       context,
       'Reset will permanently delete all encrypted data. Continue?',
-      ok: 'Reset',
+      ok: tr('Reset'),
       danger: true,
     )) {
       return;
@@ -147,7 +148,7 @@ class _LockScreenState extends State<LockScreen> {
     if (!await duitfulConfirm(
       context,
       'Really sure? This cannot be undone.',
-      ok: 'Delete everything',
+      ok: tr('Delete everything'),
       danger: true,
     )) {
       return;
@@ -180,8 +181,10 @@ class _LockScreenState extends State<LockScreen> {
                   if (!splash) const SizedBox(height: 18),
                   if (v.movedFromOldApp && v.mode == LockMode.unlock) ...[
                     Text(
-                      'Your Duitful data from the previous version is here. '
-                      'Unlock it with the same passcode.',
+                      tr(
+                        'Your Duitful data from the previous version is here. '
+                        'Unlock it with the same passcode.',
+                      ),
                       key: const Key('lock-moved'),
                       textAlign: TextAlign.center,
                       style: DuitfulType.body(c, size: 14.4),
@@ -193,7 +196,7 @@ class _LockScreenState extends State<LockScreen> {
                     const SizedBox(height: 10),
                     DuitfulButton(
                       key: const Key('lock-biometric'),
-                      label: 'Unlock with fingerprint / face',
+                      label: tr('Unlock with fingerprint / face'),
                       look: ButtonLook.ghost,
                       icon: const Icon(Icons.fingerprint),
                       onPressed: () => v.biometricUnlock(),
@@ -213,7 +216,7 @@ class _LockScreenState extends State<LockScreen> {
                       const SizedBox(height: 8),
                       DuitfulButton(
                         key: const Key('start-passcode'),
-                        label: 'Set a passcode',
+                        label: tr('Set a passcode'),
                         look: ButtonLook.ghost,
                         big: true,
                         onPressed: () {
@@ -229,7 +232,7 @@ class _LockScreenState extends State<LockScreen> {
                     const SizedBox(height: 10),
                     DuitfulButton(
                       key: const Key('restore-csv'),
-                      label: 'Restore from a CSV file',
+                      label: tr('Restore from a CSV file'),
                       look: ButtonLook.ghost,
                       icon: const Icon(Icons.description_outlined),
                       busy: _restoreBusy,
@@ -254,7 +257,7 @@ class _LockScreenState extends State<LockScreen> {
                       key: const Key('lock-forgot'),
                       onPressed: _forgot,
                       child: Text(
-                        'Forgot passcode? Reset and wipe data',
+                        tr('Forgot passcode? Reset and wipe data'),
                         style: DuitfulType.label(c, size: 13.1),
                       ),
                     ),
@@ -279,7 +282,7 @@ class _LockScreenState extends State<LockScreen> {
       key: const Key('lock-input'),
       controller: _pass,
       focusNode: _passFocus,
-      label: 'Passcode',
+      label: tr('Passcode'),
       hint: setup ? 'New passcode (min 4 digits)' : 'Passcode',
       autofocus: v.mode == LockMode.unlock,
       onSubmitted: setup ? null : (_) => _submit(),
@@ -289,8 +292,8 @@ class _LockScreenState extends State<LockScreen> {
       PasscodeField(
         key: const Key('lock-confirm'),
         controller: _confirm,
-        label: 'Confirm passcode',
-        hint: 'Confirm',
+        label: tr('Confirm passcode'),
+        hint: tr('Confirm'),
         onSubmitted: (_) => _submit(),
       ),
     ],
@@ -337,7 +340,7 @@ class _Brand extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Duitful',
+            tr('Duitful'),
             style: DuitfulType.wordmark(c).copyWith(fontSize: 21.6),
           ),
         ],
@@ -406,7 +409,7 @@ class _Welcome extends StatelessWidget {
       key: const Key('lock-welcome'),
       children: [
         Text(
-          'Your money, private to this phone.',
+          tr('Your money, private to this phone.'),
           textAlign: TextAlign.center,
           style: DuitfulType.body(
             c,

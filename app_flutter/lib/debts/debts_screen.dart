@@ -29,6 +29,7 @@ import '../widgets/tab_bits.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/glyphs.dart';
 import '../data/glance.dart' show debtGlanceMeta;
+import '../i18n.dart';
 
 class DebtsScreen extends StatefulWidget {
   const DebtsScreen({
@@ -111,7 +112,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
     widget.say(
       d.toast,
       action: SnackBarAction(
-        label: 'Undo',
+        label: tr('Undo'),
         onPressed: () {
           d.undo(_st);
           widget.onChanged();
@@ -150,7 +151,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
       action: r.count == 0
           ? null
           : SnackBarAction(
-              label: 'Undo',
+              label: tr('Undo'),
               onPressed: () {
                 r.undo(_st);
                 widget.onChanged();
@@ -183,15 +184,12 @@ class _DebtsScreenState extends State<DebtsScreen> {
     return PageColumn(
       key: const Key('debts-screen'),
       children: [
-        const TabTitle(
-          title: 'Debts',
-          subtitle: "What you owe, and the way out",
-        ),
+        TabTitle(title: tr('Debts'), subtitle: "What you owe, and the way out"),
         if (summary.count > 0)
           SummaryCard(
             key: const Key('debts-summary'),
             glyph: Glyph.debts,
-            label: 'Total debt',
+            label: tr('Total debt'),
             figure: summary.total,
             sub: debtGlanceMeta(widget.state, widget.now),
           ),
@@ -206,14 +204,14 @@ class _DebtsScreenState extends State<DebtsScreen> {
                     child: Semantics(
                       header: true,
                       child: Text(
-                        'Outstanding debts',
+                        tr('Outstanding debts'),
                         style: DuitfulType.title(c).copyWith(fontSize: 17),
                       ),
                     ),
                   ),
                   Semantics(
                     button: true,
-                    label: 'Add a debt',
+                    label: tr('Add a debt'),
                     excludeSemantics: true,
                     child: AddButton(
                       key: const Key('add-debt'),
@@ -268,7 +266,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    'Payoff plan',
+                    tr('Payoff plan'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
@@ -306,9 +304,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
             decoration: InputDecoration(
               hintText: '0.00',
               isDense: true,
-              helperText:
-                  'On top of minimums, directed by your chosen payoff '
-                  'strategy.',
+              helperText: tr(
+                'On top of minimums, directed by your chosen payoff '
+                'strategy.',
+              ),
               helperMaxLines: 2,
               border: OutlineInputBorder(borderRadius: DuitfulRadii.mdAll),
             ),
@@ -319,7 +318,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
             children: [
               Expanded(
                 child: _Stat(
-                  label: 'Debt-free in',
+                  label: tr('Debt-free in'),
                   value: p.months,
                   valueKey: const Key('stat-months'),
                 ),
@@ -422,7 +421,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           Semantics(
             header: true,
             child: Text(
-              'When each debt is cleared',
+              tr('When each debt is cleared'),
               style: DuitfulType.title(c).copyWith(fontSize: 17),
             ),
           ),
@@ -500,7 +499,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Got a bonus or lump sum?',
+                      tr('Got a bonus or lump sum?'),
                       style: DuitfulType.body(
                         c,
                         size: 15,
@@ -580,7 +579,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
                           ),
                           if (r.best)
                             Text(
-                              'Best',
+                              tr('Best'),
                               style: DuitfulType.label(
                                 c,
                                 weight: FontWeight.w600,
@@ -913,7 +912,7 @@ class _DebtRowTile extends StatelessWidget {
                     minimumSize: const Size(44, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
-                  child: const Text('Pay'),
+                  child: Text(tr('Pay')),
                 ),
               ),
               PopupMenuButton<String>(
@@ -922,15 +921,18 @@ class _DebtRowTile extends StatelessWidget {
                 icon: moreIcon(c),
                 onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     key: Key('debt-edit'),
                     value: 'edit',
-                    child: Text('Edit'),
+                    child: Text(tr('Edit')),
                   ),
                   PopupMenuItem(
                     key: const Key('debt-delete'),
                     value: 'delete',
-                    child: Text('Delete', style: TextStyle(color: c.danger)),
+                    child: Text(
+                      tr('Delete'),
+                      style: TextStyle(color: c.danger),
+                    ),
                   ),
                 ],
               ),

@@ -7,6 +7,7 @@ import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart' show LinkButton;
+import '../i18n.dart';
 
 /// Today, at a glance (`#today-card`): what was logged today and its total.
 class TodayCard extends StatelessWidget {
@@ -27,7 +28,7 @@ class TodayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CardHead(
-            title: 'Today',
+            title: tr('Today'),
             trailing: entries.isEmpty
                 ? null
                 : Text(
@@ -41,7 +42,7 @@ class TodayCard extends StatelessWidget {
           ),
           if (entries.isEmpty)
             Text(
-              'Nothing logged today.',
+              tr('Nothing logged today.'),
               style: DuitfulType.label(c, size: 14.4),
             )
           else ...[
@@ -66,7 +67,7 @@ class TodayCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: LinkButton(
                   key: const Key('today-all-entries'),
-                  label: 'All entries',
+                  label: tr('All entries'),
                   onTap: onAllEntries!,
                 ),
               ),

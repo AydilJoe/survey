@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../haptics.dart';
+import '../i18n.dart';
 import '../money.dart';
 import '../reminders/reminder_sync.dart';
 import 'biometric.dart';
@@ -49,6 +50,7 @@ const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
 const kThemeKey = 'duitful.theme';
 const kHapticsOffKey = 'duitful.hapticsOff';
+const kLangKey = 'duitful.lang';
 
 /// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
 /// kacang and Riso are light themes of their own; Classic is the original
@@ -343,7 +345,24 @@ class VaultController extends ChangeNotifier {
     theme = ThemeChoice.parse(await store.get(kThemeKey));
     haptics = await store.get(kHapticsOffKey) != '1';
     hapticsOn = haptics;
+    language = await store.get(kLangKey) ?? 'auto';
+    await setAppLanguage(resolveLang(language, deviceLanguage()));
     notifyListeners();
+  }
+
+  /// Settings → Language: 'auto' (the phone's) or a code; device-only,
+  /// like the web's `duitful.lang`.
+  String language = 'auto';
+
+  /// The phone's language code; replaced in tests.
+  String Function() deviceLanguage = () =>
+      PlatformDispatcher.instance.locale.languageCode;
+
+  Future<void> setLanguage(String pref) async {
+    language = pref;
+    await setAppLanguage(resolveLang(pref, deviceLanguage()));
+    notifyListeners();
+    await store.set(kLangKey, pref);
   }
 
   /// Settings → Haptics (device-only, the web's `duitful.hapticsOff`).

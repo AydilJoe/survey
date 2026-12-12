@@ -18,6 +18,7 @@ import 'js.dart';
 import 'monthly.dart' show dayTitle;
 import 'pools.dart' show poolLimit;
 import 'state.dart';
+import '../i18n.dart';
 
 /// One of the app's features: where it lives and the words (English and
 /// Malay) that find it. [target] says what a tap does in this app; null
@@ -960,7 +961,7 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
           SearchGroup('', [
             SearchRow(
               main: 'Add ${_rm(n)} as a spend',
-              sub: 'Opens Add entry with the amount filled in',
+              sub: tr('Opens Add entry with the amount filled in'),
               act: SearchAddSpend(n),
             ),
           ]),

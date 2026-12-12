@@ -16,6 +16,7 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import 'sheet_parts.dart';
+import '../i18n.dart';
 
 /// How the sheet closed.
 sealed class MoneyOutOutcome {
@@ -338,7 +339,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
       ),
     ];
     return Semantics(
-      label: 'Money out type',
+      label: tr('Money out type'),
       container: true,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -407,7 +408,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
   Widget _recent(DuitfulColors c, List<RecentChip> chips) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const FieldLabel('Recent'),
+      FieldLabel(tr('Recent')),
       Wrap(
         spacing: 6.4,
         runSpacing: 6.4,
@@ -486,10 +487,10 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LabelledField(
-          label: 'Date',
+          label: tr('Date'),
           child: PickerField(
             key: const Key('money-out-date'),
-            label: 'Date',
+            label: tr('Date'),
             text: dayLabel(_date),
             onTap: _pickDate,
           ),
@@ -509,17 +510,17 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
           ),
         if (_type == MoneyOutType.expense)
           LabelledField(
-            label: 'Category',
+            label: tr('Category'),
             child: CategoryField(
               fieldKey: const Key('money-out-category'),
               controller: _category,
               options: moneyOutCategories(_st),
-              decoration: fieldBox(c, hint: 'Food, Transport…'),
+              decoration: fieldBox(c, hint: tr('Food, Transport…')),
             ),
           ),
         if (moneyOutShowsCards(_st, _type))
           LabelledField(
-            label: 'Paid with',
+            label: tr('Paid with'),
             child: ChoiceField(
               key: const Key('money-out-card'),
               value: _card,
@@ -529,7 +530,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
           ),
         if (moneyOutShowsWallets(_st))
           LabelledField(
-            label: 'Wallet',
+            label: tr('Wallet'),
             child: ChoiceField(
               key: const Key('money-out-wallet'),
               value: _wallet,
@@ -539,7 +540,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
           ),
         if (moneyOutShowsPools(_st, _type))
           LabelledField(
-            label: 'Budget pool',
+            label: tr('Budget pool'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -568,13 +569,13 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
             ),
           ),
         LabelledField(
-          label: 'Note (optional)',
+          label: tr('Note (optional)'),
           child: TextField(
             key: const Key('money-out-note'),
             controller: _note,
             textCapitalization: TextCapitalization.sentences,
             style: DuitfulType.body(c, size: 15.2),
-            decoration: fieldBox(c, hint: 'Lunch at mamak'),
+            decoration: fieldBox(c, hint: tr('Lunch at mamak')),
           ),
         ),
       ],

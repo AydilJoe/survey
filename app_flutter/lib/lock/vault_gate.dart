@@ -14,6 +14,7 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'lock_screen.dart';
 import 'restore.dart';
+import '../i18n.dart';
 
 class VaultGate extends StatefulWidget {
   const VaultGate({super.key, required this.vault, this.now});
@@ -66,21 +67,21 @@ class _VaultGateState extends State<VaultGate> {
               borderRadius: DuitfulRadii.mdAll,
             ),
             title: Text(
-              'Unlock with your fingerprint?',
+              tr('Unlock with your fingerprint?'),
               style: DuitfulType.title(c).copyWith(fontSize: 19),
             ),
             content: Text(
-              'Skip the passcode next time. Your passcode still works.',
+              tr('Skip the passcode next time. Your passcode still works.'),
               style: DuitfulType.label(c, size: 14.4),
             ),
             actions: [
               DuitfulButton(
-                label: 'Not now',
+                label: tr('Not now'),
                 look: ButtonLook.ghost,
                 onPressed: () => Navigator.of(ctx).pop(false),
               ),
               DuitfulButton(
-                label: 'Enable fingerprint unlock',
+                label: tr('Enable fingerprint unlock'),
                 onPressed: () => Navigator.of(ctx).pop(true),
               ),
             ],

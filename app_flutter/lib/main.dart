@@ -10,6 +10,7 @@ import 'data/biometric.dart';
 import 'data/legacy.dart';
 import 'data/local_store.dart';
 import 'data/vault.dart';
+import 'i18n.dart';
 import 'lock/vault_gate.dart';
 import 'reminders/reminder_sync.dart';
 import 'theme/theme.dart';
@@ -94,7 +95,7 @@ class DuitfulApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: vault,
       builder: (context, home) => MaterialApp(
-        title: 'Duitful',
+        title: tr('Duitful'),
         debugShowCheckedModeBanner: false,
         theme: buildDuitfulTheme(
           Brightness.light,
@@ -119,7 +120,8 @@ class DuitfulApp extends StatelessWidget {
           ThemeChoice.dark => ThemeMode.dark,
           ThemeChoice.system || ThemeChoice.classic => themeMode,
         },
-        home: home,
+        // A new language rebuilds every screen below.
+        home: KeyedSubtree(key: ValueKey(appLang), child: home!),
       ),
       child: VaultGate(vault: vault, now: now),
     );

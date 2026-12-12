@@ -12,6 +12,7 @@ import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// How the sheet closed.
 enum EntryEditOutcome {
@@ -108,7 +109,7 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
     final fx = entryFxHint(_entry);
     return SheetFrame(
       key: const Key('entry-edit-sheet'),
-      title: 'Edit entry',
+      title: tr('Edit entry'),
       closeKey: const Key('entry-edit-close'),
       children: [
         Padding(
@@ -141,26 +142,26 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
           ),
         const SizedBox(height: 9.6),
         LabelledField(
-          label: 'Date',
+          label: tr('Date'),
           child: PickerField(
             key: const Key('entry-edit-date'),
-            label: 'Date',
+            label: tr('Date'),
             text: dayLabel(_date),
             onTap: _pickDate,
           ),
         ),
         if (entryHasCategory(_entry))
           LabelledField(
-            label: 'Category',
+            label: tr('Category'),
             child: CategoryField(
               fieldKey: const Key('entry-edit-category'),
               controller: _category,
               options: moneyOutCategories(_st),
-              decoration: fieldBox(c, hint: 'Food, Transport…'),
+              decoration: fieldBox(c, hint: tr('Food, Transport…')),
             ),
           ),
         LabelledField(
-          label: 'Note',
+          label: tr('Note'),
           child: TextField(
             key: const Key('entry-edit-note'),
             controller: _note,
@@ -168,12 +169,12 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(),
             style: DuitfulType.body(c, size: 15.2),
-            decoration: fieldBox(c, hint: 'Optional'),
+            decoration: fieldBox(c, hint: tr('Optional')),
           ),
         ),
         if (entryShowsWallet(_st))
           LabelledField(
-            label: 'Wallet',
+            label: tr('Wallet'),
             child: ChoiceField(
               key: const Key('entry-edit-wallet'),
               value: _wallet,
@@ -187,14 +188,14 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('entry-edit-save'),
-          label: 'Save',
+          label: tr('Save'),
           big: true,
           onPressed: _save,
         ),
         const SizedBox(height: 8),
         DuitfulButton(
           key: const Key('entry-edit-delete'),
-          label: 'Delete entry',
+          label: tr('Delete entry'),
           look: ButtonLook.danger,
           onPressed: () => Navigator.of(context).pop(EntryEditOutcome.delete),
         ),

@@ -14,6 +14,7 @@ import '../data/tier.dart' show isPro;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// Resolves with the saved pool's id (the vault is already changed), or
 /// null. [name] fills a new pool's name (the "Start with" chips).
@@ -149,9 +150,14 @@ class _PoolSheetState extends State<PoolSheet> {
               style: DuitfulType.label(c, color: c.warn),
             ),
           ),
-        _text('name', 'Pool name', hint: 'e.g. Shopping', autofocus: !_editing),
+        _text(
+          'name',
+          'Pool name',
+          hint: tr('e.g. Shopping'),
+          autofocus: !_editing,
+        ),
         _text('limit', 'Monthly limit ($cur)', money: true),
-        FieldLabel('Color'),
+        FieldLabel(tr('Color')),
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Wrap(
@@ -171,13 +177,13 @@ class _PoolSheetState extends State<PoolSheet> {
         MoreToggle(
           key: const Key('pool-more'),
           open: _more,
-          label: 'More',
+          label: tr('More'),
           onTap: () => setState(() => _more = !_more),
         ),
         if (_more) ...[
           SwitchRow(
             key: const Key('pool-rollover'),
-            label: 'Roll over unspent next month',
+            label: tr('Roll over unspent next month'),
             value: _f.rollover,
             onChanged: (v) => setState(() => _f.rollover = v),
           ),
@@ -191,7 +197,7 @@ class _PoolSheetState extends State<PoolSheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('pool-save'),
-          label: 'Save pool',
+          label: tr('Save pool'),
           big: true,
           onPressed: _save,
         ),

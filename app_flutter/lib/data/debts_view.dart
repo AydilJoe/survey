@@ -22,6 +22,7 @@ import 'monthly.dart' show jsToFixed;
 import 'payoff.dart';
 import 'state.dart';
 import '../money.dart';
+import '../i18n.dart';
 
 String _money(double x) => formatRm(toSen(x));
 
@@ -387,10 +388,10 @@ DebtsSummary debtsSummary(Json st) {
 }
 
 /// The empty list's words.
-const kDebtsEmpty = (
-  title: 'No debts yet',
-  body: 'Add one to see your debt-free date.',
-  action: 'Add a debt',
+({String title, String body, String action}) get kDebtsEmpty => (
+  title: tr('No debts yet'),
+  body: tr('Add one to see your debt-free date.'),
+  action: tr('Add a debt'),
 );
 
 /// A line with one bold run: "Anything extra goes to **Visa** first …".
@@ -654,7 +655,7 @@ WindfallView? windfallView(Json st, double lump) {
   final strat = normalizePayoffStrategy(st['payoffStrategy']);
   final res = simulateWindfall(debts, numOf(st['extraMonthly']), lump, strat);
   if (res.options.isEmpty) {
-    return const WindfallView(hint: 'Check your monthly minimums first.');
+    return WindfallView(hint: tr('Check your monthly minimums first.'));
   }
   return WindfallView(
     rows: [

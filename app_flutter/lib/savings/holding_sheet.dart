@@ -13,6 +13,7 @@ import '../data/tier.dart' show isPro;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../i18n.dart';
 
 /// Resolves with the toast after an add ('' after an edit), or null.
 Future<String?> showHoldingSheet(
@@ -167,12 +168,12 @@ class _HoldingSheetState extends State<HoldingSheet> {
         _text(
           'name',
           'Name',
-          hint: 'e.g. ASB or EPF',
+          hint: tr('e.g. ASB or EPF'),
           autofocus: !_editing,
           money: false,
         ),
         LabelledField(
-          label: 'Account type',
+          label: tr('Account type'),
           child: ChoiceField(
             key: const Key('holding-account'),
             value: _account,
@@ -208,7 +209,7 @@ class _HoldingSheetState extends State<HoldingSheet> {
             MoreToggle(
               key: const Key('holding-more'),
               open: _more,
-              label: 'More',
+              label: tr('More'),
               onTap: () => setState(() => _more = !_more),
             ),
             if (_more)
@@ -222,7 +223,7 @@ class _HoldingSheetState extends State<HoldingSheet> {
         if (_editing && zakatSurfaceOn(_st))
           SwitchRow(
             key: const Key('holding-zakatable'),
-            label: 'Counts towards my zakat base',
+            label: tr('Counts towards my zakat base'),
             value: _zakatable,
             onChanged: (v) => setState(() => _zakatable = v),
           ),
@@ -230,8 +231,10 @@ class _HoldingSheetState extends State<HoldingSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(
-              'Editing these numbers values it again for today. It records '
-              'no top-up — use Top up when money actually moved.',
+              tr(
+                'Editing these numbers values it again for today. It records '
+                'no top-up — use Top up when money actually moved.',
+              ),
               key: const Key('holding-edit-hint'),
               style: DuitfulType.label(c, size: 12.5),
             ),
@@ -264,7 +267,7 @@ class _HoldingSheetState extends State<HoldingSheet> {
           ),
         );
     return Semantics(
-      label: 'Holding type',
+      label: tr('Holding type'),
       child: Wrap(
         spacing: 8,
         children: [
