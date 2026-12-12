@@ -1,0 +1,612 @@
+/// The vault on this phone: lock, unlock, first open, save, relock. Mirrors
+/// the web app's handleUnlock / handleSetup / save / relock / rekeyVault and
+/// the lock screen's modes (script.js "lock screen").
+library;
+
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+
+import '../backup/cloud_backup.dart' show CloudBackup;
+import '../haptics.dart';
+import '../i18n.dart';
+import '../money.dart';
+import '../reminders/reminder_sync.dart';
+import 'biometric.dart';
+import 'coerce.dart';
+import 'csv.dart';
+import 'legacy.dart';
+import 'local_store.dart';
+import 'state.dart';
+import 'vault_crypto.dart';
+
+export 'vault_crypto.dart' show kOpenPasscode;
+
+/// What the lock screen shows.
+enum LockMode {
+  /// Reading the store.
+  loading,
+
+  /// No vault yet: Get started / Set a passcode.
+  setup,
+
+  /// A vault with a passcode.
+  unlock,
+
+  /// A vault without a passcode opening itself (the splash).
+  opening,
+
+  /// Unlocked: the app.
+  open,
+}
+
+typedef KeyDeriver = Future<VaultKey> Function(String passcode, String salt);
+
+/// The web app's words, so translations line up later.
+const kOpenRefused = "0000 can't be a passcode. Pick another, or skip it.";
+const kNumbersOnly = 'Numbers only';
+const kMinDigits = 'Min 4 digits';
+const kNoMatch = "Passcodes don't match";
+const kWrongPasscode = 'Incorrect passcode';
+const kThemeKey = 'duitful.theme';
+const kHapticsOffKey = 'duitful.hapticsOff';
+const kLangKey = 'duitful.lang';
+
+/// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
+/// kacang and Riso are light themes of their own; Classic is the original
+/// Duitful look and follows the phone's light / dark.
+enum ThemeChoice {
+  system('System'),
+  light('Light'),
+  dark('Dark'),
+  aisKacang('Ais kacang'),
+  riso('Riso'),
+  classic('Classic');
+
+  const ThemeChoice(this.label);
+  final String label;
+
+  /// The web's Pastel and Ocean became Ais kacang and Riso in 2.0.
+  static ThemeChoice parse(String? v) => switch (v) {
+    'pastel' => aisKacang,
+    'ocean' => riso,
+    _ => values.firstWhere((t) => t.name == v, orElse: () => system),
+  };
+}
+
+const kNotCsv = "That file isn't a Duitful CSV export.";
+
+/// Where a vault on the start screen came back from: the app says welcome
+/// back once (showRestoreCelebration), then clears it.
+class Restored {
+  const Restored(this.from, {this.legacyCards = false});
+
+  /// "csv" (later "icloud" and "drive").
+  final String from;
+
+  /// The CSV predates the card columns: its card spends count as cash.
+  final bool legacyCards;
+}
+
+/// Backgrounded for longer than this locks again (AUTO_LOCK_MS).
+const Duration kAutoLockAfter = Duration(seconds: 10);
+
+class VaultController extends ChangeNotifier {
+  VaultController({
+    required this.store,
+    this.biometric = const NoBiometricGate(),
+    KeyDeriver? derive,
+    DateTime Function()? clock,
+    this.random,
+    this.legacy,
+  }) : _derive = derive ?? VaultKey.derive,
+       _clock = clock ?? DateTime.now;
+
+  /// Already open, for tests and previews: nothing is written.
+  VaultController.unlocked(DuitfulState s, {DateTime Function()? clock})
+    : store = MemoryLocalStore(),
+      biometric = const NoBiometricGate(),
+      _derive = VaultKey.derive,
+      _clock = clock ?? DateTime.now,
+      random = null,
+      legacy = null,
+      _readOnly = true {
+    state = s;
+    mode = LockMode.open;
+  }
+
+  final LocalStore store;
+  final BiometricGate biometric;
+  final KeyDeriver _derive;
+  final DateTime Function() _clock;
+
+  /// Salts, IVs and ids; a seeded one in tests.
+  final Random? random;
+
+  /// Brings the Capacitor app's vault over on a start with none.
+  final LegacyMover? legacy;
+
+  /// The vault on this start came over from the previous version.
+  bool movedFromOldApp = false;
+  bool _readOnly = false;
+
+  LockMode mode = LockMode.loading;
+  DuitfulState state = DuitfulState.empty();
+  VaultKey? _key;
+
+  /// The vault opens without a passcode.
+  bool isOpenVault = false;
+
+  /// Fingerprint / face unlock is on for this vault.
+  bool biometricOn = false;
+
+  /// First open: they chose "Set a passcode", so the fields show.
+  bool wantsPasscode = false;
+
+  /// The line under the form; null when there is nothing wrong.
+  String? error;
+
+  /// Set once after a passcode unlock or setup when the phone can scan and
+  /// it was never offered; the lock screen's host asks once and clears it.
+  String? offerBiometricFor;
+
+  DateTime? _hiddenAt;
+  Future<void> _saveChain = Future.value();
+
+  bool get unlocked => _key != null || _readOnly;
+
+  /// Decide the first lock mode, like the boot block in script.js.
+  Future<void> boot() async {
+    await loadTheme();
+    var hasEnc = await store.get(kEncKey) != null;
+    final mover = legacy;
+    if (!hasEnc && mover != null) {
+      try {
+        movedFromOldApp = await mover.moveVault() == LegacyMove.moved;
+      } catch (_) {
+        movedFromOldApp = false;
+      }
+      hasEnc = await store.get(kEncKey) != null;
+    }
+    isOpenVault = await store.get(kOpenFlag) == '1';
+    biometricOn = await store.get(kBiometricFlag) == '1';
+    if (hasEnc && isOpenVault) {
+      await _openWithoutPasscode();
+    } else {
+      _set(hasEnc ? LockMode.unlock : LockMode.setup);
+    }
+  }
+
+  Future<void> _openWithoutPasscode() async {
+    _set(LockMode.opening);
+    if (!await unlock(kOpenPasscode, silent: true)) {
+      // The flag was stale: the fixed code no longer opens it.
+      await store.remove(kOpenFlag);
+      isOpenVault = false;
+      _set(LockMode.unlock);
+    }
+  }
+
+  void _set(LockMode m) {
+    mode = m;
+    notifyListeners();
+  }
+
+  void chooseSetPasscode() {
+    wantsPasscode = true;
+    error = null;
+    notifyListeners();
+  }
+
+  /// handleUnlock: false (and the error line) on a wrong passcode.
+  Future<bool> unlock(String passcode, {bool silent = false}) async {
+    final rec = VaultRecord.tryParse(await store.get(kEncKey));
+    if (rec == null) {
+      if (!silent) _fail('No encrypted data.');
+      return false;
+    }
+    try {
+      final key = await _derive(passcode, rec.salt);
+      final plain = await key.decrypt(rec);
+      _key = key;
+      state = DuitfulState.coerce(plain, now: _clock());
+    } catch (_) {
+      if (!silent) _fail(kWrongPasscode);
+      return false;
+    }
+    error = null;
+    if (passcode != kOpenPasscode) await _maybeOfferBiometric(passcode);
+    _set(LockMode.open);
+    return true;
+  }
+
+  /// handleSetup. Returns false with [error] set when the passcode is refused.
+  Future<bool> setup(
+    String passcode,
+    String confirm, {
+    bool open = false,
+    DuitfulState? initial,
+  }) async {
+    final why = passcodeProblem(passcode, confirm, open: open);
+    if (why != null) {
+      _fail(why);
+      return false;
+    }
+    final salt = VaultKey.newSalt(random);
+    _key = await _derive(passcode, salt);
+    state = initial ?? DuitfulState.empty();
+    await _write();
+    if (open) {
+      await store.set(kOpenFlag, '1');
+    } else {
+      await store.remove(kOpenFlag);
+    }
+    isOpenVault = open;
+    wantsPasscode = false;
+    error = null;
+    if (!open) await _maybeOfferBiometric(passcode);
+    _set(LockMode.open);
+    return true;
+  }
+
+  /// The start screen's restore from a CSV export: a new vault without a
+  /// passcode, as Get started makes, holding the file's data (this
+  /// device's own fields kept, as importCsvFile does). False with [error]
+  /// set when the file isn't a Duitful export.
+  Future<bool> restoreCsv(String text) async {
+    final CsvImport imported;
+    try {
+      imported = fromCsv(
+        text,
+        coercer: Coercer(now: _clock(), random: random),
+      );
+    } on CsvFormatError catch (e) {
+      _fail('$kNotCsv ${e.message}');
+      return false;
+    } catch (_) {
+      _fail(kNotCsv);
+      return false;
+    }
+    final next = DuitfulState.coerce(
+      keepDeviceFields(imported.state, DuitfulState.empty().raw),
+      now: _clock(),
+    );
+    // Someone bringing data back never sees the tour.
+    next.raw['guideSeen'] = true;
+    if (!await setup(kOpenPasscode, kOpenPasscode, open: true, initial: next)) {
+      return false;
+    }
+    restored = Restored('csv', legacyCards: imported.legacyCards);
+    notifyListeners();
+    return true;
+  }
+
+  /// Settings → Import CSV (importCsvFile): the file's data replaces this
+  /// vault's in place, this device's own fields kept. Null when it worked,
+  /// else why not; [lastImport] says what came in.
+  Future<String?> importCsv(String text) async {
+    final CsvImport imported;
+    try {
+      imported = fromCsv(
+        text,
+        coercer: Coercer(now: _clock(), random: random),
+      );
+    } on CsvFormatError catch (e) {
+      return '$kNotCsv ${e.message}';
+    } catch (_) {
+      return kNotCsv;
+    }
+    final next = DuitfulState.coerce(
+      keepDeviceFields(imported.state, state.raw),
+      now: _clock(),
+    );
+    next.raw['guideSeen'] = true;
+    _replace(next.raw);
+    lastImport = imported;
+    await save();
+    return null;
+  }
+
+  /// What the last Settings import brought in.
+  CsvImport? lastImport;
+
+  /// Settings → Export CSV.
+  String exportCsv() => toCsv(
+    state.raw,
+    coercer: Coercer(now: _clock(), random: random),
+  );
+
+  /// Settings → Clear all data: an empty vault under the same passcode.
+  /// Unlike the web, Pro, the trial and this device's counters stay: they
+  /// were bought or used here, not data.
+  Future<void> clearAll() async {
+    final next = DuitfulState.coerce(
+      keepDeviceFields(DuitfulState.empty().raw, state.raw),
+      now: _clock(),
+    );
+    next.raw['guideSeen'] = true;
+    _replace(next.raw);
+    await save();
+  }
+
+  /// The same [state] object keeps its identity, so every screen holding
+  /// it sees the new data.
+  void _replace(Json raw) {
+    state.raw
+      ..clear()
+      ..addAll(raw);
+  }
+
+  /// The look: system, light or dark (device-only, like the web's
+  /// localStorage theme).
+  ThemeChoice theme = ThemeChoice.system;
+
+  Future<void> loadTheme() async {
+    theme = ThemeChoice.parse(await store.get(kThemeKey));
+    haptics = await store.get(kHapticsOffKey) != '1';
+    hapticsOn = haptics;
+    language = await store.get(kLangKey) ?? 'auto';
+    await setAppLanguage(resolveLang(language, deviceLanguage()));
+    notifyListeners();
+  }
+
+  /// Settings → Language: 'auto' (the phone's) or a code; device-only,
+  /// like the web's `duitful.lang`.
+  String language = 'auto';
+
+  /// The phone's language code; replaced in tests.
+  String Function() deviceLanguage = () =>
+      PlatformDispatcher.instance.locale.languageCode;
+
+  Future<void> setLanguage(String pref) async {
+    language = pref;
+    await setAppLanguage(resolveLang(pref, deviceLanguage()));
+    notifyListeners();
+    await store.set(kLangKey, pref);
+  }
+
+  /// Settings → Haptics (device-only, the web's `duitful.hapticsOff`).
+  bool haptics = true;
+
+  Future<void> setHaptics(bool on) async {
+    haptics = on;
+    hapticsOn = on;
+    notifyListeners();
+    await store.set(kHapticsOffKey, on ? '' : '1');
+  }
+
+  /// Settings → Reminders: how many days ahead Upcoming looks (0–31).
+  Future<void> setDaysAhead(int days) {
+    final r = state.raw['reminders'];
+    final map = r is Map<String, dynamic> ? r : <String, dynamic>{};
+    map['daysAhead'] = days.clamp(0, 31);
+    state.raw['reminders'] = map;
+    return save();
+  }
+
+  /// Settings → Currency: the display only; amounts stay as saved.
+  Future<void> setCurrency(String code) {
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(code)) return Future.value();
+    state.raw['currency'] = code;
+    return save();
+  }
+
+  /// The phone's reminders, rescheduled after each change while open.
+  ReminderSync? reminders;
+
+  /// iCloud / Google Drive backup; null in tests and builds without it.
+  CloudBackup? cloud;
+
+  @override
+  void notifyListeners() {
+    displayCurrency = state.currency.toUpperCase();
+    if (unlocked) reminders?.request(state);
+    super.notifyListeners();
+  }
+
+  Future<void> setTheme(ThemeChoice t) async {
+    theme = t;
+    notifyListeners();
+    await store.set(kThemeKey, t.name);
+  }
+
+  /// Set on a restore from the start screen until the welcome is shown.
+  Restored? restored;
+
+  /// Gives an open vault a passcode, or a new one: the problem, or null
+  /// once it is saved. Fingerprint / face is offered as after setup.
+  Future<String?> setPasscode(String passcode, String confirm) async {
+    final why = passcodeProblem(passcode, confirm);
+    if (why != null) return why;
+    await rekey(passcode);
+    await _maybeOfferBiometric(passcode);
+    notifyListeners();
+    return null;
+  }
+
+  /// The checks handleSetup makes, in its order.
+  static String? passcodeProblem(
+    String passcode,
+    String confirm, {
+    bool open = false,
+  }) {
+    if (!open && passcode == kOpenPasscode) return kOpenRefused;
+    if (!RegExp(r'^\d+$').hasMatch(passcode)) return kNumbersOnly;
+    if (passcode.length < 4) return kMinDigits;
+    if (passcode != confirm) return kNoMatch;
+    return null;
+  }
+
+  void _fail(String why) {
+    error = why;
+    notifyListeners();
+  }
+
+  /// save(): stamp the device and the edit time, then encrypt a snapshot.
+  /// Writes run one after another, so the last save always wins.
+  Future<void> save() {
+    if (_key == null) return Future.value(); // pre-unlock writes are ignored
+    final raw = state.raw;
+    if (raw['deviceId'] is! String || (raw['deviceId'] as String).isEmpty) {
+      raw['deviceId'] = uid(random);
+    }
+    raw['lastEditedAt'] = _clock().toUtc().toIso8601String();
+    notifyListeners();
+    return _saveChain = _saveChain.then((_) => _write()).then((_) {
+      for (final l in List.of(saveListeners)) {
+        l();
+      }
+    });
+  }
+
+  /// Told after each save() is written: cloud backup schedules its upload.
+  final List<void Function()> saveListeners = [];
+
+  /// The encrypted record as stored (what a backup uploads).
+  Future<String?> encryptedRecord() async {
+    await _saveChain;
+    return store.get(kEncKey);
+  }
+
+  /// restoreFromDrive's decrypt: the backup carries its own salt, so try
+  /// this vault's key, then the fixed code of a vault without a passcode,
+  /// or [passcode] when given. On success the data replaces this device's
+  /// and is re-encrypted under the local key. False when nothing opens it.
+  Future<bool> restoreRecord(VaultRecord rec, {String? passcode}) async {
+    if (_key == null) return false;
+    Object? plain;
+    final tries = <Future<VaultKey> Function()>[
+      if (passcode == null) () async => _key!,
+      if (passcode == null) () => _derive(kOpenPasscode, rec.salt),
+      if (passcode != null) () => _derive(passcode, rec.salt),
+    ];
+    for (final t in tries) {
+      try {
+        plain = await (await t()).decrypt(rec);
+        break;
+      } catch (_) {}
+    }
+    if (plain == null) return false;
+    await _saveChain;
+    state = DuitfulState.coerce(plain, now: _clock());
+    await _write();
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> _write() async {
+    final key = _key;
+    if (key == null) return;
+    final rec = await key.encrypt(state.raw, random);
+    await store.set(kEncKey, rec.encode());
+  }
+
+  /// relock(): drop the key; nothing to lock without a passcode.
+  void relock() {
+    if (isOpenVault || _key == null) return;
+    _key = null;
+    state = DuitfulState.empty();
+    error = null;
+    _set(LockMode.unlock);
+  }
+
+  /// Auto-lock: away for longer than [kAutoLockAfter].
+  void appHidden() {
+    if (_key != null) _hiddenAt = _clock();
+  }
+
+  void appShown() {
+    final at = _hiddenAt;
+    _hiddenAt = null;
+    if (at != null && _clock().difference(at) > kAutoLockAfter) relock();
+  }
+
+  /// "Forgot passcode? Reset and wipe data".
+  Future<void> resetAndWipe() async {
+    await _saveChain;
+    await store.remove(kEncKey);
+    await store.remove(kOpenFlag);
+    await store.remove(kBiometricFlag);
+    await biometric.disable();
+    _key = null;
+    state = DuitfulState.empty();
+    isOpenVault = false;
+    biometricOn = false;
+    wantsPasscode = false;
+    error = null;
+    _set(LockMode.setup);
+  }
+
+  /// True when [passcode] opens the vault as it is stored now.
+  Future<bool> passcodeMatches(String passcode) async {
+    final rec = VaultRecord.tryParse(await store.get(kEncKey));
+    if (rec == null) return false;
+    try {
+      await (await _derive(passcode, rec.salt)).decrypt(rec);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// rekeyVault: re-encrypt under a new code (or [kOpenPasscode] with
+  /// [open]: no lock from now on). Biometrics follow the new code.
+  Future<void> rekey(String newPass, {bool open = false}) async {
+    await _saveChain;
+    _key = await _derive(newPass, VaultKey.newSalt(random));
+    await _write();
+    if (open) {
+      await store.set(kOpenFlag, '1');
+    } else {
+      await store.remove(kOpenFlag);
+    }
+    isOpenVault = open;
+    if (biometricOn) {
+      if (open || !await biometric.enable(newPass)) await disableBiometric();
+    }
+    notifyListeners();
+  }
+
+  Future<void> _maybeOfferBiometric(String passcode) async {
+    if (biometricOn) return;
+    if (await store.get(kBiometricOffered) == '1') return;
+    if (!await biometric.available()) return;
+    offerBiometricFor = passcode;
+  }
+
+  /// The offer was answered (or dismissed): never ask again.
+  Future<bool> answerBiometricOffer({required bool enable}) async {
+    final pass = offerBiometricFor;
+    offerBiometricFor = null;
+    await store.set(kBiometricOffered, '1');
+    if (!enable || pass == null) return false;
+    return enableBiometric(pass);
+  }
+
+  Future<bool> enableBiometric(String passcode) async {
+    if (!await biometric.enable(passcode)) return false;
+    await store.set(kBiometricFlag, '1');
+    biometricOn = true;
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> disableBiometric() async {
+    await biometric.disable();
+    await store.remove(kBiometricFlag);
+    biometricOn = false;
+    notifyListeners();
+  }
+
+  /// One scan; a cancel or a stale passcode leaves the passcode field.
+  Future<bool> biometricUnlock() async {
+    if (!biometricOn || mode != LockMode.unlock) return false;
+    final pass = await biometric.unlock();
+    if (pass == null) return false;
+    if (await unlock(pass, silent: true)) return true;
+    // The kept passcode no longer opens the vault: switch it off.
+    await disableBiometric();
+    return false;
+  }
+}

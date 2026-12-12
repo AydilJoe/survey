@@ -1,0 +1,3980 @@
+{
+ "vaults": {
+  "mixed": {
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-10",
+       "amount": 10000
+      },
+      {
+       "date": "2025-06-01",
+       "amount": 1500
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-10",
+       "value": 10000
+      },
+      {
+       "date": "2025-06-01",
+       "value": 11600
+      },
+      {
+       "date": "2026-12-01",
+       "value": 12000
+      }
+     ],
+     "dividends": [
+      {
+       "date": "2025-03-01",
+       "amount": 50,
+       "reinvested": false
+      },
+      {
+       "date": "2025-12-31",
+       "amount": 600,
+       "reinvested": true
+      },
+      {
+       "date": "2026-03-01",
+       "amount": 100,
+       "reinvested": false
+      }
+     ]
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2024-01-02",
+       "amount": 70000
+      },
+      {
+       "date": "2025-01-02",
+       "amount": 8000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2024-01-02",
+       "value": 70000
+      },
+      {
+       "date": "2025-01-02",
+       "value": 80000
+      },
+      {
+       "date": "2026-11-30",
+       "value": 85000
+      }
+     ],
+     "dividends": [
+      {
+       "date": "2026-02-28",
+       "amount": 4500,
+       "reinvested": true
+      }
+     ]
+    },
+    {
+     "id": "h-fund",
+     "name": "Public Ittikal",
+     "account": "Unit trust",
+     "kind": "units",
+     "balance": 0,
+     "units": 5000,
+     "unitPrice": 1.2345,
+     "costBasis": 5500,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-10-01",
+       "amount": 5500
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-10-01",
+       "value": 5500
+      },
+      {
+       "date": "2026-12-05",
+       "value": 6172.5
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 10000,
+     "current": 2000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "debts": [
+    {
+     "id": "d1",
+     "name": "Card",
+     "balance": 3000,
+     "apr": 18,
+     "minPayment": 150,
+     "dueDay": 12,
+     "kind": "standard"
+    }
+   ]
+  },
+  "zakat": {
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-10",
+       "amount": 10000
+      },
+      {
+       "date": "2025-06-01",
+       "amount": 1500
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-10",
+       "value": 10000
+      },
+      {
+       "date": "2025-06-01",
+       "value": 11600
+      },
+      {
+       "date": "2026-12-01",
+       "value": 12000
+      }
+     ],
+     "dividends": [
+      {
+       "date": "2025-03-01",
+       "amount": 50,
+       "reinvested": false
+      },
+      {
+       "date": "2025-12-31",
+       "amount": 600,
+       "reinvested": true
+      },
+      {
+       "date": "2026-03-01",
+       "amount": 100,
+       "reinvested": false
+      }
+     ]
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2024-01-02",
+       "amount": 70000
+      },
+      {
+       "date": "2025-01-02",
+       "amount": 8000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2024-01-02",
+       "value": 70000
+      },
+      {
+       "date": "2025-01-02",
+       "value": 80000
+      },
+      {
+       "date": "2026-11-30",
+       "value": 85000
+      }
+     ],
+     "dividends": [
+      {
+       "date": "2026-02-28",
+       "amount": 4500,
+       "reinvested": true
+      }
+     ]
+    },
+    {
+     "id": "h-fund",
+     "name": "Public Ittikal",
+     "account": "Unit trust",
+     "kind": "units",
+     "balance": 0,
+     "units": 5000,
+     "unitPrice": 1.2345,
+     "costBasis": 5500,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-10-01",
+       "amount": 5500
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-10-01",
+       "value": 5500
+      },
+      {
+       "date": "2026-12-05",
+       "value": 6172.5
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 10000,
+     "current": 2000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "debts": [
+    {
+     "id": "d1",
+     "name": "Card",
+     "balance": 3000,
+     "apr": 18,
+     "minPayment": 150,
+     "dueDay": 12,
+     "kind": "standard"
+    }
+   ],
+   "zakat": true
+  },
+  "young": {
+   "investments": [
+    {
+     "id": "h-new",
+     "name": "ASB 2",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 1000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-11-20",
+       "amount": 1000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-11-20",
+       "value": 1000
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [],
+   "debts": []
+  },
+  "loss": {
+   "investments": [
+    {
+     "id": "h-shares",
+     "name": "Tech shares",
+     "account": "Shares",
+     "kind": "units",
+     "balance": 0,
+     "units": 100,
+     "unitPrice": 2,
+     "costBasis": 500,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-06-10",
+       "amount": 500
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-06-10",
+       "value": 500
+      },
+      {
+       "date": "2026-12-01",
+       "value": 200
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [],
+   "debts": [
+    {
+     "id": "d1",
+     "name": "Card",
+     "balance": 3000,
+     "apr": 18,
+     "minPayment": 150,
+     "dueDay": 12,
+     "kind": "standard"
+    }
+   ]
+  },
+  "wipe": {
+   "investments": [
+    {
+     "id": "h-gone",
+     "name": "Gold bar",
+     "account": "Gold",
+     "kind": "balance",
+     "balance": 0,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 1000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 1000
+      },
+      {
+       "date": "2026-11-01",
+       "value": 0
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [],
+   "debts": []
+  },
+  "withdraw": {
+   "investments": [
+    {
+     "id": "h-fd",
+     "name": "FD Maybank",
+     "account": "FD",
+     "kind": "balance",
+     "balance": 5000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 10000
+      },
+      {
+       "date": "2025-09-01",
+       "amount": -6000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 10000
+      },
+      {
+       "date": "2025-09-01",
+       "value": 4300
+      },
+      {
+       "date": "2026-12-01",
+       "value": 5000
+      }
+     ],
+     "dividends": [
+      {
+       "date": "2025-12-31",
+       "amount": 350,
+       "reinvested": false
+      }
+     ]
+    }
+   ],
+   "savings": [],
+   "debts": []
+  },
+  "noDividends": {
+   "investments": [
+    {
+     "id": "h-prs",
+     "name": "PRS",
+     "account": "PRS",
+     "kind": "balance",
+     "balance": 3000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-02-01",
+       "amount": 3000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-02-01",
+       "value": 3000
+      },
+      {
+       "date": "2026-12-01",
+       "value": 3000
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [],
+   "debts": []
+  },
+  "three": {
+   "investments": [
+    {
+     "id": "t1",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 1000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 1000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 1000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "t2",
+     "name": "Tabung Haji",
+     "account": "Tabung Haji",
+     "kind": "balance",
+     "balance": 2000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 2000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 2000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "t3",
+     "name": "Gold",
+     "account": "Gold",
+     "kind": "balance",
+     "balance": 3000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 3000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 3000
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [],
+   "debts": []
+  },
+  "four": {
+   "investments": [
+    {
+     "id": "q0",
+     "name": "ASB 0",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 100,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 100
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 100
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "q1",
+     "name": "Tabung Haji 1",
+     "account": "Tabung Haji",
+     "kind": "balance",
+     "balance": 200,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 200
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 200
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "q2",
+     "name": "Gold 2",
+     "account": "Gold",
+     "kind": "balance",
+     "balance": 300,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 300
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 300
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "q3",
+     "name": "Other 3",
+     "account": "Other",
+     "kind": "balance",
+     "balance": 400,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 400
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 400
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "savings": [],
+   "debts": []
+  },
+  "none": {
+   "investments": [],
+   "savings": [],
+   "debts": []
+  }
+ },
+ "views": {
+  "mixed": {
+   "total": "RM 103,172.50",
+   "networth": "Invested RM 103,172.50 · Net worth RM 102,172.50",
+   "freeCount": "3 of 3 free holdings used",
+   "perf": {
+    "mwr": "+3.32%",
+    "mwrClass": "pos",
+    "mwrSub": "annualised, since inception",
+    "yoc": "5.47%",
+    "yocSub": "RM 5,200.00 on RM 95,000.00"
+   },
+   "dividendLine": "Dividends last 12 months RM 5,200.00 · yield 5.04% on current value.",
+   "accounts": [
+    [
+     "EPF",
+     "1 holding",
+     "RM 85,000.00"
+    ],
+    [
+     "ASB",
+     "1 holding",
+     "RM 12,000.00"
+    ],
+    [
+     "Unit trust",
+     "1 holding",
+     "RM 6,172.50"
+    ]
+   ],
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "zakat": null,
+     "value": "RM 12,000.00",
+     "meta": [
+      "Contributed RM 11,500.00",
+      "Valued 2026-12-01"
+     ],
+     "ret": "Return +3.02%",
+     "retClass": "pos",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit ASB",
+      "Delete ASB"
+     ]
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "zakat": null,
+     "value": "RM 85,000.00",
+     "meta": [
+      "Contributed RM 78,000.00",
+      "Valued 2026-11-30"
+     ],
+     "ret": "Return +3.08%",
+     "retClass": "pos",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit KWSP",
+      "Delete KWSP"
+     ]
+    },
+    {
+     "id": "h-fund",
+     "name": "Public Ittikal",
+     "account": "Unit trust",
+     "zakat": null,
+     "value": "RM 6,172.50",
+     "meta": [
+      "5,000 units × RM 1.23",
+      "Cost RM 5,500.00"
+     ],
+     "ret": "Return —",
+     "retClass": null,
+     "retTitle": "Not enough history yet — a money-weighted return needs 90+ days",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Public Ittikal",
+      "Delete Public Ittikal"
+     ]
+    }
+   ]
+  },
+  "zakat": {
+   "total": "RM 103,172.50",
+   "networth": "Invested RM 103,172.50 · Net worth RM 102,172.50",
+   "freeCount": "3 of 3 free holdings used",
+   "perf": {
+    "mwr": "+3.32%",
+    "mwrClass": "pos",
+    "mwrSub": "annualised, since inception",
+    "yoc": "5.47%",
+    "yocSub": "RM 5,200.00 on RM 95,000.00"
+   },
+   "dividendLine": "Dividends last 12 months RM 5,200.00 · yield 5.04% on current value.",
+   "accounts": [
+    [
+     "EPF",
+     "1 holding",
+     "RM 85,000.00"
+    ],
+    [
+     "ASB",
+     "1 holding",
+     "RM 12,000.00"
+    ],
+    [
+     "Unit trust",
+     "1 holding",
+     "RM 6,172.50"
+    ]
+   ],
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "zakat": "Counted in your zakat base",
+     "value": "RM 12,000.00",
+     "meta": [
+      "Contributed RM 11,500.00",
+      "Valued 2026-12-01"
+     ],
+     "ret": "Return +3.02%",
+     "retClass": "pos",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit ASB",
+      "Delete ASB"
+     ]
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "zakat": null,
+     "value": "RM 85,000.00",
+     "meta": [
+      "Contributed RM 78,000.00",
+      "Valued 2026-11-30"
+     ],
+     "ret": "Return +3.08%",
+     "retClass": "pos",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit KWSP",
+      "Delete KWSP"
+     ]
+    },
+    {
+     "id": "h-fund",
+     "name": "Public Ittikal",
+     "account": "Unit trust",
+     "zakat": "Counted in your zakat base",
+     "value": "RM 6,172.50",
+     "meta": [
+      "5,000 units × RM 1.23",
+      "Cost RM 5,500.00"
+     ],
+     "ret": "Return —",
+     "retClass": null,
+     "retTitle": "Not enough history yet — a money-weighted return needs 90+ days",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Public Ittikal",
+      "Delete Public Ittikal"
+     ]
+    }
+   ]
+  },
+  "young": {
+   "total": "RM 1,000.00",
+   "networth": "Invested RM 1,000.00 · Net worth RM 1,000.00",
+   "freeCount": "1 of 3 free holdings used",
+   "perf": {
+    "mwr": "—",
+    "mwrClass": null,
+    "mwrSub": "needs 90+ days of history",
+    "yoc": "0.00%",
+    "yocSub": "RM 0.00 on RM 1,000.00"
+   },
+   "dividendLine": null,
+   "accounts": null,
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-new",
+     "name": "ASB 2",
+     "account": "ASB",
+     "zakat": null,
+     "value": "RM 1,000.00",
+     "meta": [
+      "Contributed RM 1,000.00",
+      "Valued 2026-11-20"
+     ],
+     "ret": "Return —",
+     "retClass": null,
+     "retTitle": "Not enough history yet — a money-weighted return needs 90+ days",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit ASB 2",
+      "Delete ASB 2"
+     ]
+    }
+   ]
+  },
+  "loss": {
+   "total": "RM 200.00",
+   "networth": "Invested RM 200.00 · Net worth -RM 2,800.00",
+   "freeCount": "1 of 3 free holdings used",
+   "perf": {
+    "mwr": "−45.70%",
+    "mwrClass": "neg",
+    "mwrSub": "annualised, since inception",
+    "yoc": "0.00%",
+    "yocSub": "RM 0.00 on RM 500.00"
+   },
+   "dividendLine": null,
+   "accounts": null,
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-shares",
+     "name": "Tech shares",
+     "account": "Shares",
+     "zakat": null,
+     "value": "RM 200.00",
+     "meta": [
+      "100 units × RM 2.00",
+      "Cost RM 500.00"
+     ],
+     "ret": "Return −45.70%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Tech shares",
+      "Delete Tech shares"
+     ]
+    }
+   ]
+  },
+  "wipe": {
+   "total": "RM 0.00",
+   "networth": "Invested RM 0.00 · Net worth RM 0.00",
+   "freeCount": "1 of 3 free holdings used",
+   "perf": {
+    "mwr": "—",
+    "mwrClass": null,
+    "mwrSub": "needs 90+ days of history",
+    "yoc": "0.00%",
+    "yocSub": "RM 0.00 on RM 1,000.00"
+   },
+   "dividendLine": null,
+   "accounts": null,
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-gone",
+     "name": "Gold bar",
+     "account": "Gold",
+     "zakat": null,
+     "value": "RM 0.00",
+     "meta": [
+      "Contributed RM 1,000.00",
+      "Valued 2026-11-01"
+     ],
+     "ret": "Return —",
+     "retClass": null,
+     "retTitle": "Not enough history yet — a money-weighted return needs 90+ days",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Gold bar",
+      "Delete Gold bar"
+     ]
+    }
+   ]
+  },
+  "withdraw": {
+   "total": "RM 5,000.00",
+   "networth": "Invested RM 5,000.00 · Net worth RM 5,000.00",
+   "freeCount": "1 of 3 free holdings used",
+   "perf": {
+    "mwr": "+10.97%",
+    "mwrClass": "pos",
+    "mwrSub": "annualised, since inception",
+    "yoc": "8.75%",
+    "yocSub": "RM 350.00 on RM 4,000.00"
+   },
+   "dividendLine": "Dividends last 12 months RM 350.00 · yield 7.00% on current value.",
+   "accounts": null,
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-fd",
+     "name": "FD Maybank",
+     "account": "FD",
+     "zakat": null,
+     "value": "RM 5,000.00",
+     "meta": [
+      "Contributed RM 4,000.00",
+      "Valued 2026-12-01"
+     ],
+     "ret": "Return +10.97%",
+     "retClass": "pos",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit FD Maybank",
+      "Delete FD Maybank"
+     ]
+    }
+   ]
+  },
+  "noDividends": {
+   "total": "RM 3,000.00",
+   "networth": "Invested RM 3,000.00 · Net worth RM 3,000.00",
+   "freeCount": "1 of 3 free holdings used",
+   "perf": {
+    "mwr": "−0.00%",
+    "mwrClass": "neg",
+    "mwrSub": "annualised, since inception",
+    "yoc": "0.00%",
+    "yocSub": "RM 0.00 on RM 3,000.00"
+   },
+   "dividendLine": null,
+   "accounts": null,
+   "empty": null,
+   "rows": [
+    {
+     "id": "h-prs",
+     "name": "PRS",
+     "account": "PRS",
+     "zakat": null,
+     "value": "RM 3,000.00",
+     "meta": [
+      "Contributed RM 3,000.00",
+      "Valued 2026-12-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit PRS",
+      "Delete PRS"
+     ]
+    }
+   ]
+  },
+  "three": {
+   "total": "RM 6,000.00",
+   "networth": "Invested RM 6,000.00 · Net worth RM 6,000.00",
+   "freeCount": "3 of 3 free holdings used",
+   "perf": {
+    "mwr": "−0.00%",
+    "mwrClass": "neg",
+    "mwrSub": "annualised, since inception",
+    "yoc": "0.00%",
+    "yocSub": "RM 0.00 on RM 6,000.00"
+   },
+   "dividendLine": null,
+   "accounts": [
+    [
+     "Gold",
+     "1 holding",
+     "RM 3,000.00"
+    ],
+    [
+     "Tabung Haji",
+     "1 holding",
+     "RM 2,000.00"
+    ],
+    [
+     "ASB",
+     "1 holding",
+     "RM 1,000.00"
+    ]
+   ],
+   "empty": null,
+   "rows": [
+    {
+     "id": "t1",
+     "name": "ASB",
+     "account": "ASB",
+     "zakat": null,
+     "value": "RM 1,000.00",
+     "meta": [
+      "Contributed RM 1,000.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit ASB",
+      "Delete ASB"
+     ]
+    },
+    {
+     "id": "t2",
+     "name": "Tabung Haji",
+     "account": "Tabung Haji",
+     "zakat": null,
+     "value": "RM 2,000.00",
+     "meta": [
+      "Contributed RM 2,000.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Tabung Haji",
+      "Delete Tabung Haji"
+     ]
+    },
+    {
+     "id": "t3",
+     "name": "Gold",
+     "account": "Gold",
+     "zakat": null,
+     "value": "RM 3,000.00",
+     "meta": [
+      "Contributed RM 3,000.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Gold",
+      "Delete Gold"
+     ]
+    }
+   ]
+  },
+  "four": {
+   "total": "RM 1,000.00",
+   "networth": "Invested RM 1,000.00 · Net worth RM 1,000.00",
+   "freeCount": "4 holdings · Free adds up to 3. Yours stay.",
+   "perf": {
+    "mwr": "−0.00%",
+    "mwrClass": "neg",
+    "mwrSub": "annualised, since inception",
+    "yoc": "0.00%",
+    "yocSub": "RM 0.00 on RM 1,000.00"
+   },
+   "dividendLine": null,
+   "accounts": [
+    [
+     "Other",
+     "1 holding",
+     "RM 400.00"
+    ],
+    [
+     "Gold",
+     "1 holding",
+     "RM 300.00"
+    ],
+    [
+     "Tabung Haji",
+     "1 holding",
+     "RM 200.00"
+    ],
+    [
+     "ASB",
+     "1 holding",
+     "RM 100.00"
+    ]
+   ],
+   "empty": null,
+   "rows": [
+    {
+     "id": "q0",
+     "name": "ASB 0",
+     "account": "ASB",
+     "zakat": null,
+     "value": "RM 100.00",
+     "meta": [
+      "Contributed RM 100.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit ASB 0",
+      "Delete ASB 0"
+     ]
+    },
+    {
+     "id": "q1",
+     "name": "Tabung Haji 1",
+     "account": "Tabung Haji",
+     "zakat": null,
+     "value": "RM 200.00",
+     "meta": [
+      "Contributed RM 200.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Tabung Haji 1",
+      "Delete Tabung Haji 1"
+     ]
+    },
+    {
+     "id": "q2",
+     "name": "Gold 2",
+     "account": "Gold",
+     "zakat": null,
+     "value": "RM 300.00",
+     "meta": [
+      "Contributed RM 300.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Gold 2",
+      "Delete Gold 2"
+     ]
+    },
+    {
+     "id": "q3",
+     "name": "Other 3",
+     "account": "Other",
+     "zakat": null,
+     "value": "RM 400.00",
+     "meta": [
+      "Contributed RM 400.00",
+      "Valued 2026-01-01"
+     ],
+     "ret": "Return −0.00%",
+     "retClass": "neg",
+     "retTitle": "Money-weighted return since inception, annualised",
+     "actions": [
+      "Top up",
+      "Update value",
+      "Dividend",
+      "Edit Other 3",
+      "Delete Other 3"
+     ]
+    }
+   ]
+  },
+  "none": {
+   "total": "RM 0.00",
+   "networth": null,
+   "freeCount": "0 of 3 free holdings used",
+   "perf": null,
+   "dividendLine": null,
+   "accounts": null,
+   "empty": "No holdings yet — ASB, EPF, unit trusts or shares.",
+   "rows": []
+  }
+ },
+ "adds": [
+  {
+   "id": "balance-ok",
+   "base": "none",
+   "f": {
+    "name": "ASB",
+    "account": "ASB",
+    "balance": "12000"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000013",
+     "name": "ASB",
+     "kind": "balance",
+     "account": "ASB",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: ASB",
+   "paywall": null
+  },
+  {
+   "id": "balance-blank",
+   "base": "none",
+   "f": {
+    "name": "Tabung Haji",
+    "account": "Tabung Haji"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000015",
+     "name": "Tabung Haji",
+     "kind": "balance",
+     "account": "Tabung Haji",
+     "balance": 0,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 0
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 0
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: Tabung Haji",
+   "paywall": null
+  },
+  {
+   "id": "balance-zero",
+   "base": "none",
+   "f": {
+    "name": "PRS",
+    "account": "PRS",
+    "balance": "0"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000017",
+     "name": "PRS",
+     "kind": "balance",
+     "account": "PRS",
+     "balance": 0,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 0
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 0
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: PRS",
+   "paywall": null
+  },
+  {
+   "id": "balance-negative",
+   "base": "none",
+   "f": {
+    "name": "X",
+    "account": "Other",
+    "balance": "-5"
+   },
+   "valid": false,
+   "invalid": [
+    "balance"
+   ],
+   "investments": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "balance-huge",
+   "base": "none",
+   "f": {
+    "name": "X",
+    "account": "Other",
+    "balance": "200000000"
+   },
+   "valid": false,
+   "invalid": [
+    "balance"
+   ],
+   "investments": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "name-spaces",
+   "base": "none",
+   "f": {
+    "name": "   ",
+    "account": "Other",
+    "balance": "100"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "epf",
+   "base": "none",
+   "f": {
+    "name": " KWSP ",
+    "account": "EPF",
+    "balance": "50000"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000022",
+     "name": "KWSP",
+     "kind": "balance",
+     "account": "EPF",
+     "balance": 50000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 50000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 50000
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: KWSP",
+   "paywall": null
+  },
+  {
+   "id": "units-ok",
+   "base": "none",
+   "kind": "units",
+   "f": {
+    "name": "Public Ittikal",
+    "account": "Unit trust",
+    "units": "1000",
+    "unitPrice": "1.2345",
+    "costBasis": "1100"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000024",
+     "name": "Public Ittikal",
+     "kind": "units",
+     "account": "Unit trust",
+     "balance": 0,
+     "units": 1000,
+     "unitPrice": 1.2345,
+     "costBasis": 1100,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 1100
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 1234.5
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: Public Ittikal",
+   "paywall": null
+  },
+  {
+   "id": "units-no-cost",
+   "base": "none",
+   "kind": "units",
+   "f": {
+    "name": "Maybank shares",
+    "account": "Shares",
+    "units": "200",
+    "unitPrice": "9.12"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "00000000-0000-4000-8000-000000000026",
+     "name": "Maybank shares",
+     "kind": "units",
+     "account": "Shares",
+     "balance": 0,
+     "units": 200,
+     "unitPrice": 9.12,
+     "costBasis": 1823.9999999999998,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 1823.9999999999998
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 1823.9999999999998
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: Maybank shares",
+   "paywall": null
+  },
+  {
+   "id": "units-zero-price",
+   "base": "none",
+   "kind": "units",
+   "f": {
+    "name": "X",
+    "account": "Shares",
+    "units": "10",
+    "unitPrice": "0"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "units-blank",
+   "base": "none",
+   "kind": "units",
+   "f": {
+    "name": "X",
+    "account": "Shares"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "gated",
+   "base": "three",
+   "f": {
+    "name": "More gold",
+    "account": "Gold",
+    "balance": "500"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": null,
+   "toast": null,
+   "paywall": "You've hit the free limit of 3 investment holdings. Pro tracks unlimited."
+  },
+  {
+   "id": "pro-over",
+   "base": "three",
+   "pro": true,
+   "f": {
+    "name": "More gold",
+    "account": "Gold",
+    "balance": "500"
+   },
+   "valid": true,
+   "invalid": [],
+   "investments": [
+    {
+     "id": "t1",
+     "name": "ASB",
+     "kind": "balance",
+     "account": "ASB",
+     "balance": 1000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 1000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 1000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "t2",
+     "name": "Tabung Haji",
+     "kind": "balance",
+     "account": "Tabung Haji",
+     "balance": 2000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 2000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 2000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "t3",
+     "name": "Gold",
+     "kind": "balance",
+     "account": "Gold",
+     "balance": 3000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2026-01-01",
+       "amount": 3000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-01-01",
+       "value": 3000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000031",
+     "name": "More gold",
+     "kind": "balance",
+     "account": "Gold",
+     "balance": 500,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1796864400000,
+     "flows": [
+      {
+       "date": "2026-12-10",
+       "amount": 500
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2026-12-10",
+       "value": 500
+      }
+     ],
+     "dividends": []
+    }
+   ],
+   "toast": "Holding added: More gold",
+   "paywall": null
+  }
+ ],
+ "topups": [
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "500",
+   "shown": {
+    "label": "Top up (MYR) — negative to withdraw",
+    "placeholder": "e.g. 200 or −200"
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 12500,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     },
+     {
+      "date": "2026-12-10",
+      "amount": 500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 12500
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "toast": "Top-up recorded: RM 500.00",
+   "placeholder": "e.g. 200 or −200"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "-200",
+   "shown": {
+    "label": "Top up (MYR) — negative to withdraw",
+    "placeholder": "e.g. 200 or −200"
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 11800,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     },
+     {
+      "date": "2026-12-10",
+      "amount": -200
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 11800
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "toast": "Withdrawal recorded: RM 200.00",
+   "placeholder": "e.g. 200 or −200"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "-20000",
+   "shown": {
+    "label": "Top up (MYR) — negative to withdraw",
+    "placeholder": "e.g. 200 or −200"
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 0,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     },
+     {
+      "date": "2026-12-10",
+      "amount": -20000
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 0
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "toast": "Withdrawal recorded: RM 20,000.00",
+   "placeholder": "e.g. 200 or −200"
+  },
+  {
+   "base": "mixed",
+   "h": "h-fund",
+   "amount": "1234.5",
+   "shown": {
+    "label": "Top up (MYR) — negative to withdraw",
+    "placeholder": "e.g. 200 or −200"
+   },
+   "holding": {
+    "id": "h-fund",
+    "name": "Public Ittikal",
+    "kind": "units",
+    "account": "Unit trust",
+    "balance": 0,
+    "units": 6000,
+    "unitPrice": 1.2345,
+    "costBasis": 6734.5,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2026-10-01",
+      "amount": 5500
+     },
+     {
+      "date": "2026-12-10",
+      "amount": 1234.5
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2026-10-01",
+      "value": 5500
+     },
+     {
+      "date": "2026-12-05",
+      "value": 6172.5
+     },
+     {
+      "date": "2026-12-10",
+      "value": 7407
+     }
+    ],
+    "dividends": []
+   },
+   "toast": "Top-up recorded: RM 1,234.50",
+   "placeholder": "e.g. 200 or −200"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "0",
+   "shown": {
+    "label": "Top up (MYR) — negative to withdraw",
+    "placeholder": "e.g. 200 or −200"
+   },
+   "holding": null,
+   "toast": null,
+   "placeholder": "Enter an amount (negative to withdraw)"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "",
+   "shown": {
+    "label": "Top up (MYR) — negative to withdraw",
+    "placeholder": "e.g. 200 or −200"
+   },
+   "holding": null,
+   "toast": null,
+   "placeholder": "Enter an amount (negative to withdraw)"
+  }
+ ],
+ "revalues": [
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "value": "13000",
+   "shown": {
+    "label": "New value (MYR)",
+    "value": "12000",
+    "hint": "Revaluation only — no money moved in or out."
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 13000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 13000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "toast": "ASB revalued: RM 13,000.00"
+  },
+  {
+   "base": "mixed",
+   "h": "h-fund",
+   "value": "1.5",
+   "shown": {
+    "label": "New unit price (MYR)",
+    "value": "1.2345",
+    "hint": "Revaluation only — no money moved in or out."
+   },
+   "holding": {
+    "id": "h-fund",
+    "name": "Public Ittikal",
+    "kind": "units",
+    "account": "Unit trust",
+    "balance": 0,
+    "units": 5000,
+    "unitPrice": 1.5,
+    "costBasis": 5500,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2026-10-01",
+      "amount": 5500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2026-10-01",
+      "value": 5500
+     },
+     {
+      "date": "2026-12-05",
+      "value": 6172.5
+     },
+     {
+      "date": "2026-12-10",
+      "value": 7500
+     }
+    ],
+    "dividends": []
+   },
+   "toast": "Public Ittikal revalued: RM 7,500.00"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "value": "0",
+   "shown": {
+    "label": "New value (MYR)",
+    "value": "12000",
+    "hint": "Revaluation only — no money moved in or out."
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 0,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 0
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "toast": "ASB revalued: RM 0.00"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "value": "-1",
+   "shown": {
+    "label": "New value (MYR)",
+    "value": "12000",
+    "hint": "Revaluation only — no money moved in or out."
+   },
+   "holding": null,
+   "toast": null
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "value": "",
+   "shown": {
+    "label": "New value (MYR)",
+    "value": "12000",
+    "hint": "Revaluation only — no money moved in or out."
+   },
+   "holding": null,
+   "toast": null
+  }
+ ],
+ "dividends": [
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "320",
+   "date": "2026-11-30",
+   "reinvested": false,
+   "shown": {
+    "date": "2026-12-10",
+    "reinvested": "Reinvested (added back to this holding)"
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 12000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     },
+     {
+      "date": "2026-11-30",
+      "amount": 320,
+      "reinvested": false
+     }
+    ]
+   },
+   "toast": "Dividend recorded: RM 320.00",
+   "placeholder": "e.g. 320"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "200",
+   "date": "",
+   "reinvested": true,
+   "shown": {
+    "date": "2026-12-10",
+    "reinvested": "Reinvested (added back to this holding)"
+   },
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 12200,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 12200
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     },
+     {
+      "date": "2026-12-10",
+      "amount": 200,
+      "reinvested": true
+     }
+    ]
+   },
+   "toast": "Dividend reinvested: RM 200.00",
+   "placeholder": "e.g. 320"
+  },
+  {
+   "base": "mixed",
+   "h": "h-fund",
+   "amount": "61.7",
+   "date": "2026-12-01",
+   "reinvested": true,
+   "shown": {
+    "date": "2026-12-10",
+    "reinvested": "Reinvested (added back to this holding)"
+   },
+   "holding": {
+    "id": "h-fund",
+    "name": "Public Ittikal",
+    "kind": "units",
+    "account": "Unit trust",
+    "balance": 0,
+    "units": 5049.979748886189,
+    "unitPrice": 1.2345,
+    "costBasis": 5500,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2026-10-01",
+      "amount": 5500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2026-10-01",
+      "value": 5500
+     },
+     {
+      "date": "2026-12-01",
+      "value": 6234.2
+     },
+     {
+      "date": "2026-12-05",
+      "value": 6172.5
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2026-12-01",
+      "amount": 61.7,
+      "reinvested": true
+     }
+    ]
+   },
+   "toast": "Dividend reinvested: RM 61.70",
+   "placeholder": "e.g. 320"
+  },
+  {
+   "base": "mixed",
+   "h": "h-epf",
+   "amount": "4000",
+   "date": "2025-12-31",
+   "reinvested": true,
+   "shown": {
+    "date": "2026-12-10",
+    "reinvested": "Reinvested (added back to this holding)"
+   },
+   "holding": {
+    "id": "h-epf",
+    "name": "KWSP",
+    "kind": "balance",
+    "account": "EPF",
+    "balance": 89000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": false,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2024-01-02",
+      "amount": 70000
+     },
+     {
+      "date": "2025-01-02",
+      "amount": 8000
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2024-01-02",
+      "value": 70000
+     },
+     {
+      "date": "2025-01-02",
+      "value": 80000
+     },
+     {
+      "date": "2025-12-31",
+      "value": 89000
+     },
+     {
+      "date": "2026-11-30",
+      "value": 85000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-12-31",
+      "amount": 4000,
+      "reinvested": true
+     },
+     {
+      "date": "2026-02-28",
+      "amount": 4500,
+      "reinvested": true
+     }
+    ]
+   },
+   "toast": "Dividend reinvested: RM 4,000.00",
+   "placeholder": "e.g. 320"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "0",
+   "date": "2026-12-01",
+   "reinvested": false,
+   "shown": {
+    "date": "2026-12-10",
+    "reinvested": "Reinvested (added back to this holding)"
+   },
+   "holding": null,
+   "toast": null,
+   "placeholder": "Enter a positive amount"
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "amount": "-5",
+   "date": "2026-12-01",
+   "reinvested": false,
+   "shown": {
+    "date": "2026-12-10",
+    "reinvested": "Reinvested (added back to this holding)"
+   },
+   "holding": null,
+   "toast": null,
+   "placeholder": "Enter a positive amount"
+  }
+ ],
+ "edits": [
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "f": {
+    "name": "ASB 1",
+    "balance": "12500"
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "ASB",
+     "account": "ASB",
+     "balance": "12000"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB 1",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 12500,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 12500
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "open": false
+  },
+  {
+   "base": "mixed",
+   "h": "h-epf",
+   "f": {
+    "account": "ASB"
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "KWSP",
+     "account": "EPF",
+     "balance": "85000"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-epf",
+    "name": "KWSP",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 85000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2024-01-02",
+      "amount": 70000
+     },
+     {
+      "date": "2025-01-02",
+      "amount": 8000
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2024-01-02",
+      "value": 70000
+     },
+     {
+      "date": "2025-01-02",
+      "value": 80000
+     },
+     {
+      "date": "2026-11-30",
+      "value": 85000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 85000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2026-02-28",
+      "amount": 4500,
+      "reinvested": true
+     }
+    ]
+   },
+   "open": false
+  },
+  {
+   "base": "zakat",
+   "h": "h-epf",
+   "f": {
+    "account": "ASB"
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "KWSP",
+     "account": "EPF",
+     "balance": "85000",
+     "zakatable": false
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)",
+     "Counts towards my zakat base"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-epf",
+    "name": "KWSP",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 85000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": false,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2024-01-02",
+      "amount": 70000
+     },
+     {
+      "date": "2025-01-02",
+      "amount": 8000
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2024-01-02",
+      "value": 70000
+     },
+     {
+      "date": "2025-01-02",
+      "value": 80000
+     },
+     {
+      "date": "2026-11-30",
+      "value": 85000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 85000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2026-02-28",
+      "amount": 4500,
+      "reinvested": true
+     }
+    ]
+   },
+   "open": false
+  },
+  {
+   "base": "zakat",
+   "h": "h-asb",
+   "f": {
+    "zakatable": false
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "ASB",
+     "account": "ASB",
+     "balance": "12000",
+     "zakatable": true
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)",
+     "Counts towards my zakat base"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 12000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": false,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 12000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "open": false
+  },
+  {
+   "base": "mixed",
+   "h": "h-fund",
+   "f": {
+    "units": "5100",
+    "unitPrice": "1.3",
+    "costBasis": "5700"
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "Public Ittikal",
+     "account": "Unit trust",
+     "units": "5000",
+     "unitPrice": "1.2345",
+     "costBasis": "5500"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Units",
+     "Unit price (MYR)",
+     "Cost basis (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-fund",
+    "name": "Public Ittikal",
+    "kind": "units",
+    "account": "Unit trust",
+    "balance": 0,
+    "units": 5100,
+    "unitPrice": 1.3,
+    "costBasis": 5700,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2026-10-01",
+      "amount": 5500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2026-10-01",
+      "value": 5500
+     },
+     {
+      "date": "2026-12-05",
+      "value": 6172.5
+     },
+     {
+      "date": "2026-12-10",
+      "value": 6630
+     }
+    ],
+    "dividends": []
+   },
+   "open": false
+  },
+  {
+   "base": "mixed",
+   "h": "h-fund",
+   "f": {
+    "costBasis": ""
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "Public Ittikal",
+     "account": "Unit trust",
+     "units": "5000",
+     "unitPrice": "1.2345",
+     "costBasis": "5500"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Units",
+     "Unit price (MYR)",
+     "Cost basis (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-fund",
+    "name": "Public Ittikal",
+    "kind": "units",
+    "account": "Unit trust",
+    "balance": 0,
+    "units": 5000,
+    "unitPrice": 1.2345,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2026-10-01",
+      "amount": 5500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2026-10-01",
+      "value": 5500
+     },
+     {
+      "date": "2026-12-05",
+      "value": 6172.5
+     },
+     {
+      "date": "2026-12-10",
+      "value": 6172.5
+     }
+    ],
+    "dividends": []
+   },
+   "open": false
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "f": {
+    "name": "  "
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "ASB",
+     "account": "ASB",
+     "balance": "12000"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": null,
+   "open": true
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "f": {
+    "balance": "-1"
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "ASB",
+     "account": "ASB",
+     "balance": "12000"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": false,
+   "invalid": [
+    "balance"
+   ],
+   "holding": null,
+   "open": true
+  },
+  {
+   "base": "mixed",
+   "h": "h-asb",
+   "f": {
+    "balance": ""
+   },
+   "shown": {
+    "title": "Edit holding",
+    "fields": {
+     "name": "ASB",
+     "account": "ASB",
+     "balance": "12000"
+    },
+    "labels": [
+     "Name",
+     "Account",
+     "Current value (MYR)"
+    ],
+    "hint": "Editing these numbers re-snapshots today's value. It records no top-up — use “Top up” when money actually moved."
+   },
+   "valid": true,
+   "invalid": [],
+   "holding": {
+    "id": "h-asb",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 0,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1735689600000,
+    "flows": [
+     {
+      "date": "2025-01-10",
+      "amount": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "amount": 1500
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2025-01-10",
+      "value": 10000
+     },
+     {
+      "date": "2025-06-01",
+      "value": 11600
+     },
+     {
+      "date": "2026-12-01",
+      "value": 12000
+     },
+     {
+      "date": "2026-12-10",
+      "value": 0
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2025-03-01",
+      "amount": 50,
+      "reinvested": false
+     },
+     {
+      "date": "2025-12-31",
+      "amount": 600,
+      "reinvested": true
+     },
+     {
+      "date": "2026-03-01",
+      "amount": 100,
+      "reinvested": false
+     }
+    ]
+   },
+   "open": false
+  }
+ ],
+ "deletes": [
+  {
+   "base": "mixed",
+   "h": "h-fund",
+   "asked": "Delete holding \"Public Ittikal\" (RM 6,172.50)? Its valuations, top-ups and dividends go with it.",
+   "ids": [
+    "h-asb",
+    "h-epf"
+   ]
+  },
+  {
+   "base": "young",
+   "h": "h-new",
+   "asked": "Delete holding \"ASB 2\" (RM 1,000.00)? Its valuations, top-ups and dividends go with it.",
+   "ids": []
+  }
+ ],
+ "plans": [
+  {
+   "id": "off",
+   "base": "mixed",
+   "plan": null,
+   "card": false,
+   "optin": "Retirement How big a pot you need, and whether you're on track. Set it up",
+   "stored": {
+    "enabled": false,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": 4,
+    "monthlyRate": 0.0032737397821989145,
+    "targetPot": null,
+    "targetSource": null,
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": null,
+    "coasting": null,
+    "shortfall": null,
+    "contribution": 0,
+    "projected": 341116.2246233716,
+    "projectedMonthly": 1137.0540820779054,
+    "gap": null
+   },
+   "shown": null
+  },
+  {
+   "id": "basic",
+   "base": "mixed",
+   "plan": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 5000,
+    "monthlyContribution": 1000
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 5000,
+    "targetPot": 0,
+    "monthlyContribution": 1000,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": 4,
+    "monthlyRate": 0.0032737397821989145,
+    "targetPot": 1500000,
+    "targetSource": "spending",
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": 462478.0019601306,
+    "coasting": false,
+    "shortfall": 357305.5019601306,
+    "contribution": 1000,
+    "projected": 1026386.7895675241,
+    "projectedMonthly": 3421.2892985584135,
+    "gap": -473613.2104324759
+   },
+   "shown": {
+    "pill": "RM 357,305.50 to go",
+    "pillClass": "warn",
+    "coast": "RM 462,478.00",
+    "coastNote": "Estimate: the amount that, left alone at 4% real for 30 years, would reach your target on its own.",
+    "target": "RM 1,500,000.00",
+    "targetSub": "RM 5,000.00/month at 4%",
+    "current": "RM 105,172.50",
+    "currentSub": "RM 103,172.50 invested + RM 2,000.00 in goals",
+    "projected": "RM 1,026,386.79",
+    "projectedSub": "estimate — RM 473,613.21 short of your target",
+    "line": "Age 30 → 60 · 4% real return · saving RM 1,000.00/month"
+   }
+  },
+  {
+   "id": "coasting",
+   "base": "mixed",
+   "plan": {
+    "enabled": true,
+    "currentAge": 45,
+    "retireAge": 60,
+    "realReturn": 5,
+    "targetMonthly": 2000
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 45,
+    "retireAge": 60,
+    "realReturn": 5,
+    "targetMonthly": 2000,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 15,
+    "months": 180,
+    "horizonValid": true,
+    "realReturn": 5,
+    "monthlyRate": 0.0040741237836483535,
+    "targetPot": 600000,
+    "targetSource": "spending",
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": 288610.258854582,
+    "coasting": false,
+    "shortfall": 183437.75885458197,
+    "contribution": 0,
+    "projected": 218646.07394914218,
+    "projectedMonthly": 728.8202464971406,
+    "gap": -381353.9260508578
+   },
+   "shown": {
+    "pill": "RM 183,437.76 to go",
+    "pillClass": "warn",
+    "coast": "RM 288,610.26",
+    "coastNote": "Estimate: the amount that, left alone at 5% real for 15 years, would reach your target on its own.",
+    "target": "RM 600,000.00",
+    "targetSub": "RM 2,000.00/month at 4%",
+    "current": "RM 105,172.50",
+    "currentSub": "RM 103,172.50 invested + RM 2,000.00 in goals",
+    "projected": "RM 218,646.07",
+    "projectedSub": "estimate — RM 381,353.93 short of your target",
+    "line": "Age 45 → 60 · 5% real return"
+   }
+  },
+  {
+   "id": "no-target",
+   "base": "mixed",
+   "plan": {
+    "enabled": true
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": 4,
+    "monthlyRate": 0.0032737397821989145,
+    "targetPot": null,
+    "targetSource": null,
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": null,
+    "coasting": null,
+    "shortfall": null,
+    "contribution": 0,
+    "projected": 341116.2246233716,
+    "projectedMonthly": 1137.0540820779054,
+    "gap": null
+   },
+   "shown": {
+    "pill": null,
+    "pillClass": null,
+    "coast": "—",
+    "coastNote": "Enter what you'd want to spend each month in retirement (or a target pot) to see your coast number.",
+    "target": "—",
+    "targetSub": "no target set yet",
+    "current": "RM 105,172.50",
+    "currentSub": "RM 103,172.50 invested + RM 2,000.00 in goals",
+    "projected": "RM 341,116.22",
+    "projectedSub": "estimate — about RM 1,137.05/month at 4%",
+    "line": "Age 30 → 60 · 4% real return"
+   }
+  },
+  {
+   "id": "bad-horizon",
+   "base": "mixed",
+   "plan": {
+    "enabled": true,
+    "currentAge": 60,
+    "retireAge": 55,
+    "targetMonthly": 3000
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 60,
+    "retireAge": 55,
+    "realReturn": 4,
+    "targetMonthly": 3000,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": null,
+    "months": 0,
+    "horizonValid": false,
+    "realReturn": 4,
+    "monthlyRate": 0.0032737397821989145,
+    "targetPot": 900000,
+    "targetSource": "spending",
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": null,
+    "coasting": null,
+    "shortfall": null,
+    "contribution": 0,
+    "projected": null,
+    "projectedMonthly": null,
+    "gap": null
+   },
+   "shown": {
+    "pill": null,
+    "pillClass": null,
+    "coast": "—",
+    "coastNote": "Set a retirement age later than your current age to see the maths.",
+    "target": "RM 900,000.00",
+    "targetSub": "RM 3,000.00/month at 4%",
+    "current": "RM 105,172.50",
+    "currentSub": "RM 103,172.50 invested + RM 2,000.00 in goals",
+    "projected": "—",
+    "projectedSub": "needs a retirement age above your current age",
+    "line": "Age 60 → 55 · 4% real return"
+   }
+  },
+  {
+   "id": "override",
+   "base": "mixed",
+   "plan": {
+    "enabled": true,
+    "targetPot": 2000000,
+    "targetMonthly": 5000,
+    "monthlyContribution": 500
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 5000,
+    "targetPot": 2000000,
+    "monthlyContribution": 500,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": 4,
+    "monthlyRate": 0.0032737397821989145,
+    "targetPot": 2000000,
+    "targetSource": "override",
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": 616637.3359468408,
+    "coasting": false,
+    "shortfall": 511464.8359468408,
+    "contribution": 500,
+    "projected": 683751.5070954479,
+    "projectedMonthly": 2279.1716903181596,
+    "gap": -1316248.4929045523
+   },
+   "shown": {
+    "pill": "RM 511,464.84 to go",
+    "pillClass": "warn",
+    "coast": "RM 616,637.34",
+    "coastNote": "Estimate: the amount that, left alone at 4% real for 30 years, would reach your target on its own.",
+    "target": "RM 2,000,000.00",
+    "targetSub": "your own target, overriding the 4% rule",
+    "current": "RM 105,172.50",
+    "currentSub": "RM 103,172.50 invested + RM 2,000.00 in goals",
+    "projected": "RM 683,751.51",
+    "projectedSub": "estimate — RM 1,316,248.49 short of your target",
+    "line": "Age 30 → 60 · 4% real return · saving RM 500.00/month"
+   }
+  },
+  {
+   "id": "no-savings",
+   "base": "mixed",
+   "plan": {
+    "enabled": true,
+    "targetMonthly": 4000,
+    "includeSavings": false
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 4000,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": false
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": 4,
+    "monthlyRate": 0.0032737397821989145,
+    "targetPot": 1200000,
+    "targetSource": "spending",
+    "investments": 103172.5,
+    "savings": 0,
+    "includeSavings": false,
+    "currentPot": 103172.5,
+    "coastNumber": 369982.40156810445,
+    "coasting": false,
+    "shortfall": 266809.90156810445,
+    "contribution": 0,
+    "projected": 334629.42960331653,
+    "projectedMonthly": 1115.431432011055,
+    "gap": -865370.5703966834
+   },
+   "shown": {
+    "pill": "RM 266,809.90 to go",
+    "pillClass": "warn",
+    "coast": "RM 369,982.40",
+    "coastNote": "Estimate: the amount that, left alone at 4% real for 30 years, would reach your target on its own.",
+    "target": "RM 1,200,000.00",
+    "targetSub": "RM 4,000.00/month at 4%",
+    "current": "RM 103,172.50",
+    "currentSub": "RM 103,172.50 invested · goals excluded",
+    "projected": "RM 334,629.43",
+    "projectedSub": "estimate — RM 865,370.57 short of your target",
+    "line": "Age 30 → 60 · 4% real return"
+   }
+  },
+  {
+   "id": "zero-return",
+   "base": "none",
+   "plan": {
+    "enabled": true,
+    "realReturn": 0,
+    "targetMonthly": 3000,
+    "monthlyContribution": 800
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 0,
+    "targetMonthly": 3000,
+    "targetPot": 0,
+    "monthlyContribution": 800,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": 0,
+    "monthlyRate": 0,
+    "targetPot": 900000,
+    "targetSource": "spending",
+    "investments": 0,
+    "savings": 0,
+    "includeSavings": true,
+    "currentPot": 0,
+    "coastNumber": 900000,
+    "coasting": false,
+    "shortfall": 900000,
+    "contribution": 800,
+    "projected": 288000,
+    "projectedMonthly": 960,
+    "gap": -612000
+   },
+   "shown": {
+    "pill": "RM 900,000.00 to go",
+    "pillClass": "warn",
+    "coast": "RM 900,000.00",
+    "coastNote": "Estimate: the amount that, left alone at 0% real for 30 years, would reach your target on its own.",
+    "target": "RM 900,000.00",
+    "targetSub": "RM 3,000.00/month at 4%",
+    "current": "RM 0.00",
+    "currentSub": "RM 0.00 invested + RM 0.00 in goals",
+    "projected": "RM 288,000.00",
+    "projectedSub": "estimate — RM 612,000.00 short of your target",
+    "line": "Age 30 → 60 · 0% real return · saving RM 800.00/month"
+   }
+  },
+  {
+   "id": "negative",
+   "base": "young",
+   "plan": {
+    "enabled": true,
+    "realReturn": -2,
+    "targetMonthly": 2000,
+    "monthlyContribution": 300
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": -2,
+    "targetMonthly": 2000,
+    "targetPot": 0,
+    "monthlyContribution": 300,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 30,
+    "months": 360,
+    "horizonValid": true,
+    "realReturn": -2,
+    "monthlyRate": -0.001682142552739574,
+    "targetPot": 600000,
+    "targetSource": "spending",
+    "investments": 1000,
+    "savings": 0,
+    "includeSavings": true,
+    "currentPot": 1000,
+    "coastNumber": 1099939.9591894452,
+    "coasting": false,
+    "shortfall": 1098939.9591894452,
+    "contribution": 300,
+    "projected": 81605.62037218068,
+    "projectedMonthly": 272.0187345739356,
+    "gap": -518394.3796278193
+   },
+   "shown": {
+    "pill": "RM 1,098,939.96 to go",
+    "pillClass": "warn",
+    "coast": "RM 1,099,939.96",
+    "coastNote": "Estimate: the amount that, left alone at -2% real for 30 years, would reach your target on its own.",
+    "target": "RM 600,000.00",
+    "targetSub": "RM 2,000.00/month at 4%",
+    "current": "RM 1,000.00",
+    "currentSub": "RM 1,000.00 invested + RM 0.00 in goals",
+    "projected": "RM 81,605.62",
+    "projectedSub": "estimate — RM 518,394.38 short of your target",
+    "line": "Age 30 → 60 · -2% real return · saving RM 300.00/month"
+   }
+  },
+  {
+   "id": "clamped",
+   "base": "none",
+   "plan": {
+    "enabled": true,
+    "currentAge": 5,
+    "retireAge": 150,
+    "realReturn": 50,
+    "targetMonthly": -10
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 10,
+    "retireAge": 100,
+    "realReturn": 20,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 90,
+    "months": 1080,
+    "horizonValid": true,
+    "realReturn": 20,
+    "monthlyRate": 0.015309470499731193,
+    "targetPot": null,
+    "targetSource": null,
+    "investments": 0,
+    "savings": 0,
+    "includeSavings": true,
+    "currentPot": 0,
+    "coastNumber": null,
+    "coasting": null,
+    "shortfall": null,
+    "contribution": 0,
+    "projected": 0,
+    "projectedMonthly": 0,
+    "gap": null
+   },
+   "shown": {
+    "pill": null,
+    "pillClass": null,
+    "coast": "—",
+    "coastNote": "Enter what you'd want to spend each month in retirement (or a target pot) to see your coast number.",
+    "target": "—",
+    "targetSub": "no target set yet",
+    "current": "RM 0.00",
+    "currentSub": "RM 0.00 invested + RM 0.00 in goals",
+    "projected": "RM 0.00",
+    "projectedSub": "estimate — about RM 0.00/month at 4%",
+    "line": "Age 10 → 100 · 20% real return"
+   }
+  },
+  {
+   "id": "past-target",
+   "base": "mixed",
+   "plan": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 65,
+    "realReturn": 6,
+    "targetMonthly": 1000,
+    "monthlyContribution": 2000
+   },
+   "card": true,
+   "optin": null,
+   "stored": {
+    "enabled": true,
+    "currentAge": 30,
+    "retireAge": 65,
+    "realReturn": 6,
+    "targetMonthly": 1000,
+    "targetPot": 0,
+    "monthlyContribution": 2000,
+    "includeSavings": true
+   },
+   "summary": {
+    "years": 35,
+    "months": 420,
+    "horizonValid": true,
+    "realReturn": 6,
+    "monthlyRate": 0.004867550565343048,
+    "targetPot": 300000,
+    "targetSource": "spending",
+    "investments": 103172.5,
+    "savings": 2000,
+    "includeSavings": true,
+    "currentPot": 105172.5,
+    "coastNumber": 39031.56549052517,
+    "coasting": true,
+    "shortfall": 0,
+    "contribution": 2000,
+    "projected": 3555572.907923092,
+    "projectedMonthly": 11851.909693076974,
+    "gap": 3255572.907923092
+   },
+   "shown": {
+    "pill": "Coasting ✓",
+    "pillClass": "ok",
+    "coast": "RM 39,031.57",
+    "coastNote": "Estimate: even with no further contributions, today's pot compounds to your target in 35 years at 6% real.",
+    "target": "RM 300,000.00",
+    "targetSub": "RM 1,000.00/month at 4%",
+    "current": "RM 105,172.50",
+    "currentSub": "RM 103,172.50 invested + RM 2,000.00 in goals",
+    "projected": "RM 3,555,572.91",
+    "projectedSub": "estimate — RM 3,255,572.91 past your target",
+    "line": "Age 30 → 65 · 6% real return · saving RM 2,000.00/month"
+   }
+  }
+ ],
+ "planEdits": [
+  {
+   "base": "none",
+   "set": [
+    [
+     "invest-plan-current-age",
+     "35"
+    ],
+    [
+     "invest-plan-retire-age",
+     "62"
+    ],
+    [
+     "invest-plan-return",
+     "0"
+    ],
+    [
+     "invest-plan-target-monthly",
+     "4500.50"
+    ],
+    [
+     "invest-plan-contribution",
+     "750"
+    ]
+   ],
+   "steps": [
+    {
+     "enabled": true,
+     "currentAge": 35,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 35,
+     "retireAge": 62,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 35,
+     "retireAge": 62,
+     "realReturn": 0,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 35,
+     "retireAge": 62,
+     "realReturn": 0,
+     "targetMonthly": 4500.5,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 35,
+     "retireAge": 62,
+     "realReturn": 0,
+     "targetMonthly": 4500.5,
+     "targetPot": 0,
+     "monthlyContribution": 750,
+     "includeSavings": true
+    }
+   ],
+   "moreOpen": [
+    false,
+    false
+   ]
+  },
+  {
+   "base": "none",
+   "set": [
+    [
+     "invest-plan-current-age",
+     ""
+    ],
+    [
+     "invest-plan-retire-age",
+     "200"
+    ],
+    [
+     "invest-plan-return",
+     "-30"
+    ]
+   ],
+   "steps": [
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 100,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 100,
+     "realReturn": -10,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    }
+   ],
+   "moreOpen": [
+    false,
+    false
+   ]
+  },
+  {
+   "base": "none",
+   "set": [
+    [
+     "invest-plan-target-pot",
+     "1500000"
+    ],
+    [
+     "invest-plan-include-savings",
+     false
+    ]
+   ],
+   "steps": [
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 1500000,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 1500000,
+     "monthlyContribution": 0,
+     "includeSavings": false
+    }
+   ],
+   "moreOpen": [
+    false,
+    true
+   ]
+  },
+  {
+   "base": "none",
+   "set": [
+    [
+     "invest-plan-target-pot",
+     "1500000"
+    ],
+    [
+     "invest-plan-target-pot",
+     ""
+    ]
+   ],
+   "steps": [
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 1500000,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    },
+    {
+     "enabled": true,
+     "currentAge": 30,
+     "retireAge": 60,
+     "realReturn": 4,
+     "targetMonthly": 0,
+     "targetPot": 0,
+     "monthlyContribution": 0,
+     "includeSavings": true
+    }
+   ],
+   "moreOpen": [
+    false,
+    false
+   ]
+  }
+ ]
+}

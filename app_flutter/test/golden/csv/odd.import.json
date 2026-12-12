@@ -1,0 +1,267 @@
+{
+ "legacyCards": false,
+ "state": {
+  "income": [],
+  "expenses": [],
+  "debts": [
+   {
+    "id": "home-1",
+    "name": "Home financing",
+    "balance": 350000,
+    "apr": 0,
+    "minPayment": 1900,
+    "dueDay": 3,
+    "kind": "islamic",
+    "contract": "tawarruq",
+    "principal": 400000,
+    "totalProfit": 180000,
+    "tenureMonths": 420
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000034",
+    "name": "Home financing 2",
+    "balance": 1000,
+    "apr": 0,
+    "minPayment": 50,
+    "dueDay": null,
+    "kind": "islamic",
+    "contract": "murabahah",
+    "principal": 0,
+    "totalProfit": 0,
+    "tenureMonths": 0
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "id": "00000000-0000-4000-8000-000000000036",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-12-01",
+    "amount": 20,
+    "category": "Food",
+    "note": "lunch",
+    "budgetPoolId": "pool-a",
+    "budgetPoolName": "makan"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000038",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-12-02",
+    "amount": 15,
+    "category": "Food",
+    "note": "",
+    "budgetPoolId": "pool-y",
+    "budgetPoolName": "Nowhere"
+   }
+  ],
+  "savings": [],
+  "investments": [],
+  "budgetPools": [
+   {
+    "id": "pool-a",
+    "name": "Makan",
+    "limit": 600,
+    "color": "#E07A5F",
+    "active": true,
+    "rollover": true,
+    "monthlyLimits": {},
+    "createdAt": 1796864400000
+   },
+   {
+    "id": "system-debt",
+    "name": "Debt",
+    "limit": 0,
+    "color": "#3F4747",
+    "active": false,
+    "rollover": false,
+    "monthlyLimits": {},
+    "system": "debt",
+    "createdAt": 1796864400000
+   },
+   {
+    "id": "pool-b",
+    "name": "Groceries",
+    "limit": 300,
+    "color": "#E07A5F",
+    "active": false,
+    "rollover": false,
+    "monthlyLimits": {
+     "2026-11": 350
+    },
+    "createdAt": 1796864400000
+   }
+  ],
+  "extraMonthly": 0,
+  "payoffStrategy": "avalanche",
+  "currency": "SGD",
+  "fx": {
+   "anchor": "EUR",
+   "rates": {},
+   "fetched_at": null,
+   "stale": false
+  },
+  "monthlyMinSums": {},
+  "lastOpenedMonth": "",
+  "reminders": {
+   "enabled": true,
+   "daysAhead": 3,
+   "notifications": false,
+   "lastNotified": {},
+   "splitOverdue": true
+  },
+  "pro": false,
+  "license": null,
+  "ocrUsage": {
+   "month": "",
+   "scans": 0
+  },
+  "statementUsage": {
+   "month": "",
+   "imports": 0
+  },
+  "statementLast": [],
+  "stmtSubsOff": [],
+  "recapAi": null,
+  "catPick": {},
+  "wallets": [],
+  "walletMoves": [],
+  "walletLast": "",
+  "pendingTxns": [],
+  "ownAccounts": [
+   "SITI BINTI AHMAD"
+  ],
+  "aiEnabled": false,
+  "voiceLearn": {},
+  "captureDiag": {
+   "lastDrainAt": 0,
+   "items": []
+  },
+  "aiIntroSeen": false,
+  "aiIntroShownOn": "",
+  "aiPlusEnabled": false,
+  "aiPlusDisclosureSeen": false,
+  "aiPlusPreviewedKinds": {},
+  "aiSub": null,
+  "purchaseId": "",
+  "guideSeen": false,
+  "deviceId": "",
+  "lastEditedAt": "",
+  "driveAutoSync": true,
+  "icloudBackup": true,
+  "recentSearches": [],
+  "lastSeenVersion": "",
+  "proTrialStartedAt": 0,
+  "kiraStats": {
+   "voiceLogged": 0,
+   "receiptsRead": 0,
+   "splitsMatched": 0,
+   "day12Dismissed": false
+  },
+  "firstRunAt": 0,
+  "proNudgeUntil": 0,
+  "milestones": {
+   "first-entry": "2026-01-02"
+  },
+  "reminderAskDone": false,
+  "nativeReferrer": "",
+  "proEmail": "",
+  "proRefCode": "",
+  "shariah": {
+   "enabled": false,
+   "zakatEnabled": false,
+   "nisabBasis": "gold",
+   "goldPrice": 0,
+   "silverPrice": 0,
+   "customNisab": 0,
+   "otherAssets": 0,
+   "deductibles": 0,
+   "includeSavings": true,
+   "haulStart": "",
+   "history": [
+    {
+     "id": "00000000-0000-4000-8000-000000000039",
+     "date": "2026-06-01",
+     "amount": 250
+    }
+   ]
+  },
+  "investPlan": {
+   "enabled": false,
+   "currentAge": 30,
+   "retireAge": 60,
+   "realReturn": 4,
+   "targetMonthly": 0,
+   "targetPot": 0,
+   "monthlyContribution": 0,
+   "includeSavings": true
+  },
+  "split": {
+   "out": [],
+   "in": [],
+   "names": [],
+   "me": "",
+   "payTo": [],
+   "payToEnabled": false,
+   "relayOff": false,
+   "relayNotifyOff": false,
+   "meAsked": false,
+   "recurring": []
+  },
+  "tax": {
+   "enabled": true,
+   "pack": "",
+   "year": 0,
+   "spouse": false,
+   "children": 0,
+   "childrenPre": 0,
+   "childrenTertiary": 0,
+   "disabledChildren": 0,
+   "disabledSelf": false,
+   "disabledSpouse": false,
+   "figures": {
+    "2025": {
+     "pcb": 1200,
+     "epf": 0,
+     "income": 0
+    }
+   },
+   "claims": [
+    {
+     "id": "00000000-0000-4000-8000-000000000040",
+     "entryId": "",
+     "relief": "lifestyle",
+     "sub": "",
+     "amount": 300,
+     "date": "2026-03-01",
+     "note": "books",
+     "receiptId": "",
+     "docIds": []
+    }
+   ],
+   "skipped": [],
+   "hintSeen": false,
+   "introSeen": false,
+   "introDays": [],
+   "nudges": {},
+   "deltaSince": 1796864400001,
+   "prompted": [],
+   "reviews": {},
+   "scans": [],
+   "aiMatch": {},
+   "rules": null
+  },
+  "streak": {
+   "enabled": true,
+   "reminder": true,
+   "noSpendDates": [],
+   "activityDates": [],
+   "freezes": [],
+   "best": 0,
+   "celebrated": []
+  },
+  "homeLayout": null,
+  "onboard": null,
+  "setupCardOff": false
+ }
+}

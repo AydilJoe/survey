@@ -47,10 +47,11 @@ jobs:
           test -s .well-known/assetlinks.json
           test -s .well-known/apple-app-site-association
           python3 -c "import json;json.load(open('.well-known/apple-app-site-association'))"
-      # Agent tooling (Claude Code skills) lives in the repo but is not part
-      # of the site; the whole-tree upload below would otherwise publish it.
-      - name: Drop agent tooling from the site
-        run: rm -rf .claude .impeccable PRODUCT.md
+      # Agent tooling (Claude Code skills) and the Flutter app's source live
+      # in the repo but are not part of the site; the whole-tree upload below
+      # would otherwise publish them.
+      - name: Drop agent tooling and the Flutter source from the site
+        run: rm -rf .claude .impeccable PRODUCT.md app_flutter
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

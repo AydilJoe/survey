@@ -1,0 +1,23 @@
+{
+  "now": [2027, 2, 1, 8],
+  "state": {
+    "income": [{ "id": "i1", "name": "Salary", "amount": 7800, "month": "2027-02", "day": 28 }],
+    "expenses": [],
+    "debts": [
+      { "id": "card", "name": "Card", "kind": "standard", "balance": 6400.55, "apr": 18, "minPayment": 320, "dueDay": 1 },
+      { "id": "murabahah", "name": "Home financing", "kind": "islamic", "contract": "murabahah", "balance": 285000, "principal": 300000, "totalProfit": 210000, "tenureMonths": 420, "minPayment": 1214.29, "dueDay": 5 },
+      { "id": "aitab", "name": "Car", "kind": "islamic", "contract": "aitab", "balance": 41000, "principal": 60000, "totalProfit": 15000, "tenureMonths": 108, "minPayment": 694.44, "lockInPenaltyPct": 2, "dueDay": 3 },
+      { "id": "bnpl", "name": "Atome", "kind": "installment", "balance": 600, "installment": 200, "minPayment": 200, "termMonths": 6, "dueDay": 2 },
+      { "id": "zero", "name": "Family loan", "kind": "standard", "balance": 3000, "apr": 0, "minPayment": 250 },
+      { "id": "ptptn", "name": "PTPTN", "kind": "standard", "balance": 15000, "apr": 1, "minPayment": 180, "extraEffect": "reduces_interest", "dueDay": 28 }
+    ],
+    "dailyExpenses": [
+      { "id": "p1", "date": "2027-02-01", "kind": "debt", "amount": 320, "debtId": "card" }
+    ],
+    "savings": [],
+    "extraMonthly": 650,
+    "payoffStrategy": "hybrid",
+    "monthlyMinSums": {},
+    "reminders": { "enabled": true, "daysAhead": 5 }
+  }
+}

@@ -1,0 +1,137 @@
+// Scan receipt (startReceiptScan / runReceiptOcr in app/ocr.js): the free
+// limit first, then the phone's document scanner (a photo from the library
+// where there is none), the phone's own text reader, and the confirm sheet.
+// A read that finds nothing gives its scan back.
+import 'package:file_selector/file_selector.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../add/sheet_parts.dart' show showDuitfulSheet;
+import '../data/state.dart';
+import '../i18n.dart';
+import '../pro/paywall_sheet.dart' show openPaywall;
+import '../pro/pro.dart' show PaywallFeature;
+import 'phone_kit.dart';
+import 'receipt_extract.dart';
+import 'scan_data.dart';
+import 'scan_sheet.dart';
+
+typedef PhotoPicker = Future<String?> Function();
+
+/// The library picker the app uses; tests put a fake here.
+PhotoPicker photoPicker = pickReceiptPhoto;
+
+/// A receipt photo from the phone's library.
+Future<String?> pickReceiptPhoto() async {
+  final f = await openFile(
+    acceptedTypeGroups: const [
+      XTypeGroup(
+        label: 'images',
+        extensions: ['jpg', 'jpeg', 'png', 'heic', 'webp'],
+        mimeTypes: ['image/*'],
+        uniformTypeIdentifiers: ['public.image'],
+      ),
+    ],
+  );
+  return f?.path;
+}
+
+void _say(BuildContext context, String text) {
+  ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+}
+
+/// Resolves with what was added, or null (closed, refused, unreadable).
+/// [save] writes the vault (the scan count changes before the sheet).
+Future<ScanAdded?> startReceiptScan(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime Function() now,
+  required void Function() save,
+  PhoneKit? kit,
+  PhotoPicker? pick,
+}) async {
+  kit ??= phoneKit;
+  pick ??= photoPicker;
+  final raw = state.raw;
+  while (context.mounted) {
+    if (!canOcr(raw, now())) {
+      if (!context.mounted) return null;
+      await openPaywall(context, PaywallFeature.ocr);
+      if (!context.mounted || !canOcr(raw, now())) return null;
+    }
+    String? path;
+    switch (await kit.scanDocument(pages: 1)) {
+      case ScanPages(:final paths):
+        path = paths.first;
+      case ScanCancelled():
+        return null;
+      case ScanUnavailable():
+        try {
+          path = await pick();
+        } catch (_) {
+          path = null;
+        }
+    }
+    if (path == null || !context.mounted) return null;
+    trackOcrUsage(raw, now());
+    save();
+
+    final nav = Navigator.of(context, rootNavigator: true);
+    var reading = true;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (c) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          key: const Key('scan-reading'),
+          content: Row(
+            children: [
+              const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+              const SizedBox(width: 14),
+              Expanded(child: Text(tr('Reading the receipt…'))),
+            ],
+          ),
+        ),
+      ),
+    ).whenComplete(() => reading = false);
+    final ocr = await kit.recognizeText(path);
+    if (reading) nav.pop();
+    if (!context.mounted) return null;
+
+    final text = ocr == null ? '' : ocr.rowsText;
+    final read = text.trim().isEmpty
+        ? null
+        : receiptExtract(
+            text,
+            today: dayIso(now()),
+            vendors: scanKnownVendors(raw),
+            history: (v) => scanCategoryFor(raw, v),
+          );
+    if (read == null ||
+        (read.total.candidates.isEmpty && read.vendor.value.isEmpty)) {
+      refundOcrUsage(raw, now());
+      save();
+      _say(
+        context,
+        tr(
+          "Couldn't read this receipt. Try a flatter, brighter photo, or type "
+          'the amount in.',
+        ),
+      );
+      return null;
+    }
+    final out = await showDuitfulSheet<ScanSheetResult>(
+      context,
+      (_) => ScanSheet(state: state, now: now(), read: read, image: path),
+    );
+    if (out is ScanRetake) continue;
+    return out is ScanAdded ? out : null;
+  }
+  return null;
+}

@@ -1,0 +1,47 @@
+{
+  "now": [2026, 3, 30, 21],
+  "state": {
+    "income": [
+      { "id": "i-oct", "name": "Salary", "amount": 4100.5, "month": "2025-10", "day": 25 },
+      { "id": "i-nov", "name": "Salary", "amount": 4100.5, "month": "2025-11", "day": 25 },
+      { "id": "i-dec", "name": "Salary", "amount": 4300, "month": "2025-12", "day": 25 },
+      { "id": "i-dec-b", "name": "Bonus", "amount": 2000, "month": "2025-12", "day": 20 },
+      { "id": "i-jan", "name": "Salary", "amount": 4300, "month": "2026-01", "day": 25 },
+      { "id": "i-mar", "name": "Salary", "amount": 4300, "month": "2026-03", "day": 31 },
+      { "id": "i-mar-s", "name": "Ali", "amount": 45, "month": "2026-03", "day": 30, "splitPersonId": "p1", "category": "Split repayment" },
+      { "id": "i-mar-f", "name": "Freelance", "amount": 350, "month": "2026-03", "day": 30 }
+    ],
+    "expenses": [
+      { "id": "x-oct", "name": "Rent", "amount": 1500, "month": "2025-10", "day": 1 },
+      { "id": "x-nov", "name": "Rent", "amount": 1500, "month": "2025-11", "day": 1 },
+      { "id": "x-dec", "name": "Rent", "amount": 1500, "month": "2025-12", "day": 1 },
+      { "id": "x-feb", "name": "Rent", "amount": 1500, "month": "2026-02", "day": 1 },
+      { "id": "x-mar", "name": "Rent", "amount": 1500, "month": "2026-03", "day": 1, "paidDate": "2026-03-01" },
+      { "id": "x-mar-tnb", "name": "TNB", "amount": 96.4, "month": "2026-03", "day": 31 },
+      { "id": "x-mar-astro", "name": "astro", "amount": 99.9, "month": "2026-03", "day": 31 }
+    ],
+    "debts": [
+      { "id": "d-card", "name": "CIMB card", "kind": "standard", "balance": 2300, "apr": 15, "minPayment": 115, "dueDay": 31 },
+      { "id": "d-pl", "name": "Personal loan", "kind": "standard", "balance": 12000, "apr": 7.5, "minPayment": 450, "dueDay": 30 }
+    ],
+    "dailyExpenses": [
+      { "id": "a1", "date": "2025-10-03", "kind": "expense", "amount": 812.35 },
+      { "id": "a2", "date": "2025-11-12", "kind": "expense", "amount": 640, "cardDebtId": "d-card" },
+      { "id": "a3", "date": "2025-11-14", "kind": "expense", "amount": 377.8 },
+      { "id": "a4", "date": "2025-11-28", "kind": "debt", "amount": 900, "debtId": "d-pl" },
+      { "id": "a5", "date": "2025-12-02", "kind": "saving", "amount": 500, "savingId": "g1" },
+      { "id": "a6", "date": "2025-12-09", "kind": "expense", "amount": 1290.1 },
+      { "id": "a7", "date": "2026-02-14", "kind": "expense", "amount": 230 },
+      { "id": "a8", "date": "2026-03-02", "kind": "expense", "amount": 410.25 },
+      { "id": "a9", "date": "2026-03-05", "kind": "expense", "amount": 129, "cardDebtId": "d-card" },
+      { "id": "a10", "date": "2026-03-09", "kind": "debt", "amount": 300, "debtId": "d-card" },
+      { "id": "a11", "date": "2026-03-20", "kind": "saving", "amount": 200, "savingId": "g1" },
+      { "id": "a12", "date": "2026-03-30", "kind": "expense", "amount": 22.6, "note": "Mamak" }
+    ],
+    "savings": [{ "id": "g1", "name": "Emergency fund", "target": 9000, "current": 700 }],
+    "extraMonthly": 300,
+    "payoffStrategy": "snowball",
+    "monthlyMinSums": { "2025-10": 565, "2025-11": 565, "2026-01": 400 },
+    "reminders": { "enabled": true, "daysAhead": 7 }
+  }
+}

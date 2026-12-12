@@ -1,0 +1,534 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../scan/receipt_scan.dart' show startReceiptScan;
+import '../haptics.dart';
+
+import '../add/income_sheet.dart';
+import '../add/money_out_sheet.dart';
+import '../data/debt_form.dart'
+    show debtBalances, debtsClearedSince, paidOffView;
+import '../data/glance.dart';
+import '../data/goals.dart'
+    show goalsReachedMap, goalsReachedSince, goalsReachedToast;
+import '../data/entries.dart' show deleteEntry;
+import '../data/money_out.dart';
+import '../data/monthly.dart' show FlowKind;
+import '../data/search.dart';
+import '../data/state.dart';
+import '../data/tier.dart';
+import '../data/upkeep.dart';
+import '../debts/debt_sheet.dart';
+import '../debts/debts_screen.dart';
+import '../debts/paid_off_sheet.dart';
+import '../entries/all_entries_page.dart';
+import '../entries/entry_edit_sheet.dart';
+import '../data/reminders.dart' show ensureFirstRun;
+import '../home/home_screen.dart';
+import '../home/reminder_ask_card.dart';
+import '../monthly/flow_edit_sheet.dart';
+import '../monthly/monthly_screen.dart';
+import '../monthly/pool_sheet.dart';
+import '../savings/goal_sheet.dart';
+import '../savings/holding_sheet.dart';
+import '../savings/savings_screen.dart';
+import '../search/search_sheet.dart';
+import '../reports/reports_page.dart';
+import '../settings/settings_page.dart';
+import '../data/vault.dart' show VaultController;
+import '../data/reports.dart' show ReportsFilter;
+import 'bottom_bar.dart';
+import 'menu_sheet.dart';
+import 'radial.dart';
+import '../i18n.dart';
+
+/// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
+/// of what's still to come).
+class AppShell extends StatefulWidget {
+  const AppShell({
+    super.key,
+    required this.state,
+    this.now,
+    this.onChanged,
+    this.vault,
+  });
+
+  /// The vault itself, for Settings (passcode, CSV, look, Clear all data).
+  final VaultController? vault;
+
+  /// The open vault.
+  final DuitfulState state;
+
+  /// Fixed "now" for tests; the real clock otherwise.
+  final DateTime? now;
+
+  /// Saves the vault after the state changed (VaultController.save).
+  final Future<void> Function()? onChanged;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  AppTab _tab = AppTab.home;
+  final _bubbleKey = GlobalKey();
+
+  DateTime get _now => widget.now ?? DateTime.now();
+
+  /// The date the last Money out was saved on: the next sheet starts there,
+  /// as the web form keeps its date after Add.
+  String? _lastDate;
+
+  /// The month the Monthly tab shows (the web's selectedMonth); the radial's
+  /// Income sheet starts on it too.
+  late String _month = monthIso(_now);
+
+  /// Each debt's balance at the last change, so a debt that reaches zero
+  /// is celebrated once (checkDebtsPaidOff). Data that arrives already paid
+  /// off never cheers.
+  late Map<String, double> _debtSeen;
+
+  /// Each goal: reached or not at the last change (checkGoalsReached).
+  late Map<String, bool> _goalSeen;
+
+  final _savingsKey = GlobalKey<SavingsScreenState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _debtSeen = debtBalances(widget.state.raw);
+    _goalSeen = goalsReachedMap(widget.state.raw);
+    // renderAll's upkeep when the vault opens. A new month that copied last
+    // month's repeating rows says so and saves at once, as the web does.
+    // The save waits for the first frame: it notifies the vault's listeners,
+    // which can't rebuild while this build is running.
+    final before = widget.state.raw['lastOpenedMonth'];
+    final firstRun = ensureFirstRun(widget.state, _now);
+    final recur = renderUpkeep(widget.state, _now);
+    final moved = firstRun || before != widget.state.raw['lastOpenedMonth'];
+    final toast = recur.toast;
+    if (moved || toast != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.onChanged?.call();
+        if (toast != null) _say(toast);
+      });
+    }
+  }
+
+  /// After a change: the render upkeep, a save, and a repaint.
+  void _changed() {
+    final recur = renderUpkeep(widget.state, _now);
+    widget.onChanged?.call();
+    setState(() {});
+    final toast = recur.toast;
+    if (toast != null) _say(toast);
+    final raw = widget.state.raw;
+    final cleared = debtsClearedSince(_debtSeen, raw);
+    _debtSeen = debtBalances(raw);
+    if (cleared.isNotEmpty) {
+      final view = paidOffView(raw, cleared);
+      Future.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) showPaidOffSheet(context, view);
+      });
+    }
+    final reached = goalsReachedToast(goalsReachedSince(_goalSeen, raw));
+    _goalSeen = goalsReachedMap(raw);
+    if (reached != null) {
+      // After the save's own toast, as the web's comes 400ms later.
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (mounted) _say(reached);
+      });
+    }
+  }
+
+  void _say(String text, {SnackBarAction? action}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text), action: action));
+  }
+
+  Future<void> _openMoneyOut(MoneyOutType type, {String? amount}) async {
+    final out = await showMoneyOutSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      type: type,
+      date: _lastDate,
+      amount: amount,
+    );
+    if (!mounted || out == null) return;
+    _onMoneyOut(out);
+  }
+
+  void _onMoneyOut(MoneyOutOutcome out) {
+    switch (out) {
+      case MoneyOutDone():
+        _lastDate = out.date;
+        Haptics.light();
+        _changed();
+        _say(out.saved.toast);
+      case MoneyOutSplit():
+        _say(tr('Splitting bills comes next.'));
+      case MoneyOutGoAdd():
+        final debt = out.type == MoneyOutType.debt;
+        setState(() => _tab = debt ? AppTab.debts : AppTab.savings);
+        // goAddForm: the tab opens with its add form.
+        if (debt) {
+          _addDebt();
+        } else {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _savingsKey.currentState?.addGoal(),
+          );
+        }
+    }
+  }
+
+  /// A page under Home: All entries.
+  Future<void> _openAllEntries({String query = ''}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => AllEntriesPage(
+          state: widget.state,
+          now: _now,
+          query: query,
+          onChanged: _changed,
+          onAdd: () {
+            Navigator.of(ctx).pop();
+            _openMoneyOut(MoneyOutType.expense);
+          },
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  /// A page under Home: Settings.
+  Future<void> _openSettings() async {
+    final v = widget.vault;
+    if (v == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => SettingsPage(
+          vault: v,
+          now: _now,
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  /// Reports' filters last for the session, not in the vault (as the
+  /// web's reportsState).
+  ReportsFilter _reportsFilter = const ReportsFilter();
+
+  /// A page under Home: Reports.
+  Future<void> _openReports() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => ReportsPage(
+          state: widget.state,
+          now: _now,
+          filter: _reportsFilter,
+          onFilter: (f) => _reportsFilter = f,
+          onEdit: _editEntry,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addDebt() async {
+    final saved = await showDebtSheet(context, state: widget.state, now: _now);
+    if (!mounted || saved == null) return;
+    _changed();
+    if (saved.toast != null) _say(saved.toast!);
+  }
+
+  Future<void> _openIncome() async {
+    final saved = await showIncomeSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      month: _month,
+    );
+    if (!mounted || saved == null) return;
+    Haptics.light();
+    _changed();
+    _say(saved.toast);
+  }
+
+  /// A tap on the bubble: a light tick, then the four bubbles fan out.
+  Future<void> _openRadial() async {
+    Haptics.light();
+    final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final now = _now;
+    final tier = widget.state.tier(now);
+    final picked = await showRadialMenu(
+      context,
+      bubble: rect,
+      tier: tier,
+      quota: widget.state.quota(now),
+    );
+    if (!mounted || picked == null) return;
+    switch (picked) {
+      case RadialAction.outflow:
+        await _openMoneyOut(MoneyOutType.expense);
+      case RadialAction.income:
+        await _openIncome();
+      // The sheets the other items open are the next steps of the plan.
+      case RadialAction.scan:
+        await _scanReceipt();
+      case RadialAction.kira:
+        _say(
+          tier.paid
+              ? tr('Kira & Docs comes next.')
+              : tr('Reading documents comes next.'),
+        );
+    }
+  }
+
+  /// Scan receipt: the scanner, the phone's reader, the confirm sheet.
+  Future<void> _scanReceipt() async {
+    final added = await startReceiptScan(
+      context,
+      state: widget.state,
+      now: () => _now,
+      save: () => widget.onChanged?.call(),
+    );
+    if (!mounted || added == null) return;
+    Haptics.light();
+    _changed();
+    _say(added.saved.toast);
+  }
+
+  /// ☰ on the header.
+  Future<void> _openMenu() async {
+    final pick = await showMenuSheet(context);
+    if (!mounted || pick == null) return;
+    switch (pick) {
+      case MenuPick.search:
+        await _openSearch();
+      case MenuPick.settings:
+        await _openSettings();
+      case MenuPick.allEntries:
+        await _openAllEntries();
+      case MenuPick.reports:
+        await _openReports();
+      case MenuPick.wallets:
+        setState(() => _tab = AppTab.savings);
+    }
+  }
+
+  /// Search, then whatever the pick asks for (app/search.js's acts).
+  Future<void> _openSearch() async {
+    final act = await showSearchSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      onChanged: () => widget.onChanged?.call(),
+    );
+    if (!mounted || act == null) return;
+    switch (act) {
+      case SearchOpenEntry(:final id):
+        await _editEntry(id);
+      case SearchShowAll(:final query):
+        await _openAllEntries(query: query);
+      case SearchOpenFlow(:final kind, :final id):
+        final saved = await showFlowEditSheet(
+          context,
+          state: widget.state,
+          kind: kind == 'income' ? FlowKind.income : FlowKind.bill,
+          id: id,
+        );
+        if (mounted && saved) _changed();
+      case SearchOpenDebt(:final id):
+        setState(() => _tab = AppTab.debts);
+        final r = await showDebtSheet(
+          context,
+          state: widget.state,
+          now: _now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+      case SearchOpenGoal(:final type, :final id):
+        await _editGoal(type, id);
+      case SearchGo(:final target):
+        await _go(target);
+      case SearchAddSpend(:final amount):
+        await _openMoneyOut(
+          MoneyOutType.expense,
+          amount: amount == amount.roundToDouble()
+              ? amount.toStringAsFixed(0)
+              : amount.toString(),
+        );
+      case SearchUseRecent():
+        break; // stays inside the sheet
+    }
+  }
+
+  /// An entry's edit sheet, where it is (openDailyEditDialog); a delete
+  /// from it has Undo, as in All entries.
+  Future<void> _editEntry(String id) async {
+    final out = await showEntryEditSheet(
+      context,
+      state: widget.state,
+      id: id,
+      now: _now,
+    );
+    if (!mounted || out == null) return;
+    switch (out) {
+      case EntryEditOutcome.saved:
+        _changed();
+      case EntryEditOutcome.delete:
+        final raw = widget.state.raw;
+        final done = deleteEntry(raw, id);
+        if (done == null) return;
+        Haptics.medium();
+        _changed();
+        _say(
+          done.toast,
+          action: SnackBarAction(
+            label: tr('Undo'),
+            onPressed: () {
+              done.undo(raw);
+              _changed();
+            },
+          ),
+        );
+    }
+  }
+
+  /// A goal on Savings, a pool on Monthly, a holding on Savings: the tab,
+  /// then its edit sheet.
+  Future<void> _editGoal(String type, String id) async {
+    final now = _now;
+    switch (type) {
+      case 'saving':
+        setState(() => _tab = AppTab.savings);
+        final r = await showGoalSheet(
+          context,
+          state: widget.state,
+          now: now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+      case 'pool':
+        setState(() => _tab = AppTab.monthly);
+        final r = await showPoolSheet(
+          context,
+          state: widget.state,
+          now: now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+      default:
+        setState(() => _tab = AppTab.savings);
+        final r = await showHoldingSheet(
+          context,
+          state: widget.state,
+          now: now,
+          editId: id,
+        );
+        if (mounted && r != null) _changed();
+    }
+  }
+
+  /// A feature result: the sheet or the tab it lives on.
+  Future<void> _go(SearchTarget t) async {
+    switch (t) {
+      case SearchTarget.addSpend:
+        await _openMoneyOut(MoneyOutType.expense);
+      case SearchTarget.payDebt:
+        await _openMoneyOut(MoneyOutType.debt);
+      case SearchTarget.saveGoal:
+        await _openMoneyOut(MoneyOutType.saving);
+      case SearchTarget.allEntries:
+        await _openAllEntries();
+      case SearchTarget.reports:
+        await _openReports();
+      case SearchTarget.upcoming:
+        setState(() => _tab = AppTab.home);
+      case SearchTarget.calendar ||
+          SearchTarget.income ||
+          SearchTarget.pools ||
+          SearchTarget.bills:
+        setState(() => _tab = AppTab.monthly);
+      case SearchTarget.debts || SearchTarget.payoff:
+        setState(() => _tab = AppTab.debts);
+      case SearchTarget.wallets ||
+          SearchTarget.moveMoney ||
+          SearchTarget.goals ||
+          SearchTarget.investments ||
+          SearchTarget.retirement ||
+          SearchTarget.zakat:
+        setState(() => _tab = AppTab.savings);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = _now;
+    final glance = HomeGlance.fromState(widget.state, now);
+    return Scaffold(
+      extendBody: true,
+      body: IndexedStack(
+        index: _tab.index,
+        children: [
+          HomeScreen(
+            glance: glance,
+            now: now,
+            onAllEntries: _openAllEntries,
+            onMenu: _openMenu,
+            notices: [
+              if (widget.vault?.reminders case final r?)
+                ReminderAskCard(
+                  state: widget.state,
+                  now: now,
+                  reminders: r,
+                  onChanged: _changed,
+                  say: _say,
+                ),
+            ],
+          ),
+          MonthlyScreen(
+            state: widget.state,
+            now: now,
+            month: _month,
+            onMonth: (m) => setState(() => _month = m),
+            onChanged: _changed,
+            say: _say,
+          ),
+          DebtsScreen(
+            state: widget.state,
+            now: now,
+            onChanged: _changed,
+            say: _say,
+            onPaid: _onMoneyOut,
+          ),
+          SavingsScreen(
+            key: _savingsKey,
+            state: widget.state,
+            now: now,
+            onChanged: _changed,
+            say: _say,
+            onSaved: _onMoneyOut,
+          ),
+        ],
+      ),
+      bottomNavigationBar: DuitfulBottomBar(
+        current: _tab,
+        onTab: (t) => setState(() => _tab = t),
+        onBubble: _openRadial,
+        bubbleKey: _bubbleKey,
+        bubbleLabel: widget.state.tier(now).paid
+            ? tr('Kira: add or ask')
+            : tr('Add'),
+      ),
+    );
+  }
+}

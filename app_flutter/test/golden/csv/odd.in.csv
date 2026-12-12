@@ -1,0 +1,20 @@
+Type,Name,Amount,Date,Category,Note,Kind,Principal,Total_Profit,Tenure_Months,Contract,Balance,MinPayment,DueDay,Pool_Color,Pool_Active,Pool_Rollover,Pool_Monthly_Limits,Pool_System,Budget_Pool_Id,Budget_Pool_Name,Entry_Id
+debt,Home financing,,,,,islamic,400000,180000,420,tawarruq,350000,1900,3,,,,,,,,home-1
+debt,Home financing 2,,,,,islamic,,,,,1000,50,,,,,,,,,home-1
+budget-pool,Makan,600,,,,,,,,,,,,#bad,Y,Y,{oops,,,,pool-a
+budget-pool,Debt,0,,,,,,,,,,,,,Y,N,,debt,,,
+budget-pool,Debt copy,0,,,,,,,,,,,,,N,N,,debt,,,
+budget-pool,Groceries,300,,,,,,,,,,,,,Y,N,"{""2026-11"":350}",,,,pool-b
+daily,,20,2026-12-01,Food,lunch,,,,,,,,,,,,,,pool-x,makan,
+daily,,15,2026-12-02,Food,,,,,,,,,,,,,,,pool-y,Nowhere,
+zakat-payment,,250,2026-06-01,,,,,,,,,,,,,,,,,,
+zakat-payment,,99,someday,,,,,,,,,,,,,,,,,,
+setting,currency,sgd,,,,,,,,,,,,,,,,,,,
+setting,milestones,"{""first-entry"":""2026-01-02"",""bad"":3}",,,,,,,,,,,,,,,,,,,
+setting,aiEnabled,N,,,,,,,,,,,,,,,,,,,
+setting,ownAccount,  siti binti ahmad ,,,,,,,,,,,,,,,,,,,
+setting,taxPcb2025,1200,,,,,,,,,,,,,,,,,,,
+setting,taxEnabled,Y,,,,,,,,,,,,,,,,,,,
+tax-claim,lifestyle,300,2026-03-01,,books,,,,,,,,,,,,,,,,
+tax-claim,nonsense,300,2026-03-01,,,,,,,,,,,,,,,,,,
+unknown-row,whatever,1,,,,,,,,,,,,,,,,,,,

@@ -1,0 +1,17 @@
+type,name,amount,balance,apr,minPayment,date,category,note,debtName,target,current,month,day,dueDay,kind,monthsLeft
+income,Gaji,4500,,,,,,,,,,2026-11,25,,,
+income,Bonus,1000,,,,,,,,,,2026-12,,,,
+expense,TNB,120.5,,,,,,,,,,2026-12,15,,,
+debt,Credit card,,3000,18,150,,,,,,,,,10,standard,
+debt,PTPTN,,12000,1,200,,,,,,,,,28,,
+debt,Shopee PayLater,,450,,150,,,,,,,,,5,installment,3
+daily,,12.5,,,,2026-12-09,Food,"Nasi kandar, ""extra""",,,,,,,,
+daily,,8,,,,not-a-date,,teh,,,,,,,,
+daily-debt,,150,,,,2026-12-08,,,credit card,,,,,,,
+daily-saving,Holiday,50,,,,2026-12-07,,,,,,,,,,
+saving,Holiday,3000,,,,,,,,3000,200,,,,,
+saving,Bad goal,,,,,,,,,0,10,,,,,
+setting,extraMonthly,100,,,,,,,,,,,,,,
+setting,payoffStrategy,CFI,,,,,,,,,,,,,,
+monthly-minsum,2026-11,350,,,,,,,,,,,,,,
+monthly-minsum,bad,350,,,,,,,,,,,,,,

@@ -1,0 +1,160 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'backup/cloud_backup.dart';
+import 'backup/drive_transport.dart';
+import 'backup/google_drive_auth.dart';
+import 'backup/icloud_transport.dart';
+import 'data/biometric.dart';
+import 'pro/ai_plus.dart' show AiPlusApi, AiPlusController;
+import 'pro/ai_plus_sheet.dart' show aiHub;
+import 'pro/paywall_sheet.dart' show proHub;
+import 'pro/pro_store.dart';
+import 'data/legacy.dart';
+import 'data/local_store.dart';
+import 'data/vault.dart';
+import 'i18n.dart';
+import 'lock/vault_gate.dart';
+import 'reminders/reminder_sync.dart';
+import 'theme/theme.dart';
+import 'theme/tokens.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicences();
+  LocalStore store;
+  try {
+    store = await FileLocalStore.open();
+  } catch (_) {
+    store = MemoryLocalStore(); // nothing kept, but the app still opens
+  }
+  // The previous version's data, on the first start after the update.
+  final mover = LegacyMover(
+    store: store,
+    web: ChannelLegacyWebView(),
+    origins: legacyOrigins(defaultTargetPlatform),
+    loadScript: () => rootBundle.loadString('assets/legacy_move.js'),
+  );
+  final vault = VaultController(
+    store: store,
+    biometric: DeviceBiometricGate(),
+    legacy: mover,
+  );
+  if (defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS) {
+    vault.reminders = ReminderSync(LocalReminderScheduler());
+    final cloud = CloudBackup(
+      vault: vault,
+      transports: [
+        ICloudTransport(
+          bridge: ChannelICloudBridge(),
+          store: store,
+          supported: defaultTargetPlatform == TargetPlatform.iOS,
+        ),
+        DriveTransport(auth: GoogleDriveAuth(), store: store),
+      ],
+    );
+    vault.cloud = cloud;
+    unawaited(cloud.start());
+    final iap = InAppProStore();
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final pro = proHub = ProController(vault: vault, store: iap, ios: ios);
+    aiHub = AiPlusController(
+      vault: vault,
+      store: iap,
+      api: AiPlusApi(),
+      ios: ios,
+      account: pro.account,
+    );
+  }
+  unawaited(vault.boot().then((_) => moveReceipts(mover)));
+  runApp(DuitfulApp(vault: vault));
+}
+
+/// The receipt photos come after the vault, while the lock screen shows.
+Future<void> moveReceipts(LegacyMover mover) async {
+  try {
+    final base = await getApplicationSupportDirectory();
+    await mover.moveReceipts(
+      Directory('${base.path}${Platform.pathSeparator}receipts'),
+    );
+  } catch (_) {
+    // Tried again on the next start.
+  }
+}
+
+/// Instrument Sans, Inter and Fraunces (Classic) ship under the SIL Open
+/// Font License 1.1; list them on
+/// the licences page next to the packages.
+void registerFontLicences() {
+  LicenseRegistry.addLicense(() async* {
+    for (final (family, file) in const [
+      ('Instrument Sans', 'assets/fonts/OFL-InstrumentSans.txt'),
+      ('Inter', 'assets/fonts/OFL-Inter.txt'),
+      ('Fraunces', 'assets/fonts/OFL-Fraunces.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        family,
+      ], await rootBundle.loadString(file));
+    }
+  });
+}
+
+class DuitfulApp extends StatelessWidget {
+  const DuitfulApp({
+    super.key,
+    required this.vault,
+    this.now,
+    this.themeMode = ThemeMode.system,
+  });
+
+  final VaultController vault;
+
+  /// Fixed "now" for tests.
+  final DateTime? now;
+  final ThemeMode themeMode;
+
+  @override
+  Widget build(BuildContext context) {
+    // The page below is the same widget each time, so a save rebuilds
+    // only the app's frame.
+    return ListenableBuilder(
+      listenable: vault,
+      builder: (context, home) => MaterialApp(
+        title: tr('Duitful'),
+        debugShowCheckedModeBanner: false,
+        theme: buildDuitfulTheme(
+          Brightness.light,
+          colors: switch (vault.theme) {
+            ThemeChoice.aisKacang => DuitfulColors.aisKacang,
+            ThemeChoice.riso => DuitfulColors.riso,
+            ThemeChoice.classic => DuitfulColors.classicLight,
+            _ => null,
+          },
+        ),
+        darkTheme: buildDuitfulTheme(
+          Brightness.dark,
+          colors: vault.theme == ThemeChoice.classic
+              ? DuitfulColors.classicDark
+              : null,
+        ),
+        // Classic follows the phone's light / dark, like System.
+        themeMode: switch (vault.theme) {
+          ThemeChoice.light ||
+          ThemeChoice.aisKacang ||
+          ThemeChoice.riso => ThemeMode.light,
+          ThemeChoice.dark => ThemeMode.dark,
+          ThemeChoice.system || ThemeChoice.classic => themeMode,
+        },
+        // A new language rebuilds every screen below.
+        home: KeyedSubtree(key: ValueKey(appLang), child: home!),
+      ),
+      child: VaultGate(vault: vault, now: now),
+    );
+  }
+}

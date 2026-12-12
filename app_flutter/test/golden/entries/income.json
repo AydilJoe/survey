@@ -1,0 +1,274 @@
+{
+ "cases": [
+  {
+   "name": "salary this month",
+   "amount": "5200",
+   "source": "Salary",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "Salary",
+      "amount": 5200,
+      "month": "2026-12",
+      "day": null,
+      "repeatNext": false,
+      "walletId": "w-tng"
+     }
+    ],
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-08",
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 6,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Salary"
+  },
+  {
+   "name": "with a pay day, repeating, to a wallet",
+   "amount": "350.5",
+   "source": "  Freelance  ",
+   "day": "15",
+   "repeatNext": true,
+   "wallet": "w-maybank",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": "w-maybank"
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Freelance",
+      "amount": 350.5,
+      "month": "2026-12",
+      "day": 15,
+      "repeatNext": true,
+      "walletId": "w-maybank"
+     }
+    ],
+    "walletLast": "w-maybank",
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-08",
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 6,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Freelance"
+  },
+  {
+   "name": "another month",
+   "amount": "120",
+   "source": "Refund",
+   "month": "2026-11",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-11",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Refund",
+      "amount": 120,
+      "month": "2026-11",
+      "day": null,
+      "repeatNext": false,
+      "walletId": "w-tng"
+     }
+    ],
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-08",
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 6,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Refund"
+  },
+  {
+   "name": "zero is allowed",
+   "amount": "0",
+   "source": "Nothing yet",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Nothing yet",
+      "amount": 0,
+      "month": "2026-12",
+      "day": null,
+      "repeatNext": false,
+      "walletId": "w-tng"
+     }
+    ],
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-08",
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 6,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Nothing yet"
+  },
+  {
+   "name": "no wallet while wallets exist",
+   "amount": "80",
+   "source": "Sold a chair",
+   "wallet": "",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": ""
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "name": "Sold a chair",
+      "amount": 80,
+      "month": "2026-12",
+      "day": null,
+      "repeatNext": false
+     }
+    ],
+    "walletLast": "",
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-08",
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 6,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Sold a chair"
+  },
+  {
+   "name": "the last day of the month",
+   "amount": "1000",
+   "source": "Bonus",
+   "day": "31",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Bonus",
+      "amount": 1000,
+      "month": "2026-12",
+      "day": 31,
+      "repeatNext": false,
+      "walletId": "w-tng"
+     }
+    ],
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-08",
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 6,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Bonus"
+  },
+  {
+   "name": "an empty vault",
+   "amount": "3000",
+   "source": "Salary",
+   "base": "empty",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": ""
+   },
+   "changed": {
+    "income": [
+     {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-12",
+      "day": null,
+      "repeatNext": false
+     }
+    ],
+    "streak": {
+     "enabled": true,
+     "reminder": true,
+     "noSpendDates": [],
+     "activityDates": [
+      "2026-12-10"
+     ],
+     "freezes": [],
+     "best": 0,
+     "celebrated": []
+    }
+   },
+   "toast": "Income added: Salary"
+  },
+  {
+   "name": "no source is refused",
+   "amount": "50",
+   "source": "   ",
+   "shown": {
+    "title": "Add income",
+    "month": "2026-12",
+    "wallet": "w-tng"
+   },
+   "changed": {},
+   "toast": null
+  }
+ ]
+}

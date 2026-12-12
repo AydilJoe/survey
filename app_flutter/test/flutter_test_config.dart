@@ -1,0 +1,26 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Load the real Instrument Sans, so layout checks (nothing overflows at
+/// 320px) measure the app's own type instead of the square test font.
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  await _load('Inter', ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold']);
+  await _load('Fraunces', ['Fraunces-Medium', 'Fraunces-SemiBold']);
+  await _load('Instrument Sans', [
+    'InstrumentSans-Regular',
+    'InstrumentSans-Medium',
+    'InstrumentSans-SemiBold',
+  ]);
+  await testMain();
+}
+
+Future<void> _load(String family, List<String> files) async {
+  final loader = FontLoader(family);
+  for (final f in files) {
+    loader.addFont(rootBundle.load('assets/fonts/$f.ttf'));
+  }
+  await loader.load();
+}
