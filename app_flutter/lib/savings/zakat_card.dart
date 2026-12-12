@@ -182,7 +182,7 @@ class ZakatCard extends StatelessWidget {
           const SizedBox(height: 6),
           for (final (label, amount) in card.breakdown)
             _row(c, label, amount, false),
-          _row(c, 'Zakatable wealth', card.total, true),
+          _row(c, tr('Zakatable wealth'), card.total, true),
           const SizedBox(height: 6),
           Text(
             card.haulLine,
@@ -366,8 +366,9 @@ class _ZakatSheetState extends State<ZakatSheet> {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final cur = widget.state.currency;
-    const priceHelp =
-        "Today's price: your state zakat office (LZS, PPZ-MAIWP, LZNK…).";
+    final priceHelp = tr(
+      'Today\'s price: your state zakat office (LZS, PPZ-MAIWP, LZNK…).',
+    );
     return SheetFrame(
       key: const Key('zakat-sheet'),
       title: tr('Zakat settings'),
@@ -378,12 +379,12 @@ class _ZakatSheetState extends State<ZakatSheet> {
           child: ChoiceField(
             key: const Key('zakat-basis'),
             value: _basis,
-            options: const [
-              Choice('gold', 'Gold — 85 g'),
-              Choice('silver', 'Silver — 595 g'),
+            options: [
+              Choice('gold', tr('Gold — 85 g')),
+              Choice('silver', tr('Silver — 595 g')),
               Choice(
                 'custom',
-                'Custom amount (from your state zakat authority)',
+                tr('Custom amount (from your state zakat authority)'),
               ),
             ],
             onChanged: (v) => setState(() {
@@ -431,7 +432,7 @@ class _ZakatSheetState extends State<ZakatSheet> {
                 padding: const EdgeInsets.only(top: 4, left: 4),
                 child: Text(
                   _errors['haulStart'] ??
-                      'The day your wealth first reached nisab.',
+                      tr('The day your wealth first reached nisab.'),
                   key: const Key('zakat-haul-help'),
                   style: DuitfulType.label(
                     c,
@@ -446,14 +447,14 @@ class _ZakatSheetState extends State<ZakatSheet> {
         _box(
           'otherAssets',
           'Other zakatable wealth ($cur)',
-          help:
-              'Cash in hand, gold, property held for trade. Not savings goals '
-              'or holdings.',
+          help: tr(
+            'Cash in hand, gold, property held for trade. Not savings goals or holdings.',
+          ),
         ),
         _box(
           'deductibles',
           'Deduct immediate debts ($cur)',
-          help: 'Debts due now, not the whole loan.',
+          help: tr('Debts due now, not the whole loan.'),
         ),
         SwitchRow(
           key: const Key('zakat-include-savings'),

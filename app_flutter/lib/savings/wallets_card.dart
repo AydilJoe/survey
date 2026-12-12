@@ -203,8 +203,8 @@ class _WalletsCardState extends State<WalletsCard> {
                 onPressed: () => setState(() => _showArchived = !_showArchived),
                 child: Text(
                   _showArchived
-                      ? 'Hide archived'
-                      : 'Show ${archived.length} archived',
+                      ? tr('Hide archived')
+                      : tr('Show {n} archived', {'n': archived.length}),
                 ),
               ),
             ),
@@ -570,7 +570,7 @@ class _WalletSheetState extends State<WalletSheet> {
     final free = walletFreeCount(_st, pro: _pro);
     return SheetFrame(
       key: const Key('wallet-sheet'),
-      title: _editing ? 'Edit wallet' : 'Add a wallet',
+      title: _editing ? tr('Edit wallet') : tr('Add a wallet'),
       closeKey: const Key('wallet-close'),
       children: [
         if (_gate != null)
@@ -665,7 +665,7 @@ class _WalletSheetState extends State<WalletSheet> {
                   padding: const EdgeInsets.only(top: 4, left: 4),
                   child: Text(
                     _errors['date'] ??
-                        'Pick an earlier date to count entries since then.',
+                        tr('Pick an earlier date to count entries since then.'),
                     style: DuitfulType.label(
                       c,
                       size: 12,
@@ -698,7 +698,7 @@ class _WalletSheetState extends State<WalletSheet> {
             if (w != null)
               DuitfulButton(
                 key: const Key('wallet-archive'),
-                label: w['archived'] == true ? 'Bring back' : 'Archive',
+                label: w['archived'] == true ? tr('Bring back') : 'Archive',
                 look: ButtonLook.ghost,
                 onPressed: _archive,
               ),
@@ -734,18 +734,18 @@ class _ProviderField extends StatelessWidget {
       child: Text(label, overflow: TextOverflow.ellipsis),
     );
     final items = <DropdownMenuItem<String>>[
-      item('', 'Choose your bank or e-wallet'),
+      item('', tr('Choose your bank or e-wallet')),
       item('cash', 'Cash'),
-      for (final (type, label) in const [
+      for (final (type, label) in [
         ('bank', 'Banks'),
         ('ewallet', 'E-wallets'),
-        ('card', 'Pay later'),
+        ('card', tr('Pay later')),
       ]) ...[
         if (kBrands.any((b) => b.type == type)) head(label),
         for (final b in kBrands.where((b) => b.type == type))
           item(b.id, b.name),
       ],
-      item('other', 'Other (not listed)'),
+      item('other', tr('Other (not listed)')),
     ];
     final known = items.any((i) => i.value == value && i.enabled);
     return DropdownButtonFormField<String>(
@@ -803,7 +803,7 @@ class _WalletMoveSheetState extends State<WalletMoveSheet> {
   List<Choice> _options(String selected) {
     final cur = walletById(_st, selected);
     return [
-      const Choice('', 'Outside your wallets'),
+      Choice('', tr('Outside your wallets')),
       for (final w in activeWallets(_st))
         Choice(w['id'] as String, w['name'] as String),
       if (cur != null && cur['archived'] == true)
@@ -894,7 +894,7 @@ class _WalletMoveSheetState extends State<WalletMoveSheet> {
             ),
           ),
         LabelledField(
-          label: 'Amount ($cur)',
+          label: tr('Amount ({cur})', {'cur': cur}),
           child: TextField(
             key: const Key('wallet-move-amount'),
             controller: _amount,

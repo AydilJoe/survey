@@ -125,7 +125,7 @@ class _RadialMenuState extends State<RadialMenu>
   );
   late final List<_Item> _items = [
     const _Item(RadialAction.scan, 'Scan', Glyph.scan),
-    const _Item(RadialAction.outflow, 'Money out', Glyph.moneyOut, stroke: 2),
+    _Item(RadialAction.outflow, tr('Money out'), Glyph.moneyOut, stroke: 2),
     const _Item(RadialAction.income, 'Income', Glyph.moneyIn, stroke: 2),
     widget.tier.paid
         ? const _Item(RadialAction.kira, 'Kira', Glyph.sparkle)

@@ -203,7 +203,7 @@ class InvestmentsCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(name, style: DuitfulType.body(c, size: 14)),
+                      child: Text(tr(name), style: DuitfulType.body(c, size: 14)),
                     ),
                     Text(count, style: DuitfulType.label(c, size: 12.5)),
                     const SizedBox(width: 10),
@@ -321,7 +321,7 @@ class _HoldingTile extends StatelessWidget {
                       ).copyWith(fontWeight: FontWeight.w600),
                     ),
                     Text(
-                      row.account,
+                      tr(row.account),
                       style: DuitfulType.label(c, size: 12, color: c.ink2),
                     ),
                     if (row.zakat)
@@ -395,8 +395,8 @@ class _HoldingTile extends StatelessWidget {
           ),
           Wrap(
             children: [
-              act('Top up', InvestAction.topUp, 'topup'),
-              act('Update value', InvestAction.revalue, 'revalue'),
+              act(tr('Top up'), InvestAction.topUp, 'topup'),
+              act(tr('Update value'), InvestAction.revalue, 'revalue'),
               act('Dividend', InvestAction.dividend, 'dividend'),
             ],
           ),

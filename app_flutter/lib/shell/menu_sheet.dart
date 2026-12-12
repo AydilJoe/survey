@@ -19,8 +19,9 @@ enum MenuPick {
   reports('Reports', Glyph.reports, 'menu-reports'),
   wallets('Wallets', Glyph.wallet, 'menu-wallets');
 
-  const MenuPick(this.label, this.glyph, this.key);
-  final String label;
+  const MenuPick(this._label, this.glyph, this.key);
+  final String _label;
+  String get label => tr(_label);
   final Glyph glyph;
   final String key;
 }

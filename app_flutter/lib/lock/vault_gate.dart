@@ -96,8 +96,12 @@ class _VaultGateState extends State<VaultGate> {
         SnackBar(
           content: Text(
             ok
-                ? 'Fingerprint unlock is on. Turn it off anytime in Settings → Security.'
-                : "Couldn't enable it — you can try again in Settings → Security.",
+                ? tr(
+                    'Fingerprint unlock is on. Turn it off anytime in Settings → Security.',
+                  )
+                : tr(
+                    'Couldn\'t enable it — you can try again in Settings → Security.',
+                  ),
           ),
         ),
       );

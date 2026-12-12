@@ -12,6 +12,8 @@
 // left out of the months before it existed, the copy only fills months
 // without their own limit and offers Undo, and Money out's line counts the
 // month of the entry's date.
+import 'package:duitful/i18n.dart';
+
 import '../money.dart';
 import 'glance.dart' show toSen;
 import 'js.dart';
@@ -31,9 +33,9 @@ const kPoolColors = [
 /// The "Start with:" chips, shown until the first pool of your own.
 const kPoolTemplates = ['Shopping', 'Subscriptions', 'Groceries', 'Vacation'];
 
-const kPoolsHint =
-    'Monthly limits for things like Shopping. Tag spending to a pool.';
-const kPoolOverNote = 'A pool is a bit over. It happens.';
+String get kPoolsHint =>
+    tr('Monthly limits for things like Shopping. Tag spending to a pool.');
+String get kPoolOverNote => tr('A pool is a bit over. It happens.');
 
 List<Json> _list(Json st, String k) => [
   for (final x in (st[k] as List? ?? const []))
@@ -135,7 +137,7 @@ class PoolRowView {
   final bool? active;
   final bool system;
 
-  String get moreLabel => 'More actions for $name';
+  String get moreLabel => tr('More actions for {name}', {'name': name});
 }
 
 class PoolsCardView {
@@ -231,8 +233,10 @@ PoolsCardView poolsCard(Json st, String month, DateTime now) {
   return PoolsCardView(
     rows: rows,
     note: isPast
-        ? 'Showing ${_monthLabel(month)} — a finished month. Use the arrows '
-              'above to come back to ${_monthLabel(current)}.'
+        ? tr(
+            'Showing {m} — a finished month. Use the arrows above to come back to {now}.',
+            {'m': _monthLabel(month), 'now': _monthLabel(current)},
+          )
         : null,
     templates: userPools(st).isEmpty,
     over: !isPast && anyOver,
@@ -245,11 +249,11 @@ PoolsCardView poolsCard(Json st, String month, DateTime now) {
 String? poolAddGate(Json st, {required bool pro}) =>
     pro || userPools(st).isEmpty
     ? null
-    : 'Multi-pool budgeting is a Pro feature.';
+    : tr('Multi-pool budgeting is a Pro feature.');
 
-const kRolloverGate =
-    'Rollover is a Pro feature — carry unspent budget into the next month.';
-const kOverrideGate = 'Per-month limit overrides are a Pro feature.';
+String get kRolloverGate =>
+    tr('Rollover is a Pro feature — carry unspent budget into the next month.');
+String get kOverrideGate => tr('Per-month limit overrides are a Pro feature.');
 
 /// The pool form as typed. [override] is the limit for this calendar month
 /// only (the web keeps it to today's month even while browsing another).
@@ -378,8 +382,8 @@ PoolSave savePool(
   final ov = f.override.trim();
   final newOwn =
       ov.isNotEmpty && (hadOwn == null || jsNumber(ov) != finiteOr0(hadOwn));
-  if (f.rollover && !hadRollover && !pro) return const PoolGated(kRolloverGate);
-  if (newOwn && !pro) return const PoolGated(kOverrideGate);
+  if (f.rollover && !hadRollover && !pro) return PoolGated(kRolloverGate);
+  if (newOwn && !pro) return PoolGated(kOverrideGate);
 
   final name = f.name.trim();
   final limit = jsonNum(jsNumber(f.limit.trim()));
@@ -502,7 +506,7 @@ class PoolCopyGated extends PoolCopy {
 PoolCopy? copyPoolOverrides(Json st, String month, {required bool pro}) {
   final todo = overridesToCopy(st, month);
   if (todo.isEmpty) return null;
-  if (!pro) return const PoolCopyGated(kOverrideGate);
+  if (!pro) return PoolCopyGated(kOverrideGate);
   final last = shiftMonth(month, -1);
   for (final p in todo) {
     final own = p['monthlyLimits'] as Map;
@@ -512,7 +516,7 @@ PoolCopy? copyPoolOverrides(Json st, String month, {required bool pro}) {
   return PoolCopied(
     n == 1
         ? 'Copied 1 override from last month.'
-        : 'Copied $n overrides from last month.',
+        : tr('Copied {n} overrides from last month.', {'n': n}),
     [for (final p in todo) jsString(p['id'])],
     month,
   );
@@ -540,9 +544,12 @@ PoolCopy? copyPoolOverrides(Json st, String month, {required bool pro}) {
   }
   if (projected > limit) {
     return (
-      text:
-          'This will put $name at ${_rm(projected)} / ${_rm(limit)} — over by '
-          '${_rm(projected - limit)}.',
+      text: tr('This will put {name} at {a} / {b} — over by {c}.', {
+        'name': name,
+        'a': _rm(projected),
+        'b': _rm(limit),
+        'c': _rm(projected - limit),
+      }),
       tone: 'red',
     );
   }

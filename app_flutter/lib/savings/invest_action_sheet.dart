@@ -112,8 +112,8 @@ class _InvestActionSheetState extends State<InvestActionSheet> {
     final (title, label, hint, button, keyName) = switch (widget.action) {
       InvestAction.topUp => (
         'Top up $name',
-        'Top up ($cur) — negative to withdraw',
-        'e.g. 200 or −200',
+        tr('Top up ({cur}) — negative to withdraw', {'cur': cur}),
+        tr('e.g. 200 or −200'),
         'Record',
         'topup',
       ),
@@ -126,7 +126,7 @@ class _InvestActionSheetState extends State<InvestActionSheet> {
       ),
       InvestAction.dividend => (
         'Dividend from $name',
-        'Dividend ($cur)',
+        tr('Dividend ({cur})', {'cur': cur}),
         'e.g. 320',
         'Record',
         'dividend',

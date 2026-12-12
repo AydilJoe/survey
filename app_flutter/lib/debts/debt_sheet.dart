@@ -223,7 +223,7 @@ class _DebtSheetState extends State<DebtSheet> {
     final hint = _debt == null ? null : debtEditHint(_debt);
     return SheetFrame(
       key: const Key('debt-sheet'),
-      title: _editing ? 'Edit debt' : 'Add a debt',
+      title: _editing ? tr('Edit debt') : tr('Add a debt'),
       closeKey: const Key('debt-close'),
       children: [
         if (!_editing) ...[
@@ -245,7 +245,7 @@ class _DebtSheetState extends State<DebtSheet> {
           hint: switch (kind) {
             DebtKind.installment => 'Atome — phone',
             DebtKind.islamic => 'Car financing',
-            DebtKind.standard => 'Credit card',
+            DebtKind.standard => tr('Credit card'),
           },
           autofocus: !_editing,
         ),
@@ -284,12 +284,13 @@ class _DebtSheetState extends State<DebtSheet> {
           ),
           _note(
             c,
-            'Car and fixed loans usually only save interest when settled in '
-            'full.',
+            tr(
+              'Car and fixed loans usually only save interest when settled in full.',
+            ),
           ),
           _text(
             'lockInPenaltyPct',
-            'Early settlement penalty (%)',
+            tr('Early settlement penalty (%)'),
             hint: tr('Optional, e.g. 2–3% on housing loans'),
           ),
         ],
@@ -297,7 +298,7 @@ class _DebtSheetState extends State<DebtSheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('debt-save'),
-          label: _editing ? 'Save' : 'Add debt',
+          label: _editing ? 'Save' : tr('Add debt'),
           big: true,
           onPressed: _save,
         ),
@@ -310,7 +311,9 @@ class _DebtSheetState extends State<DebtSheet> {
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _text('apr', 'APR (%)', money: true, hint: 'e.g. 18')),
+        Expanded(
+          child: _text('apr', tr('APR (%)'), money: true, hint: 'e.g. 18'),
+        ),
         const SizedBox(width: 10),
         Expanded(child: _text('minPayment', 'Min payment ($cur)', money: true)),
       ],
@@ -330,14 +333,19 @@ class _DebtSheetState extends State<DebtSheet> {
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _text('monthsLeft', 'Months left', whole: true)),
+        Expanded(child: _text('monthsLeft', tr('Months left'), whole: true)),
         const SizedBox(width: 10),
         Expanded(
-          child: _text('termMonths', 'Total months', whole: true, hint: 'same'),
+          child: _text(
+            'termMonths',
+            tr('Total months'),
+            whole: true,
+            hint: 'same',
+          ),
         ),
       ],
     ),
-    _note(c, '0% plans: balance = monthly × months left.'),
+    _note(c, tr('0% plans: balance = monthly × months left.')),
   ];
 
   List<Widget> _islamic(DuitfulColors c, String cur) {
@@ -374,7 +382,7 @@ class _DebtSheetState extends State<DebtSheet> {
           Expanded(
             child: _text(
               'tenureMonths',
-              'Tenure (months)',
+              tr('Tenure (months)'),
               whole: true,
               onChanged: () => setState(() {}),
             ),
@@ -383,7 +391,7 @@ class _DebtSheetState extends State<DebtSheet> {
           Expanded(
             child: _text(
               'monthsPaid',
-              'Months already paid',
+              tr('Months already paid'),
               whole: true,
               hint: tr('Empty if it just started'),
             ),
@@ -392,7 +400,7 @@ class _DebtSheetState extends State<DebtSheet> {
       ),
       if (preview != null)
         _note(c, preview, key: const Key('debt-preview'), strong: true),
-      _note(c, "Tracks what settling today costs, after ibra'."),
+      _note(c, tr('Tracks what settling today costs, after ibra\'.')),
     ];
   }
 

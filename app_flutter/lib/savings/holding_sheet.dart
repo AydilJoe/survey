@@ -152,7 +152,7 @@ class _HoldingSheetState extends State<HoldingSheet> {
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('holding-sheet'),
-      title: _editing ? 'Edit holding' : 'Add a holding',
+      title: _editing ? tr('Edit holding') : tr('Add a holding'),
       closeKey: const Key('holding-close'),
       children: [
         if (_gate != null)
@@ -177,14 +177,14 @@ class _HoldingSheetState extends State<HoldingSheet> {
           child: ChoiceField(
             key: const Key('holding-account'),
             value: _account,
-            options: [for (final a in kInvestmentAccounts) Choice(a, a)],
+            options: [for (final a in kInvestmentAccounts) Choice(a, tr(a))],
             onChanged: (v) => setState(() => _account = v),
           ),
         ),
         if (!_units)
           _text(
             'balance',
-            'Current value ($cur)',
+            tr('Current value ({cur})', {'cur': cur}),
             hint: _editing ? null : 'e.g. 12000',
           )
         else ...[
@@ -196,15 +196,15 @@ class _HoldingSheetState extends State<HoldingSheet> {
               Expanded(
                 child: _text(
                   'unitPrice',
-                  'Unit price ($cur)',
+                  tr('Unit price ({cur})', {'cur': cur}),
                   decimals: 4,
-                  help: _editing ? null : "From the fund's latest price.",
+                  help: _editing ? null : tr('From the fund\'s latest price.'),
                 ),
               ),
             ],
           ),
           if (_editing)
-            _text('costBasis', 'Cost basis ($cur)')
+            _text('costBasis', tr('Cost basis ({cur})', {'cur': cur}))
           else ...[
             MoreToggle(
               key: const Key('holding-more'),
@@ -215,8 +215,8 @@ class _HoldingSheetState extends State<HoldingSheet> {
             if (_more)
               _text(
                 'costBasis',
-                'Cost basis ($cur)',
-                help: 'What you paid in total. Shows your yield on cost.',
+                tr('Cost basis ({cur})', {'cur': cur}),
+                help: tr('What you paid in total. Shows your yield on cost.'),
               ),
           ],
         ],
@@ -242,7 +242,7 @@ class _HoldingSheetState extends State<HoldingSheet> {
         const SizedBox(height: 4),
         DuitfulButton(
           key: const Key('holding-save'),
-          label: _editing ? 'Save' : 'Add holding',
+          label: _editing ? 'Save' : tr('Add holding'),
           big: true,
           onPressed: _save,
         ),

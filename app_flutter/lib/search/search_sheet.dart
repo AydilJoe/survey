@@ -19,12 +19,12 @@ import '../widgets/glyphs.dart';
 import '../i18n.dart';
 
 /// The scopes, as the web's data-search-scope pills.
-const kSearchScopes = [
+List<(String, String)> get kSearchScopes => [
   ('all', 'All'),
   ('entries', 'Entries'),
   ('debts', 'Debts'),
-  ('goals', 'Goals & pools'),
-  ('app', 'In the app'),
+  ('goals', tr('Goals & pools')),
+  ('app', tr('In the app')),
 ];
 
 Future<SearchAct?> showSearchSheet(

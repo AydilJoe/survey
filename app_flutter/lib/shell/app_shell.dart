@@ -510,7 +510,9 @@ class _AppShellState extends State<AppShell> {
         onTab: (t) => setState(() => _tab = t),
         onBubble: _openRadial,
         bubbleKey: _bubbleKey,
-        bubbleLabel: widget.state.tier(now).paid ? 'Kira: add or ask' : 'Add',
+        bubbleLabel: widget.state.tier(now).paid
+            ? tr('Kira: add or ask')
+            : 'Add',
       ),
     );
   }

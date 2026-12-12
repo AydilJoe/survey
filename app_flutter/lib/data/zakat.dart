@@ -251,10 +251,10 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
   ).take(5);
   return ZakatCardView(
     pill: z.nisab <= 0
-        ? 'Set nisab'
+        ? tr('Set nisab')
         : z.liable
-        ? 'Above nisab'
-        : 'Below nisab',
+        ? tr('Above nisab')
+        : tr('Below nisab'),
     pillTone: z.nisab <= 0
         ? 'warn'
         : z.liable
@@ -262,25 +262,28 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
         : 'below',
     due: _rm(z.due),
     note: z.nisab <= 0
-        ? 'Nisab not set yet.'
+        ? tr('Nisab not set yet.')
         : !z.liable
-        ? '${_rm(z.nisab - z.net)} below nisab — nothing owed.'
+        ? tr('{a} below nisab — nothing owed.', {'a': _rm(z.nisab - z.net)})
         : paid != null
         ? 'Paid ${_rm(paid.amount)} on ${zakatIsoDay(paid.date)}. The next '
               'is due when this haul completes in '
               '${_days(z.haul!.daysLeft)}.'
         : z.haul != null && !z.haul!.complete
         ? 'Payable when your haul completes in ${_days(z.haul!.daysLeft)}.'
-        : '2.5% of your zakatable wealth.',
+        : tr('2.5% of your zakatable wealth.'),
     fill: z.pctOfNisab / 100,
     nisabLine: z.nisab <= 0
         ? switch (basis) {
-            'custom' =>
-              "Tap Edit and enter your state authority's nisab amount.",
-            'silver' =>
-              "Tap Edit and enter today's silver price to work out your nisab.",
-            _ =>
-              "Tap Edit and enter today's gold price to work out your nisab.",
+            'custom' => tr(
+              'Tap Edit and enter your state authority\'s nisab amount.',
+            ),
+            'silver' => tr(
+              'Tap Edit and enter today\'s silver price to work out your nisab.',
+            ),
+            _ => tr(
+              'Tap Edit and enter today\'s gold price to work out your nisab.',
+            ),
           }
         : 'Nisab ${_rm(z.nisab)} (${switch (basis) {
             'custom' => 'custom nisab',
@@ -288,16 +291,16 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
             _ => '$kNisabGoldG g gold',
           }}) · your zakatable wealth ${_rm(z.net)}.',
     breakdown: [
-      if (z.includeSavings) ('Savings goals', _rm(z.savings)),
+      if (z.includeSavings) (tr('Savings goals'), _rm(z.savings)),
       if (z.investments > 0) ('Investments', _rm(z.investments)),
-      ('Other zakatable wealth', _rm(z.other)),
-      if (z.deductibles > 0) ('Immediate debts', '− ${_rm(z.deductibles)}'),
+      (tr('Other zakatable wealth'), _rm(z.other)),
+      if (z.deductibles > 0) (tr('Immediate debts'), '− ${_rm(z.deductibles)}'),
     ],
     total: _rm(z.net),
     haulLine: z.haul == null
-        ? 'Tap Edit and set when your haul started to track the lunar year.'
+        ? tr('Tap Edit and set when your haul started to track the lunar year.')
         : z.haul!.complete
-        ? 'Haul complete since ${zakatDay(z.haul!.due)}.'
+        ? tr('Haul complete since {date}.', {'date': zakatDay(z.haul!.due)})
         : 'Haul completes ${zakatDay(z.haul!.due)} — '
               '${_days(z.haul!.daysLeft)} to go ($kHaulDays-day lunar year).',
     history: [
@@ -308,7 +311,7 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
   );
 }
 
-String _days(int n) => n == 1 ? '1 day' : '$n days';
+String _days(int n) => n == 1 ? '1 day' : tr('{n} days', {'n': n});
 
 // ------------------------------------------------------------ changes
 
@@ -365,7 +368,7 @@ ZakatPaid? markZakatPaid(
     'category': 'Zakat',
     'note': 'Zakat on wealth (2.5%)',
   });
-  return ZakatPaid('Zakat recorded: ${_rm(due)}', before, id);
+  return ZakatPaid(tr('Zakat recorded: {a}', {'a': _rm(due)}), before, id);
 }
 
 // ------------------------------------------------------------ the sheet

@@ -173,7 +173,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
             const SizedBox(width: 9.6),
             Expanded(
               child: LabelledField(
-                label: _bill ? 'Due day (1–31)' : 'Pay day (1–31)',
+                label: _bill ? tr('Due day (1–31)') : tr('Pay day (1–31)'),
                 child: DayField(
                   key: const Key('flow-edit-day'),
                   controller: _day,

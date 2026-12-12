@@ -138,7 +138,7 @@ class _LockScreenState extends State<LockScreen> {
   Future<void> _forgot() async {
     if (!await duitfulConfirm(
       context,
-      'Reset will permanently delete all encrypted data. Continue?',
+      tr('Reset will permanently delete all encrypted data. Continue?'),
       ok: tr('Reset'),
       danger: true,
     )) {
@@ -147,7 +147,7 @@ class _LockScreenState extends State<LockScreen> {
     if (!mounted) return;
     if (!await duitfulConfirm(
       context,
-      'Really sure? This cannot be undone.',
+      tr('Really sure? This cannot be undone.'),
       ok: tr('Delete everything'),
       danger: true,
     )) {
@@ -206,7 +206,9 @@ class _LockScreenState extends State<LockScreen> {
                     const SizedBox(height: 10),
                     DuitfulButton(
                       key: const Key('start-open'),
-                      label: _choosing ? 'Get started' : 'Skip, no passcode',
+                      label: _choosing
+                          ? tr('Get started')
+                          : tr('Skip, no passcode'),
                       look: _choosing ? ButtonLook.primary : ButtonLook.ghost,
                       big: _choosing,
                       busy: _skipBusy,
@@ -273,7 +275,7 @@ class _LockScreenState extends State<LockScreen> {
 
   List<Widget> _form(DuitfulColors c, bool setup) => [
     Text(
-      setup ? 'Pick a passcode.' : 'Enter your passcode',
+      setup ? tr('Pick a passcode.') : tr('Enter your passcode'),
       key: const Key('lock-sub'),
       style: DuitfulType.label(c, size: 12.5).copyWith(letterSpacing: 0.25),
     ),
@@ -283,7 +285,7 @@ class _LockScreenState extends State<LockScreen> {
       controller: _pass,
       focusNode: _passFocus,
       label: tr('Passcode'),
-      hint: setup ? 'New passcode (min 4 digits)' : 'Passcode',
+      hint: setup ? tr('New passcode (min 4 digits)') : 'Passcode',
       autofocus: v.mode == LockMode.unlock,
       onSubmitted: setup ? null : (_) => _submit(),
     ),
@@ -300,7 +302,7 @@ class _LockScreenState extends State<LockScreen> {
     const SizedBox(height: 9),
     DuitfulButton(
       key: const Key('lock-submit'),
-      label: setup ? 'Create passcode' : 'Unlock',
+      label: setup ? tr('Create passcode') : 'Unlock',
       big: true,
       busy: _busy,
       onPressed: _submit,
@@ -423,7 +425,7 @@ class _Welcome extends StatelessWidget {
           runSpacing: 7,
           children: [
             chip(Icons.lock_outline, 'Encrypted'),
-            chip(Icons.person_off_outlined, 'No account'),
+            chip(Icons.person_off_outlined, tr('No account')),
             chip(Icons.cloud_off_outlined, 'Offline'),
           ],
         ),

@@ -46,9 +46,9 @@ String formatMonths(int months) {
   if (months <= 0) return '—';
   final years = months ~/ 12;
   final rem = months % 12;
-  if (years == 0) return '$months mo';
-  if (rem == 0) return '$years yr';
-  return '$years yr $rem mo';
+  if (years == 0) return tr('{n} mo', {'n': months});
+  if (rem == 0) return tr('{n} yr', {'n': years});
+  return tr('{y} yr {m} mo', {'y': years, 'm': rem});
 }
 
 const kIslamicContracts = {
@@ -142,11 +142,11 @@ DueWords? dueWords(Json st, Json d, DateTime now) {
     return const DueWords('paid this month', 'paid');
   }
   final today = now.day;
-  if (day == today) return const DueWords('due today', 'today');
+  if (day == today) return DueWords(tr('due today'), 'today');
   if (day < today) return DueWords('was due ${dayOrdinal(day)}', 'past');
   final n = day - today;
   if (n <= 3) return DueWords('due in $n ${n == 1 ? 'day' : 'days'}', 'soon');
-  return DueWords('due ${dayOrdinal(day)}', '');
+  return DueWords(tr('due {date}', {'date': dayOrdinal(day)}), '');
 }
 
 /// One row of the debt list.
@@ -204,8 +204,8 @@ class DebtRowView {
   /// ("Settle today ≈ RM 12,000.00", "ibra' ≈ RM 2,400.00 saved").
   final (String, String)? ibra;
 
-  String get payLabel => 'Record a payment for $name';
-  String get moreLabel => 'More actions for $name';
+  String get payLabel => tr('Record a payment for {name}', {'name': name});
+  String get moreLabel => tr('More actions for {name}', {'name': name});
 }
 
 List<Json> _debts(Json st) => [
@@ -262,7 +262,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
             balance: common.balance,
             long: common.long,
             due: due,
-            setup: 'Finish setup: principal, profit and tenure →',
+            setup: tr('Finish setup: principal, profit and tenure →'),
           ),
         );
         continue;
@@ -275,9 +275,10 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
           dup: dup,
           balance: common.balance,
           long: common.long,
-          balanceNote:
-              'Outstanding principal. Bank statement shows '
-              '${_money(balance + ibra)} (sale price incl. unearned profit).',
+          balanceNote: tr(
+            'Outstanding principal. Bank statement shows {a} (sale price incl. unearned profit).',
+            {'a': _money(balance + ibra)},
+          ),
           badge: contractLabel(d['contract']),
           islamic: true,
           due: due,
@@ -287,8 +288,8 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
           metaRight: '${_money(islamicInstalment(d))}/mo',
           ibra: ibra > 0.005
               ? (
-                  'Settle today ≈ ${common.balance}',
-                  "ibra' ≈ ${_money(ibra)} saved",
+                  tr('Settle today ≈ {a}', {'a': common.balance}),
+                  tr('ibra\' ≈ {a} saved', {'a': _money(ibra)}),
                 )
               : null,
         ),
@@ -307,7 +308,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
             balance: common.balance,
             long: common.long,
             due: due,
-            setup: 'Finish setup: monthly amount and months →',
+            setup: tr('Finish setup: monthly amount and months →'),
           ),
         );
         continue;
@@ -437,10 +438,10 @@ class PayoffView {
   final List<PayoffOrderRow> order;
 }
 
-const kPayoffStrategies = [
+List<(String, String)> get kPayoffStrategies => [
   ('avalanche', 'Avalanche'),
   ('snowball', 'Snowball'),
-  ('cfi', 'Cash flow'),
+  ('cfi', tr('Cash flow')),
   ('hybrid', 'Quick win'),
 ];
 
@@ -508,10 +509,10 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
         ? null
         : active.where((d) => '${d['id']}' == target.id).firstOrNull;
     if (target == null) {
-      targetLine = const BoldLine(
-        'None of these debts save interest from paying early — stick to '
-        'minimums, or switch to Snowball or Cash flow to free a monthly bill '
-        'sooner.',
+      targetLine = BoldLine(
+        tr(
+          'None of these debts save interest from paying early — stick to minimums, or switch to Snowball or Cash flow to free a monthly bill sooner.',
+        ),
       );
     } else if (targetDebt != null && debtNeedsSetup(targetDebt)) {
       targetLine = BoldLine(
@@ -564,17 +565,18 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
       final diffMo = sim.months - av.months;
       final firstAt = sim.firstCleared?.paidAtMonth;
       final first = firstAt != null && firstAt > 0
-          ? 'First cleared in ${formatMonths(firstAt)}'
+          ? tr('First cleared in {m}', {'m': formatMonths(firstAt)})
           : '';
       String vs;
       if (diffInt.abs() < 1 && diffMo == 0) {
-        vs = 'Same cost and timeline as Avalanche.';
+        vs = tr('Same cost and timeline as Avalanche.');
       } else {
         final pieces = <String>[
-          if (diffInt >= 1) '+${_money(diffInt)} more interest',
-          if (diffInt <= -1) '${_money(diffInt.abs())} less interest',
-          if (diffMo > 0) '+$diffMo mo',
-          if (diffMo < 0) '${-diffMo} mo faster',
+          if (diffInt >= 1) tr('+{a} more interest', {'a': _money(diffInt)}),
+          if (diffInt <= -1)
+            tr('{a} less interest', {'a': _money(diffInt.abs())}),
+          if (diffMo > 0) tr('+{n} mo', {'n': diffMo}),
+          if (diffMo < 0) tr('{n} mo faster', {'n': -diffMo}),
         ];
         vs = 'vs Avalanche: ${pieces.join(', ')}';
       }
@@ -585,8 +587,11 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
   if (sinking.isNotEmpty) {
     final sf = sinking.first;
     parts.add(
-      'Settlement fund: save ${_money(sf.sinkingTargetAmount)} to clear '
-      '${sf.name} in full (${short(sf.paidAtMonth!)}).',
+      tr('Settlement fund: save {a} to clear {name} in full ({m}).', {
+        'a': _money(sf.sinkingTargetAmount),
+        'name': sf.name,
+        'm': short(sf.paidAtMonth!),
+      }),
     );
   }
 
@@ -672,12 +677,16 @@ WindfallView? windfallView(Json st, double lump) {
 
 String _windfallLine(WindfallOption o) {
   if (o.reason == 'needs_full_settlement') {
-    return 'Needs full settlement (${_money(o.settlementCost)} — short by '
-        '${_money(o.shortfall)}). Park it in savings until ready.';
+    return tr(
+      'Needs full settlement ({a} — short by {b}). Park it in savings until ready.',
+      {'a': _money(o.settlementCost), 'b': _money(o.shortfall)},
+    );
   }
   if (o.penaltyExceedsSavings) {
-    return 'Penalty (${_money(o.penalty)}) outweighs interest saved '
-        '(${_money(o.interestSaved)}) — wait until lock-in ends.';
+    return tr(
+      'Penalty ({p}) outweighs interest saved ({s}) — wait until lock-in ends.',
+      {'p': _money(o.penalty), 's': _money(o.interestSaved)},
+    );
   }
   if (o.reason == 'no_savings') {
     return o.clearedNow && o.freedMonthly > 0
@@ -686,11 +695,11 @@ String _windfallLine(WindfallOption o) {
         : 'No interest to save — better used elsewhere.';
   }
   final bits = <String>[
-    if (o.netSaved > 0) 'Saves ${_money(o.netSaved)}',
-    if (o.monthsSaved > 0) '${o.monthsSaved} mo sooner',
+    if (o.netSaved > 0) tr('Saves {a}', {'a': _money(o.netSaved)}),
+    if (o.monthsSaved > 0) tr('{n} mo sooner', {'n': o.monthsSaved}),
     if (o.clearedNow && o.freedMonthly > 0)
-      'frees ${_money(o.freedMonthly)}/mo',
-    if (o.penalty > 0) 'after ${_money(o.penalty)} penalty',
+      tr('frees {m}/mo', {'m': _money(o.freedMonthly)}),
+    if (o.penalty > 0) tr('after {p} penalty', {'p': _money(o.penalty)}),
   ];
-  return bits.isEmpty ? 'No measurable change.' : bits.join(' · ');
+  return bits.isEmpty ? tr('No measurable change.') : bits.join(' · ');
 }

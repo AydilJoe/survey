@@ -237,7 +237,7 @@ class AmountField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldLabel('Amount ($currency)'),
+        FieldLabel(tr('Amount ({cur})', {'cur': currency})),
         TextField(
           key: fieldKey,
           controller: controller,

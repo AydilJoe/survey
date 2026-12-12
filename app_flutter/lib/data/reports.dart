@@ -19,6 +19,8 @@
 //  - with nothing in the range the trend says so instead of drawing a row
 //    of empty bars;
 //  - the recap says a category once when it both took and rose the most.
+import 'package:duitful/i18n.dart';
+
 import '../money.dart';
 import 'glance.dart' show kShortMonths, monthYearOf, toSen;
 import 'js.dart';
@@ -66,19 +68,19 @@ String _shortMonth(String month) =>
 
 // ---------------------------------------------------------------- filters
 
-const kReportsPresets = [
+List<(String, String)> get kReportsPresets => [
   ('today', 'Today'),
-  ('thisWeek', 'This week'),
-  ('thisMonth', 'This month'),
-  ('lastMonth', 'Last month'),
-  ('last3Months', 'Last 3 months'),
+  ('thisWeek', tr('This week')),
+  ('thisMonth', tr('This month')),
+  ('lastMonth', tr('Last month')),
+  ('last3Months', tr('Last 3 months')),
   ('custom', 'Custom'),
 ];
 
-const kReportsKinds = [
+List<(String, String)> get kReportsKinds => [
   ('expense', 'Expense'),
-  ('debt', 'Debt payment'),
-  ('saving', 'Saving deposit'),
+  ('debt', tr('Debt payment')),
+  ('saving', tr('Saving deposit')),
 ];
 
 /// reportsState: not kept in the vault, as on the web.
@@ -173,13 +175,13 @@ PriorPeriod reportsPrior(ReportsFilter f, String start, String end) {
   switch (f.preset) {
     case 'today':
       final d = _shift(start, -1);
-      return PriorPeriod(d, d, 'the day before', 'the day before');
+      return PriorPeriod(d, d, tr('the day before'), tr('the day before'));
     case 'thisWeek':
       return PriorPeriod(
         _shift(start, -7),
         _shift(end, -7),
-        'the same days last week',
-        'the same days last week',
+        tr('the same days last week'),
+        tr('the same days last week'),
       );
     case 'thisMonth':
       final prev = shiftMonth(start.substring(0, 7), -1);
@@ -188,8 +190,8 @@ PriorPeriod reportsPrior(ReportsFilter f, String start, String end) {
       return PriorPeriod(
         '$prev-01',
         '$prev-${last.toString().padLeft(2, '0')}',
-        'the same days last month',
-        'the same days last month',
+        tr('the same days last month'),
+        tr('the same days last month'),
       );
     case 'lastMonth':
       final prev = shiftMonth(start.substring(0, 7), -1);
@@ -207,8 +209,8 @@ PriorPeriod reportsPrior(ReportsFilter f, String start, String end) {
       return PriorPeriod(
         '$from-01',
         '$to-${last.toString().padLeft(2, '0')}',
-        'the 3 months before',
-        'the 3 months before',
+        tr('the 3 months before'),
+        tr('the 3 months before'),
       );
     default:
       final days = _daysBetween(start, end);
@@ -420,7 +422,9 @@ String _label(Json st, Json e) {
         return jsString(d['name']);
       }
     }
-    return jsTruthy(e['debtName']) ? jsString(e['debtName']) : 'Debt payment';
+    return jsTruthy(e['debtName'])
+        ? jsString(e['debtName'])
+        : tr('Debt payment');
   }
   if (kind == 'saving') {
     for (final g in _list(st, 'savings')) {
@@ -479,7 +483,9 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
       final ratio = delta / priorTotal * 100;
       if (ratio.abs() >= 1000) {
         pct = '${jsToFixed(total / priorTotal, 0)}×';
-        title = '${jsToFixed(ratio, 0)}% increase from prior period';
+        title = tr('{p}% increase from prior period', {
+          'p': jsToFixed(ratio, 0),
+        });
       } else {
         pct = '${jsToFixed(ratio.abs(), 0)}%';
       }
@@ -539,7 +545,7 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
               amount: _rm(s.$2),
               value: s.$2,
               pct: '${jsToFixed(s.$2 / spent * 100, 0)}%',
-              count: s.$3 == 1 ? '1 entry' : '${s.$3} entries',
+              count: s.$3 == 1 ? '1 entry' : tr('{n} entries', {'n': s.$3}),
               colour: s.$4 ? kChartColors.length - 1 : i,
             ),
         ];
@@ -622,10 +628,10 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
     avg: _rm(total / days),
     count: entries.length,
     countSub: entries.isEmpty
-        ? 'nothing logged'
+        ? tr('nothing logged')
         : dayTotals.length == 1
         ? 'across 1 day'
-        : 'across ${dayTotals.length} days',
+        : tr('across {n} days', {'n': dayTotals.length}),
     biggest: biggest == null
         ? '—'
         : '${_rm(biggest.value)} · ${dayTitle(biggest.key, now)}',
@@ -701,8 +707,9 @@ class RecapFacts {
   final int billsLeft;
 
   /// "December 2026 so far", "November 2026 recap".
-  String get title =>
-      full ? '${monthYearOf(month)} recap' : '${monthYearOf(month)} so far';
+  String get title => full
+      ? tr('{month} recap', {'month': monthYearOf(month)})
+      : tr('{month} so far', {'month': monthYearOf(month)});
 }
 
 ({Map<String, double> by, double total, int count}) _spendByCat(
@@ -802,7 +809,7 @@ String recapText(RecapFacts f) {
   final m = monthYearOf(f.month), p = monthYearOf(f.prev);
   final out = <String>[
     f.full
-        ? 'You spent ${_rm(f.spent)} in $m.'
+        ? tr('You spent {a} in {month}.', {'a': _rm(f.spent), 'month': m})
         : 'You’ve spent ${_rm(f.spent)} so far in $m.',
   ];
   final prevSpent = f.prevSpent;
@@ -811,7 +818,7 @@ String recapText(RecapFacts f) {
     final limit = prevSpent * _recapSame > 10 ? prevSpent * _recapSame : 10;
     final what = f.full ? p : 'the same days of $p';
     if (diff.abs() < limit) {
-      out.add('About the same as $what.');
+      out.add(tr('About the same as {prev}.', {'prev': what}));
     } else if (diff < 0) {
       out.add('That’s ${_rm(-diff)} less than $what.');
     } else {
@@ -824,17 +831,34 @@ String recapText(RecapFacts f) {
       '${top.name} took the most: ${_rm(top.amount)}, up ${_rm(rise.delta)}.',
     );
   } else {
-    if (top != null) out.add('${top.name} took the most: ${_rm(top.amount)}.');
+    if (top != null) {
+      out.add(
+        tr('{cat} took the most: {a}.', {
+          'cat': top.name,
+          'a': _rm(top.amount),
+        }),
+      );
+    }
     if (rise != null) {
-      out.add('${rise.name} rose the most, up ${_rm(rise.delta)}.');
+      out.add(
+        tr('{cat} rose the most, up {a}.', {
+          'cat': rise.name,
+          'a': _rm(rise.delta),
+        }),
+      );
     } else if (fall != null) {
-      out.add('${fall.name} fell the most, down ${_rm(-fall.delta)}.');
+      out.add(
+        tr('{cat} fell the most, down {a}.', {
+          'cat': fall.name,
+          'a': _rm(-fall.delta),
+        }),
+      );
     }
   }
   if (f.poolsOver.isNotEmpty) {
     out.add(
       f.poolsOver.length == 1
-          ? '${f.poolsOver.first} is over its budget pool.'
+          ? tr('{names} is over its budget pool.', {'names': f.poolsOver.first})
           : '${f.poolsOver.join(', ')} are over their budget pools.',
     );
   }
@@ -842,7 +866,9 @@ String recapText(RecapFacts f) {
     out.add(
       f.billsLeft == 1
           ? '1 recurring bill is still due this month.'
-          : '${f.billsLeft} recurring bills are still due this month.',
+          : tr('{n} recurring bills are still due this month.', {
+              'n': f.billsLeft,
+            }),
     );
   }
   return out.join(' ');
@@ -900,7 +926,7 @@ HomeCats? homeCats(Json st, DateTime now) {
           .take(kHomeCatsMax)
           .toList();
   if (top.isEmpty || total <= 0) return null;
-  return HomeCats('${_rm(total)} this month', [
+  return HomeCats(tr('{a} this month', {'a': _rm(total)}), [
     for (final x in top)
       HomeCat(
         x.key,

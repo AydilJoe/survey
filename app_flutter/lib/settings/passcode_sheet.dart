@@ -106,7 +106,7 @@ class _PasscodeSheetState extends State<_PasscodeSheet> {
       if (!good) {
         return setState(() {
           _busy = false;
-          _error = widget.wrong;
+          _error = tr(widget.wrong);
           _a.clear();
         });
       }

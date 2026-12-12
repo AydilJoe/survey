@@ -55,7 +55,7 @@ class TodayCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 7.2),
                 child: Text(
-                  '+${glance.todayMore} more today',
+                  tr('+{n} more today', {'n': glance.todayMore}),
                   style: DuitfulType.label(c),
                 ),
               ),

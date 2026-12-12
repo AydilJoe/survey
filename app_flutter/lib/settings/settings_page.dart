@@ -192,7 +192,7 @@ class _SettingsPageState extends State<SettingsPage> {
       context,
       title: tr('Turn off passcode'),
       label: tr('Current passcode'),
-      note: 'Duitful will open without asking.',
+      note: tr('Duitful will open without asking.'),
       ok: tr('Turn off'),
       check: _v.passcodeMatches,
     );
@@ -238,7 +238,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (text == null || !mounted) return;
     final ok = await duitfulConfirm(
       context,
-      'Replace all current data with the CSV contents?',
+      tr('Replace all current data with the CSV contents?'),
       ok: tr('Replace'),
       danger: true,
     );
@@ -246,7 +246,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final why = await _v.importCsv(text);
     if (!mounted) return;
     if (why != null) {
-      setState(() => _importStatus = 'Import failed: $why');
+      setState(() => _importStatus = tr('Import failed: {err}', {'err': why}));
       return;
     }
     final s = _v.state;
@@ -273,12 +273,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await askPasscode(
       context,
       title: tr('Clear all data'),
-      note: "Erases everything on this device. This can't be undone.",
-      label: open ? 'Type DELETE' : 'Passcode',
+      note: tr('Erases everything on this device. This can\'t be undone.'),
+      label: open ? tr('Type DELETE') : 'Passcode',
       text: open,
       ok: tr('Erase everything'),
       danger: true,
-      wrong: open ? 'Type DELETE to confirm.' : 'Wrong passcode.',
+      wrong: open ? tr('Type DELETE to confirm.') : tr('Wrong passcode.'),
       check: open
           ? (v) async => v.toUpperCase() == 'DELETE'
           : _v.passcodeMatches,
@@ -328,7 +328,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   row([
                     DuitfulButton(
                       key: const Key('btn-change-passcode'),
-                      label: open ? 'Set a passcode' : 'Change passcode',
+                      label: open
+                          ? tr('Set a passcode')
+                          : tr('Change passcode'),
                       onPressed: _changePasscode,
                     ),
                     if (!open)

@@ -78,14 +78,12 @@ List<String> restoredStats(DuitfulState s) {
 String restoredFrom(String from) => switch (from) {
   'icloud' => 'iCloud',
   'drive' => 'Google Drive',
-  _ => 'your CSV',
+  _ => tr('your CSV'),
 };
 
-const kLegacyCardsNote =
-    "This file is from an older version of Duitful, which didn't save "
-    'which spends went on a credit card, so they count as cash here. If you '
-    'charged spends to a card, update Duitful where you made this file, '
-    'export again and import the new file.';
+String get kLegacyCardsNote => tr(
+  'This file is from an older version of Duitful, which didn\'t save which spends went on a credit card, so they count as cash here. If you charged spends to a card, update Duitful where you made this file, export again and import the new file.',
+);
 
 const kNoPasscodeYet =
     'It opens without a passcode for now: anyone holding this phone can see '
@@ -136,7 +134,9 @@ class WelcomeBackSheet extends StatelessWidget {
           closeKey: const Key('restore-close'),
           children: [
             Text(
-              'Everything is back from ${restoredFrom(restored.from)}.',
+              tr('Everything is back from {where}.', {
+                'where': restoredFrom(restored.from),
+              }),
               key: const Key('restore-sub'),
               style: DuitfulType.body(c, size: 15.5),
             ),
@@ -187,7 +187,7 @@ class WelcomeBackSheet extends StatelessWidget {
             const SizedBox(height: 12),
             DuitfulButton(
               key: const Key('restore-done'),
-              label: "Let's go",
+              label: tr('Let\'s go'),
               big: true,
               onPressed: () => Navigator.of(context).pop(),
             ),

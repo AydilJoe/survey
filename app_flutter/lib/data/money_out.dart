@@ -4,13 +4,15 @@
 // updateCategoryDatalist, the pool suggestion in attachPoolDropdownToForm
 // and the wallet picker in app/wallets.js. Checked against the web app by
 // test/money_out_test.dart (tool/web_money_out_golden.mjs).
+import 'package:duitful/i18n.dart';
+
 import '../money.dart';
 import 'glance.dart' show toSen;
 import 'js.dart';
 import 'state.dart';
 
 /// MAX_AMOUNT in script.js.
-const double kMaxAmount = 100000000;
+double kMaxAmount = 100000000;
 
 /// The three kinds Money out saves: Spend, Pay debt, To savings.
 enum MoneyOutType {
@@ -18,10 +20,11 @@ enum MoneyOutType {
   debt('Record payment'),
   saving('Save deposit');
 
-  const MoneyOutType(this.submitLabel);
+  const MoneyOutType(this._submitLabel);
 
   /// #daily-submit-btn for this kind.
-  final String submitLabel;
+  final String _submitLabel;
+  String get submitLabel => tr(_submitLabel);
 }
 
 /// One choice in a picker: what is stored, and what the person reads.
@@ -84,12 +87,13 @@ class MoneyOutNeedFirst extends MoneyOutResult {
   final MoneyOutType type;
 
   /// "No debts yet." / "No savings goals yet."
-  String get message =>
-      type == MoneyOutType.debt ? 'No debts yet.' : 'No savings goals yet.';
+  String get message => type == MoneyOutType.debt
+      ? tr('No debts yet.')
+      : tr('No savings goals yet.');
 
   /// "Add a debt" / "Add a goal".
   String get actionLabel =>
-      type == MoneyOutType.debt ? 'Add a debt' : 'Add a goal';
+      type == MoneyOutType.debt ? tr('Add a debt') : tr('Add a goal');
 }
 
 /// Saved: the new entry and the toast that says so.
@@ -131,12 +135,12 @@ bool moneyOutFresh(Json st) =>
 
 /// The sheet's title.
 String moneyOutTitle(Json st) =>
-    moneyOutFresh(st) ? 'Log your first spend' : 'Money out';
+    moneyOutFresh(st) ? tr('Log your first spend') : tr('Money out');
 
 /// "Paid with": cash / debit, then every debt that can be charged (not a
 /// pay-later plan), with what it owes now.
 List<Choice> moneyOutCards(Json st) => [
-  const Choice('', 'Cash / debit'),
+  Choice('', tr('Cash / debit')),
   for (final d in _list(st, 'debts'))
     if (d['kind'] != 'installment') Choice(jsString(d['id']), _withBalance(d)),
 ];
@@ -149,17 +153,17 @@ bool moneyOutShowsCards(Json st, MoneyOutType type) =>
 List<Choice> moneyOutTargets(Json st, MoneyOutType type) {
   switch (type) {
     case MoneyOutType.expense:
-      return const [Choice('expense', 'Others / general')];
+      return [Choice('expense', tr('Others / general'))];
     case MoneyOutType.debt:
       final debts = _list(st, 'debts');
-      if (debts.isEmpty) return const [Choice('', 'Add a debt first →')];
+      if (debts.isEmpty) return [Choice('', tr('Add a debt first →'))];
       return [
         for (final d in debts)
           Choice('debt:${jsString(d['id'])}', _withBalance(d)),
       ];
     case MoneyOutType.saving:
       final goals = _list(st, 'savings');
-      if (goals.isEmpty) return const [Choice('', 'Add a goal first →')];
+      if (goals.isEmpty) return [Choice('', tr('Add a goal first →'))];
       return [
         for (final g in goals) Choice('saving:${jsString(g['id'])}', _name(g)),
       ];
@@ -168,8 +172,8 @@ List<Choice> moneyOutTargets(Json st, MoneyOutType type) {
 
 /// The label over the target picker.
 String moneyOutTargetLabel(MoneyOutType type) => switch (type) {
-  MoneyOutType.debt => 'Pay which debt',
-  MoneyOutType.saving => 'Save to which goal',
+  MoneyOutType.debt => tr('Pay which debt'),
+  MoneyOutType.saving => tr('Save to which goal'),
   MoneyOutType.expense => 'Target',
 };
 
@@ -247,7 +251,7 @@ List<Choice> moneyOutWallets(Json st, [String selected = '']) {
   final cur = _walletById(st, selected);
   if (cur != null && jsTruthy(cur['archived'])) list.add(cur);
   return [
-    const Choice('', 'No wallet'),
+    Choice('', tr('No wallet')),
     for (final w in list) Choice(jsString(w['id']), _name(w)),
   ];
 }
@@ -265,9 +269,9 @@ String moneyOutMoreLabel(
   required bool open,
   required String wallet,
 }) {
-  if (open) return 'Hide details';
+  if (open) return tr('Hide details');
   final w = _walletById(st, wallet);
-  return w != null ? 'More details · ${_name(w)}' : 'More details';
+  return w != null ? 'More details · ${_name(w)}' : tr('More details');
 }
 
 /// One recent-spend chip: tap to fill amount, category and note.
@@ -288,8 +292,9 @@ class RecentChip {
   String get label => note.isNotEmpty ? note : category;
 
   /// "Used {n} time(s) recently".
-  String get title =>
-      count == 1 ? 'Used 1 time recently' : 'Used $count times recently';
+  String get title => count == 1
+      ? 'Used 1 time recently'
+      : tr('Used {n} times recently', {'n': count});
 
   /// "RM 13.00".
   String get shown => formatRm(toSen(double.parse(amount)));

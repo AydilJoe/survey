@@ -79,7 +79,7 @@ class BalanceHero extends StatelessWidget {
                       child: Text(
                         c.classic
                             ? 'BALANCE LEFT THIS MONTH'
-                            : 'Balance left this month',
+                            : tr('Balance left this month'),
                         style: c.classic
                             ? DuitfulType.label(
                                 c,
@@ -141,7 +141,12 @@ class BalanceHero extends StatelessWidget {
                       spacing: 12,
                       children: [
                         Text(spendLine(g)),
-                        Text('Day ${g.today.day}/${g.daysInMonth}'),
+                        Text(
+                          tr('Day {d}/{n}', {
+                            'd': g.today.day,
+                            'n': g.daysInMonth,
+                          }),
+                        ),
                       ],
                     ),
                   ),
@@ -374,7 +379,9 @@ class _DebtGlance extends StatelessWidget {
 /// "Spent RM x of RM y · 62%", with "· over by RM z" when over; without
 /// income this month, the nudge to add it (renderDashboard).
 String spendLine(HomeGlance g) {
-  if (!g.hasIncome) return 'Add income this month to see your spend-vs-budget';
+  if (!g.hasIncome) {
+    return tr('Add income this month to see your spend-vs-budget');
+  }
   final pct = (g.hero.totalOut / g.hero.income * 100).round();
   final over = g.over ? ' · over by ${formatRm(g.outSen - g.incomeSen)}' : '';
   return 'Spent ${formatRm(g.outSen)} of ${formatRm(g.incomeSen)} · $pct%$over';

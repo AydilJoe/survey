@@ -123,10 +123,10 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
     _finish(); // saves, which reschedules with the new dates
     widget.say(
       set == 0
-          ? 'Reminders are on. Add a due day to a bill or debt any time.'
+          ? tr('Reminders are on. Add a due day to a bill or debt any time.')
           : set == 1
           ? '1 reminder set — 9am on the day.'
-          : '$set reminders set — 9am on the day.',
+          : tr('{n} reminders set — 9am on the day.', {'n': set}),
     );
   }
 
@@ -137,9 +137,9 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
     }
     final c = DuitfulColors.of(context);
     final title = switch (_phase) {
-      _Phase.dates => 'Reminders are on. When is each one due?',
+      _Phase.dates => tr('Reminders are on. When is each one due?'),
       _Phase.blocked => 'Reminders can’t reach you yet',
-      _ => 'Want a nudge on the day payments are due?',
+      _ => tr('Want a nudge on the day payments are due?'),
     };
     Text body(String s) => Text(s, style: DuitfulType.label(c, size: 14));
     Widget actions(List<Widget> b) => Padding(
@@ -173,7 +173,7 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
           ),
           const SizedBox(height: 8),
           if (_phase == _Phase.offer) ...[
-            body('A 9am reminder on each due date.'),
+            body(tr('A 9am reminder on each due date.')),
             actions([
               DuitfulButton(
                 key: const Key('reminder-ask-yes'),
@@ -191,7 +191,9 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
           ],
           if (_phase == _Phase.dates) ...[
             body(
-              'Which day of the month is each one due? Leave blank to skip.',
+              tr(
+                'Which day of the month is each one due? Leave blank to skip.',
+              ),
             ),
             const SizedBox(height: 8),
             for (final r in _rows)
@@ -209,7 +211,9 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
                     SizedBox(
                       width: 88,
                       child: Semantics(
-                        label: 'Day of the month ${r.name} is due',
+                        label: tr('Day of the month {name} is due', {
+                          'name': r.name,
+                        }),
                         child: TextField(
                           key: Key('reminder-ask-day-${r.id}'),
                           controller: _days[r],

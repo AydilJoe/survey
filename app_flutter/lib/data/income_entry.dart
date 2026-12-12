@@ -1,6 +1,8 @@
 // The Income sheet's data side (#form-income-quick in app/index.html):
 // handleIncomeSubmit in app/script.js. Checked against the web app by
 // test/income_test.dart (tool/web_money_out_golden.mjs).
+import 'package:duitful/i18n.dart';
+
 import 'coerce.dart' show coerceStreak;
 import 'csv.dart' show parseDay;
 import 'js.dart';
@@ -71,7 +73,7 @@ IncomeResult addIncome(
       !amount.isFinite ||
       amount < 0 ||
       amount > kMaxAmount) {
-    return const IncomeRefused('amount', 'Enter an amount.');
+    return IncomeRefused('amount', tr('Enter an amount.'));
   }
   final name = f.source.trim();
   if (name.isEmpty) {

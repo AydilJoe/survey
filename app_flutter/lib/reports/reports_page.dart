@@ -223,7 +223,7 @@ class _ReportsPageState extends State<ReportsPage> {
           Row(
             children: [
               Expanded(child: stat('Total', v.total, key: 'reports-total')),
-              Expanded(child: stat('Avg / day', v.avg)),
+              Expanded(child: stat(tr('Avg / day'), v.avg)),
             ],
           ),
           const SizedBox(height: 10),
@@ -238,7 +238,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   key: 'reports-count',
                 ),
               ),
-              Expanded(child: stat('Biggest day', v.biggest)),
+              Expanded(child: stat(tr('Biggest day'), v.biggest)),
             ],
           ),
           if (vs != null) ...[

@@ -42,7 +42,7 @@ class UpcomingCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 7.2),
               child: Text(
-                '+${glance.upcomingMore} more coming up',
+                tr('+{n} more coming up', {'n': glance.upcomingMore}),
                 style: DuitfulType.label(c),
               ),
             ),

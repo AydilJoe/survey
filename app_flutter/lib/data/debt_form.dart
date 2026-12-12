@@ -24,8 +24,9 @@ enum DebtKind {
   installment('Pay later'),
   islamic('Islamic');
 
-  const DebtKind(this.label);
-  final String label;
+  const DebtKind(this._label);
+  final String _label;
+  String get label => tr(_label);
 
   static DebtKind of(Json d) => switch (d['kind']) {
     'installment' => DebtKind.installment,
@@ -43,46 +44,50 @@ class AprPreset {
   final String? effect;
 }
 
-const kAprPrompt = 'Pick a typical Malaysian rate…';
-const kAprPresets = <(String, List<AprPreset>)>[
+String get kAprPrompt => tr('Pick a typical Malaysian rate…');
+List<(String, List<AprPreset>)> get kAprPresets => <(String, List<AprPreset>)>[
   (
     'Credit card — BNM tiers it by your payment record',
     [
-      AprPreset('15', '15% — paid on time all 12 of the last 12 months'),
-      AprPreset('17', '17% — paid on time 10 of the last 12'),
-      AprPreset('18', '18% — anything else (the cap)'),
+      AprPreset('15', tr('15% — paid on time all 12 of the last 12 months')),
+      AprPreset('17', tr('17% — paid on time 10 of the last 12')),
+      AprPreset('18', tr('18% — anything else (the cap)')),
     ],
   ),
   (
     'Loans',
     [
-      AprPreset('4.3', '4.3% — housing loan (SBR 2.75% plus spread)'),
+      AprPreset('4.3', tr('4.3% — housing loan (SBR 2.75% plus spread)')),
       AprPreset(
         '3.5',
-        '3.5% — car loan / Hire Purchase (flat rate, full settlement only)',
+        tr('3.5% — car loan / Hire Purchase (flat rate, full settlement only)'),
         'full_settlement_only',
       ),
       AprPreset(
         '10',
-        '10% — personal loan (fixed rate, 8–15%)',
+        tr('10% — personal loan (fixed rate, 8–15%)'),
         'full_settlement_only',
       ),
-      AprPreset('1', '1% — PTPTN (ujrah on the outstanding balance)'),
+      AprPreset('1', tr('1% — PTPTN (ujrah on the outstanding balance)')),
     ],
   ),
 ];
 
 /// ISLAMIC_CONTRACTS: id, the picker's name, what it is.
-const kContracts = <(String, String, String)>[
-  ('murabahah', 'Murabahah', 'Cost-plus sale (personal financing)'),
-  ('tawarruq', 'Tawarruq', 'Commodity murabahah (most MY personal financing)'),
-  ('bba', 'BBA', "Bai' Bithaman Ajil (deferred-payment sale)"),
-  ('aitab', 'AITAB', "Al-Ijarah Thumma Al-Bai' (car financing)"),
-  ('ijarah', 'Ijarah', 'Lease financing'),
+List<(String, String, String)> get kContracts => <(String, String, String)>[
+  ('murabahah', 'Murabahah', tr('Cost-plus sale (personal financing)')),
+  (
+    'tawarruq',
+    'Tawarruq',
+    tr('Commodity murabahah (most MY personal financing)'),
+  ),
+  ('bba', 'BBA', tr('Bai\' Bithaman Ajil (deferred-payment sale)')),
+  ('aitab', 'AITAB', tr('Al-Ijarah Thumma Al-Bai\' (car financing)')),
+  ('ijarah', 'Ijarah', tr('Lease financing')),
   (
     'musharakah',
     'Musharakah Mutanaqisah',
-    'Diminishing partnership (home financing)',
+    tr('Diminishing partnership (home financing)'),
   ),
 ];
 
@@ -90,11 +95,11 @@ String contractNote(String id) =>
     kContracts.firstWhere((c) => c.$1 == id, orElse: () => kContracts.first).$3;
 
 /// The extra payment rule (DEBT_EXTRA_EFFECTS with the picker's words).
-const kExtraEffects = <(String, String)>[
-  ('', 'Auto (based on loan type)'),
-  ('reduces_interest', 'Cuts interest / profit right away'),
-  ('full_settlement_only', 'Full early settlement only (car / fixed loan)'),
-  ('no_savings', 'No interest saved by paying early'),
+List<(String, String)> get kExtraEffects => <(String, String)>[
+  ('', tr('Auto (based on loan type)')),
+  ('reduces_interest', tr('Cuts interest / profit right away')),
+  ('full_settlement_only', tr('Full early settlement only (car / fixed loan)')),
+  ('no_savings', tr('No interest saved by paying early')),
 ];
 
 /// Picking a typical rate fills the rate box; a fixed loan's rule comes
@@ -424,7 +429,10 @@ String? debtsFreeCount(Json st, {required bool pro}) {
   if (pro) return null;
   final used = countedDebts(st);
   if (used > kFreeDebtLimit) {
-    return '$used debts · Free adds up to $kFreeDebtLimit. Yours stay.';
+    return tr('{u} debts · Free adds up to {l}. Yours stay.', {
+      'u': used,
+      'l': kFreeDebtLimit,
+    });
   }
   return '$used of $kFreeDebtLimit free debts used · Islamic financing '
       "doesn't count";
@@ -521,7 +529,7 @@ DebtSave addDebt(
       };
   }
   (st['debts'] as List).add(debt);
-  return DebtSaved(id, 'Debt added: $name');
+  return DebtSaved(id, tr('Debt added: {name}', {'name': name}));
 }
 
 /// The edit dialog's save. The kind stays what it was.
@@ -594,9 +602,9 @@ const _termHint =
 
 /// What the edit sheet says under the figures (the web's hints).
 String? debtEditHint(Json d) => switch (DebtKind.of(d)) {
-  DebtKind.islamic =>
-    'Fixed profit, no compounding. Balance shown is outstanding principal — '
-        "settling today costs that, with the unearned profit rebated as ibra'.",
+  DebtKind.islamic => tr(
+    'Fixed profit, no compounding. Balance shown is outstanding principal — settling today costs that, with the unearned profit rebated as ibra\'.',
+  ),
   DebtKind.installment =>
     'Interest-free installment (Atome / SPayLater style). Balance = monthly × '
         'months left.${numOf(d['termMonths']) >= 1 ? '' : _termHint}',
@@ -666,8 +674,8 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
       jsString(d['name']).isEmpty ? 'A debt' : jsString(d['name']),
   ];
   final title = cleared.length == 1
-      ? '${names.first} is paid off.'
-      : '${cleared.length} debts paid off.';
+      ? tr('{name} is paid off.', {'name': names.first})
+      : tr('{n} debts paid off.', {'n': cleared.length});
   final ids = {for (final d in cleared) d['id']};
   var paid = 0.0;
   for (final e in (st['dailyExpenses'] as List? ?? const [])) {
@@ -682,8 +690,8 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
   }
   final stats = <String>[
     if (cleared.length > 1) names.join(', '),
-    if (paid > 0) '${formatRm(toSen(paid))} paid with Duitful',
-    if (freed > 0) '${formatRm(toSen(freed))} a month freed up',
+    if (paid > 0) tr('{a} paid with Duitful', {'a': formatRm(toSen(paid))}),
+    if (freed > 0) tr('{a} a month freed up', {'a': formatRm(toSen(freed))}),
   ];
   if (left.isEmpty) {
     return PaidOffView(
@@ -704,7 +712,7 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
     title: title,
     sub: '${left.length} to go. Next up: ${jsString(next['name'])}.',
     stats: stats.take(3).toList(),
-    done: 'Keep going',
+    done: tr('Keep going'),
     debtFree: false,
   );
 }

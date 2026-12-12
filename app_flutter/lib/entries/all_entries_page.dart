@@ -349,7 +349,7 @@ class _EntryTile extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             key: Key('entry-menu-${row.id}'),
-            tooltip: 'More actions for ${row.label}',
+            tooltip: tr('More actions for {name}', {'name': row.label}),
             icon: moreIcon(c),
             onSelected: onAction,
             itemBuilder: (_) => [
@@ -397,19 +397,19 @@ class _Pill extends StatelessWidget {
         c.text,
         DuitfulColors.tint(c.primary, 0.08),
         DuitfulColors.tint(c.primary, 0.40),
-        'Debt payment',
+        tr('Debt payment'),
       ),
       PillKind.saving => (
         c.gain,
         DuitfulColors.tint(c.gain, 0.08),
         DuitfulColors.tint(c.gain, 0.40),
-        'Savings deposit',
+        tr('Savings deposit'),
       ),
       PillKind.card => (
         c.primary,
         DuitfulColors.tint(c.primary, 0.08),
         DuitfulColors.tint(c.primary, 0.40),
-        'Charged to this card',
+        tr('Charged to this card'),
       ),
       PillKind.wallet => (
         c.muted,

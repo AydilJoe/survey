@@ -138,7 +138,7 @@ class _PoolSheetState extends State<PoolSheet> {
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('pool-sheet'),
-      title: _editing ? 'Edit ${_pool?['name'] ?? ''}' : 'New pool',
+      title: _editing ? 'Edit ${_pool?['name'] ?? ''}' : tr('New pool'),
       closeKey: const Key('pool-close'),
       children: [
         if (_gate != null)
@@ -152,7 +152,7 @@ class _PoolSheetState extends State<PoolSheet> {
           ),
         _text(
           'name',
-          'Pool name',
+          tr('Pool name'),
           hint: tr('e.g. Shopping'),
           autofocus: !_editing,
         ),
@@ -167,7 +167,7 @@ class _PoolSheetState extends State<PoolSheet> {
                 _Swatch(
                   key: Key('pool-color-$i'),
                   color: poolColor(hex),
-                  label: 'Colour ${i + 1}',
+                  label: tr('Colour {n}', {'n': i + 1}),
                   selected: _f.color == hex,
                   onTap: () => setState(() => _f.color = hex),
                 ),
@@ -191,7 +191,7 @@ class _PoolSheetState extends State<PoolSheet> {
             'override',
             'Limit for ${monthLabel(_month)} only',
             money: true,
-            helper: 'Leave empty to use the monthly limit.',
+            helper: tr('Leave empty to use the monthly limit.'),
           ),
         ],
         const SizedBox(height: 10),

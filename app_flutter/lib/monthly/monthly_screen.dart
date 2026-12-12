@@ -550,7 +550,7 @@ class _FlowCard extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    _income ? 'Income' : 'Recurring expenses',
+                    _income ? 'Income' : tr('Recurring expenses'),
                     style: DuitfulType.title(c).copyWith(fontSize: 17),
                   ),
                 ),
@@ -660,7 +660,7 @@ class _FlowRowTile extends StatelessWidget {
                 ),
                 if (row.paidOn != null)
                   Tooltip(
-                    message: 'Paid on ${row.paidOn}',
+                    message: tr('Paid on {date}', {'date': row.paidOn}),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 7,
@@ -697,7 +697,7 @@ class _FlowRowTile extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             key: Key('row-menu-${row.id}'),
-            tooltip: 'More actions for ${row.name}',
+            tooltip: tr('More actions for {name}', {'name': row.name}),
             icon: moreIcon(c),
             onSelected: onAction,
             itemBuilder: (_) => [

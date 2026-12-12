@@ -16,6 +16,8 @@
 // past date), a flat return reads 0.00% (not "−0.00%"), a return that can't
 // be worked out says so instead of asking for 90 days it already has, unit
 // prices keep their four decimals, and dates read "1 Dec 2026".
+import 'package:duitful/i18n.dart';
+
 import 'dart:math' as math;
 
 import '../money.dart';
@@ -39,7 +41,8 @@ const kInvestmentAccounts = [
   'Other',
 ];
 const kFreeInvestmentLimit = 3;
-const kInvestEmpty = 'No holdings yet — ASB, EPF, unit trusts or shares.';
+String get kInvestEmpty =>
+    tr('No holdings yet — ASB, EPF, unit trusts or shares.');
 
 /// Annualising: a fixed 365.25-day year, as the web does.
 const _yearDays = 365.25;
@@ -337,13 +340,14 @@ class InvestRowView {
   /// What the return is, or why there isn't one.
   final String retNote;
 
-  String get editLabel => 'Edit $name';
-  String get deleteLabel => 'Delete $name';
+  String get editLabel => tr('Edit {name}', {'name': name});
+  String get deleteLabel => tr('Delete {name}', {'name': name});
 }
 
-const kReturnNoteOk = 'Money-weighted return since inception, annualised';
-const kReturnNoteYoung =
-    'Not enough history yet — a money-weighted return needs 90+ days';
+String get kReturnNoteOk =>
+    tr('Money-weighted return since inception, annualised');
+String get kReturnNoteYoung =>
+    tr('Not enough history yet — a money-weighted return needs 90+ days');
 const kReturnNoteNone = 'These figures don’t give a return to show';
 
 class InvestCardView {
@@ -385,22 +389,27 @@ String? investFreeCount(Json st, {required bool pro}) {
   final u = holdingsOf(st).length;
   if (pro || u == 0) return null;
   return u <= kFreeInvestmentLimit
-      ? '$u of $kFreeInvestmentLimit free holdings used'
-      : '$u holdings · Free adds up to $kFreeInvestmentLimit. Yours stay.';
+      ? tr('{u} of {l} free holdings used', {'u': u, 'l': kFreeInvestmentLimit})
+      : tr('{u} holdings · Free adds up to {l}. Yours stay.', {
+          'u': u,
+          'l': kFreeInvestmentLimit,
+        });
 }
 
 /// Free at the limit: the reason, else null.
 String? investGate(Json st, {required bool pro}) =>
     !pro && holdingsOf(st).length >= kFreeInvestmentLimit
-    ? "You've hit the free limit of $kFreeInvestmentLimit investment "
-          'holdings. Pro tracks unlimited.'
+    ? tr(
+        'You\'ve hit the free limit of {n} investment holdings. Pro tracks unlimited.',
+        {'n': kFreeInvestmentLimit},
+      )
     : null;
 
 String _sub(({double? pct, bool young}) r) => r.young
-    ? 'needs 90+ days of history'
+    ? tr('needs 90+ days of history')
     : r.pct == null
     ? 'can’t be worked out from these figures'
-    : 'annualised, since inception';
+    : tr('annualised, since inception');
 
 InvestRowView investRow(Json st, Json h, String today) {
   final units = _units(h);
@@ -423,7 +432,7 @@ InvestRowView investRow(Json st, Json h, String today) {
             if (vals.isNotEmpty)
               'Valued ${investDay(jsString(vals.last['date']))}',
           ],
-    ret: 'Return ${fmtReturnPct(r.pct)}',
+    ret: tr('Return {r}', {'r': fmtReturnPct(r.pct)}),
     retTone: returnTone(r.pct),
     retNote: r.young
         ? kReturnNoteYoung
@@ -453,8 +462,10 @@ InvestCardView investCard(Json st, DateTime now, {required bool pro}) {
     total: _rm(t.total),
     networth: list.isEmpty
         ? null
-        : 'Invested ${_rm(t.total)} · Net worth '
-              '${_rm(savingsTotals(st).current + t.total - debts)}',
+        : tr('Invested {a} · Net worth {b}', {
+            'a': _rm(t.total),
+            'b': _rm(savingsTotals(st).current + t.total - debts),
+          }),
     freeCount: investFreeCount(st, pro: pro),
     perf: list.isEmpty
         ? null
@@ -466,22 +477,29 @@ InvestCardView investCard(Json st, DateTime now, {required bool pro}) {
                 ? '—'
                 : '${jsToFixed(t.yieldOnCost!, 2)}%',
             yocSub: t.yieldOnCost == null
-                ? 'no contributions recorded'
-                : '${_rm(t.dividends12)} on ${_rm(t.contributed)}',
+                ? tr('no contributions recorded')
+                : tr('{a} on {b}', {
+                    'a': _rm(t.dividends12),
+                    'b': _rm(t.contributed),
+                  }),
           ),
     dividendLine: t.dividendCount == 0
         ? null
         : t.total > 0
-        ? 'Dividends last 12 months ${_rm(t.dividends12)} · yield '
-              '${jsToFixed(t.yield12, 2)}% on current value.'
-        : 'Dividends last 12 months ${_rm(t.dividends12)}.',
+        ? tr('Dividends last 12 months {a} · yield {y}% on current value.', {
+            'a': _rm(t.dividends12),
+            'y': jsToFixed(t.yield12, 2),
+          })
+        : tr('Dividends last 12 months {a}.', {'a': _rm(t.dividends12)}),
     accounts: accounts.length < 2
         ? null
         : [
             for (final a in accounts)
               (
                 a.key,
-                a.value.$2 == 1 ? '1 holding' : '${a.value.$2} holdings',
+                a.value.$2 == 1
+                    ? '1 holding'
+                    : tr('{n} holdings', {'n': a.value.$2}),
                 _rm(a.value.$1),
               ),
           ],
@@ -652,7 +670,10 @@ InvestSave addInvestment(
     <String, Object?>{'date': today, 'value': jsonNum(investmentValue(h))},
   ];
   ((st['investments'] ??= <Object?>[]) as List).add(h);
-  return InvestSaved(jsString(h['id']), 'Holding added: $name');
+  return InvestSaved(
+    jsString(h['id']),
+    tr('Holding added: {name}', {'name': name}),
+  );
 }
 
 /// What a panel did: the toast, or what's wrong with the box.
@@ -704,8 +725,8 @@ InvestAct investTopUp(Json st, String id, String typed, DateTime now) {
   snapshotValuation(h, today);
   return InvestActed(
     amount >= 0
-        ? 'Top-up recorded: ${_rm(amount)}'
-        : 'Withdrawal recorded: ${_rm(-amount)}',
+        ? tr('Top-up recorded: {a}', {'a': _rm(amount)})
+        : tr('Withdrawal recorded: {a}', {'a': _rm(-amount)}),
   );
 }
 
@@ -774,8 +795,8 @@ InvestAct investDividend(
   }
   return InvestActed(
     reinvested
-        ? 'Dividend reinvested: ${_rm(amount)}'
-        : 'Dividend recorded: ${_rm(amount)}',
+        ? tr('Dividend reinvested: {a}', {'a': _rm(amount)})
+        : tr('Dividend recorded: {a}', {'a': _rm(amount)}),
   );
 }
 

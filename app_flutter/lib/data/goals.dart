@@ -63,7 +63,7 @@ class GoalCardView {
   final bool reached;
 
   String get addLabel => 'Add money to $name';
-  String get moreLabel => 'More actions for $name';
+  String get moreLabel => tr('More actions for {name}', {'name': name});
 }
 
 GoalCardView goalCard(Json g) {
@@ -78,7 +78,7 @@ GoalCardView goalCard(Json g) {
       name: name,
       pct: null,
       fill: 0,
-      saved: '${_rm(current)} saved',
+      saved: tr('{a} saved', {'a': _rm(current)}),
       left: 'No target yet',
       reached: false,
     );
@@ -93,8 +93,8 @@ GoalCardView goalCard(Json g) {
     name: name,
     pct: '${jsNumStr(shown)}%',
     fill: pct / 100,
-    saved: '${_rm(current)} of ${_rm(target)}',
-    left: remaining > 0 ? '${_rm(remaining)} to go' : 'reached',
+    saved: tr('{a} of {b}', {'a': _rm(current), 'b': _rm(target)}),
+    left: remaining > 0 ? tr('{a} to go', {'a': _rm(remaining)}) : 'reached',
     reached: remaining <= 0,
   );
 }
@@ -120,17 +120,21 @@ String? goalsFreeCount(Json st, {required bool pro}) {
   if (pro) return null;
   final used = _goals(st).length;
   if (used > kFreeSavingLimit) {
-    return '$used goals · Free adds up to $kFreeSavingLimit. Yours stay.';
+    return tr('{u} goals · Free adds up to {l}. Yours stay.', {
+      'u': used,
+      'l': kFreeSavingLimit,
+    });
   }
-  return '$used of $kFreeSavingLimit free goals used';
+  return tr('{u} of {l} free goals used', {'u': used, 'l': kFreeSavingLimit});
 }
 
 /// The paywall's reason when Free can't add another goal, else null.
 String? goalGate(Json st, {required bool pro}) =>
     pro || _goals(st).length < kFreeSavingLimit
     ? null
-    : "You've hit the free limit of $kFreeSavingLimit goals. Pro tracks "
-          'unlimited.';
+    : tr('You\'ve hit the free limit of {n} goals. Pro tracks unlimited.', {
+        'n': kFreeSavingLimit,
+      });
 
 // ------------------------------------------------------------ add / edit
 
@@ -222,7 +226,7 @@ GoalSave addGoal(
     'target': jsonNum(jsNumber(f.target.trim())),
     'current': jsonNum(current > 0 ? current : 0),
   });
-  return GoalSaved(id, 'Savings goal added: $name');
+  return GoalSaved(id, tr('Savings goal added: {name}', {'name': name}));
 }
 
 /// The edit dialog's submit: name, target and what's saved. A cleared
@@ -277,14 +281,14 @@ List<String> goalsReachedSince(Map<String, bool> seen, Json st) {
   return [
     for (final g in _goals(st))
       if (now[jsString(g['id'])] == true && seen[jsString(g['id'])] == false)
-        jsString(g['name']).isEmpty ? 'Your goal' : jsString(g['name']),
+        jsString(g['name']).isEmpty ? tr('Your goal') : jsString(g['name']),
   ];
 }
 
 /// "{name} reached. Well done." The web named only the last of several.
 String? goalsReachedToast(List<String> names) => switch (names.length) {
   0 => null,
-  1 => '${names[0]} reached. Well done.',
+  1 => tr('{name} reached. Well done.', {'name': names[0]}),
   2 => '${names[0]} and ${names[1]} reached. Well done.',
   _ => '${names.length} goals reached. Well done.',
 };

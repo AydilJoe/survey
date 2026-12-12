@@ -4,6 +4,8 @@
 /// check-in reminders join with their own parts.
 library;
 
+import 'package:duitful/i18n.dart';
+
 import '../money.dart';
 import 'glance.dart' show toSen;
 import 'state.dart';
@@ -71,7 +73,9 @@ List<Reminder> buildReminders(DuitfulState s) {
         : (min.isFinite && min > 0 ? min : 0.0);
     push(
       '${d['name'] ?? ''} — due today',
-      due > 0 ? 'Min payment ${formatRm(toSen(due))}' : 'Payment due today',
+      due > 0
+          ? tr('Min payment {a}', {'a': formatRm(toSen(due))})
+          : tr('Payment due today'),
       d['dueDay'],
     );
   }

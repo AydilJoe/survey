@@ -12,6 +12,8 @@
 //   year); the web copied only from the calendar month before, so a month
 //   away lost every repeating bill.
 // - An edited amount has the same cap as a new one.
+import 'package:duitful/i18n.dart';
+
 import 'csv.dart' show parseDay;
 import 'glance.dart' show kShortMonths, monthYearOf, shortMonthYear, toSen;
 import 'income_entry.dart' show streakTouchToday;
@@ -26,9 +28,10 @@ enum FlowKind {
   income('income', 'Edit income'),
   bill('expenses', 'Edit expense');
 
-  const FlowKind(this.key, this.editTitle);
+  const FlowKind(this.key, this._editTitle);
   final String key;
-  final String editTitle;
+  final String _editTitle;
+  String get editTitle => tr(_editTitle);
 }
 
 List<Json> _list(Json st, FlowKind k) {
@@ -125,7 +128,7 @@ FlowRefused? _check(String name, String amountText, String dayText) {
   final raw = amountText.trim();
   final amount = jsNumber(raw);
   if (raw.isEmpty || !amount.isFinite || amount < 0) {
-    return const FlowRefused('amount', 'Enter an amount.');
+    return FlowRefused('amount', tr('Enter an amount.'));
   }
   if (amount > kMaxAmount) {
     return const FlowRefused('amount', 'That’s too large. Up to 100,000,000.');
@@ -252,7 +255,7 @@ String? flowFxHint(Json row) {
   final at = fx['fetched_at'];
   final date = at is String && at.isNotEmpty
       ? (at.length > 10 ? at.substring(0, 10) : at)
-      : 'entry day';
+      : tr('entry day');
   return 'Originally ${fx['code']} ${jsToFixed(jsNumber(fx['amount']), 2)} '
       '@ rate ${jsToFixed(jsNumber(fx['rate']), 4)} on $date. Editing the '
       'amount overrides the converted value but does not change the original.';
@@ -395,12 +398,15 @@ FlowCopied copyFromPrevious(Json st, String month, String Function() newId) {
 }
 
 /// The hint under the copy button.
-String copyPrevHint(String month) =>
-    'Copies entries from ${monthYearOf(shiftMonth(month, -1))} that aren\'t '
-    'already in ${monthYearOf(month)}.';
+String copyPrevHint(String month) => tr(
+  'Copies entries from {from} that aren\'t already in {to}.',
+  {'from': monthYearOf(shiftMonth(month, -1)), 'to': monthYearOf(month)},
+);
 
-String copyPrevNothing(String month) =>
-    'Nothing to copy — ${monthYearOf(month)} already has those entries.';
+String copyPrevNothing(String month) => tr(
+  'Nothing to copy — {m} already has those entries.',
+  {'m': monthYearOf(month)},
+);
 
 class RecurResult {
   const RecurResult(this.copied, this.fromMonth, [this.into = const []]);
@@ -605,15 +611,15 @@ bool flowCanCopy(Json st, String month) {
 /// The add buttons: "Add income", or "Add income to Nov 2026" for another
 /// month.
 String flowAddLabel(FlowKind k, String month, DateTime now) {
-  final what = k == FlowKind.income ? 'Add income' : 'Add expense';
+  final what = k == FlowKind.income ? tr('Add income') : tr('Add expense');
   if (month == monthIso(now)) return what;
   final p = month.split('-');
   return '$what to ${shortMonthYear(DateTime(int.parse(p[0]), int.parse(p[1])))}';
 }
 
 String flowEmpty(FlowKind k) => k == FlowKind.income
-    ? 'No income entries for this month.'
-    : 'No expense entries for this month.';
+    ? tr('No income entries for this month.')
+    : tr('No expense entries for this month.');
 
 // ---------------------------------------------------------------- calendar
 
@@ -666,7 +672,7 @@ class SpendCalendar {
 
   /// "RM 17,086.50 this month", or '' with nothing spent.
   String get totalText =>
-      total > 0 ? '${formatRm(toSen(total))} this month' : '';
+      total > 0 ? tr('{a} this month', {'a': formatRm(toSen(total))}) : '';
 }
 
 SpendCalendar spendCalendar(Json st, String month, DateTime now) {

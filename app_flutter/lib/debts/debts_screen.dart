@@ -353,7 +353,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           const SizedBox(height: 12),
           DuitfulButton(
             key: const Key('pay-minimums'),
-            label: "Pay this month's minimums",
+            label: tr('Pay this month\'s minimums'),
             look: ButtonLook.ghost,
             onPressed: _payMinimums,
           ),
@@ -995,7 +995,10 @@ class _DebtRowTile extends StatelessWidget {
           if (row.progress != null) ...[
             const SizedBox(height: 4),
             Semantics(
-              label: '${row.progress!.$1} of ${row.progress!.$2} payments made',
+              label: tr('{a} of {b} payments made', {
+                'a': row.progress!.$1,
+                'b': row.progress!.$2,
+              }),
               child: _Progress(value: row.progress!.$1 / row.progress!.$2),
             ),
           ],

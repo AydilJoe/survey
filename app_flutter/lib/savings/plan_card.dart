@@ -131,17 +131,23 @@ class PlanCard extends StatelessWidget {
             style: DuitfulType.label(c, size: 12.5),
           ),
           const SizedBox(height: 10),
-          _stat(c, 'Target pot', card.target, card.targetSub, 'plan-target'),
           _stat(
             c,
-            'Current pot',
+            tr('Target pot'),
+            card.target,
+            card.targetSub,
+            'plan-target',
+          ),
+          _stat(
+            c,
+            tr('Current pot'),
             card.current,
             card.currentSub,
             'plan-current',
           ),
           _stat(
             c,
-            'Projected at retirement',
+            tr('Projected at retirement'),
             card.projected,
             card.projectedSub,
             'plan-projected',
@@ -295,22 +301,22 @@ class _PlanSheetState extends State<PlanSheet> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _box('currentAge', 'Age now', whole: true)),
+            Expanded(child: _box('currentAge', tr('Age now'), whole: true)),
             const SizedBox(width: 10),
-            Expanded(child: _box('retireAge', 'Retire at', whole: true)),
+            Expanded(child: _box('retireAge', tr('Retire at'), whole: true)),
           ],
         ),
         _box(
           'targetMonthly',
           'Spend/month then ($cur)',
-          help: "In today's money.",
+          help: tr('In today\'s money.'),
         ),
         _box('monthlyContribution', 'Saving/month now ($cur)'),
         _box(
           'realReturn',
-          'Real return (%/yr)',
+          tr('Real return (%/yr)'),
           signed: true,
-          help: 'After inflation. 4% is a common long-run guess.',
+          help: tr('After inflation. 4% is a common long-run guess.'),
         ),
         SwitchRow(
           key: const Key('plan-include-savings'),
@@ -328,7 +334,9 @@ class _PlanSheetState extends State<PlanSheet> {
           _box(
             'targetPot',
             'Target pot ($cur)',
-            help: "Leave empty to use the 4% rule: 25 × a year's spending.",
+            help: tr(
+              'Leave empty to use the 4% rule: 25 × a year\'s spending.',
+            ),
           ),
         const SizedBox(height: 6),
         DuitfulButton(

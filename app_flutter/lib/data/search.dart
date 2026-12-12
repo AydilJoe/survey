@@ -54,43 +54,43 @@ enum SearchTarget {
 }
 
 /// SEARCH_FEATURES, in the web's order.
-const kSearchFeatures = [
+List<SearchFeature> get kSearchFeatures => [
   SearchFeature(
-    'Add a spend',
+    tr('Add a spend'),
     'Home',
     'add spend expense log record belanja tambah catat rekod',
     SearchTarget.addSpend,
   ),
   SearchFeature(
-    'Pay a debt',
+    tr('Pay a debt'),
     'Home',
     'pay debt repayment bayar hutang ansuran',
     SearchTarget.payDebt,
   ),
   SearchFeature(
-    'Save to a goal',
+    tr('Save to a goal'),
     'Home',
     'save saving deposit goal simpan tabung simpanan',
     SearchTarget.saveGoal,
   ),
   SearchFeature(
-    'Scan a receipt',
+    tr('Scan a receipt'),
     'Home',
     'scan receipt camera ocr photo imbas resit kamera gambar',
   ),
   SearchFeature(
-    'Split a bill',
+    tr('Split a bill'),
     'Home',
     'split bill request share friend kongsi bahagi bil kawan minta',
   ),
   SearchFeature(
-    'Upcoming payments',
+    tr('Upcoming payments'),
     'Home',
     'upcoming due bills soon akan datang tarikh bayar',
     SearchTarget.upcoming,
   ),
   SearchFeature(
-    'All entries',
+    tr('All entries'),
     'Home',
     'all entries history list transactions semua catatan sejarah senarai transaksi',
     SearchTarget.allEntries,
@@ -102,12 +102,12 @@ const kSearchFeatures = [
     SearchTarget.reports,
   ),
   SearchFeature(
-    'Tax refund estimate',
+    tr('Tax refund estimate'),
     'Home',
     'tax lhdn relief refund pcb e-filing claim receipt cukai pelepasan bayaran balik resit',
   ),
   SearchFeature(
-    'Spending calendar',
+    tr('Spending calendar'),
     'Monthly',
     'calendar day daily kalendar hari',
     SearchTarget.calendar,
@@ -125,29 +125,29 @@ const kSearchFeatures = [
     SearchTarget.wallets,
   ),
   SearchFeature(
-    'Move money',
+    tr('Move money'),
     'Savings',
     'move money transfer between wallets accounts pindah duit antara dompet 转账 钱包',
     SearchTarget.moveMoney,
   ),
   SearchFeature(
-    'Import bank statement',
-    'All entries',
+    tr('Import bank statement'),
+    tr('All entries'),
     'import bank statement pdf scan photo card account import penyata bank imbas foto kad akaun 对账单 导入',
   ),
   SearchFeature(
-    'Import income from CSV',
+    tr('Import income from CSV'),
     'Monthly',
     'import income csv bulk import pendapatan',
   ),
   SearchFeature(
-    'Budget pools',
+    tr('Budget pools'),
     'Monthly',
     'budget pool limit category envelope bajet had kategori',
     SearchTarget.pools,
   ),
   SearchFeature(
-    'Recurring expenses',
+    tr('Recurring expenses'),
     'Monthly',
     'recurring expenses bills rent subscription perbelanjaan bulanan bil sewa langganan',
     SearchTarget.bills,
@@ -159,19 +159,23 @@ const kSearchFeatures = [
     SearchTarget.debts,
   ),
   SearchFeature(
-    'Payoff plan',
+    tr('Payoff plan'),
     'Debts',
     'payoff plan avalanche debt free date extra pelan bayar bebas hutang',
     SearchTarget.payoff,
   ),
   SearchFeature(
-    'Owed to you',
+    tr('Owed to you'),
     'Debts',
     'owed to you lent iou friend hutang orang pinjam kawan',
   ),
-  SearchFeature('You owe', 'Debts', 'you owe borrowed iou hutang saya pinjam'),
   SearchFeature(
-    'Savings goals',
+    tr('You owe'),
+    'Debts',
+    'you owe borrowed iou hutang saya pinjam',
+  ),
+  SearchFeature(
+    tr('Savings goals'),
     'Savings',
     'savings goals target matlamat simpanan sasaran',
     SearchTarget.goals,
@@ -200,12 +204,12 @@ const kSearchFeatures = [
     'theme dark mode light pastel ocean blue appearance tema gelap cerah lautan biru paparan',
   ),
   SearchFeature(
-    'Export or import CSV',
+    tr('Export or import CSV'),
     'Settings',
     'export import csv spreadsheet excel backup file eksport import fail sandaran',
   ),
   SearchFeature(
-    'Cloud backup',
+    tr('Cloud backup'),
     'Settings',
     'cloud backup google drive sync restore sandaran awan segerak pulih',
   ),
@@ -226,52 +230,52 @@ const kSearchFeatures = [
     'reminders notifications alerts due peringatan notifikasi makluman',
   ),
   SearchFeature(
-    'Change passcode',
+    tr('Change passcode'),
     'Settings',
     'passcode password pin security lock set turn off remove kata laluan kod keselamatan kunci',
   ),
   SearchFeature(
-    'Fingerprint / face unlock',
+    tr('Fingerprint / face unlock'),
     'Settings',
     'fingerprint face id biometric unlock cap jari muka biometrik',
   ),
   SearchFeature(
-    'Hide amounts',
+    tr('Hide amounts'),
     'Header',
     'hide amounts privacy blur screenshot sembunyi jumlah privasi',
   ),
   SearchFeature(
-    "What's new",
+    tr('What\'s new'),
     'Settings',
     "whats new what's new changelog release notes update version updates apa baru kemas kini versi",
   ),
   SearchFeature(
-    'Welcome tour',
+    tr('Welcome tour'),
     'Settings',
     'tour guide help tutorial panduan bantuan',
   ),
   SearchFeature(
-    'Contact & WhatsApp',
+    tr('Contact & WhatsApp'),
     'Settings',
     'contact support help whatsapp email feedback hubungi sokongan bantuan maklum balas',
   ),
   SearchFeature(
-    'Clear all data',
+    tr('Clear all data'),
     'Settings',
     'clear delete wipe reset data padam kosongkan set semula',
   ),
 ];
 
 /// The scopes above the results.
-const kSearchScopes = [
+List<(String, String)> get kSearchScopes => [
   ('all', 'All'),
   ('entries', 'Entries'),
   ('debts', 'Debts'),
-  ('goals', 'Goals & pools'),
-  ('app', 'In the app'),
+  ('goals', tr('Goals & pools')),
+  ('app', tr('In the app')),
 ];
 
-const kSearchPlaceholder = 'Search entries, debts, settings…';
+String get kSearchPlaceholder => tr('Search entries, debts, settings…');
 const kSearchGroupCap = 5;
 const kRecentSearchesMax = 5;
 
@@ -546,11 +550,11 @@ class EntryWords {
     final note = e['note'], cat = e['category'];
     final debt = debtName(e), goal = goalName(e), card = cardName(e);
     if (e['kind'] == 'debt') {
-      final name = _or([debt]).isEmpty ? 'Debt payment' : _or([debt]);
+      final name = _or([debt]).isEmpty ? tr('Debt payment') : _or([debt]);
       return SearchEntry(
         e,
         jsTruthy(note) ? jsString(note) : name,
-        jsTruthy(note) ? name : 'Debt payment',
+        jsTruthy(note) ? name : tr('Debt payment'),
       );
     }
     final label = _or([note, cat, debt, goal]);
@@ -558,7 +562,7 @@ class EntryWords {
       if (jsTruthy(cat) && jsTruthy(note)) jsString(cat),
       if (jsTruthy(debt)) jsString(debt),
       if (jsTruthy(goal)) jsString(goal),
-      if (jsTruthy(card)) 'on ${jsString(card)}',
+      if (jsTruthy(card)) tr('on {date}', {'date': jsString(card)}),
     ].join(' · ');
     return SearchEntry(e, label.isEmpty ? 'Others' : label, sub);
   }
@@ -823,9 +827,9 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
           SearchGroup('Recent', [
             for (final q in recent) SearchRow(main: q, act: SearchUseRecent(q)),
           ], clear: true),
-        const SearchGroup('Try', [
+        SearchGroup('Try', [
           SearchRow(
-            main: "This month's spending",
+            main: tr('This month\'s spending'),
             act: SearchGo(SearchTarget.reports),
           ),
         ]),
@@ -849,7 +853,7 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
     final totals = [
       for (final (k, label) in [
         ('expense', 'spent'),
-        ('debt', 'paid off'),
+        ('debt', tr('paid off')),
         ('saving', 'saved'),
       ])
         if (sum(k) != 0) '${_rm(sum(k))} $label',
@@ -871,7 +875,7 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
         ),
       if (r.entries.length > kSearchGroupCap)
         SearchRow(
-          main: 'Show all ${r.entries.length} in All entries',
+          main: tr('Show all {n} in All entries', {'n': r.entries.length}),
           more: true,
           act: SearchShowAll(query),
         ),
@@ -903,7 +907,7 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
         for (final d in r.debts.take(kSearchGroupCap))
           SearchRow(
             main: jsString(d['name']),
-            sub: _amt(d['balance']) > 0 ? 'left to pay' : 'paid off',
+            sub: _amt(d['balance']) > 0 ? tr('left to pay') : tr('paid off'),
             amount: _rm(_amt(d['balance'])),
             money: true,
             act: SearchOpenDebt(jsString(d['id'])),
@@ -914,13 +918,13 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
   if (r.goals.isNotEmpty) {
     final month = monthIso(now);
     groups.add(
-      SearchGroup('Goals & pools', [
+      SearchGroup(tr('Goals & pools'), [
         for (final x in r.goals.take(kSearchGroupCap))
           SearchRow(
             main: jsString(x.item['name']),
             sub: switch (x.type) {
-              'saving' => 'Savings goal',
-              'pool' => 'Budget pool',
+              'saving' => tr('Savings goal'),
+              'pool' => tr('Budget pool'),
               _ => 'Investment',
             },
             amount: switch (x.type) {
@@ -936,7 +940,7 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
   }
   if (app.isNotEmpty) {
     groups.add(
-      SearchGroup('In the app', [
+      SearchGroup(tr('In the app'), [
         for (final f in app.take(kSearchGroupCap))
           SearchRow(main: f.title, sub: f.where, act: SearchGo(f.target!)),
       ]),
@@ -960,22 +964,23 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
         if (n.isFinite && n > 0)
           SearchGroup('', [
             SearchRow(
-              main: 'Add ${_rm(n)} as a spend',
+              main: tr('Add {a} as a spend', {'a': _rm(n)}),
               sub: tr('Opens Add entry with the amount filled in'),
               act: SearchAddSpend(n),
             ),
           ]),
       ],
-      empty:
-          'Nothing for “${query.trim()}”. Search looks through your '
-          'entries, monthly items, debts, goals, pools and app settings.',
-      status: 'No results',
+      empty: tr(
+        'Nothing for “{q}”. Search looks through your entries, monthly items, debts, goals, pools and app settings.',
+        {'q': query.trim()},
+      ),
+      status: tr('No results'),
       words: words,
     );
   }
   return SearchView(
     groups: groups,
-    status: total == 1 ? '1 result' : '$total results',
+    status: total == 1 ? '1 result' : tr('{n} results', {'n': total}),
     words: words,
   );
 }

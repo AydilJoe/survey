@@ -13,6 +13,8 @@
 //  - editing a spend charged to a card moves the card's balance too (the web
 //    only did that on Delete, so the card drifted);
 //  - an amount above 100,000,000 is refused, as in Money out.
+import 'package:duitful/i18n.dart';
+
 import '../money.dart';
 import 'glance.dart' show toSen;
 import 'js.dart';
@@ -169,8 +171,8 @@ AllEntriesView allEntriesView(
   final wallets = walletsList(st);
   final filter = [
     if (wallets.isNotEmpty) ...[
-      ('', 'All wallets'),
-      ('none', 'No wallet'),
+      ('', tr('All wallets')),
+      ('none', tr('No wallet')),
       for (final w in wallets) (jsString(w['id']), jsString(w['name'])),
     ],
   ];
@@ -211,7 +213,7 @@ AllEntriesView allEntriesView(
       wallet: w,
       days: const [],
       noMatch: words.isEmpty
-          ? 'No entries from this wallet yet.'
+          ? tr('No entries from this wallet yet.')
           : 'No matches for “${query.trim()}”.',
     );
   }
@@ -336,9 +338,9 @@ Json? entryById(Json st, String id) => _byId(st, 'dailyExpenses', id);
 
 /// "Spending entry", "Debt payment", "Savings deposit".
 String entryKindLabel(Json e) => switch (_kind(e)) {
-  'expense' => 'Spending entry',
-  'debt' => 'Debt payment',
-  'saving' => 'Savings deposit',
+  'expense' => tr('Spending entry'),
+  'debt' => tr('Debt payment'),
+  'saving' => tr('Savings deposit'),
   _ => 'Entry',
 };
 
@@ -356,7 +358,7 @@ List<(String, String)> entryWalletChoices(Json st, String selected) {
   final cur = walletById(st, selected);
   if (cur != null && cur['archived'] == true) list.add(cur);
   return [
-    ('', 'No wallet'),
+    ('', tr('No wallet')),
     for (final w in list) (jsString(w['id']), jsString(w['name'])),
   ];
 }
@@ -369,7 +371,7 @@ String? entryFxHint(Json e) {
   final at = fx['fetched_at'];
   final date = at is String && at.isNotEmpty
       ? (at.length > 10 ? at.substring(0, 10) : at)
-      : 'entry day';
+      : tr('entry day');
   return 'Originally ${fx['code']} ${jsToFixed(jsNumber(fx['amount']), 2)} '
       '@ rate ${jsToFixed(jsNumber(fx['rate']), 4)} on $date. Editing the '
       'amount overrides the converted value but does not change the original.';
@@ -392,10 +394,7 @@ EntryEditRefused? saveEntryEdit(Json st, String id, EntryEditForm f) {
   if (e == null) return const EntryEditRefused('amount', 'That entry is gone.');
   final amount = jsNumber(f.amount);
   if (!amount.isFinite || amount <= 0) {
-    return const EntryEditRefused(
-      'amount',
-      'Amount must be a positive number.',
-    );
+    return EntryEditRefused('amount', tr('Amount must be a positive number.'));
   }
   if (amount > kMaxAmount) {
     return const EntryEditRefused(
@@ -404,7 +403,7 @@ EntryEditRefused? saveEntryEdit(Json st, String id, EntryEditForm f) {
     );
   }
   if (f.date.isEmpty) {
-    return const EntryEditRefused('date', 'Date is required.');
+    return EntryEditRefused('date', tr('Date is required.'));
   }
   final kind = _kind(e);
   final delta = amount - _amt(e['amount']);
@@ -548,5 +547,11 @@ EntryDeleted? deleteEntry(Json st, String id) {
       }
     }
   }
-  return EntryDeleted._('Deleted ${_rm(amount)}', index, e, moves, taxed);
+  return EntryDeleted._(
+    tr('Deleted {name}', {'name': _rm(amount)}),
+    index,
+    e,
+    moves,
+    taxed,
+  );
 }

@@ -1,6 +1,8 @@
 // Debt maths, ported line for line from app/script.js (isIslamic …
 // simulatePayoff). Keep the two in step: the parity tests in
 // test/payoff_test.dart carry figures the web code produced.
+import 'package:duitful/i18n.dart';
+
 import 'state.dart';
 
 const int maxMonths = 600; // 50 years cap for simulation (MAX_MONTHS)
@@ -433,34 +435,39 @@ String portfolioVoice(List<Json> debts) {
 
 /// TERMS in script.js: interest words for conventional debts, profit words
 /// for Islamic financing, both for a mix.
-const Map<String, Map<String, String>> debtTerms = {
+Map<String, Map<String, String>> debtTerms = {
   'conventional': {
-    'rateField': 'APR (%)',
+    'rateField': tr('APR (%)'),
     'rateShort': 'APR',
-    'weightedRate': 'weighted APR',
-    'totalInterest': 'Total interest',
+    'weightedRate': tr('weighted APR'),
+    'totalInterest': tr('Total interest'),
     'stallNoun': 'interest',
-    'belowRate': 'payments below interest — debt growing',
-    'unreachable':
-        'Payments too low to cover interest — debt-free date unreachable.',
+    'belowRate': tr('payments below interest — debt growing'),
+    'unreachable': tr(
+      'Payments too low to cover interest — debt-free date unreachable.',
+    ),
   },
   'islamic': {
-    'rateField': 'Profit rate (%)',
-    'rateShort': 'Profit rate',
-    'weightedRate': 'weighted profit rate',
-    'totalInterest': 'Total profit charged',
-    'stallNoun': 'profit charges',
-    'belowRate': 'payments below profit charges — debt growing',
-    'unreachable': 'Payments too low to cover profit charges — debt-free date unreachable.',
+    'rateField': tr('Profit rate (%)'),
+    'rateShort': tr('Profit rate'),
+    'weightedRate': tr('weighted profit rate'),
+    'totalInterest': tr('Total profit charged'),
+    'stallNoun': tr('profit charges'),
+    'belowRate': tr('payments below profit charges — debt growing'),
+    'unreachable': tr(
+      'Payments too low to cover profit charges — debt-free date unreachable.',
+    ),
   },
   'mixed': {
-    'rateField': 'Rate (%)',
+    'rateField': tr('Rate (%)'),
     'rateShort': 'Rate',
-    'weightedRate': 'weighted rate',
-    'totalInterest': 'Total interest + profit',
-    'stallNoun': 'interest and profit charges',
-    'belowRate': 'payments below interest and profit — debt growing',
-    'unreachable': 'Payments too low to cover interest and profit charges — debt-free date unreachable.',
+    'weightedRate': tr('weighted rate'),
+    'totalInterest': tr('Total interest + profit'),
+    'stallNoun': tr('interest and profit charges'),
+    'belowRate': tr('payments below interest and profit — debt growing'),
+    'unreachable': tr(
+      'Payments too low to cover interest and profit charges — debt-free date unreachable.',
+    ),
   },
 };
 

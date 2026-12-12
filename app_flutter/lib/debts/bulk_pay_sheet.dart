@@ -166,7 +166,7 @@ class _BulkPaySheetState extends State<BulkPaySheet> {
           SizedBox(
             width: 104,
             child: Semantics(
-              label: 'Payment for ${r.name}',
+              label: tr('Payment for {name}', {'name': r.name}),
               textField: true,
               child: TextField(
                 key: Key('bulk-amount-${r.id}'),

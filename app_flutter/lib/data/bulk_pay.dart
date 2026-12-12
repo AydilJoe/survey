@@ -9,6 +9,8 @@
 // count only what is owed (the web showed RM 9,000.00 and booked RM
 // 5,000.00), one date covers every row, and Confirm says what it paid, with
 // Undo.
+import 'package:duitful/i18n.dart';
+
 import '../money.dart';
 import 'debts_view.dart' show paidThisMonth;
 import 'glance.dart' show toSen;
@@ -85,13 +87,16 @@ BulkRow _row(Json d, double paid) {
   if (balance <= 0) return make('Paid off', '', false, false);
   if (min <= 0) return make('No monthly payment set', '', false, true);
   if (paid >= min) {
-    return make('✓ already paid this month', '0.00', false, false);
+    return make(tr('✓ already paid this month'), '0.00', false, false);
   }
   final remaining = min - paid;
   final amount = remaining < balance ? remaining : balance;
   if (paid > 0) {
     return make(
-      "${_rm(remaining)} still due (you've paid ${_rm(paid)} this month)",
+      tr('{a} still due (you\'ve paid {b} this month)', {
+        'a': _rm(remaining),
+        'b': _rm(paid),
+      }),
       amount.toStringAsFixed(2),
       true,
       true,
@@ -110,7 +115,7 @@ BulkRow _row(Json d, double paid) {
 String bulkBalanceAfter(double balance, double amount) {
   final a = amount.isFinite && amount > 0 ? amount : 0.0;
   final after = balance - a;
-  return 'Balance after: ${_rm(after > 0 ? after : 0)}';
+  return tr('Balance after: {a}', {'a': _rm(after > 0 ? after : 0)});
 }
 
 /// What a row would book: what was typed, at most what is owed.
@@ -199,7 +204,7 @@ BulkPaid bulkPay(
     total += applied;
   }
   final toast = switch (names.length) {
-    0 => 'No debts paid (nothing was checked or amounts were 0).',
+    0 => tr('No debts paid (nothing was checked or amounts were 0).'),
     1 => 'Paid ${names.single} · ${_rm(total)}',
     _ => 'Paid ${names.length} debts · ${_rm(total)}',
   };

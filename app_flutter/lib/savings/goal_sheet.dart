@@ -116,7 +116,7 @@ class _GoalSheetState extends State<GoalSheet> {
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('goal-sheet'),
-      title: _editing ? 'Edit savings goal' : 'Add a savings goal',
+      title: _editing ? tr('Edit savings goal') : tr('Add a savings goal'),
       closeKey: const Key('goal-close'),
       children: [
         if (_gate != null)
@@ -130,7 +130,7 @@ class _GoalSheetState extends State<GoalSheet> {
           ),
         _text(
           'name',
-          'What are you saving for?',
+          tr('What are you saving for?'),
           hint: tr('Emergency fund, Umrah, new phone…'),
           autofocus: !_editing,
         ),
@@ -152,7 +152,7 @@ class _GoalSheetState extends State<GoalSheet> {
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('goal-save'),
-          label: _editing ? 'Save' : 'Add goal',
+          label: _editing ? 'Save' : tr('Add goal'),
           big: true,
           onPressed: _save,
         ),

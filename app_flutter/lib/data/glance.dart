@@ -3,6 +3,8 @@
 /// ringgit and are handed to the widgets as whole sen.
 library;
 
+import 'package:duitful/i18n.dart';
+
 import 'ledger.dart';
 import 'payoff.dart';
 import 'state.dart';
@@ -22,10 +24,10 @@ extension UpcomingText on Upcoming {
       : '${delta}d';
 
   String get sub => switch (kind) {
-    UpcomingKind.debt => 'Min payment',
-    UpcomingKind.income => 'Expected pay',
-    UpcomingKind.split => 'Owed to you',
-    UpcomingKind.bill => 'Bill due',
+    UpcomingKind.debt => tr('Min payment'),
+    UpcomingKind.income => tr('Expected pay'),
+    UpcomingKind.split => tr('Owed to you'),
+    UpcomingKind.bill => tr('Bill due'),
   };
 
   int get sen => toSen(amount);
@@ -128,8 +130,10 @@ String debtGlanceMeta(DuitfulState s, DateTime now) {
   final eta = sim.infeasible
       ? portfolioTerm(s.debts, 'belowRate')
       : sim.months > 0
-      ? 'debt-free by ${monthYearOf(shiftMonth(monthIso(now), sim.months - 1))}'
-      : 'all paid off';
+      ? tr('debt-free by {m}', {
+          'm': monthYearOf(shiftMonth(monthIso(now), sim.months - 1)),
+        })
+      : tr('all paid off');
   Upcoming? next;
   for (final it in upcomingReminders(s, now, daysAhead: 31)) {
     if (it.kind == UpcomingKind.debt && it.delta >= 0) {
@@ -213,7 +217,7 @@ String greetingWithName(DateTime t, String name) =>
 String greetingFor(DateTime t) => t.hour < 5
     ? 'Evening'
     : t.hour < 12
-    ? 'Good morning'
+    ? tr('Good morning')
     : t.hour < 18
-    ? 'Good afternoon'
-    : 'Good evening';
+    ? tr('Good afternoon')
+    : tr('Good evening');

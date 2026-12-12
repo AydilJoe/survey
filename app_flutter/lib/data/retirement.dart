@@ -29,7 +29,7 @@ const kPlanReturnMin = -10, kPlanReturnMax = 20;
 
 ({String title, String body, String action}) get kPlanOptin => (
   title: tr('Retirement'),
-  body: "How big a pot you need, and whether you're on track.",
+  body: tr('How big a pot you need, and whether you\'re on track.'),
   action: tr('Set it up'),
 );
 
@@ -270,51 +270,65 @@ PlanCardView? planCard(Json st, DateTime now) {
   if (!p.enabled) return null;
   final s = investPlanSummary(st, now);
   final r = _pct(s.realReturn);
-  final yrs = s.years == 1 ? '1 year' : '${s.years} years';
+  final yrs = s.years == 1 ? '1 year' : tr('{n} years', {'n': s.years});
   return PlanCardView(
     line: [
       'Age ${p.currentAge} → ${p.retireAge}',
-      '${_pct(p.realReturn)}% real return',
+      tr('{r}% real return', {'r': _pct(p.realReturn)}),
       if (p.monthlyContribution > 0)
-        'saving ${_rm(p.monthlyContribution)}/month',
+        tr('saving {a}/month', {'a': _rm(p.monthlyContribution)}),
     ].join(' · '),
     pill: s.coastNumber == null
         ? null
         : s.coasting!
-        ? 'Coasting ✓'
-        : '${_rm(s.shortfall!)} to go',
+        ? tr('Coasting ✓')
+        : tr('{a} to go', {'a': _rm(s.shortfall!)}),
     pillOk: s.coasting == true,
     coast: _rmOr(s.coastNumber),
     coastNote: !s.horizonValid
-        ? 'Set a retirement age later than your current age to see the maths.'
+        ? tr(
+            'Set a retirement age later than your current age to see the maths.',
+          )
         : s.coastNumber == null
-        ? "Enter what you'd want to spend each month in retirement (or a "
-              'target pot) to see your coast number.'
+        ? tr(
+            'Enter what you\'d want to spend each month in retirement (or a target pot) to see your coast number.',
+          )
         : s.coasting!
-        ? "Estimate: even with no further contributions, today's pot "
-              'compounds to your target in $yrs at $r% real.'
-        : 'Estimate: the amount that, left alone at $r% real for $yrs, '
-              'would reach your target on its own.',
+        ? tr(
+            'Estimate: even with no further contributions, today\'s pot compounds to your target in {yrs} at {r}% real.',
+            {'yrs': yrs, 'r': r},
+          )
+        : tr(
+            'Estimate: the amount that, left alone at {r}% real for {yrs}, would reach your target on its own.',
+            {'r': r, 'yrs': yrs},
+          ),
     target: _rmOr(s.targetPot),
     targetSub: s.targetSource == 'override'
-        ? 'your own target, overriding the 4% rule'
+        ? tr('your own target, overriding the 4% rule')
         : s.targetSource == 'spending'
-        ? '${_rm(s.targetPot! * (kSafeWithdrawal / 100) / 12)}/month at '
-              '$kSafeWithdrawal%'
-        : 'no target set yet',
+        ? tr('{a}/month at {p}%', {
+            'a': _rm(s.targetPot! * (kSafeWithdrawal / 100) / 12),
+            'p': kSafeWithdrawal,
+          })
+        : tr('no target set yet'),
     current: _rm(s.currentPot),
     currentSub: s.includeSavings
-        ? '${_rm(s.investments)} invested + ${_rm(s.savings)} in goals'
-        : '${_rm(s.investments)} invested · goals excluded',
+        ? tr('{a} invested + {b} in goals', {
+            'a': _rm(s.investments),
+            'b': _rm(s.savings),
+          })
+        : tr('{a} invested · goals excluded', {'a': _rm(s.investments)}),
     projected: _rmOr(s.projected),
     projectedSub: s.projected == null
-        ? 'needs a retirement age above your current age'
+        ? tr('needs a retirement age above your current age')
         : s.gap == null
-        ? 'estimate — about ${_rm(s.projectedMonthly!)}/month at '
-              '$kSafeWithdrawal%'
+        ? tr('estimate — about {a}/month at {p}%', {
+            'a': _rm(s.projectedMonthly!),
+            'p': kSafeWithdrawal,
+          })
         : s.gap! >= 0
-        ? 'estimate — ${_rm(s.gap!)} past your target'
-        : 'estimate — ${_rm(-s.gap!)} short of your target',
+        ? tr('estimate — {a} past your target', {'a': _rm(s.gap!)})
+        : tr('estimate — {a} short of your target', {'a': _rm(-s.gap!)}),
   );
 }
 

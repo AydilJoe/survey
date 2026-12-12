@@ -322,7 +322,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
             .pop(MoneyOutSplit(amount: _amount.text, note: _note.text.trim()));
       }),
       pill(
-        'Pay debt',
+        tr('Pay debt'),
         Glyph.debts,
         'debt',
         _type == MoneyOutType.debt,
@@ -330,7 +330,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
         accent: c.danger,
       ),
       pill(
-        'To savings',
+        tr('To savings'),
         Glyph.savings,
         'saving',
         _type == MoneyOutType.saving,
@@ -364,7 +364,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
       for (final n in const [5, 10, 20, 50, 100])
         Semantics(
           button: true,
-          label: 'Add $n',
+          label: tr('Add {amount}', {'amount': n}),
           excludeSemantics: true,
           child: Pressable(
             key: Key('quick-$n'),

@@ -32,12 +32,13 @@ const kWalletHistoryMax = 40;
 const kWalletAppsMax = 12;
 const kWalletTypes = ['cash', 'bank', 'ewallet', 'card'];
 
-const kWalletsEmpty =
-    "Cash, TNG eWallet, MAE, your bank account: add each one to see what's "
-    'in it.';
-const kWalletGate =
-    "Free keeps $kFreeWalletLimit wallets. Pro keeps every one. Archived "
-    "wallets don't count.";
+String get kWalletsEmpty => tr(
+  'Cash, TNG eWallet, MAE, your bank account: add each one to see what\'s in it.',
+);
+String get kWalletGate => tr(
+  'Free keeps {n} wallets. Pro keeps every one. Archived wallets don\'t count.',
+  {'n': kFreeWalletLimit},
+);
 
 String walletTypeLabel(Object? t) =>
     const {
@@ -184,9 +185,9 @@ List<WalletFlow> walletFlows(Json st, Json w, String today) {
     }
 
     final label = kind == 'debt'
-        ? pick([e['debtName']], 'Debt payment')
+        ? pick([e['debtName']], tr('Debt payment'))
         : kind == 'saving'
-        ? pick([e['savingName']], 'Savings deposit')
+        ? pick([e['savingName']], tr('Savings deposit'))
         : pick([e['note'], e['category']], 'Spending');
     out.add(
       WalletFlow(
@@ -244,10 +245,10 @@ List<WalletFlow> walletFlows(Json st, Json w, String today) {
       final label = outgoing
           ? (other != null
                 ? 'Moved to ${other['name']}'
-                : (note.isNotEmpty ? note : 'Moved out'))
+                : (note.isNotEmpty ? note : tr('Moved out')))
           : (other != null
                 ? 'Moved from ${other['name']}'
-                : (note.isNotEmpty ? note : 'Moved in'));
+                : (note.isNotEmpty ? note : tr('Moved in')));
       out.add(
         WalletFlow(
           date: date,
@@ -354,8 +355,11 @@ String? walletFreeCount(Json st, {required bool pro}) {
   final u = activeWallets(st).length;
   if (pro || u == 0) return null;
   return u <= kFreeWalletLimit
-      ? '$u of $kFreeWalletLimit free wallets used'
-      : '$u wallets · Free adds up to $kFreeWalletLimit. Yours stay.';
+      ? tr('{u} of {l} free wallets used', {'u': u, 'l': kFreeWalletLimit})
+      : tr('{u} wallets · Free adds up to {l}. Yours stay.', {
+          'u': u,
+          'l': kFreeWalletLimit,
+        });
 }
 
 /// Free at the limit: the reason, else null.
@@ -522,7 +526,7 @@ double? _amount(String s) {
 
 Map<String, String> walletDraftErrors(WalletDraft f, DateTime now) {
   final e = <String, String>{};
-  if (_cleanName(f.name).isEmpty) e['name'] = 'Give the wallet a name.';
+  if (_cleanName(f.name).isEmpty) e['name'] = tr('Give the wallet a name.');
   final v = _amount(f.opening);
   if (v == null) {
     e['opening'] = 'Enter an amount, or leave it empty.';
@@ -638,7 +642,10 @@ WalletSaveResult saveWallet(
     }
   }
   w.remove('app');
-  return WalletSaved(w, old != null ? 'Wallet saved' : '${w['name']} added');
+  return WalletSaved(
+    w,
+    old != null ? tr('Wallet saved') : '${w['name']} added',
+  );
 }
 
 // ------------------------------------------------------------ archive
@@ -734,10 +741,10 @@ WalletMoveResult walletMove(
   final fromW = walletById(st, from);
   final toW = walletById(st, to);
   if (from == to || (fromW == null && toW == null)) {
-    e['to'] = 'Pick two different wallets.';
+    e['to'] = tr('Pick two different wallets.');
   }
   if (amount.trim().isEmpty || !(a > 0)) {
-    e['amount'] = 'Enter an amount.';
+    e['amount'] = tr('Enter an amount.');
   } else if (a > kMaxAmount) {
     e['amount'] = 'That’s too large. Up to 100,000,000.';
   }
@@ -772,7 +779,7 @@ WalletMoveResult walletMove(
 String walletAdjustTitle(Json w) => "What's in ${w['name']} now?";
 
 String walletAdjustNow(Json st, Json w, DateTime now) =>
-    'Duitful has ${_rm(walletBalance(st, w, dayIso(now)))}.';
+    tr('Duitful has {a}.', {'a': _rm(walletBalance(st, w, dayIso(now)))});
 
 double? _adjustDelta(Json st, Json w, String typed, DateTime now) {
   final t = typed.trim().replaceAll('−', '-');
@@ -787,9 +794,10 @@ String? walletAdjustPreview(Json st, Json w, String typed, DateTime now) {
   final d = _adjustDelta(st, w, typed, now);
   if (d == null) return null;
   return d == 0
-      ? 'Already matches.'
-      : 'Books an adjustment of ${walletSigned(d)}. Your entries stay as '
-            'they are.';
+      ? tr('Already matches.')
+      : tr('Books an adjustment of {a}. Your entries stay as they are.', {
+          'a': walletSigned(d),
+        });
 }
 
 sealed class WalletAdjustResult {}
@@ -837,7 +845,7 @@ WalletAdjustResult walletAdjust(
     'createdAt': now.millisecondsSinceEpoch,
   };
   ((st['walletMoves'] ??= <Object?>[]) as List).add(m);
-  return WalletAdjusted(m, 'Adjusted · ${walletSigned(d)}');
+  return WalletAdjusted(m, tr('Adjusted · {a}', {'a': walletSigned(d)}));
 }
 
 // ------------------------------------------------------------ delete
