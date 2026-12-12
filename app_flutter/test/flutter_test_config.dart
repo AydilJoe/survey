@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 320px) measure the app's own type instead of the square test font.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  await _load('Inter', ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold']);
+  await _load('Fraunces', ['Fraunces-Medium', 'Fraunces-SemiBold']);
   await _load('Instrument Sans', [
     'InstrumentSans-Regular',
     'InstrumentSans-Medium',

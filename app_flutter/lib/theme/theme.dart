@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// 2.0: one family, Instrument Sans (SIL OFL 1.1), for everything; its
-/// tabular figures carry the amounts.
+/// tabular figures carry the amounts. Classic keeps Inter and Fraunces
+/// (`DuitfulColors.sans` / `serif`).
 const String kSans = 'Instrument Sans';
-const String kSerif = kSans;
 
 /// Tabular digits for every ringgit amount (DESIGN.md, "Figure").
 const List<FontFeature> kTabular = [FontFeature.tabularFigures()];
@@ -14,18 +14,18 @@ const List<FontFeature> kTabular = [FontFeature.tabularFigures()];
 abstract final class DuitfulType {
   /// The balance on Home: 44, weight 500, -0.02em, tabular.
   static TextStyle display(DuitfulColors c) => TextStyle(
-    fontFamily: kSerif,
+    fontFamily: c.serif,
     fontSize: 44,
     fontWeight: FontWeight.w500,
     height: 1,
-    letterSpacing: -0.88,
-    fontFeatures: kTabular,
+    letterSpacing: c.classic ? -1.76 : -0.88,
+    fontFeatures: c.classic ? null : kTabular,
     color: c.text,
   );
 
   /// The wordmark and page titles: 600, 20.
   static TextStyle wordmark(DuitfulColors c) => TextStyle(
-    fontFamily: kSerif,
+    fontFamily: c.serif,
     fontSize: 20,
     fontWeight: FontWeight.w600,
     height: 1.5,
@@ -35,7 +35,7 @@ abstract final class DuitfulType {
 
   /// Card headings. Instrument Sans 600, 1.15rem, -0.02em.
   static TextStyle title(DuitfulColors c) => TextStyle(
-    fontFamily: kSans,
+    fontFamily: c.sans,
     fontSize: 18.4,
     fontWeight: FontWeight.w600,
     height: 1.3,
@@ -45,7 +45,7 @@ abstract final class DuitfulType {
 
   /// Row names and prose. Instrument Sans 400.
   static TextStyle body(DuitfulColors c, {double size = 16}) => TextStyle(
-    fontFamily: kSans,
+    fontFamily: c.sans,
     fontSize: size,
     fontWeight: FontWeight.w400,
     height: 1.5,
@@ -60,7 +60,7 @@ abstract final class DuitfulType {
     FontWeight weight = FontWeight.w500,
     Color? color,
   }) => TextStyle(
-    fontFamily: kSans,
+    fontFamily: c.sans,
     fontSize: size,
     fontWeight: weight,
     height: 1.4,
@@ -76,7 +76,7 @@ abstract final class DuitfulType {
     FontWeight weight = FontWeight.w400,
     Color? color,
   }) => TextStyle(
-    fontFamily: kSans,
+    fontFamily: c.sans,
     fontSize: size,
     fontWeight: weight,
     height: 1.45,
@@ -84,7 +84,7 @@ abstract final class DuitfulType {
   );
 }
 
-/// [colors] picks a light palette other than the default (Pastel, Ocean).
+/// [colors] picks a palette other than the default Kuih lapis.
 ThemeData buildDuitfulTheme(Brightness brightness, {DuitfulColors? colors}) {
   final c =
       colors ??
@@ -114,7 +114,7 @@ ThemeData buildDuitfulTheme(Brightness brightness, {DuitfulColors? colors}) {
     colorScheme: scheme,
     scaffoldBackgroundColor: c.bg,
     canvasColor: c.bg,
-    fontFamily: kSans,
+    fontFamily: c.sans,
     dividerColor: c.line,
     // The web app gives feedback by scaling, not by ink ripples.
     splashFactory: NoSplash.splashFactory,

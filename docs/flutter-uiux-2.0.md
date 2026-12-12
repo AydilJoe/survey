@@ -85,24 +85,29 @@ every screen in all four themes.
 
 ## Decisions (answered by the owner)
 
-1. **A new direction for 2.0: "a ruled ledger page in ballpoint ink".**
-   Flutter only; the web app, icon and landing page stay as they are.
-   - Paper (light): cool paper `#F4F5F7`, blue-black ink `#141A2B`,
-     ballpoint blue `#1F3A8A` as the one accent. Carbon (dark): `#10131C`
-     with pale ink-blue `#B4C4F5`.
-   - Red ink only for trouble, plus the hero's margin rule.
-   - One family, Instrument Sans (OFL), weights 400 / 500 / 600 only,
-     tabular figures. Fraunces and Inter are gone.
-   - Cards are ruled sections: a hairline above, no box, no shadow.
-   - Bars, discs and buttons are solid: no gradients, no glow, no gloss,
-     no washes or blobs. One hard 2px offset shadow on the bubble and the
-     radial discs.
-   - Sentence case; no tracked caps.
-   - Every ink role is at least 4.5:1 on bg, card and soft paper
-     (`test/theme_test.dart`).
+1. **Themes for 2.0: soft pastel cards, plus Classic.** The first try, a
+   ruled ledger page in navy ink, read as "boring and corporate", so the
+   owner asked for pastel. Flutter only; the web app, icon and landing page
+   stay as they are.
+   - **Light / Dark / System = Kuih lapis**: rose-milk page, a pandan-green
+     balance card and + button, kaya yellow for highlights. Dark is the
+     same at night (plum-black, deep pandan card, pale pandan actions).
+   - **Ais kacang**: lilac page, grape ink, jelly red and mint.
+   - **Riso**: mint paper, fluorescent pink balance card, deep teal ink.
+   - **Classic**: the original Duitful look, unchanged: the web's tokens,
+     Fraunces and Inter, bordered sheets, the glossy jelly bubble and
+     radial. It follows the phone's light / dark.
+   - The web's Pastel and Ocean choices open as Ais kacang and Riso.
+   - Soft themes: one family, Instrument Sans (OFL), weights 400 / 500 /
+     600, tabular figures; rounded filled cards (r-lg 24) with no border
+     or shadow; solid bars and discs, one hard 2px offset shadow on the
+     bubble and radial; sentence case, no tracked caps; red only for
+     trouble.
+   - Every ink role is at least 4.5:1 on bg, card and soft paper in every
+     soft theme (`test/theme_test.dart`); Classic must equal the web.
 2. **Reports: a ranked bar list with one accent.** Biggest first; only the
    top category's bar is ink blue, the rest are quiet grey.
-3. **Kira and the bubble stay**, restyled: a solid ink disc, no gloss or
+3. **Kira and the bubble stay**, restyled in the soft themes: a solid disc, no gloss or
    glow, press scale 0.97. Jelly and Kira motion stay behind reduced
    motion.
 

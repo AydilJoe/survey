@@ -64,7 +64,7 @@ class _DuitfulButtonState extends State<DuitfulButton> {
       widget.label,
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontFamily: kSans,
+        fontFamily: c.sans,
         fontSize: widget.big ? 16 : size,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.2,

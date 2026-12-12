@@ -19,23 +19,54 @@ class BalanceHero extends StatelessWidget {
     final g = glance;
     final over = g.over;
 
-    // 2.0: the page's head, not a card. The ledger's red margin rule runs
-    // down its left side; no box, no washes behind the figure.
+    // Soft (2.0): one filled card in the theme's balance colour, no washes.
+    // Classic: the original sheet with its two soft washes.
     return Container(
       key: const Key('home-hero'),
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(
-            color: DuitfulColors.tint(c.danger, 0.55),
-            width: 1.5,
-          ),
-        ),
-      ),
+      margin: EdgeInsets.only(bottom: c.classic ? 13.6 : 12),
+      decoration: c.classic
+          ? BoxDecoration(
+              color: c.cardStrong,
+              borderRadius: DuitfulRadii.mdAll,
+              border: Border.all(color: c.border, width: hairline),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0D000000),
+                  offset: Offset(0, 1),
+                  blurRadius: 2,
+                ),
+              ],
+            )
+          : BoxDecoration(
+              color: c.cardStrong,
+              borderRadius: DuitfulRadii.lgAll,
+            ),
+      clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          if (c.classic) ...[
+            // The two soft washes behind the figures (.hero-card::before/after).
+            Positioned(
+              top: -110,
+              right: -90,
+              child: _Wash(
+                size: 220,
+                color: DuitfulColors.tint(c.primary, 0.18),
+              ),
+            ),
+            Positioned(
+              bottom: -70,
+              right: -60,
+              child: _Wash(
+                size: 160,
+                color: DuitfulColors.tint(c.accent, 0.22),
+              ),
+            ),
+          ],
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 20),
+            padding: c.classic
+                ? const EdgeInsets.fromLTRB(17.6, 20, 17.6, 16)
+                : const EdgeInsets.fromLTRB(20, 20, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -43,13 +74,22 @@ class BalanceHero extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Balance left this month',
-                        style: DuitfulType.label(
-                          c,
-                          size: 13,
-                          weight: FontWeight.w500,
-                          color: c.ink2,
-                        ),
+                        c.classic
+                            ? 'BALANCE LEFT THIS MONTH'
+                            : 'Balance left this month',
+                        style: c.classic
+                            ? DuitfulType.label(
+                                c,
+                                size: 10.9,
+                                weight: FontWeight.w500,
+                                color: c.ink2,
+                              ).copyWith(letterSpacing: 1.5)
+                            : DuitfulType.label(
+                                c,
+                                size: 13,
+                                weight: FontWeight.w500,
+                                color: c.ink2,
+                              ),
                       ),
                     ),
                     Text(
@@ -194,7 +234,14 @@ class _SpendBar extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: DuitfulRadii.pillAll,
-              color: over ? c.danger : c.primary,
+              color: c.classic ? null : (over ? c.danger : c.primary),
+              gradient: c.classic
+                  ? LinearGradient(
+                      colors: over
+                          ? [c.accent3, c.danger]
+                          : [c.accent, c.primary],
+                    )
+                  : null,
             ),
           ),
         ),
@@ -303,6 +350,30 @@ class _TargetLine extends StatelessWidget {
                 const TextSpan(text: ' to stay on track  '),
                 TextSpan(text: left, style: meta),
               ],
+      ),
+    );
+  }
+}
+
+class _Wash extends StatelessWidget {
+  const _Wash({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color, color.withValues(alpha: 0)],
+            stops: const [0, 0.65],
+          ),
+        ),
       ),
     );
   }

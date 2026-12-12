@@ -46,20 +46,26 @@ const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
 const kThemeKey = 'duitful.theme';
 
-/// Settings → Appearance (THEME_FORCED in script.js): Pastel and Ocean
-/// are light themes of their own.
+/// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
+/// kacang and Riso are light themes of their own; Classic is the original
+/// Duitful look and follows the phone's light / dark.
 enum ThemeChoice {
   system('System'),
   light('Light'),
   dark('Dark'),
-  pastel('Pastel'),
-  ocean('Ocean');
+  aisKacang('Ais kacang'),
+  riso('Riso'),
+  classic('Classic');
 
   const ThemeChoice(this.label);
   final String label;
 
-  static ThemeChoice parse(String? v) =>
-      values.firstWhere((t) => t.name == v, orElse: () => system);
+  /// The web's Pastel and Ocean became Ais kacang and Riso in 2.0.
+  static ThemeChoice parse(String? v) => switch (v) {
+    'pastel' => aisKacang,
+    'ocean' => riso,
+    _ => values.firstWhere((t) => t.name == v, orElse: () => system),
+  };
 }
 
 const kNotCsv = "That file isn't a Duitful CSV export.";

@@ -51,12 +51,15 @@ Future<void> moveReceipts(LegacyMover mover) async {
   }
 }
 
-/// Instrument Sans ships under the SIL Open Font License 1.1; list it on
+/// Instrument Sans, Inter and Fraunces (Classic) ship under the SIL Open
+/// Font License 1.1; list them on
 /// the licences page next to the packages.
 void registerFontLicences() {
   LicenseRegistry.addLicense(() async* {
     for (final (family, file) in const [
       ('Instrument Sans', 'assets/fonts/OFL-InstrumentSans.txt'),
+      ('Inter', 'assets/fonts/OFL-Inter.txt'),
+      ('Fraunces', 'assets/fonts/OFL-Fraunces.txt'),
     ]) {
       yield LicenseEntryWithLineBreaks([
         family,
@@ -91,18 +94,25 @@ class DuitfulApp extends StatelessWidget {
         theme: buildDuitfulTheme(
           Brightness.light,
           colors: switch (vault.theme) {
-            ThemeChoice.pastel => DuitfulColors.pastel,
-            ThemeChoice.ocean => DuitfulColors.ocean,
+            ThemeChoice.aisKacang => DuitfulColors.aisKacang,
+            ThemeChoice.riso => DuitfulColors.riso,
+            ThemeChoice.classic => DuitfulColors.classicLight,
             _ => null,
           },
         ),
-        darkTheme: buildDuitfulTheme(Brightness.dark),
+        darkTheme: buildDuitfulTheme(
+          Brightness.dark,
+          colors: vault.theme == ThemeChoice.classic
+              ? DuitfulColors.classicDark
+              : null,
+        ),
+        // Classic follows the phone's light / dark, like System.
         themeMode: switch (vault.theme) {
           ThemeChoice.light ||
-          ThemeChoice.pastel ||
-          ThemeChoice.ocean => ThemeMode.light,
+          ThemeChoice.aisKacang ||
+          ThemeChoice.riso => ThemeMode.light,
           ThemeChoice.dark => ThemeMode.dark,
-          ThemeChoice.system => themeMode,
+          ThemeChoice.system || ThemeChoice.classic => themeMode,
         },
         home: home,
       ),

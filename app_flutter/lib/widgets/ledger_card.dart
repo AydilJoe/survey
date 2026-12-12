@@ -3,16 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 
-/// A section of the ledger page (2.0, `docs/flutter-uiux-2.0.md`): no box,
-/// no shadow, one ruled line above it, the way a page in a ledger book
-/// separates its entries. A [color] makes it a tinted well instead (a note
-/// that must stand apart), still without a border or a shadow.
+/// A card on the page. Soft (2.0): a rounded, filled card with no border
+/// or shadow. Classic: the original sheet: `card` fill, hairline border,
+/// r-md and only the Contact shadow (DESIGN.md, "The Flat Sheet Rule").
+/// [color] fills it with a tint instead (a note that must stand apart).
 class LedgerCard extends StatelessWidget {
   const LedgerCard({
     super.key,
     required this.child,
     this.color,
-    this.padding = const EdgeInsets.fromLTRB(4, 20, 4, 20),
+    this.padding = const EdgeInsets.all(16),
   });
 
   final Widget child;
@@ -22,30 +22,38 @@ class LedgerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    if (color != null) {
+    if (!c.classic) {
       return Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: padding,
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: DuitfulRadii.smAll,
+          color: color ?? c.card,
+          borderRadius: DuitfulRadii.lgAll,
         ),
         child: child,
       );
     }
     return Container(
+      margin: const EdgeInsets.only(bottom: 13.6),
       padding: padding,
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: c.border, width: hairline),
-        ),
+        color: color ?? c.card,
+        borderRadius: DuitfulRadii.mdAll,
+        border: Border.all(color: c.border, width: hairline),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            offset: Offset(0, 1),
+            blurRadius: 2,
+          ),
+        ],
       ),
       child: child,
     );
   }
 }
 
-/// A card's heading row: Instrument Sans title on the left, an optional quiet figure
+/// A card's heading row: title on the left, an optional quiet figure
 /// on the right (`.card-head`).
 class CardHead extends StatelessWidget {
   const CardHead({super.key, required this.title, this.trailing});

@@ -245,24 +245,39 @@ void main() {
       expect(await store.get(kThemeKey), 'dark');
     });
 
-    testWidgets('Pastel and Ocean are light themes of their own', (
+    testWidgets('Ais kacang and Riso are light; Classic follows the phone', (
       tester,
     ) async {
       final v = await openSettings(tester);
-      await tapAndWait(tester, find.byKey(const Key('theme-pastel')));
+      await tapAndWait(tester, find.byKey(const Key('theme-aisKacang')));
       var app = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(app.themeMode, ThemeMode.light);
       expect(
-        app.theme!.extension<DuitfulColors>()!.card,
-        DuitfulColors.pastel.card,
+        app.theme!.extension<DuitfulColors>()!.primary,
+        DuitfulColors.aisKacang.primary,
       );
-      await tapAndWait(tester, find.byKey(const Key('theme-ocean')));
+      await tapAndWait(tester, find.byKey(const Key('theme-riso')));
       app = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(
         app.theme!.extension<DuitfulColors>()!.primary,
-        DuitfulColors.ocean.primary,
+        DuitfulColors.riso.primary,
       );
-      expect(v.theme, ThemeChoice.ocean);
+      expect(v.theme, ThemeChoice.riso);
+      await tapAndWait(tester, find.byKey(const Key('theme-classic')));
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.theme!.extension<DuitfulColors>(), DuitfulColors.classicLight);
+      expect(
+        app.darkTheme!.extension<DuitfulColors>(),
+        DuitfulColors.classicDark,
+      );
+      expect(await store.get(kThemeKey), 'classic');
+    });
+
+    test('the web\'s Pastel and Ocean become Ais kacang and Riso', () {
+      expect(ThemeChoice.parse('pastel'), ThemeChoice.aisKacang);
+      expect(ThemeChoice.parse('ocean'), ThemeChoice.riso);
+      expect(ThemeChoice.parse('classic'), ThemeChoice.classic);
+      expect(ThemeChoice.parse('nope'), ThemeChoice.system);
     });
 
     testWidgets('Clear all data takes the passcode', (tester) async {

@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colour tokens. Paper and Carbon are the 2.0 direction
-/// (`docs/flutter-uiux-2.0.md`); Pastel and Ocean are copied from
-/// `app/styles.css`. DESIGN.md says what each colour is allowed to mean:
+/// Colour tokens. Kuih lapis (light / dark), Ais kacang and Riso are the
+/// 2.0 themes (`docs/flutter-uiux-2.0.md`); Classic is the original Duitful
+/// look, copied from `app/styles.css`. DESIGN.md says what each colour is allowed to mean:
 /// ink for text and actions, terracotta (`brand`) for identity and focus,
 /// `gain` for money in, `danger` only for trouble.
+/// How a theme draws its surfaces. [soft]: 2.0's rounded filled cards and
+/// solid discs in Instrument Sans. [classic]: the original Duitful look:
+/// bordered sheets, the glossy jelly bubble, Fraunces and Inter.
+enum DuitfulLook { soft, classic }
+
 @immutable
 class DuitfulColors extends ThemeExtension<DuitfulColors> {
   const DuitfulColors({
@@ -26,7 +31,19 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
     required this.warn,
     required this.line,
     required this.border,
+    this.look = DuitfulLook.soft,
   });
+
+  /// Surfaces and type: see [DuitfulLook].
+  final DuitfulLook look;
+
+  bool get classic => look == DuitfulLook.classic;
+
+  /// Body, labels and figures.
+  String get sans => classic ? 'Inter' : 'Instrument Sans';
+
+  /// The balance and the wordmark (Fraunces only in Classic).
+  String get serif => classic ? 'Fraunces' : sans;
 
   /// Behind the page (bottom bar, bubble ring).
   final Color stage;
@@ -82,96 +99,141 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
   /// Card and control outlines (transparent ink).
   final Color border;
 
-  /// Paper (2.0, `docs/flutter-uiux-2.0.md`): a ruled ledger page in
-  /// ballpoint ink. Cool paper, blue-black ink, ballpoint blue for actions
-  /// and where you are, red ink only for trouble and the margin rule.
+  /// Kuih lapis (2.0 light): rose-milk page, pandan green for actions and
+  /// the balance card, kaya yellow for highlights, red only for trouble.
   static const light = DuitfulColors(
-    stage: Color(0xFFE6E9EE),
-    bg: Color(0xFFF4F5F7),
-    card: Color(0xFFFAFBFC),
-    cardStrong: Color(0xFFFAFBFC),
-    cardSoft: Color(0xFFEAEDF1),
-    text: Color(0xFF141A2B),
-    ink2: Color(0xFF3D4559),
-    muted: Color(0xFF5B6378),
-    primary: Color(0xFF1F3A8A),
-    brand: Color(0xFF2747A8),
-    brandInk: Color(0xFF1F3A8A),
-    accent: Color(0xFF2E7D5B),
-    accent3: Color(0xFFA37624),
-    gain: Color(0xFF1E6B47),
-    danger: Color(0xFFC2323B),
-    warn: Color(0xFF94570B),
-    line: Color(0x17141A2B), // ink 9%
-    border: Color(0x24141A2B), // ink 14%
+    stage: Color(0xFFF6DDE3),
+    bg: Color(0xFFFBEEF1),
+    card: Color(0xFFFFFFFF),
+    cardStrong: Color(0xFFDDF0E3),
+    cardSoft: Color(0xFFFFF4D6),
+    text: Color(0xFF2B1D24),
+    ink2: Color(0xFF4F3A44),
+    muted: Color(0xFF6E5560),
+    primary: Color(0xFF1E6B4A),
+    brand: Color(0xFFE0567A),
+    brandInk: Color(0xFF1E6B4A),
+    accent: Color(0xFF2F8A5F),
+    accent3: Color(0xFFB07A0C),
+    gain: Color(0xFF1E6B4A),
+    danger: Color(0xFFC0304A),
+    warn: Color(0xFF8F500C),
+    line: Color(0x172B1D24), // ink 9%
+    border: Color(0x242B1D24), // ink 14%
   );
 
-  /// Carbon (2.0 dark): the carbon copy of the same page.
+  /// Kuih lapis at night (2.0 dark): plum-black page, a deep pandan
+  /// balance card, pale pandan for actions.
   static const dark = DuitfulColors(
-    stage: Color(0xFF0B0D14),
-    bg: Color(0xFF10131C),
-    card: Color(0xFF151925),
-    cardStrong: Color(0xFF1A1F2C),
-    cardSoft: Color(0xFF1E2331),
-    text: Color(0xFFE8EAF2),
-    ink2: Color(0xFFB9BFCE),
-    muted: Color(0xFF959CAE),
-    primary: Color(0xFFB4C4F5),
-    brand: Color(0xFF8BA5F2),
-    brandInk: Color(0xFF9DB3F4),
-    accent: Color(0xFF6FBF97),
-    accent3: Color(0xFFE0B655),
-    gain: Color(0xFF72C79C),
-    danger: Color(0xFFF07A80),
-    warn: Color(0xFFE8A855),
+    stage: Color(0xFF110E13),
+    bg: Color(0xFF17131A),
+    card: Color(0xFF221C25),
+    cardStrong: Color(0xFF1C3328),
+    cardSoft: Color(0xFF2A2330),
+    text: Color(0xFFF4EDF0),
+    ink2: Color(0xFFD3C7CD),
+    muted: Color(0xFFADA0A7),
+    primary: Color(0xFF86D6AC),
+    brand: Color(0xFFF08AA6),
+    brandInk: Color(0xFF8FDDB5),
+    accent: Color(0xFF86D6AC),
+    accent3: Color(0xFFF2C65A),
+    gain: Color(0xFF86D6AC),
+    danger: Color(0xFFFF8A9A),
+    warn: Color(0xFFF0B060),
     line: Color(0x14FFFFFF), // white 8%
     border: Color(0x24FFFFFF), // white 14%
   );
 
-  /// Pastel (`html[data-theme="pastel"]`): peach sheets, cocoa ink, deep
-  /// coral. Nunito and the puffy cards come later.
-  static const pastel = DuitfulColors(
-    stage: Color(0xFFF8E3CF),
-    bg: Color(0xFFFCECDC),
-    card: Color(0xFFFDE3D1),
-    cardStrong: Color(0xFFFCD7BF),
-    cardSoft: Color(0xFFFFF2E7),
-    text: Color(0xFF3D2B1F),
-    ink2: Color(0xFF5E4535),
-    muted: Color(0xFF77553F),
-    primary: Color(0xFF9C4325),
-    brand: Color(0xFFEC8A5E),
-    brandInk: Color(0xFFA3461F),
-    accent: Color(0xFF7C9F6D),
-    accent3: Color(0xFFE2A77A),
-    gain: Color(0xFF2C6A3C),
-    danger: Color(0xFFB02E3A),
-    warn: Color(0xFF8F500C),
-    line: Color(0x173D2B1F), // text 9%
-    border: Color(0x243D2B1F), // text 14%
+  /// Ais kacang (2.0 light): lilac page, grape ink, jelly red and mint.
+  static const aisKacang = DuitfulColors(
+    stage: Color(0xFFE4DEF7),
+    bg: Color(0xFFF1EEFB),
+    card: Color(0xFFFFFFFF),
+    cardStrong: Color(0xFFE3DAFF),
+    cardSoft: Color(0xFFDDF4EA),
+    text: Color(0xFF221B3A),
+    ink2: Color(0xFF443B63),
+    muted: Color(0xFF5B5279),
+    primary: Color(0xFF5B3FC4),
+    brand: Color(0xFFE2475B),
+    brandInk: Color(0xFF4A31A8),
+    accent: Color(0xFF1E8A66),
+    accent3: Color(0xFFB07A0C),
+    gain: Color(0xFF16704F),
+    danger: Color(0xFFB8283E),
+    warn: Color(0xFF8A4B0A),
+    line: Color(0x17221B3A), // ink 9%
+    border: Color(0x24221B3A), // ink 14%
   );
 
-  /// Ocean (`html[data-theme="ocean"]`, 1.105.0): soft blues and sea
-  /// greens, the palette only.
-  static const ocean = DuitfulColors(
-    stage: Color(0xFFDCE8F1),
-    bg: Color(0xFFEAF2F8),
-    card: Color(0xFFFBFDFF),
-    cardStrong: Color(0xFFE8F2FA),
-    cardSoft: Color(0xFFF0F6FB),
-    text: Color(0xFF12263A),
-    ink2: Color(0xFF34495E),
-    muted: Color(0xFF4F6780),
-    primary: Color(0xFF1F5F8B),
+  /// Riso (2.0 light): mint paper, two spot inks, fluorescent pink and
+  /// deep teal, like a two-colour risograph print.
+  static const riso = DuitfulColors(
+    stage: Color(0xFFD9EFE5),
+    bg: Color(0xFFE9F6F0),
+    card: Color(0xFFFFFDFB),
+    cardStrong: Color(0xFFFFD6E2),
+    cardSoft: Color(0xFFD3EEEA),
+    text: Color(0xFF13302E),
+    ink2: Color(0xFF2F4E4B),
+    muted: Color(0xFF445F5C),
+    primary: Color(0xFF0F6466),
+    brand: Color(0xFFE5457A),
+    brandInk: Color(0xFF0F6466),
+    accent: Color(0xFFE5457A),
+    accent3: Color(0xFFB07A0C),
+    gain: Color(0xFF0B5F46),
+    danger: Color(0xFFAD1F46),
+    warn: Color(0xFF7E4509),
+    line: Color(0x1713302E), // ink 9%
+    border: Color(0x2413302E), // ink 14%
+  );
+
+  /// Classic: the original Duitful look, light (`:root` in app/styles.css).
+  static const classicLight = DuitfulColors(
+    stage: Color(0xFFE9E1D3),
+    bg: Color(0xFFEFE9DD),
+    card: Color(0xFFF9F5ED),
+    cardStrong: Color(0xFFFBF8F2),
+    cardSoft: Color(0xFFF2ECE0),
+    text: Color(0xFF241F1A),
+    ink2: Color(0xFF574E45),
+    muted: Color(0xFF6E6458),
+    primary: Color(0xFF1C2B38),
     brand: Color(0xFFC8704B),
-    brandInk: Color(0xFFA1502F),
-    accent: Color(0xFF3F8F84),
-    accent3: Color(0xFFD2A76C),
-    gain: Color(0xFF226B45),
-    danger: Color(0xFFB42F3D),
-    warn: Color(0xFF93560F),
-    line: Color(0x1712263A), // text 9%
-    border: Color(0x2412263A), // text 14%
+    brandInk: Color(0xFFA65533),
+    accent: Color(0xFF6F9457),
+    accent3: Color(0xFFC99A68),
+    gain: Color(0xFF3D6F45),
+    danger: Color(0xFFBD3A42),
+    warn: Color(0xFFA8631A),
+    line: Color(0x17241F1A), // rgba(36, 31, 26, 0.09)
+    border: Color(0x26241F1A), // rgba(36, 31, 26, 0.15)
+    look: DuitfulLook.classic,
+  );
+
+  /// Classic dark (the dark blocks in app/styles.css).
+  static const classicDark = DuitfulColors(
+    stage: Color(0xFF131110),
+    bg: Color(0xFF191614),
+    card: Color(0xFF221E1A),
+    cardStrong: Color(0xFF282320),
+    cardSoft: Color(0xFF2B2622),
+    text: Color(0xFFF3EDE1),
+    ink2: Color(0xFFC4BDB0),
+    muted: Color(0xFFA8A097),
+    primary: Color(0xFFE8D5B9),
+    brand: Color(0xFFDD8A63),
+    brandInk: Color(0xFFDD8A63),
+    accent: Color(0xFF8FB277),
+    accent3: Color(0xFFE4C089),
+    gain: Color(0xFF7EAA7E),
+    danger: Color(0xFFE07277),
+    warn: Color(0xFFE0A44F),
+    line: Color(0x14FFFFFF), // rgba(255, 255, 255, 0.08)
+    border: Color(0x24FFFFFF), // rgba(255, 255, 255, 0.14)
+    look: DuitfulLook.classic,
   );
 
   static DuitfulColors of(BuildContext context) =>
@@ -225,6 +287,7 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
       warn: warn ?? this.warn,
       line: line ?? this.line,
       border: border ?? this.border,
+      look: look,
     );
   }
 
@@ -251,6 +314,7 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
       warn: l(warn, other.warn),
       line: l(line, other.line),
       border: l(border, other.border),
+      look: t < 0.5 ? look : other.look,
     );
   }
 }
@@ -267,14 +331,18 @@ abstract final class DuitfulRadii {
   /// Containers: cards, sheets, inputs, list tiles, toasts.
   static const double md = 14;
 
+  /// 2.0's soft cards and the balance card.
+  static const double lg = 24;
+
   /// Pills: chips, badges, the active-tab highlight, progress bars.
   static const double pill = 999;
 
-  static const all = [xs, sm, md, pill];
+  static const all = [xs, sm, md, lg, pill];
 
   static const BorderRadius xsAll = BorderRadius.all(Radius.circular(xs));
   static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius mdAll = BorderRadius.all(Radius.circular(md));
+  static const BorderRadius lgAll = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius pillAll = BorderRadius.all(Radius.circular(pill));
 }
 

@@ -188,30 +188,87 @@ class JellyBubble extends StatelessWidget {
       child: Pressable(
         key: const Key('kira-bubble'),
         onTap: onTap,
-        scale: 0.97,
+        scale: c.classic ? 0.94 : 0.97,
         child: Container(
           width: kBubbleSize + 8,
           height: kBubbleSize + 8,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
-          child: DecoratedBox(
-            // 2.0: one solid ink disc, one hard offset shadow, no glow
-            // and no gloss.
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: c.primary,
-              boxShadow: [
-                BoxShadow(
-                  color: DuitfulColors.tint(c.text, 0.18),
-                  offset: const Offset(0, 2),
+          child: c.classic
+              ? _classicDisc(context, c, glyph)
+              : _softDisc(c, glyph),
+        ),
+      ),
+    );
+  }
+
+  /// 2.0: one solid disc, one hard offset shadow, no glow and no gloss.
+  Widget _softDisc(DuitfulColors c, Color glyph) => DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: c.primary,
+      boxShadow: [
+        BoxShadow(
+          color: DuitfulColors.tint(c.text, 0.18),
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Center(
+      child: GlyphIcon(Glyph.plus, size: 28, color: glyph, stroke: 2),
+    ),
+  );
+
+  /// Classic: the glossy jelly capsule (--jelly-dark-a / -b).
+  Widget _classicDisc(BuildContext context, DuitfulColors c, Color glyph) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = dark ? c.brand : c.primary;
+    final a = DuitfulColors.mix(base, 0.86, const Color(0xFFFFFFFF));
+    final b = DuitfulColors.mix(
+      base,
+      dark ? 0.83 : 0.94,
+      const Color(0xFF000000),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: const Alignment(-0.35, -0.45),
+          radius: 0.95,
+          colors: [a, b],
+        ),
+        border: Border.all(color: DuitfulColors.tint(c.brand, 0.34), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: DuitfulColors.tint(c.brand, 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            top: 6,
+            child: Container(
+              width: 34,
+              height: 14,
+              decoration: BoxDecoration(
+                borderRadius: DuitfulRadii.pillAll,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFFFFFFFF).withValues(alpha: 0.45),
+                    const Color(0xFFFFFFFF).withValues(alpha: 0),
+                  ],
                 ),
-              ],
-            ),
-            child: Center(
-              child: GlyphIcon(Glyph.plus, size: 28, color: glyph, stroke: 2),
+              ),
             ),
           ),
-        ),
+          GlyphIcon(Glyph.plus, size: 30.4, color: glyph, stroke: 2.2),
+        ],
       ),
     );
   }
