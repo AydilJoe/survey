@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 72 %**
+**Done: 76 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -42,7 +42,7 @@ final Flutter release is 2.0.0.
 | ✅ | 3 | Reminders (local notifications): debt due days, bills and pay days at 9am monthly (one per title and day, the newest figure, 60 at most), rescheduled after each change, never asking by itself; Settings → Reminders (days ahead, Allow notifications and its status); the day-3 Home ask with the missing due days (split, statement, tax and check-in reminders come with their own parts) |
 | ✅ | 3 | Backups: iCloud (CloudKit, the same record as the Capacitor app) and Google Drive (appDataFolder, the same file as the web), Back up now and restore free, automatic backup for Pro 5 s after each change, the newer-backup question after unlock, restore from a backup made with another passcode (the Pro switch opens the paywall once Pro arrives) |
 | ✅ | 4 | Pro and AI+ purchases, free limits, paywall: Pro from the store (StoreKit 2 / Play), Restore, refunds relock, the LAUNCH100 launch price on Android, the opt-in 14-day trial, web licence keys, "Unlock Pro" under every free limit; Kira AI+ monthly / yearly (Play base plans and the Pro loyalty offers), the server check (`verify-sub`, `status`), a Play purchase never acknowledged after a passing failure, the AI+ sheet and Settings card. Pairing a web browser comes with the Kira chat part |
-|    | 4 | Receipt scan and on-device text reading |
+| ✅ | 4 | Receipt scan and on-device text reading: the phone's document scanner (VisionKit, ML Kit; a library photo where there is none), Apple Vision on iPhone and ML Kit (Latin + Chinese) on Android, rows rebuilt from word boxes, the total only when the receipt backs it (TOTAL, payment, its own sums), shop / date / category / items vs subtotal, duplicates asked, five free scans a month with a refund for an unreadable photo. Keeping the photo for tax relief, Pay debt from a scan, Split from a scan and Read again with Kira AI+ come with Tax, Split and Kira |
 |    | 4 | Split bills, the relay, recurring splits |
 |    | 3 | Tax relief (incl. checking a vault's own country rules, kept as they are until then) |
 |    | 3 | Kira chat and voice |
