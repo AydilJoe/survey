@@ -16,6 +16,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../backup/cloud_card.dart' show CloudBackupCard;
 import '../add/sheet_parts.dart' show ChoiceField, FieldLabel, fieldBox;
 import '../data/money_out.dart' show Choice;
 import '../money.dart' show kCurrencies;
@@ -372,6 +373,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
+            if (_v.cloud case final cloud?)
+              CloudBackupCard(
+                cloud: cloud,
+                now: widget.now,
+                onRestored: widget.onChanged,
+              ),
             LedgerCard(
               key: const Key('settings-csv'),
               child: Column(

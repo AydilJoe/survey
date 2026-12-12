@@ -6,6 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'backup/cloud_backup.dart';
+import 'backup/drive_transport.dart';
+import 'backup/google_drive_auth.dart';
+import 'backup/icloud_transport.dart';
 import 'data/biometric.dart';
 import 'data/legacy.dart';
 import 'data/local_store.dart';
@@ -40,6 +44,19 @@ Future<void> main() async {
   if (defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS) {
     vault.reminders = ReminderSync(LocalReminderScheduler());
+    final cloud = CloudBackup(
+      vault: vault,
+      transports: [
+        ICloudTransport(
+          bridge: ChannelICloudBridge(),
+          store: store,
+          supported: defaultTargetPlatform == TargetPlatform.iOS,
+        ),
+        DriveTransport(auth: GoogleDriveAuth(), store: store),
+      ],
+    );
+    vault.cloud = cloud;
+    unawaited(cloud.start());
   }
   unawaited(vault.boot().then((_) => moveReceipts(mover)));
   runApp(DuitfulApp(vault: vault));

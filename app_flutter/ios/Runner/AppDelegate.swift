@@ -2,10 +2,12 @@ import Flutter
 import UIKit
 import UserNotifications
 import WebKit
+import CloudKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var legacyMove: DuitfulLegacyMove?
+  private var icloud: DuitfulICloud?
 
   override func application(
     _ application: UIApplication,
@@ -20,6 +22,145 @@ import WebKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     // Moving data over from the Capacitor app (DuitfulLegacyMove below).
     legacyMove = DuitfulLegacyMove(messenger: engineBridge.applicationRegistrar.messenger())
+    // iCloud backup (lib/backup/icloud_transport.dart).
+    icloud = DuitfulICloud(messenger: engineBridge.applicationRegistrar.messenger())
+  }
+}
+
+/// iCloud backup, the same record the Capacitor app's DuitfulICloudPlugin
+/// writes: CloudKit's private database in iCloud.com.aydiljoe.duitful,
+/// record type `Backup`, name `duitful-backup`, the body as an asset in
+/// `payload`. Channel `duitful/icloud`: `status` → {available, reason},
+/// `read` → {data} (NSNull when there is none), `write` {data}.
+final class DuitfulICloud: NSObject {
+  private static let containerId = "iCloud.com.aydiljoe.duitful"
+  private static let recordType = "Backup"
+  private static let recordName = "duitful-backup"
+  private static let payloadKey = "payload"
+
+  private let channel: FlutterMethodChannel
+  private lazy var container = CKContainer(identifier: Self.containerId)
+  private var database: CKDatabase { container.privateCloudDatabase }
+  private var recordID: CKRecord.ID { CKRecord.ID(recordName: Self.recordName) }
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "duitful/icloud", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else {
+        result(FlutterError(code: "GONE", message: nil, details: nil))
+        return
+      }
+      let args = call.arguments as? [String: Any] ?? [:]
+      switch call.method {
+      case "status": self.status(result)
+      case "read": self.read(result)
+      case "write": self.write(args["data"] as? String, result)
+      default: result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func reply(_ result: @escaping FlutterResult, _ value: Any?) {
+    DispatchQueue.main.async { result(value) }
+  }
+
+  private func status(_ result: @escaping FlutterResult) {
+    container.accountStatus { status, error in
+      switch status {
+      case .available:
+        self.reply(result, ["available": true, "reason": ""])
+      case .noAccount:
+        self.reply(result, ["available": false, "reason": "no-account"])
+      case .restricted:
+        self.reply(result, ["available": false, "reason": "restricted"])
+      case .temporarilyUnavailable:
+        self.reply(result, ["available": false, "reason": "temporarily-unavailable"])
+      default:
+        self.reply(result, [
+          "available": false,
+          "reason": "error",
+          "message": error?.localizedDescription ?? "Couldn't determine the iCloud account",
+        ])
+      }
+    }
+  }
+
+  private func write(_ text: String?, _ result: @escaping FlutterResult) {
+    guard let text = text, let data = text.data(using: .utf8) else {
+      reply(result, FlutterError(code: "BAD_INPUT", message: "Nothing to save", details: nil))
+      return
+    }
+    let tmp = FileManager.default.temporaryDirectory
+      .appendingPathComponent("duitful-backup-\(UUID().uuidString).json")
+    do {
+      try data.write(to: tmp, options: .atomic)
+    } catch {
+      reply(result, FlutterError(
+        code: "WRITE_FAILED",
+        message: "Couldn't prepare the backup: \(error.localizedDescription)",
+        details: nil))
+      return
+    }
+    let record = CKRecord(recordType: Self.recordType, recordID: recordID)
+    record[Self.payloadKey] = CKAsset(fileURL: tmp)
+    let op = CKModifyRecordsOperation(recordsToSave: [record], recordIDsToDelete: nil)
+    op.savePolicy = .allKeys
+    op.qualityOfService = .userInitiated
+    op.modifyRecordsResultBlock = { outcome in
+      try? FileManager.default.removeItem(at: tmp)
+      switch outcome {
+      case .success:
+        self.reply(result, ["ok": true])
+      case .failure(let error):
+        let (message, code) = Self.describe(error, verb: "save to")
+        self.reply(result, FlutterError(code: code, message: message, details: nil))
+      }
+    }
+    database.add(op)
+  }
+
+  private func read(_ result: @escaping FlutterResult) {
+    database.fetch(withRecordID: recordID) { record, error in
+      if let ck = error as? CKError, ck.code == .unknownItem {
+        self.reply(result, ["data": NSNull()])
+        return
+      }
+      if let error = error {
+        let (message, code) = Self.describe(error, verb: "read from")
+        self.reply(result, FlutterError(code: code, message: message, details: nil))
+        return
+      }
+      guard let asset = record?[Self.payloadKey] as? CKAsset,
+        let url = asset.fileURL,
+        let data = try? Data(contentsOf: url),
+        let text = String(data: data, encoding: .utf8)
+      else {
+        self.reply(result, FlutterError(
+          code: "READ_FAILED", message: "The iCloud backup is damaged", details: nil))
+        return
+      }
+      self.reply(result, ["data": text])
+    }
+  }
+
+  private static func describe(_ error: Error, verb: String) -> (String, String) {
+    guard let ck = error as? CKError else {
+      return ("Couldn't \(verb) iCloud: \(error.localizedDescription)", "FAILED")
+    }
+    if ck.code == .partialFailure, let inner = ck.partialErrorsByItemID?.values.first {
+      return describe(inner, verb: verb)
+    }
+    switch ck.code {
+    case .notAuthenticated:
+      return ("Sign in to iCloud in the Settings app first.", "NO_ACCOUNT")
+    case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy:
+      return ("iCloud can't be reached right now. It will try again on your next change.", "OFFLINE")
+    case .quotaExceeded:
+      return ("Your iCloud storage is full.", "QUOTA")
+    default:
+      return ("Couldn't \(verb) iCloud (\(ck.code.rawValue)): \(ck.localizedDescription)", "FAILED")
+    }
   }
 }
 

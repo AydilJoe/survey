@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../backup/cloud_card.dart' show offerNewerBackup;
 import '../data/vault.dart';
 import '../shell/app_shell.dart';
 import '../theme/theme.dart';
@@ -31,6 +32,18 @@ class VaultGate extends StatefulWidget {
 class _VaultGateState extends State<VaultGate> {
   late final AppLifecycleListener _life;
   bool _offering = false;
+  bool _cloudChecked = false;
+
+  /// checkDriveOnBoot: once per unlock, after the other first questions.
+  void _maybeCloud() {
+    final v = widget.vault;
+    final cloud = v.cloud;
+    if (_cloudChecked || cloud == null || !v.unlocked) return;
+    _cloudChecked = true;
+    Timer(const Duration(milliseconds: 900), () {
+      if (mounted && v.unlocked) offerNewerBackup(context, cloud);
+    });
+  }
 
   @override
   void initState() {
@@ -116,9 +129,13 @@ class _VaultGateState extends State<VaultGate> {
       listenable: widget.vault,
       builder: (context, _) {
         final v = widget.vault;
-        if (v.mode != LockMode.open) return LockScreen(vault: v);
+        if (v.mode != LockMode.open) {
+          _cloudChecked = false;
+          return LockScreen(vault: v);
+        }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
+          _maybeCloud();
           if (v.restored != null) {
             // Welcome back first; the fingerprint offer waits for it.
             showWelcomeBack(context, v).then((_) => _maybeOffer());

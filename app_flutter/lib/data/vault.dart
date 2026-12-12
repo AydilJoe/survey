@@ -8,6 +8,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../backup/cloud_backup.dart' show CloudBackup;
 import '../haptics.dart';
 import '../i18n.dart';
 import '../money.dart';
@@ -394,6 +395,9 @@ class VaultController extends ChangeNotifier {
   /// The phone's reminders, rescheduled after each change while open.
   ReminderSync? reminders;
 
+  /// iCloud / Google Drive backup; null in tests and builds without it.
+  CloudBackup? cloud;
+
   @override
   void notifyListeners() {
     displayCurrency = state.currency.toUpperCase();
@@ -449,7 +453,46 @@ class VaultController extends ChangeNotifier {
     }
     raw['lastEditedAt'] = _clock().toUtc().toIso8601String();
     notifyListeners();
-    return _saveChain = _saveChain.then((_) => _write());
+    return _saveChain = _saveChain.then((_) => _write()).then((_) {
+      for (final l in List.of(saveListeners)) {
+        l();
+      }
+    });
+  }
+
+  /// Told after each save() is written: cloud backup schedules its upload.
+  final List<void Function()> saveListeners = [];
+
+  /// The encrypted record as stored (what a backup uploads).
+  Future<String?> encryptedRecord() async {
+    await _saveChain;
+    return store.get(kEncKey);
+  }
+
+  /// restoreFromDrive's decrypt: the backup carries its own salt, so try
+  /// this vault's key, then the fixed code of a vault without a passcode,
+  /// or [passcode] when given. On success the data replaces this device's
+  /// and is re-encrypted under the local key. False when nothing opens it.
+  Future<bool> restoreRecord(VaultRecord rec, {String? passcode}) async {
+    if (_key == null) return false;
+    Object? plain;
+    final tries = <Future<VaultKey> Function()>[
+      if (passcode == null) () async => _key!,
+      if (passcode == null) () => _derive(kOpenPasscode, rec.salt),
+      if (passcode != null) () => _derive(passcode, rec.salt),
+    ];
+    for (final t in tries) {
+      try {
+        plain = await (await t()).decrypt(rec);
+        break;
+      } catch (_) {}
+    }
+    if (plain == null) return false;
+    await _saveChain;
+    state = DuitfulState.coerce(plain, now: _clock());
+    await _write();
+    notifyListeners();
+    return true;
   }
 
   Future<void> _write() async {
