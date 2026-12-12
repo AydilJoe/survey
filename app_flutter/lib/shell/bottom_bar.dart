@@ -181,7 +181,7 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    return Semantics(
+    final tabWidget = Semantics(
       button: true,
       selected: selected,
       label: tab.label,
@@ -198,8 +198,8 @@ class _Tab extends StatelessWidget {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                height: 28,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                height: c.classic ? 28 : 40,
+                padding: EdgeInsets.symmetric(horizontal: c.classic ? 14 : 18),
                 decoration: BoxDecoration(
                   color: selected
                       ? (c.classic
@@ -210,29 +210,40 @@ class _Tab extends StatelessWidget {
                 ),
                 child: GlyphIcon(
                   tab.glyph,
-                  size: 22,
+                  size: c.classic ? 22 : 25,
                   stroke: c.classic ? 1.8 : 2.1,
                   color: selected
                       ? (c.classic ? c.brandInk : c.primary)
                       : c.muted,
                 ),
               ),
-              const SizedBox(height: 3),
-              Text(
-                tab.label,
-                maxLines: 1,
-                style: DuitfulType.label(
-                  c,
-                  size: 12.5,
-                  weight: FontWeight.w600,
-                  color: selected ? c.text : c.muted,
+              // Soft themes: icons only, like the reference; the name is
+              // still read out (Semantics label) and shown on long press.
+              if (c.classic) ...[
+                const SizedBox(height: 3),
+                Text(
+                  tab.label,
+                  maxLines: 1,
+                  style: DuitfulType.label(
+                    c,
+                    size: 12.5,
+                    weight: FontWeight.w600,
+                    color: selected ? c.text : c.muted,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
       ),
     );
+    return c.classic
+        ? tabWidget
+        : Tooltip(
+            message: tab.label,
+            excludeFromSemantics: true,
+            child: tabWidget,
+          );
   }
 }
 
