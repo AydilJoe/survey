@@ -3,11 +3,14 @@ import UIKit
 import UserNotifications
 import WebKit
 import CloudKit
+import Vision
+import VisionKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var legacyMove: DuitfulLegacyMove?
   private var icloud: DuitfulICloud?
+  private var kit: DuitfulKit?
 
   override func application(
     _ application: UIApplication,
@@ -24,6 +27,8 @@ import CloudKit
     legacyMove = DuitfulLegacyMove(messenger: engineBridge.applicationRegistrar.messenger())
     // iCloud backup (lib/backup/icloud_transport.dart).
     icloud = DuitfulICloud(messenger: engineBridge.applicationRegistrar.messenger())
+    // Receipt scan: Vision text reading and the document camera.
+    kit = DuitfulKit(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }
 
@@ -368,5 +373,172 @@ final class DuitfulLegacyMove: NSObject, WKNavigationDelegate {
       }
     }
     return nil
+  }
+}
+
+/// The phone's own kits for the receipt scan (DuitfulTextReader.swift and
+/// DuitfulKitPlugin.swift in the Capacitor app). Channel `duitful/kit`:
+/// `recognizeText {path}` → `{text, words: [{text, x0, y0, x1, y1}]}` (Apple
+/// Vision, on the device, image pixels with a top-left origin; no ML Kit and
+/// no Tesseract on iPhone), `scanDocument {pages}` → `{paths}` / `{cancelled}`
+/// (VisionKit's document camera).
+final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
+  private let channel: FlutterMethodChannel
+  private var scanResult: FlutterResult?
+  private var pageLimit = 5
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "duitful/kit", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { [weak self] call, result in
+      let args = call.arguments as? [String: Any] ?? [:]
+      switch call.method {
+      case "recognizeText":
+        DuitfulKit.recognize(path: args["path"] as? String ?? "", result: result)
+      case "scanDocument":
+        self?.scan(pages: args["pages"] as? Int ?? 5, result: result)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private static let wantedLanguages = ["en-US", "ms-MY", "zh-Hans"]
+
+  static func recognize(path: String, result: @escaping FlutterResult) {
+    DispatchQueue.global(qos: .userInitiated).async {
+      guard let image = UIImage(contentsOfFile: path), let cg = upright(image) else {
+        DispatchQueue.main.async { result(FlutterError(code: "IMAGE", message: "Unable to read the image", details: nil)) }
+        return
+      }
+      let width = CGFloat(cg.width), height = CGFloat(cg.height)
+      let request = VNRecognizeTextRequest()
+      request.recognitionLevel = .accurate
+      // The English dictionary "fixes" Malay item names (TEH → THE).
+      request.usesLanguageCorrection = false
+      if let supported = try? request.supportedRecognitionLanguages() {
+        let langs = wantedLanguages.filter { supported.contains($0) }
+        if !langs.isEmpty { request.recognitionLanguages = langs }
+      }
+      do {
+        try VNImageRequestHandler(cgImage: cg, orientation: .up, options: [:]).perform([request])
+      } catch {
+        DispatchQueue.main.async { result(FlutterError(code: "VISION", message: error.localizedDescription, details: nil)) }
+        return
+      }
+      var lines: [String] = []
+      var words: [[String: Any]] = []
+      for obs in request.results ?? [] {
+        guard let best = obs.topCandidates(1).first else { continue }
+        let s = best.string
+        if s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
+        lines.append(s)
+        let lineRect = pixelRect(obs.boundingBox, width, height)
+        var ranges: [Range<String.Index>] = []
+        var i = s.startIndex
+        while i < s.endIndex {
+          while i < s.endIndex, s[i].isWhitespace { i = s.index(after: i) }
+          guard i < s.endIndex else { break }
+          var j = i
+          while j < s.endIndex, !s[j].isWhitespace { j = s.index(after: j) }
+          ranges.append(i..<j)
+          i = j
+        }
+        let total = CGFloat(max(1, s.count))
+        for r in ranges {
+          var rect: CGRect?
+          if let b = try? best.boundingBox(for: r) {
+            let c = pixelRect(b.boundingBox, width, height)
+            let wholeLine = ranges.count > 1 && c.width >= lineRect.width * 0.95
+            if c.width > 0, c.height > 0, !wholeLine { rect = c }
+          }
+          if rect == nil {
+            let a = CGFloat(s.distance(from: s.startIndex, to: r.lowerBound)) / total
+            let b = CGFloat(s.distance(from: s.startIndex, to: r.upperBound)) / total
+            rect = CGRect(x: lineRect.minX + lineRect.width * a, y: lineRect.minY,
+                          width: lineRect.width * (b - a), height: lineRect.height)
+          }
+          guard let w = rect else { continue }
+          words.append(["text": String(s[r]), "x0": Double(w.minX), "y0": Double(w.minY),
+                        "x1": Double(w.maxX), "y1": Double(w.maxY)])
+        }
+      }
+      let out: [String: Any] = ["text": lines.joined(separator: "\n"), "words": words]
+      DispatchQueue.main.async { result(out) }
+    }
+  }
+
+  /// Normalised, bottom-left origin → pixels, top-left origin.
+  private static func pixelRect(_ r: CGRect, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+    let x0 = max(0, min(1, r.minX)) * width
+    let x1 = max(0, min(1, r.maxX)) * width
+    let top = (1 - max(0, min(1, r.maxY))) * height
+    let bottom = (1 - max(0, min(1, r.minY))) * height
+    return CGRect(x: x0, y: top, width: max(0, x1 - x0), height: max(0, bottom - top))
+  }
+
+  /// A photo carrying EXIF orientation is redrawn the right way up.
+  private static func upright(_ image: UIImage) -> CGImage? {
+    if image.imageOrientation == .up, let cg = image.cgImage { return cg }
+    let size = image.size
+    guard size.width > 0, size.height > 0 else { return image.cgImage }
+    let format = UIGraphicsImageRendererFormat.default()
+    format.scale = image.scale
+    return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      image.draw(in: CGRect(origin: .zero, size: size))
+    }.cgImage
+  }
+
+  private func scan(pages: Int, result: @escaping FlutterResult) {
+    guard VNDocumentCameraViewController.isSupported else {
+      result(FlutterError(code: "UNAVAILABLE", message: "No document camera", details: nil))
+      return
+    }
+    guard scanResult == nil, let top = DuitfulKit.topController() else {
+      result(FlutterError(code: "BUSY", message: "A scan is already open", details: nil))
+      return
+    }
+    scanResult = result
+    pageLimit = max(1, min(20, pages))
+    let vc = VNDocumentCameraViewController()
+    vc.delegate = self
+    top.present(vc, animated: true)
+  }
+
+  private static func topController() -> UIViewController? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    var top = scenes.flatMap { $0.windows }.first { $0.isKeyWindow }?.rootViewController
+    while let p = top?.presentedViewController { top = p }
+    return top
+  }
+
+  private func finish(_ value: Any, _ controller: UIViewController) {
+    controller.dismiss(animated: true)
+    let r = scanResult
+    scanResult = nil
+    r?(value)
+  }
+
+  func documentCameraViewController(_ controller: VNDocumentCameraViewController,
+                                    didFinishWith scan: VNDocumentCameraScan) {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("scan", isDirectory: true)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    var paths: [String] = []
+    let stamp = Int(Date().timeIntervalSince1970 * 1000)
+    for i in 0..<min(scan.pageCount, pageLimit) {
+      guard let data = scan.imageOfPage(at: i).jpegData(compressionQuality: 0.85) else { continue }
+      let url = dir.appendingPathComponent("page-\(stamp)-\(i).jpg")
+      if (try? data.write(to: url, options: .completeFileProtection)) != nil { paths.append(url.path) }
+    }
+    finish(["paths": paths], controller)
+  }
+
+  func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+    finish(["cancelled": true], controller)
+  }
+
+  func documentCameraViewController(_ controller: VNDocumentCameraViewController,
+                                    didFailWithError error: Error) {
+    finish(FlutterError(code: "SCAN", message: error.localizedDescription, details: nil), controller)
   }
 }

@@ -227,7 +227,7 @@ void main() {
       // Enter picks the focused item.
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(find.text('Scanning receipts comes next.'), findsOneWidget);
+      expect(find.text('Money out'), findsNothing);
     });
 
     testWidgets('a tap outside, the X and Escape put it away', (tester) async {
@@ -262,10 +262,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      for (final (k, msg) in [
-        ('scan', 'Scanning receipts comes next.'),
-        ('kira', 'Reading documents comes next.'),
-      ]) {
+      for (final (k, msg) in [('kira', 'Reading documents comes next.')]) {
         await openRadial(tester);
         await tester.tap(find.byKey(Key('radial-$k')));
         await tester.pumpAndSettle();

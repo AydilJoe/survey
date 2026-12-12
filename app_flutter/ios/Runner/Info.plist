@@ -70,6 +70,10 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan receipts and split-bill QR codes — images never leave your device</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick a receipt photo to scan — images never leave your device</string>
 	<key>GIDClientID</key>
 	<string>184121637925-7aiidqonv3s7bhpppabi1hssjss8vvn3.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>

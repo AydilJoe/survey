@@ -1,0 +1,160 @@
+package com.aydiljoe.duitful
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.google.mlkit.vision.text.Text
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+
+/**
+ * The phone's own kits for the receipt scan (DuitfulKitPlugin.java and
+ * DuitfulKitTextReader.java in the Capacitor app). Channel `duitful/kit`:
+ *
+ *  - `recognizeText {path}` → `{text, words: [{text, x0, y0, x1, y1}]}`, image
+ *    pixels, top-left origin. ML Kit v2 from Play services (Chinese + Latin,
+ *    Latin alone when the Chinese model isn't there). On the phone only.
+ *  - `scanDocument {pages}` → `{paths}` (JPEG files in the cache), `{cancelled}`
+ *    or an error, from ML Kit's document scanner.
+ */
+class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
+    private val channel = MethodChannel(messenger, "duitful/kit")
+    private var scanResult: MethodChannel.Result? = null
+
+    init {
+        channel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "recognizeText" -> recognize(call.argument<String>("path") ?: "", result)
+                "scanDocument" -> scan(call.argument<Int>("pages") ?: 5, result)
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    fun dispose() = channel.setMethodCallHandler(null)
+
+    private fun recognize(path: String, result: MethodChannel.Result) {
+        val file = File(path)
+        if (path.isEmpty() || !file.exists()) {
+            result.error("IMAGE", "Unable to read the image", null)
+            return
+        }
+        val image = try {
+            InputImage.fromFilePath(activity, Uri.fromFile(file))
+        } catch (e: Exception) {
+            result.error("IMAGE", e.message, null)
+            return
+        }
+        val zh: TextRecognizer? = try {
+            TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+        } catch (e: Throwable) {
+            null
+        }
+        if (zh == null) {
+            latin(image, result)
+            return
+        }
+        zh.process(image)
+            .addOnSuccessListener { t -> zh.close(); result.success(toMap(t)) }
+            .addOnFailureListener { zh.close(); latin(image, result) }
+    }
+
+    private fun latin(image: InputImage, result: MethodChannel.Result) {
+        val r = try {
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        } catch (e: Throwable) {
+            result.error("OCR", e.message, null)
+            return
+        }
+        r.process(image)
+            .addOnSuccessListener { t -> r.close(); result.success(toMap(t)) }
+            .addOnFailureListener { e -> r.close(); result.error("OCR", e.message, null) }
+    }
+
+    private fun toMap(t: Text): Map<String, Any> {
+        val words = ArrayList<Map<String, Any>>()
+        for (b in t.textBlocks) for (l in b.lines) for (el in l.elements) {
+            val box = el.boundingBox ?: continue
+            words.add(
+                mapOf(
+                    "text" to el.text,
+                    "x0" to box.left.toDouble(), "y0" to box.top.toDouble(),
+                    "x1" to box.right.toDouble(), "y1" to box.bottom.toDouble(),
+                ),
+            )
+        }
+        return mapOf("text" to t.text, "words" to words)
+    }
+
+    private fun scan(pages: Int, result: MethodChannel.Result) {
+        if (scanResult != null) {
+            result.error("BUSY", "A scan is already open", null)
+            return
+        }
+        val options = GmsDocumentScannerOptions.Builder()
+            .setGalleryImportAllowed(true)
+            .setPageLimit(pages.coerceIn(1, 20))
+            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+            .build()
+        val scanner = try {
+            GmsDocumentScanning.getClient(options)
+        } catch (e: Throwable) {
+            result.error("UNAVAILABLE", e.message, null)
+            return
+        }
+        scanResult = result
+        scanner.getStartScanIntent(activity)
+            .addOnSuccessListener { sender ->
+                try {
+                    activity.startIntentSenderForResult(sender, REQUEST_SCAN, null, 0, 0, 0)
+                } catch (e: Exception) {
+                    finishScan { it.error("UNAVAILABLE", e.message, null) }
+                }
+            }
+            .addOnFailureListener { e -> finishScan { it.error("UNAVAILABLE", e.message, null) } }
+    }
+
+    private fun finishScan(f: (MethodChannel.Result) -> Unit) {
+        val r = scanResult ?: return
+        scanResult = null
+        f(r)
+    }
+
+    /** From MainActivity.onActivityResult; true when it was the scanner's. */
+    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+        if (requestCode != REQUEST_SCAN) return false
+        if (resultCode != Activity.RESULT_OK) {
+            finishScan { it.success(mapOf("cancelled" to true)) }
+            return true
+        }
+        val pages = GmsDocumentScanningResult.fromActivityResultIntent(data)?.pages.orEmpty()
+        val dir = File(activity.cacheDir, "scan").apply { mkdirs() }
+        val paths = ArrayList<String>()
+        pages.forEachIndexed { i, p ->
+            try {
+                val out = File(dir, "page-${System.currentTimeMillis()}-$i.jpg")
+                activity.contentResolver.openInputStream(p.imageUri)?.use { inp ->
+                    out.outputStream().use { inp.copyTo(it) }
+                }
+                paths.add(out.absolutePath)
+            } catch (_: Exception) {
+            }
+        }
+        finishScan { it.success(mapOf("paths" to paths)) }
+        return true
+    }
+
+    companion object {
+        private const val REQUEST_SCAN = 4711
+    }
+}

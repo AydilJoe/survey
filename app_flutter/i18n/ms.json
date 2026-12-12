@@ -156,6 +156,8 @@
   "{n} goal": "{n} matlamat",
   "{n} goals": "{n} matlamat",
   "{n} goals reached. Well done.": "{n} matlamat tercapai. Syabas.",
+  "{n} items · add up to the subtotal": "{n} item · sama dengan subjumlah",
+  "{n} items · {off} off the subtotal": "{n} item · beza {off} daripada subjumlah",
   "{p}% of income spent": "{p}% pendapatan dibelanjakan",
   "{p}% of the month gone": "{p}% bulan sudah berlalu",
   "{p}% of {a}": "{p}% daripada {a}",

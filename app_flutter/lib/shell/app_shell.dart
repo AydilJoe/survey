@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../haptics.dart';
 
 import '../add/income_sheet.dart';
@@ -281,7 +282,7 @@ class _AppShellState extends State<AppShell> {
         await _openIncome();
       // The sheets the other items open are the next steps of the plan.
       case RadialAction.scan:
-        _say(tr('Scanning receipts comes next.'));
+        await _scanReceipt();
       case RadialAction.kira:
         _say(
           tier.paid
@@ -289,6 +290,20 @@ class _AppShellState extends State<AppShell> {
               : tr('Reading documents comes next.'),
         );
     }
+  }
+
+  /// Scan receipt: the scanner, the phone's reader, the confirm sheet.
+  Future<void> _scanReceipt() async {
+    final added = await startReceiptScan(
+      context,
+      state: widget.state,
+      now: () => _now,
+      save: () => widget.onChanged?.call(),
+    );
+    if (!mounted || added == null) return;
+    Haptics.light();
+    _changed();
+    _say(added.saved.toast);
   }
 
   /// ☰ on the header.

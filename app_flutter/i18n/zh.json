@@ -156,6 +156,8 @@
   "{n} goal": "{n} 个目标",
   "{n} goals": "{n} 个目标",
   "{n} goals reached. Well done.": "{n} 个目标已达成。做得好！",
+  "{n} items · add up to the subtotal": "{n} 项 · 与小计相符",
+  "{n} items · {off} off the subtotal": "{n} 项 · 与小计相差 {off}",
   "{p}% of income spent": "已花收入的 {p}%",
   "{p}% of the month gone": "本月已过 {p}%",
   "{p}% of {a}": "{a} 的 {p}%",
