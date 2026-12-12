@@ -22,6 +22,8 @@ enum Glyph {
   search,
   reports,
   settings,
+  more,
+  check,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -241,6 +243,17 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(7, 16), const Offset(7, 11), line);
         canvas.drawLine(const Offset(12, 16), const Offset(12, 6), line);
         canvas.drawLine(const Offset(17, 16), const Offset(17, 8), line);
+      case Glyph.more:
+        // Three dots in a row.
+        for (final x in const [6.0, 12.0, 18.0]) {
+          canvas.drawCircle(Offset(x, 12), 1.6, fill);
+        }
+      case Glyph.check:
+        final p = Path()
+          ..moveTo(5, 12.5)
+          ..lineTo(10, 17.5)
+          ..lineTo(19, 7);
+        canvas.drawPath(p, line);
       case Glyph.close:
         canvas.drawLine(const Offset(6, 6), const Offset(18, 18), line);
         canvas.drawLine(const Offset(18, 6), const Offset(6, 18), line);

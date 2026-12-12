@@ -18,6 +18,8 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'flow_edit_sheet.dart';
 import 'pools_card.dart';
+import '../widgets/tab_bits.dart';
+import '../widgets/bubbles.dart';
 
 class MonthlyScreen extends StatefulWidget {
   const MonthlyScreen({
@@ -142,17 +144,13 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
     return PageColumn(
       key: const Key('monthly-screen'),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 12, 2, 12),
-          child: Semantics(
-            header: true,
-            child: Text(
-              'Monthly',
-              style: DuitfulType.title(c).copyWith(fontSize: 22),
-            ),
-          ),
+        const TabTitle(
+          title: 'Monthly',
+          subtitle: "Money in and out, month by month",
         ),
         LedgerCard(
+          // Soft: the month switcher is the tab's coloured card.
+          color: c.classic ? null : c.cardStrong,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -557,12 +555,7 @@ class _FlowCard extends StatelessWidget {
                 button: true,
                 label: flowAddLabel(kind, month, now),
                 excludeSemantics: true,
-                child: TextButton.icon(
-                  key: Key('add-$name'),
-                  onPressed: onAdd,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
-                ),
+                child: AddButton(key: Key('add-$name'), onPressed: onAdd),
               ),
             ],
           ),
@@ -615,11 +608,12 @@ class _FlowRowTile extends StatelessWidget {
       'past' => DuitfulColors.tint(c.muted, 0.5),
       _ => c.muted,
     };
-    return Padding(
+    return Pebble(
       key: Key('row-${row.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      classicPadding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
+          RowBubble(name: row.name),
           SizedBox(
             width: 34,
             child: row.day.isEmpty
@@ -700,7 +694,7 @@ class _FlowRowTile extends StatelessWidget {
           PopupMenuButton<String>(
             key: Key('row-menu-${row.id}'),
             tooltip: 'More actions for ${row.name}',
-            icon: Icon(Icons.more_horiz, color: c.muted),
+            icon: moreIcon(c),
             onSelected: onAction,
             itemBuilder: (_) => [
               const PopupMenuItem(

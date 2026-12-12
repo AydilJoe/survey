@@ -87,3 +87,42 @@ class GlyphBubble extends StatelessWidget {
     ),
   );
 }
+
+/// A row on a card. Soft themes: a filled pebble with rounded corners.
+/// Classic: plain padding, as before.
+class Pebble extends StatelessWidget {
+  const Pebble({super.key, required this.classicPadding, required this.child});
+
+  final EdgeInsetsGeometry classicPadding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    if (c.classic) return Padding(padding: classicPadding, child: child);
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      decoration: BoxDecoration(color: c.bg, borderRadius: DuitfulRadii.mdAll),
+      child: child,
+    );
+  }
+}
+
+/// The letter bubble that leads a row in the soft themes; nothing in
+/// Classic.
+class RowBubble extends StatelessWidget {
+  const RowBubble({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    if (c.classic) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: LetterBubble(name: name, size: 34),
+    );
+  }
+}

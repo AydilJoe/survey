@@ -20,6 +20,8 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/tab_bits.dart';
+import '../widgets/bubbles.dart';
 
 typedef Say = void Function(String text, {SnackBarAction? action});
 
@@ -139,11 +141,9 @@ class _WalletsCardState extends State<WalletsCard> {
                 button: true,
                 label: 'Add a wallet',
                 excludeSemantics: true,
-                child: TextButton.icon(
+                child: AddButton(
                   key: const Key('add-wallet'),
                   onPressed: () => _edit(null),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
                 ),
               ),
             ],
@@ -218,10 +218,11 @@ class _WalletsCardState extends State<WalletsCard> {
     child: InkWell(
       onTap: () => _open(r.id),
       borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Pebble(
+        classicPadding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
+            RowBubble(name: r.name),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

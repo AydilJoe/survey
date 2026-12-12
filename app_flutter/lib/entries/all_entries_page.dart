@@ -17,6 +17,7 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'entry_edit_sheet.dart';
+import '../widgets/tab_bits.dart';
 
 class AllEntriesPage extends StatefulWidget {
   const AllEntriesPage({
@@ -333,7 +334,7 @@ class _EntryTile extends StatelessWidget {
           PopupMenuButton<String>(
             key: Key('entry-menu-${row.id}'),
             tooltip: 'More actions for ${row.label}',
-            icon: Icon(Icons.more_horiz, color: c.muted),
+            icon: moreIcon(c),
             onSelected: onAction,
             itemBuilder: (_) => [
               const PopupMenuItem(

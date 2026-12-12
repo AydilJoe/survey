@@ -22,6 +22,11 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'bulk_pay_sheet.dart';
 import 'debt_sheet.dart';
+import '../widgets/bubbles.dart';
+import '../widgets/tab_bits.dart';
+import '../widgets/summary_card.dart';
+import '../widgets/glyphs.dart';
+import '../data/glance.dart' show debtGlanceMeta;
 
 class DebtsScreen extends StatefulWidget {
   const DebtsScreen({
@@ -176,16 +181,18 @@ class _DebtsScreenState extends State<DebtsScreen> {
     return PageColumn(
       key: const Key('debts-screen'),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 12, 2, 12),
-          child: Semantics(
-            header: true,
-            child: Text(
-              'Debts',
-              style: DuitfulType.title(c).copyWith(fontSize: 22),
-            ),
-          ),
+        const TabTitle(
+          title: 'Debts',
+          subtitle: "What you owe, and the way out",
         ),
+        if (summary.count > 0)
+          SummaryCard(
+            key: const Key('debts-summary'),
+            glyph: Glyph.debts,
+            label: 'Total debt',
+            figure: summary.total,
+            sub: debtGlanceMeta(widget.state, widget.now),
+          ),
         LedgerCard(
           key: const Key('debt-list-card'),
           child: Column(
@@ -206,11 +213,9 @@ class _DebtsScreenState extends State<DebtsScreen> {
                     button: true,
                     label: 'Add a debt',
                     excludeSemantics: true,
-                    child: TextButton.icon(
+                    child: AddButton(
                       key: const Key('add-debt'),
                       onPressed: _add,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add'),
                     ),
                   ),
                 ],
@@ -788,9 +793,16 @@ class _DebtRowTile extends StatelessWidget {
       'past' => c.danger,
       _ => c.muted,
     };
-    return Padding(
+    return Container(
       key: Key('debt-${row.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      margin: c.classic ? null : const EdgeInsets.symmetric(vertical: 4),
+      padding: c.classic
+          ? const EdgeInsets.symmetric(vertical: 6)
+          : const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      // Soft: each debt is a filled pebble on the card.
+      decoration: c.classic
+          ? null
+          : BoxDecoration(color: c.bg, borderRadius: DuitfulRadii.mdAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -798,6 +810,9 @@ class _DebtRowTile extends StatelessWidget {
             children: [
               if (row.brand != null) ...[
                 _BrandTile(look: row.brand!),
+                const SizedBox(width: 10),
+              ] else if (!c.classic) ...[
+                LetterBubble(name: row.name, size: 34),
                 const SizedBox(width: 10),
               ],
               Expanded(
@@ -852,7 +867,7 @@ class _DebtRowTile extends StatelessWidget {
               PopupMenuButton<String>(
                 key: Key('debt-menu-${row.id}'),
                 tooltip: row.moreLabel,
-                icon: Icon(Icons.more_horiz, color: c.muted),
+                icon: moreIcon(c),
                 onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                 itemBuilder: (_) => [
                   const PopupMenuItem(

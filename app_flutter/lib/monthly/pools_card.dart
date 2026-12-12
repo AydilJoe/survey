@@ -13,6 +13,8 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'pool_sheet.dart';
+import '../widgets/tab_bits.dart';
+import '../widgets/bubbles.dart';
 
 class PoolsCard extends StatelessWidget {
   const PoolsCard({
@@ -118,11 +120,9 @@ class PoolsCard extends StatelessWidget {
                 button: true,
                 label: 'Add a budget pool',
                 excludeSemantics: true,
-                child: TextButton.icon(
+                child: AddButton(
                   key: const Key('add-pool'),
                   onPressed: () => _open(context),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
                 ),
               ),
             ],
@@ -205,9 +205,9 @@ class _PoolRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final color = poolColor(row.color);
-    return Padding(
+    return Pebble(
       key: Key('pool-${row.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      classicPadding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -260,7 +260,7 @@ class _PoolRow extends StatelessWidget {
                 PopupMenuButton<String>(
                   key: Key('pool-menu-${row.id}'),
                   tooltip: row.moreLabel,
-                  icon: Icon(Icons.more_horiz, color: c.muted),
+                  icon: moreIcon(c),
                   onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                   itemBuilder: (_) => [
                     const PopupMenuItem(

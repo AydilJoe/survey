@@ -26,6 +26,12 @@ import 'investments_card.dart';
 import 'plan_card.dart';
 import 'wallets_card.dart';
 import 'zakat_card.dart';
+import '../widgets/tab_bits.dart';
+import '../widgets/bubbles.dart';
+import '../widgets/summary_card.dart';
+import '../widgets/glyphs.dart';
+import '../data/glance.dart' show toSen;
+import '../money.dart';
 
 class SavingsScreen extends StatefulWidget {
   const SavingsScreen({
@@ -104,6 +110,23 @@ class SavingsScreenState extends State<SavingsScreen> {
     if (r != null && mounted) widget.onSaved(r);
   }
 
+  /// Soft themes: what is saved across the goals, and of how much.
+  Widget _savedSummary() {
+    final t = savingsTotals(_st);
+    final n = goalCards(_st).length;
+    final pct = t.target > 0 ? (t.current / t.target * 100).round() : null;
+    return SummaryCard(
+      key: const Key('savings-summary'),
+      glyph: Glyph.savings,
+      label: 'Saved in your goals',
+      figure: formatRm(toSen(t.current)),
+      sub: [
+        '$n ${n == 1 ? 'goal' : 'goals'}',
+        if (pct != null) '$pct% of ${formatRm(toSen(t.target))}',
+      ].join(' · '),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
@@ -115,16 +138,11 @@ class SavingsScreenState extends State<SavingsScreen> {
     return PageColumn(
       key: const Key('savings-screen'),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 12, 2, 12),
-          child: Semantics(
-            header: true,
-            child: Text(
-              'Savings',
-              style: DuitfulType.title(c).copyWith(fontSize: 22),
-            ),
-          ),
+        const TabTitle(
+          title: 'Savings',
+          subtitle: "Goals, wallets and what you've put away",
         ),
+        if (cards.isNotEmpty) _savedSummary(),
         WalletsCard(
           state: widget.state,
           now: widget.now,
@@ -152,11 +170,9 @@ class SavingsScreenState extends State<SavingsScreen> {
                     button: true,
                     label: 'Add a savings goal',
                     excludeSemantics: true,
-                    child: TextButton.icon(
+                    child: AddButton(
                       key: const Key('add-goal'),
                       onPressed: addGoal,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Add'),
                     ),
                   ),
                 ],
@@ -254,14 +270,15 @@ class _GoalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    return Padding(
+    return Pebble(
       key: Key('goal-${goal.id}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      classicPadding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              RowBubble(name: goal.name),
               Expanded(
                 child: Text(
                   goal.name,
@@ -300,7 +317,7 @@ class _GoalTile extends StatelessWidget {
               PopupMenuButton<String>(
                 key: Key('goal-menu-${goal.id}'),
                 tooltip: goal.moreLabel,
-                icon: Icon(Icons.more_horiz, color: c.muted),
+                icon: moreIcon(c),
                 onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                 itemBuilder: (_) => [
                   const PopupMenuItem(

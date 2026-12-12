@@ -14,6 +14,8 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'holding_sheet.dart';
 import 'invest_action_sheet.dart';
+import '../widgets/tab_bits.dart';
+import '../widgets/bubbles.dart';
 
 class InvestmentsCard extends StatelessWidget {
   const InvestmentsCard({
@@ -116,11 +118,9 @@ class InvestmentsCard extends StatelessWidget {
                 button: true,
                 label: 'Add an investment holding',
                 excludeSemantics: true,
-                child: TextButton.icon(
+                child: AddButton(
                   key: const Key('add-holding'),
                   onPressed: () => _add(context),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
                 ),
               ),
             ],
@@ -297,14 +297,15 @@ class _HoldingTile extends StatelessWidget {
       ),
       child: Text(label),
     );
-    return Padding(
+    return Pebble(
       key: Key('holding-${row.id}'),
-      padding: const EdgeInsets.only(top: 10),
+      classicPadding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              RowBubble(name: row.name),
               Expanded(
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -343,7 +344,7 @@ class _HoldingTile extends StatelessWidget {
               PopupMenuButton<String>(
                 key: Key('holding-menu-${row.id}'),
                 tooltip: 'More for ${row.name}',
-                icon: Icon(Icons.more_horiz, color: c.muted),
+                icon: moreIcon(c),
                 onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                 itemBuilder: (_) => [
                   PopupMenuItem(
