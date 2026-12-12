@@ -1,6 +1,9 @@
 // Add or edit a savings goal: the Goals card's Add form (#form-saving) and
 // the edit dialog's goal fields as one sheet, with the same labels and the
 // same limits. Saves through lib/data/goals.dart.
+import '../pro/paywall_sheet.dart' show GateNote;
+import '../pro/pro.dart' show PaywallFeature;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,7 +115,6 @@ class _GoalSheetState extends State<GoalSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final c = DuitfulColors.of(context);
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('goal-sheet'),
@@ -120,13 +122,12 @@ class _GoalSheetState extends State<GoalSheet> {
       closeKey: const Key('goal-close'),
       children: [
         if (_gate != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              _gate!,
-              key: const Key('goal-gate'),
-              style: DuitfulType.label(c, color: c.warn),
-            ),
+          GateNote(
+            text: _gate!,
+
+            textKey: const Key('goal-gate'),
+
+            feature: PaywallFeature.savings,
           ),
         _text(
           'name',

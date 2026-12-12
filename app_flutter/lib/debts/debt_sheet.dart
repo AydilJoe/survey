@@ -4,6 +4,9 @@
 // that kind's figures; the due day sits with them (the web hid it under
 // More) and so does "Months already paid" for Islamic financing, which sets
 // its balance. Saves through lib/data/debt_form.dart.
+import '../pro/paywall_sheet.dart' show GateNote;
+import '../pro/pro.dart' show PaywallFeature;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,6 +70,13 @@ class _DebtSheetState extends State<DebtSheet> {
   final _focus = <String, FocusNode>{for (final k in _textKeys) k: FocusNode()};
   Map<String, String> _errors = const {};
   String? _gate;
+  DebtKind? _gateKind;
+
+  /// The pay-later limit has its own paywall line.
+  PaywallFeature get _gateFeature =>
+      (_gateKind ?? _f.kind) == DebtKind.installment
+      ? PaywallFeature.installment
+      : PaywallFeature.debts;
   late bool _more = _f.extraEffect.isNotEmpty || _f.lockInPenaltyPct.isNotEmpty;
 
   static const _textKeys = [
@@ -138,6 +148,7 @@ class _DebtSheetState extends State<DebtSheet> {
     Haptics.selection();
     setState(() {
       _gate = debtGate(_st, k, pro: _pro);
+      _gateKind = k;
       // At the free limit the kind stays, and the line says why.
       if (_gate == null || k == DebtKind.standard) _f.kind = k;
       _errors = const {};
@@ -229,13 +240,12 @@ class _DebtSheetState extends State<DebtSheet> {
         if (!_editing) ...[
           _kindPills(c),
           if (_gate != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _gate!,
-                key: const Key('debt-gate'),
-                style: DuitfulType.label(c, color: c.warn),
-              ),
+            GateNote(
+              text: _gate!,
+
+              textKey: const Key('debt-gate'),
+
+              feature: _gateFeature,
             ),
           const SizedBox(height: 12),
         ],

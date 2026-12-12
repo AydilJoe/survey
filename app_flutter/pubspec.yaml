@@ -50,6 +50,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   google_sign_in: ^7.2.0
   http: ^1.7.0
+  in_app_purchase: ^3.3.2
+  pointycastle: ^4.0.0
 
 dev_dependencies:
   flutter_test:

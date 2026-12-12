@@ -8,6 +8,9 @@
 // Undo; the detail sheet says when older movements aren't listed.
 // "Import statement" comes with statement import; the bank-alert link is
 // kept but not shown until bank alerts are read (Android).
+import '../pro/paywall_sheet.dart' show GateNote;
+import '../pro/pro.dart' show PaywallFeature;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -581,13 +584,12 @@ class _WalletSheetState extends State<WalletSheet> {
       closeKey: const Key('wallet-close'),
       children: [
         if (_gate != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              _gate!,
-              key: const Key('wallet-gate'),
-              style: DuitfulType.label(c, color: c.warn),
-            ),
+          GateNote(
+            text: _gate!,
+
+            textKey: const Key('wallet-gate'),
+
+            feature: PaywallFeature.wallets,
           ),
         LabelledField(
           label: tr('Bank or e-wallet'),

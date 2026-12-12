@@ -1,6 +1,9 @@
 // Add or edit a budget pool: the Budget Pools card's form (#form-budget-pool)
 // as a sheet, with the same labels, colours and Pro gates. Saves through
 // lib/data/pools.dart.
+import '../pro/paywall_sheet.dart' show GateNote;
+import '../pro/pro.dart' show PaywallFeature;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -134,7 +137,6 @@ class _PoolSheetState extends State<PoolSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final c = DuitfulColors.of(context);
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('pool-sheet'),
@@ -144,13 +146,12 @@ class _PoolSheetState extends State<PoolSheet> {
       closeKey: const Key('pool-close'),
       children: [
         if (_gate != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              _gate!,
-              key: const Key('pool-gate'),
-              style: DuitfulType.label(c, color: c.warn),
-            ),
+          GateNote(
+            text: _gate!,
+
+            textKey: const Key('pool-gate'),
+
+            feature: PaywallFeature.budgetPools,
           ),
         _text(
           'name',

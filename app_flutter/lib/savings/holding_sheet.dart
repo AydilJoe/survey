@@ -2,6 +2,9 @@
 // (#form-investment: Balance / Units, Name, Account type, the figures, More
 // → Cost basis) and the edit dialog's holding fields as one sheet, with the
 // same labels. Saves through lib/data/investments.dart.
+import '../pro/paywall_sheet.dart' show GateNote;
+import '../pro/pro.dart' show PaywallFeature;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -156,13 +159,12 @@ class _HoldingSheetState extends State<HoldingSheet> {
       closeKey: const Key('holding-close'),
       children: [
         if (_gate != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              _gate!,
-              key: const Key('holding-gate'),
-              style: DuitfulType.label(c, color: c.warn),
-            ),
+          GateNote(
+            text: _gate!,
+
+            textKey: const Key('holding-gate'),
+
+            feature: PaywallFeature.investments,
           ),
         if (!_editing) ...[_kindPills(c), const SizedBox(height: 10)],
         _text(

@@ -5,6 +5,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n.dart';
+import '../pro/paywall_sheet.dart' show openPaywall, proHub;
+import '../pro/pro.dart' show PaywallFeature;
 import '../settings/passcode_sheet.dart' show askPasscode;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -217,7 +219,13 @@ class _CloudBackupCardState extends State<CloudBackupCard> {
           contentPadding: EdgeInsets.zero,
           title: Text(label, style: DuitfulType.body(c, size: 15.2)),
           value: pro && _cb.switchOn(id),
-          onChanged: !pro || _busy ? null : (on) => _cb.setAuto(id, on),
+          onChanged: _busy
+              ? null
+              : !pro
+              ? (proHub == null
+                    ? null
+                    : (_) => openPaywall(context, PaywallFeature.cloudBackup))
+              : (on) => _cb.setAuto(id, on),
         );
         final ic = _cb.byId('icloud');
         final dr = _cb.byId('drive');
