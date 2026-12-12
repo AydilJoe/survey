@@ -138,7 +138,7 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
     final c = DuitfulColors.of(context);
     final title = switch (_phase) {
       _Phase.dates => tr('Reminders are on. When is each one due?'),
-      _Phase.blocked => 'Reminders can’t reach you yet',
+      _Phase.blocked => tr('Reminders can’t reach you yet'),
       _ => tr('Want a nudge on the day payments are due?'),
     };
     Text body(String s) => Text(s, style: DuitfulType.label(c, size: 14));
@@ -246,9 +246,11 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
           ],
           if (_phase == _Phase.blocked) ...[
             body(
-              'Notifications are off for Duitful. Turn them on in your '
-              'phone’s Settings → Apps → Duitful → Notifications, then tap '
-              'Allow notifications in Settings → Reminders here.',
+              tr(
+                'Notifications are off for Duitful. Turn them on in your '
+                'phone’s Settings → Apps → Duitful → Notifications, then tap '
+                'Allow notifications in Settings → Reminders here.',
+              ),
             ),
             actions([
               DuitfulButton(

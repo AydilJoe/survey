@@ -285,8 +285,8 @@ class _AppShellState extends State<AppShell> {
       case RadialAction.kira:
         _say(
           tier.paid
-              ? 'Kira & Docs comes next.'
-              : 'Reading documents comes next.',
+              ? tr('Kira & Docs comes next.')
+              : tr('Reading documents comes next.'),
         );
     }
   }

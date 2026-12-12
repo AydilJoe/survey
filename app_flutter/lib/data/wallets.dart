@@ -15,6 +15,8 @@
 // with nothing typed says so; an opening the box can't read is named, not
 // saved as 0; archiving and deleting a move have Undo; no "0 of 3" before
 // there's a wallet.
+import '../dates.dart';
+
 import 'dart:math' as math;
 
 import '../money.dart';
@@ -280,27 +282,11 @@ String _rm(double x) => formatRm(toSen(x));
 /// "+RM 300.00" / "−RM 12.50".
 String walletSigned(double x) => '${x > 0 ? '+' : '−'}${_rm(x.abs())}';
 
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 /// "9 Dec"; a day from another year carries it: "1 Jan 2025".
 String walletDay(String iso, DateTime now) {
   final d = DateTime.tryParse(iso);
   if (d == null) return '';
-  final s = '${d.day} ${_months[d.month - 1]}';
-  return d.year == now.year ? s : '$s ${d.year}';
+  return d.year == now.year ? dayMonth(d) : dayMonthYear(d);
 }
 
 // ------------------------------------------------------------ the card

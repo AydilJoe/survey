@@ -137,7 +137,9 @@ class _GoalSheetState extends State<GoalSheet> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _text('target', 'Target ($cur)', money: true)),
+            Expanded(
+              child: _text('target', '${tr('Target (')}$cur)', money: true),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: _text(

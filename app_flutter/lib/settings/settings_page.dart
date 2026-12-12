@@ -22,7 +22,7 @@ import '../money.dart' show kCurrencies;
 import '../data/reminders.dart' show remindersDaysAhead;
 import '../data/state.dart';
 import '../data/vault.dart';
-import '../lock/restore.dart' show csvPicker;
+import '../lock/restore.dart' show csvPicker, kLegacyCardsNote;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -251,16 +251,20 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     final s = _v.state;
     int n(String k) => s.raw[k] is List ? (s.raw[k] as List).length : 0;
-    var line =
-        'Imported ${n('income')} income, ${n('expenses')} expense, '
-        '${n('debts')} debt, ${n('dailyExpenses')} daily, '
-        '${n('savings')} savings, ${n('investments')} investment rows.';
+    var line = tr(
+      'Imported {income} income, {expense} expense, {debt} debt, '
+      '{daily} daily, {savings} savings, {inv} investment rows.',
+      {
+        'income': n('income'),
+        'expense': n('expenses'),
+        'debt': n('debts'),
+        'daily': n('dailyExpenses'),
+        'savings': n('savings'),
+        'inv': n('investments'),
+      },
+    );
     if (_v.lastImport?.legacyCards ?? false) {
-      line +=
-          " This file is from an older version of Duitful, which didn't save "
-          'which spends went on a credit card, so they count as cash here. If '
-          'you charged spends to a card, update Duitful where you made this '
-          'file, export again and import the new file.';
+      line += ' $kLegacyCardsNote';
     }
     setState(() => _importStatus = line);
     widget.onChanged?.call();
@@ -322,7 +326,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   _link(
                     c,
-                    'How it’s protected',
+                    tr("How it's protected"),
                     'https://duitful.app/privacy/',
                   ),
                   row([

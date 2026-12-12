@@ -239,7 +239,7 @@ class _WalletsCardState extends State<WalletsCard> {
                     ).copyWith(color: r.archived ? c.muted : null),
                   ),
                   Text(
-                    r.archived ? '${r.sub} · Archived' : r.sub,
+                    r.archived ? '${r.sub} · ${tr('Archived')}' : r.sub,
                     key: Key('wallet-sub-${r.id}'),
                     style: DuitfulType.label(c, size: 12.5),
                   ),
@@ -414,8 +414,10 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
           ),
         if (d.more > 0)
           Text(
-            'Showing the latest $kWalletHistoryMax. ${d.more} older not '
-            'listed.',
+            tr('Showing the latest {n}. {m} older not listed.', {
+              'n': kWalletHistoryMax,
+              'm': d.more,
+            }),
             key: const Key('wallet-detail-more'),
             style: DuitfulType.label(c, size: 12),
           ),
@@ -543,7 +545,11 @@ class _WalletSheetState extends State<WalletSheet> {
 
   Future<void> _askBank() async {
     await Clipboard.setData(ClipboardData(text: walletAskBankText(_name.text)));
-    widget.say('Copied. Email it to $kAskBankTo and we’ll add your bank.');
+    widget.say(
+      tr('Copied. Email it to {to} and we’ll add your bank.', {
+        'to': kAskBankTo,
+      }),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -1015,7 +1021,7 @@ class _WalletAdjustSheetState extends State<WalletAdjustSheet> {
           ),
         ),
         LabelledField(
-          label: 'Actual balance (${widget.state.currency})',
+          label: '${tr('Actual balance (')}${widget.state.currency})',
           child: TextField(
             key: const Key('wallet-adjust-amount'),
             controller: _amount,

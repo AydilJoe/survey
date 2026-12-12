@@ -22,7 +22,7 @@
 import 'package:duitful/i18n.dart';
 
 import '../money.dart';
-import 'glance.dart' show kShortMonths, monthYearOf, toSen;
+import 'glance.dart' show monthYearOf, shortMonth, toSen;
 import 'js.dart';
 import 'monthly.dart' show dayTitle, jsToFixed;
 import 'pools.dart' show poolLimit, poolUsage;
@@ -63,8 +63,7 @@ int _monthDays(String month) {
 }
 
 /// "Nov" for "2026-11" (the trend's month labels).
-String _shortMonth(String month) =>
-    kShortMonths[int.parse(month.split('-')[1]) - 1];
+String _shortMonth(String month) => shortMonth(int.parse(month.split('-')[1]));
 
 // ---------------------------------------------------------------- filters
 

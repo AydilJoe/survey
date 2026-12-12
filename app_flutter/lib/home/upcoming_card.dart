@@ -27,7 +27,7 @@ class UpcomingCard extends StatelessWidget {
           CardHead(
             title: tr('Upcoming'),
             trailing: Text(
-              'Next $n ${n == 1 ? 'day' : 'days'}',
+              trn(n, 'Next {n} day', 'Next {n} days'),
               style: DuitfulType.label(
                 c,
                 size: 12.8,

@@ -108,9 +108,9 @@ class MoneyOutSaved extends MoneyOutResult {
   String get toast {
     final label = formatRm(toSen(amount));
     return switch (type) {
-      MoneyOutType.debt => 'Payment recorded · $label',
-      MoneyOutType.saving => 'Savings added · $label',
-      MoneyOutType.expense => 'Spending added · $label',
+      MoneyOutType.debt => '${tr('Payment recorded')} · $label',
+      MoneyOutType.saving => '${tr('Savings added')} · $label',
+      MoneyOutType.expense => '${tr('Spending added')} · $label',
     };
   }
 }
@@ -271,7 +271,7 @@ String moneyOutMoreLabel(
 }) {
   if (open) return tr('Hide details');
   final w = _walletById(st, wallet);
-  return w != null ? 'More details · ${_name(w)}' : tr('More details');
+  return w != null ? '${tr('More details')} · ${_name(w)}' : tr('More details');
 }
 
 /// One recent-spend chip: tap to fill amount, category and note.
@@ -292,9 +292,8 @@ class RecentChip {
   String get label => note.isNotEmpty ? note : category;
 
   /// "Used {n} time(s) recently".
-  String get title => count == 1
-      ? 'Used 1 time recently'
-      : tr('Used {n} times recently', {'n': count});
+  String get title =>
+      trn(count, 'Used {n} time recently', 'Used {n} times recently');
 
   /// "RM 13.00".
   String get shown => formatRm(toSen(double.parse(amount)));

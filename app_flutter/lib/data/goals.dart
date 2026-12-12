@@ -62,7 +62,7 @@ class GoalCardView {
   final String left;
   final bool reached;
 
-  String get addLabel => 'Add money to $name';
+  String get addLabel => tr('Add money to {name}', {'name': name});
   String get moreLabel => tr('More actions for {name}', {'name': name});
 }
 
@@ -79,7 +79,7 @@ GoalCardView goalCard(Json g) {
       pct: null,
       fill: 0,
       saved: tr('{a} saved', {'a': _rm(current)}),
-      left: 'No target yet',
+      left: tr('No target yet'),
       reached: false,
     );
   }
@@ -159,22 +159,22 @@ class GoalDraft {
   String current;
 }
 
-const _tooLarge = 'That’s too large. Up to 100,000,000.';
+String get _tooLarge => tr('That’s too large. Up to 100,000,000.');
 
 /// Field → what's wrong with it; empty when the draft can be saved. Add and
 /// edit take the same limits (the web's edit had no cap).
 Map<String, String> goalDraftErrors(GoalDraft f) {
   final e = <String, String>{};
-  if (f.name.trim().isEmpty) e['name'] = 'Enter a name.';
+  if (f.name.trim().isEmpty) e['name'] = tr('Enter a name.');
   final target = jsNumber(f.target.trim());
   if (f.target.trim().isEmpty || !target.isFinite || target <= 0) {
-    e['target'] = 'Enter a target above 0.';
+    e['target'] = tr('Enter a target above 0.');
   } else if (target > kMaxAmount) {
     e['target'] = _tooLarge;
   }
   final current = jsNumber(f.current.trim());
   if (!current.isFinite || current < 0) {
-    e['current'] = 'Enter an amount, or 0.';
+    e['current'] = tr('Enter an amount, or 0.');
   } else if (current > kMaxAmount) {
     e['current'] = _tooLarge;
   }
@@ -260,7 +260,7 @@ GoalDeleted? deleteGoal(Json st, String id) {
   final i = list.indexWhere((g) => g is Map && g['id'] == id);
   if (i < 0) return null;
   final g = (list.removeAt(i) as Map).cast<String, Object?>();
-  return GoalDeleted('Deleted ${jsString(g['name'])}', i, g);
+  return GoalDeleted(tr('Deleted {name}', {'name': jsString(g['name'])}), i, g);
 }
 
 // ------------------------------------------------------------ reached
@@ -289,6 +289,6 @@ List<String> goalsReachedSince(Map<String, bool> seen, Json st) {
 String? goalsReachedToast(List<String> names) => switch (names.length) {
   0 => null,
   1 => tr('{name} reached. Well done.', {'name': names[0]}),
-  2 => '${names[0]} and ${names[1]} reached. Well done.',
-  _ => '${names.length} goals reached. Well done.',
+  2 => tr('{a} and {b} reached. Well done.', {'a': names[0], 'b': names[1]}),
+  _ => tr('{n} goals reached. Well done.', {'n': names.length}),
 };

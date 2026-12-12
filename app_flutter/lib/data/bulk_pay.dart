@@ -84,8 +84,8 @@ BulkRow _row(Json d, double paid) {
     balance: balance,
     plain: plain,
   );
-  if (balance <= 0) return make('Paid off', '', false, false);
-  if (min <= 0) return make('No monthly payment set', '', false, true);
+  if (balance <= 0) return make(tr('Paid off'), '', false, false);
+  if (min <= 0) return make(tr('No monthly payment set'), '', false, true);
   if (paid >= min) {
     return make(tr('✓ already paid this month'), '0.00', false, false);
   }
@@ -137,7 +137,9 @@ String bulkTotal(List<BulkRow> rows, Map<String, String> ticked) {
     total += a;
     n++;
   }
-  return 'Total: ${_rm(total)} in $n ${n == 1 ? 'entry' : 'entries'}';
+  return trn(n, 'Total: {a} in {n} entry', 'Total: {a} in {n} entries', {
+    'a': _rm(total),
+  });
 }
 
 class BulkPaid {
@@ -205,8 +207,8 @@ BulkPaid bulkPay(
   }
   final toast = switch (names.length) {
     0 => tr('No debts paid (nothing was checked or amounts were 0).'),
-    1 => 'Paid ${names.single} · ${_rm(total)}',
-    _ => 'Paid ${names.length} debts · ${_rm(total)}',
+    1 => '${tr('Paid {name}', {'name': names.single})} · ${_rm(total)}',
+    _ => '${tr('Paid {n} debts', {'n': names.length})} · ${_rm(total)}',
   };
   return BulkPaid(names.length, total, toast, ids, before);
 }

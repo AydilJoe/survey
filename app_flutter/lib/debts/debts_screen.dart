@@ -287,7 +287,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           if (minis.isNotEmpty) ...[const SizedBox(height: 10), ...minis],
           const SizedBox(height: 12),
           Text(
-            'Extra monthly payment ($cur)',
+            '${tr('Extra monthly payment (')}$cur)',
             style: DuitfulType.label(c, weight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
@@ -536,7 +536,8 @@ class _DebtsScreenState extends State<DebtsScreen> {
               onChanged: (_) => setState(() {}),
               style: DuitfulType.body(c, size: 15.2),
               decoration: InputDecoration(
-                labelText: 'One-off extra amount (${widget.state.currency})',
+                labelText:
+                    '${tr('One-off extra amount (')}${widget.state.currency})',
                 hintText: 'e.g. 2000',
                 isDense: true,
                 border: OutlineInputBorder(borderRadius: DuitfulRadii.mdAll),

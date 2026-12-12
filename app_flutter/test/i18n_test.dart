@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:duitful/data/local_store.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/data/vault_crypto.dart';
+import 'package:duitful/dates.dart';
 import 'package:duitful/i18n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -118,6 +119,22 @@ void main() {
       expect(resolveLang('auto', 'zh'), 'zh');
       expect(resolveLang('en', 'zh'), 'en');
     });
+  });
+
+  test("dates follow the language, as the web's ms-MY and zh-CN", () {
+    final d = DateTime(2026, 9, 3);
+    expect(monthYear(d), 'September 2026');
+    expect(dayMonthYear(d), '3 Sept 2026');
+    expect(dayOrdinal(3), '3rd');
+    debugSetLanguage('ms', const {});
+    expect(monthYear(DateTime(2026, 12)), 'Disember 2026');
+    expect(weekdayDayMonth(d), 'Kha, 3 Sep');
+    expect(dayOrdinal(3), 'ke-3');
+    debugSetLanguage('zh', const {});
+    expect(monthYear(d), '2026年9月');
+    expect(dayMonthYear(d), '2026年9月3日');
+    expect(shortWeekday(DateTime.monday), '周一');
+    expect(dayOrdinal(3), '3 号');
   });
 
   test(

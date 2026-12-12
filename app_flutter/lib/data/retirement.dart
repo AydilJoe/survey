@@ -273,7 +273,7 @@ PlanCardView? planCard(Json st, DateTime now) {
   final yrs = s.years == 1 ? '1 year' : tr('{n} years', {'n': s.years});
   return PlanCardView(
     line: [
-      'Age ${p.currentAge} → ${p.retireAge}',
+      tr('Age {a} → {b}', {'a': p.currentAge, 'b': p.retireAge}),
       tr('{r}% real return', {'r': _pct(p.realReturn)}),
       if (p.monthlyContribution > 0)
         tr('saving {a}/month', {'a': _rm(p.monthlyContribution)}),
@@ -386,7 +386,10 @@ double? _num(String s) {
 
 Map<String, String> planDraftErrors(PlanDraft f) {
   final e = <String, String>{};
-  const ageAsk = 'Enter a whole age from $kPlanAgeMin to $kPlanAgeMax.';
+  final ageAsk = tr('Enter a whole age from {a} to {b}.', {
+    'a': kPlanAgeMin,
+    'b': kPlanAgeMax,
+  });
   int? age(String key, String typed) {
     final v = _num(typed);
     if (v == null ||
@@ -402,19 +405,19 @@ Map<String, String> planDraftErrors(PlanDraft f) {
   final now = age('currentAge', f.currentAge);
   final then = age('retireAge', f.retireAge);
   if (now != null && then != null && then <= now) {
-    e['retireAge'] = 'Pick an age after your age now ($now).';
+    e['retireAge'] = tr('Pick an age after your age now ({n}).', {'n': now});
   }
   final r = _num(f.realReturn);
   if (r == null || r < kPlanReturnMin || r > kPlanReturnMax) {
-    e['realReturn'] = 'Enter a return from −10 to 20 (% a year).';
+    e['realReturn'] = tr('Enter a return from −10 to 20 (% a year).');
   }
   void money(String key, String typed) {
     if (typed.trim().isEmpty) return;
     final v = _num(typed);
     if (v == null || v < 0) {
-      e[key] = 'Enter an amount, or leave it empty.';
+      e[key] = tr('Enter an amount, or leave it empty.');
     } else if (v > kMaxAmount) {
-      e[key] = 'That’s too large. Up to 100,000,000.';
+      e[key] = tr('That’s too large. Up to 100,000,000.');
     }
   }
 

@@ -122,8 +122,9 @@ class SavingsScreenState extends State<SavingsScreen> {
       label: tr('Saved in your goals'),
       figure: formatRm(toSen(t.current)),
       sub: [
-        '$n ${n == 1 ? 'goal' : 'goals'}',
-        if (pct != null) '$pct% of ${formatRm(toSen(t.target))}',
+        trn(n, '{n} goal', '{n} goals'),
+        if (pct != null)
+          tr('{p}% of {a}', {'p': pct, 'a': formatRm(toSen(t.target))}),
       ].join(' · '),
     );
   }
@@ -312,7 +313,7 @@ class _GoalTile extends StatelessWidget {
                     minimumSize: const Size(44, 36),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
-                  child: Text(c.classic ? 'Add money' : 'Add'),
+                  child: Text(c.classic ? tr('Add money') : tr('Add')),
                 ),
               ),
               PopupMenuButton<String>(

@@ -10,6 +10,8 @@
 // button (the web said "you're below nisab" even with no nisab set); a
 // payment has Undo; the settings sheet names a bad figure or a haul in the
 // future instead of saving 0 or the date; dates read "1 May 2025".
+import '../dates.dart';
+
 import 'dart:math' as math;
 
 import '../money.dart';
@@ -35,23 +37,8 @@ const kHaulDays = 354;
   action: tr('Set it up'),
 );
 
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
 /// "21 May 2027".
-String zakatDay(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+String zakatDay(DateTime d) => dayLongMonthYear(d);
 
 String zakatIsoDay(String iso) {
   final d = DateTime.tryParse(iso);

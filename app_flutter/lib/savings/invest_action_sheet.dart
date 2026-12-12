@@ -111,23 +111,23 @@ class _InvestActionSheetState extends State<InvestActionSheet> {
     final name = jsonName(_h);
     final (title, label, hint, button, keyName) = switch (widget.action) {
       InvestAction.topUp => (
-        'Top up $name',
+        tr('Top up {name}', {'name': name}),
         tr('Top up ({cur}) — negative to withdraw', {'cur': cur}),
         tr('e.g. 200 or −200'),
-        'Record',
+        tr('Record'),
         'topup',
       ),
       InvestAction.revalue => (
-        'Update value of $name',
-        _units ? 'New unit price ($cur)' : 'New value ($cur)',
+        tr('Update value of {name}', {'name': name}),
+        _units ? '${tr('New unit price')} ($cur)' : '${tr('New value')} ($cur)',
         null,
-        'Update',
+        tr('Update'),
         'revalue',
       ),
       InvestAction.dividend => (
-        'Dividend from $name',
+        tr('Dividend from {name}', {'name': name}),
         tr('Dividend ({cur})', {'cur': cur}),
-        'e.g. 320',
+        tr('e.g. 320'),
         'Record',
         'dividend',
       ),

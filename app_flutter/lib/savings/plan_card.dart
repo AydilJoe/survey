@@ -179,9 +179,11 @@ class PlanCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            "Estimates, in today's money. The return is after inflation, "
-            'saving is assumed monthly and unchanging, and the 4% rule is a '
-            'rule of thumb, not a guarantee.',
+            tr(
+              "Estimates, in today's money. The return is after inflation, "
+              'saving is assumed monthly and unchanging, and the 4% rule is a '
+              'rule of thumb, not a guarantee.',
+            ),
             key: const Key('plan-foot'),
             style: DuitfulType.label(c, size: 12),
           ),
@@ -308,10 +310,10 @@ class _PlanSheetState extends State<PlanSheet> {
         ),
         _box(
           'targetMonthly',
-          'Spend/month then ($cur)',
+          '${tr('Spend/month then (')}$cur)',
           help: tr('In today\'s money.'),
         ),
-        _box('monthlyContribution', 'Saving/month now ($cur)'),
+        _box('monthlyContribution', '${tr('Saving/month now (')}$cur)'),
         _box(
           'realReturn',
           tr('Real return (%/yr)'),
@@ -333,7 +335,7 @@ class _PlanSheetState extends State<PlanSheet> {
         if (_more)
           _box(
             'targetPot',
-            'Target pot ($cur)',
+            '${tr('Target pot (')}$cur)',
             help: tr(
               'Leave empty to use the 4% rule: 25 × a year\'s spending.',
             ),

@@ -243,8 +243,8 @@ class _DebtSheetState extends State<DebtSheet> {
           'name',
           'Name',
           hint: switch (kind) {
-            DebtKind.installment => 'Atome — phone',
-            DebtKind.islamic => 'Car financing',
+            DebtKind.installment => tr('Atome — phone'),
+            DebtKind.islamic => tr('Car financing'),
             DebtKind.standard => tr('Credit card'),
           },
           autofocus: !_editing,
@@ -307,7 +307,7 @@ class _DebtSheetState extends State<DebtSheet> {
   }
 
   List<Widget> _standard(DuitfulColors c, String cur) => [
-    _text('balance', 'Balance ($cur)', money: true),
+    _text('balance', '${tr('Balance (')}$cur)', money: true),
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -315,7 +315,13 @@ class _DebtSheetState extends State<DebtSheet> {
           child: _text('apr', tr('APR (%)'), money: true, hint: 'e.g. 18'),
         ),
         const SizedBox(width: 10),
-        Expanded(child: _text('minPayment', 'Min payment ($cur)', money: true)),
+        Expanded(
+          child: _text(
+            'minPayment',
+            '${tr('Min payment (')}$cur)',
+            money: true,
+          ),
+        ),
       ],
     ),
     Align(
@@ -329,7 +335,12 @@ class _DebtSheetState extends State<DebtSheet> {
   ];
 
   List<Widget> _installment(DuitfulColors c, String cur) => [
-    _text('installment', 'Monthly ($cur)', money: true, hint: 'e.g. 100'),
+    _text(
+      'installment',
+      '${tr('Monthly (')}$cur)',
+      money: true,
+      hint: 'e.g. 100',
+    ),
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -364,14 +375,14 @@ class _DebtSheetState extends State<DebtSheet> {
       _note(c, contractNote(_f.contract), key: const Key('debt-contract-note')),
       _text(
         'principal',
-        'Financed amount ($cur)',
+        '${tr('Financed amount (')}$cur)',
         money: true,
         hint: tr('On your offer letter'),
         onChanged: () => setState(() {}),
       ),
       _text(
         'totalProfit',
-        'Total profit ($cur)',
+        '${tr('Total profit (')}$cur)',
         money: true,
         hint: tr('For the whole tenure, on your offer letter'),
         onChanged: () => setState(() {}),

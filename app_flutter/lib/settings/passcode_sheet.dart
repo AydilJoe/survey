@@ -93,7 +93,7 @@ class _PasscodeSheetState extends State<_PasscodeSheet> {
       final why = VaultController.passcodeProblem(v, _b.text);
       if (why != null) return setState(() => _error = why);
       if (v == widget.notSameAs) {
-        return setState(() => _error = 'Pick a different passcode.');
+        return setState(() => _error = tr('Pick a different passcode.'));
       }
     } else if (v.isEmpty) {
       return;

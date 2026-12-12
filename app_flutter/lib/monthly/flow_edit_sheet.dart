@@ -208,7 +208,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
                   key: const Key('flow-edit-pool-open'),
                   onPressed: () =>
                       setState(() => _pool = '${_row['budgetPoolId'] ?? ''}'),
-                  child: Text(hasPool ? 'Change…' : 'Add'),
+                  child: Text(hasPool ? tr('Change…') : tr('Add')),
                 ),
               ],
             ),

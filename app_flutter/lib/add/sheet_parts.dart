@@ -4,7 +4,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/glance.dart' show shortMonth;
+import '../dates.dart';
 import '../data/money_out.dart' show Choice;
 import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
@@ -384,26 +384,11 @@ class MoreToggle extends StatelessWidget {
   }
 }
 
-const kMonthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
 /// "10 Dec 2026".
 String dayLabel(String iso) {
   final d = DateTime.tryParse(iso);
   if (d == null) return iso;
-  return '${d.day} ${shortMonth(d.month)} ${d.year}';
+  return dayMonthYear(d);
 }
 
 /// "December 2026".
@@ -412,7 +397,7 @@ String monthLabel(String iso) {
   if (p.length != 2) return iso;
   final y = int.tryParse(p[0]), m = int.tryParse(p[1]);
   if (y == null || m == null || m < 1 || m > 12) return iso;
-  return '${kMonthNames[m - 1]} $y';
+  return monthYear(DateTime(y, m));
 }
 
 /// The month picker (the web's `<input type="month">`): a year with ‹ ›
@@ -470,7 +455,7 @@ Future<String?> showMonthPicker(BuildContext context, String current) {
                       return Semantics(
                         button: true,
                         selected: on,
-                        label: '${kMonthNames[m - 1]} $year',
+                        label: monthYear(DateTime(year, m)),
                         excludeSemantics: true,
                         child: Pressable(
                           key: Key('month-$m'),

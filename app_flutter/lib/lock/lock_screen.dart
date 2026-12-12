@@ -319,7 +319,7 @@ class _Brand extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     return Semantics(
-      label: busy ? 'Duitful, opening' : null,
+      label: busy ? tr('Duitful, opening') : null,
       child: Column(
         children: [
           DecoratedBox(

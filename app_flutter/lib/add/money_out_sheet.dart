@@ -174,7 +174,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
           _amountError = null;
         });
       case MoneyOutRefused():
-        setState(() => _amountError = 'Enter an amount above 0.');
+        setState(() => _amountError = tr('Enter an amount above 0.'));
         _amountFocus.requestFocus();
     }
   }

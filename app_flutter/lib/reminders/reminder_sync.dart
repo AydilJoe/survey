@@ -4,6 +4,8 @@
 /// current list a moment after the data changes.
 library;
 
+import 'package:duitful/i18n.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -102,14 +104,14 @@ class LocalReminderScheduler implements ReminderScheduler {
         false;
   }
 
-  static const _details = NotificationDetails(
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'reminders',
-      'Reminders',
-      channelDescription: 'Bills, debt payments and pay days',
+      tr('Reminders'),
+      channelDescription: tr('Bills, debt payments and pay days'),
       importance: Importance.defaultImportance,
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: const DarwinNotificationDetails(),
   );
 
   @override

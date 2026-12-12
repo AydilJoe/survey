@@ -4,6 +4,8 @@
 // Pools card between them (pools_card.dart). Each row's ⋯ holds Edit, Split
 // this bill (bills) and Delete (with Undo). Figures come from
 // lib/data/monthly.dart, checked against the web app.
+import '../dates.dart' show shortWeekday;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../add/bill_sheet.dart';
@@ -293,7 +295,9 @@ class _CalendarCard extends StatelessWidget {
   final String? picked;
   final ValueChanged<String> onPick;
 
-  static const _heads = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static List<String> get _heads => [
+    for (var w = 1; w <= 7; w++) shortWeekday(w),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -623,7 +627,8 @@ class _FlowRowTile extends StatelessWidget {
             child: row.day.isEmpty
                 ? const SizedBox.shrink()
                 : Semantics(
-                    label: '${income ? 'Pay day' : 'Due day'} ${row.day}',
+                    label:
+                        '${income ? tr('Pay day') : tr('Due day')} ${row.day}',
                     excludeSemantics: true,
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 2),

@@ -399,11 +399,15 @@ class _ZakatSheetState extends State<ZakatSheet> {
         switch (_basis) {
           'silver' => _box(
             'silverPrice',
-            'Silver price ($cur/gram)',
+            '${tr('Silver price (')}$cur${tr('/gram)')}',
             help: priceHelp,
           ),
-          'custom' => _box('customNisab', 'Nisab ($cur)'),
-          _ => _box('goldPrice', 'Gold price ($cur/gram)', help: priceHelp),
+          'custom' => _box('customNisab', '${tr('Nisab (')}$cur)'),
+          _ => _box(
+            'goldPrice',
+            '${tr('Gold price (')}$cur${tr('/gram)')}',
+            help: priceHelp,
+          ),
         },
         LabelledField(
           label: tr('Haul started'),
@@ -416,7 +420,7 @@ class _ZakatSheetState extends State<ZakatSheet> {
                     child: PickerField(
                       key: const Key('zakat-haul'),
                       label: tr('Haul started'),
-                      text: _haul.isEmpty ? 'Not set' : zakatIsoDay(_haul),
+                      text: _haul.isEmpty ? tr('Not set') : zakatIsoDay(_haul),
                       onTap: _pickHaul,
                     ),
                   ),
@@ -446,14 +450,14 @@ class _ZakatSheetState extends State<ZakatSheet> {
         ),
         _box(
           'otherAssets',
-          'Other zakatable wealth ($cur)',
+          '${tr('Other zakatable wealth (')}$cur)',
           help: tr(
             'Cash in hand, gold, property held for trade. Not savings goals or holdings.',
           ),
         ),
         _box(
           'deductibles',
-          'Deduct immediate debts ($cur)',
+          '${tr('Deduct immediate debts (')}$cur)',
           help: tr('Debts due now, not the whole loan.'),
         ),
         SwitchRow(

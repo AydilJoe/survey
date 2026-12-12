@@ -138,7 +138,9 @@ class _PoolSheetState extends State<PoolSheet> {
     final cur = widget.state.currency;
     return SheetFrame(
       key: const Key('pool-sheet'),
-      title: _editing ? 'Edit ${_pool?['name'] ?? ''}' : tr('New pool'),
+      title: _editing
+          ? tr('Edit {name}', {'name': _pool?['name'] ?? ''})
+          : tr('New pool'),
       closeKey: const Key('pool-close'),
       children: [
         if (_gate != null)
@@ -156,7 +158,7 @@ class _PoolSheetState extends State<PoolSheet> {
           hint: tr('e.g. Shopping'),
           autofocus: !_editing,
         ),
-        _text('limit', 'Monthly limit ($cur)', money: true),
+        _text('limit', '${tr('Monthly limit (')}$cur)', money: true),
         FieldLabel(tr('Color')),
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -189,7 +191,7 @@ class _PoolSheetState extends State<PoolSheet> {
           ),
           _text(
             'override',
-            'Limit for ${monthLabel(_month)} only',
+            tr('Limit for {month} only', {'month': monthLabel(_month)}),
             money: true,
             helper: tr('Leave empty to use the monthly limit.'),
           ),

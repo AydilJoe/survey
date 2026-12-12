@@ -15,6 +15,7 @@
 //   is named as the cause instead of "payments too low".
 // - A lump sum on a 0% plan says "No interest saved", not "Saves RM 0.00
 //   interest".
+import '../dates.dart' show dayOrdinal;
 import 'brands.dart';
 import 'glance.dart' show shortMonthYear, toSen;
 import 'js.dart';
@@ -22,6 +23,7 @@ import 'monthly.dart' show jsToFixed;
 import 'payoff.dart';
 import 'state.dart';
 import '../money.dart';
+export '../dates.dart' show dayOrdinal;
 import '../i18n.dart';
 
 String _money(double x) => formatRm(toSen(x));
@@ -32,18 +34,6 @@ String _bold(String key, Map<String, Object?> vars) =>
 
 /// fmtPct: "18.00%".
 String fmtPct(double n) => '${jsToFixed(n.isFinite ? n : 0, 2)}%';
-
-/// "1st", "22nd", "13th".
-String dayOrdinal(int n) {
-  final v = n % 100;
-  if (v >= 11 && v <= 13) return '${n}th';
-  return switch (n % 10) {
-    1 => '${n}st',
-    2 => '${n}nd',
-    3 => '${n}rd',
-    _ => '${n}th',
-  };
-}
 
 /// formatMonths: "8 mo", "2 yr", "1 yr 10 mo", "—" for none.
 String formatMonths(int months) {

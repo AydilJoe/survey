@@ -16,12 +16,14 @@
 // past date), a flat return reads 0.00% (not "−0.00%"), a return that can't
 // be worked out says so instead of asking for 90 days it already has, unit
 // prices keep their four decimals, and dates read "1 Dec 2026".
+import '../dates.dart' show dayMonthYear;
+
 import 'package:duitful/i18n.dart';
 
 import 'dart:math' as math;
 
 import '../money.dart';
-import 'glance.dart' show shortMonth, toSen;
+import 'glance.dart' show toSen;
 import 'goals.dart' show savingsTotals;
 import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount;
@@ -70,7 +72,7 @@ String _rm(double x) => formatRm(toSen(x));
 /// "1 Dec 2026" for "2026-12-01".
 String investDay(String iso) {
   final d = DateTime.tryParse(iso);
-  return d == null ? iso : '${d.day} ${shortMonth(d.month)} ${d.year}';
+  return d == null ? iso : dayMonthYear(d);
 }
 
 double investmentValue(Json h) => _units(h)

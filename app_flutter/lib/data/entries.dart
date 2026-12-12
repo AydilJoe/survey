@@ -214,7 +214,7 @@ AllEntriesView allEntriesView(
       days: const [],
       noMatch: words.isEmpty
           ? tr('No entries from this wallet yet.')
-          : 'No matches for “${query.trim()}”.',
+          : tr('No matches for “{q}”.', {'q': query.trim()}),
     );
   }
 
@@ -239,7 +239,8 @@ AllEntriesView allEntriesView(
         EntryDay(date, dayTitle(date, now), _rm(dayAll[date] ?? 0), rows),
     ],
     more: rest > 0
-        ? 'Show ${rest < kEntriesPage ? rest : kEntriesPage} more ($rest older)'
+        ? '${tr('Show {n} more', {'n': rest < kEntriesPage ? rest : kEntriesPage})}'
+              ' (${tr('{n} older', {'n': rest})})'
         : '',
   );
 }
@@ -372,9 +373,15 @@ String? entryFxHint(Json e) {
   final date = at is String && at.isNotEmpty
       ? (at.length > 10 ? at.substring(0, 10) : at)
       : tr('entry day');
-  return 'Originally ${fx['code']} ${jsToFixed(jsNumber(fx['amount']), 2)} '
-      '@ rate ${jsToFixed(jsNumber(fx['rate']), 4)} on $date. Editing the '
-      'amount overrides the converted value but does not change the original.';
+  return tr(
+    'Originally {orig} @ rate {rate} on {date}. Editing the amount overrides '
+    'the converted value but does not change the original.',
+    {
+      'orig': '${fx['code']} ${jsToFixed(jsNumber(fx['amount']), 2)}',
+      'rate': jsToFixed(jsNumber(fx['rate']), 4),
+      'date': date,
+    },
+  );
 }
 
 /// A refused save: which field, and why.
@@ -391,15 +398,15 @@ class EntryEditRefused {
 /// Null once saved.
 EntryEditRefused? saveEntryEdit(Json st, String id, EntryEditForm f) {
   final e = entryById(st, id);
-  if (e == null) return const EntryEditRefused('amount', 'That entry is gone.');
+  if (e == null) return EntryEditRefused('amount', tr('That entry is gone.'));
   final amount = jsNumber(f.amount);
   if (!amount.isFinite || amount <= 0) {
     return EntryEditRefused('amount', tr('Amount must be a positive number.'));
   }
   if (amount > kMaxAmount) {
-    return const EntryEditRefused(
+    return EntryEditRefused(
       'amount',
-      'That’s too large. Up to 100,000,000.',
+      tr('That’s too large. Up to 100,000,000.'),
     );
   }
   if (f.date.isEmpty) {

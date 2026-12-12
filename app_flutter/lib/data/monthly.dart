@@ -12,10 +12,12 @@
 //   year); the web copied only from the calendar month before, so a month
 //   away lost every repeating bill.
 // - An edited amount has the same cap as a new one.
+import '../dates.dart';
+
 import 'package:duitful/i18n.dart';
 
 import 'csv.dart' show parseDay;
-import 'glance.dart' show kShortMonths, monthYearOf, shortMonthYear, toSen;
+import 'glance.dart' show monthYearOf, shortMonthYear, toSen;
 import 'income_entry.dart' show streakTouchToday;
 import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount, walletTagEntry;
@@ -766,9 +768,6 @@ class CalPanel {
   final List<(String, String)> rows;
 }
 
-const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _mo = kShortMonths;
-
 /// formatDayLabel.
 String dayTitle(String iso, DateTime now) {
   final p = iso.split('-').map(int.tryParse).toList();
@@ -776,10 +775,11 @@ String dayTitle(String iso, DateTime now) {
   final d = DateTime(p[0]!, p[1]!, p[2]!);
   final today = DateTime(now.year, now.month, now.day);
   final diff = (today.difference(d).inHours / 24).round();
-  if (diff == 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  final base = '${_wd[d.weekday - 1]}, ${d.day} ${_mo[d.month - 1]}';
-  return d.year != now.year ? '$base ${d.year}' : base;
+  if (diff == 0) return tr('Today');
+  if (diff == 1) return tr('Yesterday');
+  return d.year != now.year
+      ? weekdayDayMonthYear(d)
+      : weekdayDayMonth(d, comma: true);
 }
 
 CalPanel calPanel(Json st, String iso, DateTime now) {

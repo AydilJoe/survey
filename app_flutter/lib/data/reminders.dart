@@ -94,8 +94,8 @@ List<Reminder> buildReminders(DuitfulState s) {
   }
   for (final inc in [...s.income]..sort(byMonthDesc)) {
     push(
-      'Pay day — ${inc['name'] ?? ''}',
-      '${formatRm(toSen(_finite(inc['amount'])))} expected',
+      tr('Pay day — {name}', {'name': inc['name'] ?? ''}),
+      tr('{a} expected', {'a': formatRm(toSen(_finite(inc['amount'])))}),
       inc['day'],
     );
   }

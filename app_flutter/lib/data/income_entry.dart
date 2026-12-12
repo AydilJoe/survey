@@ -50,7 +50,7 @@ class IncomeSaved extends IncomeResult {
   final Json entry;
 
   /// "Income added: Salary".
-  String get toast => 'Income added: ${entry['name']}';
+  String get toast => tr('Income added: {name}', {'name': entry['name']});
 }
 
 final _dayRe = RegExp(r'^\d{1,2}$');
@@ -77,12 +77,12 @@ IncomeResult addIncome(
   }
   final name = f.source.trim();
   if (name.isEmpty) {
-    return const IncomeRefused('source', 'Say where it came from.');
+    return IncomeRefused('source', tr('Say where it came from.'));
   }
   final dayText = f.day.trim();
   if (dayText.isNotEmpty &&
       (!_dayRe.hasMatch(dayText) || parseDay(dayText) == null)) {
-    return const IncomeRefused('day', 'A day from 1 to 31.');
+    return IncomeRefused('day', tr('A day from 1 to 31.'));
   }
   final month = _monthRe.hasMatch(f.month) ? f.month : selectedMonth;
 

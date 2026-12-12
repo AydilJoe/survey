@@ -3,10 +3,14 @@
 /// ringgit and are handed to the widgets as whole sen.
 library;
 
+import '../dates.dart';
+
 import 'package:duitful/i18n.dart';
 
 import 'ledger.dart';
 import 'payoff.dart';
+export '../dates.dart'
+    show kShortMonths, longMonth, monthYear, shortMonth, shortMonthYear;
 import 'state.dart';
 
 export 'ledger.dart' show Upcoming, UpcomingKind, TodayRow;
@@ -144,51 +148,10 @@ String debtGlanceMeta(DuitfulState s, DateTime now) {
   final nextPart = next == null
       ? ''
       : next.delta == 0
-      ? ' · next: ${next.name} today'
-      : ' · next: ${next.name} in ${next.delta} ${next.delta == 1 ? 'day' : 'days'}';
-  return '$n ${n == 1 ? 'debt' : 'debts'} · $eta$nextPart';
+      ? ' · ${tr('next: {name} today', {'name': next.name})}'
+      : ' · ${trn(next.delta, 'next: {name} in {n} day', 'next: {name} in {n} days', {'name': next.name})}';
+  return '${trn(n, '{n} debt', '{n} debts')} · $eta$nextPart';
 }
-
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-/// Short month names as the web app's en-MY dates write them: "Sept", not
-/// "Sep".
-const kShortMonths = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sept',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-/// "Sept" for 9.
-String shortMonth(int month) => kShortMonths[month - 1];
-
-/// "September" for 9.
-String longMonth(int month) => _months[month - 1];
-
-String monthYear(DateTime d) => '${_months[d.month - 1]} ${d.year}';
 
 /// "March 2029" for "2029-03".
 String monthYearOf(String iso) {
@@ -196,9 +159,8 @@ String monthYearOf(String iso) {
   return monthYear(DateTime(int.parse(p[0]), int.parse(p[1])));
 }
 
-String shortMonthYear(DateTime d) => '${shortMonth(d.month)} ${d.year}';
-String dayLine(DateTime d) =>
-    '${_days[d.weekday - 1]} ${d.day} ${shortMonth(d.month)}';
+/// "Thu 10 Dec" (Home's date line).
+String dayLine(DateTime d) => weekdayDayMonth(d);
 
 /// renderGreeting: "Evening" before 5am, so 1am never reads as accusatory.
 /// The person's name as they typed it at setup (`state.split.me`),

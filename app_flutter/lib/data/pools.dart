@@ -12,6 +12,8 @@
 // left out of the months before it existed, the copy only fills months
 // without their own limit and offers Undo, and Money out's line counts the
 // month of the entry's date.
+import '../dates.dart';
+
 import 'package:duitful/i18n.dart';
 
 import '../money.dart';
@@ -160,15 +162,12 @@ class PoolsCardView {
   final bool over;
 }
 
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', //
-  'August', 'September', 'October', 'November', 'December',
-];
 String _monthLabel(String iso) {
   final p = iso.split('-');
   final m = p.length == 2 ? int.tryParse(p[1]) : null;
   if (m == null || m < 1 || m > 12) return iso;
-  return '${_months[m - 1]} ${p[0]}';
+  final y = int.tryParse(p[0]);
+  return y == null ? iso : monthYear(DateTime(y, m));
 }
 
 /// renderBudgetManager for [month] (the month on screen).
