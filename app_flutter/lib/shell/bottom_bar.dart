@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,16 @@ const double kBarHeight = 66;
 /// 1.4rem: how far the bubble rises out of the bar.
 const double kBubbleLift = 22.4;
 const double kBubbleSize = 64;
+
+/// Where the bubble's centre sits, from the top of the bar's box.
+const double kBubbleCentreY = (kBubbleSize + 8) / 2;
+
+/// Soft themes: the space between the bubble and the bar's notch.
+const double kNotchGap = 7;
+
+/// Soft themes: the bar starts this far down, so the bubble's centre sits
+/// a little above the bar's top edge, floating in the notch.
+const double kSoftLift = kBubbleCentreY + 6;
 
 /// Home · Monthly · bubble · Debts · Savings (2.0 nav on a tall phone).
 /// Frosted stage colour (88%, 14px blur), icon over label; the active tab's
@@ -57,37 +68,36 @@ class DuitfulBottomBar extends StatelessWidget {
     );
 
     if (!c.classic) {
-      // Soft: a floating rounded bar, inset from the edges, the bubble
-      // sitting in its middle.
+      // Soft: a full-width bar with a round notch in the middle; the
+      // bubble floats in the notch with a gap all round, never touching.
       return SizedBox(
-        height: kBubbleLift + kBarHeight + bottom + 10,
+        height: kSoftLift + kBarHeight + bottom,
         child: Stack(
+          clipBehavior: Clip.none,
           children: [
             Positioned(
-              top: kBubbleLift,
-              left: 12,
-              right: 12,
-              bottom: bottom + 10,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.card,
-                  borderRadius: const BorderRadius.all(Radius.circular(33)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: DuitfulColors.tint(c.text, 0.10),
-                      offset: const Offset(0, 4),
-                      blurRadius: 16,
-                    ),
-                  ],
+              top: kSoftLift,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: CustomPaint(
+                painter: _NotchedBarPainter(
+                  fill: c.card,
+                  shadow: DuitfulColors.tint(c.text, 0.35),
+                  notchCentreY: kBubbleCentreY - kSoftLift,
+                  notchRadius: kBubbleSize / 2 + kNotchGap,
                 ),
-                child: Row(
-                  children: [
-                    tab(AppTab.home),
-                    tab(AppTab.monthly),
-                    const SizedBox(width: kBubbleSize + 8),
-                    tab(AppTab.debts),
-                    tab(AppTab.savings),
-                  ],
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: bottom),
+                  child: Row(
+                    children: [
+                      tab(AppTab.home),
+                      tab(AppTab.monthly),
+                      const SizedBox(width: kBubbleSize + 2 * kNotchGap + 16),
+                      tab(AppTab.debts),
+                      tab(AppTab.savings),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -252,7 +262,9 @@ class JellyBubble extends StatelessWidget {
           width: kBubbleSize + 8,
           height: kBubbleSize + 8,
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: c.stage, shape: BoxShape.circle),
+          decoration: c.classic
+              ? BoxDecoration(color: c.stage, shape: BoxShape.circle)
+              : null,
           child: c.classic
               ? _classicDisc(context, c, glyph)
               : _softDisc(c, glyph),
@@ -375,4 +387,62 @@ class _PressableState extends State<Pressable> {
       ),
     );
   }
+}
+
+/// The soft bar: rounded top corners and a round notch with smooth
+/// shoulders around the bubble.
+class _NotchedBarPainter extends CustomPainter {
+  _NotchedBarPainter({
+    required this.fill,
+    required this.shadow,
+    required this.notchCentreY,
+    required this.notchRadius,
+  });
+
+  final Color fill;
+  final Color shadow;
+  final double notchCentreY;
+  final double notchRadius;
+
+  Path _path(Size size) {
+    const corner = 24.0;
+    const shoulder = 10.0;
+    final cx = size.width / 2;
+    final r = notchRadius;
+    // Where the notch's circle crosses the bar's top edge.
+    final dy = notchCentreY.clamp(-r + 1, r - 1);
+    final half = math.sqrt(r * r - dy * dy);
+    final p = Path()..moveTo(0, corner);
+    p.quadraticBezierTo(0, 0, corner, 0);
+    p.lineTo(cx - half - shoulder, 0);
+    // Smooth shoulder into the notch.
+    p.quadraticBezierTo(cx - half, 0, cx - half + 1.5, 4);
+    p.arcToPoint(
+      Offset(cx + half - 1.5, 4),
+      radius: Radius.circular(r),
+      clockwise: false,
+      largeArc: dy > 0,
+    );
+    p.quadraticBezierTo(cx + half, 0, cx + half + shoulder, 0);
+    p.lineTo(size.width - corner, 0);
+    p.quadraticBezierTo(size.width, 0, size.width, corner);
+    p.lineTo(size.width, size.height);
+    p.lineTo(0, size.height);
+    p.close();
+    return p;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _path(size);
+    canvas.drawShadow(path, shadow, 10, false);
+    canvas.drawPath(path, Paint()..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_NotchedBarPainter old) =>
+      old.fill != fill ||
+      old.shadow != shadow ||
+      old.notchCentreY != notchCentreY ||
+      old.notchRadius != notchRadius;
 }
