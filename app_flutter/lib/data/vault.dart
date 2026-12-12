@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 
 import '../haptics.dart';
 import '../money.dart';
+import '../reminders/reminder_sync.dart';
 import 'biometric.dart';
 import 'coerce.dart';
 import 'csv.dart';
@@ -355,6 +356,15 @@ class VaultController extends ChangeNotifier {
     await store.set(kHapticsOffKey, on ? '' : '1');
   }
 
+  /// Settings → Reminders: how many days ahead Upcoming looks (0–31).
+  Future<void> setDaysAhead(int days) {
+    final r = state.raw['reminders'];
+    final map = r is Map<String, dynamic> ? r : <String, dynamic>{};
+    map['daysAhead'] = days.clamp(0, 31);
+    state.raw['reminders'] = map;
+    return save();
+  }
+
   /// Settings → Currency: the display only; amounts stay as saved.
   Future<void> setCurrency(String code) {
     if (!RegExp(r'^[A-Z]{3}$').hasMatch(code)) return Future.value();
@@ -362,9 +372,13 @@ class VaultController extends ChangeNotifier {
     return save();
   }
 
+  /// The phone's reminders, rescheduled after each change while open.
+  ReminderSync? reminders;
+
   @override
   void notifyListeners() {
     displayCurrency = state.currency.toUpperCase();
+    if (unlocked) reminders?.request(state);
     super.notifyListeners();
   }
 

@@ -6,6 +6,7 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../haptics.dart';
@@ -15,9 +16,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../add/sheet_parts.dart' show ChoiceField, FieldLabel;
+import '../add/sheet_parts.dart' show ChoiceField, FieldLabel, fieldBox;
 import '../data/money_out.dart' show Choice;
 import '../money.dart' show kCurrencies;
+import '../data/reminders.dart' show remindersDaysAhead;
 import '../data/state.dart';
 import '../data/vault.dart';
 import '../lock/restore.dart' show csvPicker;
@@ -88,6 +90,37 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   VaultController get _v => widget.vault;
+
+  /// Notifications allowed on this phone; null until known, or on a
+  /// platform without them.
+  bool? _notif;
+  late final _daysCtl = TextEditingController(
+    text: '${remindersDaysAhead(widget.vault.state)}',
+  );
+
+  Future<void> _checkNotif() async {
+    final r = _v.reminders;
+    if (r == null) return;
+    final ok = await r.scheduler.granted();
+    if (mounted) setState(() => _notif = ok);
+  }
+
+  Future<void> _allowNotif() async {
+    final r = _v.reminders;
+    if (r == null) return;
+    final ok = await r.sync(_v.state, ask: true);
+    if (mounted) setState(() => _notif = ok);
+  }
+
+  Future<void> _setDays(String text) async {
+    final n = int.tryParse(text.trim());
+    if (n == null) return;
+    await _v.setDaysAhead(n);
+    final v = '${remindersDaysAhead(_v.state)}';
+    if (_daysCtl.text != v) _daysCtl.text = v;
+    widget.onChanged?.call();
+  }
+
   String? _importStatus;
   String _version = '';
   bool _canBio = false;
@@ -102,6 +135,13 @@ class _SettingsPageState extends State<SettingsPage> {
     biometricCheck(_v).then((ok) {
       if (mounted) setState(() => _canBio = ok);
     }, onError: (_) {});
+    _checkNotif();
+  }
+
+  @override
+  void dispose() {
+    _daysCtl.dispose();
+    super.dispose();
   }
 
   void _say(String text) {
@@ -423,6 +463,57 @@ class _SettingsPageState extends State<SettingsPage> {
                       onChanged: (on) => _v.setHaptics(on),
                     ),
                   ),
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-reminders'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CardHead(title: 'Reminders', glyph: Glyph.monthly),
+                  const FieldLabel('Show upcoming items this many days ahead'),
+                  SizedBox(
+                    width: 120,
+                    child: TextField(
+                      key: const Key('pref-reminders-days'),
+                      controller: _daysCtl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(2),
+                      ],
+                      style: DuitfulType.body(c, size: 15.2),
+                      decoration: fieldBox(c),
+                      onSubmitted: _setDays,
+                      onTapOutside: (_) {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        _setDays(_daysCtl.text);
+                      },
+                    ),
+                  ),
+                  if (_v.reminders != null) ...[
+                    if (_notif == false)
+                      row([
+                        DuitfulButton(
+                          key: const Key('btn-enable-notifications'),
+                          label: 'Allow notifications',
+                          look: ButtonLook.ghost,
+                          onPressed: _allowNotif,
+                        ),
+                      ]),
+                    if (_notif != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: hint(
+                          _notif!
+                              ? 'Notifications: on. Reminders arrive at 9am '
+                                    'on each due date.'
+                              : 'Notifications: off.',
+                          key: const Key('notifications-status'),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),

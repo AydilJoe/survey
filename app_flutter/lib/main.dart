@@ -11,6 +11,7 @@ import 'data/legacy.dart';
 import 'data/local_store.dart';
 import 'data/vault.dart';
 import 'lock/vault_gate.dart';
+import 'reminders/reminder_sync.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
 
@@ -35,6 +36,10 @@ Future<void> main() async {
     biometric: DeviceBiometricGate(),
     legacy: mover,
   );
+  if (defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS) {
+    vault.reminders = ReminderSync(LocalReminderScheduler());
+  }
   unawaited(vault.boot().then((_) => moveReceipts(mover)));
   runApp(DuitfulApp(vault: vault));
 }

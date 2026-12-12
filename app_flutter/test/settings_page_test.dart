@@ -9,6 +9,7 @@ import 'package:duitful/haptics.dart';
 import 'package:duitful/lock/restore.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/money.dart';
+import 'package:duitful/reminders/reminder_sync.dart';
 import 'package:duitful/settings/settings_page.dart';
 import 'package:duitful/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,30 +58,32 @@ void main() {
   });
 
   group('the vault', () {
-    test('Currency changes the display and is saved; Haptics is per device',
-        () async {
-      final v = make();
-      await v.boot();
-      await v.setup('1234', '1234');
-      expect(formatRm(123450), 'RM\u00a01,234.50');
-      await v.setCurrency('USD');
-      expect(v.state.raw['currency'], 'USD');
-      expect(formatRm(123450), '\$1,234.50');
-      await v.setCurrency('nope');
-      expect(v.state.raw['currency'], 'USD');
-      await v.setCurrency('MYR');
-      expect(formatRm(123450), 'RM\u00a01,234.50');
+    test(
+      'Currency changes the display and is saved; Haptics is per device',
+      () async {
+        final v = make();
+        await v.boot();
+        await v.setup('1234', '1234');
+        expect(formatRm(123450), 'RM\u00a01,234.50');
+        await v.setCurrency('USD');
+        expect(v.state.raw['currency'], 'USD');
+        expect(formatRm(123450), '\$1,234.50');
+        await v.setCurrency('nope');
+        expect(v.state.raw['currency'], 'USD');
+        await v.setCurrency('MYR');
+        expect(formatRm(123450), 'RM\u00a01,234.50');
 
-      expect(v.haptics, isTrue);
-      await v.setHaptics(false);
-      expect(hapticsOn, isFalse);
-      expect(await store.get(kHapticsOffKey), '1');
-      final again = make();
-      await again.loadTheme();
-      expect(again.haptics, isFalse);
-      await again.setHaptics(true);
-      expect(hapticsOn, isTrue);
-    });
+        expect(v.haptics, isTrue);
+        await v.setHaptics(false);
+        expect(hapticsOn, isFalse);
+        expect(await store.get(kHapticsOffKey), '1');
+        final again = make();
+        await again.loadTheme();
+        expect(again.haptics, isFalse);
+        await again.setHaptics(true);
+        expect(hapticsOn, isTrue);
+      },
+    );
 
     test('Import CSV replaces the data and keeps Pro', () async {
       final v = make();
@@ -126,11 +129,13 @@ void main() {
       WidgetTester tester, {
       String? passcode = '1234',
       BiometricGate? bio,
+      ReminderScheduler? reminders,
     }) async {
       tester.view.devicePixelRatio = 3;
       tester.view.physicalSize = const Size(360 * 3, 2400 * 3);
       addTearDown(tester.view.reset);
       final v = make(bio: bio);
+      if (reminders != null) v.reminders = ReminderSync(reminders);
       await tester.runAsync(() async {
         await v.boot();
         if (passcode == null) {
@@ -183,6 +188,32 @@ void main() {
       }
       expect(find.text('Duitful 1.110.0 (1)'), findsOneWidget);
       expect(find.text('Change passcode'), findsOneWidget);
+    });
+
+    testWidgets('Reminders: days ahead and Allow notifications', (
+      tester,
+    ) async {
+      final phone = MemoryReminderScheduler();
+      final v = await openSettings(tester, reminders: phone);
+      expect(find.text('Notifications: off.'), findsOneWidget);
+      final days = find.byKey(const Key('pref-reminders-days'));
+      await tester.ensureVisible(days);
+      await tester.enterText(days, '7');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(v.state.raw['reminders']['daysAhead'], 7);
+      await tapAndWait(
+        tester,
+        find.byKey(const Key('btn-enable-notifications')),
+      );
+      expect(phone.allowed, isTrue);
+      expect(
+        find.text(
+          'Notifications: on. Reminders arrive at 9am on each due date.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('btn-enable-notifications')), findsNothing);
     });
 
     testWidgets('change the passcode', (tester) async {

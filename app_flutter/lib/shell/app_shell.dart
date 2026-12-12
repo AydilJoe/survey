@@ -21,7 +21,9 @@ import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
 import '../entries/entry_edit_sheet.dart';
+import '../data/reminders.dart' show ensureFirstRun;
 import '../home/home_screen.dart';
+import '../home/reminder_ask_card.dart';
 import '../monthly/flow_edit_sheet.dart';
 import '../monthly/monthly_screen.dart';
 import '../monthly/pool_sheet.dart';
@@ -98,8 +100,9 @@ class _AppShellState extends State<AppShell> {
     // The save waits for the first frame: it notifies the vault's listeners,
     // which can't rebuild while this build is running.
     final before = widget.state.raw['lastOpenedMonth'];
+    final firstRun = ensureFirstRun(widget.state, _now);
     final recur = renderUpkeep(widget.state, _now);
-    final moved = before != widget.state.raw['lastOpenedMonth'];
+    final moved = firstRun || before != widget.state.raw['lastOpenedMonth'];
     final toast = recur.toast;
     if (moved || toast != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -465,6 +468,16 @@ class _AppShellState extends State<AppShell> {
             now: now,
             onAllEntries: _openAllEntries,
             onMenu: _openMenu,
+            notices: [
+              if (widget.vault?.reminders case final r?)
+                ReminderAskCard(
+                  state: widget.state,
+                  now: now,
+                  reminders: r,
+                  onChanged: _changed,
+                  say: _say,
+                ),
+            ],
           ),
           MonthlyScreen(
             state: widget.state,

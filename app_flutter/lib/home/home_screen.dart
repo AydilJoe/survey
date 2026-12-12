@@ -18,7 +18,11 @@ class HomeScreen extends StatelessWidget {
     required this.now,
     this.onAllEntries,
     this.onMenu,
+    this.notices = const [],
   });
+
+  /// Cards after Upcoming that come and go (the reminders ask).
+  final List<Widget> notices;
 
   final HomeGlance glance;
   final DateTime now;
@@ -35,6 +39,7 @@ class HomeScreen extends StatelessWidget {
         BalanceHero(glance: glance),
         TodayCard(glance: glance, onAllEntries: onAllEntries),
         UpcomingCard(glance: glance),
+        ...notices,
       ],
     );
   }
