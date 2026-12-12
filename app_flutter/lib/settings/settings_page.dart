@@ -214,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
     if (cur == null || !mounted) return;
     if (!await _v.enableBiometric(cur) && mounted) {
-      _say("Couldn't turn it on. Try again.");
+      _say(tr("Couldn't turn it on. Try again."));
     }
   }
 
@@ -229,7 +229,7 @@ class _SettingsPageState extends State<SettingsPage> {
     try {
       await csvSharer(name, _v.exportCsv(), origin);
     } catch (_) {
-      if (mounted) _say("Couldn't share the file. Try again.");
+      if (mounted) _say(tr("Couldn't share the file. Try again."));
     }
   }
 

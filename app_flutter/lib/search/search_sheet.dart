@@ -20,9 +20,9 @@ import '../i18n.dart';
 
 /// The scopes, as the web's data-search-scope pills.
 List<(String, String)> get kSearchScopes => [
-  ('all', 'All'),
-  ('entries', 'Entries'),
-  ('debts', 'Debts'),
+  ('all', tr('All')),
+  ('entries', tr('Entries')),
+  ('debts', tr('Debts')),
   ('goals', tr('Goals & pools')),
   ('app', tr('In the app')),
 ];

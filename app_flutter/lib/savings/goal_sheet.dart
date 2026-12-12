@@ -144,7 +144,7 @@ class _GoalSheetState extends State<GoalSheet> {
             Expanded(
               child: _text(
                 'current',
-                'Saved so far ($cur)',
+                '${tr('Saved so far')} ($cur)',
                 money: true,
                 hint: '0',
               ),

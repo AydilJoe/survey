@@ -142,7 +142,7 @@ class SavingsScreenState extends State<SavingsScreen> {
       children: [
         TabTitle(
           title: tr('Savings'),
-          subtitle: "Goals, wallets and what you've put away",
+          subtitle: tr("Goals, wallets and what you've put away"),
         ),
         if (cards.isNotEmpty) _savedSummary(),
         WalletsCard(

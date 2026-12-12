@@ -216,7 +216,8 @@ class _WalletsCardState extends State<WalletsCard> {
   Widget _row(DuitfulColors c, WalletRowView r) => Semantics(
     key: Key('wallet-${r.id}'),
     button: true,
-    label: '${r.name}, ${r.sub}${r.archived ? ', archived' : ''}, ${r.bal}',
+    label:
+        '${r.name}, ${r.sub}${r.archived ? ', ${tr('Archived')}' : ''}, ${r.bal}',
     excludeSemantics: true,
     child: InkWell(
       onTap: () => _open(r.id),
@@ -622,7 +623,7 @@ class _WalletSheetState extends State<WalletSheet> {
             ),
           ),
         LabelledField(
-          label: "What's in it now ($cur)",
+          label: '${tr("What's in it now (")}$cur)',
           child: TextField(
             key: const Key('wallet-opening'),
             controller: _opening,

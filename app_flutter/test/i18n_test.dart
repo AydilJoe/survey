@@ -16,20 +16,25 @@ Map<String, String> table(String code) =>
 /// Every literal passed to tr / trn / trParts in lib/, joined the way Dart
 /// joins adjacent strings.
 Set<String> literalKeys() {
-  final call = RegExp(r"\b(?:tr|trParts)\(\s*((?:'(?:[^'\\]|\\.)*'\s*)+)");
+  const lit = r"""(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""";
+  final call = RegExp(r'\b(?:tr|trParts)\(\s*((?:' + lit + r'\s*)+)');
   final plural = RegExp(
-    r"\btrn\(\s*[^,]+,\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'",
+    r'\btrn\(\s*[^,]+,\s*(' + lit + r')\s*,\s*(' + lit + r')',
   );
-  final piece = RegExp(r"'((?:[^'\\]|\\.)*)'");
-  String unescape(String s) =>
-      s.replaceAll(r"\'", "'").replaceAll(r'\n', '\n').replaceAll(r'\$', r'$');
+  final piece = RegExp(lit);
+  String unescape(String s) => s
+      .substring(1, s.length - 1)
+      .replaceAll(r"\'", "'")
+      .replaceAll(r'\"', '"')
+      .replaceAll(r'\n', '\n')
+      .replaceAll(r'\$', r'$');
   final keys = <String>{};
   for (final f in Directory('lib').listSync(recursive: true)) {
     if (f is! File || !f.path.endsWith('.dart')) continue;
     final src = f.readAsStringSync();
     for (final m in call.allMatches(src)) {
       keys.add(
-        unescape(piece.allMatches(m.group(1)!).map((p) => p.group(1)).join()),
+        piece.allMatches(m.group(1)!).map((p) => unescape(p.group(0)!)).join(),
       );
     }
     for (final m in plural.allMatches(src)) {

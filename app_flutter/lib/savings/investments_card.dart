@@ -347,7 +347,7 @@ class _HoldingTile extends StatelessWidget {
               ),
               PopupMenuButton<String>(
                 key: Key('holding-menu-${row.id}'),
-                tooltip: 'More for ${row.name}',
+                tooltip: tr('More actions for {name}', {'name': row.name}),
                 icon: moreIcon(c),
                 onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
                 itemBuilder: (_) => [

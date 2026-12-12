@@ -268,9 +268,9 @@ List<SearchFeature> get kSearchFeatures => [
 
 /// The scopes above the results.
 List<(String, String)> get kSearchScopes => [
-  ('all', 'All'),
-  ('entries', 'Entries'),
-  ('debts', 'Debts'),
+  ('all', tr('All')),
+  ('entries', tr('Entries')),
+  ('debts', tr('Debts')),
   ('goals', tr('Goals & pools')),
   ('app', tr('In the app')),
 ];
@@ -852,9 +852,9 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
         .fold(0.0, (t, x) => t + _amt(x.entry['amount']));
     final totals = [
       for (final (k, label) in [
-        ('expense', 'spent'),
+        ('expense', tr('spent')),
         ('debt', tr('paid off')),
-        ('saving', 'saved'),
+        ('saving', tr('saved')),
       ])
         if (sum(k) != 0) '${_rm(sum(k))} $label',
     ].join(' · ');
@@ -881,7 +881,11 @@ SearchView searchView(Json st, String query, String scope, DateTime now) {
         ),
     ];
     groups.add(
-      SearchGroup('Entries · ${r.entries.length}', rows, total: totals),
+      SearchGroup(
+        '${tr('Entries')} · ${r.entries.length}',
+        rows,
+        total: totals,
+      ),
     );
   }
   if (r.recurring.isNotEmpty) {

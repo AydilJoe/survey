@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:duitful/i18n.dart';
+
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'glyphs.dart';
@@ -66,7 +68,7 @@ class AddButton extends StatelessWidget {
       return TextButton.icon(
         onPressed: onPressed,
         icon: const Icon(Icons.add, size: 18),
-        label: Text(label),
+        label: Text(tr(label)),
       );
     }
     return TextButton.icon(
@@ -80,7 +82,7 @@ class AddButton extends StatelessWidget {
         textStyle: DuitfulType.label(c, size: 14, weight: FontWeight.w600),
       ),
       icon: GlyphIcon(Glyph.plus, size: 16, color: c.primary, stroke: 2.4),
-      label: Text(label),
+      label: Text(tr(label)),
     );
   }
 }

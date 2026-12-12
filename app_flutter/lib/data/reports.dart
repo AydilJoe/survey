@@ -68,16 +68,16 @@ String _shortMonth(String month) => shortMonth(int.parse(month.split('-')[1]));
 // ---------------------------------------------------------------- filters
 
 List<(String, String)> get kReportsPresets => [
-  ('today', 'Today'),
+  ('today', tr('Today')),
   ('thisWeek', tr('This week')),
   ('thisMonth', tr('This month')),
   ('lastMonth', tr('Last month')),
   ('last3Months', tr('Last 3 months')),
-  ('custom', 'Custom'),
+  ('custom', tr('Custom')),
 ];
 
 List<(String, String)> get kReportsKinds => [
-  ('expense', 'Expense'),
+  ('expense', tr('Expense')),
   ('debt', tr('Debt payment')),
   ('saving', tr('Saving deposit')),
 ];

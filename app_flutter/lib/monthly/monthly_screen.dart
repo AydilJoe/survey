@@ -149,7 +149,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
       children: [
         TabTitle(
           title: tr('Monthly'),
-          subtitle: "Money in and out, month by month",
+          subtitle: tr('Money in and out, month by month'),
         ),
         LedgerCard(
           // Soft: the month switcher is the tab's coloured card.

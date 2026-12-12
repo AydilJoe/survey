@@ -512,7 +512,7 @@ class _AppShellState extends State<AppShell> {
         bubbleKey: _bubbleKey,
         bubbleLabel: widget.state.tier(now).paid
             ? tr('Kira: add or ask')
-            : 'Add',
+            : tr('Add'),
       ),
     );
   }

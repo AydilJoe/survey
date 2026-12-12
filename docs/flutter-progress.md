@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 61 %**
+**Done: 65 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -38,7 +38,7 @@ final Flutter release is 2.0.0.
 | ✅ | 3 | Wallets: the card, the detail sheet, add / edit with the bank or e-wallet pick, Move money, Adjust to actual, Archive, the pickers in Money out and Income (the All entries filter, Import statement from a wallet and the bank-alert link come with their own parts below) |
 | ✅ | 3 | Settings and the rest of the ☰ menu (set / change / turn off passcode, the fingerprint switch, Export CSV through the share sheet, Import CSV, the themes, the display currency (46, each in its own country's format, display only), the Haptics switch (device-only), About, Contact, Legal, Clear all data; language, reminders, backups and the Pro card come with their own parts below) |
 | ✅ | 3 | All entries, search, Reports, monthly recap (the ☰ menu with Search / All entries / Reports / Wallets; Reports: the recap card, presets and Custom, kinds, category, the headline and its comparison, the pie, the trend, Top 5 opening the edit sheet, filters kept for the session; the Portfolio value chart comes with the investment history, the tax cards with Tax, the AI recap with AI+) |
-|    | 4 | Languages: English, Bahasa Melayu, Chinese |
+| ✅ | 4 | Languages: English, Bahasa Melayu, Chinese |
 | ✅ | 3 | Reminders (local notifications): debt due days, bills and pay days at 9am monthly (one per title and day, the newest figure, 60 at most), rescheduled after each change, never asking by itself; Settings → Reminders (days ahead, Allow notifications and its status); the day-3 Home ask with the missing due days (split, statement, tax and check-in reminders come with their own parts) |
 |    | 3 | Backups: iCloud, Google Drive |
 |    | 4 | Pro and AI+ purchases, free limits, paywall |

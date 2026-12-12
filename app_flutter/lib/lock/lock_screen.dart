@@ -123,7 +123,7 @@ class _LockScreenState extends State<LockScreen> {
     try {
       text = await csvPicker();
     } catch (_) {
-      if (mounted) setState(() => _pickError = "Couldn't open that file.");
+      if (mounted) setState(() => _pickError = tr("Couldn't open that file."));
       return;
     }
     if (text == null || !mounted) return;

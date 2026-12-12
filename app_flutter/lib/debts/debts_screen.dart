@@ -184,7 +184,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
     return PageColumn(
       key: const Key('debts-screen'),
       children: [
-        TabTitle(title: tr('Debts'), subtitle: "What you owe, and the way out"),
+        TabTitle(
+          title: tr('Debts'),
+          subtitle: tr('What you owe, and the way out'),
+        ),
         if (summary.count > 0)
           SummaryCard(
             key: const Key('debts-summary'),
