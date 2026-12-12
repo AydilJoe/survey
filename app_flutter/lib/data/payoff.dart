@@ -435,13 +435,13 @@ String portfolioVoice(List<Json> debts) {
 
 /// TERMS in script.js: interest words for conventional debts, profit words
 /// for Islamic financing, both for a mix.
-Map<String, Map<String, String>> debtTerms = {
+Map<String, Map<String, String>> get debtTerms => {
   'conventional': {
     'rateField': tr('APR (%)'),
     'rateShort': 'APR',
     'weightedRate': tr('weighted APR'),
     'totalInterest': tr('Total interest'),
-    'stallNoun': 'interest',
+    'stallNoun': tr('interest'),
     'belowRate': tr('payments below interest — debt growing'),
     'unreachable': tr(
       'Payments too low to cover interest — debt-free date unreachable.',
@@ -460,7 +460,7 @@ Map<String, Map<String, String>> debtTerms = {
   },
   'mixed': {
     'rateField': tr('Rate (%)'),
-    'rateShort': 'Rate',
+    'rateShort': tr('Rate'),
     'weightedRate': tr('weighted rate'),
     'totalInterest': tr('Total interest + profit'),
     'stallNoun': tr('interest and profit charges'),

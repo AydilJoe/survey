@@ -26,6 +26,10 @@ import '../i18n.dart';
 
 String _money(double x) => formatRm(toSen(x));
 
+/// A web line with <strong> marks, as plain text (BoldLine bolds the name).
+String _bold(String key, Map<String, Object?> vars) =>
+    trParts(key, vars).map((p) => p.$1).join();
+
 /// fmtPct: "18.00%".
 String fmtPct(double n) => '${jsToFixed(n.isFinite ? n : 0, 2)}%';
 
@@ -139,13 +143,17 @@ DueWords? dueWords(Json st, Json d, DateTime now) {
   final day = numOf(d['dueDay']).toInt();
   if (day <= 0) return null;
   if (paidThisMonth(st, '${d['id']}', monthIso(now)) > 0) {
-    return const DueWords('paid this month', 'paid');
+    return DueWords(tr('paid this month'), 'paid');
   }
   final today = now.day;
   if (day == today) return DueWords(tr('due today'), 'today');
-  if (day < today) return DueWords('was due ${dayOrdinal(day)}', 'past');
+  if (day < today) {
+    return DueWords(tr('was due {date}', {'date': dayOrdinal(day)}), 'past');
+  }
   final n = day - today;
-  if (n <= 3) return DueWords('due in $n ${n == 1 ? 'day' : 'days'}', 'soon');
+  if (n <= 3) {
+    return DueWords(trn(n, 'due in {n} day', 'due in {n} days'), 'soon');
+  }
   return DueWords(tr('due {date}', {'date': dayOrdinal(day)}), '');
 }
 
@@ -283,9 +291,12 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
           islamic: true,
           due: due,
           meta:
-              '${jsNumStr(islamicMonthsLeft(d))} of '
-              '${jsNumStr(numOf(d['tenureMonths']))} months left$dueTail',
-          metaRight: '${_money(islamicInstalment(d))}/mo',
+              tr('{a} of {b} months left', {
+                'a': jsNumStr(islamicMonthsLeft(d)),
+                'b': jsNumStr(numOf(d['tenureMonths'])),
+              }) +
+              dueTail,
+          metaRight: '${_money(islamicInstalment(d))}${tr('/mo')}',
           ibra: ibra > 0.005
               ? (
                   tr('Settle today ≈ {a}', {'a': common.balance}),
@@ -325,12 +336,14 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
           brand: brand,
           balance: common.balance,
           long: common.long,
-          badge: 'Installment',
+          badge: tr('Installment'),
           due: due,
           meta:
-              '${prog != null ? '${prog.$1} of ${prog.$2} paid' : '$left ${left == 1 ? 'month' : 'months'} left'}'
-              '$dueTail',
-          metaRight: '${_money(per)}/mo',
+              (prog != null
+                  ? tr('{a} of {b} paid', {'a': prog.$1, 'b': prog.$2})
+                  : trn(left, '{n} month left', '{n} months left')) +
+              dueTail,
+          metaRight: '${_money(per)}${tr('/mo')}',
           progress: prog,
         ),
       );
@@ -345,7 +358,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
         long: common.long,
         due: due,
         meta: '${rowRateShort(d)} ${fmtPct(numOf(d['apr']))}$dueTail',
-        metaRight: 'Min ${_money(numOf(d['minPayment']))}',
+        metaRight: tr('Min {a}', {'a': _money(numOf(d['minPayment']))}),
       ),
     );
   }
@@ -382,7 +395,7 @@ DebtsSummary debtsSummary(Json st) {
     apr: fmtPct(t.weighted),
     bannerSub: n == 0
         ? null
-        : '$n ${n == 1 ? 'debt' : 'debts'} · '
+        : '${trn(n, '{n} debt', '{n} debts')} · '
               '${portfolioTerm(debts, 'weightedRate')} ${fmtPct(t.weighted)}',
     totalInterestLabel: portfolioTerm(debts, 'totalInterest'),
   );
@@ -439,10 +452,10 @@ class PayoffView {
 }
 
 List<(String, String)> get kPayoffStrategies => [
-  ('avalanche', 'Avalanche'),
-  ('snowball', 'Snowball'),
+  ('avalanche', tr('Avalanche')),
+  ('snowball', tr('Snowball')),
   ('cfi', tr('Cash flow')),
-  ('hybrid', 'Quick win'),
+  ('hybrid', tr('Quick win')),
 ];
 
 PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
@@ -475,7 +488,9 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
   String? monthsNote;
   if (sim.infeasible) {
     monthsNote = unset.isNotEmpty
-        ? 'Finish setting up ${_and(unset)} to see your debt-free date.'
+        ? tr('Finish setting up {names} to see your debt-free date.', {
+            'names': _and(unset),
+          })
         : portfolioTerm(debts, 'unreachable');
   }
 
@@ -490,10 +505,7 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
   );
   final pool = debtTotals(debts).minSum + extra;
   final stall = pool < firstMonth
-      ? '⚠︎ Your minimums + extra (${_money(pool)}/mo) don\'t cover the '
-            'current monthly ${portfolioTerm(debts, 'stallNoun')} '
-            '(${_money(firstMonth)}/mo). Debt will grow — add more to the '
-            'extra payment.'
+      ? '⚠︎ ${tr("Your minimums + extra ({a}/mo) don't cover the current monthly {what} ({b}/mo). Debt will grow — add more to the extra payment.", {'a': _money(pool), 'what': portfolioTerm(debts, 'stallNoun'), 'b': _money(firstMonth)})}'
       : null;
 
   final target = sim.target;
@@ -504,7 +516,7 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
       (target == null && active.isNotEmpty);
   if (showTarget) {
     String rate(PayoffTarget t) =>
-        '${fmtPct(t.rate)}${t.islamic ? ' eff.' : ''}';
+        '${fmtPct(t.rate)}${t.islamic ? ' ${tr('eff.')}' : ''}';
     final targetDebt = target == null
         ? null
         : active.where((d) => '${d['id']}' == target.id).firstOrNull;
@@ -516,42 +528,54 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
       );
     } else if (targetDebt != null && debtNeedsSetup(targetDebt)) {
       targetLine = BoldLine(
-        'Finish setting up ${target.name} first: it has no monthly payment '
-        'yet.',
+        tr('Finish setting up {name} first: it has no monthly payment yet.', {
+          'name': target.name,
+        }),
         target.name,
       );
     } else if (target.extraEffect == 'full_settlement_only') {
       targetLine = BoldLine(
-        'Park extra cash in a settlement fund for ${target.name} — partial '
-        'extra payments don\'t cut its interest, so settle it in full once '
-        'saved.',
+        _bold(
+          "Park extra cash in a settlement fund for <strong>{name}</strong> — partial extra payments don't cut its interest, so settle it in full once saved.",
+          {'name': target.name},
+        ),
         target.name,
       );
     } else if (strat == 'snowball') {
       targetLine = BoldLine(
-        'Anything extra goes to ${target.name} first '
-        '(${_money(target.balance)}) — the smallest balance, for the fastest '
-        'win.',
+        _bold(
+          'Anything extra goes to <strong>{name}</strong> first ({bal}) — the smallest balance, for the fastest win.',
+          {'name': target.name, 'bal': _money(target.balance)},
+        ),
         target.name,
       );
     } else if (strat == 'cfi') {
       final score = target.cfiScore;
       targetLine = BoldLine(
-        'Anything extra goes to ${target.name} first (index '
-        '${score.isFinite ? jsToFixed(score, 1) : '—'}) — frees '
-        '${_money(target.minPayment)}/mo the fastest.',
+        _bold(
+          'Anything extra goes to <strong>{name}</strong> first (index {score}) — frees {min}/mo the fastest.',
+          {
+            'name': target.name,
+            'score': score.isFinite ? jsToFixed(score, 1) : '—',
+            'min': _money(target.minPayment),
+          },
+        ),
         target.name,
       );
     } else if (strat == 'hybrid') {
       targetLine = BoldLine(
-        'Quick-win first: extra goes to ${target.name} (${rate(target)}), '
-        'then highest rate next.',
+        _bold(
+          'Quick-win first: extra goes to <strong>{name}</strong> ({rate}), then highest rate next.',
+          {'name': target.name, 'rate': rate(target)},
+        ),
         target.name,
       );
     } else {
       targetLine = BoldLine(
-        'Anything extra goes to ${target.name} first (${rate(target)}) — the '
-        'highest rate. Everything else gets its minimum.',
+        _bold(
+          'Anything extra goes to <strong>{name}</strong> first ({rate}) — the highest rate. Everything else gets its minimum.',
+          {'name': target.name, 'rate': rate(target)},
+        ),
         target.name,
       );
     }
@@ -608,16 +632,17 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
         PayoffOrderRow(
           d.name,
           '${debtTerms[d.islamic ? 'islamic' : 'conventional']!['rateShort']} '
-          '${fmtPct(d.rate)}${d.islamic ? ' eff.' : ''}'
+          '${fmtPct(d.rate)}${d.islamic ? ' ${tr('eff.')}' : ''}'
           '${switch (d.extraEffect) {
-            'full_settlement_only' => ' · Full settlement',
-            'no_savings' => ' · No early savings',
+            'full_settlement_only' => ' · ${tr('Full settlement')}',
+            'no_savings' => ' · ${tr('No early savings')}',
             _ => '',
           }}',
           d.paidAtMonth == null || d.paidAtMonth == 0
               ? '—'
-              : '${d.settledBySinkingFund ? 'Settled' : 'Cleared'} '
-                    '${short(d.paidAtMonth!)}',
+              : d.settledBySinkingFund
+              ? tr('Settled {m}', {'m': short(d.paidAtMonth!)})
+              : tr('Cleared {m}', {'m': short(d.paidAtMonth!)}),
         ),
     ],
   );
@@ -625,7 +650,10 @@ PayoffView payoffView(Json st, DateTime now, {String? strategy}) {
 
 String _and(List<String> names) => names.length < 2
     ? names.join()
-    : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+    : tr('{a} and {b}', {
+        'a': names.sublist(0, names.length - 1).join(', '),
+        'b': names.last,
+      });
 
 /// One row of "What if I pay a lump sum?".
 class WindfallRow {
@@ -690,9 +718,10 @@ String _windfallLine(WindfallOption o) {
   }
   if (o.reason == 'no_savings') {
     return o.clearedNow && o.freedMonthly > 0
-        ? 'No interest saved · clears it and frees '
-              '${_money(o.freedMonthly)}/mo.'
-        : 'No interest to save — better used elsewhere.';
+        ? tr('No interest saved · clears it and frees {a}/mo.', {
+            'a': _money(o.freedMonthly),
+          })
+        : tr('No interest to save — better used elsewhere.');
   }
   final bits = <String>[
     if (o.netSaved > 0) tr('Saves {a}', {'a': _money(o.netSaved)}),

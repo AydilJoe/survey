@@ -203,7 +203,10 @@ class InvestmentsCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(tr(name), style: DuitfulType.body(c, size: 14)),
+                      child: Text(
+                        tr(name),
+                        style: DuitfulType.body(c, size: 14),
+                      ),
                     ),
                     Text(count, style: DuitfulType.label(c, size: 12.5)),
                     const SizedBox(width: 10),

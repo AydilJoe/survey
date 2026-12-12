@@ -97,7 +97,9 @@ class _VaultGateState extends State<VaultGate> {
           content: Text(
             ok
                 ? tr(
-                    'Fingerprint unlock is on. Turn it off anytime in Settings → Security.',
+                    tr(
+                      'Fingerprint unlock is on. Turn it off anytime in Settings → Security.',
+                    ),
                   )
                 : tr(
                     'Couldn\'t enable it — you can try again in Settings → Security.',

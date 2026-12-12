@@ -61,18 +61,18 @@ Future<String?> pickCsvWithSelector() async {
 List<String> restoredStats(DuitfulState s) {
   int n(String k) => s.raw[k] is List ? (s.raw[k] as List).length : 0;
   String count(int v, String one, String many) =>
-      '${_group(v)} ${v == 1 ? one : many}';
+      trn(v, one, many, {'n': _group(v)});
   final entries = n('dailyExpenses');
   final monthly = n('income') + n('expenses');
   final debts = n('debts');
   final goals = n('savings');
   final out = [
-    if (entries > 0) count(entries, 'entry', 'entries'),
-    if (monthly > 0) count(monthly, 'monthly item', 'monthly items'),
-    if (debts > 0) count(debts, 'debt', 'debts'),
-    if (goals > 0) count(goals, 'savings goal', 'savings goals'),
+    if (entries > 0) count(entries, '{n} entry', '{n} entries'),
+    if (monthly > 0) count(monthly, '{n} monthly item', '{n} monthly items'),
+    if (debts > 0) count(debts, '{n} debt', '{n} debts'),
+    if (goals > 0) count(goals, '{n} savings goal', '{n} savings goals'),
   ];
-  return out.isEmpty ? const ['Your settings'] : out.take(3).toList();
+  return out.isEmpty ? [tr('Your settings')] : out.take(3).toList();
 }
 
 String restoredFrom(String from) => switch (from) {
@@ -85,9 +85,9 @@ String get kLegacyCardsNote => tr(
   'This file is from an older version of Duitful, which didn\'t save which spends went on a credit card, so they count as cash here. If you charged spends to a card, update Duitful where you made this file, export again and import the new file.',
 );
 
-const kNoPasscodeYet =
-    'It opens without a passcode for now: anyone holding this phone can see '
-    'it.';
+String get kNoPasscodeYet => tr(
+  'It opens without a passcode for now: anyone holding this phone can see it.',
+);
 
 String _group(int v) {
   final s = v.toString();

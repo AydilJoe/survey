@@ -47,7 +47,7 @@ class AprPreset {
 String get kAprPrompt => tr('Pick a typical Malaysian rate…');
 List<(String, List<AprPreset>)> get kAprPresets => <(String, List<AprPreset>)>[
   (
-    'Credit card — BNM tiers it by your payment record',
+    tr('Credit card — BNM tiers it by your payment record'),
     [
       AprPreset('15', tr('15% — paid on time all 12 of the last 12 months')),
       AprPreset('17', tr('17% — paid on time 10 of the last 12')),
@@ -55,7 +55,7 @@ List<(String, List<AprPreset>)> get kAprPresets => <(String, List<AprPreset>)>[
     ],
   ),
   (
-    'Loans',
+    tr('Loans'),
     [
       AprPreset('4.3', tr('4.3% — housing loan (SBR 2.75% plus spread)')),
       AprPreset(
@@ -210,7 +210,7 @@ class DebtDraft {
   String lockInPenaltyPct;
 }
 
-const _tooLarge = 'That’s too large. Up to 100,000,000.';
+String get _tooLarge => tr('That’s too large. Up to 100,000,000.');
 
 /// Field → what's wrong with it; empty when the draft can be saved.
 /// [editing]: an edit may set a balance or months left of 0 (paid off).
@@ -231,80 +231,80 @@ Map<String, String> debtDraftErrors(DebtDraft f, {bool editing = false}) {
     if (!v.isFinite || v.round() < min) {
       e[key] = missing;
     } else if (v.round() > max) {
-      e[key] = 'Up to $max months.';
+      e[key] = tr('Up to {n} months.', {'n': max});
     }
   }
 
-  if (f.name.trim().isEmpty) e['name'] = 'Enter a name.';
+  if (f.name.trim().isEmpty) e['name'] = tr('Enter a name.');
   switch (f.kind) {
     case DebtKind.standard:
-      money('balance', f.balance, 'Enter the balance.');
+      money('balance', f.balance, tr('Enter the balance.'));
       final apr = num(f.apr);
-      if (!apr.isFinite || apr < 0) e['apr'] = 'Enter a rate, or 0.';
+      if (!apr.isFinite || apr < 0) e['apr'] = tr('Enter a rate, or 0.');
       money(
         'minPayment',
         f.minPayment,
-        'Enter an amount, or 0.',
+        tr('Enter an amount, or 0.'),
         needed: false,
       );
     case DebtKind.installment:
       final i = num(f.installment);
       if (!i.isFinite || i <= 0) {
-        e['installment'] = 'Enter the monthly amount.';
+        e['installment'] = tr('Enter the monthly amount.');
       } else if (i > kMaxAmount) {
         e['installment'] = _tooLarge;
       }
       months(
         'monthsLeft',
         f.monthsLeft,
-        'Enter the months left.',
+        tr('Enter the months left.'),
         120,
         min: editing ? 0 : 1,
       );
       if (f.termMonths.trim().isNotEmpty) {
         final t = num(f.termMonths);
         if (t.isFinite && t.round() > 120) {
-          e['termMonths'] = 'Up to 120 months.';
+          e['termMonths'] = tr('Up to {n} months.', {'n': 120});
         }
       }
     case DebtKind.islamic:
       final p = num(f.principal);
       if (!p.isFinite || p <= 0) {
-        e['principal'] = 'Enter the financed amount.';
+        e['principal'] = tr('Enter the financed amount.');
       } else if (p > kMaxAmount) {
         e['principal'] = _tooLarge;
       }
       money(
         'totalProfit',
         f.totalProfit,
-        'Enter the profit, or 0.',
+        tr('Enter the profit, or 0.'),
         needed: false,
       );
       months(
         'tenureMonths',
         f.tenureMonths,
-        'Enter the tenure in months.',
+        tr('Enter the tenure in months.'),
         480,
       );
       if (f.monthsPaid.trim().isNotEmpty) {
         months(
           'monthsPaid',
           f.monthsPaid,
-          'Enter the months paid.',
+          tr('Enter the months paid.'),
           480,
           min: 0,
         );
       }
   }
   if (f.dueDay.trim().isNotEmpty && parseDueDay(f.dueDay) == null) {
-    e['dueDay'] = 'Pick a day from 1 to 31.';
+    e['dueDay'] = tr('Pick a day from 1 to 31.');
   }
   if (f.lockInPenaltyPct.trim().isNotEmpty) {
     final p = num(f.lockInPenaltyPct);
     if (!p.isFinite || p < 0) {
-      e['lockInPenaltyPct'] = 'Enter a percentage, or leave it empty.';
+      e['lockInPenaltyPct'] = tr('Enter a percentage, or leave it empty.');
     } else if (p > 20) {
-      e['lockInPenaltyPct'] = 'Up to 20%.';
+      e['lockInPenaltyPct'] = tr('Up to {n}%.', {'n': 20});
     }
   }
   return e;
@@ -331,10 +331,15 @@ String? islamicPreview(DebtDraft f) {
   final p = draft['principal'] as double;
   if (p <= 0 || (draft['tenureMonths'] as double) <= 0) return null;
   final total = p + (draft['totalProfit'] as double);
-  return 'Instalment ${formatRm(toSen(islamicInstalment(draft)))}/mo · '
-      'total payable ${formatRm(toSen(total))} · effective rate ≈ '
-      '${jsToFixed(effectiveProfitRate(draft), 2)}% p.a. (comparable to a '
-      'conventional APR).';
+  return tr(
+    'Instalment {a}/mo · total payable {b} · effective rate ≈ {r} p.a. '
+    '(comparable to a conventional APR).',
+    {
+      'a': formatRm(toSen(islamicInstalment(draft))),
+      'b': formatRm(toSen(total)),
+      'r': '${jsToFixed(effectiveProfitRate(draft), 2)}%',
+    },
+  );
 }
 
 Json _extraFields(DebtDraft f) {
@@ -415,11 +420,16 @@ String? debtGate(Json st, DebtKind kind, {required bool pro}) {
   if (pro || kind == DebtKind.islamic) return null;
   if (kind == DebtKind.installment &&
       installmentCount(st) >= kFreeInstallmentLimit) {
-    return 'Free tracks 1 pay-later plan. Pro tracks every Atome, SPayLater '
-        'and Grab PayLater plan.';
+    return tr(
+      'Free tracks {n} pay-later plan. Pro tracks every Atome, SPayLater '
+      'and Grab PayLater plan.',
+      {'n': kFreeInstallmentLimit},
+    );
   }
   if (countedDebts(st) >= kFreeDebtLimit) {
-    return 'Free tracks 3 debts. Pro tracks every one.';
+    return tr('Free tracks {n} debts. Pro tracks every one.', {
+      'n': kFreeDebtLimit,
+    });
   }
   return null;
 }
@@ -434,8 +444,8 @@ String? debtsFreeCount(Json st, {required bool pro}) {
       'l': kFreeDebtLimit,
     });
   }
-  return '$used of $kFreeDebtLimit free debts used · Islamic financing '
-      "doesn't count";
+  return '${tr('{u} of {l} free debts used', {'u': used, 'l': kFreeDebtLimit})}'
+      ' · ${tr("Islamic financing doesn't count")}';
 }
 
 // ------------------------------------------------------------ add / edit
@@ -596,9 +606,8 @@ DebtSave editDebt(Json st, String id, DebtDraft f) {
   return DebtSaved(id, null);
 }
 
-const _termHint =
-    " Set total months to show progress — how many payments you've already "
-    "made can't be worked out from the balance alone.";
+String get _termHint =>
+    ' ${tr("Set total months to show progress — how many payments you've already made can't be worked out from the balance alone.")}';
 
 /// What the edit sheet says under the figures (the web's hints).
 String? debtEditHint(Json d) => switch (DebtKind.of(d)) {
@@ -606,8 +615,11 @@ String? debtEditHint(Json d) => switch (DebtKind.of(d)) {
     'Fixed profit, no compounding. Balance shown is outstanding principal — settling today costs that, with the unearned profit rebated as ibra\'.',
   ),
   DebtKind.installment =>
-    'Interest-free installment (Atome / SPayLater style). Balance = monthly × '
-        'months left.${numOf(d['termMonths']) >= 1 ? '' : _termHint}',
+    tr(
+          'Interest-free installment (Atome / SPayLater style). '
+          'Balance = monthly × months left.',
+        ) +
+        (numOf(d['termMonths']) >= 1 ? '' : _termHint),
   DebtKind.standard => null,
 };
 
@@ -630,7 +642,7 @@ DebtDeleted? deleteDebt(Json st, String id) {
   final i = list.indexWhere((d) => d is Map && d['id'] == id);
   if (i < 0) return null;
   final d = (list.removeAt(i) as Map).cast<String, Object?>();
-  return DebtDeleted('Deleted ${jsString(d['name'])}', i, d);
+  return DebtDeleted(tr('Deleted {name}', {'name': jsString(d['name'])}), i, d);
 }
 
 // ------------------------------------------------------------ paid off
@@ -671,7 +683,7 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
   ];
   final names = [
     for (final d in cleared)
-      jsString(d['name']).isEmpty ? 'A debt' : jsString(d['name']),
+      jsString(d['name']).isEmpty ? tr('A debt') : jsString(d['name']),
   ];
   final title = cleared.length == 1
       ? tr('{name} is paid off.', {'name': names.first})
@@ -696,11 +708,15 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
   if (left.isEmpty) {
     return PaidOffView(
       title: tr('Debt-free.'),
-      sub:
-          '${title.substring(0, title.length - 1)}. '
-          '${cleared.length == 1 ? 'That was the last one.' : 'Those were the last ones.'}',
+      sub: cleared.length == 1
+          ? tr('{name} is paid off. That was the last one.', {
+              'name': names.first,
+            })
+          : tr('{n} debts paid off. Those were the last ones.', {
+              'n': cleared.length,
+            }),
       stats: stats.take(3).toList(),
-      done: 'Celebrate',
+      done: tr('Celebrate'),
       debtFree: true,
     );
   }
@@ -710,7 +726,10 @@ PaidOffView paidOffView(Json st, List<Json> cleared) {
   }).first;
   return PaidOffView(
     title: title,
-    sub: '${left.length} to go. Next up: ${jsString(next['name'])}.',
+    sub: tr('{n} to go. Next up: {name}.', {
+      'n': left.length,
+      'name': jsString(next['name']),
+    }),
     stats: stats.take(3).toList(),
     done: tr('Keep going'),
     debtFree: false,
