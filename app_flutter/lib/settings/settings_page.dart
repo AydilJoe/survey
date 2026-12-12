@@ -17,6 +17,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../backup/cloud_card.dart' show CloudBackupCard;
+import '../pro/ai_plus_sheet.dart' show AiPlusCard, aiHub;
 import '../pro/paywall_sheet.dart' show ProCard, proHub;
 import '../add/sheet_parts.dart' show ChoiceField, FieldLabel, fieldBox;
 import '../data/money_out.dart' show Choice;
@@ -312,6 +313,7 @@ class _SettingsPageState extends State<SettingsPage> {
           title: tr('Settings'),
           children: [
             if (proHub case final pro?) ProCard(pro: pro, now: widget.now),
+            if (aiHub case final ai?) AiPlusCard(ai: ai, now: widget.now),
             LedgerCard(
               key: const Key('settings-security'),
               child: Column(

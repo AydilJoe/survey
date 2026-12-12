@@ -11,6 +11,8 @@ import 'backup/drive_transport.dart';
 import 'backup/google_drive_auth.dart';
 import 'backup/icloud_transport.dart';
 import 'data/biometric.dart';
+import 'pro/ai_plus.dart' show AiPlusApi, AiPlusController;
+import 'pro/ai_plus_sheet.dart' show aiHub;
 import 'pro/paywall_sheet.dart' show proHub;
 import 'pro/pro_store.dart';
 import 'data/legacy.dart';
@@ -59,10 +61,15 @@ Future<void> main() async {
     );
     vault.cloud = cloud;
     unawaited(cloud.start());
-    proHub = ProController(
+    final iap = InAppProStore();
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final pro = proHub = ProController(vault: vault, store: iap, ios: ios);
+    aiHub = AiPlusController(
       vault: vault,
-      store: InAppProStore(),
-      ios: defaultTargetPlatform == TargetPlatform.iOS,
+      store: iap,
+      api: AiPlusApi(),
+      ios: ios,
+      account: pro.account,
     );
   }
   unawaited(vault.boot().then((_) => moveReceipts(mover)));

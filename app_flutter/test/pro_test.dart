@@ -68,6 +68,12 @@ class FakeStore implements ProStore {
 
   @override
   Future<void> finish(StorePurchase p) async => finished.add(p.id);
+
+  @override
+  Future<List<StoreOffer>> offers(Set<String> skus) async => const [];
+
+  @override
+  Future<bool> buyOffer(StoreOffer offer, {String? account}) async => false;
 }
 
 String _jws(Map<String, Object?> payload) =>

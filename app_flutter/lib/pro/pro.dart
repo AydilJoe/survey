@@ -196,6 +196,7 @@ class StorePurchase {
     this.jws = '',
     this.token = '',
     this.restored = false,
+    this.acknowledged = false,
     this.failed = false,
     this.cancelled = false,
     this.message,
@@ -216,6 +217,9 @@ class StorePurchase {
 
   /// Re-reported by the store (Restore, or an entitlement at launch).
   final bool restored;
+
+  /// Play has already acknowledged it (never set on the iPhone).
+  final bool acknowledged;
 }
 
 /// iapJwsPayload: the signed transaction's payload, read (not verified).

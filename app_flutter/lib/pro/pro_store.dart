@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../data/vault.dart';
 import '../i18n.dart';
@@ -28,6 +29,30 @@ abstract class ProStore {
 
   /// Mark a transaction finished.
   Future<void> finish(StorePurchase p);
+
+  /// Subscription prices: one per Play base plan / offer, one per iPhone
+  /// product.
+  Future<List<StoreOffer>> offers(Set<String> skus);
+  Future<bool> buyOffer(StoreOffer offer, {String? account});
+}
+
+/// A subscription the store sells: Play's base plan (`monthly`, `yearly`)
+/// and offer (`pro-monthly` for Pro owners), or an iPhone product.
+class StoreOffer {
+  const StoreOffer({
+    required this.sku,
+    required this.price,
+    this.basePlan = '',
+    this.offerId = '',
+    this.handle,
+  });
+  final String sku;
+  final String price;
+  final String basePlan;
+  final String offerId;
+
+  /// The plugin's own product object, to buy with.
+  final Object? handle;
 }
 
 /// How a "Unlock Pro" tap ended.
@@ -80,6 +105,9 @@ class InAppProStore implements ProStore {
                 ? d.verificationData.serverVerificationData
                 : '',
             restored: d.status == PurchaseStatus.restored,
+            acknowledged:
+                d is GooglePlayPurchaseDetails &&
+                d.billingClientPurchase.isAcknowledged,
           ),
         );
       }
@@ -131,6 +159,51 @@ class InAppProStore implements ProStore {
   Future<void> finish(StorePurchase p) async {
     final d = _pending.remove(p.id);
     if (d != null && d.pendingCompletePurchase) await _iap.completePurchase(d);
+  }
+
+  @override
+  Future<List<StoreOffer>> offers(Set<String> skus) async {
+    _listen();
+    if (!await _iap.isAvailable()) return const [];
+    final r = await _iap.queryProductDetails(skus);
+    final out = <StoreOffer>[];
+    for (final p in r.productDetails) {
+      var base = '', offer = '', price = p.price;
+      if (p is GooglePlayProductDetails && p.subscriptionIndex != null) {
+        final o = p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
+        base = o.basePlanId;
+        offer = o.offerId ?? '';
+        // The first paid phase, not a free-trial phase.
+        for (final ph in o.pricingPhases) {
+          if (ph.priceAmountMicros > 0) {
+            price = ph.formattedPrice;
+            break;
+          }
+        }
+      }
+      out.add(
+        StoreOffer(sku: p.id, price: price, basePlan: base, offerId: offer, handle: p),
+      );
+    }
+    return out;
+  }
+
+  @override
+  Future<bool> buyOffer(StoreOffer offer, {String? account}) {
+    _listen();
+    final p = offer.handle;
+    if (p is! ProductDetails) return Future.value(false);
+    final param = p is GooglePlayProductDetails
+        ? GooglePlayPurchaseParam(
+            productDetails: p,
+            applicationUserName: account,
+            offerToken: p.subscriptionIndex == null
+                ? null
+                : p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!]
+                      .offerIdToken,
+          )
+        : PurchaseParam(productDetails: p, applicationUserName: account);
+    return _iap.buyNonConsumable(purchaseParam: param);
   }
 }
 
@@ -198,7 +271,7 @@ class ProController extends ChangeNotifier {
         '${h.substring(16, 20)}-${h.substring(20)}';
   }
 
-  String _account() {
+  String account() {
     final had = vault.state.raw['purchaseId'];
     final id = purchaseIdEnsure(vault.state.raw, _newId);
     if (had != id) vault.save();
@@ -216,7 +289,7 @@ class ProController extends ChangeNotifier {
     _pendingSku = sku;
     bool started;
     try {
-      started = await store.buy(sku, account: _account());
+      started = await store.buy(sku, account: account());
     } catch (e) {
       started = false;
     }
@@ -262,7 +335,7 @@ class ProController extends ChangeNotifier {
   Future<void> restore() async {
     _restoring = true;
     try {
-      await store.restore(account: _account());
+      await store.restore(account: account());
       // The store reports on the stream; give it a moment.
       await Future<void>.delayed(const Duration(milliseconds: 600));
     } finally {
