@@ -111,6 +111,24 @@ every screen in all four themes.
    glow, press scale 0.97. Jelly and Kira motion stay behind reduced
    motion.
 
+4. **Friendly, not business.** Soft themes, by screen:
+   - Home greets by name ("Good morning, Aina") from the name asked at
+     setup, else the plain greeting.
+   - Bottom bar: icons only, the + floats in a round notch without
+     touching the bar; long press shows the tab's name.
+   - Each tab opens with a big title and a short line under it; Debts and
+     Savings open with a coloured summary card (total debt, saved in
+     goals).
+   - Rows sit in filled pebbles with a coloured letter badge; card and
+     menu headings get a round glyph badge.
+   - Buttons are pills: green for the main action, a quiet filled pill
+     for the rest, a red wash for danger; no outlines. Chips are pills,
+     the picked one in the green wash; theme chips show two swatch dots.
+   - Sheets: r-lg corners, a grab handle, a 22px title and a round ✕.
+     Fields are filled boxes with no outline until focused (green ring).
+   - Every icon is a Duitful glyph (back, close, check, search, chevrons,
+     lock, ⋯); Classic keeps the Material icons.
+
 The redesign started at 55%; every screen built from here follows it.
 
 ## Order of the pass

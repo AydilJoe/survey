@@ -134,6 +134,25 @@ ThemeData buildDuitfulTheme(Brightness brightness, {DuitfulColors? colors}) {
       contentTextStyle: DuitfulType.body(c, size: 15.2).copyWith(color: c.bg),
       shape: const RoundedRectangleBorder(borderRadius: DuitfulRadii.mdAll),
     ),
+    // Soft themes: filled, rounded fields with no outline until focused.
+    inputDecorationTheme: c.classic
+        ? null
+        : InputDecorationThemeData(
+            filled: true,
+            fillColor: c.bg,
+            border: const OutlineInputBorder(
+              borderRadius: DuitfulRadii.mdAll,
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: const OutlineInputBorder(
+              borderRadius: DuitfulRadii.mdAll,
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: DuitfulRadii.mdAll,
+              borderSide: BorderSide(color: c.primary, width: 2),
+            ),
+          ),
     // Soft themes: round pills, no outline; the picked one takes the
     // green wash. Classic keeps Material's chips.
     chipTheme: c.classic

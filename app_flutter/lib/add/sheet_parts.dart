@@ -47,17 +47,34 @@ class SheetFrame extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 460),
         margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: DuitfulRadii.mdAll,
-          border: Border.all(color: c.line, width: hairline),
-        ),
+        decoration: c.classic
+            ? BoxDecoration(
+                color: c.card,
+                borderRadius: DuitfulRadii.mdAll,
+                border: Border.all(color: c.line, width: hairline),
+              )
+            : BoxDecoration(color: c.card, borderRadius: DuitfulRadii.lgAll),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: c.classic
+              ? const EdgeInsets.all(16)
+              : const EdgeInsets.fromLTRB(20, 10, 16, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Soft themes: a grab handle, so it reads as a sheet.
+              if (!c.classic)
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 5,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: c.line,
+                      borderRadius: DuitfulRadii.pillAll,
+                    ),
+                  ),
+                ),
               Row(
                 children: [
                   Expanded(
@@ -65,8 +82,11 @@ class SheetFrame extends StatelessWidget {
                       header: true,
                       child: Text(
                         title,
-                        style: DuitfulType.title(c)
-                            .copyWith(fontSize: 17.6, color: titleColor),
+                        style: DuitfulType.title(c).copyWith(
+                          fontSize: c.classic ? 17.6 : 22,
+                          letterSpacing: c.classic ? null : -0.4,
+                          color: titleColor,
+                        ),
                       ),
                     ),
                   ),
@@ -82,10 +102,21 @@ class SheetFrame extends StatelessWidget {
                         width: 44,
                         height: 44,
                         child: Center(
-                          child: GlyphIcon(
-                            Glyph.close,
-                            size: 20,
-                            color: c.ink2,
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: c.classic
+                                ? null
+                                : BoxDecoration(
+                                    color: c.bg,
+                                    shape: BoxShape.circle,
+                                  ),
+                            child: GlyphIcon(
+                              Glyph.close,
+                              size: c.classic ? 20 : 16,
+                              color: c.ink2,
+                              stroke: c.classic ? 1.8 : 2.2,
+                            ),
                           ),
                         ),
                       ),
@@ -152,17 +183,25 @@ InputDecoration fieldBox(DuitfulColors c, {String? hint, String? error}) =>
       filled: true,
       fillColor: c.bg,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      // Soft themes: a filled, rounder box with no outline until focused.
       border: OutlineInputBorder(
-        borderRadius: DuitfulRadii.smAll,
-        borderSide: BorderSide(color: c.line, width: hairline),
+        borderRadius: c.classic ? DuitfulRadii.smAll : DuitfulRadii.mdAll,
+        borderSide: c.classic
+            ? BorderSide(color: c.line, width: hairline)
+            : BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: DuitfulRadii.smAll,
-        borderSide: BorderSide(color: c.line, width: hairline),
+        borderRadius: c.classic ? DuitfulRadii.smAll : DuitfulRadii.mdAll,
+        borderSide: c.classic
+            ? BorderSide(color: c.line, width: hairline)
+            : BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: DuitfulRadii.smAll,
-        borderSide: BorderSide(color: c.brandInk, width: 2),
+        borderRadius: c.classic ? DuitfulRadii.smAll : DuitfulRadii.mdAll,
+        borderSide: BorderSide(
+          color: c.classic ? c.brandInk : c.primary,
+          width: 2,
+        ),
       ),
     );
 
