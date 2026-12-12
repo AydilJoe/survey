@@ -266,11 +266,18 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
         : !z.liable
         ? tr('{a} below nisab — nothing owed.', {'a': _rm(z.nisab - z.net)})
         : paid != null
-        ? 'Paid ${_rm(paid.amount)} on ${zakatIsoDay(paid.date)}. The next '
-              'is due when this haul completes in '
-              '${_days(z.haul!.daysLeft)}.'
+        ? trn(
+            z.haul!.daysLeft,
+            'Paid {a} on {date}. The next is due when this haul completes in {n} day.',
+            'Paid {a} on {date}. The next is due when this haul completes in {n} days.',
+            {'a': _rm(paid.amount), 'date': zakatIsoDay(paid.date)},
+          )
         : z.haul != null && !z.haul!.complete
-        ? 'Payable when your haul completes in ${_days(z.haul!.daysLeft)}.'
+        ? trn(
+            z.haul!.daysLeft,
+            'Payable when your haul completes in {n} day.',
+            'Payable when your haul completes in {n} days.',
+          )
         : tr('2.5% of your zakatable wealth.'),
     fill: z.pctOfNisab / 100,
     nisabLine: z.nisab <= 0
@@ -285,14 +292,18 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
               'Tap Edit and enter today\'s gold price to work out your nisab.',
             ),
           }
-        : 'Nisab ${_rm(z.nisab)} (${switch (basis) {
-            'custom' => 'custom nisab',
-            'silver' => '$kNisabSilverG g silver',
-            _ => '$kNisabGoldG g gold',
-          }}) · your zakatable wealth ${_rm(z.net)}.',
+        : tr('Nisab {a} ({basis}) · your zakatable wealth {b}.', {
+            'a': _rm(z.nisab),
+            'basis': switch (basis) {
+              'custom' => tr('custom nisab'),
+              'silver' => tr('{g} g silver', {'g': kNisabSilverG}),
+              _ => tr('{g} g gold', {'g': kNisabGoldG}),
+            },
+            'b': _rm(z.net),
+          }),
     breakdown: [
       if (z.includeSavings) (tr('Savings goals'), _rm(z.savings)),
-      if (z.investments > 0) ('Investments', _rm(z.investments)),
+      if (z.investments > 0) (tr('Investments'), _rm(z.investments)),
       (tr('Other zakatable wealth'), _rm(z.other)),
       if (z.deductibles > 0) (tr('Immediate debts'), '− ${_rm(z.deductibles)}'),
     ],
@@ -301,17 +312,22 @@ ZakatCardView? zakatCard(Json st, DateTime now) {
         ? tr('Tap Edit and set when your haul started to track the lunar year.')
         : z.haul!.complete
         ? tr('Haul complete since {date}.', {'date': zakatDay(z.haul!.due)})
-        : 'Haul completes ${zakatDay(z.haul!.due)} — '
-              '${_days(z.haul!.daysLeft)} to go ($kHaulDays-day lunar year).',
+        : trn(
+            z.haul!.daysLeft,
+            'Haul completes {date} — {n} day to go (354-day lunar year).',
+            'Haul completes {date} — {n} days to go (354-day lunar year).',
+            {'date': zakatDay(z.haul!.due)},
+          ),
     history: [
       for (final h in history)
-        ('Paid ${zakatIsoDay(h['date'] as String)}', _rm(_d(h['amount']))),
+        (
+          tr('Paid {date}', {'date': zakatIsoDay(h['date'] as String)}),
+          _rm(_d(h['amount'])),
+        ),
     ],
     canPay: z.due > 0 && paid == null,
   );
 }
-
-String _days(int n) => n == 1 ? '1 day' : tr('{n} days', {'n': n});
 
 // ------------------------------------------------------------ changes
 
@@ -430,13 +446,13 @@ Map<String, String> zakatDraftErrors(ZakatDraft f, DateTime now) {
     if (v == null || v < 0) {
       e[key] = ask;
     } else if (v > kMaxAmount) {
-      e[key] = 'That’s too large. Up to 100,000,000.';
+      e[key] = tr('That’s too large. Up to 100,000,000.');
     }
   }
 
   // Only the nisab field on show is checked; the other two keep what
   // they had when what's typed there doesn't read.
-  const price = 'Enter a price, or leave it empty for now.';
+  final price = tr('Enter a price, or leave it empty for now.');
   switch (f.basis) {
     case 'silver':
       money('silverPrice', f.silverPrice, price);
@@ -444,18 +460,26 @@ Map<String, String> zakatDraftErrors(ZakatDraft f, DateTime now) {
       money(
         'customNisab',
         f.customNisab,
-        'Enter an amount, or leave it empty.',
+        tr('Enter an amount, or leave it empty.'),
       );
     default:
       money('goldPrice', f.goldPrice, price);
   }
-  money('otherAssets', f.otherAssets, 'Enter an amount, or leave it empty.');
-  money('deductibles', f.deductibles, 'Enter an amount, or leave it empty.');
+  money(
+    'otherAssets',
+    f.otherAssets,
+    tr('Enter an amount, or leave it empty.'),
+  );
+  money(
+    'deductibles',
+    f.deductibles,
+    tr('Enter an amount, or leave it empty.'),
+  );
   if (f.haulStart.isNotEmpty) {
     if (!isIsoDay(f.haulStart)) {
-      e['haulStart'] = 'Pick a day.';
+      e['haulStart'] = tr('Pick a day.');
     } else if (f.haulStart.compareTo(dayIso(now)) > 0) {
-      e['haulStart'] = 'Pick a day up to today.';
+      e['haulStart'] = tr('Pick a day up to today.');
     }
   }
   return e;

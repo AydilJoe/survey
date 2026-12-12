@@ -78,7 +78,7 @@ class BalanceHero extends StatelessWidget {
                     Expanded(
                       child: Text(
                         c.classic
-                            ? 'BALANCE LEFT THIS MONTH'
+                            ? tr('Balance left this month').toUpperCase()
                             : tr('Balance left this month'),
                         style: c.classic
                             ? DuitfulType.label(
@@ -190,7 +190,7 @@ class BalanceFigure extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: 'Balance left this month ${formatRm(sen)}',
+      label: '${tr('Balance left this month')} ${formatRm(sen)}',
       excludeSemantics: true,
       child: Text.rich(
         key: const Key('hero-balance'),
@@ -251,10 +251,10 @@ class _SpendBar extends StatelessWidget {
     final pct = (share * 100).round();
     return Semantics(
       label: !income
-          ? '$pct% of the month gone'
+          ? tr('{p}% of the month gone', {'p': pct})
           : over
-          ? 'Over budget, $pct% of income spent'
-          : '$pct% of income spent',
+          ? tr('Over budget, {p}% of income spent', {'p': pct})
+          : tr('{p}% of income spent', {'p': pct}),
       excludeSemantics: true,
       child: Container(
         height: c.classic ? 6 : 12,
@@ -383,8 +383,11 @@ String spendLine(HomeGlance g) {
     return tr('Add income this month to see your spend-vs-budget');
   }
   final pct = (g.hero.totalOut / g.hero.income * 100).round();
-  final over = g.over ? ' · over by ${formatRm(g.outSen - g.incomeSen)}' : '';
-  return 'Spent ${formatRm(g.outSen)} of ${formatRm(g.incomeSen)} · $pct%$over';
+  final over = g.over
+      ? ' · ${tr('over by {a}', {'a': formatRm(g.outSen - g.incomeSen)})}'
+      : '';
+  return '${tr('Spent {a} of {b}', {'a': formatRm(g.outSen), 'b': formatRm(g.incomeSen)})}'
+      ' · $pct%$over';
 }
 
 /// "About RM x/day to stay on track", or "RM x over this month", with the

@@ -348,7 +348,7 @@ String get kReturnNoteOk =>
     tr('Money-weighted return since inception, annualised');
 String get kReturnNoteYoung =>
     tr('Not enough history yet — a money-weighted return needs 90+ days');
-const kReturnNoteNone = 'These figures don’t give a return to show';
+String get kReturnNoteNone => tr('These figures don’t give a return to show');
 
 class InvestCardView {
   const InvestCardView({
@@ -423,14 +423,18 @@ InvestRowView investRow(Json st, Json h, String today) {
     value: _rm(investmentValue(h)),
     meta: units
         ? [
-            '${_fmtUnits(finiteOr0(h['units']))} units × '
-                '${unitPrice(finiteOr0(h['unitPrice']))}',
-            'Cost ${_rm(finiteOr0(h['costBasis']))}',
+            tr('{u} units × {p}', {
+              'u': _fmtUnits(finiteOr0(h['units'])),
+              'p': unitPrice(finiteOr0(h['unitPrice'])),
+            }),
+            tr('Cost {a}', {'a': _rm(finiteOr0(h['costBasis']))}),
           ]
         : [
-            'Contributed ${_rm(investmentContributed(h))}',
+            tr('Contributed {a}', {'a': _rm(investmentContributed(h))}),
             if (vals.isNotEmpty)
-              'Valued ${investDay(jsString(vals.last['date']))}',
+              tr('Valued {date}', {
+                'date': investDay(jsString(vals.last['date'])),
+              }),
           ],
     ret: tr('Return {r}', {'r': fmtReturnPct(r.pct)}),
     retTone: returnTone(r.pct),
@@ -538,7 +542,7 @@ void _sortByDate(List list) {
 /// Money to 2 places (units × price leaves float dust: 1823.9999999999998).
 double _sen(double x) => (x * 100).round() / 100;
 
-const _tooLarge = 'That’s too large. Up to 100,000,000.';
+String get _tooLarge => tr('That’s too large. Up to 100,000,000.');
 
 /// The add form as typed.
 class InvestDraft {
@@ -572,16 +576,18 @@ double? _num(String s) {
 /// Field → what's wrong; empty when it can be added.
 Map<String, String> investDraftErrors(InvestDraft f) {
   final e = <String, String>{};
-  if (f.name.trim().isEmpty) e['name'] = 'Enter a name.';
+  if (f.name.trim().isEmpty) e['name'] = tr('Enter a name.');
   if (f.kind == 'units') {
     final u = _num(f.units);
-    if (u == null || u <= 0) e['units'] = 'Enter how many units, above 0.';
+    if (u == null || u <= 0) e['units'] = tr('Enter how many units, above 0.');
     final p = _num(f.unitPrice);
-    if (p == null || p <= 0) e['unitPrice'] = 'Enter the unit price, above 0.';
+    if (p == null || p <= 0) {
+      e['unitPrice'] = tr('Enter the unit price, above 0.');
+    }
     if (f.costBasis.trim().isNotEmpty) {
       final c = _num(f.costBasis);
       if (c == null || c < 0) {
-        e['costBasis'] = 'Enter what you paid, or leave it empty.';
+        e['costBasis'] = tr('Enter what you paid, or leave it empty.');
       } else if (c > kMaxAmount) {
         e['costBasis'] = _tooLarge;
       }
@@ -589,7 +595,7 @@ Map<String, String> investDraftErrors(InvestDraft f) {
   } else {
     final b = _num(f.balance);
     if (b == null || b < 0) {
-      e['balance'] = 'Enter its current value, or 0.';
+      e['balance'] = tr('Enter its current value, or 0.');
     } else if (b > kMaxAmount) {
       e['balance'] = _tooLarge;
     }
@@ -698,15 +704,17 @@ InvestAct investTopUp(Json st, String id, String typed, DateTime now) {
   if (h == null) return const InvestActRefused('');
   final amount = _num(typed);
   if (amount == null || amount == 0) {
-    return const InvestActRefused('Enter an amount (negative to withdraw).');
+    return InvestActRefused(tr('Enter an amount (negative to withdraw).'));
   }
   final value = investmentValue(h);
   // The web booked the whole withdrawal and set the value to 0, so the
   // holding read "Contributed -RM 8,500.00".
   if (amount < 0 && -amount > value + 0.005) {
-    return InvestActRefused('That’s more than it holds (${_rm(value)}).');
+    return InvestActRefused(
+      tr('That’s more than it holds ({a}).', {'a': _rm(value)}),
+    );
   }
-  if (amount > kMaxAmount) return const InvestActRefused(_tooLarge);
+  if (amount > kMaxAmount) return InvestActRefused(_tooLarge);
   final today = dayIso(now);
   final flows =
       (h['flows'] is List ? h['flows'] as List : null) ??
@@ -737,10 +745,12 @@ InvestAct investRevalue(Json st, String id, String typed, DateTime now) {
   final v = _num(typed);
   if (v == null || v < 0) {
     return InvestActRefused(
-      _units(h) ? 'Enter the unit price, or 0.' : 'Enter its value, or 0.',
+      _units(h)
+          ? tr('Enter the unit price, or 0.')
+          : tr('Enter its value, or 0.'),
     );
   }
-  if (v > kMaxAmount) return const InvestActRefused(_tooLarge);
+  if (v > kMaxAmount) return InvestActRefused(_tooLarge);
   h[_units(h) ? 'unitPrice' : 'balance'] = jsonNum(v);
   snapshotValuation(h, dayIso(now));
   return InvestActed(
@@ -766,9 +776,9 @@ InvestAct investDividend(
   if (h == null) return const InvestActRefused('');
   final amount = _num(typed);
   if (amount == null || amount <= 0) {
-    return const InvestActRefused('Enter a positive amount.');
+    return InvestActRefused(tr('Enter a positive amount.'));
   }
-  if (amount > kMaxAmount) return const InvestActRefused(_tooLarge);
+  if (amount > kMaxAmount) return InvestActRefused(_tooLarge);
   final today = dayIso(now);
   final day = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date) ? date : today;
   final divs =
@@ -840,7 +850,7 @@ class InvestEditDraft {
 
 Map<String, String> investEditErrors(InvestEditDraft f) {
   final e = <String, String>{};
-  if (f.name.trim().isEmpty) e['name'] = 'Enter a name.';
+  if (f.name.trim().isEmpty) e['name'] = tr('Enter a name.');
   void money(String key, String typed, String ask) {
     final v = _num(typed);
     if (v == null || v < 0) {
@@ -851,11 +861,11 @@ Map<String, String> investEditErrors(InvestEditDraft f) {
   }
 
   if (f.units) {
-    money('units', f.unitCount, 'Enter how many units, or 0.');
-    money('unitPrice', f.unitPrice, 'Enter the unit price, or 0.');
-    money('costBasis', f.costBasis, 'Enter what you paid in total, or 0.');
+    money('units', f.unitCount, tr('Enter how many units, or 0.'));
+    money('unitPrice', f.unitPrice, tr('Enter the unit price, or 0.'));
+    money('costBasis', f.costBasis, tr('Enter what you paid in total, or 0.'));
   } else {
-    money('balance', f.balance, 'Enter its current value, or 0.');
+    money('balance', f.balance, tr('Enter its current value, or 0.'));
   }
   return e;
 }
@@ -913,5 +923,9 @@ InvestDeleted? deleteInvestment(Json st, String id) {
   final i = list.indexWhere((h) => h is Map && h['id'] == id);
   if (i < 0) return null;
   final h = (list.removeAt(i) as Map).cast<String, Object?>();
-  return InvestDeleted('Deleted ${jsString(h['name'])}', i, h);
+  return InvestDeleted(
+    tr('Deleted {name}', {'name': jsString(h['name'])}),
+    i,
+    h,
+  );
 }

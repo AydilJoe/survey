@@ -485,9 +485,8 @@ void main() {
           'billsLeft': f.billsLeft,
         }, web);
         expect(f.title, c['title']);
-        // Typographic apostrophes; and a category that both took and rose
-        // the most is said once.
-        var want = (c['text'] as String).replaceAll("'", '’');
+        // A category that both took and rose the most is said once.
+        var want = c['text'] as String;
         final top = web['top'] as Json?, rise = web['rise'] as Json?;
         if (top != null && rise != null && top['name'] == rise['name']) {
           want = want.replaceFirstMapped(

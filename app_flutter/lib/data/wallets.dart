@@ -244,10 +244,10 @@ List<WalletFlow> walletFlows(Json st, Json w, String today) {
       final note = jsTruthy(m['note']) ? jsString(m['note']) : '';
       final label = outgoing
           ? (other != null
-                ? 'Moved to ${other['name']}'
+                ? tr('Moved to {name}', {'name': other['name']})
                 : (note.isNotEmpty ? note : tr('Moved out')))
           : (other != null
-                ? 'Moved from ${other['name']}'
+                ? tr('Moved from {name}', {'name': other['name']})
                 : (note.isNotEmpty ? note : tr('Moved in')));
       out.add(
         WalletFlow(
@@ -379,7 +379,7 @@ WalletsCardView walletsCard(Json st, DateTime now, {required bool pro}) {
       for (final w in walletsList(st))
         if (jsTruthy(w['archived'])) walletRow(st, w, today),
     ],
-    total: act.length < 2 ? null : 'Total ${formatRm(total)}',
+    total: act.length < 2 ? null : tr('Total {a}', {'a': formatRm(total)}),
     freeCount: walletFreeCount(st, pro: pro),
   );
 }
@@ -426,7 +426,7 @@ WalletDetailView? walletDetail(Json st, String id, DateTime now) {
   final flows = walletFlows(st, w, today);
   return WalletDetailView(
     title: jsString(w['name']),
-    sub: walletSubText(w) + (archived ? ' · Archived' : ''),
+    sub: walletSubText(w) + (archived ? ' · ${tr('Archived')}' : ''),
     bal: _rm(walletBalance(st, w, today)),
     actions: !archived,
     rows: [
@@ -529,12 +529,12 @@ Map<String, String> walletDraftErrors(WalletDraft f, DateTime now) {
   if (_cleanName(f.name).isEmpty) e['name'] = tr('Give the wallet a name.');
   final v = _amount(f.opening);
   if (v == null) {
-    e['opening'] = 'Enter an amount, or leave it empty.';
+    e['opening'] = tr('Enter an amount, or leave it empty.');
   } else if (v.abs() > kMaxAmount) {
-    e['opening'] = 'That’s too large. Up to 100,000,000.';
+    e['opening'] = tr('That’s too large. Up to 100,000,000.');
   }
   if (isIsoDay(f.date) && f.date.compareTo(dayIso(now)) > 0) {
-    e['date'] = 'Pick a day up to today.';
+    e['date'] = tr('Pick a day up to today.');
   }
   return e;
 }
@@ -746,11 +746,11 @@ WalletMoveResult walletMove(
   if (amount.trim().isEmpty || !(a > 0)) {
     e['amount'] = tr('Enter an amount.');
   } else if (a > kMaxAmount) {
-    e['amount'] = 'That’s too large. Up to 100,000,000.';
+    e['amount'] = tr('That’s too large. Up to 100,000,000.');
   }
   final today = dayIso(now);
   if (isIsoDay(date) && date.compareTo(today) > 0) {
-    e['date'] = 'Pick a day up to today.';
+    e['date'] = tr('Pick a day up to today.');
   }
   if (e.isNotEmpty) return WalletMoveRefused(e);
   final trimmed = note.trim();
@@ -770,13 +770,17 @@ WalletMoveResult walletMove(
       : '';
   return WalletMoved(
     m,
-    'Moved ${_rm(walletRound(a))} · not counted as spending or income$both',
+    tr('Moved {a} · not counted as spending or income', {
+          'a': _rm(walletRound(a)),
+        }) +
+        both,
   );
 }
 
 // ------------------------------------------------------------ adjust
 
-String walletAdjustTitle(Json w) => "What's in ${w['name']} now?";
+String walletAdjustTitle(Json w) =>
+    tr("What's in {name} now?", {'name': w['name']});
 
 String walletAdjustNow(Json st, Json w, DateTime now) =>
     tr('Duitful has {a}.', {'a': _rm(walletBalance(st, w, dayIso(now)))});
@@ -827,11 +831,11 @@ WalletAdjustResult walletAdjust(
   final w = walletById(st, id);
   final d = w == null ? null : _adjustDelta(st, w, typed, now);
   if (w == null || d == null) {
-    return WalletAdjustRefused("Enter what's in it now.");
+    return WalletAdjustRefused(tr("Enter what's in it now."));
   }
   final v = jsNumber(typed.trim().replaceAll('−', '-'));
   if (v.abs() > kMaxAmount) {
-    return WalletAdjustRefused('That’s too large. Up to 100,000,000.');
+    return WalletAdjustRefused(tr('That’s too large. Up to 100,000,000.'));
   }
   if (d == 0) return WalletAdjustSame();
   final m = <String, dynamic>{
@@ -856,7 +860,7 @@ class WalletMoveDeleted {
   final int _index;
 
   String get toast =>
-      _move['kind'] == 'adjust' ? 'Adjustment deleted' : 'Move deleted';
+      _move['kind'] == 'adjust' ? tr('Adjustment deleted') : tr('Move deleted');
 
   void undo(Json st) {
     final list = (st['walletMoves'] ??= <Object?>[]) as List;

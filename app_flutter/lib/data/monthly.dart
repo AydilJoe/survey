@@ -116,7 +116,7 @@ class FlowSaved extends FlowResult {
   final Json entry;
 
   /// "Expense added: Rent".
-  String get toast => 'Expense added: ${entry['name']}';
+  String get toast => tr('Expense added: {name}', {'name': entry['name']});
 }
 
 final _dayRe = RegExp(r'^\d{1,2}$');
@@ -124,18 +124,18 @@ final _monthRe = RegExp(r'^\d{4}-(0[1-9]|1[0-2])$');
 
 FlowRefused? _check(String name, String amountText, String dayText) {
   final n = name.trim();
-  if (n.isEmpty) return const FlowRefused('name', 'Give it a name.');
+  if (n.isEmpty) return FlowRefused('name', tr('Give it a name.'));
   final raw = amountText.trim();
   final amount = jsNumber(raw);
   if (raw.isEmpty || !amount.isFinite || amount < 0) {
     return FlowRefused('amount', tr('Enter an amount.'));
   }
   if (amount > kMaxAmount) {
-    return const FlowRefused('amount', 'That’s too large. Up to 100,000,000.');
+    return FlowRefused('amount', tr('That’s too large. Up to 100,000,000.'));
   }
   final d = dayText.trim();
   if (d.isNotEmpty && (!_dayRe.hasMatch(d) || parseDay(d) == null)) {
-    return const FlowRefused('day', 'A day from 1 to 31.');
+    return FlowRefused('day', tr('A day from 1 to 31.'));
   }
   return null;
 }
@@ -256,15 +256,21 @@ String? flowFxHint(Json row) {
   final date = at is String && at.isNotEmpty
       ? (at.length > 10 ? at.substring(0, 10) : at)
       : tr('entry day');
-  return 'Originally ${fx['code']} ${jsToFixed(jsNumber(fx['amount']), 2)} '
-      '@ rate ${jsToFixed(jsNumber(fx['rate']), 4)} on $date. Editing the '
-      'amount overrides the converted value but does not change the original.';
+  return tr(
+    'Originally {orig} @ rate {rate} on {date}. Editing the amount overrides '
+    'the converted value but does not change the original.',
+    {
+      'orig': '${fx['code']} ${jsToFixed(jsNumber(fx['amount']), 2)}',
+      'rate': jsToFixed(jsNumber(fx['rate']), 4),
+      'date': date,
+    },
+  );
 }
 
 /// Save the edit sheet. Its fx block is kept as it was.
 FlowResult editFlowRow(Json st, FlowKind k, String id, FlowEditForm f) {
   final it = flowRow(st, k, id);
-  if (it == null) return const FlowRefused('gone', 'That row is gone.');
+  if (it == null) return FlowRefused('gone', tr('That row is gone.'));
   final refused = _check(f.name, f.amount, f.day);
   if (refused != null) return refused;
   it['name'] = f.name.trim();
@@ -297,7 +303,7 @@ class FlowDeleted {
   final Json row;
 
   /// "Deleted Rent".
-  String get toast => 'Deleted ${row['name']}';
+  String get toast => tr('Deleted {name}', {'name': row['name']});
 
   void undo(Json st) {
     final l = _rawList(st, kind);
@@ -375,9 +381,12 @@ class FlowCopied {
   int get count => ids.length;
 
   /// "Copied 3 entries from November 2026."
-  String get toast =>
-      'Copied $count ${count == 1 ? 'entry' : 'entries'} from '
-      '${monthYearOf(from)}.';
+  String get toast => trn(
+    count,
+    'Copied {n} entry from {month}.',
+    'Copied {n} entries from {month}.',
+    {'month': monthYearOf(from)},
+  );
 
   void undo(Json st) {
     for (final k in FlowKind.values) {
@@ -424,13 +433,31 @@ class RecurResult {
   /// was copied.
   String? get toast {
     if (copied == 0) return null;
-    final n = '$copied ${copied == 1 ? 'entry' : 'entries'}';
-    if (into.length < 2) return 'Copied $n from ${monthYearOf(fromMonth!)}.';
-    final first = monthYearOf(into.first);
-    final last = monthYearOf(into.last);
+    if (into.length < 2) {
+      return trn(
+        copied,
+        'Copied {n} entry from {month}.',
+        'Copied {n} entries from {month}.',
+        {'month': monthYearOf(fromMonth!)},
+      );
+    }
+    final vars = {
+      'first': monthYearOf(into.first),
+      'last': monthYearOf(into.last),
+    };
     return into.length == 2
-        ? 'Copied $n into $first and $last.'
-        : 'Copied $n into $first to $last.';
+        ? trn(
+            copied,
+            'Copied {n} entry into {first} and {last}.',
+            'Copied {n} entries into {first} and {last}.',
+            vars,
+          )
+        : trn(
+            copied,
+            'Copied {n} entry into {first} to {last}.',
+            'Copied {n} entries into {first} to {last}.',
+            vars,
+          );
   }
 }
 
@@ -614,7 +641,10 @@ String flowAddLabel(FlowKind k, String month, DateTime now) {
   final what = k == FlowKind.income ? tr('Add income') : tr('Add expense');
   if (month == monthIso(now)) return what;
   final p = month.split('-');
-  return '$what to ${shortMonthYear(DateTime(int.parse(p[0]), int.parse(p[1])))}';
+  final m = shortMonthYear(DateTime(int.parse(p[0]), int.parse(p[1])));
+  return k == FlowKind.income
+      ? tr('Add income to {month}', {'month': m})
+      : tr('Add expense to {month}', {'month': m});
 }
 
 String flowEmpty(FlowKind k) => k == FlowKind.income
@@ -655,8 +685,8 @@ class CalDay {
 
   /// "2026-12-03, spent RM 1,500.00" / "…, no spending".
   String get semantics => amount > 0
-      ? '$date, spent ${formatRm(toSen(amount))}'
-      : '$date, no spending';
+      ? tr('{date}, spent {a}', {'date': date, 'a': formatRm(toSen(amount))})
+      : tr('{date}, no spending', {'date': date});
 }
 
 /// Math.round: halves go up (towards +∞).

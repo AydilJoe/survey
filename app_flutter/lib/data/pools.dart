@@ -205,14 +205,16 @@ PoolsCardView poolsCard(Json st, String month, DateTime now) {
         (p['monthlyLimits'] as Map)[month] != null;
     if (isOver && !system) anyOver = true;
     final lead = system
-        ? 'From your debt minimums · '
+        ? '${tr('From your debt minimums')} · '
         : ownLimit
-        ? 'Base ${_rm(finiteOr0(p['limit']))} · '
+        ? '${tr('Base {a}', {'a': _rm(finiteOr0(p['limit']))})} · '
         : '';
     final figure = limit > 0
-        ? '${_rm(usage)} of ${_rm(limit)}'
-              '${isOver ? ' (over by ${_rm(usage - limit)})' : ''}'
-        : '${_rm(usage)} spent · no limit set';
+        ? tr('{a} of {b}', {'a': _rm(usage), 'b': _rm(limit)}) +
+              (isOver
+                  ? ' (${tr('over by {a}', {'a': _rm(usage - limit)})})'
+                  : '')
+        : '${tr('{a} spent', {'a': _rm(usage)})} · ${tr('no limit set')}';
     rows.add(
       PoolRowView(
         id: id,
@@ -291,14 +293,14 @@ class PoolDraft {
   bool get moreOpen => rollover || override.trim().isNotEmpty;
 }
 
-const _tooLarge = 'That’s too large. Up to 100,000,000.';
+String get _tooLarge => tr('That’s too large. Up to 100,000,000.');
 
 /// Field → what's wrong; empty when the draft can be saved.
 Map<String, String> poolDraftErrors(Json st, PoolDraft f, {String? editId}) {
   final e = <String, String>{};
   final name = f.name.trim();
   if (name.isEmpty) {
-    e['name'] = 'Enter a name.';
+    e['name'] = tr('Enter a name.');
   } else {
     final dup = poolsOf(st)
         .where(
@@ -309,12 +311,14 @@ Map<String, String> poolDraftErrors(Json st, PoolDraft f, {String? editId}) {
         )
         .firstOrNull;
     if (dup != null) {
-      e['name'] = 'A pool named "${jsString(dup['name'])}" already exists.';
+      e['name'] = tr('A pool named "{name}" already exists.', {
+        'name': jsString(dup['name']),
+      });
     }
   }
   final limit = jsNumber(f.limit.trim());
   if (f.limit.trim().isEmpty || !limit.isFinite || limit <= 0) {
-    e['limit'] = 'Enter a limit above 0.';
+    e['limit'] = tr('Enter a limit above 0.');
   } else if (limit > kMaxAmount) {
     e['limit'] = _tooLarge;
   }
@@ -323,7 +327,7 @@ Map<String, String> poolDraftErrors(Json st, PoolDraft f, {String? editId}) {
     final v = jsNumber(ov);
     // The web ignored a 0 here and kept the old figure.
     if (!v.isFinite || v <= 0) {
-      e['override'] = 'Enter a limit above 0, or leave it empty.';
+      e['override'] = tr('Enter a limit above 0, or leave it empty.');
     } else if (v > kMaxAmount) {
       e['override'] = _tooLarge;
     }
@@ -451,7 +455,7 @@ PoolDeleted? deletePool(Json st, String id) {
   final i = list.indexWhere((p) => p is Map && p['id'] == id);
   if (i < 0 || (list[i] as Map)['system'] == 'debt') return null;
   final p = (list.removeAt(i) as Map).cast<String, Object?>();
-  return PoolDeleted('Deleted ${jsString(p['name'])}', i, p);
+  return PoolDeleted(tr('Deleted {name}', {'name': jsString(p['name'])}), i, p);
 }
 
 /// The Active switch: at most one pool is active (it's picked first for a
@@ -514,9 +518,11 @@ PoolCopy? copyPoolOverrides(Json st, String month, {required bool pro}) {
   }
   final n = todo.length;
   return PoolCopied(
-    n == 1
-        ? 'Copied 1 override from last month.'
-        : tr('Copied {n} overrides from last month.', {'n': n}),
+    trn(
+      n,
+      'Copied {n} override from last month.',
+      'Copied {n} overrides from last month.',
+    ),
     [for (final p in todo) jsString(p['id'])],
     month,
   );
@@ -540,7 +546,10 @@ PoolCopy? copyPoolOverrides(Json st, String month, {required bool pro}) {
   final limit = poolLimit(st, pool, month);
   final projected = usage + (amount.isFinite ? amount : 0);
   if (limit <= 0) {
-    return (text: '$name: ${_rm(projected)} (no limit set)', tone: null);
+    return (
+      text: '$name: ${_rm(projected)} (${tr('no limit set')})',
+      tone: null,
+    );
   }
   if (projected > limit) {
     return (
@@ -556,15 +565,14 @@ PoolCopy? copyPoolOverrides(Json st, String month, {required bool pro}) {
   if (projected / limit >= 0.8) {
     return (
       text:
-          '$name: ${_rm(projected)} of ${_rm(limit)} '
+          '$name: ${tr('{a} of {b}', {'a': _rm(projected), 'b': _rm(limit)})} '
           '(${jsToFixed(projected / limit * 100, 0)}%).',
       tone: 'yellow',
     );
   }
   return (
     text:
-        '$name: ${_rm(projected)} of ${_rm(limit)} — '
-        '${_rm(limit - projected)} left.',
+        '$name: ${tr('{a} of {b} — {c} left.', {'a': _rm(projected), 'b': _rm(limit), 'c': _rm(limit - projected)})}',
     tone: null,
   );
 }

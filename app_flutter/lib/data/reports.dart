@@ -198,8 +198,8 @@ PriorPeriod reportsPrior(ReportsFilter f, String start, String end) {
       return PriorPeriod(
         '$prev-01',
         '$prev-${_monthDays(prev).toString().padLeft(2, '0')}',
-        'the month before',
-        'the month before',
+        tr('the month before'),
+        tr('the month before'),
       );
     case 'last3Months':
       final from = shiftMonth(start.substring(0, 7), -3);
@@ -218,8 +218,8 @@ PriorPeriod reportsPrior(ReportsFilter f, String start, String end) {
       return PriorPeriod(
         _shift(priorEnd, -(days < 1 ? 0 : days - 1)),
         priorEnd,
-        'prior period',
-        'the prior period',
+        tr('prior period'),
+        tr('the prior period'),
       );
   }
 }
@@ -473,7 +473,10 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
   ReportsVs? vs;
   if (priorTotal == 0 && total > 0) {
     vs = ReportsVs(
-      'Nothing logged in ${prior.inName} ($when) to compare with.',
+      tr('Nothing logged in {period} ({when}) to compare with.', {
+        'period': prior.inName,
+        'when': when,
+      }),
     );
   } else if (priorTotal > 0 || total > 0) {
     final delta = total - priorTotal;
@@ -496,7 +499,11 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
         ? '▼'
         : '▬';
     vs = ReportsVs(
-      'vs ${prior.name} ($when): ${_rm(priorTotal)} ·',
+      tr('vs {period} ({when}): {a} ·', {
+        'period': prior.name,
+        'when': when,
+        'a': _rm(priorTotal),
+      }),
       change: '$arrow $pct',
       up: delta > 0,
       down: delta < 0,
@@ -545,14 +552,14 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
               amount: _rm(s.$2),
               value: s.$2,
               pct: '${jsToFixed(s.$2 / spent * 100, 0)}%',
-              count: s.$3 == 1 ? '1 entry' : tr('{n} entries', {'n': s.$3}),
+              count: trn(s.$3, '{n} entry', '{n} entries'),
               colour: s.$4 ? kChartColors.length - 1 : i,
             ),
         ];
   final spendTotal = slices.isEmpty
       ? ''
-      : '${_rm(spent)} spent · '
-            '${slices.length == 1 ? '1 category' : '${slices.length} categories'}';
+      : '${tr('{a} spent', {'a': _rm(spent)})} · '
+            '${trn(slices.length, '{n} category', '{n} categories')}';
 
   // Trend: a bar a day up to 62 days, else a bar a month.
   final bars = <(String, String, double)>[];
@@ -562,7 +569,7 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
       final iso = _shift(start, i);
       bars.add((iso, '${int.parse(iso.substring(8))}', dayTotals[iso] ?? 0));
     }
-    hint = 'Daily · ${days == 1 ? '1 day' : '$days days'}';
+    hint = '${tr('Daily')} · ${trn(days, '{n} day', '{n} days')}';
   } else {
     final months = <String, double>{};
     for (final e in entries) {
@@ -576,8 +583,7 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
       bars.add((cur, _shortMonth(cur), months[cur] ?? 0));
       cur = shiftMonth(cur, 1);
     }
-    hint =
-        'Monthly · ${bars.length == 1 ? '1 month' : '${bars.length} months'}';
+    hint = '${tr('Monthly')} · ${trn(bars.length, '{n} month', '{n} months')}';
   }
   var trend = <TrendBar>[];
   if (bars.any((b) => b.$3 > 0)) {
@@ -613,7 +619,8 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
       }
       if (median > 0 && peak.$3 > median * 5) {
         final at = days <= 62 ? dayTitle(peak.$1, now) : monthYearOf(peak.$1);
-        hint = '$hint · peak on $at (${_rm(peak.$3)})';
+        hint =
+            '$hint · ${tr('peak on {when} ({a})', {'when': at, 'a': _rm(peak.$3)})}';
       }
     }
   }
@@ -629,9 +636,7 @@ ReportsView reportsView(Json st, ReportsFilter filter, DateTime now) {
     count: entries.length,
     countSub: entries.isEmpty
         ? tr('nothing logged')
-        : dayTotals.length == 1
-        ? 'across 1 day'
-        : tr('across {n} days', {'n': dayTotals.length}),
+        : trn(dayTotals.length, 'across {n} day', 'across {n} days'),
     biggest: biggest == null
         ? '—'
         : '${_rm(biggest.value)} · ${dayTitle(biggest.key, now)}',
@@ -810,25 +815,52 @@ String recapText(RecapFacts f) {
   final out = <String>[
     f.full
         ? tr('You spent {a} in {month}.', {'a': _rm(f.spent), 'month': m})
-        : 'You’ve spent ${_rm(f.spent)} so far in $m.',
+        : tr("You've spent {a} so far in {month}.", {
+            'a': _rm(f.spent),
+            'month': m,
+          }),
   ];
   final prevSpent = f.prevSpent;
   if (prevSpent != null) {
     final diff = _round2(f.spent - prevSpent);
     final limit = prevSpent * _recapSame > 10 ? prevSpent * _recapSame : 10;
-    final what = f.full ? p : 'the same days of $p';
     if (diff.abs() < limit) {
-      out.add(tr('About the same as {prev}.', {'prev': what}));
+      out.add(
+        tr(
+          f.full
+              ? 'About the same as {prev}.'
+              : 'About the same as the same days of {prev}.',
+          {'prev': p},
+        ),
+      );
     } else if (diff < 0) {
-      out.add('That’s ${_rm(-diff)} less than $what.');
+      out.add(
+        tr(
+          f.full
+              ? "That's {b} less than {prev}."
+              : "That's {b} less than the same days of {prev}.",
+          {'b': _rm(-diff), 'prev': p},
+        ),
+      );
     } else {
-      out.add('That’s ${_rm(diff)} more than $what.');
+      out.add(
+        tr(
+          f.full
+              ? "That's {b} more than {prev}."
+              : "That's {b} more than the same days of {prev}.",
+          {'b': _rm(diff), 'prev': p},
+        ),
+      );
     }
   }
   final top = f.top, rise = f.rise, fall = f.fall;
   if (top != null && rise != null && rise.name == top.name) {
     out.add(
-      '${top.name} took the most: ${_rm(top.amount)}, up ${_rm(rise.delta)}.',
+      tr('{cat} took the most: {a}, up {b}.', {
+        'cat': top.name,
+        'a': _rm(top.amount),
+        'b': _rm(rise.delta),
+      }),
     );
   } else {
     if (top != null) {
@@ -857,18 +889,21 @@ String recapText(RecapFacts f) {
   }
   if (f.poolsOver.isNotEmpty) {
     out.add(
-      f.poolsOver.length == 1
-          ? tr('{names} is over its budget pool.', {'names': f.poolsOver.first})
-          : '${f.poolsOver.join(', ')} are over their budget pools.',
+      trn(
+        f.poolsOver.length,
+        '{names} is over its budget pool.',
+        '{names} are over their budget pools.',
+        {'names': f.poolsOver.join(', ')},
+      ),
     );
   }
   if (f.billsLeft > 0) {
     out.add(
-      f.billsLeft == 1
-          ? '1 recurring bill is still due this month.'
-          : tr('{n} recurring bills are still due this month.', {
-              'n': f.billsLeft,
-            }),
+      trn(
+        f.billsLeft,
+        '{n} recurring bill is still due this month.',
+        '{n} recurring bills are still due this month.',
+      ),
     );
   }
   return out.join(' ');
