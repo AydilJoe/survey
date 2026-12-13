@@ -4,6 +4,7 @@ import '../split/split_share_sheet.dart';
 import '../split/split_sheet.dart';
 import '../split/split_cards.dart' show splitHandleDeepLink, splitPickSend;
 import '../split/split_links.dart';
+import '../split/rs_home_card.dart';
 
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../haptics.dart';
@@ -547,6 +548,12 @@ class _AppShellState extends State<AppShell> {
             onAllEntries: _openAllEntries,
             onMenu: _openMenu,
             notices: [
+              RsHomeCard(
+                state: widget.state,
+                now: now,
+                onChanged: _changed,
+                say: _say,
+              ),
               if (widget.vault?.reminders case final r?)
                 ReminderAskCard(
                   state: widget.state,

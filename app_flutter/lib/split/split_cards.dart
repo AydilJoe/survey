@@ -21,7 +21,9 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'split_compose.dart' show SplitMode, SplitSaved;
 import 'split_core.dart';
+import 'rs_sheet.dart';
 import 'split_pick.dart';
+import 'split_recurring.dart';
 import 'split_relay.dart';
 import 'split_share_sheet.dart';
 import 'split_sheet.dart';
@@ -339,6 +341,10 @@ class _SplitSectionState extends State<SplitSection> {
           _oweCard(c, b, incoming, t),
           const SizedBox(height: 12),
         ],
+        if (RsBook(b).list.isNotEmpty) ...[
+          _rsCard(c, RsBook(b)),
+          const SizedBox(height: 12),
+        ],
         LedgerCard(
           key: const Key('split-start-card'),
           child: Column(
@@ -364,6 +370,13 @@ class _SplitSectionState extends State<SplitSection> {
                 label: tr('Add a request I received'),
                 look: ButtonLook.ghost,
                 onPressed: _ingest,
+              ),
+              const SizedBox(height: 8),
+              DuitfulButton(
+                key: const Key('rs-new'),
+                label: tr('Every month (rent, bills)'),
+                look: ButtonLook.ghost,
+                onPressed: () => _rsOpen(''),
               ),
             ],
           ),
@@ -446,6 +459,240 @@ class _SplitSectionState extends State<SplitSection> {
         ],
       ),
     );
+  }
+
+  Future<void> _rsOpen(String id) async {
+    final toast = await showRsSheet(
+      context,
+      state: widget.state,
+      now: widget.now,
+      id: id,
+    );
+    if (!mounted) return;
+    _changed();
+    if (toast != null) widget.say(toast);
+  }
+
+  /// The Recurring splits card (#rs-card): each one's status line, its
+  /// who-paid grid and its actions.
+  Widget _rsCard(DuitfulColors c, RsBook r) {
+    final all = [...r.list]
+      ..sort((a, b) {
+        final e = (r.ended(a) ? 1 : 0) - (r.ended(b) ? 1 : 0);
+        return e != 0
+            ? e
+            : finiteOr0(a['createdAt']).compareTo(finiteOr0(b['createdAt']));
+      });
+    final free = rsFreeCount(widget.state, widget.now);
+    return LedgerCard(
+      key: const Key('rs-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              tr('Recurring splits'),
+              style: DuitfulType.title(c).copyWith(fontSize: 17),
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final rs in all) _rsItem(c, r, rs),
+          if (free != null) _hint(c, free),
+        ],
+      ),
+    );
+  }
+
+  Widget _rsItem(DuitfulColors c, RsBook r, Json rs) {
+    final id = '${rs['id']}';
+    final months = r.gridMonths(rs);
+    final cols = r.gridPeople(rs, months);
+    final ended = r.ended(rs);
+    final small = DuitfulType.label(c, size: 12.8);
+    Widget cell(String m, String pid) {
+      final x = r.cellFor(rs, m, pid);
+      return switch (x.k) {
+        'paid' => Text(tr('Paid'), style: small.copyWith(color: c.gain)),
+        'waiting' => Text(tr('Waiting'), style: small.copyWith(color: c.ink2)),
+        'late' when _b.overdueEnabled => InkWell(
+          key: Key('rs-late-${x.personId}'),
+          onTap: () {
+            final f = _b.findPerson(x.personId);
+            if (f != null) _remind(f.rec, f.person);
+          },
+          child: Semantics(
+            button: true,
+            label: tr('Remind · {n} days late', {'n': x.days}),
+            excludeSemantics: true,
+            child: Text(
+              tr('{n}d late', {'n': x.days}),
+              style: small.copyWith(
+                color: c.warn,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
+        'late' => Text(
+          tr('{n}d late', {'n': x.days}),
+          style: small.copyWith(color: c.warn),
+        ),
+        _ => Text('–', style: small.copyWith(color: c.muted)),
+      };
+    }
+
+    TableRow row(String m) {
+      final mr = r.monthsOf(rs)[m];
+      final label = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(rsMonthShort(m, widget.now), style: small),
+      );
+      if (mr is! Map) {
+        final word = rs['paused'] == true && !ended
+            ? tr('Paused')
+            : tr('Not sent');
+        return TableRow(
+          children: [
+            label,
+            for (var i = 0; i < cols.length; i++)
+              Text(i == 0 ? word : '', style: small.copyWith(color: c.muted)),
+          ],
+        );
+      }
+      if (mr['s'] == 'skipped') {
+        return TableRow(
+          children: [
+            label,
+            for (var i = 0; i < cols.length; i++)
+              Text(
+                i == 0 ? tr('Skipped') : '',
+                style: small.copyWith(color: c.muted),
+              ),
+          ],
+        );
+      }
+      return TableRow(
+        children: [label, for (final col in cols) cell(m, col.pid)],
+      );
+    }
+
+    return Container(
+      key: Key('rs-item-$id'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: DuitfulColors.tint(c.cardSoft, 0.5),
+        borderRadius: DuitfulRadii.mdAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${rs['name']}',
+            style: DuitfulType.label(c, size: 14.4, weight: FontWeight.w600),
+          ),
+          _hint(c, r.statusLine(rs)),
+          if (months.isNotEmpty && cols.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Table(
+                key: Key('rs-grid-$id'),
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                columnWidths: const {0: IntrinsicColumnWidth()},
+                children: [
+                  TableRow(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Text(
+                          tr('Month'),
+                          style: small.copyWith(color: c.ink2),
+                        ),
+                      ),
+                      for (final col in cols)
+                        Text(
+                          col.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: small.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                    ],
+                  ),
+                  for (final m in months) row(m),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: ended
+                ? [
+                    DuitfulButton(
+                      key: Key('rs-delete-$id'),
+                      label: tr('Delete'),
+                      look: ButtonLook.danger,
+                      onPressed: () => _rsDelete(rs),
+                    ),
+                  ]
+                : [
+                    DuitfulButton(
+                      key: Key('rs-edit-$id'),
+                      label: tr('Change'),
+                      look: ButtonLook.ghost,
+                      onPressed: () => _rsOpen(id),
+                    ),
+                    DuitfulButton(
+                      key: Key('rs-pause-$id'),
+                      label: rs['paused'] == true ? tr('Resume') : tr('Pause'),
+                      look: ButtonLook.ghost,
+                      onPressed: () {
+                        final paused = rs['paused'] != true;
+                        RsBook(_b).setPaused(id, paused);
+                        _changed();
+                        widget.say(
+                          paused
+                              ? tr('Paused · no requests or reminders')
+                              : tr('Resumed'),
+                        );
+                      },
+                    ),
+                    DuitfulButton(
+                      key: Key('rs-end-$id'),
+                      label: tr('End'),
+                      look: ButtonLook.ghost,
+                      onPressed: () => _rsEnd(rs),
+                    ),
+                  ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _rsEnd(Json rs) async {
+    final ok = await duitfulConfirm(
+      context,
+      tr('End {name}? Past months stay.', {'name': rs['name']}),
+      ok: tr('End'),
+    );
+    if (!ok || !mounted) return;
+    RsBook(_b).end('${rs['id']}');
+    _changed();
+  }
+
+  Future<void> _rsDelete(Json rs) async {
+    final ok = await duitfulConfirm(
+      context,
+      tr('Delete {name}? Its requests stay under Owed to you.', {
+        'name': rs['name'],
+      }),
+      ok: tr('Delete'),
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    RsBook(_b).delete('${rs['id']}');
+    _changed();
   }
 
   /// splitPickCardHtml: a bill waiting for ticks.
