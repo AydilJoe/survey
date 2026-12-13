@@ -51,6 +51,48 @@ Future<ScanAdded?> startReceiptScan(
   PhoneKit? kit,
   PhotoPicker? pick,
 }) async {
+  final out = await _scan(
+    context,
+    state: state,
+    now: now,
+    save: save,
+    kit: kit,
+    pick: pick,
+  );
+  return out is ScanAdded ? out : null;
+}
+
+/// splitStartScan: the same scan and the same limit, but the sheet's answer
+/// goes back to the split composer instead of becoming a spend.
+Future<ScanPrefill?> scanReceiptForSplit(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime Function() now,
+  required void Function() save,
+  PhoneKit? kit,
+  PhotoPicker? pick,
+}) async {
+  final out = await _scan(
+    context,
+    state: state,
+    now: now,
+    save: save,
+    kit: kit,
+    pick: pick,
+    forSplit: true,
+  );
+  return out is ScanPrefill ? out : null;
+}
+
+Future<ScanSheetResult?> _scan(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime Function() now,
+  required void Function() save,
+  PhoneKit? kit,
+  PhotoPicker? pick,
+  bool forSplit = false,
+}) async {
   kit ??= phoneKit;
   pick ??= photoPicker;
   final raw = state.raw;
@@ -128,10 +170,17 @@ Future<ScanAdded?> startReceiptScan(
     }
     final out = await showDuitfulSheet<ScanSheetResult>(
       context,
-      (_) => ScanSheet(state: state, now: now(), read: read, image: path),
+      (_) => ScanSheet(
+        state: state,
+        now: now(),
+        read: read,
+        image: path,
+        forSplit: forSplit,
+        raw: text,
+      ),
     );
     if (out is ScanRetake) continue;
-    return out is ScanAdded ? out : null;
+    return out;
   }
   return null;
 }

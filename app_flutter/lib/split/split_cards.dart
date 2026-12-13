@@ -143,6 +143,7 @@ class _SplitSectionState extends State<SplitSection> {
       context,
       state: widget.state,
       now: widget.now,
+      save: widget.onChanged,
     );
     if (saved == null || !mounted) return;
     _changed();

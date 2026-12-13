@@ -11,7 +11,7 @@ import '../data/js.dart';
 import '../data/state.dart';
 import '../money.dart';
 import '../scan/receipt_items.dart'
-    show splitApportion, splitApportionOrganiser;
+    show splitApportion, splitApportionOrganiser, splitParseReceiptItems;
 import 'split_core.dart';
 
 const String kSplitYouKey = 'you';
@@ -285,6 +285,53 @@ class SplitDraft {
   }
 
   List<String> get keys => [kSplitYouKey, ...people.map((p) => p.key)];
+
+  /// The receipt's text, kept with the draft only (never in a payload).
+  String scanRaw = '';
+
+  /// splitApplyScan: the total, the shop as the title, the date and a
+  /// category from the scan sheet. By item the same text fills the item rows
+  /// (everyone ticked) and the printed charges; returns how many items were
+  /// read then, else null.
+  int? applyScan({
+    required double amount,
+    required String vendor,
+    required String date,
+    required String category,
+    required String raw,
+  }) {
+    if (amount > 0) total = (amount * 100).round() / 100;
+    final v = vendor.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (v.isNotEmpty) {
+      title = v.length > kSplitTitleMax ? v.substring(0, kSplitTitleMax) : v;
+    }
+    final cat = category.trim();
+    if (cat.isNotEmpty && this.category.isEmpty) {
+      this.category = cat.length > 40 ? cat.substring(0, 40) : cat;
+    }
+    if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) this.date = date;
+    if (mode != SplitMode.split) setMode(SplitMode.split);
+    scanRaw = raw.length > 8000 ? raw.substring(0, 8000) : raw;
+    if (method != SplitMethod.item) return null;
+    final read = splitParseReceiptItems(raw);
+    if (read.items.isNotEmpty) {
+      items = [
+        for (final it in read.items)
+          DraftItem(
+            newKey('i'),
+            name: it.name,
+            price: it.price,
+            who: [...keys],
+          ),
+      ];
+      charges = read.charges;
+      chargeScan = read.charges;
+      chargeSst = read.sst;
+      chargeService = read.service;
+      if (chargeSst > 0 || chargeService > 0) proportional = true;
+    }
+    return read.items.length;
+  }
 
   ItemCalc calc() {
     final scanned = chargeScan > 0 && (charges - chargeScan).abs() < 0.005;

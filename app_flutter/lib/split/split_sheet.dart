@@ -13,6 +13,7 @@ import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../scan/receipt_scan.dart' show scanReceiptForSplit;
 import 'split_compose.dart';
 import 'split_core.dart';
 
@@ -29,6 +30,7 @@ Future<SplitSaved?> showSplitSheet(
   String? date,
   String category = '',
   String? walletId,
+  void Function()? save,
 }) {
   final draft = SplitDraft(
     mode: mode,
@@ -42,7 +44,7 @@ Future<SplitSaved?> showSplitSheet(
   );
   return showDuitfulSheet<SplitSaved>(
     context,
-    (_) => SplitSheet(state: state, now: now, draft: draft),
+    (_) => SplitSheet(state: state, now: now, draft: draft, save: save),
   );
 }
 
@@ -99,10 +101,14 @@ class SplitSheet extends StatefulWidget {
     required this.state,
     required this.now,
     required this.draft,
+    this.save,
   });
   final DuitfulState state;
   final DateTime now;
   final SplitDraft draft;
+
+  /// Writes the vault after a scan changed the monthly scan count.
+  final void Function()? save;
 
   @override
   State<SplitSheet> createState() => _SplitSheetState();
@@ -186,6 +192,49 @@ class _SplitSheetState extends State<SplitSheet> {
     if (!(d.mode == SplitMode.split && d.method == SplitMethod.item)) {
       d.total = (_num(_total.text) * 100).round() / 100;
     }
+  }
+
+  void _say(String text) => ScaffoldMessenger.maybeOf(context)
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  /// splitStartScan: the composer stays open under the scan.
+  Future<void> _scan() async {
+    _read();
+    final p = await scanReceiptForSplit(
+      context,
+      state: widget.state,
+      now: () => widget.now,
+      save: widget.save ?? () {},
+    );
+    if (p == null || !mounted) return;
+    final n = d.applyScan(
+      amount: p.amount,
+      vendor: p.vendor,
+      date: p.date,
+      category: p.category,
+      raw: p.raw,
+    );
+    setState(() {
+      _title.text = d.title;
+      _total.text = d.total > 0 ? d.total.toStringAsFixed(2) : '';
+      _category.text = d.category;
+      _charges.text = d.charges > 0 ? d.charges.toStringAsFixed(2) : '';
+      _error = null;
+    });
+    if (n == null) return;
+    _say(
+      n > 0
+          ? trn(
+              n,
+              '{n} item read — check them before you split',
+              '{n} items read — check them before you split',
+            )
+          : tr(
+              "Couldn't read the item lines — type them in, or split equally "
+              'instead.',
+            ),
+    );
   }
 
   Future<void> _pickDate({bool due = false}) async {
@@ -480,6 +529,13 @@ class _SplitSheetState extends State<SplitSheet> {
         key: 'split-method-item',
       ),
     ]),
+    const SizedBox(height: 8),
+    DuitfulButton(
+      key: const Key('split-scan'),
+      label: tr('Scan receipt to prefill'),
+      look: ButtonLook.ghost,
+      onPressed: _scan,
+    ),
     const SizedBox(height: 8),
     LabelledField(
       label: tr('What for'),

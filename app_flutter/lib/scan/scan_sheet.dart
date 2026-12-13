@@ -30,6 +30,24 @@ class ScanRetake extends ScanSheetResult {
   const ScanRetake();
 }
 
+/// "Use in split": what the person left on the sheet, for the composer.
+class ScanPrefill extends ScanSheetResult {
+  const ScanPrefill({
+    required this.amount,
+    required this.vendor,
+    required this.date,
+    required this.category,
+    required this.raw,
+    this.image,
+  });
+  final double amount;
+  final String vendor;
+  final String date;
+  final String category;
+  final String raw;
+  final String? image;
+}
+
 class ScanSheet extends StatefulWidget {
   const ScanSheet({
     super.key,
@@ -37,11 +55,19 @@ class ScanSheet extends StatefulWidget {
     required this.now,
     required this.read,
     this.image,
+    this.forSplit = false,
+    this.raw = '',
   });
   final DuitfulState state;
   final DateTime now;
   final ReceiptRead read;
   final String? image;
+
+  /// Started from the split composer: the result goes back to it.
+  final bool forSplit;
+
+  /// The phone's text, for the split's item rows.
+  final String raw;
 
   @override
   State<ScanSheet> createState() => _ScanSheetState();
@@ -80,6 +106,20 @@ class _ScanSheetState extends State<ScanSheet> {
     if (picked != null) setState(() => _date = dayIso(picked));
   }
 
+  void _useInSplit() {
+    final amt = double.tryParse(_amount.text.trim().replaceAll(',', '')) ?? 0;
+    Navigator.of(context).pop(
+      ScanPrefill(
+        amount: amt > 0 ? amt : 0,
+        vendor: _vendor.text.trim(),
+        date: _date,
+        category: _category.text.trim(),
+        raw: widget.raw,
+        image: widget.image,
+      ),
+    );
+  }
+
   Future<void> _add() async {
     final amt = double.tryParse(_amount.text.trim()) ?? 0;
     final vendor = _vendor.text.trim();
@@ -93,9 +133,10 @@ class _ScanSheetState extends State<ScanSheet> {
                 'Add it again?',
                 {'a': a, 'vendor': vendor},
               )
-            : tr('{a} is already in your spending for that day. Add it again?', {
-                'a': a,
-              }),
+            : tr(
+                '{a} is already in your spending for that day. Add it again?',
+                {'a': a},
+              ),
         ok: tr('Add again'),
       );
       if (!again || !mounted) return;
@@ -121,7 +162,9 @@ class _ScanSheetState extends State<ScanSheet> {
       Navigator.of(context).pop(ScanAdded(r));
     } else {
       setState(
-        () => _error = tr("Couldn't find the total. Type it in from the receipt."),
+        () => _error = tr(
+          "Couldn't find the total. Type it in from the receipt.",
+        ),
       );
     }
   }
@@ -132,8 +175,10 @@ class _ScanSheetState extends State<ScanSheet> {
         child: Text(
           text,
           key: key,
-          style: DuitfulType.label(c, size: 13)
-              .copyWith(color: good ? c.gain : c.warn),
+          style: DuitfulType.label(
+            c,
+            size: 13,
+          ).copyWith(color: good ? c.gain : c.warn),
         ),
       );
 
@@ -150,7 +195,7 @@ class _ScanSheetState extends State<ScanSheet> {
     final quota = ocrScansLeftText(_st, widget.now);
     return SheetFrame(
       key: const Key('scan-dialog'),
-      title: tr('Scan receipt'),
+      title: widget.forSplit ? tr('Scan receipt to split') : tr('Scan receipt'),
       closeKey: const Key('scan-close'),
       children: [
         if (widget.image != null)
@@ -177,7 +222,9 @@ class _ScanSheetState extends State<ScanSheet> {
               TextField(
                 key: const Key('scan-amount'),
                 controller: _amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 onChanged: (_) => setState(() {
                   _amountTouched = true;
                   _error = null;
@@ -185,7 +232,12 @@ class _ScanSheetState extends State<ScanSheet> {
                 decoration: fieldBox(c, hint: '0.00', error: _error),
               ),
               if (!_amountTouched && total.confidence == Confidence.high)
-                _badge(c, '✓ $match', key: const Key('scan-amount-match'), good: true)
+                _badge(
+                  c,
+                  '✓ $match',
+                  key: const Key('scan-amount-match'),
+                  good: true,
+                )
               else if (!_amountTouched && total.confidence == Confidence.medium)
                 _badge(
                   c,
@@ -197,7 +249,9 @@ class _ScanSheetState extends State<ScanSheet> {
               if (picks.isNotEmpty && !_amountTouched) ...[
                 _badge(
                   c,
-                  tr('Not sure of the total. Pick the one on the receipt, or type it in.'),
+                  tr(
+                    'Not sure of the total. Pick the one on the receipt, or type it in.',
+                  ),
                   key: const Key('scan-amount-conf'),
                 ),
                 Wrap(
@@ -292,8 +346,8 @@ class _ScanSheetState extends State<ScanSheet> {
             Expanded(
               child: DuitfulButton(
                 key: const Key('scan-apply'),
-                label: tr('Add expense'),
-                onPressed: _add,
+                label: widget.forSplit ? tr('Use in split') : tr('Add expense'),
+                onPressed: widget.forSplit ? _useInSplit : _add,
               ),
             ),
           ],

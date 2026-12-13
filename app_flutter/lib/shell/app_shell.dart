@@ -197,6 +197,7 @@ class _AppShellState extends State<AppShell> {
       total: total,
       title: out.note,
       date: _lastDate,
+      save: () => widget.onChanged?.call(),
     );
     if (saved == null || !mounted) return;
     _changed();
