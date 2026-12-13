@@ -353,25 +353,25 @@ class SplitMatch {
 }
 
 class SplitBook {
-  SplitBook(this.s, {DateTime? now, Random? random})
-    : now = now ?? DateTime.now(),
-      _random = random;
+  SplitBook(this.s, {DateTime? now, this.random})
+    : now = now ?? DateTime.now();
 
   final DuitfulState s;
   final DateTime now;
-  final Random? _random;
+  final Random? random;
 
   String get today => dayIso(now);
-  String _uid() => uid(_random);
-  Coercer get _c => Coercer(now: now, random: _random);
+  String _uid() => uid(random);
+  Coercer get _c => Coercer(now: now, random: random);
 
   Json get split {
-    var sp = s.raw['split'];
-    if (sp is! Map<String, dynamic>) {
-      sp = sp is Map ? Map<String, dynamic>.from(sp) : Coercer.emptySplit();
-      s.raw['split'] = sp;
-    }
-    final m = sp as Json;
+    final sp = s.raw['split'];
+    final Json m = sp is Map<String, dynamic>
+        ? sp
+        : sp is Map
+        ? Map<String, dynamic>.from(sp)
+        : Coercer.emptySplit();
+    s.raw['split'] = m;
     for (final k in const ['out', 'in', 'payTo', 'recurring']) {
       final v = m[k];
       if (v is List<Json>) continue;
