@@ -3,7 +3,11 @@
 import 'package:duitful/data/sample.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
+
+import 'dart:io';
+
 import 'package:duitful/main.dart';
+import 'package:duitful/scan/receipt_scan.dart' show photoPicker;
 import 'package:duitful/split/split_core.dart';
 import 'package:duitful/split/split_links.dart';
 import 'package:duitful/split/split_relay.dart';
@@ -11,6 +15,7 @@ import 'package:duitful/split/split_share_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 final now = DateTime(2026, 12, 10, 9);
@@ -329,5 +334,53 @@ void main() {
     // Not a split link at all: ignored.
     SplitLinks.instance.add(Uri.parse('https://duitful.app/guides/'));
     await tester.pumpAndSettle();
+  });
+  testWidgets('attach a receipt photo to the bill\'s mailbox', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('relay-photo');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/r.png')
+      ..writeAsBytesSync(img.encodePng(img.Image(width: 40, height: 80)));
+    final ops = <String>[];
+    final old = splitRelay;
+    splitRelay = SplitRelay(
+      MockClient((req) async {
+        ops.add('${req.url.queryParameters['op']}');
+        return http.Response('{"ok":true}', 200);
+      }),
+    );
+    final oldPick = photoPicker;
+    photoPicker = () async => file.path;
+    addTearDown(() {
+      splitRelay = old;
+      photoPicker = oldPick;
+    });
+    final st = await pumpDebts(tester);
+    await tapKey(tester, 'split-compose');
+    await type(tester, 'split-title', 'Movie');
+    await type(tester, 'split-total', '40');
+    await tapKey(tester, 'split-next');
+    await type(tester, 'split-person-name-0', 'Siti');
+    await tapKey(tester, 'split-save');
+    await tapKey(tester, 'split-share-more');
+    expect(find.text('Attach receipt photo'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('split-relay-photo')));
+    for (var i = 0; i < 100 && !ops.contains('photo'); i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(ops, containsAllInOrder(['photo', 'put']));
+    final rec = (st.raw['split']['out'] as List).last as Map;
+    expect(rec['relay']['photo'], isTrue);
+    expect(find.text('Replace receipt photo'), findsOneWidget);
+    expect(find.textContaining('Receipt photo attached.'), findsOneWidget);
   });
 }

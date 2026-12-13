@@ -17,6 +17,7 @@ import '../scan/receipt_scan.dart' show scanReceiptForSplit;
 import 'split_compose.dart';
 import 'split_core.dart';
 import 'split_pick.dart';
+import 'split_relay.dart' show relayPendingPhoto;
 
 /// Opens the sheet; resolves with what was saved (the vault is changed).
 Future<SplitSaved?> showSplitSheet(
@@ -199,6 +200,8 @@ class _SplitSheetState extends State<SplitSheet> {
     ?..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
 
+  String? _photo;
+
   /// splitStartScan: the composer stays open under the scan.
   Future<void> _scan() async {
     _read();
@@ -209,6 +212,8 @@ class _SplitSheetState extends State<SplitSheet> {
       save: widget.save ?? () {},
     );
     if (p == null || !mounted) return;
+    // The scanned photo rides along to the bill's mailbox when it's shared.
+    if (p.image != null) _photo = p.image;
     final n = d.applyScan(
       amount: p.amount,
       vendor: p.vendor,
@@ -294,6 +299,7 @@ class _SplitSheetState extends State<SplitSheet> {
     final r = splitSaveDraft(_book, d);
     switch (r) {
       case SplitSaved():
+        _keepPhoto(r.record);
         Navigator.of(context).pop(r);
       case SplitSaveRefused(:final message):
         setState(() => _error = message);
@@ -308,7 +314,15 @@ class _SplitSheetState extends State<SplitSheet> {
       setState(() => _error = r.refused);
       return;
     }
+    _keepPhoto(r.record!);
     Navigator.of(context).pop(SplitSaved(r.record!, toast: ''));
+  }
+
+  void _keepPhoto(Json record) {
+    final photo = _photo;
+    if (photo != null && record['kind'] != 'loan') {
+      relayPendingPhoto['${record['id']}'] = photo;
+    }
   }
 
   @override

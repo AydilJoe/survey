@@ -170,6 +170,7 @@ class _SplitSectionState extends State<SplitSection> {
       state: widget.state,
       now: widget.now,
       target: ShareRequest('${saved.record['id']}'),
+      save: widget.onChanged,
     );
     _changed();
   }

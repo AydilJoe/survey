@@ -13,10 +13,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show compute;
 import 'package:http/testing.dart' show MockClient;
+import 'package:image/image.dart' as img;
 
 import '../data/coerce.dart';
 import '../data/js.dart';
@@ -26,6 +29,30 @@ import 'split_pick.dart' show pickOf, splitPickApply;
 
 const String kRelayUrl = 'https://duitful.app/api/relay/';
 const int kRelaySeenCap = 120;
+
+/// SPLIT_RELAY_PHOTO_PX: the receipt photo's long side, at most.
+const int kRelayPhotoPx = 1400;
+
+/// splitRelayPendingPhoto: a bill made from a scan keeps its photo path here
+/// (this session only) until its share sheet sends it up once.
+final Map<String, String> relayPendingPhoto = {};
+
+/// splitRelayJpeg: downscaled to [kRelayPhotoPx] on the long side, JPEG
+/// at 72. Null when the bytes aren't a picture.
+List<int>? relayJpeg(List<int> bytes) {
+  final im = img.decodeImage(Uint8List.fromList(bytes));
+  if (im == null) return null;
+  final long = max(im.width, im.height);
+  final out = long > kRelayPhotoPx
+      ? img.copyResize(
+          im,
+          width: im.width >= im.height ? kRelayPhotoPx : null,
+          height: im.width >= im.height ? null : kRelayPhotoPx,
+          interpolation: img.Interpolation.average,
+        )
+      : im;
+  return img.encodeJpg(out, quality: 72);
+}
 
 String relayRandom(int bytes, [Random? random]) {
   final r = random ?? Random.secure();
@@ -337,6 +364,29 @@ class SplitRelay {
     // New ticks go back out in the box, so the next friend sees them.
     if (picked) await sync(b);
     return (fresh: fresh, changed: changed);
+  }
+
+  /// splitRelayAttachPhoto: the receipt photo, sealed like everything else,
+  /// hung off the bill's mailbox. The caller saves.
+  Future<bool> attachPhoto(SplitBook b, Json rec, List<int> picture) async {
+    if (b.ensureRelay(rec) == null) return false;
+    final jpeg = await compute(relayJpeg, picture);
+    if (jpeg == null) return false;
+    // The box has to exist before a photo can hang off it.
+    if ('${(rec['relay'] as Map)['h'] ?? ''}'.isEmpty) await sync(b);
+    final relay = rec['relay'] as Json;
+    final res = await fetch(
+      'photo',
+      body: {
+        'id': relay['id'],
+        'token': relay['token'],
+        'photo': await relaySealBytes(relay, 'photo', jpeg),
+      },
+    );
+    if (!res.ok) return false;
+    relay['photo'] = true;
+    await sync(b);
+    return true;
   }
 
   /// splitRelayPostPaid: the friend side, settling a request that came

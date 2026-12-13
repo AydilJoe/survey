@@ -219,6 +219,7 @@ class _AppShellState extends State<AppShell> {
       state: widget.state,
       now: _now,
       target: ShareRequest('${saved.record['id']}'),
+      save: () => widget.onChanged?.call(),
     );
     if (mounted) _changed();
   }

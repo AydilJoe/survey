@@ -2,6 +2,9 @@
 // reminder, or everyone's in one message), and the "I've paid" receipt the
 // other way. The QR always carries the link, so any camera opens the
 // public page.
+import 'dart:async';
+import 'dart:io' show File;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -17,6 +20,8 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'split_core.dart';
 import 'split_payto_sheet.dart';
+import 'split_relay.dart';
+import '../scan/receipt_scan.dart' show photoPicker;
 
 /// Sends text through the phone's share sheet; tests swap it.
 typedef TextSharer = Future<bool> Function(String text, String subject);
@@ -53,9 +58,10 @@ Future<void> showSplitShareSheet(
   required DuitfulState state,
   required DateTime now,
   required SplitShareTarget target,
+  void Function()? save,
 }) => showDuitfulSheet<void>(
   context,
-  (_) => SplitShareSheet(state: state, now: now, target: target),
+  (_) => SplitShareSheet(state: state, now: now, target: target, save: save),
 );
 
 class SplitShareSheet extends StatefulWidget {
@@ -64,10 +70,15 @@ class SplitShareSheet extends StatefulWidget {
     required this.state,
     required this.now,
     required this.target,
+    this.save,
   });
   final DuitfulState state;
   final DateTime now;
   final SplitShareTarget target;
+
+  /// Writes the vault once a receipt photo has gone up (it can land after
+  /// the sheet closes).
+  final void Function()? save;
 
   @override
   State<SplitShareSheet> createState() => _SplitShareSheetState();
@@ -83,6 +94,7 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
   late final _me = TextEditingController(text: _b.me);
   bool _qr = false;
   bool _more = false;
+  bool _photoBusy = false;
 
   @override
   void dispose() {
@@ -112,6 +124,48 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
     if (ok || !mounted) return;
     await Clipboard.setData(ClipboardData(text: text));
     _say(copied);
+  }
+
+  /// splitRelayFlushPhoto / the photo input: up once, sealed.
+  Future<void> _attach(Json rec, String path, {bool quiet = false}) async {
+    if (_photoBusy) return;
+    setState(() => _photoBusy = true);
+    if (!quiet) _say(tr('Attaching the receipt photo…'));
+    var ok = false;
+    try {
+      ok = await splitRelay.attachPhoto(
+        _b,
+        rec,
+        await File(path).readAsBytes(),
+      );
+    } catch (_) {
+      ok = false;
+    }
+    if (ok) widget.save?.call();
+    if (!mounted) return;
+    setState(() => _photoBusy = false);
+    if (!quiet) {
+      _say(
+        ok
+            ? tr('Receipt photo attached')
+            : tr("Couldn't attach the photo — check your connection"),
+      );
+    }
+  }
+
+  Future<void> _pickPhoto(Json rec) async {
+    final path = await photoPicker();
+    if (path == null || !mounted) return;
+    await _attach(rec, path);
+  }
+
+  void _flushPhoto(Json rec) {
+    final path = relayPendingPhoto[rec['id']];
+    if (path == null || rec['relay'] == null) return;
+    relayPendingPhoto.remove(rec['id']);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_attach(rec, path, quiet: true));
+    });
   }
 
   @override
@@ -227,6 +281,7 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
     final person = people[i];
     _keepMe();
     final code = _b.requestCode(rec, person);
+    _flushPhoto(rec);
     final link = splitShareLink(code);
     final name = '${person['name']}';
     final title = t.remind
@@ -424,13 +479,31 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
               ),
             ),
           ),
-          if (rec['relay'] != null)
+          if (rec['relay'] case final Map relay) ...[
             Text(
-              tr(
-                'Everyone with a link sees who has paid. Duitful can\'t read any of it.',
-              ),
+              relay['photo'] == true || _photoBusy
+                  ? tr(
+                      "Receipt photo attached. Everyone with a link can see it; Duitful can't.",
+                    )
+                  : tr(
+                      'Everyone with a link sees who has paid. Duitful can\'t read any of it.',
+                    ),
+              key: const Key('split-relay-note'),
               style: DuitfulType.label(c, size: 12.8, color: c.ink2),
             ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('split-relay-photo'),
+                onPressed: _photoBusy ? null : () => _pickPhoto(rec),
+                child: Text(
+                  relay['photo'] == true
+                      ? tr('Replace receipt photo')
+                      : tr('Attach receipt photo'),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             tr('What leaves your phone'),

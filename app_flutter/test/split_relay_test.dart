@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:duitful/data/state.dart';
 import 'package:duitful/split/split_core.dart';
@@ -7,6 +8,7 @@ import 'package:duitful/split/split_relay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 
 // Sealed by app/split.js (splitRelaySeal) in node with this mailbox, so the
 // Flutter side opens exactly what the web and /split page write.
@@ -181,5 +183,30 @@ void main() {
     expect(o!['a'], 12.35);
     expect(o['fr'], 'Aina');
     expect(o['id'], 'p1');
+  });
+  test('the receipt photo: box first, sealed JPEG, 1400px long side', () async {
+    final s = DuitfulState.coerce({});
+    final b = book(s);
+    final rec = addBill(b);
+    final ops = <String>[];
+    final bodies = <Json>[];
+    final relay = SplitRelay(
+      MockClient((req) async {
+        ops.add('${req.url.queryParameters['op']}');
+        bodies.add(jsonDecode(req.body) as Json);
+        return http.Response('{"ok":true}', 200);
+      }),
+    );
+    final png = img.encodePng(img.Image(width: 2000, height: 1000));
+    expect(await relay.attachPhoto(b, rec, png), isTrue);
+    expect(ops, ['put', 'photo', 'put']);
+    final r = rec['relay'] as Json;
+    expect(r['photo'], isTrue);
+    final bytes = await relayOpenBytes(r, 'photo', '${bodies[1]['photo']}');
+    final jpeg = img.decodeJpg(Uint8List.fromList(bytes!))!;
+    expect([jpeg.width, jpeg.height], [1400, 700]);
+    final box = await relayOpen(r, 'box', '${bodies[2]['box']}');
+    expect(box!['ph'], isTrue);
+    expect(relayJpeg([1, 2, 3]), isNull, reason: 'not a picture');
   });
 }
