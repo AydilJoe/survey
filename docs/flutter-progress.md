@@ -14,6 +14,7 @@ motion, screen by screen), before the last parts. Plan:
 `docs/flutter-uiux-2.0.md`.
 
 TestFlight 1.112.0 (Split bills core + encrypted relay) went out at 77 %.
+TestFlight 1.114.0 (Split bills complete) went out at 81 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
