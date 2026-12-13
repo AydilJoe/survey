@@ -131,8 +131,11 @@ void main() {
       Brightness.light,
       colors: DuitfulColors.classicLight,
     );
-    expect(classic.textTheme.bodyLarge!.fontFamily, 'Inter');
-    expect(classic.textTheme.displayLarge!.fontFamily, 'Fraunces');
+    // Classic is colour only: the same layout and type as every theme.
+    expect(classic.textTheme.bodyLarge!.fontFamily, 'Instrument Sans');
+    expect(classic.textTheme.displayLarge!.fontFamily, 'Instrument Sans');
+    expect(DuitfulColors.classicLight.classic, isFalse);
+    expect(DuitfulColors.classicDark.classic, isFalse);
   });
 }
 

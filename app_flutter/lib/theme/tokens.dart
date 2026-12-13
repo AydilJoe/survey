@@ -190,7 +190,8 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
     border: Color(0x2413302E), // ink 14%
   );
 
-  /// Classic: the original Duitful look, light (`:root` in app/styles.css).
+  /// Classic: the original Duitful colours, light (`:root` in
+  /// app/styles.css), on 2.0's layout like every theme: colour only.
   static const classicLight = DuitfulColors(
     stage: Color(0xFFE9E1D3),
     bg: Color(0xFFEFE9DD),
@@ -210,10 +211,9 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
     warn: Color(0xFFA8631A),
     line: Color(0x17241F1A), // rgba(36, 31, 26, 0.09)
     border: Color(0x26241F1A), // rgba(36, 31, 26, 0.15)
-    look: DuitfulLook.classic,
   );
 
-  /// Classic dark (the dark blocks in app/styles.css).
+  /// Classic dark (the dark blocks in app/styles.css), colour only.
   static const classicDark = DuitfulColors(
     stage: Color(0xFF131110),
     bg: Color(0xFF191614),
@@ -233,7 +233,6 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
     warn: Color(0xFFE0A44F),
     line: Color(0x14FFFFFF), // rgba(255, 255, 255, 0.08)
     border: Color(0x24FFFFFF), // rgba(255, 255, 255, 0.14)
-    look: DuitfulLook.classic,
   );
 
   static DuitfulColors of(BuildContext context) =>

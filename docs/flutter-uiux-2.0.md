@@ -94,9 +94,11 @@ every screen in all four themes.
      same at night (plum-black, deep pandan card, pale pandan actions).
    - **Ais kacang**: lilac page, grape ink, jelly red and mint.
    - **Riso**: mint paper, fluorescent pink balance card, deep teal ink.
-   - **Classic**: the original Duitful look, unchanged: the web's tokens,
-     Fraunces and Inter, bordered sheets, the glossy jelly bubble and
-     radial. It follows the phone's light / dark.
+   - **Classic**: the original Duitful colours (the web's tokens) on the
+     same 2.0 layout, type and bubble as every theme: colour only, no
+     layout or design change (owner, 13 Dec 2026; it used to bring back
+     bordered sheets, Fraunces / Inter and the glossy bubble). It follows
+     the phone's light / dark.
    - The web's Pastel and Ocean choices open as Ais kacang and Riso.
    - Soft themes: one family, Instrument Sans (OFL), weights 400 / 500 /
      600, tabular figures; rounded filled cards (r-lg 24) with no border
@@ -104,7 +106,7 @@ every screen in all four themes.
      bubble and radial; sentence case, no tracked caps; red only for
      trouble.
    - Every ink role is at least 4.5:1 on bg, card and soft paper in every
-     soft theme (`test/theme_test.dart`); Classic must equal the web.
+     soft theme (`test/theme_test.dart`); Classic's colours must equal the web.
 2. **Reports: a ranked bar list with one accent.** Biggest first; only the
    top category's bar is ink blue, the rest are quiet grey.
 3. **Kira and the bubble stay**, restyled in the soft themes: a solid disc, no gloss or
@@ -127,7 +129,7 @@ every screen in all four themes.
    - Sheets: r-lg corners, a grab handle, a 22px title and a round ✕.
      Fields are filled boxes with no outline until focused (green ring).
    - Every icon is a Duitful glyph (back, close, check, search, chevrons,
-     lock, ⋯); Classic keeps the Material icons.
+     lock, ⋯), Classic included.
 
 The redesign started at 55%; every screen built from here follows it.
 
