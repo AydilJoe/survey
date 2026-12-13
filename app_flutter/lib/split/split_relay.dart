@@ -22,6 +22,7 @@ import '../data/coerce.dart';
 import '../data/js.dart';
 import '../data/state.dart';
 import 'split_core.dart';
+import 'split_pick.dart' show pickOf, splitPickApply;
 
 const String kRelayUrl = 'https://duitful.app/api/relay/';
 const int kRelaySeenCap = 120;
@@ -129,6 +130,29 @@ Json relayBox(SplitBook b, Json rec) {
           if ('${p['pk'] ?? ''}'.isNotEmpty) 'pk': p['pk'],
         },
     ],
+    // The receipt to tick, and who has ticked what so far, so every friend's
+    // page shows the shared dishes and its running share.
+    if (rec['pick'] is Map)
+      'pk': () {
+        final pk = rec['pick'] as Map;
+        final picks = pk['picks'];
+        return {
+          'it': pk['items'],
+          'ch': pk['charges'],
+          'cm': pk['cm'],
+          'me': pk['mine'],
+          'by': [
+            if (picks is Map)
+              for (final e in picks.entries)
+                {
+                  'k': e.key,
+                  'n': (e.value as Map)['n'],
+                  'it': (e.value as Map)['it'],
+                },
+          ],
+          'dn': pk['done'] == true,
+        };
+      }(),
   };
 }
 
@@ -258,8 +282,12 @@ class SplitRelay {
     _lastPoll = b.now;
     String? fresh;
     var changed = false;
-    final recs = owned(b)
-        .where((r) => SplitBook.peopleOf(r).any((p) => p['status'] == 'open'));
+    var picked = false;
+    final recs = owned(b).where(
+      (r) =>
+          SplitBook.peopleOf(r).any((p) => p['status'] == 'open') ||
+          (r['pick'] is Map && (r['pick'] as Map)['done'] != true),
+    );
     for (final rec in recs) {
       final relay = rec['relay'] as Json;
       final res = await fetch('get', id: '${relay['id']}');
@@ -279,6 +307,14 @@ class SplitRelay {
         if (ev is! String) continue;
         final o = await relayOpen(relay, 'event', ev);
         if (o == null || o['e'] is! String || seen.contains(o['e'])) continue;
+        if (o['t'] == 'pick' && pickOf(rec)?['done'] == false) {
+          seen.add(o['e'] as String);
+          if (splitPickApply(rec, o, nowMs: b.now.millisecondsSinceEpoch)) {
+            changed = true;
+            picked = true;
+          }
+          continue;
+        }
         if (o['t'] != 'paid') continue;
         seen.add(o['e'] as String);
         changed = true;
@@ -298,6 +334,8 @@ class SplitRelay {
         seen.removeRange(0, seen.length - kRelaySeenCap);
       }
     }
+    // New ticks go back out in the box, so the next friend sees them.
+    if (picked) await sync(b);
     return (fresh: fresh, changed: changed);
   }
 

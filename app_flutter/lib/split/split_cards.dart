@@ -3,10 +3,13 @@
 // plain rows), "You owe", and the "Split a bill" start card. Plus the two
 // small sheets they open: add a request someone sent you, and the
 // "they say they paid" confirm.
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
+import '../data/coerce.dart' show round2;
 import '../data/js.dart';
 import '../data/money_out.dart' show moneyOutShowsWallets, moneyOutWallets;
 import '../data/state.dart';
@@ -18,6 +21,7 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'split_compose.dart' show SplitMode, SplitSaved;
 import 'split_core.dart';
+import 'split_pick.dart';
 import 'split_relay.dart';
 import 'split_share_sheet.dart';
 import 'split_sheet.dart';
@@ -147,6 +151,16 @@ class _SplitSectionState extends State<SplitSection> {
     );
     if (saved == null || !mounted) return;
     _changed();
+    if (saved.record['pick'] is Map) {
+      await splitPickSend(
+        context,
+        state: widget.state,
+        now: widget.now,
+        rec: saved.record,
+        say: widget.say,
+      );
+      return;
+    }
     widget.say(saved.toast);
     if (saved.record['kind'] == 'loan') return;
     await showSplitShareSheet(
@@ -313,11 +327,12 @@ class _SplitSectionState extends State<SplitSection> {
         .toList();
     final incoming = b.openIncoming()
       ..sort((x, y) => '${y['date']}'.compareTo('${x['date']}'));
+    final picking = splitPicking(b);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (open.isNotEmpty || done.isNotEmpty) ...[
-          _owedCard(c, b, open, done, t),
+        if (open.isNotEmpty || done.isNotEmpty || picking.isNotEmpty) ...[
+          _owedCard(c, b, open, done, t, picking),
           const SizedBox(height: 12),
         ],
         if (incoming.isNotEmpty) ...[
@@ -383,6 +398,7 @@ class _SplitSectionState extends State<SplitSection> {
     List<({Json rec, Json person})> open,
     List<Json> done,
     SplitTotals t,
+    List<Json> picking,
   ) {
     int due(Json rec) => b.daysUntil(rec['dueDate']) ?? 9999;
     final sorted = [...open]
@@ -390,7 +406,7 @@ class _SplitSectionState extends State<SplitSection> {
         final d = due(x.rec).compareTo(due(y.rec));
         return d != 0 ? d : '${x.rec['date']}'.compareTo('${y.rec['date']}');
       });
-    final children = <Widget>[];
+    final children = <Widget>[for (final rec in picking) _pickCard(c, rec)];
     final seen = <String>{};
     for (final x in sorted) {
       final rec = x.rec;
@@ -430,6 +446,166 @@ class _SplitSectionState extends State<SplitSection> {
         ],
       ),
     );
+  }
+
+  /// splitPickCardHtml: a bill waiting for ticks.
+  Widget _pickCard(DuitfulColors c, Json rec) {
+    final pc = splitPickCompute(rec);
+    final items = pickItems(pickOf(rec)!);
+    final others = pc.calc.people.skip(1).toList();
+    final claimed = round2(others.fold<double>(0, (a, p) => a + p.amount));
+    final unclaimedSum = round2(
+      pc.unclaimed.fold<double>(0, (a, i) => a + finiteOr0(items[i]['p'])),
+    );
+    final id = '${rec['id']}';
+    final line = [
+      if (pc.ticked > 0)
+        '${trn(pc.ticked, '{n} person has ticked', '{n} people have ticked')} · '
+            '${tr('{a} claimed', {'a': _rm(claimed)})}'
+      else
+        tr('Waiting for ticks — send the link to the group'),
+      if (pc.unclaimed.isNotEmpty)
+        trn(
+          pc.unclaimed.length,
+          '{n} item unclaimed ({a})',
+          '{n} items unclaimed ({a})',
+          {'a': _rm(unclaimedSum)},
+        ),
+    ].join(' · ');
+    return Container(
+      key: Key('split-pick-$id'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: DuitfulColors.tint(c.cardSoft, 0.5),
+        borderRadius: DuitfulRadii.mdAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${rec['title']}',
+                  style: DuitfulType.label(
+                    c,
+                    size: 14.4,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                _rm(finiteOr0(rec['total'])),
+                style: DuitfulType.label(c, size: 14, weight: FontWeight.w600),
+              ),
+            ],
+          ),
+          _hint(c, line),
+          for (final p in others)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      p.name,
+                      style: DuitfulType.label(c, size: 13.6),
+                    ),
+                  ),
+                  Text(_rm(p.amount), style: DuitfulType.label(c, size: 13.6)),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              DuitfulButton(
+                key: Key('split-pick-share-$id'),
+                label: tr('Send link'),
+                look: ButtonLook.ghost,
+                onPressed: () => splitPickSend(
+                  context,
+                  state: widget.state,
+                  now: widget.now,
+                  rec: rec,
+                  say: widget.say,
+                ),
+              ),
+              DuitfulButton(
+                key: Key('split-pick-refresh-$id'),
+                label: tr('Refresh'),
+                look: ButtonLook.ghost,
+                onPressed: _pickRefresh,
+              ),
+              if (pc.ticked > 0)
+                DuitfulButton(
+                  key: Key('split-pick-done-$id'),
+                  label: tr('Done — send requests'),
+                  onPressed: () => _pickDone(id),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickRefresh() async {
+    final r = await splitRelay.poll(_b, force: true);
+    if (!mounted) return;
+    _changed();
+    if (!r.changed) widget.say(tr('Up to date'));
+  }
+
+  /// splitPickDone: unclaimed items are the one real choice at the end.
+  Future<void> _pickDone(String id) async {
+    await splitRelay.poll(_b, force: true);
+    if (!mounted) return;
+    final rec = _b.outList.where((r) => r['id'] == id).firstOrNull;
+    if (rec == null || pickOf(rec) == null) return;
+    final pc = splitPickCompute(rec);
+    var share = false;
+    if (pc.unclaimed.isNotEmpty) {
+      final items = pickItems(pickOf(rec)!);
+      final sum = round2(
+        pc.unclaimed.fold<double>(0, (a, i) => a + finiteOr0(items[i]['p'])),
+      );
+      final msg = trn(
+        pc.unclaimed.length,
+        '{n} item ({a}) nobody ticked.',
+        '{n} items ({a}) nobody ticked.',
+        {'a': _rm(sum)},
+      );
+      // Not choosing "I'll pay" (Everyone shares, Back, a tap outside)
+      // shares them.
+      share = !(await duitfulConfirm(
+        context,
+        '$msg\n\n${tr('Who pays for them?')}',
+        ok: tr("I'll pay"),
+        cancel: tr('Everyone shares'),
+      ));
+      if (!mounted) return;
+    }
+    final done = splitPickFinish(_b, rec, shareUnclaimed: share);
+    if (done == null) {
+      widget.say(tr('Nobody has ticked anything yet.'));
+      return;
+    }
+    _changed();
+    widget.say(
+      '${trn(done.n, '{n} request ready', '{n} requests ready')} · '
+      '${tr('your share {a}', {'a': _rm(done.yours)})}',
+    );
+    await showSplitShareSheet(
+      context,
+      state: widget.state,
+      now: widget.now,
+      target: ShareRequest(id),
+    );
+    _changed();
   }
 
   Widget _bill(DuitfulColors c, Json rec, List<Widget> rows) {
@@ -1218,3 +1394,24 @@ Future<SplitSaved?> openSplitCompose(
   total: total,
   title: title,
 );
+
+/// splitPickShare: one link for the group chat (the share sheet, else the
+/// clipboard). The box goes up first so the friend page finds the items.
+Future<void> splitPickSend(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime now,
+  required Json rec,
+  required void Function(String) say,
+}) async {
+  final b = SplitBook(state, now: now);
+  final text = splitPickText(b, rec);
+  unawaited(splitRelay.sync(b));
+  final ok = await textSharer(
+    text,
+    tr('Tick what you had: {what}', {'what': rec['title']}),
+  );
+  if (ok) return;
+  await Clipboard.setData(ClipboardData(text: text));
+  say(tr('Link copied — paste it in the group chat'));
+}

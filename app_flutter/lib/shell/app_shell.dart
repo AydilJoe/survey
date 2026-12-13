@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
 import '../split/split_sheet.dart';
-import '../split/split_cards.dart' show splitHandleDeepLink;
+import '../split/split_cards.dart' show splitHandleDeepLink, splitPickSend;
 import '../split/split_links.dart';
 
 import '../scan/receipt_scan.dart' show startReceiptScan;
@@ -201,6 +201,16 @@ class _AppShellState extends State<AppShell> {
     );
     if (saved == null || !mounted) return;
     _changed();
+    if (saved.record['pick'] is Map) {
+      await splitPickSend(
+        context,
+        state: widget.state,
+        now: _now,
+        rec: saved.record,
+        say: _say,
+      );
+      return;
+    }
     _say(saved.toast);
     if (saved.record['kind'] == 'loan') return;
     await showSplitShareSheet(

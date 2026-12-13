@@ -458,7 +458,12 @@ void splitSaveMeOnce(SplitBook b, SplitDraft d) {
   }
 }
 
-Json? _logPaidBill(SplitBook b, SplitDraft d, Json record, {Random? random}) {
+Json? splitLogPaidBill(
+  SplitBook b,
+  SplitDraft d,
+  Json record, {
+  Random? random,
+}) {
   final total = finiteOr0(record['total']);
   if (d.expenseId.isNotEmpty || !d.logPaid || !(total > 0)) return null;
   final cat = oneLine(d.category, 40);
@@ -529,7 +534,7 @@ SplitSaveResult splitSaveDraft(SplitBook b, SplitDraft d, {Random? random}) {
       ],
     });
     b.outList.add(record);
-    final paid = _logPaidBill(b, d, record, random: random);
+    final paid = splitLogPaidBill(b, d, record, random: random);
     for (final p in SplitBook.peopleOf(record)) {
       b.rememberName(p['name']);
     }
@@ -576,7 +581,7 @@ SplitSaveResult splitSaveDraft(SplitBook b, SplitDraft d, {Random? random}) {
   });
   b.outList.add(record);
   final paid = d.mode == SplitMode.split
-      ? _logPaidBill(b, d, record, random: random)
+      ? splitLogPaidBill(b, d, record, random: random)
       : null;
   for (final p in SplitBook.peopleOf(record)) {
     b.rememberName(p['name']);

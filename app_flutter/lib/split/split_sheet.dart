@@ -16,6 +16,7 @@ import '../widgets/buttons.dart';
 import '../scan/receipt_scan.dart' show scanReceiptForSplit;
 import 'split_compose.dart';
 import 'split_core.dart';
+import 'split_pick.dart';
 
 /// Opens the sheet; resolves with what was saved (the vault is changed).
 Future<SplitSaved?> showSplitSheet(
@@ -297,6 +298,17 @@ class _SplitSheetState extends State<SplitSheet> {
       case SplitSaveRefused(:final message):
         setState(() => _error = message);
     }
+  }
+
+  /// splitPickStart: the items become the bill and one link goes out.
+  void _pickStart() {
+    _read();
+    final r = splitPickStart(_book, d);
+    if (r.record == null) {
+      setState(() => _error = r.refused);
+      return;
+    }
+    Navigator.of(context).pop(SplitSaved(r.record!, toast: ''));
   }
 
   @override
@@ -660,6 +672,11 @@ class _SplitSheetState extends State<SplitSheet> {
   List<Widget> _stepTwo(DuitfulColors c) {
     final item = d.method == SplitMethod.item;
     final calc = item ? d.calc() : null;
+    final pick =
+        item &&
+        d.mode == SplitMode.split &&
+        d.items.isNotEmpty &&
+        splitPickAvailable(_book);
     return [
       _recap(c, item ? 0 : d.total),
       ..._meBlock(c),
@@ -691,10 +708,28 @@ class _SplitSheetState extends State<SplitSheet> {
       if (item) ..._items(c, calc!),
       _hint(c, d.hint(), key: const Key('split-hint')),
       const SizedBox(height: 6),
+      if (pick) ...[
+        DuitfulButton(
+          key: const Key('split-pick-start'),
+          label: tr('Let everyone tick their own'),
+          big: true,
+          onPressed: _pickStart,
+        ),
+        _hint(
+          c,
+          tr(
+            'One link for the group chat. Each person ticks what they had; '
+            "their share comes back to you, and you send the requests when "
+            "everyone's in.",
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
       DuitfulButton(
         key: const Key('split-save'),
         label: d.ctaLabel(),
-        big: true,
+        big: !pick,
+        look: pick ? ButtonLook.ghost : ButtonLook.primary,
         onPressed: _save,
       ),
     ];
