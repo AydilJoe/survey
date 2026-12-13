@@ -166,6 +166,27 @@ void main() {
         expect(find.text(l), findsOneWidget, reason: l);
       }
       expect(find.text('Kira'), findsNothing);
+      // Labels sit on a Material: no yellow "missing Material" underline.
+      for (final l in labels) {
+        final style = tester.widget<DefaultTextStyle>(
+          find
+              .ancestor(
+                of: find.text(l),
+                matching: find.byType(DefaultTextStyle),
+              )
+              .first,
+        );
+        expect(
+          style.style.decoration,
+          isNot(TextDecoration.underline),
+          reason: l,
+        );
+        expect(
+          find.ancestor(of: find.text(l), matching: find.byType(Material)),
+          findsWidgets,
+          reason: l,
+        );
+      }
       final xs = [
         for (final k in ['scan', 'outflow', 'income', 'kira'])
           tester.getCenter(find.byKey(Key('radial-$k'))).dx,

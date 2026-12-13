@@ -79,8 +79,12 @@ Future<RadialAction?> showRadialMenu(
       barrierDismissible: false,
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
-      pageBuilder: (_, _, _) =>
-          RadialMenu(bubble: bubble, tier: tier, quota: quota),
+      // Material gives the labels a text style: without it Flutter draws
+      // its yellow double underline under every Text in the overlay.
+      pageBuilder: (_, _, _) => Material(
+        type: MaterialType.transparency,
+        child: RadialMenu(bubble: bubble, tier: tier, quota: quota),
+      ),
     ),
   );
 }
@@ -124,12 +128,12 @@ class _RadialMenuState extends State<RadialMenu>
     reverseDuration: const Duration(milliseconds: _outMs),
   );
   late final List<_Item> _items = [
-    const _Item(RadialAction.scan, 'Scan', Glyph.scan),
+    _Item(RadialAction.scan, tr('Scan'), Glyph.scan),
     _Item(RadialAction.outflow, tr('Money out'), Glyph.moneyOut, stroke: 2),
-    const _Item(RadialAction.income, 'Income', Glyph.moneyIn, stroke: 2),
+    _Item(RadialAction.income, tr('Income'), Glyph.moneyIn, stroke: 2),
     widget.tier.paid
         ? const _Item(RadialAction.kira, 'Kira', Glyph.sparkle)
-        : const _Item(RadialAction.kira, 'Docs', Glyph.docs),
+        : _Item(RadialAction.kira, tr('Docs'), Glyph.docs),
   ];
   late final List<FocusNode> _focus = [
     for (final it in _items) FocusNode(debugLabel: 'radial-${it.action.name}'),
