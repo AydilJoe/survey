@@ -188,7 +188,7 @@ String splitEncodePayload(Json obj) =>
 
 /// The code and the bill's mailbox from `code~<id><key>`.
 ({String code, Json? relay}) splitRelayParse(String text) {
-  final i = text.indexOf(kSplitRelaySep);
+  final i = text.lastIndexOf(kSplitRelaySep);
   if (i < 0) return (code: text, relay: null);
   final m = kSplitRelayTail.firstMatch(text.substring(i + 1));
   return (
@@ -353,8 +353,7 @@ class SplitMatch {
 }
 
 class SplitBook {
-  SplitBook(this.s, {DateTime? now, this.random})
-    : now = now ?? DateTime.now();
+  SplitBook(this.s, {DateTime? now, this.random}) : now = now ?? DateTime.now();
 
   final DuitfulState s;
   final DateTime now;
@@ -366,7 +365,7 @@ class SplitBook {
 
   Json get split {
     final sp = s.raw['split'];
-    final Json m = sp is Map<String, dynamic>
+    final Json m = sp is Map<String, dynamic> && _writable(sp)
         ? sp
         : sp is Map
         ? Map<String, dynamic>.from(sp)
@@ -391,6 +390,18 @@ class SplitBook {
     }
     if (m['me'] is! String) m['me'] = '';
     return m;
+  }
+
+  /// A map literal like {'me': 'Aydil'} is a `Map<String, String>` and
+  /// refuses a list; such a map is copied once.
+  static bool _writable(Map<String, dynamic> m) {
+    try {
+      m['__w'] = const <Object>[];
+      m.remove('__w');
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   List<Json> get outList => split['out'] as List<Json>;
@@ -622,6 +633,43 @@ class SplitBook {
         : '${me.isNotEmpty ? '$me: ' : ''}${tr('{a} for {what}{due}.', {'a': a, 'what': what, 'due': due})}';
     final pay = payLine();
     return '$head${pay.isNotEmpty ? '\n$pay' : ''}\n${tr('Details:')} ${splitShareLink(code)}';
+  }
+
+  /// splitRequestCode: the link's code, with the bill's mailbox on the end
+  /// when it has one.
+  String requestCode(Json rec, Json person) {
+    final code = splitEncodePayload(requestPayload(rec, person));
+    final relay = rec['relay'];
+    if (relay is Map && relay['id'] is String && relay['key'] is String) {
+      return '$code$kSplitRelaySep${relay['id']}${relay['key']}';
+    }
+    return code;
+  }
+
+  /// People a bill is counted over: everyone but the cancelled.
+  static List<Json> billPeople(Json rec) =>
+      peopleOf(rec).where((p) => p['status'] != 'cancelled').toList();
+
+  /// splitGroupShareText: everyone's line, then their own links.
+  String groupShareText(Json rec) {
+    final who = me.isEmpty ? 'I' : me;
+    final people = billPeople(rec)
+        .where((p) => personRemaining(p) > 0)
+        .toList();
+    final pay = payLine();
+    final lines = [
+      for (final p in people)
+        (
+          name: '${p['name']}',
+          amount: _money(personRemaining(p)),
+          link: splitShareLink(requestCode(rec, p)),
+        ),
+    ];
+    return '$who split ${rec['title']}:\n'
+        '${lines.map((l) => '• ${l.name} — ${l.amount}').join('\n')}'
+        '${pay.isNotEmpty ? '\n$pay' : ''}'
+        '\n\nYour own link:\n'
+        '${lines.map((l) => '${l.name}: ${l.link}').join('\n')}';
   }
 
   /* ---------- ingest ---------- */
@@ -871,6 +919,22 @@ class SplitBook {
 
   /* ---------- mutations ---------- */
 
+  /// rsMonthOfRecord: the recurring split and month a request belongs to.
+  ({Json rs, String month})? recurringMonthOf(String recId) {
+    if (recId.isEmpty) return null;
+    for (final rs in split['recurring'] as List<Json>) {
+      final months = rs['months'];
+      if (months is! Map) continue;
+      for (final e in months.entries) {
+        final m = e.value;
+        if (m is Map && m['s'] == 'sent' && m['recId'] == recId) {
+          return (rs: rs, month: '${e.key}');
+        }
+      }
+    }
+    return null;
+  }
+
   /// splitRecordRepayment: money that landed books its own income row
   /// (none for a recurring split's month, which booked only your share).
   SplitRepaid? recordRepayment(
@@ -878,16 +942,17 @@ class SplitBook {
     double amount,
     String? dateIso, {
     String? walletId,
-    bool recurring = false,
+    bool? recurring,
   }) {
     final found = findPerson(personId);
     if (found == null) return null;
     final rec = found.rec, person = found.person;
+    final isRecurring = recurring ?? recurringMonthOf('${rec['id']}') != null;
     final remaining = personRemaining(person);
     final date = isIsoDay(dateIso) ? dateIso! : today;
     final paid = round2(min(max(0.0, amount), remaining));
     if (paid <= 0) return null;
-    final rawWid = recurring ? '' : (walletId ?? defaultRepayWallet(rec));
+    final rawWid = isRecurring ? '' : (walletId ?? defaultRepayWallet(rec));
     final wid = rawWid.isNotEmpty && _wallet(rawWid) != null ? rawWid : '';
     final reps = repaymentsOf(
       person,
@@ -900,7 +965,7 @@ class SplitBook {
       ..clear()
       ..addAll(sorted);
     Json? entry;
-    if (!recurring) {
+    if (!isRecurring) {
       entry = {
         'id': _uid(),
         'name': 'Split repayment — ${person['name']} · ${rec['title']}',
@@ -926,7 +991,7 @@ class SplitBook {
       amount: paid,
       income: entry,
       walletId: wid,
-      recurring: recurring,
+      recurring: isRecurring,
       settled: person['status'] == 'settled',
       remaining: personRemaining(person),
     );
@@ -945,7 +1010,7 @@ class SplitBook {
     double amount,
     String? dateIso, {
     String? walletId,
-    bool recurring = false,
+    bool? recurring,
   }) {
     final found = findPerson(personId);
     if (found == null) return null;

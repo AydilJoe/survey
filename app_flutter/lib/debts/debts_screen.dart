@@ -22,6 +22,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../split/split_cards.dart';
 import 'bulk_pay_sheet.dart';
 import 'debt_sheet.dart';
 import '../widgets/bubbles.dart';
@@ -249,6 +250,13 @@ class _DebtsScreenState extends State<DebtsScreen> {
           const SizedBox(height: 12),
           _orderCard(c),
         ],
+        const SizedBox(height: 12),
+        SplitSection(
+          state: widget.state,
+          now: widget.now,
+          onChanged: widget.onChanged,
+          say: widget.say,
+        ),
         const SizedBox(height: 12),
       ],
     );

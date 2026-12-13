@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../split/split_share_sheet.dart';
+import '../split/split_sheet.dart';
+
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../haptics.dart';
 
@@ -160,6 +163,30 @@ class _AppShellState extends State<AppShell> {
     _onMoneyOut(out);
   }
 
+  /// The Split pill: what was typed becomes the bill.
+  Future<void> _openSplit(MoneyOutSplit out) async {
+    final total = double.tryParse(out.amount.trim().replaceAll(',', '')) ?? 0;
+    final saved = await showSplitSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      total: total,
+      title: out.note,
+      date: _lastDate,
+    );
+    if (saved == null || !mounted) return;
+    _changed();
+    _say(saved.toast);
+    if (saved.record['kind'] == 'loan') return;
+    await showSplitShareSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      target: ShareRequest('${saved.record['id']}'),
+    );
+    if (mounted) _changed();
+  }
+
   void _onMoneyOut(MoneyOutOutcome out) {
     switch (out) {
       case MoneyOutDone():
@@ -168,7 +195,7 @@ class _AppShellState extends State<AppShell> {
         _changed();
         _say(out.saved.toast);
       case MoneyOutSplit():
-        _say(tr('Splitting bills comes next.'));
+        _openSplit(out);
       case MoneyOutGoAdd():
         final debt = out.type == MoneyOutType.debt;
         setState(() => _tab = debt ? AppTab.debts : AppTab.savings);

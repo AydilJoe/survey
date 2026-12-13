@@ -215,7 +215,7 @@ void main() {
     expect(inside('income-card', 'Salary'), findsOneWidget);
   });
 
-  testWidgets('Split this bill is only on bills, and comes next', (
+  testWidgets('Split this bill is only on bills, and opens the split', (
     tester,
   ) async {
     await pumpMonthly(tester);
@@ -224,7 +224,13 @@ void main() {
     await tester.tapAt(const Offset(4, 4));
     await tester.pumpAndSettle();
     await rowAction(tester, 'bill-rent', 'split');
-    expect(find.text('Splitting bills comes next.'), findsOneWidget);
+    expect(find.byKey(const Key('split-sheet')), findsOneWidget);
+    expect(
+      find.text(
+        'Linked to the spending you already logged. It stays at the full amount you paid.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a tap on a day opens its panel; a second tap closes it', (

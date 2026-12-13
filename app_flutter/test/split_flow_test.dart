@@ -1,0 +1,201 @@
+// Split bills on the Debts tab, end to end: split a dinner, share, mark
+// paid; add a request someone sent you and settle it; a receipt is a claim.
+import 'package:duitful/data/sample.dart';
+import 'package:duitful/data/state.dart';
+import 'package:duitful/data/vault.dart';
+import 'package:duitful/main.dart';
+import 'package:duitful/split/split_core.dart';
+import 'package:duitful/split/split_share_sheet.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+final now = DateTime(2026, 12, 10, 9);
+
+Future<DuitfulState> pumpDebts(
+  WidgetTester tester, {
+  void Function(Json raw)? edit,
+}) async {
+  tester.view.devicePixelRatio = 3;
+  tester.view.physicalSize = const Size(360 * 3, 3200 * 3);
+  addTearDown(tester.view.reset);
+  final st = sampleState(now);
+  edit?.call(st.raw);
+  await tester.pumpWidget(
+    DuitfulApp(vault: VaultController.unlocked(st), now: now),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('tab-debts')));
+  await tester.pumpAndSettle();
+  return st;
+}
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
+
+Future<void> type(WidgetTester tester, String key, String text) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.enterText(find.byKey(Key(key)), text);
+  await tester.pump();
+}
+
+void main() {
+  final shared = <String>[];
+  setUp(() {
+    shared.clear();
+    textSharer = (text, subject) async {
+      shared.add(text);
+      return true;
+    };
+  });
+
+  testWidgets('split a dinner three ways, share, mark one paid', (
+    tester,
+  ) async {
+    final st = await pumpDebts(tester);
+    final spendsBefore = st.dailyExpenses.length;
+    await tapKey(tester, 'split-compose');
+    expect(find.byKey(const Key('split-sheet')), findsOneWidget);
+    await type(tester, 'split-title', 'Dinner at Naz');
+    await type(tester, 'split-total', '90');
+    await tapKey(tester, 'split-next');
+    await tapKey(tester, 'split-person-add');
+    await type(tester, 'split-person-name-0', 'Siti');
+    await type(tester, 'split-person-name-1', 'Raj');
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('split-person-amount-0')))
+          .controller!
+          .text,
+      '30.00',
+    );
+    expect(find.text('Create 2 requests'), findsOneWidget);
+    await tapKey(tester, 'split-save');
+
+    // Saved: the whole bill is spending, and the share sheet is up.
+    expect(st.dailyExpenses.length, spendsBefore + 1);
+    expect(st.dailyExpenses.last['amount'], 90);
+    expect(find.byKey(const Key('split-share-sheet')), findsOneWidget);
+    expect(find.text("Siti's share · 1 of 2"), findsOneWidget);
+    await tapKey(tester, 'split-share-all');
+    expect(shared.single, startsWith('Aina split Dinner at Naz:'));
+    expect(
+      shared.single.replaceAll('\u00a0', ' '),
+      contains('• Siti — RM 30.00'),
+    );
+    expect(shared.single, contains('https://duitful.app/split#DFS2.'));
+    await tapKey(tester, 'split-share-qr');
+    expect(find.byKey(const Key('split-qr')), findsOneWidget);
+    await tapKey(tester, 'split-share-done');
+
+    expect(find.byKey(const Key('split-owed-card')), findsOneWidget);
+    expect(find.text('0 of 2 paid'), findsOneWidget);
+    final b = SplitBook(st, now: now);
+    final siti = b.outList.single['people'][0] as Json;
+    await tapKey(tester, 'split-mark-paid-${siti['id']}');
+    expect(find.text('1 of 2 paid'), findsOneWidget);
+    expect(st.income.last['category'], 'Split repayment');
+    expect(st.income.last['amount'], 30);
+    expect(find.textContaining('Siti settled'), findsOneWidget);
+  });
+
+  testWidgets('add a request you received and settle it as a spend', (
+    tester,
+  ) async {
+    final st = await pumpDebts(tester);
+    final code = splitEncodePayload({
+      't': 'req',
+      'id': 'req-from-ali',
+      'ti': 'Concert ticket',
+      'd': '2026-12-01',
+      'a': 150,
+      'fr': 'Ali',
+      'pay': [
+        ['DuitNow', '0123'],
+      ],
+    });
+    await tapKey(tester, 'split-ingest');
+    await type(tester, 'split-ingest-code', splitShareLink(code));
+    await tapKey(tester, 'split-ingest-add');
+    expect(find.textContaining('Request added: Ali'), findsOneWidget);
+    expect(find.byKey(const Key('split-owe-card')), findsOneWidget);
+    expect(find.text('DuitNow  0123'), findsOneWidget);
+
+    final before = st.dailyExpenses.length;
+    await tapKey(tester, 'split-settle-req-from-ali');
+    await tapKey(tester, 'split-settle-log-req-from-ali');
+    expect(st.dailyExpenses.length, before + 1);
+    expect(st.dailyExpenses.last['note'], 'Paid Ali · Concert ticket');
+    expect(find.byKey(const Key('split-owe-card')), findsNothing);
+  });
+
+  testWidgets('a damaged code says so; a receipt waits for Confirm', (
+    tester,
+  ) async {
+    final st = await pumpDebts(
+      tester,
+      edit: (raw) => raw['split'] = <String, dynamic>{
+        'me': 'Aina',
+        'out': [
+          {
+            'id': 'bill1',
+            'kind': 'split',
+            'title': 'Lunch',
+            'date': '2026-12-09',
+            'total': 40,
+            'people': [
+              {
+                'id': 'p-siti',
+                'name': 'Siti',
+                'amount': 20,
+                'status': 'open',
+                'repayments': [],
+              },
+            ],
+          },
+        ],
+      },
+    );
+    await tapKey(tester, 'split-ingest');
+    await type(tester, 'split-ingest-code', 'DFS2.garbage');
+    await tapKey(tester, 'split-ingest-add');
+    expect(find.textContaining('looks damaged'), findsOneWidget);
+
+    final receipt = splitEncodePayload({
+      't': 'paid',
+      'id': 'p-siti',
+      'ti': 'Lunch',
+      'd': '2026-12-10',
+      'a': 20,
+      'fr': 'Siti',
+    });
+    await type(tester, 'split-ingest-code', receipt);
+    await tapKey(tester, 'split-ingest-add');
+    expect(find.byKey(const Key('split-paid-prompt')), findsOneWidget);
+    final incomeBefore = st.income.length;
+    await tapKey(tester, 'split-paid-dismiss');
+    expect(st.income.length, incomeBefore);
+
+    await tapKey(tester, 'split-ingest');
+    await type(tester, 'split-ingest-code', receipt);
+    await tapKey(tester, 'split-ingest-add');
+    await tapKey(tester, 'split-paid-confirm');
+    expect(st.income.length, incomeBefore + 1);
+    expect(find.byKey(const Key('split-owed-card')), findsNothing);
+  });
+
+  testWidgets('lent money logs the spend and needs no share', (tester) async {
+    final st = await pumpDebts(tester);
+    await tapKey(tester, 'split-compose');
+    await tapKey(tester, 'split-mode-loan');
+    await type(tester, 'split-who', 'Ah Kow');
+    await type(tester, 'split-amount', '200');
+    await tapKey(tester, 'split-save');
+    expect(find.byKey(const Key('split-share-sheet')), findsNothing);
+    expect(st.dailyExpenses.last['category'], 'Money lent');
+    expect(find.text('Ah Kow · Loan'), findsOneWidget);
+  });
+}

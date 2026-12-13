@@ -6,6 +6,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../split/split_share_sheet.dart';
+import '../split/split_sheet.dart';
+
 import '../haptics.dart';
 
 import '../widgets/glyphs.dart';
@@ -106,12 +109,36 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
     );
   }
 
+  Future<void> _split(String id) async {
+    final entry = widget.state.dailyExpenses.firstWhere(
+      (e) => e['id'] == id,
+      orElse: () => <String, dynamic>{},
+    );
+    if (entry.isEmpty) return;
+    final saved = await splitFromEntry(
+      context,
+      state: widget.state,
+      now: widget.now,
+      entry: entry,
+    );
+    if (saved == null || !mounted) return;
+    _changed();
+    _say(saved.toast);
+    await showSplitShareSheet(
+      context,
+      state: widget.state,
+      now: widget.now,
+      target: ShareRequest('${saved.record['id']}'),
+    );
+    _changed();
+  }
+
   void _act(EntryRow row, String action) {
     switch (action) {
       case 'edit':
         _edit(row.id);
       case 'split':
-        _say(tr('Splitting bills comes next.'));
+        _split(row.id);
       case 'delete':
         _delete(row.id);
     }

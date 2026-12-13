@@ -8,6 +8,9 @@ import '../dates.dart' show shortWeekday;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../split/split_share_sheet.dart';
+import '../split/split_sheet.dart';
+
 import '../add/bill_sheet.dart';
 import '../add/income_sheet.dart';
 import '../add/sheet_parts.dart' show monthLabel;
@@ -120,7 +123,28 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
         );
         if (saved && mounted) widget.onChanged();
       case 'split':
-        widget.say(tr('Splitting bills comes next.'));
+        final bill = widget.state.expenses.firstWhere(
+          (e) => e['id'] == id,
+          orElse: () => <String, dynamic>{},
+        );
+        if (bill.isEmpty) return;
+        final saved = await splitFromEntry(
+          context,
+          state: widget.state,
+          now: widget.now,
+          entry: bill,
+          bill: true,
+        );
+        if (saved == null || !mounted) return;
+        widget.onChanged();
+        widget.say(saved.toast);
+        await showSplitShareSheet(
+          context,
+          state: widget.state,
+          now: widget.now,
+          target: ShareRequest('${saved.record['id']}'),
+        );
+        if (mounted) widget.onChanged();
       case 'delete':
         final d = deleteFlowRow(_st, k, id);
         if (d == null) return;

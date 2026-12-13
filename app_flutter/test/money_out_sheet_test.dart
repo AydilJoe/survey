@@ -271,7 +271,9 @@ void main() {
     await tester.tap(find.byKey(const Key('money-out-split')));
     await tester.pumpAndSettle();
     expect(sheet, findsNothing);
-    expect(find.text('Splitting bills comes next.'), findsOneWidget);
+    expect(find.byKey(const Key('split-sheet')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('split-close')));
+    await tester.pumpAndSettle();
 
     await openMoneyOut(tester);
     await tester.enterText(find.byKey(const Key('money-out-amount')), '9');
