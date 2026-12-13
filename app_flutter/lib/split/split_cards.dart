@@ -112,18 +112,7 @@ class _SplitSectionState extends State<SplitSection> {
     _relaySyncSoon();
   }
 
-  String _repaidToast(SplitRepaid res) {
-    final vars = {'name': res.person['name'], 'a': _rm(res.amount)};
-    if (!res.settled) {
-      return tr('{a} recorded · {b} still owed', {
-        'a': _rm(res.amount),
-        'b': _rm(SplitBook.personRemaining(res.person)),
-      });
-    }
-    return res.recurring
-        ? tr('{name} paid {a} · settled', vars)
-        : tr('{name} settled — {a} logged as income', vars);
-  }
+  String _repaidToast(SplitRepaid res) => _repaidToastFor(res);
 
   void _noticeSettled() {
     final now = <String, int>{};
@@ -176,32 +165,14 @@ class _SplitSectionState extends State<SplitSection> {
     );
     if (res == null || !mounted) return;
     _changed();
-    switch (res) {
-      case SplitIngestedRequest(:final record, :final duplicate):
-        widget.say(
-          duplicate
-              ? tr('Already added')
-              : tr('Request added: {name} · {a}', {
-                  'name': record['from'],
-                  'a': _rm(numOf(record['amount'])),
-                }),
-        );
-      case SplitIngestedPaid(:final person, :final claim):
-        if (claim == null) {
-          widget.say(tr('{name} is already settled', {'name': person['name']}));
-          return;
-        }
-        final r = await showSplitPaidPrompt(
-          context,
-          state: widget.state,
-          now: widget.now,
-          claim: claim,
-        );
-        if (r != null && mounted) {
-          _changed();
-          widget.say(_repaidToast(r));
-        }
-    }
+    await splitAfterIngest(
+      context,
+      state: widget.state,
+      now: widget.now,
+      res: res,
+      say: widget.say,
+      onChanged: _changed,
+    );
   }
 
   void _markPaid(String personId) {
@@ -1016,6 +987,91 @@ class _IngestSheetState extends State<_IngestSheet> {
 /* ---------- "they say they paid" ---------- */
 
 /// Books nothing until the person owed taps Confirm.
+String _repaidToastFor(SplitRepaid res) {
+  final vars = {'name': res.person['name'], 'a': _rm(res.amount)};
+  if (!res.settled) {
+    return tr('{a} recorded · {b} still owed', {
+      'a': _rm(res.amount),
+      'b': _rm(SplitBook.personRemaining(res.person)),
+    });
+  }
+  return res.recurring
+      ? tr('{name} paid {a} · settled', vars)
+      : tr('{name} settled — {a} logged as income', vars);
+}
+
+/// splitIngestToast: what an added code says, and a receipt's confirm.
+Future<void> splitAfterIngest(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime now,
+  required SplitIngest res,
+  required void Function(String text, {SnackBarAction? action}) say,
+  required VoidCallback onChanged,
+}) async {
+  switch (res) {
+    case SplitIngestedRequest(:final record, :final duplicate):
+      say(
+        duplicate
+            ? tr('Already added')
+            : tr('Request added: {name} · {a}', {
+                'name': record['from'],
+                'a': _rm(numOf(record['amount'])),
+              }),
+      );
+    case SplitIngestedPaid(:final person, :final claim):
+      if (claim == null) {
+        say(tr('{name} is already settled', {'name': person['name']}));
+        return;
+      }
+      final r = await showSplitPaidPrompt(
+        context,
+        state: state,
+        now: now,
+        claim: claim,
+      );
+      if (r != null && context.mounted) {
+        onChanged();
+        say(_repaidToastFor(r));
+      }
+  }
+}
+
+/// A duitful.app/split link opened the app (splitHandleDeepLink): add what
+/// it carries. False when it isn't a split link.
+Future<bool> splitHandleDeepLink(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime now,
+  required String url,
+  required void Function(String text, {SnackBarAction? action}) say,
+  required VoidCallback onChanged,
+}) async {
+  if (!RegExp(r'/split(/|#|\?|$)', caseSensitive: false).hasMatch(url)) {
+    return false;
+  }
+  final code = splitCodeFromScanned(url);
+  if (!RegExp(r'^DFS\d').hasMatch(code)) return false;
+  final SplitIngest res;
+  try {
+    res = SplitBook(state, now: now).ingestCode(code);
+  } on SplitError catch (e) {
+    say(e.message);
+    return true;
+  }
+  onChanged();
+  if (!context.mounted) return true;
+  await splitAfterIngest(
+    context,
+    state: state,
+    now: now,
+    res: res,
+    say: say,
+    onChanged: onChanged,
+  );
+  return true;
+}
+
 Future<SplitRepaid?> showSplitPaidPrompt(
   BuildContext context, {
   required DuitfulState state,

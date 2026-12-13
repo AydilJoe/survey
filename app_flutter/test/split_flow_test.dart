@@ -5,6 +5,7 @@ import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/split/split_core.dart';
+import 'package:duitful/split/split_links.dart';
 import 'package:duitful/split/split_relay.dart';
 import 'package:duitful/split/split_share_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -303,5 +304,30 @@ void main() {
     // Off again: the rows stay saved but leave the request.
     await tapKey(tester, 'split-share-payto');
     expect(find.textContaining('no transfer details'), findsOneWidget);
+  });
+
+  testWidgets('a duitful.app/split link waits for the vault, then adds', (
+    tester,
+  ) async {
+    // Made by app/split.js: Ali asks RM 23.50 for "Nasi lemak 🍛".
+    const code =
+        'DFS2.ch9hYmMtMTIzH05hc2kgbGVtYWsg8J-Nmx8xeTYfMXRhH0FsaR8xeXAfwr0gdGVoHx9EdWl0Tm93HjAxMjMfQmFuax45OR9zZw';
+    SplitLinks.instance.add(Uri.parse('https://duitful.app/split#$code'));
+    final st = await pumpDebts(tester);
+    final incoming = (st.raw['split']['in'] as List).cast<Map>();
+    expect(incoming.single['from'], 'Ali');
+    expect(incoming.single['amount'], 23.5);
+    expect(find.byKey(const Key('split-owe-card')), findsOneWidget);
+    // The same link again is not a second request; a broken one says so.
+    SplitLinks.instance.add(Uri.parse('https://duitful.app/split#$code'));
+    await tester.pumpAndSettle();
+    expect(find.text('Already added'), findsOneWidget);
+    expect((st.raw['split']['in'] as List), hasLength(1));
+    SplitLinks.instance.add(Uri.parse('https://duitful.app/split#DFS2.xx'));
+    await tester.pumpAndSettle();
+    expect((st.raw['split']['in'] as List), hasLength(1));
+    // Not a split link at all: ignored.
+    SplitLinks.instance.add(Uri.parse('https://duitful.app/guides/'));
+    await tester.pumpAndSettle();
   });
 }

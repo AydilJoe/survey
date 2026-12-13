@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
 import '../split/split_sheet.dart';
+import '../split/split_cards.dart' show splitHandleDeepLink;
+import '../split/split_links.dart';
 
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../haptics.dart';
@@ -100,6 +102,10 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _debtSeen = debtBalances(widget.state.raw);
     _goalSeen = goalsReachedMap(widget.state.raw);
+    // Split links wait for the open vault, then come here.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) SplitLinks.instance.attach(_onLink);
+    });
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -116,6 +122,24 @@ class _AppShellState extends State<AppShell> {
         if (toast != null) _say(toast);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    SplitLinks.instance.detach(_onLink);
+    super.dispose();
+  }
+
+  void _onLink(Uri uri) {
+    if (!mounted) return;
+    splitHandleDeepLink(
+      context,
+      state: widget.state,
+      now: _now,
+      url: uri.toString(),
+      say: _say,
+      onChanged: _changed,
+    );
   }
 
   /// After a change: the render upkeep, a save, and a repaint.

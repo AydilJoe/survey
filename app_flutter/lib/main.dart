@@ -1,3 +1,5 @@
+import 'split/split_links.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -72,6 +74,7 @@ Future<void> main() async {
       account: pro.account,
     );
   }
+  SplitLinks.instance.start();
   unawaited(vault.boot().then((_) => moveReceipts(mover)));
   runApp(DuitfulApp(vault: vault));
 }
