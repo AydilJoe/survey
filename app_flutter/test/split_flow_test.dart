@@ -5,8 +5,11 @@ import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/split/split_core.dart';
+import 'package:duitful/split/split_relay.dart';
 import 'package:duitful/split/split_share_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 final now = DateTime(2026, 12, 10, 9);
@@ -14,6 +17,7 @@ final now = DateTime(2026, 12, 10, 9);
 Future<DuitfulState> pumpDebts(
   WidgetTester tester, {
   void Function(Json raw)? edit,
+  Future<void> Function()? beforeTab,
 }) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = const Size(360 * 3, 3200 * 3);
@@ -24,6 +28,7 @@ Future<DuitfulState> pumpDebts(
     DuitfulApp(vault: VaultController.unlocked(st), now: now),
   );
   await tester.pumpAndSettle();
+  await beforeTab?.call();
   await tester.tap(find.byKey(const Key('tab-debts')));
   await tester.pumpAndSettle();
   return st;
@@ -197,5 +202,67 @@ void main() {
     expect(find.byKey(const Key('split-share-sheet')), findsNothing);
     expect(st.dailyExpenses.last['category'], 'Money lent');
     expect(find.text('Ah Kow · Loan'), findsOneWidget);
+  });
+
+  testWidgets('"I\'ve paid" from the mailbox shows on the row and confirms', (
+    tester,
+  ) async {
+    // Sealed by app/split.js for this mailbox: p0 paid RM 20 on 12 Dec.
+    const event =
+        'ghfxRL6ynucVU-kzTxdpts9kol-FrsBa47qWknJ8ulDakZEYgyBJMQvyO4_HK9NdmWgXtJE1Jfv9-ftCfDbn0Rbyg7ITnw38B67BB499CsJeGummWGSakk7b9Cvt6s4m6A';
+    final ops = <String>[];
+    final before = splitRelay;
+    splitRelay = SplitRelay(
+      MockClient((req) async {
+        final op = req.url.queryParameters['op']!;
+        ops.add(op);
+        if (op == 'get') {
+          return http.Response('{"events":["$event"]}', 200);
+        }
+        return http.Response('{"ok":true}', 200);
+      }),
+    );
+    addTearDown(() => splitRelay = before);
+    final st = await pumpDebts(
+      tester,
+      beforeTab: () async {
+        await tester.runAsync(
+          () => Future.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pumpAndSettle();
+        expect(ops, containsAll(['put', 'get']));
+        // The first new claim opens the same confirm a receipt link does,
+        // wherever you are.
+        expect(find.byKey(const Key('split-paid-prompt')), findsOneWidget);
+        await tapKey(tester, 'split-paid-dismiss');
+      },
+      edit: (raw) => raw['split'] = <String, dynamic>{
+        'me': 'Aina',
+        'out': [
+          {
+            'id': 'bill1',
+            'kind': 'split',
+            'title': 'Dinner',
+            'date': '2026-12-08',
+            'total': 40,
+            'people': [
+              {'id': 'p0', 'name': 'Siti', 'amount': 20, 'status': 'open'},
+            ],
+            'relay': {
+              'id': 'AAAAAAAAAAAAAAAA',
+              'key': 'BBBBBBBBBBBBBBBBBBBBBB',
+              'token': 'TTTTTTTTTTTTTTTTTTTTTT',
+            },
+          },
+        ],
+      },
+    );
+    expect(find.byKey(const Key('split-claim-p0')), findsOneWidget);
+    expect(find.textContaining('Siti says they paid'), findsOneWidget);
+    await tapKey(tester, 'split-claim-p0');
+    await tapKey(tester, 'split-paid-confirm');
+    final p = (st.raw['split']['out'] as List).first['people'].first as Map;
+    expect(p['status'], 'settled');
+    expect(find.byKey(const Key('split-claim-p0')), findsNothing);
   });
 }

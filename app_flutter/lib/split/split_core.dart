@@ -75,12 +75,27 @@ class SplitError implements Exception {
 String splitBytesToB64Url(List<int> bytes) =>
     base64Url.encode(bytes).replaceAll('=', '');
 
+/// Lenient like the web's atob: stray bits in the last character are
+/// ignored. Throws FormatException on any other character.
 List<int> splitB64UrlToBytes(String s) {
-  var t = s.replaceAll('+', '-').replaceAll('/', '_');
-  while (t.length % 4 != 0) {
-    t += '=';
+  const abc =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  final out = <int>[];
+  var acc = 0;
+  var bits = 0;
+  for (final ch in s.replaceAll('=', '').split('')) {
+    final v = abc.indexOf(ch == '+' ? '-' : (ch == '/' ? '_' : ch));
+    if (v < 0) throw FormatException('Invalid base64url', s);
+    acc = (acc << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.add((acc >> bits) & 0xff);
+      acc &= (1 << bits) - 1;
+    }
   }
-  return base64Url.decode(t);
+  if (bits == 6) throw FormatException('Invalid base64url length', s);
+  return out;
 }
 
 final int _day0 = DateTime.utc(2020).millisecondsSinceEpoch;
@@ -373,7 +388,7 @@ class SplitBook {
     s.raw['split'] = m;
     for (final k in const ['out', 'in', 'payTo', 'recurring']) {
       final v = m[k];
-      if (v is List<Json>) continue;
+      if (v is List<Json> && v.every((x) => _writable(x))) continue;
       m[k] = v is List
           ? [
               for (final x in v)
@@ -394,6 +409,13 @@ class SplitBook {
 
   /// A map literal like {'me': 'Aydil'} is a `Map<String, String>` and
   /// refuses a list; such a map is copied once.
+  /// A map that takes any value: [m] itself when it can, else a copy.
+  /// (Generics are covariant, so a `Map<String, String>` passes
+  /// `is Map<String, dynamic>` and only fails on write.)
+  static Json writable(Map m) => m is Map<String, dynamic> && _writable(m)
+      ? m
+      : Map<String, dynamic>.from(m);
+
   static bool _writable(Map<String, dynamic> m) {
     try {
       m['__w'] = const <Object>[];
@@ -635,12 +657,33 @@ class SplitBook {
     return '$head${pay.isNotEmpty ? '\n$pay' : ''}\n${tr('Details:')} ${splitShareLink(code)}';
   }
 
+  /// splitRelayEnsure: the bill's mailbox, made the first time a link is
+  /// built. Settings → "Link only" (relayOff) means none. The caller saves.
+  Json? ensureRelay(Json rec) {
+    final r = rec['relay'];
+    if (r is Map<String, dynamic>) return r;
+    if (r is Map) return rec['relay'] = Map<String, dynamic>.from(r);
+    if (split['relayOff'] == true) return null;
+    String rnd(int n) {
+      final g = random ?? Random.secure();
+      return splitBytesToB64Url([for (var i = 0; i < n; i++) g.nextInt(256)]);
+    }
+
+    final relay = Coercer(now: now).coerceSplitRelay({
+      'id': rnd(12),
+      'key': rnd(16),
+      'token': rnd(16),
+    }, own: true);
+    if (relay != null) rec['relay'] = relay;
+    return relay;
+  }
+
   /// splitRequestCode: the link's code, with the bill's mailbox on the end
   /// when it has one.
   String requestCode(Json rec, Json person) {
     final code = splitEncodePayload(requestPayload(rec, person));
-    final relay = rec['relay'];
-    if (relay is Map && relay['id'] is String && relay['key'] is String) {
+    final relay = ensureRelay(rec);
+    if (relay != null && relay['id'] is String && relay['key'] is String) {
       return '$code$kSplitRelaySep${relay['id']}${relay['key']}';
     }
     return code;

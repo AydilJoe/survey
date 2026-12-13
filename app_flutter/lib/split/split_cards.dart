@@ -18,6 +18,7 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import 'split_compose.dart' show SplitMode, SplitSaved;
 import 'split_core.dart';
+import 'split_relay.dart';
 import 'split_share_sheet.dart';
 import 'split_sheet.dart';
 
@@ -55,6 +56,50 @@ class _SplitSectionState extends State<SplitSection> {
   Map<String, int>? _openSnapshot;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _relayTick());
+  }
+
+  /// Upload changed boxes, then collect "I've paid" (splitRelaySync +
+  /// splitRelayPoll). Offline or no relay: nothing happens, links still work.
+  Future<void> _relayTick({bool force = false}) async {
+    final b = _b;
+    var changed = await splitRelay.sync(b);
+    final r = await splitRelay.poll(b, force: force);
+    changed = changed || r.changed;
+    if (!mounted) return;
+    if (changed) _changed();
+    final fresh = r.fresh;
+    if (fresh != null && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      await _reviewClaim(fresh);
+    }
+  }
+
+  void _relaySyncSoon() {
+    splitRelay.sync(_b).then((changed) {
+      if (changed && mounted) widget.onChanged();
+    });
+  }
+
+  Future<void> _reviewClaim(String personId) async {
+    final claim = relayClaimFor(_b, personId);
+    if (claim == null) {
+      _changed();
+      return;
+    }
+    final r = await showSplitPaidPrompt(
+      context,
+      state: widget.state,
+      now: widget.now,
+      claim: claim,
+    );
+    if (!mounted) return;
+    _changed();
+    if (r != null) widget.say(_repaidToast(r));
+  }
+
+  @override
   void dispose() {
     _repay.dispose();
     _settleCat.dispose();
@@ -64,6 +109,7 @@ class _SplitSectionState extends State<SplitSection> {
   void _changed() {
     widget.onChanged();
     if (mounted) setState(() {});
+    _relaySyncSoon();
   }
 
   String _repaidToast(SplitRepaid res) {
@@ -197,6 +243,7 @@ class _SplitSectionState extends State<SplitSection> {
   }
 
   Future<void> _remind(Json rec, Json person) async {
+    if (relayNoteReminder(_b, rec)) widget.onChanged();
     final people = SplitBook.billPeople(rec);
     await showSplitShareSheet(
       context,
@@ -238,6 +285,18 @@ class _SplitSectionState extends State<SplitSection> {
     _panel = '';
     _changed();
     if (res == null) return;
+    // Their link carried a mailbox: tell them in it. Fire and forget; the
+    // "I've paid — tell them" share works if this never arrives.
+    final relay = res.record['relay'];
+    if (relay is Map) {
+      splitRelay.postPaid(
+        Map<String, dynamic>.from(relay),
+        id: '${res.record['id']}',
+        amount: numOf(res.record['amount']),
+        date: '${res.record['settledDate']}',
+        from: _b.me,
+      );
+    }
     if (how == 'receipt') {
       await showSplitShareSheet(
         context,
@@ -496,6 +555,14 @@ class _SplitSectionState extends State<SplitSection> {
     children: buttons,
   );
 
+  /// "I've paid" that arrived through the mailbox and isn't confirmed yet.
+  Map? _claimOf(Json rec, String personId) {
+    final relay = rec['relay'];
+    final claims = relay is Map ? relay['claims'] : null;
+    final c = claims is Map ? claims[personId] : null;
+    return c is Map ? c : null;
+  }
+
   Widget _outRow(DuitfulColors c, SplitBook b, Json rec, Json person) {
     final id = '${person['id']}';
     final remaining = SplitBook.personRemaining(person);
@@ -546,6 +613,22 @@ class _SplitSectionState extends State<SplitSection> {
             meta.join(' · '),
             style: DuitfulType.label(c, size: 12.8, color: c.ink2),
           ),
+          if (_claimOf(rec, id) case final claim?)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: Key('split-claim-$id'),
+                onPressed: () => _reviewClaim(id),
+                child: Text(
+                  tr('{name} says they paid {a} · Review', {
+                    'name': '${claim['fr'] ?? ''}'.isNotEmpty
+                        ? claim['fr']
+                        : person['name'],
+                    'a': _rm(numOf(claim['a'])),
+                  }),
+                ),
+              ),
+            ),
           _actions([
             TextButton(
               key: Key('split-mark-paid-$id'),
