@@ -1140,3 +1140,31 @@ class SplitBook {
     return false;
   }
 }
+
+/// splitNativeReminders: 9am on a request's due date, per person still owing.
+List<({String title, String body, DateTime at})> splitNativeReminders(
+  SplitBook b,
+) {
+  final out = <({String title, String body, DateTime at})>[];
+  for (final rec in b.outList) {
+    final due = '${rec['dueDate'] ?? ''}';
+    if (due.isEmpty) continue;
+    final delta = b.daysUntil(due);
+    if (delta == null || delta < 0) continue;
+    final d = DateTime.parse(due);
+    for (final p in SplitBook.peopleOf(rec)) {
+      if (p['status'] != 'open') continue;
+      final left = SplitBook.personRemaining(p);
+      if (left <= 0) continue;
+      out.add((
+        title: tr('{name} — due today', {'name': p['name']}),
+        body: tr('{a} owed to you · {what}', {
+          'a': formatRm(jsRound(left * 100).toInt()),
+          'what': rec['title'],
+        }),
+        at: DateTime(d.year, d.month, d.day, 9),
+      ));
+    }
+  }
+  return out;
+}

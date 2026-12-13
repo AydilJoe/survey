@@ -120,6 +120,26 @@ class LocalReminderScheduler implements ReminderScheduler {
     await _plugin.cancelAllPendingNotifications();
     final now = tz.TZDateTime.now(tz.local);
     for (final r in list) {
+      if (r.at case final at?) {
+        final when = tz.TZDateTime(
+          tz.local,
+          at.year,
+          at.month,
+          at.day,
+          at.hour,
+          at.minute,
+        );
+        if (!when.isAfter(now)) continue;
+        await _plugin.zonedSchedule(
+          id: r.id,
+          title: r.title,
+          body: r.body,
+          scheduledDate: when,
+          notificationDetails: _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+        continue;
+      }
       await _plugin.zonedSchedule(
         id: r.id,
         title: r.title,
@@ -180,7 +200,9 @@ class ReminderSync {
       if (!ok && ask) ok = await scheduler.request();
       if (!ok) return false;
       final list = remindersEnabled(s) ? buildReminders(s) : const <Reminder>[];
-      final sig = list.map((r) => '${r.day}|${r.title}|${r.body}').join('\n');
+      final sig = list
+          .map((r) => '${r.at ?? r.day}|${r.title}|${r.body}')
+          .join('\n');
       if (!ask && sig == _last) return true;
       await scheduler.replace(list);
       _last = sig;

@@ -9,6 +9,8 @@ import 'package:duitful/i18n.dart';
 import '../money.dart';
 import 'glance.dart' show toSen;
 import 'state.dart';
+import '../split/split_core.dart' show SplitBook, splitNativeReminders;
+import '../split/split_recurring.dart' show RsBook;
 
 /// iOS keeps about 64 pending notifications; the web stops at 60.
 const kReminderCap = 60;
@@ -19,7 +21,8 @@ class Reminder {
     required this.id,
     required this.title,
     required this.body,
-    required this.day,
+    this.day = 0,
+    this.at,
   });
 
   final int id;
@@ -29,8 +32,11 @@ class Reminder {
   /// Day of the month (1–31), at 9am, every month.
   final int day;
 
+  /// A one-off reminder at this local time instead (a split's due date).
+  final DateTime? at;
+
   @override
-  String toString() => 'Reminder($id, $day, $title, $body)';
+  String toString() => 'Reminder($id, ${at ?? day}, $title, $body)';
 }
 
 /// Whether the person has reminders on (Settings; on unless switched off).
@@ -48,7 +54,7 @@ int remindersDaysAhead(DuitfulState s) {
   return n.round().clamp(0, 31);
 }
 
-List<Reminder> buildReminders(DuitfulState s) {
+List<Reminder> buildReminders(DuitfulState s, {DateTime? now}) {
   final out = <Reminder>[];
   final seen = <String>{};
   void push(String title, String body, Object? day) {
@@ -99,6 +105,19 @@ List<Reminder> buildReminders(DuitfulState s) {
       inc['day'],
     );
   }
+  // One-offs at an absolute time: a split request's due date, and a
+  // recurring split's month not sent yet.
+  final at = now ?? DateTime.now();
+  void once(({String title, String body, DateTime at}) n) {
+    if (out.length >= kReminderCap) return;
+    out.add(
+      Reminder(id: out.length + 1, title: n.title, body: n.body, at: n.at),
+    );
+  }
+
+  final book = SplitBook(s, now: at);
+  splitNativeReminders(book).forEach(once);
+  RsBook(book).reminders().forEach(once);
   return out;
 }
 

@@ -1,6 +1,8 @@
 import 'package:duitful/data/reminders.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/reminders/reminder_sync.dart';
+import 'package:duitful/split/split_core.dart';
+import 'package:duitful/split/split_recurring.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -88,6 +90,63 @@ void main() {
       );
       expect(list.length, kReminderCap);
       expect(list.any((r) => r.title.startsWith('Odd')), isFalse);
+    });
+
+    test('split due dates and unsent recurring months, once at 9am', () {
+      final now = DateTime(2026, 12, 10, 12);
+      final s = vault();
+      s.raw['split'] = {
+        'out': [
+          {
+            'id': 'r1',
+            'title': 'Dinner',
+            'date': '2026-12-01',
+            'dueDate': '2026-12-20',
+            'people': [
+              {'id': 'p1', 'name': 'Siti', 'amount': 30, 'status': 'open'},
+              {'id': 'p2', 'name': 'Raj', 'amount': 30, 'status': 'paid'},
+            ],
+          },
+          {
+            'id': 'r2',
+            'title': 'Old',
+            'date': '2026-11-01',
+            'dueDate': '2026-12-01',
+            'people': [
+              {'id': 'p3', 'name': 'Ali', 'amount': 10, 'status': 'open'},
+            ],
+          },
+        ],
+      };
+      final rs = RsBook(SplitBook(s, now: now)).save(
+        RsInput(
+          name: 'Rent',
+          total: 900,
+          dueDay: 15,
+          from: '2026-12',
+          people: [RsPersonInput(name: 'Mei')],
+        ),
+      );
+      expect(rs.error, isNull);
+      final list = buildReminders(s, now: now);
+      final once = list.where((r) => r.at != null).toList();
+      expect(once.map((r) => [r.at, r.title, r.body]).toList(), [
+        [
+          DateTime(2026, 12, 20, 9),
+          'Siti — due today',
+          'RM\u00a030.00 owed to you · Dinner',
+        ],
+        [
+          DateTime(2026, 12, 15, 9),
+          'Rent · Dec — due today',
+          'Send 1 request in Duitful',
+        ],
+        [
+          DateTime(2027, 1, 15, 9),
+          'Rent · Jan 2027 — due today',
+          'Send 1 request in Duitful',
+        ],
+      ]);
     });
 
     test('days ahead and the on / off switch', () {
