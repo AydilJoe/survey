@@ -216,6 +216,18 @@ void main() {
       expect(find.byKey(const Key('btn-enable-notifications')), findsNothing);
     });
 
+    testWidgets('split toggles: track payments and chase quiet requests', (
+      tester,
+    ) async {
+      final v = await openSettings(tester);
+      await tapAndWait(tester, find.byKey(const Key('pref-split-relay')));
+      expect(v.state.raw['split']['relayOff'], isTrue);
+      await tapAndWait(tester, find.byKey(const Key('pref-split-relay')));
+      expect(v.state.raw['split']['relayOff'], isFalse);
+      await tapAndWait(tester, find.byKey(const Key('pref-split-overdue')));
+      expect(v.state.raw['reminders']['splitOverdue'], isFalse);
+    });
+
     testWidgets('change the passcode', (tester) async {
       final v = await openSettings(tester);
       await tapAndWait(tester, find.byKey(const Key('btn-change-passcode')));

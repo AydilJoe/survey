@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../split/split_core.dart';
 import '../haptics.dart';
 
 import 'package:package_info_plus/package_info_plus.dart';
@@ -115,6 +116,8 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await r.sync(_v.state, ask: true);
     if (mounted) setState(() => _notif = ok);
   }
+
+  SplitBook get _split => SplitBook(_v.state, now: DateTime.now());
 
   Future<void> _setDays(String text) async {
     final n = int.tryParse(text.trim());
@@ -505,6 +508,23 @@ class _SettingsPageState extends State<SettingsPage> {
                       onChanged: (on) => _v.setHaptics(on),
                     ),
                   ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-split-relay'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Track split payments (encrypted relay)'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: _split.split['relayOff'] != true,
+                      onChanged: (on) async {
+                        setState(() => _split.split['relayOff'] = !on);
+                        await _v.save();
+                        widget.onChanged?.call();
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -531,6 +551,28 @@ class _SettingsPageState extends State<SettingsPage> {
                       onTapOutside: (_) {
                         FocusManager.instance.primaryFocus?.unfocus();
                         _setDays(_daysCtl.text);
+                      },
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-split-overdue'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Chase requests that have gone quiet'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: _split.overdueEnabled,
+                      onChanged: (on) async {
+                        final r = _v.state.raw['reminders'];
+                        final map = r is Map
+                            ? SplitBook.writable(r)
+                            : <String, dynamic>{};
+                        map['splitOverdue'] = on;
+                        setState(() => _v.state.raw['reminders'] = map);
+                        await _v.save();
+                        widget.onChanged?.call();
                       },
                     ),
                   ),
