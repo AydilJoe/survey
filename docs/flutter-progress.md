@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 76 %**
+**Done: 77 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -12,6 +12,8 @@ TestFlight builds (internal testers, from the `flutter-release` branch) at
 After the 80 % build: a dedicated UI / UX polish pass (spacing, sizes,
 motion, screen by screen), before the last parts. Plan:
 `docs/flutter-uiux-2.0.md`.
+
+TestFlight 1.112.0 (Split bills core + encrypted relay) went out at 77 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
