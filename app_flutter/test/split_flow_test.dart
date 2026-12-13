@@ -265,4 +265,43 @@ void main() {
     expect(p['status'], 'settled');
     expect(find.byKey(const Key('split-claim-p0')), findsNothing);
   });
+
+  testWidgets('How to pay me: rows go on the request once included', (
+    tester,
+  ) async {
+    final st = await pumpDebts(tester);
+    await tapKey(tester, 'split-compose');
+    await type(tester, 'split-title', 'Movie');
+    await type(tester, 'split-total', '40');
+    await tapKey(tester, 'split-next');
+    await type(tester, 'split-person-name-0', 'Siti');
+    await tapKey(tester, 'split-save');
+    await tapKey(tester, 'split-share-more');
+    expect(find.textContaining('no transfer details'), findsOneWidget);
+    await tapKey(tester, 'split-payto-open');
+    expect(find.byKey(const Key('split-payto-sheet')), findsOneWidget);
+    await type(tester, 'split-payto-label-0', 'DuitNow');
+    await type(tester, 'split-payto-value-0', '012-0000000');
+    await tapKey(tester, 'split-payto-add');
+    await type(tester, 'split-payto-label-1', 'Bank');
+    await type(tester, 'split-payto-value-1', '1234');
+    await tapKey(tester, 'split-payto-enabled');
+    await tapKey(tester, 'split-payto-save');
+    final split = st.raw['split'] as Map;
+    expect(split['payToEnabled'], isTrue);
+    expect((split['payTo'] as List).map((r) => r['value']), [
+      '012-0000000',
+      '1234',
+    ]);
+    expect(
+      find.textContaining('your transfer details (DuitNow, Bank)'),
+      findsOneWidget,
+    );
+    expect(find.text('How to pay me — edit (2 rows)'), findsOneWidget);
+    await tapKey(tester, 'split-share-link');
+    expect(shared.single, contains('012-0000000'));
+    // Off again: the rows stay saved but leave the request.
+    await tapKey(tester, 'split-share-payto');
+    expect(find.textContaining('no transfer details'), findsOneWidget);
+  });
 }

@@ -16,6 +16,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'split_core.dart';
+import 'split_payto_sheet.dart';
 
 /// Sends text through the phone's share sheet; tests swap it.
 typedef TextSharer = Future<bool> Function(String text, String subject);
@@ -81,6 +82,7 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
   late final bool _askMe = _b.me.isEmpty;
   late final _me = TextEditingController(text: _b.me);
   bool _qr = false;
+  bool _more = false;
 
   @override
   void dispose() {
@@ -304,6 +306,8 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
           ),
         const SizedBox(height: 10),
         _qrBlock(c, link, name),
+        const SizedBox(height: 6),
+        _moreOptions(c, r, person, code),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -331,6 +335,123 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
             ),
           ],
         ),
+      ],
+    );
+  }
+
+  /// "More options" (1.82.0): transfer details, How to pay me, what leaves
+  /// the phone, and the bare code.
+  Widget _moreOptions(DuitfulColors c, Json rec, Json person, String code) {
+    final payTo = _b.payTo;
+    final payRows = _b.payToEnabled ? payTo : const <Json>[];
+    final me = _me.text.trim().isNotEmpty ? _me.text.trim() : _b.me;
+    final preview = [
+      me.isNotEmpty ? me : tr('your name (not set)'),
+      _money(SplitBook.personRemaining(person)),
+      '"${rec['title']}"',
+      if (isIsoDay(rec['dueDate']))
+        tr('due {date}', {'date': dayLabel(rec['dueDate'] as String)}),
+      payRows.isNotEmpty
+          ? tr('your transfer details ({rows})', {
+              'rows': payRows
+                  .map(
+                    (r) => '${r['label']}'.isNotEmpty ? r['label'] : r['value'],
+                  )
+                  .join(', '),
+            })
+          : tr('no transfer details'),
+      if (rec['relay'] != null) tr("a key to this bill's encrypted mailbox"),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton(
+          key: const Key('split-share-more'),
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: () => setState(() => _more = !_more),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('More options'),
+                  style: DuitfulType.label(
+                    c,
+                    size: 14.4,
+                    weight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(_more ? Icons.expand_less : Icons.expand_more, size: 20),
+            ],
+          ),
+        ),
+        if (_more) ...[
+          SwitchRow(
+            key: const Key('split-share-payto'),
+            label: tr('Include my transfer details'),
+            value: _b.payToEnabled,
+            onChanged: (v) => setState(() => _b.split['payToEnabled'] = v),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const Key('split-payto-open'),
+              onPressed: () async {
+                _keepMe();
+                await showSplitPayToSheet(
+                  context,
+                  state: widget.state,
+                  now: widget.now,
+                );
+                // The payload on screen must match what would leave now.
+                if (mounted) {
+                  setState(() => _me.text = _b.me);
+                }
+              },
+              child: Text(
+                payTo.isNotEmpty
+                    ? trn(
+                        payTo.length,
+                        'How to pay me — edit ({n} row)',
+                        'How to pay me — edit ({n} rows)',
+                      )
+                    : tr(
+                        'Add your DuitNow or bank, so they can pay from the link',
+                      ),
+              ),
+            ),
+          ),
+          if (rec['relay'] != null)
+            Text(
+              tr(
+                'Everyone with a link sees who has paid. Duitful can\'t read any of it.',
+              ),
+              style: DuitfulType.label(c, size: 12.8, color: c.ink2),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            tr('What leaves your phone'),
+            style: DuitfulType.label(c, size: 12.8, weight: FontWeight.w600),
+          ),
+          Text(
+            preview.join(' · '),
+            key: const Key('split-preview'),
+            style: DuitfulType.label(c, size: 12.8, color: c.ink2),
+          ),
+          const SizedBox(height: 8),
+          DuitfulButton(
+            key: const Key('split-copy-code'),
+            label: tr('Copy code'),
+            look: ButtonLook.ghost,
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: code));
+              if (mounted) _say(tr('Request code copied'));
+            },
+          ),
+        ],
       ],
     );
   }
