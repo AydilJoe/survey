@@ -1,0 +1,5917 @@
+{
+ "cases": [
+  {
+   "name": "maybankCard",
+   "points": [
+    [
+     {
+      "x": 200,
+      "y": 800,
+      "w": 128,
+      "s": "STATEMENT OF CREDIT CARD ACCOUNT"
+     },
+     {
+      "x": 200,
+      "y": 788,
+      "w": 96,
+      "s": "PENYATA AKAUN KAD KREDIT"
+     },
+     {
+      "x": 420,
+      "y": 788,
+      "w": 124,
+      "s": "Malayan Banking Berhad (0000-K)"
+     },
+     {
+      "x": 400,
+      "y": 776,
+      "w": 48,
+      "s": "Page/Halaman"
+     },
+     {
+      "x": 500,
+      "y": 776,
+      "w": 40,
+      "s": "001 OF 002"
+     },
+     {
+      "x": 30,
+      "y": 764,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 380,
+      "y": 764,
+      "w": 60,
+      "s": "Statement Date/"
+     },
+     {
+      "x": 470,
+      "y": 764,
+      "w": 68,
+      "s": "Payment Due Date/"
+     },
+     {
+      "x": 380,
+      "y": 752,
+      "w": 36,
+      "s": "15 OCT 26"
+     },
+     {
+      "x": 470,
+      "y": 752,
+      "w": 36,
+      "s": "05 NOV 26"
+     },
+     {
+      "x": 30,
+      "y": 740,
+      "w": 56,
+      "s": "Posting Date /"
+     },
+     {
+      "x": 100,
+      "y": 740,
+      "w": 72,
+      "s": "Transaction Date /"
+     },
+     {
+      "x": 230,
+      "y": 740,
+      "w": 100,
+      "s": "Transaction Description /"
+     },
+     {
+      "x": 480,
+      "y": 740,
+      "w": 48,
+      "s": "Amount(RM) /"
+     },
+     {
+      "x": 180,
+      "y": 728,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 180,
+      "y": 716,
+      "w": 68,
+      "s": "MAYBANK VISA CARD"
+     },
+     {
+      "x": 330,
+      "y": 716,
+      "w": 4,
+      "s": ":"
+     },
+     {
+      "x": 340,
+      "y": 716,
+      "w": 76,
+      "s": "1234 5678 9012 3456"
+     },
+     {
+      "x": 180,
+      "y": 704,
+      "w": 124,
+      "s": "YOUR PREVIOUS STATEMENT BALANCE"
+     },
+     {
+      "x": 500,
+      "y": 704,
+      "w": 32,
+      "s": "1,000.00"
+     },
+     {
+      "x": 35,
+      "y": 692,
+      "w": 20,
+      "s": "16/09"
+     },
+     {
+      "x": 100,
+      "y": 692,
+      "w": 20,
+      "s": "16/09"
+     },
+     {
+      "x": 180,
+      "y": 692,
+      "w": 116,
+      "s": "RETAIL INTEREST RATE = 15.00%"
+     },
+     {
+      "x": 35,
+      "y": 680,
+      "w": 20,
+      "s": "16/09"
+     },
+     {
+      "x": 100,
+      "y": 680,
+      "w": 20,
+      "s": "15/09"
+     },
+     {
+      "x": 180,
+      "y": 680,
+      "w": 68,
+      "s": "KEDAI RUNCIT MAJU"
+     },
+     {
+      "x": 360,
+      "y": 680,
+      "w": 60,
+      "s": "KUALA LUMPUR MY"
+     },
+     {
+      "x": 505,
+      "y": 680,
+      "w": 20,
+      "s": "23.40"
+     },
+     {
+      "x": 35,
+      "y": 668,
+      "w": 20,
+      "s": "19/09"
+     },
+     {
+      "x": 100,
+      "y": 668,
+      "w": 20,
+      "s": "17/09"
+     },
+     {
+      "x": 180,
+      "y": 668,
+      "w": 72,
+      "s": "PASARAYA CONTOH AP"
+     },
+     {
+      "x": 360,
+      "y": 668,
+      "w": 60,
+      "s": "KUALA LUMPUR MY"
+     },
+     {
+      "x": 505,
+      "y": 668,
+      "w": 20,
+      "s": "87.15"
+     },
+     {
+      "x": 35,
+      "y": 656,
+      "w": 20,
+      "s": "24/09"
+     },
+     {
+      "x": 100,
+      "y": 656,
+      "w": 20,
+      "s": "24/09"
+     },
+     {
+      "x": 180,
+      "y": 656,
+      "w": 68,
+      "s": "UTILITI CONTOH-EC"
+     },
+     {
+      "x": 360,
+      "y": 656,
+      "w": 40,
+      "s": "BANGSAR MY"
+     },
+     {
+      "x": 500,
+      "y": 656,
+      "w": 24,
+      "s": "200.00"
+     }
+    ],
+    [
+     {
+      "x": 200,
+      "y": 800,
+      "w": 128,
+      "s": "STATEMENT OF CREDIT CARD ACCOUNT"
+     },
+     {
+      "x": 400,
+      "y": 788,
+      "w": 48,
+      "s": "Page/Halaman"
+     },
+     {
+      "x": 500,
+      "y": 788,
+      "w": 40,
+      "s": "002 OF 002"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 56,
+      "s": "Posting Date /"
+     },
+     {
+      "x": 100,
+      "y": 776,
+      "w": 72,
+      "s": "Transaction Date /"
+     },
+     {
+      "x": 230,
+      "y": 776,
+      "w": 100,
+      "s": "Transaction Description /"
+     },
+     {
+      "x": 480,
+      "y": 776,
+      "w": 48,
+      "s": "Amount(RM) /"
+     },
+     {
+      "x": 35,
+      "y": 764,
+      "w": 20,
+      "s": "29/09"
+     },
+     {
+      "x": 100,
+      "y": 764,
+      "w": 20,
+      "s": "29/09"
+     },
+     {
+      "x": 180,
+      "y": 764,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 260,
+      "y": 764,
+      "w": 72,
+      "s": "RPP FUNDS TRANSFER"
+     },
+     {
+      "x": 490,
+      "y": 764,
+      "w": 32,
+      "s": "800.00CR"
+     },
+     {
+      "x": 35,
+      "y": 752,
+      "w": 20,
+      "s": "08/10"
+     },
+     {
+      "x": 100,
+      "y": 752,
+      "w": 20,
+      "s": "07/10"
+     },
+     {
+      "x": 180,
+      "y": 752,
+      "w": 44,
+      "s": "CASH REBATE"
+     },
+     {
+      "x": 495,
+      "y": 752,
+      "w": 24,
+      "s": "5.40CR"
+     },
+     {
+      "x": 35,
+      "y": 740,
+      "w": 20,
+      "s": "10/10"
+     },
+     {
+      "x": 100,
+      "y": 740,
+      "w": 20,
+      "s": "09/10"
+     },
+     {
+      "x": 180,
+      "y": 740,
+      "w": 64,
+      "s": "STREAMING CONTOH"
+     },
+     {
+      "x": 360,
+      "y": 740,
+      "w": 32,
+      "s": "PARIS FR"
+     },
+     {
+      "x": 505,
+      "y": 740,
+      "w": 20,
+      "s": "45.00"
+     },
+     {
+      "x": 180,
+      "y": 728,
+      "w": 68,
+      "s": "TRANSACTED AMOUNT"
+     },
+     {
+      "x": 300,
+      "y": 728,
+      "w": 12,
+      "s": "EUR"
+     },
+     {
+      "x": 340,
+      "y": 728,
+      "w": 16,
+      "s": "9.00"
+     },
+     {
+      "x": 35,
+      "y": 716,
+      "w": 20,
+      "s": "15/10"
+     },
+     {
+      "x": 100,
+      "y": 716,
+      "w": 20,
+      "s": "15/10"
+     },
+     {
+      "x": 180,
+      "y": 716,
+      "w": 60,
+      "s": "FINANCE CHARGES"
+     },
+     {
+      "x": 505,
+      "y": 716,
+      "w": 20,
+      "s": "10.00"
+     },
+     {
+      "x": 180,
+      "y": 704,
+      "w": 92,
+      "s": "TOTAL CREDIT THIS MONTH"
+     },
+     {
+      "x": 330,
+      "y": 704,
+      "w": 24,
+      "s": "805.40"
+     },
+     {
+      "x": 180,
+      "y": 692,
+      "w": 88,
+      "s": "TOTAL DEBIT THIS MONTH"
+     },
+     {
+      "x": 330,
+      "y": 692,
+      "w": 24,
+      "s": "365.55"
+     },
+     {
+      "x": 400,
+      "y": 680,
+      "w": 64,
+      "s": "SUB TOTAL/JUMLAH"
+     },
+     {
+      "x": 500,
+      "y": 680,
+      "w": 24,
+      "s": "560.15"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "                                                                   STATEMENT OF CREDIT CARD ACCOUNT"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "                                                                   PENYATA AKAUN KAD KREDIT                                                 Malayan Banking Berhad (0000-K)"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "                                                                                                                                     Page/Halaman                      001 OF 002"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "          ALI BIN ABU                                                                                                          Statement Date/               Payment Due Date/"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "                                                                                                                               15 OCT 26                     05 NOV 26"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "          Posting Date /         Transaction Date /                          Transaction Description /                                                          Amount(RM) /"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "                                                            ALI BIN ABU"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "                                                            MAYBANK VISA CARD                                 :  1234 5678 9012 3456"
+    },
+    {
+     "page": 1,
+     "y": 704,
+     "text": "                                                            YOUR PREVIOUS STATEMENT BALANCE                                                                            1,000.00"
+    },
+    {
+     "page": 1,
+     "y": 692,
+     "text": "            16/09                16/09                      RETAIL INTEREST RATE = 15.00%"
+    },
+    {
+     "page": 1,
+     "y": 680,
+     "text": "            16/09                15/09                      KEDAI RUNCIT MAJU                                           KUALA LUMPUR MY                                 23.40"
+    },
+    {
+     "page": 1,
+     "y": 668,
+     "text": "            19/09                17/09                      PASARAYA CONTOH AP                                          KUALA LUMPUR MY                                 87.15"
+    },
+    {
+     "page": 1,
+     "y": 656,
+     "text": "            24/09                24/09                      UTILITI CONTOH-EC                                           BANGSAR MY                                     200.00"
+    },
+    {
+     "page": 2,
+     "y": 800,
+     "text": "                                                                   STATEMENT OF CREDIT CARD ACCOUNT"
+    },
+    {
+     "page": 2,
+     "y": 788,
+     "text": "                                                                                                                                     Page/Halaman                      002 OF 002"
+    },
+    {
+     "page": 2,
+     "y": 776,
+     "text": "          Posting Date /         Transaction Date /                          Transaction Description /                                                          Amount(RM) /"
+    },
+    {
+     "page": 2,
+     "y": 764,
+     "text": "            29/09                29/09                      ALI BIN ABU                RPP FUNDS TRANSFER                                                          800.00CR"
+    },
+    {
+     "page": 2,
+     "y": 752,
+     "text": "            08/10                07/10                      CASH REBATE                                                                                              5.40CR"
+    },
+    {
+     "page": 2,
+     "y": 740,
+     "text": "            10/10                09/10                      STREAMING CONTOH                                            PARIS FR                                        45.00"
+    },
+    {
+     "page": 2,
+     "y": 728,
+     "text": "                                                            TRANSACTED AMOUNT                       EUR          9.00"
+    },
+    {
+     "page": 2,
+     "y": 716,
+     "text": "            15/10                15/10                      FINANCE CHARGES                                                                                             10.00"
+    },
+    {
+     "page": 2,
+     "y": 704,
+     "text": "                                                            TOTAL CREDIT THIS MONTH                           805.40"
+    },
+    {
+     "page": 2,
+     "y": 692,
+     "text": "                                                            TOTAL DEBIT THIS MONTH                            365.55"
+    },
+    {
+     "page": 2,
+     "y": 680,
+     "text": "                                                                                                                                     SUB TOTAL/JUMLAH                  560.15"
+    }
+   ],
+   "parsed": {
+    "layout": "maybank-card",
+    "bank": "Maybank",
+    "kind": "card",
+    "provider": "maybank",
+    "walletKind": "",
+    "headerKeywords": [
+     "visa"
+    ],
+    "stmt": {
+     "y": 2026,
+     "m": 10,
+     "d": 15,
+     "iso": "2026-10-15"
+    },
+    "rows": [
+     {
+      "date": "2026-09-15",
+      "desc": "KEDAI RUNCIT MAJU KUALA LUMPUR MY",
+      "payee": "KEDAI RUNCIT MAJU",
+      "amount": 23.4,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-17",
+      "desc": "PASARAYA CONTOH AP KUALA LUMPUR MY",
+      "payee": "PASARAYA CONTOH",
+      "amount": 87.15,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-24",
+      "desc": "UTILITI CONTOH-EC BANGSAR MY",
+      "payee": "UTILITI CONTOH-EC",
+      "amount": 200,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-29",
+      "desc": "ALI BIN ABU RPP FUNDS TRANSFER",
+      "payee": "ALI BIN ABU",
+      "amount": 800,
+      "dir": "credit",
+      "page": 2
+     },
+     {
+      "date": "2026-10-07",
+      "desc": "CASH REBATE",
+      "payee": "CASH REBATE",
+      "amount": 5.4,
+      "dir": "credit",
+      "page": 2
+     },
+     {
+      "date": "2026-10-09",
+      "desc": "STREAMING CONTOH PARIS FR",
+      "payee": "STREAMING CONTOH",
+      "amount": 45,
+      "dir": "debit",
+      "page": 2
+     },
+     {
+      "date": "2026-10-15",
+      "desc": "FINANCE CHARGES",
+      "payee": "FINANCE CHARGES",
+      "amount": 10,
+      "dir": "debit",
+      "page": 2
+     }
+    ],
+    "sections": [
+     {
+      "opening": 1000,
+      "rows": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "page": 1,
+      "totalCredit": 805.4,
+      "totalDebit": 365.55,
+      "closing": 560.15
+     }
+    ],
+    "scanned": false
+   },
+   "recon": {
+    "status": "ok",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-09-15",
+     "payee": "KEDAI RUNCIT MAJU",
+     "amount": 23.4,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-09-17",
+     "payee": "PASARAYA CONTOH",
+     "amount": 87.15,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "Already in Duitful",
+     "dup": true,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-09-24",
+     "payee": "UTILITI CONTOH-EC",
+     "amount": 200,
+     "kind": "bill",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "b4",
+     "billName": "Gym",
+     "billPlanned": 200,
+     "autoMatched": "bill",
+     "on": true
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-09-29",
+     "payee": "ALI BIN ABU",
+     "amount": 800,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Card payment · not counted",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-4",
+     "row": 4,
+     "date": "2026-10-07",
+     "payee": "CASH REBATE",
+     "amount": 5.4,
+     "kind": "income",
+     "label": "Cashback",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-5",
+     "row": 5,
+     "date": "2026-10-09",
+     "payee": "STREAMING CONTOH",
+     "amount": 45,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-6",
+     "row": 6,
+     "date": "2026-10-15",
+     "payee": "FINANCE CHARGES",
+     "amount": 10,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    }
+   ],
+   "subs": [],
+   "auto": {
+    "id": "w1",
+    "bank": "Maybank",
+    "score": 173
+   },
+   "importOn": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "counts": {
+    "spends": 4,
+    "incomes": 1,
+    "debts": 0,
+    "bills": 1
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id1",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-15",
+      "amount": 23.4,
+      "category": "Others",
+      "note": "KEDAI RUNCIT MAJU",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id2",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-17",
+      "amount": 87.15,
+      "category": "Others",
+      "note": "PASARAYA CONTOH",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id4",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-09",
+      "amount": 45,
+      "category": "Others",
+      "note": "STREAMING CONTOH",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id5",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-15",
+      "amount": 10,
+      "category": "Others",
+      "note": "FINANCE CHARGES",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     },
+     {
+      "id": "id3",
+      "name": "Cashback · CASH REBATE",
+      "amount": 5.4,
+      "month": "2026-10",
+      "day": 7,
+      "repeatNext": false,
+      "category": "Cashback",
+      "note": "Maybank statement",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false,
+      "paidDate": "2026-09-24",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "maybank-card",
+      "bank": "Maybank",
+      "kind": "card",
+      "end": "2026-10-15",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "publicBankCard",
+   "points": [
+    [
+     {
+      "x": 200,
+      "y": 800,
+      "w": 112,
+      "s": "PENYATA KAD / CARD STATEMENT"
+     },
+     {
+      "x": 380,
+      "y": 788,
+      "w": 56,
+      "s": "TARIKH PENYATA"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 380,
+      "y": 776,
+      "w": 56,
+      "s": "STATEMENT DATE"
+     },
+     {
+      "x": 480,
+      "y": 776,
+      "w": 44,
+      "s": "20 OCT 2026"
+     },
+     {
+      "x": 30,
+      "y": 764,
+      "w": 48,
+      "s": "Posting Date"
+     },
+     {
+      "x": 100,
+      "y": 764,
+      "w": 64,
+      "s": "Transaction Date"
+     },
+     {
+      "x": 250,
+      "y": 764,
+      "w": 92,
+      "s": "Transaction Description"
+     },
+     {
+      "x": 480,
+      "y": 764,
+      "w": 44,
+      "s": "Amount (RM)"
+     },
+     {
+      "x": 150,
+      "y": 752,
+      "w": 180,
+      "s": "VISA PLATINUM 1234 5678 9012 3456 ALI BIN ABU"
+     },
+     {
+      "x": 35,
+      "y": 740,
+      "w": 24,
+      "s": "21 SEP"
+     },
+     {
+      "x": 150,
+      "y": 740,
+      "w": 64,
+      "s": "Previous Balance"
+     },
+     {
+      "x": 495,
+      "y": 740,
+      "w": 32,
+      "s": "1,200.00"
+     },
+     {
+      "x": 35,
+      "y": 728,
+      "w": 24,
+      "s": "21 SEP"
+     },
+     {
+      "x": 100,
+      "y": 728,
+      "w": 24,
+      "s": "05 JAN"
+     },
+     {
+      "x": 150,
+      "y": 728,
+      "w": 132,
+      "s": "EBANK BALANCE TRANSFER BT000001 B"
+     },
+     {
+      "x": 500,
+      "y": 728,
+      "w": 24,
+      "s": "400.00"
+     },
+     {
+      "x": 150,
+      "y": 716,
+      "w": 72,
+      "s": "INST#3/12 $1200.00"
+     },
+     {
+      "x": 270,
+      "y": 716,
+      "w": 24,
+      "s": "050126"
+     },
+     {
+      "x": 35,
+      "y": 704,
+      "w": 24,
+      "s": "26 SEP"
+     },
+     {
+      "x": 100,
+      "y": 704,
+      "w": 24,
+      "s": "25 SEP"
+     },
+     {
+      "x": 150,
+      "y": 704,
+      "w": 68,
+      "s": "KEDAI BUKU CONTOH"
+     },
+     {
+      "x": 505,
+      "y": 704,
+      "w": 20,
+      "s": "55.50"
+     },
+     {
+      "x": 35,
+      "y": 692,
+      "w": 24,
+      "s": "03 OCT"
+     },
+     {
+      "x": 100,
+      "y": 692,
+      "w": 24,
+      "s": "03 OCT"
+     },
+     {
+      "x": 150,
+      "y": 692,
+      "w": 132,
+      "s": "IBFT PAYMENT RECEIVED - THANK YOU"
+     },
+     {
+      "x": 490,
+      "y": 692,
+      "w": 32,
+      "s": "650.00CR"
+     },
+     {
+      "x": 150,
+      "y": 680,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 35,
+      "y": 668,
+      "w": 24,
+      "s": "20 OCT"
+     },
+     {
+      "x": 150,
+      "y": 668,
+      "w": 84,
+      "s": "FINANCE CHARGE-18.00%"
+     },
+     {
+      "x": 505,
+      "y": 668,
+      "w": 20,
+      "s": "12.80"
+     },
+     {
+      "x": 150,
+      "y": 656,
+      "w": 92,
+      "s": "This month total credit"
+     },
+     {
+      "x": 300,
+      "y": 656,
+      "w": 24,
+      "s": "650.00"
+     },
+     {
+      "x": 150,
+      "y": 644,
+      "w": 88,
+      "s": "This month total debit"
+     },
+     {
+      "x": 300,
+      "y": 644,
+      "w": 24,
+      "s": "468.30"
+     },
+     {
+      "x": 100,
+      "y": 632,
+      "w": 236,
+      "s": "Jumlah besar untuk akaun ini / Grand total for this account"
+     },
+     {
+      "x": 495,
+      "y": 632,
+      "w": 32,
+      "s": "1,018.30"
+     },
+     {
+      "x": 30,
+      "y": 620,
+      "w": 160,
+      "s": "PUBLIC BANK BERHAD 000000000000 (0000-H)"
+     },
+     {
+      "x": 480,
+      "y": 620,
+      "w": 44,
+      "s": "PAGE 1 OF 1"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "                                                                   PENYATA KAD / CARD STATEMENT"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "                                                                                                                               TARIKH PENYATA"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "          ALI BIN ABU                                                                                                          STATEMENT DATE                   20 OCT 2026"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "          Posting Date           Transaction Date                                  Transaction Description                                                      Amount (RM)"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "                                                  VISA PLATINUM 1234 5678 9012 3456 ALI BIN ABU"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "            21 SEP                                Previous Balance                                                                                                   1,200.00"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "            21 SEP               05 JAN           EBANK BALANCE TRANSFER BT000001 B                                                                                    400.00"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "                                                  INST#3/12 $1200.00                      050126"
+    },
+    {
+     "page": 1,
+     "y": 704,
+     "text": "            26 SEP               25 SEP           KEDAI BUKU CONTOH                                                                                                     55.50"
+    },
+    {
+     "page": 1,
+     "y": 692,
+     "text": "            03 OCT               03 OCT           IBFT PAYMENT RECEIVED - THANK YOU                                                                                650.00CR"
+    },
+    {
+     "page": 1,
+     "y": 680,
+     "text": "                                                  ALI BIN ABU"
+    },
+    {
+     "page": 1,
+     "y": 668,
+     "text": "            20 OCT                                FINANCE CHARGE-18.00%                                                                                                 12.80"
+    },
+    {
+     "page": 1,
+     "y": 656,
+     "text": "                                                  This month total credit                           650.00"
+    },
+    {
+     "page": 1,
+     "y": 644,
+     "text": "                                                  This month total debit                            468.30"
+    },
+    {
+     "page": 1,
+     "y": 632,
+     "text": "                                 Jumlah besar untuk akaun ini / Grand total for this account                                                                         1,018.30"
+    },
+    {
+     "page": 1,
+     "y": 620,
+     "text": "          PUBLIC BANK BERHAD 000000000000 (0000-H)                                                                                                              PAGE 1 OF 1"
+    }
+   ],
+   "parsed": {
+    "layout": "pbb-card",
+    "bank": "Public Bank",
+    "kind": "card",
+    "provider": "publicbank",
+    "walletKind": "",
+    "headerKeywords": [
+     "visa",
+     "platinum"
+    ],
+    "stmt": {
+     "y": 2026,
+     "m": 10,
+     "d": 20,
+     "iso": "2026-10-20"
+    },
+    "rows": [
+     {
+      "date": "2026-01-05",
+      "desc": "EBANK BALANCE TRANSFER BT000001 B INST#3/12 $1200.00 050126",
+      "payee": "EBANK BALANCE TRANSFER BT000001 B",
+      "amount": 400,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-25",
+      "desc": "KEDAI BUKU CONTOH",
+      "payee": "KEDAI BUKU CONTOH",
+      "amount": 55.5,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-10-03",
+      "desc": "IBFT PAYMENT RECEIVED - THANK YOU ALI BIN ABU",
+      "payee": "IBFT PAYMENT RECEIVED - THANK YOU",
+      "amount": 650,
+      "dir": "credit",
+      "page": 1
+     },
+     {
+      "date": "2026-10-20",
+      "desc": "FINANCE CHARGE-18.00%",
+      "payee": "FINANCE CHARGE-18.00%",
+      "amount": 12.8,
+      "dir": "debit",
+      "page": 1
+     }
+    ],
+    "sections": [
+     {
+      "opening": 1200,
+      "rows": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "page": 1,
+      "totalCredit": 650,
+      "totalDebit": 468.3,
+      "closing": 1018.3
+     }
+    ],
+    "scanned": false
+   },
+   "recon": {
+    "status": "ok",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-01-05",
+     "payee": "EBANK BALANCE TRANSFER BT000001 B",
+     "amount": 400,
+     "kind": "debt",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "d1",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "debt",
+     "on": true
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-09-25",
+     "payee": "KEDAI BUKU CONTOH",
+     "amount": 55.5,
+     "kind": "spend",
+     "label": "",
+     "category": "Books",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-10-03",
+     "payee": "IBFT PAYMENT RECEIVED - THANK YOU",
+     "amount": 650,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Card payment · not counted",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-10-20",
+     "payee": "FINANCE CHARGE-18.00%",
+     "amount": 12.8,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    }
+   ],
+   "subs": [],
+   "auto": {
+    "id": "w6",
+    "bank": "Public Bank",
+    "score": 163
+   },
+   "importOn": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "counts": {
+    "spends": 2,
+    "incomes": 0,
+    "debts": 1,
+    "bills": 0
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id1",
+      "createdAt": 1792900800000,
+      "kind": "debt",
+      "date": "2026-01-05",
+      "amount": 400,
+      "debtId": "d1",
+      "debtName": "EBANK BALANCE TRANSFER",
+      "note": "EBANK BALANCE TRANSFER BT000001 B",
+      "source": "statement",
+      "walletId": "w2",
+      "budgetPoolId": "pool-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "id2",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-25",
+      "amount": 55.5,
+      "category": "Books",
+      "note": "KEDAI BUKU CONTOH",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id3",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 12.8,
+      "category": "Others",
+      "note": "FINANCE CHARGE-18.00%",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2000,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "pbb-card",
+      "bank": "Public Bank",
+      "kind": "card",
+      "end": "2026-10-20",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "allianceCard",
+   "points": [
+    [
+     {
+      "x": 30,
+      "y": 800,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 30,
+      "y": 788,
+      "w": 56,
+      "s": "Statement Date"
+     },
+     {
+      "x": 200,
+      "y": 788,
+      "w": 56,
+      "s": "Tarikh Penyata"
+     },
+     {
+      "x": 300,
+      "y": 788,
+      "w": 32,
+      "s": "18/10/26"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 172,
+      "s": "For more info visit www.alliancebank.com.my"
+     },
+     {
+      "x": 30,
+      "y": 764,
+      "w": 64,
+      "s": "Transaction Date"
+     },
+     {
+      "x": 110,
+      "y": 764,
+      "w": 48,
+      "s": "Posting Date"
+     },
+     {
+      "x": 250,
+      "y": 764,
+      "w": 92,
+      "s": "Transaction Description"
+     },
+     {
+      "x": 470,
+      "y": 764,
+      "w": 44,
+      "s": "Amount (RM)"
+     },
+     {
+      "x": 200,
+      "y": 752,
+      "w": 64,
+      "s": "BALANCE TRANSFER"
+     },
+     {
+      "x": 200,
+      "y": 740,
+      "w": 104,
+      "s": "PREVIOUS STATEMENT BALANCE"
+     },
+     {
+      "x": 470,
+      "y": 740,
+      "w": 32,
+      "s": "50.00 CR"
+     },
+     {
+      "x": 35,
+      "y": 728,
+      "w": 32,
+      "s": "14/10/26"
+     },
+     {
+      "x": 110,
+      "y": 728,
+      "w": 32,
+      "s": "14/10/26"
+     },
+     {
+      "x": 200,
+      "y": 728,
+      "w": 76,
+      "s": "PAYMENT - THANK YOU"
+     },
+     {
+      "x": 470,
+      "y": 728,
+      "w": 36,
+      "s": "100.00 CR"
+     },
+     {
+      "x": 200,
+      "y": 716,
+      "w": 152,
+      "s": "BALANCE TRANSFER : 1234 5678 9012 0000"
+     },
+     {
+      "x": 35,
+      "y": 704,
+      "w": 32,
+      "s": "02/10/26"
+     },
+     {
+      "x": 110,
+      "y": 704,
+      "w": 32,
+      "s": "02/10/26"
+     },
+     {
+      "x": 200,
+      "y": 704,
+      "w": 152,
+      "s": "INSTL BT @ 5.99% P.A. (36 MONTHS) 3 OF"
+     },
+     {
+      "x": 480,
+      "y": 704,
+      "w": 24,
+      "s": "100.00"
+     },
+     {
+      "x": 200,
+      "y": 692,
+      "w": 104,
+      "s": "CHARGES THIS MONTH: 100.00"
+     },
+     {
+      "x": 200,
+      "y": 680,
+      "w": 52,
+      "s": "VISA INFINITE"
+     },
+     {
+      "x": 200,
+      "y": 668,
+      "w": 104,
+      "s": "PREVIOUS STATEMENT BALANCE"
+     },
+     {
+      "x": 470,
+      "y": 668,
+      "w": 32,
+      "s": "2,000.00"
+     },
+     {
+      "x": 200,
+      "y": 656,
+      "w": 120,
+      "s": "INTEREST ON RETAIL TRANSACTION"
+     },
+     {
+      "x": 480,
+      "y": 656,
+      "w": 20,
+      "s": "30.00"
+     },
+     {
+      "x": 35,
+      "y": 644,
+      "w": 32,
+      "s": "28/09/26"
+     },
+     {
+      "x": 110,
+      "y": 644,
+      "w": 32,
+      "s": "28/09/26"
+     },
+     {
+      "x": 200,
+      "y": 644,
+      "w": 76,
+      "s": "PAYMENT - THANK YOU"
+     },
+     {
+      "x": 470,
+      "y": 644,
+      "w": 44,
+      "s": "2,000.00 CR"
+     },
+     {
+      "x": 35,
+      "y": 632,
+      "w": 32,
+      "s": "27/09/26"
+     },
+     {
+      "x": 110,
+      "y": 632,
+      "w": 32,
+      "s": "29/09/26"
+     },
+     {
+      "x": 200,
+      "y": 632,
+      "w": 120,
+      "s": "ONLINE SHOP CONTOH SGP USD1.00"
+     },
+     {
+      "x": 485,
+      "y": 632,
+      "w": 16,
+      "s": "4.50"
+     },
+     {
+      "x": 200,
+      "y": 620,
+      "w": 96,
+      "s": "CHARGES THIS MONTH: 4.50"
+     },
+     {
+      "x": 200,
+      "y": 608,
+      "w": 60,
+      "s": "CURRENT BALANCE"
+     },
+     {
+      "x": 480,
+      "y": 608,
+      "w": 24,
+      "s": "-15.50"
+     },
+     {
+      "x": 200,
+      "y": 596,
+      "w": 84,
+      "s": "TOTAL MINIMUM PAYMENT"
+     },
+     {
+      "x": 480,
+      "y": 596,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 480,
+      "y": 584,
+      "w": 44,
+      "s": "Page 1 of 1"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "          ALI BIN ABU"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "          Statement Date                                           Tarikh Penyata                   18/10/26"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "          For more info visit www.alliancebank.com.my"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "          Transaction Date           Posting Date                                  Transaction Description                                                   Amount (RM)"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "                                                                   BALANCE TRANSFER"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "                                                                   PREVIOUS STATEMENT BALANCE                                                                50.00 CR"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "            14/10/26                 14/10/26                      PAYMENT - THANK YOU                                                                       100.00 CR"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "                                                                   BALANCE TRANSFER : 1234 5678 9012 0000"
+    },
+    {
+     "page": 1,
+     "y": 704,
+     "text": "            02/10/26                 02/10/26                      INSTL BT @ 5.99% P.A. (36 MONTHS) 3 OF                                                       100.00"
+    },
+    {
+     "page": 1,
+     "y": 692,
+     "text": "                                                                   CHARGES THIS MONTH: 100.00"
+    },
+    {
+     "page": 1,
+     "y": 680,
+     "text": "                                                                   VISA INFINITE"
+    },
+    {
+     "page": 1,
+     "y": 668,
+     "text": "                                                                   PREVIOUS STATEMENT BALANCE                                                                2,000.00"
+    },
+    {
+     "page": 1,
+     "y": 656,
+     "text": "                                                                   INTEREST ON RETAIL TRANSACTION                                                               30.00"
+    },
+    {
+     "page": 1,
+     "y": 644,
+     "text": "            28/09/26                 28/09/26                      PAYMENT - THANK YOU                                                                       2,000.00 CR"
+    },
+    {
+     "page": 1,
+     "y": 632,
+     "text": "            27/09/26                 29/09/26                      ONLINE SHOP CONTOH SGP USD1.00                                                                 4.50"
+    },
+    {
+     "page": 1,
+     "y": 620,
+     "text": "                                                                   CHARGES THIS MONTH: 4.50"
+    },
+    {
+     "page": 1,
+     "y": 608,
+     "text": "                                                                   CURRENT BALANCE                                                                              -15.50"
+    },
+    {
+     "page": 1,
+     "y": 596,
+     "text": "                                                                   TOTAL MINIMUM PAYMENT                                                                        0.00"
+    },
+    {
+     "page": 1,
+     "y": 584,
+     "text": "                                                                                                                                                                Page 1 of 1"
+    }
+   ],
+   "parsed": {
+    "layout": "alliance-card",
+    "bank": "Alliance Bank",
+    "kind": "card",
+    "provider": "alliance",
+    "walletKind": "",
+    "headerKeywords": [],
+    "stmt": {
+     "y": 2026,
+     "m": 10,
+     "d": 18,
+     "iso": "2026-10-18"
+    },
+    "rows": [
+     {
+      "date": "2026-10-14",
+      "desc": "PAYMENT - THANK YOU",
+      "payee": "PAYMENT - THANK YOU",
+      "amount": 100,
+      "dir": "credit",
+      "page": 1
+     },
+     {
+      "date": "2026-10-02",
+      "desc": "INSTL BT @ 5.99% P.A. (36 MONTHS) 3 OF",
+      "payee": "INSTL BT @ 5.99% P.A. (36 MONTHS) 3 OF",
+      "amount": 100,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-10-18",
+      "desc": "INTEREST ON RETAIL TRANSACTION",
+      "payee": "INTEREST ON RETAIL TRANSACTION",
+      "amount": 30,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-28",
+      "desc": "PAYMENT - THANK YOU",
+      "payee": "PAYMENT - THANK YOU",
+      "amount": 2000,
+      "dir": "credit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-27",
+      "desc": "ONLINE SHOP CONTOH SGP USD1.00",
+      "payee": "ONLINE SHOP CONTOH SGP USD1.00",
+      "amount": 4.5,
+      "dir": "debit",
+      "page": 1
+     }
+    ],
+    "sections": [
+     {
+      "opening": 1950,
+      "rows": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "closing": -15.5,
+      "page": 1
+     }
+    ],
+    "scanned": false
+   },
+   "recon": {
+    "status": "ok",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-10-14",
+     "payee": "PAYMENT - THANK YOU",
+     "amount": 100,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Card payment · not counted",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-10-02",
+     "payee": "INSTL BT @ 5.99% P.A. (36 MONTHS) 3 OF",
+     "amount": 100,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-10-18",
+     "payee": "INTEREST ON RETAIL TRANSACTION",
+     "amount": 30,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-09-28",
+     "payee": "PAYMENT - THANK YOU",
+     "amount": 2000,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Card payment · not counted",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-4",
+     "row": 4,
+     "date": "2026-09-27",
+     "payee": "ONLINE SHOP CONTOH SGP USD1.00",
+     "amount": 4.5,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    }
+   ],
+   "subs": [],
+   "auto": null,
+   "importOn": [
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "counts": {
+    "spends": 3,
+    "incomes": 0,
+    "debts": 0,
+    "bills": 0
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id1",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-02",
+      "amount": 100,
+      "category": "Others",
+      "note": "INSTL BT @ 5.99% P.A. (36 MONTHS) 3 OF",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id2",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-18",
+      "amount": 30,
+      "category": "Others",
+      "note": "INTEREST ON RETAIL TRANSACTION",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id3",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-27",
+      "amount": 4.5,
+      "category": "Others",
+      "note": "ONLINE SHOP CONTOH SGP USD1.00",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "alliance-card",
+      "bank": "Alliance Bank",
+      "kind": "card",
+      "end": "2026-10-18",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "cimbCard",
+   "points": [
+    [
+     {
+      "x": 30,
+      "y": 800,
+      "w": 156,
+      "s": "Account Details and Transaction History"
+     },
+     {
+      "x": 30,
+      "y": 759,
+      "w": 48,
+      "s": "Posting Date"
+     },
+     {
+      "x": 100,
+      "y": 759,
+      "w": 64,
+      "s": "Transaction Date"
+     },
+     {
+      "x": 180,
+      "y": 759,
+      "w": 76,
+      "s": "Transaction Details"
+     },
+     {
+      "x": 400,
+      "y": 759,
+      "w": 20,
+      "s": "Debit"
+     },
+     {
+      "x": 500,
+      "y": 759,
+      "w": 24,
+      "s": "Credit"
+     },
+     {
+      "x": 180,
+      "y": 718,
+      "w": 136,
+      "s": "TRANSFER / TOP-UP THANK YOU-CLICKS"
+     },
+     {
+      "x": 180,
+      "y": 707,
+      "w": 64,
+      "s": "FROM ALI BIN ABU"
+     },
+     {
+      "x": 30,
+      "y": 696,
+      "w": 44,
+      "s": "13 Oct 2026"
+     },
+     {
+      "x": 100,
+      "y": 696,
+      "w": 44,
+      "s": "13 Oct 2026"
+     },
+     {
+      "x": 500,
+      "y": 696,
+      "w": 52,
+      "s": "MYR 1,250. 00"
+     },
+     {
+      "x": 180,
+      "y": 685,
+      "w": 20,
+      "s": "Payup"
+     },
+     {
+      "x": 180,
+      "y": 674,
+      "w": 48,
+      "s": "Payment Desc"
+     },
+     {
+      "x": 30,
+      "y": 633,
+      "w": 44,
+      "s": "05 Oct 2026"
+     },
+     {
+      "x": 100,
+      "y": 633,
+      "w": 44,
+      "s": "03 Oct 2026"
+     },
+     {
+      "x": 180,
+      "y": 633,
+      "w": 144,
+      "s": "Ewallet Topup Contoh KUALA LUMPUR MY"
+     },
+     {
+      "x": 400,
+      "y": 633,
+      "w": 36,
+      "s": "MYR 7. 30"
+     },
+     {
+      "x": 30,
+      "y": 592,
+      "w": 44,
+      "s": "03 Oct 2026"
+     },
+     {
+      "x": 100,
+      "y": 592,
+      "w": 44,
+      "s": "01 Oct 2026"
+     },
+     {
+      "x": 180,
+      "y": 592,
+      "w": 164,
+      "s": "Online Marketplace Contoh KUALA LUMPUR MY"
+     },
+     {
+      "x": 500,
+      "y": 592,
+      "w": 40,
+      "s": "MYR 13. 05"
+     },
+     {
+      "x": 180,
+      "y": 551,
+      "w": 140,
+      "s": "TELCO CONTOH RPS000000 KUALA LUMPUR"
+     },
+     {
+      "x": 30,
+      "y": 540,
+      "w": 44,
+      "s": "19 Sep 2026"
+     },
+     {
+      "x": 100,
+      "y": 540,
+      "w": 44,
+      "s": "17 Sep 2026"
+     },
+     {
+      "x": 400,
+      "y": 540,
+      "w": 40,
+      "s": "MYR 61. 20"
+     },
+     {
+      "x": 180,
+      "y": 529,
+      "w": 8,
+      "s": "MY"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "          Account Details and Transaction History"
+    },
+    {
+     "page": 1,
+     "y": 759,
+     "text": "          Posting Date           Transaction Date           Transaction Details                                                      Debit                             Credit"
+    },
+    {
+     "page": 1,
+     "y": 718,
+     "text": "                                                            TRANSFER / TOP-UP THANK YOU-CLICKS"
+    },
+    {
+     "page": 1,
+     "y": 707,
+     "text": "                                                            FROM ALI BIN ABU"
+    },
+    {
+     "page": 1,
+     "y": 696,
+     "text": "          13 Oct 2026            13 Oct 2026                                                                                                                           MYR 1,250. 00"
+    },
+    {
+     "page": 1,
+     "y": 685,
+     "text": "                                                            Payup"
+    },
+    {
+     "page": 1,
+     "y": 674,
+     "text": "                                                            Payment Desc"
+    },
+    {
+     "page": 1,
+     "y": 633,
+     "text": "          05 Oct 2026            03 Oct 2026                Ewallet Topup Contoh KUALA LUMPUR MY                                     MYR 7. 30"
+    },
+    {
+     "page": 1,
+     "y": 592,
+     "text": "          03 Oct 2026            01 Oct 2026                Online Marketplace Contoh KUALA LUMPUR MY                                                                  MYR 13. 05"
+    },
+    {
+     "page": 1,
+     "y": 551,
+     "text": "                                                            TELCO CONTOH RPS000000 KUALA LUMPUR"
+    },
+    {
+     "page": 1,
+     "y": 540,
+     "text": "          19 Sep 2026            17 Sep 2026                                                                                         MYR 61. 20"
+    },
+    {
+     "page": 1,
+     "y": 529,
+     "text": "                                                            MY"
+    }
+   ],
+   "parsed": {
+    "layout": "cimb-card",
+    "bank": "CIMB",
+    "kind": "card",
+    "provider": "cimb",
+    "walletKind": "",
+    "headerKeywords": [
+     "ewallet"
+    ],
+    "stmt": null,
+    "rows": [
+     {
+      "date": "2026-10-13",
+      "desc": "TRANSFER / TOP-UP THANK YOU-CLICKS FROM ALI BIN ABU Payup",
+      "payee": "TRANSFER / TOP-UP THANK YOU-CLICKS FROM ALI BIN ABU Payup",
+      "amount": 1250,
+      "dir": "credit",
+      "page": 1
+     },
+     {
+      "date": "2026-10-03",
+      "desc": "Ewallet Topup Contoh KUALA LUMPUR MY",
+      "payee": "Ewallet Topup Contoh KUALA LUMPUR MY",
+      "amount": 7.3,
+      "dir": "debit",
+      "page": 1
+     },
+     {
+      "date": "2026-10-01",
+      "desc": "Online Marketplace Contoh KUALA LUMPUR MY",
+      "payee": "Online Marketplace Contoh KUALA LUMPUR MY",
+      "amount": 13.05,
+      "dir": "credit",
+      "page": 1
+     },
+     {
+      "date": "2026-09-17",
+      "desc": "TELCO CONTOH RPS000000 KUALA LUMPUR MY",
+      "payee": "TELCO CONTOH RPS000000 KUALA LUMPUR MY",
+      "amount": 61.2,
+      "dir": "debit",
+      "page": 1
+     }
+    ],
+    "sections": [],
+    "scanned": false
+   },
+   "recon": {
+    "status": "none",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-10-13",
+     "payee": "TRANSFER / TOP-UP THANK YOU-CLICKS FROM ALI BIN ABU Payup",
+     "amount": 1250,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Card payment · not counted",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-10-03",
+     "payee": "Ewallet Topup Contoh KUALA LUMPUR MY",
+     "amount": 7.3,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-10-01",
+     "payee": "Online Marketplace Contoh KUALA LUMPUR MY",
+     "amount": 13.05,
+     "kind": "income",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-09-17",
+     "payee": "TELCO CONTOH RPS000000 KUALA LUMPUR MY",
+     "amount": 61.2,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    }
+   ],
+   "subs": [],
+   "auto": {
+    "id": "w5",
+    "bank": "CIMB",
+    "score": 130
+   },
+   "importOn": [
+    false,
+    true,
+    true,
+    true
+   ],
+   "counts": {
+    "spends": 2,
+    "incomes": 1,
+    "debts": 0,
+    "bills": 0
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id1",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 7.3,
+      "category": "Others",
+      "note": "Ewallet Topup Contoh KUALA LUMPUR MY",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id3",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-17",
+      "amount": 61.2,
+      "category": "Others",
+      "note": "TELCO CONTOH RPS000000 KUALA LUMPUR MY",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     },
+     {
+      "id": "id2",
+      "name": "Online Marketplace Contoh KUALA LUMPUR MY",
+      "amount": 13.05,
+      "month": "2026-10",
+      "day": 1,
+      "repeatNext": false,
+      "category": "Money in",
+      "note": "CIMB statement",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "cimb-card",
+      "bank": "CIMB",
+      "kind": "card",
+      "end": "2026-10-13",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "genericAccount",
+   "points": [
+    [
+     {
+      "x": 30,
+      "y": 800,
+      "w": 72,
+      "s": "CONTOH BANK BERHAD"
+     },
+     {
+      "x": 380,
+      "y": 800,
+      "w": 80,
+      "s": "STATEMENT OF ACCOUNT"
+     },
+     {
+      "x": 30,
+      "y": 788,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 380,
+      "y": 788,
+      "w": 100,
+      "s": "Account No 1234-5678-9012"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 16,
+      "s": "Date"
+     },
+     {
+      "x": 100,
+      "y": 776,
+      "w": 44,
+      "s": "Description"
+     },
+     {
+      "x": 380,
+      "y": 776,
+      "w": 24,
+      "s": "Amount"
+     },
+     {
+      "x": 480,
+      "y": 776,
+      "w": 28,
+      "s": "Balance"
+     },
+     {
+      "x": 100,
+      "y": 764,
+      "w": 60,
+      "s": "OPENING BALANCE"
+     },
+     {
+      "x": 480,
+      "y": 764,
+      "w": 32,
+      "s": "1,000.00"
+     },
+     {
+      "x": 30,
+      "y": 752,
+      "w": 40,
+      "s": "01/10/2026"
+     },
+     {
+      "x": 100,
+      "y": 752,
+      "w": 84,
+      "s": "SALARY CONTOH SDN BHD"
+     },
+     {
+      "x": 380,
+      "y": 752,
+      "w": 32,
+      "s": "3,000.00"
+     },
+     {
+      "x": 480,
+      "y": 752,
+      "w": 32,
+      "s": "4,000.00"
+     },
+     {
+      "x": 30,
+      "y": 740,
+      "w": 40,
+      "s": "03/10/2026"
+     },
+     {
+      "x": 100,
+      "y": 740,
+      "w": 68,
+      "s": "KEDAI RUNCIT MAJU"
+     },
+     {
+      "x": 380,
+      "y": 740,
+      "w": 20,
+      "s": "45.20"
+     },
+     {
+      "x": 480,
+      "y": 740,
+      "w": 32,
+      "s": "3,954.80"
+     },
+     {
+      "x": 30,
+      "y": 728,
+      "w": 40,
+      "s": "05/10/2026"
+     },
+     {
+      "x": 100,
+      "y": 728,
+      "w": 92,
+      "s": "TRANSFER TO ALI BIN ABU"
+     },
+     {
+      "x": 380,
+      "y": 728,
+      "w": 24,
+      "s": "500.00"
+     },
+     {
+      "x": 480,
+      "y": 728,
+      "w": 32,
+      "s": "3,454.80"
+     },
+     {
+      "x": 30,
+      "y": 716,
+      "w": 40,
+      "s": "09/10/2026"
+     },
+     {
+      "x": 100,
+      "y": 716,
+      "w": 56,
+      "s": "UTILITI CONTOH"
+     },
+     {
+      "x": 380,
+      "y": 716,
+      "w": 24,
+      "s": "120.00"
+     },
+     {
+      "x": 480,
+      "y": 716,
+      "w": 32,
+      "s": "3,334.80"
+     },
+     {
+      "x": 100,
+      "y": 704,
+      "w": 60,
+      "s": "CLOSING BALANCE"
+     },
+     {
+      "x": 480,
+      "y": 704,
+      "w": 32,
+      "s": "3,334.80"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "          CONTOH BANK BERHAD                                                                                                   STATEMENT OF ACCOUNT"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "          ALI BIN ABU                                                                                                          Account No 1234-5678-9012"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "          Date                   Description                                                                                   Amount                           Balance"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "                                 OPENING BALANCE                                                                                                                1,000.00"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "          01/10/2026             SALARY CONTOH SDN BHD                                                                         3,000.00                         4,000.00"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "          03/10/2026             KEDAI RUNCIT MAJU                                                                             45.20                            3,954.80"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "          05/10/2026             TRANSFER TO ALI BIN ABU                                                                       500.00                           3,454.80"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "          09/10/2026             UTILITI CONTOH                                                                                120.00                           3,334.80"
+    },
+    {
+     "page": 1,
+     "y": 704,
+     "text": "                                 CLOSING BALANCE                                                                                                                3,334.80"
+    }
+   ],
+   "parsed": {
+    "layout": "generic",
+    "bank": "",
+    "provider": "",
+    "walletKind": "",
+    "headerKeywords": [],
+    "stmt": {
+     "y": 2026,
+     "m": 10,
+     "d": 1,
+     "iso": "2026-10-01"
+    },
+    "rows": [
+     {
+      "date": "2026-10-01",
+      "desc": "SALARY CONTOH SDN BHD",
+      "payee": "SALARY CONTOH SDN BHD",
+      "amount": 3000,
+      "dir": "credit",
+      "balance": 4000,
+      "page": 1
+     },
+     {
+      "date": "2026-10-03",
+      "desc": "KEDAI RUNCIT MAJU",
+      "payee": "KEDAI RUNCIT MAJU",
+      "amount": 45.2,
+      "dir": "debit",
+      "balance": 3954.8,
+      "page": 1
+     },
+     {
+      "date": "2026-10-05",
+      "desc": "TRANSFER TO ALI BIN ABU",
+      "payee": "TRANSFER TO ALI BIN ABU",
+      "amount": 500,
+      "dir": "debit",
+      "balance": 3454.8,
+      "page": 1
+     },
+     {
+      "date": "2026-10-09",
+      "desc": "UTILITI CONTOH",
+      "payee": "UTILITI CONTOH",
+      "amount": 120,
+      "dir": "debit",
+      "balance": 3334.8,
+      "page": 1
+     }
+    ],
+    "sections": [
+     {
+      "opening": 1000,
+      "closing": 3334.8,
+      "rows": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "page": 1
+     }
+    ],
+    "kind": "account",
+    "scanned": false
+   },
+   "recon": {
+    "status": "ok",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-10-01",
+     "payee": "SALARY CONTOH SDN BHD",
+     "amount": 3000,
+     "kind": "income",
+     "label": "",
+     "category": "",
+     "note": "Already in Duitful",
+     "dup": true,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-10-03",
+     "payee": "KEDAI RUNCIT MAJU",
+     "amount": 45.2,
+     "kind": "spend",
+     "label": "",
+     "category": "",
+     "note": "Already in Duitful",
+     "dup": true,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-10-05",
+     "payee": "TRANSFER TO ALI BIN ABU",
+     "amount": 500,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Between your accounts",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-10-09",
+     "payee": "UTILITI CONTOH",
+     "amount": 120,
+     "kind": "bill",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "b1",
+     "billName": "Utiliti Contoh",
+     "billPlanned": 118,
+     "autoMatched": "bill",
+     "on": true
+    }
+   ],
+   "subs": [],
+   "auto": null,
+   "importOn": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "counts": {
+    "spends": 1,
+    "incomes": 0,
+    "debts": 0,
+    "bills": 1
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id1",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Others",
+      "note": "KEDAI RUNCIT MAJU",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 120,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true,
+      "plannedAmount": 118,
+      "paidDate": "2026-10-09",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "generic",
+      "bank": "",
+      "kind": "account",
+      "end": "2026-10-09",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "maybankAccount",
+   "points": [
+    [
+     {
+      "x": 30,
+      "y": 800,
+      "w": 88,
+      "s": "Maybank Islamic Berhad"
+     },
+     {
+      "x": 380,
+      "y": 800,
+      "w": 56,
+      "s": "TARIKH PENYATA"
+     },
+     {
+      "x": 480,
+      "y": 800,
+      "w": 32,
+      "s": "31/10/26"
+     },
+     {
+      "x": 30,
+      "y": 788,
+      "w": 44,
+      "s": "ALI BIN ABU"
+     },
+     {
+      "x": 380,
+      "y": 788,
+      "w": 56,
+      "s": "STATEMENT DATE"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 68,
+      "s": "SAVINGS ACCOUNT-I"
+     },
+     {
+      "x": 380,
+      "y": 776,
+      "w": 48,
+      "s": "NOMBOR AKAUN"
+     },
+     {
+      "x": 480,
+      "y": 776,
+      "w": 48,
+      "s": "000000000000"
+     },
+     {
+      "x": 30,
+      "y": 764,
+      "w": 152,
+      "s": "URUSNIAGA AKAUN / ACCOUNT TRANSACTIONS"
+     },
+     {
+      "x": 30,
+      "y": 752,
+      "w": 40,
+      "s": "ENTRY DATE"
+     },
+     {
+      "x": 100,
+      "y": 752,
+      "w": 92,
+      "s": "TRANSACTION DESCRIPTION"
+     },
+     {
+      "x": 380,
+      "y": 752,
+      "w": 24,
+      "s": "AMOUNT"
+     },
+     {
+      "x": 480,
+      "y": 752,
+      "w": 28,
+      "s": "BALANCE"
+     },
+     {
+      "x": 30,
+      "y": 740,
+      "w": 68,
+      "s": "BEGINNING BALANCE"
+     },
+     {
+      "x": 480,
+      "y": 740,
+      "w": 32,
+      "s": "2,500.00"
+     },
+     {
+      "x": 30,
+      "y": 728,
+      "w": 20,
+      "s": "01/10"
+     },
+     {
+      "x": 100,
+      "y": 728,
+      "w": 60,
+      "s": "TRANSFER FR A/C"
+     },
+     {
+      "x": 380,
+      "y": 728,
+      "w": 36,
+      "s": "1,800.00+"
+     },
+     {
+      "x": 480,
+      "y": 728,
+      "w": 32,
+      "s": "4,300.00"
+     },
+     {
+      "x": 100,
+      "y": 716,
+      "w": 76,
+      "s": "GAJI CONTOH SDN BHD"
+     },
+     {
+      "x": 100,
+      "y": 704,
+      "w": 4,
+      "s": "*"
+     },
+     {
+      "x": 30,
+      "y": 692,
+      "w": 20,
+      "s": "04/10"
+     },
+     {
+      "x": 100,
+      "y": 692,
+      "w": 60,
+      "s": "DUITNOW PAYMENT"
+     },
+     {
+      "x": 380,
+      "y": 692,
+      "w": 24,
+      "s": "35.50-"
+     },
+     {
+      "x": 480,
+      "y": 692,
+      "w": 32,
+      "s": "4,264.50"
+     },
+     {
+      "x": 100,
+      "y": 680,
+      "w": 72,
+      "s": "KEDAI MAKAN CONTOH"
+     },
+     {
+      "x": 100,
+      "y": 668,
+      "w": 44,
+      "s": "MBBQR000000"
+     },
+     {
+      "x": 30,
+      "y": 656,
+      "w": 20,
+      "s": "09/10"
+     },
+     {
+      "x": 100,
+      "y": 656,
+      "w": 56,
+      "s": "PAYMENT FR A/C"
+     },
+     {
+      "x": 380,
+      "y": 656,
+      "w": 28,
+      "s": "250.00-"
+     },
+     {
+      "x": 480,
+      "y": 656,
+      "w": 32,
+      "s": "4,014.50"
+     },
+     {
+      "x": 100,
+      "y": 644,
+      "w": 60,
+      "s": "TENAGA NASIONAL"
+     },
+     {
+      "x": 30,
+      "y": 632,
+      "w": 20,
+      "s": "15/10"
+     },
+     {
+      "x": 100,
+      "y": 632,
+      "w": 44,
+      "s": "PROFIT PAID"
+     },
+     {
+      "x": 380,
+      "y": 632,
+      "w": 16,
+      "s": ".01+"
+     },
+     {
+      "x": 480,
+      "y": 632,
+      "w": 32,
+      "s": "4,014.51"
+     },
+     {
+      "x": 30,
+      "y": 620,
+      "w": 20,
+      "s": "20/10"
+     },
+     {
+      "x": 100,
+      "y": 620,
+      "w": 60,
+      "s": "TRANSFER TO A/C"
+     },
+     {
+      "x": 380,
+      "y": 620,
+      "w": 28,
+      "s": "420.00-"
+     },
+     {
+      "x": 480,
+      "y": 620,
+      "w": 32,
+      "s": "3,594.51"
+     },
+     {
+      "x": 100,
+      "y": 608,
+      "w": 84,
+      "s": "CONTOH FINANCE KERETA"
+     },
+     {
+      "x": 30,
+      "y": 596,
+      "w": 64,
+      "s": "ENDING BALANCE :"
+     },
+     {
+      "x": 480,
+      "y": 596,
+      "w": 32,
+      "s": "3,594.51"
+     },
+     {
+      "x": 30,
+      "y": 584,
+      "w": 52,
+      "s": "TOTAL DEBIT :"
+     },
+     {
+      "x": 480,
+      "y": 584,
+      "w": 24,
+      "s": "705.50"
+     },
+     {
+      "x": 30,
+      "y": 572,
+      "w": 56,
+      "s": "TOTAL CREDIT :"
+     },
+     {
+      "x": 480,
+      "y": 572,
+      "w": 32,
+      "s": "1,800.01"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "          Maybank Islamic Berhad                                                                                               TARIKH PENYATA                   31/10/26"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "          ALI BIN ABU                                                                                                          STATEMENT DATE"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "          SAVINGS ACCOUNT-I                                                                                                    NOMBOR AKAUN                     000000000000"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "          URUSNIAGA AKAUN / ACCOUNT TRANSACTIONS"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "          ENTRY DATE             TRANSACTION DESCRIPTION                                                                       AMOUNT                           BALANCE"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "          BEGINNING BALANCE                                                                                                                                     2,500.00"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "          01/10                  TRANSFER FR A/C                                                                               1,800.00+                        4,300.00"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "                                 GAJI CONTOH SDN BHD"
+    },
+    {
+     "page": 1,
+     "y": 704,
+     "text": "                                 *"
+    },
+    {
+     "page": 1,
+     "y": 692,
+     "text": "          04/10                  DUITNOW PAYMENT                                                                               35.50-                           4,264.50"
+    },
+    {
+     "page": 1,
+     "y": 680,
+     "text": "                                 KEDAI MAKAN CONTOH"
+    },
+    {
+     "page": 1,
+     "y": 668,
+     "text": "                                 MBBQR000000"
+    },
+    {
+     "page": 1,
+     "y": 656,
+     "text": "          09/10                  PAYMENT FR A/C                                                                                250.00-                          4,014.50"
+    },
+    {
+     "page": 1,
+     "y": 644,
+     "text": "                                 TENAGA NASIONAL"
+    },
+    {
+     "page": 1,
+     "y": 632,
+     "text": "          15/10                  PROFIT PAID                                                                                   .01+                             4,014.51"
+    },
+    {
+     "page": 1,
+     "y": 620,
+     "text": "          20/10                  TRANSFER TO A/C                                                                               420.00-                          3,594.51"
+    },
+    {
+     "page": 1,
+     "y": 608,
+     "text": "                                 CONTOH FINANCE KERETA"
+    },
+    {
+     "page": 1,
+     "y": 596,
+     "text": "          ENDING BALANCE :                                                                                                                                      3,594.51"
+    },
+    {
+     "page": 1,
+     "y": 584,
+     "text": "          TOTAL DEBIT :                                                                                                                                         705.50"
+    },
+    {
+     "page": 1,
+     "y": 572,
+     "text": "          TOTAL CREDIT :                                                                                                                                        1,800.01"
+    }
+   ],
+   "parsed": {
+    "layout": "maybank-account",
+    "bank": "Maybank",
+    "kind": "account",
+    "provider": "maybank",
+    "walletKind": "",
+    "headerKeywords": [
+     "islamic",
+     "savings"
+    ],
+    "stmt": {
+     "y": 2026,
+     "m": 10,
+     "d": 31,
+     "iso": "2026-10-31"
+    },
+    "rows": [
+     {
+      "date": "2026-10-01",
+      "desc": "TRANSFER FR A/C · GAJI CONTOH SDN BHD",
+      "payee": "GAJI CONTOH SDN BHD",
+      "amount": 1800,
+      "dir": "credit",
+      "balance": 4300,
+      "page": 1
+     },
+     {
+      "date": "2026-10-04",
+      "desc": "DUITNOW PAYMENT · KEDAI MAKAN CONTOH · MBBQR000000",
+      "payee": "KEDAI MAKAN CONTOH",
+      "amount": 35.5,
+      "dir": "debit",
+      "balance": 4264.5,
+      "page": 1
+     },
+     {
+      "date": "2026-10-09",
+      "desc": "PAYMENT FR A/C · TENAGA NASIONAL",
+      "payee": "TENAGA NASIONAL",
+      "amount": 250,
+      "dir": "debit",
+      "balance": 4014.5,
+      "page": 1
+     },
+     {
+      "date": "2026-10-15",
+      "desc": "PROFIT PAID",
+      "payee": "PROFIT PAID",
+      "amount": 0.01,
+      "dir": "credit",
+      "balance": 4014.51,
+      "page": 1
+     },
+     {
+      "date": "2026-10-20",
+      "desc": "TRANSFER TO A/C · CONTOH FINANCE KERETA",
+      "payee": "CONTOH FINANCE KERETA",
+      "amount": 420,
+      "dir": "debit",
+      "balance": 3594.51,
+      "page": 1
+     }
+    ],
+    "sections": [
+     {
+      "opening": 2500,
+      "closing": 3594.51,
+      "rows": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "page": 1,
+      "totalDebit": 705.5,
+      "totalCredit": 1800.01
+     }
+    ],
+    "scanned": false
+   },
+   "recon": {
+    "status": "ok",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-10-01",
+     "payee": "GAJI CONTOH SDN BHD",
+     "amount": 1800,
+     "kind": "income",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-10-04",
+     "payee": "KEDAI MAKAN CONTOH",
+     "amount": 35.5,
+     "kind": "debt",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "d2",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "debt",
+     "on": true
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-10-09",
+     "payee": "TENAGA NASIONAL",
+     "amount": 250,
+     "kind": "bill",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "b2",
+     "billName": "TNB",
+     "billPlanned": 230,
+     "autoMatched": "bill",
+     "on": true
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-10-15",
+     "payee": "PROFIT PAID",
+     "amount": 0.01,
+     "kind": "income",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-4",
+     "row": 4,
+     "date": "2026-10-20",
+     "payee": "CONTOH FINANCE KERETA",
+     "amount": 420,
+     "kind": "debt",
+     "label": "",
+     "category": "",
+     "note": "Already in Duitful",
+     "dup": true,
+     "flagged": false,
+     "debtId": "d2",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "debt",
+     "on": false
+    }
+   ],
+   "subs": [],
+   "auto": {
+    "id": "w2",
+    "bank": "Maybank",
+    "score": 158
+   },
+   "importOn": [
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "counts": {
+    "spends": 0,
+    "incomes": 2,
+    "debts": 1,
+    "bills": 1
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id2",
+      "createdAt": 1792900800000,
+      "kind": "debt",
+      "date": "2026-10-04",
+      "amount": 35.5,
+      "debtId": "d2",
+      "debtName": "Contoh Finance Kereta",
+      "note": "KEDAI MAKAN CONTOH",
+      "source": "statement",
+      "walletId": "w2",
+      "budgetPoolId": "pool-debt",
+      "budgetPoolName": "Debt"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     },
+     {
+      "id": "id1",
+      "name": "GAJI CONTOH SDN BHD",
+      "amount": 1800,
+      "month": "2026-10",
+      "day": 1,
+      "repeatNext": false,
+      "category": "Money in",
+      "note": "Maybank statement",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id3",
+      "name": "PROFIT PAID",
+      "amount": 0.01,
+      "month": "2026-10",
+      "day": 15,
+      "repeatNext": false,
+      "category": "Money in",
+      "note": "Maybank statement",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 250,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true,
+      "plannedAmount": 230,
+      "paidDate": "2026-10-09",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 29964.5,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "maybank-account",
+      "bank": "Maybank",
+      "kind": "account",
+      "end": "2026-10-20",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ewalletStatement",
+   "points": [
+    [
+     {
+      "x": 30,
+      "y": 800,
+      "w": 164,
+      "s": "Touch 'n Go eWallet transaction statement"
+     },
+     {
+      "x": 30,
+      "y": 788,
+      "w": 76,
+      "s": "TNG Digital Sdn Bhd"
+     },
+     {
+      "x": 380,
+      "y": 788,
+      "w": 56,
+      "s": "Statement Date"
+     },
+     {
+      "x": 480,
+      "y": 788,
+      "w": 44,
+      "s": "30 Sep 2026"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 16,
+      "s": "Date"
+     },
+     {
+      "x": 100,
+      "y": 776,
+      "w": 44,
+      "s": "Description"
+     },
+     {
+      "x": 480,
+      "y": 776,
+      "w": 24,
+      "s": "Amount"
+     },
+     {
+      "x": 30,
+      "y": 764,
+      "w": 24,
+      "s": "02 Sep"
+     },
+     {
+      "x": 100,
+      "y": 764,
+      "w": 100,
+      "s": "Reload via Online Banking"
+     },
+     {
+      "x": 480,
+      "y": 764,
+      "w": 36,
+      "s": "100.00 CR"
+     },
+     {
+      "x": 30,
+      "y": 752,
+      "w": 24,
+      "s": "03 Sep"
+     },
+     {
+      "x": 100,
+      "y": 752,
+      "w": 64,
+      "s": "TOL CONTOH PLAZA"
+     },
+     {
+      "x": 480,
+      "y": 752,
+      "w": 28,
+      "s": "2.10 DR"
+     },
+     {
+      "x": 30,
+      "y": 740,
+      "w": 44,
+      "s": "05 Sep 2026"
+     },
+     {
+      "x": 100,
+      "y": 740,
+      "w": 80,
+      "s": "PETRONAS CONTOH JAYA"
+     },
+     {
+      "x": 480,
+      "y": 740,
+      "w": 32,
+      "s": "50.00 DR"
+     },
+     {
+      "x": 30,
+      "y": 728,
+      "w": 24,
+      "s": "11 Sep"
+     },
+     {
+      "x": 100,
+      "y": 728,
+      "w": 60,
+      "s": "Cashback contoh"
+     },
+     {
+      "x": 480,
+      "y": 728,
+      "w": 28,
+      "s": "1.20 CR"
+     },
+     {
+      "x": 30,
+      "y": 716,
+      "w": 24,
+      "s": "14 Sep"
+     },
+     {
+      "x": 100,
+      "y": 716,
+      "w": 68,
+      "s": "NASI LEMAK CONTOH"
+     },
+     {
+      "x": 480,
+      "y": 716,
+      "w": 20,
+      "s": "-8.50"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "          Touch 'n Go eWallet transaction statement"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "          TNG Digital Sdn Bhd                                                                                                  Statement Date                   30 Sep 2026"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "          Date                   Description                                                                                                                    Amount"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "          02 Sep                 Reload via Online Banking                                                                                                      100.00 CR"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "          03 Sep                 TOL CONTOH PLAZA                                                                                                               2.10 DR"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "          05 Sep 2026            PETRONAS CONTOH JAYA                                                                                                           50.00 DR"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "          11 Sep                 Cashback contoh                                                                                                                1.20 CR"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "          14 Sep                 NASI LEMAK CONTOH                                                                                                              -8.50"
+    }
+   ],
+   "parsed": {
+    "layout": "generic",
+    "bank": "TNG eWallet",
+    "provider": "tng",
+    "walletKind": "ewallet",
+    "headerKeywords": [
+     "ewallet"
+    ],
+    "stmt": {
+     "y": 2026,
+     "m": 9,
+     "d": 30,
+     "iso": "2026-09-30"
+    },
+    "rows": [
+     {
+      "date": "2026-09-02",
+      "desc": "Reload via Online Banking",
+      "payee": "Reload via Online Banking",
+      "amount": 100,
+      "dir": "credit",
+      "balance": null,
+      "page": 1
+     },
+     {
+      "date": "2026-09-03",
+      "desc": "TOL CONTOH PLAZA",
+      "payee": "TOL CONTOH PLAZA",
+      "amount": 2.1,
+      "dir": "debit",
+      "balance": null,
+      "page": 1
+     },
+     {
+      "date": "2026-09-05",
+      "desc": "PETRONAS CONTOH JAYA",
+      "payee": "PETRONAS CONTOH JAYA",
+      "amount": 50,
+      "dir": "debit",
+      "balance": null,
+      "page": 1
+     },
+     {
+      "date": "2026-09-11",
+      "desc": "Cashback contoh",
+      "payee": "Cashback contoh",
+      "amount": 1.2,
+      "dir": "credit",
+      "balance": null,
+      "page": 1
+     },
+     {
+      "date": "2026-09-14",
+      "desc": "NASI LEMAK CONTOH",
+      "payee": "NASI LEMAK CONTOH",
+      "amount": 8.5,
+      "dir": "debit",
+      "balance": null,
+      "page": 1
+     }
+    ],
+    "sections": [],
+    "kind": "account",
+    "scanned": false
+   },
+   "recon": {
+    "status": "none",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-09-02",
+     "payee": "Reload via Online Banking",
+     "amount": 100,
+     "kind": "income",
+     "label": "",
+     "category": "",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-09-03",
+     "payee": "TOL CONTOH PLAZA",
+     "amount": 2.1,
+     "kind": "spend",
+     "label": "",
+     "category": "Transport",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-09-05",
+     "payee": "PETRONAS CONTOH JAYA",
+     "amount": 50,
+     "kind": "spend",
+     "label": "",
+     "category": "Fuel",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-3",
+     "row": 3,
+     "date": "2026-09-11",
+     "payee": "Cashback contoh",
+     "amount": 1.2,
+     "kind": "income",
+     "label": "",
+     "category": "",
+     "note": "Already in Duitful",
+     "dup": true,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-4",
+     "row": 4,
+     "date": "2026-09-14",
+     "payee": "NASI LEMAK CONTOH",
+     "amount": 8.5,
+     "kind": "spend",
+     "label": "",
+     "category": "Food",
+     "note": "Already in Duitful",
+     "dup": true,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    }
+   ],
+   "subs": [
+    {
+     "key": "NASI LEMAK",
+     "name": "NASI LEMAK CONTOH",
+     "amount": 8.5,
+     "day": 14,
+     "date": "2026-09-14",
+     "count": 2,
+     "ids": [
+      "stmt-4"
+     ]
+    }
+   ],
+   "auto": {
+    "id": "w4",
+    "bank": "TNG eWallet",
+    "score": 140
+   },
+   "importOn": [
+    true,
+    true,
+    true,
+    false,
+    true
+   ],
+   "counts": {
+    "spends": 3,
+    "incomes": 1,
+    "debts": 0,
+    "bills": 0
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id2",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-03",
+      "amount": 2.1,
+      "category": "Transport",
+      "note": "TOL CONTOH PLAZA",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id3",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 50,
+      "category": "Fuel",
+      "note": "PETRONAS CONTOH JAYA",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id4",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "NASI LEMAK CONTOH",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     },
+     {
+      "id": "id1",
+      "name": "Reload via Online Banking",
+      "amount": 100,
+      "month": "2026-09",
+      "day": 2,
+      "repeatNext": false,
+      "category": "Money in",
+      "note": "TNG eWallet statement",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "generic:TNG eWallet",
+      "bank": "TNG eWallet",
+      "kind": "account",
+      "end": "2026-09-14",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "genericCard",
+   "points": [
+    [
+     {
+      "x": 30,
+      "y": 800,
+      "w": 76,
+      "s": "CONTOH ISLAMIC BANK"
+     },
+     {
+      "x": 380,
+      "y": 800,
+      "w": 84,
+      "s": "CREDIT CARD STATEMENT"
+     },
+     {
+      "x": 30,
+      "y": 788,
+      "w": 52,
+      "s": "Visa Platinum"
+     },
+     {
+      "x": 380,
+      "y": 788,
+      "w": 100,
+      "s": "Statement Date 12/10/2026"
+     },
+     {
+      "x": 30,
+      "y": 776,
+      "w": 16,
+      "s": "Date"
+     },
+     {
+      "x": 100,
+      "y": 776,
+      "w": 44,
+      "s": "Description"
+     },
+     {
+      "x": 480,
+      "y": 776,
+      "w": 24,
+      "s": "Amount"
+     },
+     {
+      "x": 30,
+      "y": 764,
+      "w": 64,
+      "s": "Previous balance"
+     },
+     {
+      "x": 480,
+      "y": 764,
+      "w": 24,
+      "s": "300.00"
+     },
+     {
+      "x": 30,
+      "y": 752,
+      "w": 40,
+      "s": "14/09/2026"
+     },
+     {
+      "x": 100,
+      "y": 752,
+      "w": 60,
+      "s": "GUARDIAN CONTOH"
+     },
+     {
+      "x": 480,
+      "y": 752,
+      "w": 20,
+      "s": "32.90"
+     },
+     {
+      "x": 30,
+      "y": 740,
+      "w": 40,
+      "s": "20/09/2026"
+     },
+     {
+      "x": 100,
+      "y": 740,
+      "w": 64,
+      "s": "PAYMENT RECEIVED"
+     },
+     {
+      "x": 480,
+      "y": 740,
+      "w": 36,
+      "s": "300.00 CR"
+     },
+     {
+      "x": 30,
+      "y": 728,
+      "w": 40,
+      "s": "01/10/2026"
+     },
+     {
+      "x": 100,
+      "y": 728,
+      "w": 44,
+      "s": "GRAB CONTOH"
+     },
+     {
+      "x": 480,
+      "y": 728,
+      "w": 20,
+      "s": "18.00"
+     },
+     {
+      "x": 30,
+      "y": 716,
+      "w": 60,
+      "s": "Closing balance"
+     },
+     {
+      "x": 480,
+      "y": 716,
+      "w": 20,
+      "s": "50.90"
+     }
+    ]
+   ],
+   "lines": [
+    {
+     "page": 1,
+     "y": 800,
+     "text": "          CONTOH ISLAMIC BANK                                                                                                  CREDIT CARD STATEMENT"
+    },
+    {
+     "page": 1,
+     "y": 788,
+     "text": "          Visa Platinum                                                                                                        Statement Date 12/10/2026"
+    },
+    {
+     "page": 1,
+     "y": 776,
+     "text": "          Date                   Description                                                                                                                    Amount"
+    },
+    {
+     "page": 1,
+     "y": 764,
+     "text": "          Previous balance                                                                                                                                      300.00"
+    },
+    {
+     "page": 1,
+     "y": 752,
+     "text": "          14/09/2026             GUARDIAN CONTOH                                                                                                                32.90"
+    },
+    {
+     "page": 1,
+     "y": 740,
+     "text": "          20/09/2026             PAYMENT RECEIVED                                                                                                               300.00 CR"
+    },
+    {
+     "page": 1,
+     "y": 728,
+     "text": "          01/10/2026             GRAB CONTOH                                                                                                                    18.00"
+    },
+    {
+     "page": 1,
+     "y": 716,
+     "text": "          Closing balance                                                                                                                                       50.90"
+    }
+   ],
+   "parsed": {
+    "layout": "generic",
+    "bank": "",
+    "provider": "",
+    "walletKind": "",
+    "headerKeywords": [
+     "islamic",
+     "visa",
+     "platinum"
+    ],
+    "stmt": {
+     "y": 2026,
+     "m": 10,
+     "d": 12,
+     "iso": "2026-10-12"
+    },
+    "rows": [
+     {
+      "date": "2026-09-14",
+      "desc": "GUARDIAN CONTOH",
+      "payee": "GUARDIAN CONTOH",
+      "amount": 32.9,
+      "dir": "debit",
+      "balance": null,
+      "page": 1
+     },
+     {
+      "date": "2026-09-20",
+      "desc": "PAYMENT RECEIVED",
+      "payee": "PAYMENT RECEIVED",
+      "amount": 300,
+      "dir": "credit",
+      "balance": null,
+      "page": 1
+     },
+     {
+      "date": "2026-10-01",
+      "desc": "GRAB CONTOH",
+      "payee": "GRAB CONTOH",
+      "amount": 18,
+      "dir": "debit",
+      "balance": null,
+      "page": 1
+     }
+    ],
+    "sections": [
+     {
+      "opening": 300,
+      "closing": 50.9,
+      "rows": [
+       0,
+       1,
+       2
+      ],
+      "page": 1
+     }
+    ],
+    "kind": "card",
+    "scanned": false
+   },
+   "recon": {
+    "status": "ok",
+    "problems": [],
+    "bad": []
+   },
+   "items": [
+    {
+     "id": "stmt-0",
+     "row": 0,
+     "date": "2026-09-14",
+     "payee": "GUARDIAN CONTOH",
+     "amount": 32.9,
+     "kind": "spend",
+     "label": "",
+     "category": "Health",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    },
+    {
+     "id": "stmt-1",
+     "row": 1,
+     "date": "2026-09-20",
+     "payee": "PAYMENT RECEIVED",
+     "amount": 300,
+     "kind": "move",
+     "label": "",
+     "category": "",
+     "note": "Card payment · not counted",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": false
+    },
+    {
+     "id": "stmt-2",
+     "row": 2,
+     "date": "2026-10-01",
+     "payee": "GRAB CONTOH",
+     "amount": 18,
+     "kind": "spend",
+     "label": "",
+     "category": "Transport",
+     "note": "",
+     "dup": false,
+     "flagged": false,
+     "debtId": "",
+     "billId": "",
+     "billName": "",
+     "billPlanned": null,
+     "autoMatched": "",
+     "on": true
+    }
+   ],
+   "subs": [],
+   "auto": null,
+   "importOn": [
+    true,
+    false,
+    true
+   ],
+   "counts": {
+    "spends": 2,
+    "incomes": 0,
+    "debts": 0,
+    "bills": 0
+   },
+   "after": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "kind": "expense",
+      "date": "2026-10-03",
+      "amount": 45.2,
+      "category": "Groceries",
+      "note": "Kedai runcit"
+     },
+     {
+      "id": "e2",
+      "kind": "expense",
+      "date": "2026-09-09",
+      "amount": 45,
+      "category": "Entertainment",
+      "note": "STREAMING CONTOH"
+     },
+     {
+      "id": "e3",
+      "kind": "expense",
+      "date": "2026-08-09",
+      "amount": 44,
+      "category": "Entertainment",
+      "note": "Streaming contoh"
+     },
+     {
+      "id": "e4",
+      "kind": "debt",
+      "date": "2026-10-20",
+      "amount": 420,
+      "debtId": "d2"
+     },
+     {
+      "id": "e5",
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Sarapan"
+     },
+     {
+      "id": "e6",
+      "kind": "expense",
+      "date": "2026-08-14",
+      "amount": 8.5,
+      "category": "Food",
+      "note": "Nasi lemak contoh"
+     },
+     {
+      "id": "id1",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-09-14",
+      "amount": 32.9,
+      "category": "Health",
+      "note": "GUARDIAN CONTOH",
+      "source": "statement",
+      "walletId": "w2"
+     },
+     {
+      "id": "id2",
+      "createdAt": 1792900800000,
+      "kind": "expense",
+      "date": "2026-10-01",
+      "amount": 18,
+      "category": "Transport",
+      "note": "GRAB CONTOH",
+      "source": "statement",
+      "walletId": "w2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i1",
+      "name": "Salary",
+      "amount": 3000,
+      "month": "2026-10",
+      "day": 1
+     }
+    ],
+    "expenses": [
+     {
+      "id": "b1",
+      "name": "Utiliti Contoh",
+      "amount": 118,
+      "month": "2026-10",
+      "day": 9,
+      "repeatNext": true
+     },
+     {
+      "id": "b2",
+      "name": "TNB",
+      "amount": 230,
+      "month": "2026-10",
+      "day": 8,
+      "repeatNext": true
+     },
+     {
+      "id": "b3",
+      "name": "Internet",
+      "amount": 129,
+      "plannedAmount": 129,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": true
+     },
+     {
+      "id": "b4",
+      "name": "Gym",
+      "amount": 200,
+      "month": "2026-09",
+      "day": 24,
+      "repeatNext": false
+     }
+    ],
+    "debts": [
+     {
+      "id": "d1",
+      "name": "EBANK BALANCE TRANSFER",
+      "kind": "installment",
+      "balance": 2400,
+      "installment": 400,
+      "minPayment": 400,
+      "dueDay": 21
+     },
+     {
+      "id": "d2",
+      "name": "Contoh Finance Kereta",
+      "kind": "standard",
+      "balance": 30000,
+      "minPayment": 420,
+      "dueDay": 20
+     },
+     {
+      "id": "d3",
+      "name": "Rumah",
+      "kind": "islamic",
+      "balance": 200000,
+      "principal": 240000,
+      "totalProfit": 120000,
+      "tenureMonths": 360,
+      "dueDay": 1
+     },
+     {
+      "id": "d4",
+      "name": "Kad lama",
+      "kind": "standard",
+      "balance": 0,
+      "minPayment": 50,
+      "dueDay": 5
+     }
+    ],
+    "statementLast": [
+     {
+      "key": "generic",
+      "bank": "",
+      "kind": "card",
+      "end": "2026-10-01",
+      "skipped": "",
+      "wallet": "w2"
+     }
+    ]
+   }
+  }
+ ],
+ "small": {
+  "nameMatch": [
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "similar": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false
+  ],
+  "pairs": [
+   [
+    "TNB BILL PAYMENT",
+    "Tenaga Nasional"
+   ],
+   [
+    "JOMPAY UNIFI",
+    "TM"
+   ],
+   [
+    "AUTODEBIT 88219",
+    "Car loan"
+   ],
+   [
+    "MAYBANK CARD PAYMENT",
+    "MAE"
+   ],
+   [
+    "ICLOUD",
+    "Apple com bill"
+   ],
+   [
+    "KEDAI",
+    "Kedai Runcit Maju"
+   ],
+   [
+    "NETFLIX.COM",
+    "Netflix"
+   ],
+   [
+    "SHOPEE PAYLATER",
+    "SPayLater"
+   ],
+   [
+    "",
+    "x"
+   ]
+  ],
+  "words": [
+   {
+    "text": "OPENING",
+    "x0": 60,
+    "y0": 200,
+    "x1": 170,
+    "y1": 230
+   },
+   {
+    "text": "BALANCE",
+    "x0": 180,
+    "y0": 202,
+    "x1": 300,
+    "y1": 231
+   },
+   {
+    "text": "1,000.00",
+    "x0": 1100,
+    "y0": 201,
+    "x1": 1240,
+    "y1": 229
+   },
+   {
+    "text": "01/10/2026",
+    "bbox": {
+     "x0": 60,
+     "y0": 260,
+     "x1": 230,
+     "y1": 290
+    }
+   },
+   {
+    "text": "GAJI",
+    "x0": 250,
+    "y0": 262,
+    "x1": 320,
+    "y1": 291
+   },
+   {
+    "text": "3,000.00",
+    "x0": 900,
+    "y0": 259,
+    "x1": 1030,
+    "y1": 288
+   },
+   {
+    "text": "4,000.00",
+    "x0": 1100,
+    "y0": 261,
+    "x1": 1240,
+    "y1": 290
+   },
+   {
+    "text": " ",
+    "x0": 1,
+    "y0": 1,
+    "x1": 2,
+    "y1": 2
+   },
+   {
+    "text": "bad",
+    "x0": "x",
+    "y0": 1,
+    "x1": 2,
+    "y1": 3
+   }
+  ],
+  "wordLines": [
+   {
+    "page": 2,
+    "y": -85.97110215053763,
+    "text": "        OPENING BALANCE                                                                                                                            1,000.00"
+   },
+   {
+    "page": 2,
+    "y": -109.36323924731182,
+    "text": "        01/10/2026               GAJI                                                                                   3,000.00                   4,000.00"
+   }
+  ],
+  "subKeys": [
+   [
+    "NETFLIX.COM 866-579 AMSTERDAM NLD",
+    "NETFLIX AMSTERDAM"
+   ],
+   [
+    "SPOTIFY P1234ABCD STOCKHOLM",
+    "SPOTIFY STOCKHOLM"
+   ],
+   [
+    "Apple.com/bill ITUNES.COM",
+    "APPLE ITUNES"
+   ],
+   [
+    "GOOGLE *YouTube Premium",
+    "GOOGLE YOUTUBE"
+   ],
+   [
+    "PYMT 1234",
+    ""
+   ],
+   [
+    "",
+    ""
+   ]
+  ],
+  "guesses": [
+   [
+    "PETRONAS CONTOH",
+    "",
+    "Fuel"
+   ],
+   [
+    "",
+    "NASI LEMAK CONTOH",
+    "Food"
+   ],
+   [
+    "KEDAI",
+    "roti canai roti telur teh tarik",
+    "Food"
+   ],
+   [
+    "Guardian Contoh",
+    "",
+    "Health"
+   ],
+   [
+    "Unknown",
+    "nothing here",
+    ""
+   ],
+   [
+    "MR DIY",
+    "mall",
+    "Shopping"
+   ]
+  ],
+  "lastIn": [
+   [
+    {
+     "key": "maybank-card",
+     "bank": "Maybank",
+     "kind": "card",
+     "end": "2026-09-15",
+     "skipped": "",
+     "wallet": "w1"
+    },
+    {
+     "key": "generic:CIMB",
+     "bank": "CIMB",
+     "kind": "account",
+     "end": "2026-08-31",
+     "skipped": "2026-08-31"
+    },
+    {
+     "key": "generic",
+     "bank": "",
+     "kind": "x",
+     "end": "2026-10-01",
+     "skipped": "bad",
+     "wallet": 5
+    },
+    {
+     "end": "nope"
+    },
+    null,
+    "x"
+   ],
+   "nope"
+  ],
+  "lastOut": [
+   [
+    {
+     "key": "maybank-card",
+     "bank": "Maybank",
+     "kind": "card",
+     "end": "2026-09-15",
+     "skipped": "",
+     "wallet": "w1"
+    },
+    {
+     "key": "generic:CIMB",
+     "bank": "CIMB",
+     "kind": "account",
+     "end": "2026-08-31",
+     "skipped": "2026-08-31",
+     "wallet": ""
+    },
+    {
+     "key": "generic",
+     "bank": "",
+     "kind": "",
+     "end": "2026-10-01",
+     "skipped": "",
+     "wallet": ""
+    }
+   ],
+   []
+  ],
+  "due": [
+   [
+    "2026-10-17",
+    null
+   ],
+   [
+    "2026-10-18",
+    {
+     "key": "maybank-card",
+     "bank": "Maybank",
+     "kind": "card",
+     "end": "2026-09-15",
+     "skipped": "",
+     "wallet": "w1"
+    }
+   ],
+   [
+    "2026-11-04",
+    {
+     "key": "maybank-card",
+     "bank": "Maybank",
+     "kind": "card",
+     "end": "2026-09-15",
+     "skipped": "",
+     "wallet": "w1"
+    }
+   ]
+  ],
+  "reminders": [
+   {
+    "at": [
+     2026,
+     11,
+     3,
+     9
+    ],
+    "title": "Your bank statement should be out",
+    "body": "Import it in Duitful to catch every spend."
+   }
+  ],
+  "subsOff": [
+   [
+    [
+     " A ",
+     "A",
+     "B",
+     3,
+     "",
+     "K0",
+     "K1",
+     "K2",
+     "K3",
+     "K4",
+     "K5",
+     "K6",
+     "K7",
+     "K8",
+     "K9",
+     "K10",
+     "K11",
+     "K12",
+     "K13",
+     "K14",
+     "K15",
+     "K16",
+     "K17",
+     "K18",
+     "K19",
+     "K20",
+     "K21",
+     "K22",
+     "K23",
+     "K24",
+     "K25",
+     "K26",
+     "K27",
+     "K28",
+     "K29",
+     "K30",
+     "K31",
+     "K32",
+     "K33",
+     "K34",
+     "K35",
+     "K36",
+     "K37",
+     "K38",
+     "K39",
+     "K40",
+     "K41",
+     "K42",
+     "K43",
+     "K44",
+     "K45",
+     "K46",
+     "K47",
+     "K48",
+     "K49",
+     "K50",
+     "K51",
+     "K52",
+     "K53",
+     "K54",
+     "K55",
+     "K56",
+     "K57",
+     "K58",
+     "K59",
+     "K60",
+     "K61",
+     "K62",
+     "K63",
+     "K64",
+     "K65",
+     "K66",
+     "K67",
+     "K68",
+     "K69",
+     "K70",
+     "K71",
+     "K72",
+     "K73",
+     "K74",
+     "K75",
+     "K76",
+     "K77",
+     "K78",
+     "K79",
+     "K80",
+     "K81",
+     "K82",
+     "K83",
+     "K84",
+     "K85",
+     "K86",
+     "K87",
+     "K88",
+     "K89",
+     "K90",
+     "K91",
+     "K92",
+     "K93",
+     "K94",
+     "K95",
+     "K96",
+     "K97",
+     "K98",
+     "K99",
+     "K100",
+     "K101",
+     "K102",
+     "K103",
+     "K104",
+     "K105",
+     "K106",
+     "K107",
+     "K108",
+     "K109",
+     "K110",
+     "K111",
+     "K112",
+     "K113",
+     "K114",
+     "K115",
+     "K116",
+     "K117",
+     "K118",
+     "K119"
+    ],
+    [
+     "K20",
+     "K21",
+     "K22",
+     "K23",
+     "K24",
+     "K25",
+     "K26",
+     "K27",
+     "K28",
+     "K29",
+     "K30",
+     "K31",
+     "K32",
+     "K33",
+     "K34",
+     "K35",
+     "K36",
+     "K37",
+     "K38",
+     "K39",
+     "K40",
+     "K41",
+     "K42",
+     "K43",
+     "K44",
+     "K45",
+     "K46",
+     "K47",
+     "K48",
+     "K49",
+     "K50",
+     "K51",
+     "K52",
+     "K53",
+     "K54",
+     "K55",
+     "K56",
+     "K57",
+     "K58",
+     "K59",
+     "K60",
+     "K61",
+     "K62",
+     "K63",
+     "K64",
+     "K65",
+     "K66",
+     "K67",
+     "K68",
+     "K69",
+     "K70",
+     "K71",
+     "K72",
+     "K73",
+     "K74",
+     "K75",
+     "K76",
+     "K77",
+     "K78",
+     "K79",
+     "K80",
+     "K81",
+     "K82",
+     "K83",
+     "K84",
+     "K85",
+     "K86",
+     "K87",
+     "K88",
+     "K89",
+     "K90",
+     "K91",
+     "K92",
+     "K93",
+     "K94",
+     "K95",
+     "K96",
+     "K97",
+     "K98",
+     "K99",
+     "K100",
+     "K101",
+     "K102",
+     "K103",
+     "K104",
+     "K105",
+     "K106",
+     "K107",
+     "K108",
+     "K109",
+     "K110",
+     "K111",
+     "K112",
+     "K113",
+     "K114",
+     "K115",
+     "K116",
+     "K117",
+     "K118",
+     "K119"
+    ]
+   ],
+   [
+    "x",
+    []
+   ]
+  ],
+  "stmtDates": [
+   [
+    [
+     "STATEMENT DATE 31/10/2026"
+    ],
+    {
+     "y": 2026,
+     "m": 10,
+     "d": 31,
+     "iso": "2026-10-31"
+    }
+   ],
+   [
+    [
+     "Tarikh Penyata",
+     "  ALI",
+     "15 OCT 26"
+    ],
+    {
+     "y": 2026,
+     "m": 10,
+     "d": 15,
+     "iso": "2026-10-15"
+    }
+   ],
+   [
+    [
+     "Maybank Islamic",
+     "31/10/26",
+     "STATEMENT DATE"
+    ],
+    {
+     "y": 2026,
+     "m": 10,
+     "d": 31,
+     "iso": "2026-10-31"
+    }
+   ],
+   [
+    [
+     "BEGINNING BALANCE 31/10/26"
+    ],
+    null
+   ],
+   [
+    [
+     "nothing"
+    ],
+    null
+   ],
+   [
+    [
+     "STATEMENT DATE 31/13/2026",
+     "5 JAN 2027"
+    ],
+    {
+     "y": 2027,
+     "m": 1,
+     "d": 5,
+     "iso": "2027-01-05"
+    }
+   ]
+  ],
+  "headerKw": [
+   "visa",
+   "platinum",
+   "amex",
+   "savings",
+   "ewallet",
+   "mastercard"
+  ]
+ }
+}
