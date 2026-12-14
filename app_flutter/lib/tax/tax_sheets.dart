@@ -23,6 +23,7 @@ import '../widgets/buttons.dart';
 import 'tax_rules.dart';
 import 'tax_vault.dart';
 import 'tax_view.dart';
+import 'ea_sheet.dart' show openEaSheet;
 
 String _rm(double x) => formatRm(toSen(x));
 
@@ -887,6 +888,25 @@ class _TaxDetailsSheetState extends State<TaxDetailsSheet> {
     });
   }
 
+  /// "Scan EA form" on step 1: what was typed is kept, the scanner opens
+  /// over this sheet, and a save closes both with its toast.
+  Future<void> _scanEa() async {
+    _commit();
+    final messenger = ScaffoldMessenger.of(context);
+    final toast = await openEaSheet(
+      context,
+      state: widget.state,
+      rules: widget.rules,
+      now: widget.now,
+      save: () {},
+    );
+    if (toast == null || !mounted) return;
+    Navigator.of(context).pop(true);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(toast)));
+  }
+
   void _go(int step) {
     _commit();
     if (step >= 3) {
@@ -1002,6 +1022,18 @@ class _TaxDetailsSheetState extends State<TaxDetailsSheet> {
             'Before deductions: the total on your payslip, or Section B on your EA form.',
           ),
         ),
+        if (rules.isMy) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: DuitfulButton(
+              key: const Key('tax-wiz-ea'),
+              label: tr('Scan EA form'),
+              look: ButtonLook.ghost,
+              onPressed: _scanEa,
+            ),
+          ),
+        ],
       ],
       1 => [
         _period(c, false),

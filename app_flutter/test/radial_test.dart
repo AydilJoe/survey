@@ -288,7 +288,7 @@ void main() {
       expect(find.byKey(const Key('btn-voice')), findsOneWidget);
       await tester.tap(find.byKey(const Key('hub-doc-ea')));
       await tester.pumpAndSettle();
-      expect(find.text('Reading documents comes next.'), findsOneWidget);
+      expect(find.byKey(const Key('ea-sheet')), findsOneWidget);
     });
 
     testWidgets('the meter shows what is left this month', (tester) async {

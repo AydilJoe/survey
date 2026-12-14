@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 92 %**
+**Done: 93 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -51,8 +51,8 @@ final Flutter release is 2.0.0.
 | ✅ | 3 | Kira chat and voice: the parser (several items, splits, income, debt payments), Kira learns from corrections and history, offline answers and commands, on-device speech (iPhone and Android, with hints and the sound-alike fixes), the AI+ chat with its redacted summary, history and quick replies, AI+ labels on what was said (`voice-entry` v2, amounts always the phone's), and Kira's one question when a row is unclear — all checked against voice.js / ai-cloud.js. Slide to Save, the hold hint and the voice nudge come with the polish pass; the phone's own on-device AI (Gemini Nano / Apple's model) comes as one piece with bank-alert capture |
 | ✅ | 3 | Android bank-alert capture: the parser and the pending list golden-tested against `app/capture.js` (66 banks and e-wallets, EN / MS / ZH / ID / TH / FIL / VI, OTP and failed-payment drops, refunds, transfers paired into moves, own accounts, split repayments); the Capacitor listener, encrypted store and quick-add classes reused unchanged (same class names, so an update keeps notification access and waiting alerts) on a Flutter channel; Home's To check card (Add / Edit / Dismiss, Add income, Confirm / Not a move, This is my account, Settle), the access card, drains on open, resume and each alert, the quick-add notification and its count; Settings → Bank alerts (access, quick add, Check auto-capture, Share the wording) and Your own accounts. The phone's AI pass for alerts the rules can't place comes with the on-device AI piece |
 | ✅ | 2 | Bank statement import: parsing, checking, matching, subscriptions and import golden-tested against `app/statement.js` (the five synthetic PDFs plus three more: account, e-wallet and generic card statements); PDFs read on the phone with pdfium (`pdfrx`, password once, never kept), scanned PDFs, photos and the document scanner through the phone's own text reader; the review sheet (wallet remembered or matched, the check, subscriptions, debt and bill links, kinds and categories, scan figures editable), several PDFs one at a time oldest first, the free monthly import; Settings → Bank statements, All entries, search, Kira, a wallet's Import statement; Home's "should be out" card and its 9am reminder |
-|    | 1 | Borang EA scanner on Tax and the kept receipt photos |
-|    | 3 | Moving data over from the Capacitor app |
+| ✅ | 1 | Borang EA scanner on Tax: the reader golden-tested against `app/ea-extract.js` (the Malay and English synthetic forms, as PDFs and as photos); PDF (password once), scanned PDF, photos or the document scanner; each printed figure in a box with Not printed / Not found / Check / Replaces, Use the items, the year it saves to, Not used yet; Save fills income, PCB and EPF and one SOCSO / EIS claim and moves the page to that year. From the details card, step 1 of the details sheet and Kira's hub |
+|    | 3 | Moving data over from the Capacitor app, and the receipt photo vault (photos on claims, scanned receipts kept for tax) |
 |    | 3 | First-run setup, Kira, streak, Home cards |
 |    | 2 | Widgets, Siri / Shortcuts, Open with Duitful, background "I've paid" checks |
 

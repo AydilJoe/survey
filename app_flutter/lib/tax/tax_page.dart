@@ -26,6 +26,7 @@ import 'tax_rules.dart';
 import 'tax_sheets.dart';
 import 'tax_vault.dart';
 import 'tax_view.dart';
+import 'ea_sheet.dart' show openEaSheet;
 
 String _rm(double x) => formatRm(toSen(x));
 
@@ -153,6 +154,20 @@ class _TaxPageState extends State<TaxPage> {
       field: field,
     );
     _changed();
+  }
+
+  /// Scan EA form: a save moves the page to the form's year.
+  Future<void> _ea() async {
+    final toast = await openEaSheet(
+      context,
+      state: widget.state,
+      rules: _rules,
+      now: widget.now,
+      save: widget.onChanged,
+    );
+    if (toast == null) return;
+    _changed();
+    if (mounted) _say(toast);
   }
 
   void _skip(String entryId) {
@@ -1138,17 +1153,36 @@ class _TaxPageState extends State<TaxPage> {
                     ),
             ),
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: DuitfulButton(
-                key: const Key('tax-details-add'),
-                label: need == 'income'
-                    ? tr('Add salary')
-                    : tr('Add {wh}', {'wh': wh}),
-                onPressed: () => _details(need),
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                DuitfulButton(
+                  key: const Key('tax-details-add'),
+                  label: need == 'income'
+                      ? tr('Add salary')
+                      : tr('Add {wh}', {'wh': wh}),
+                  onPressed: () => _details(need),
+                ),
+                if (_rules.isMy)
+                  DuitfulButton(
+                    key: const Key('tax-details-ea'),
+                    label: tr('Scan EA form'),
+                    look: ButtonLook.ghost,
+                    onPressed: _ea,
+                  ),
+              ],
             ),
           ],
+          if (need.isEmpty && _rules.isMy)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('btn-tax-ea'),
+                onPressed: _ea,
+                child: Text(tr('Scan EA form')),
+              ),
+            ),
           if (hasIncome && inp.incomeSource != 'typed')
             Padding(
               padding: const EdgeInsets.only(top: 6),

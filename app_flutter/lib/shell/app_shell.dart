@@ -50,7 +50,8 @@ import '../savings/savings_screen.dart';
 import '../search/search_sheet.dart';
 import '../tax/tax_home_card.dart';
 import '../tax/tax_page.dart';
-import '../tax/tax_view.dart' show taxRegionOf;
+import '../tax/tax_view.dart' show taxRegionOf, taxRulesFor;
+import '../tax/ea_sheet.dart' show openEaSheet;
 import '../reports/reports_page.dart';
 import '../settings/settings_page.dart';
 import '../data/vault.dart' show VaultController;
@@ -465,6 +466,16 @@ class _AppShellState extends State<AppShell> {
       case HubPick.statement:
         await _importStatement();
       case HubPick.ea:
+        final toast = await openEaSheet(
+          context,
+          state: widget.state,
+          rules: taxRulesFor(widget.state.raw, region: _region),
+          now: _now,
+          save: () => widget.onChanged?.call(),
+        );
+        if (!mounted || toast == null) return;
+        _changed();
+        _say(toast);
       case HubPick.loan:
         _say(tr('Reading documents comes next.'));
     }
