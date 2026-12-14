@@ -333,20 +333,27 @@ void main() {
         DuitfulColors.riso.primary,
       );
       expect(v.theme, ThemeChoice.riso);
-      await tapAndWait(tester, find.byKey(const Key('theme-classic')));
+      await tapAndWait(tester, find.byKey(const Key('theme-tehAis')));
       app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(find.text('Teh ais'), findsOneWidget);
+      expect(app.themeMode, ThemeMode.light);
       expect(app.theme!.extension<DuitfulColors>(), DuitfulColors.classicLight);
+      expect(await store.get(kThemeKey), 'tehAis');
+      await tapAndWait(tester, find.byKey(const Key('theme-kopiAis')));
+      app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(find.text('Kopi ais'), findsOneWidget);
+      expect(app.themeMode, ThemeMode.dark);
       expect(
         app.darkTheme!.extension<DuitfulColors>(),
         DuitfulColors.classicDark,
       );
-      expect(await store.get(kThemeKey), 'classic');
+      expect(await store.get(kThemeKey), 'kopiAis');
     });
 
     test('the web\'s Pastel and Ocean become Ais kacang and Riso', () {
       expect(ThemeChoice.parse('pastel'), ThemeChoice.aisKacang);
       expect(ThemeChoice.parse('ocean'), ThemeChoice.riso);
-      expect(ThemeChoice.parse('classic'), ThemeChoice.classic);
+      expect(ThemeChoice.parse('classic'), ThemeChoice.tehAis);
       expect(ThemeChoice.parse('nope'), ThemeChoice.system);
     });
 

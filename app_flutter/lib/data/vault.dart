@@ -54,15 +54,16 @@ const kHapticsOffKey = 'duitful.hapticsOff';
 const kLangKey = 'duitful.lang';
 
 /// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
-/// kacang and Riso are light themes of their own; Classic is the original
-/// Duitful look and follows the phone's light / dark.
+/// kacang and Riso are light themes of their own; Teh ais and Kopi ais are
+/// the original Duitful look, light and dark.
 enum ThemeChoice {
   system('System'),
   light('Light'),
   dark('Dark'),
   aisKacang('Ais kacang'),
   riso('Riso'),
-  classic('Classic');
+  tehAis('Teh ais'),
+  kopiAis('Kopi ais');
 
   const ThemeChoice(this.label);
   final String label;
@@ -71,6 +72,8 @@ enum ThemeChoice {
   static ThemeChoice parse(String? v) => switch (v) {
     'pastel' => aisKacang,
     'ocean' => riso,
+    // Test builds had one Classic that followed the phone: its light half.
+    'classic' => tehAis,
     _ => values.firstWhere((t) => t.name == v, orElse: () => system),
   };
 }

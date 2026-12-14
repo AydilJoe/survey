@@ -684,7 +684,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ThemeChoice.dark => DuitfulColors.dark,
       ThemeChoice.aisKacang => DuitfulColors.aisKacang,
       ThemeChoice.riso => DuitfulColors.riso,
-      ThemeChoice.classic => DuitfulColors.classicLight,
+      ThemeChoice.tehAis => DuitfulColors.classicLight,
+      ThemeChoice.kopiAis => DuitfulColors.classicDark,
       ThemeChoice.system || ThemeChoice.light => DuitfulColors.light,
     };
     Widget dot(Color fill) => Container(

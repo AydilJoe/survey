@@ -94,11 +94,13 @@ every screen in all four themes.
      same at night (plum-black, deep pandan card, pale pandan actions).
    - **Ais kacang**: lilac page, grape ink, jelly red and mint.
    - **Riso**: mint paper, fluorescent pink balance card, deep teal ink.
-   - **Classic**: the original Duitful colours (the web's tokens) on the
+   - **Teh ais** (light) and **Kopi ais** (dark), named by the owner on
+     14 Dec 2026 (one "Classic" that followed the phone before; a saved
+     `classic` opens as Teh ais): the original Duitful colours (the web's tokens) on the
      same 2.0 layout, type and bubble as every theme: colour only, no
      layout or design change (owner, 13 Dec 2026; it used to bring back
-     bordered sheets, Fraunces / Inter and the glossy bubble). It follows
-     the phone's light / dark.
+     bordered sheets, Fraunces / Inter and the glossy bubble). Each is its
+     own choice now, light or dark, not following the phone.
    - The web's Pastel and Ocean choices open as Ais kacang and Riso.
    - Soft themes: one family, Instrument Sans (OFL), weights 400 / 500 /
      600, tabular figures; rounded filled cards (r-lg 24) with no border

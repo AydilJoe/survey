@@ -8,9 +8,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.speech.RecognitionListener
+import android.speech.RecognitionSupport
+import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
+import androidx.annotation.RequiresApi
 
 /**
  * "Talk to Kira": Android's own SpeechRecognizer turns a short spoken spend
@@ -24,6 +27,12 @@ import android.util.Log
  *    SpeechRecognizer call runs on the main thread, as the API requires.
  *  - Hints (EXTRA_BIASING_STRINGS) go only to the on-device recogniser on
  *    Android 13+, so names never reach a service off the phone.
+ *  - Better than the Capacitor kit on Android 13+: the on-device recogniser
+ *    is asked which languages it has (checkRecognitionSupport). An installed
+ *    one is used straight away (same language, another region if needed); a
+ *    missing one is downloaded in the background (triggerModelDownload) and
+ *    this listen uses the phone's service. Results come formatted
+ *    (EXTRA_ENABLE_FORMATTING: "RM12.50", not "twelve fifty").
  *
  * The caller checks RECORD_AUDIO first.
  */
@@ -94,9 +103,76 @@ class DuitfulSpeech(context: Context) {
             hints = hintList
             last = ""
             triedFallback = false
-            if (!begin(onDeviceAvailable(ctx))) return@post
             main.postDelayed(timeout, MAX_MS)
+            chooseThenBegin()
         }
+    }
+
+    /** Android 13+: ask the on-device recogniser what it has first. */
+    private fun chooseThenBegin() {
+        val onDevice = onDeviceAvailable(ctx)
+        if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val probe = try {
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
+            } catch (t: Throwable) {
+                null
+            }
+            if (probe != null) {
+                val mine = gen
+                var answered = false
+                val decide = { useOnDevice: Boolean ->
+                    if (!answered) {
+                        answered = true
+                        try { probe.destroy() } catch (_: Throwable) {}
+                        if (cb != null && gen == mine) begin(useOnDevice)
+                    }
+                }
+                try {
+                    probe.checkRecognitionSupport(
+                        intentFor(lang, true),
+                        ctx.mainExecutor,
+                        object : RecognitionSupportCallback {
+                            override fun onSupportResult(support: RecognitionSupport) {
+                                if (!answered) decide(pickOnDevice(support, probe))
+                            }
+
+                            override fun onError(error: Int) = decide(true)
+                        },
+                    )
+                    // A recogniser that never answers: carry on as before.
+                    main.postDelayed({ decide(true) }, 800L)
+                    return
+                } catch (t: Throwable) {
+                    Log.w("Duitful", "speech: checkRecognitionSupport threw", t)
+                    try { probe.destroy() } catch (_: Throwable) {}
+                }
+            }
+        }
+        begin(onDevice)
+    }
+
+    /** True when this language (or another region of it) is on the phone. */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun pickOnDevice(s: RecognitionSupport, probe: SpeechRecognizer): Boolean {
+        val want = lang.lowercase()
+        val base = want.substringBefore('-')
+        fun match(list: List<String>): String? =
+            list.firstOrNull { it.lowercase() == want }
+                ?: list.firstOrNull { it.lowercase().substringBefore('-') == base }
+        match(s.installedOnDeviceLanguages)?.let {
+            lang = it
+            return true
+        }
+        if (match(s.pendingOnDeviceLanguages) == null) {
+            match(s.supportedOnDeviceLanguages)?.let { tag ->
+                try {
+                    probe.triggerModelDownload(intentFor(tag, true))
+                } catch (t: Throwable) {
+                    Log.w("Duitful", "speech: model download refused", t)
+                }
+            }
+        }
+        return false
     }
 
     /** Released, timed out or cancelled: finish with what was heard. */
@@ -133,19 +209,7 @@ class DuitfulSpeech(context: Context) {
         }
         rec = r
         r.setRecognitionListener(Listener(onDevice))
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.packageName)
-            val h = hints
-            if (onDevice && !h.isNullOrEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, h)
-            }
-        }
+        val intent = intentFor(lang, onDevice)
         return try {
             r.startListening(intent)
             true
@@ -155,6 +219,23 @@ class DuitfulSpeech(context: Context) {
             false
         }
     }
+
+    private fun intentFor(tag: String, onDevice: Boolean): Intent =
+        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.packageName)
+            if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val h = hints
+                if (!h.isNullOrEmpty()) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, h)
+                putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
+                putExtra(RecognizerIntent.EXTRA_HIDE_PARTIAL_TRAILING_PUNCTUATION, true)
+            }
+        }
 
     private inner class Listener(private val onDevice: Boolean) : RecognitionListener {
         private var lastLevelMs = 0L

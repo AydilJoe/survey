@@ -61,6 +61,17 @@ The web app is the reference, but where it has a bug, a dead end or an odd
 flow, the Flutter app does better on purpose. Each one is listed here, with
 a test that names it, so it isn't mistaken for a porting slip:
 
+- **Talk to Kira uses each phone's best recogniser.** The web kit used
+  SFSpeechRecognizer on every iPhone and, on Android, sent a language the
+  on-device recogniser lacked to the phone's speech service every time. On
+  iOS 26+ the app uses Apple's newer on-device model (SpeechAnalyzer /
+  SpeechTranscriber) where its language model is on the phone, downloading a
+  missing one in the background (SFSpeechRecognizer otherwise, still on
+  device only). On Android 13+ it asks the on-device recogniser which
+  languages it has, uses an installed one (another region of the same
+  language if needed), downloads a missing one for next time, and asks for
+  formatted results ("RM12.50", not "twelve fifty"). Native code: checked on
+  the release build and TestFlight, not by `flutter test`.
 - **Export CSV saves a real file.** Inside the phone app the web copied the
   CSV to the clipboard ("paste it into Notes…"); the app hands
   `duitful-<date>.csv` to the share sheet (Files, Drive, mail).

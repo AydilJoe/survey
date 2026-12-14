@@ -400,14 +400,31 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
       case "scanDocument":
         self?.scan(pages: args["pages"] as? Int ?? 5, result: result)
       case "speechAvailable":
-        result(DuitfulSpeech.status(lang: args["lang"] as? String ?? "en-MY"))
+        let lang = args["lang"] as? String ?? "en-MY"
+        // iOS 26+: Apple's newer on-device model when it has this language
+        // (a missing one starts downloading); else the older recogniser.
+        if #available(iOS 26.0, *) {
+          Task {
+            let locale = await DuitfulAnalyzerSpeech.locale(for: lang)
+            DispatchQueue.main.async {
+              if let locale = locale {
+                result(["available": true, "onDevice": true, "locale": locale.identifier(.bcp47),
+                        "engine": "analyzer", "reason": ""])
+              } else {
+                result(DuitfulSpeech.status(lang: lang))
+              }
+            }
+          }
+        } else {
+          result(DuitfulSpeech.status(lang: lang))
+        }
       case "speechStart":
         self?.speechStart(
           lang: args["lang"] as? String ?? "en-MY",
           hints: DuitfulSpeech.cleanHints((args["hints"] as? [Any] ?? []).compactMap { $0 as? String }),
           result: result)
       case "speechStop":
-        DuitfulSpeech.shared.stop()
+        DuitfulKit.stopListening()
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
@@ -430,18 +447,45 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
         // Leaving the app ends the listen with what was heard.
         self.speechObserver = NotificationCenter.default.addObserver(
           forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
-        ) { _ in DuitfulSpeech.shared.stop() }
+        ) { _ in DuitfulKit.stopListening() }
       }
-      DuitfulSpeech.shared.start(lang: lang, hints: hints, partial: { [weak self] text in
+      let partial: (String) -> Void = { [weak self] text in
         self?.channel.invokeMethod("speechPartial", arguments: ["text": text])
-      }, level: { [weak self] level in
+      }
+      let level: (Double) -> Void = { [weak self] level in
         self?.channel.invokeMethod("speechLevel", arguments: ["level": level])
-      }, finish: { outcome in
+      }
+      let finish: (Result<String, DuitfulSpeech.Failure>) -> Void = { outcome in
         switch outcome {
         case .success(let text): result(["text": text])
         case .failure(let f): result(FlutterError(code: f.code, message: f.message, details: nil))
         }
-      })
+      }
+      let classic = {
+        DuitfulSpeech.shared.start(lang: lang, hints: hints, partial: partial, level: level, finish: finish)
+      }
+      if #available(iOS 26.0, *) {
+        Task {
+          let locale = await DuitfulAnalyzerSpeech.locale(for: lang)
+          DispatchQueue.main.async {
+            if let locale = locale {
+              DuitfulAnalyzerSpeech.shared.start(locale: locale, partial: partial, level: level, finish: finish)
+            } else {
+              classic()
+            }
+          }
+        }
+      } else {
+        classic()
+      }
+    }
+  }
+
+  /// Whichever recogniser is listening stops with what it heard.
+  static func stopListening() {
+    DuitfulSpeech.shared.stop()
+    if #available(iOS 26.0, *) {
+      DuitfulAnalyzerSpeech.shared.stop()
     }
   }
 
@@ -887,6 +931,313 @@ final class DuitfulSpeech {
         task = nil
         request = nil
         recognizer = nil
+        finish(result)
+    }
+}
+
+/// iOS 26+: Apple's newer on-device speech model (SpeechAnalyzer +
+/// SpeechTranscriber), better than SFSpeechRecognizer at long and
+/// conversational speech. Used only where its model for the language is
+/// already on the iPhone; a missing model is downloaded in the background
+/// for next time (AssetInventory) and that listen uses DuitfulSpeech. On
+/// device only: nothing is recorded, kept or sent; the text goes to the app.
+/// Same limits as DuitfulSpeech: 30 s, silence ends it, stop finishes with
+/// what was heard, the audio session is handed back every time.
+@available(iOS 26.0, *)
+final class DuitfulAnalyzerSpeech {
+    static let shared = DuitfulAnalyzerSpeech()
+
+    /// Models being fetched (main queue only).
+    private static var fetching = Set<String>()
+
+    /// The transcriber locale installed for `tag`, or nil (a supported but
+    /// missing one starts downloading).
+    static func locale(for tag: String) async -> Locale? {
+        let wanted = tag.replacingOccurrences(of: "_", with: "-")
+        let supported = await SpeechTranscriber.supportedLocales
+        guard let pick = match(wanted, supported) else { return nil }
+        let key = pick.identifier(.bcp47).lowercased()
+        let installed = await SpeechTranscriber.installedLocales
+        if installed.contains(where: { $0.identifier(.bcp47).lowercased() == key }) {
+            return pick
+        }
+        fetch(pick)
+        return nil
+    }
+
+    /// That tag, else another region of the language (Malaysian English is
+    /// closest to Singapore / British English).
+    private static func match(_ wanted: String, _ list: [Locale]) -> Locale? {
+        let tags = list.map { ($0, $0.identifier(.bcp47).lowercased()) }
+        let w = wanted.lowercased()
+        if let hit = tags.first(where: { $0.1 == w }) { return hit.0 }
+        let language = w.split(separator: "-").first.map(String.init) ?? w
+        let same = tags.filter { $0.1 == language || $0.1.hasPrefix(language + "-") }
+        for preferred in ["en-sg", "en-gb", "en-au", "zh-cn"] {
+            if let hit = same.first(where: { $0.1 == preferred }) { return hit.0 }
+        }
+        return same.sorted { $0.1 < $1.1 }.first?.0
+    }
+
+    private static func fetch(_ locale: Locale) {
+        let key = locale.identifier(.bcp47)
+        DispatchQueue.main.async {
+            guard !fetching.contains(key) else { return }
+            fetching.insert(key)
+            Task {
+                let module = SpeechTranscriber(locale: locale, transcriptionOptions: [],
+                                               reportingOptions: [], attributeOptions: [])
+                do {
+                    if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
+                        try await request.downloadAndInstall()
+                    }
+                } catch {
+                    // Try again at a later listen.
+                }
+                DispatchQueue.main.async { fetching.remove(key) }
+            }
+        }
+    }
+
+    /// Only touched on `audioQueue` (and the tap, which runs while the engine does).
+    private let engine = AVAudioEngine()
+    private let audioQueue = DispatchQueue(label: "app.duitful.speech.analyzer", qos: .userInitiated)
+    private var converter: AVAudioConverter?
+
+    /// Main queue only.
+    private var analyzer: SpeechAnalyzer?
+    private var input: AsyncStream<AnalyzerInput>.Continuation?
+    private var results: Task<Void, Never>?
+    private var onPartial: ((String) -> Void)?
+    private var onLevel: ((Double) -> Void)?
+    private var onFinish: ((Result<String, DuitfulSpeech.Failure>) -> Void)?
+    private var finalText = ""
+    private var volatileText = ""
+    private var lastText = ""
+    private var maxTimer: Timer?
+    private var silenceTimer: Timer?
+    private var generation = 0
+
+    /// Main queue only.
+    func start(locale: Locale,
+               partial: @escaping (String) -> Void,
+               level: ((Double) -> Void)? = nil,
+               finish: @escaping (Result<String, DuitfulSpeech.Failure>) -> Void) {
+        guard onFinish == nil else {
+            finish(.failure(DuitfulSpeech.Failure(code: "BUSY", message: "Already listening")))
+            return
+        }
+        generation += 1
+        let mine = generation
+        onPartial = partial
+        onLevel = level
+        onFinish = finish
+        finalText = ""
+        volatileText = ""
+        lastText = ""
+
+        let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
+                                            reportingOptions: [.volatileResults], attributeOptions: [])
+        let analyzer = SpeechAnalyzer(modules: [transcriber])
+        let (stream, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
+        self.analyzer = analyzer
+        input = continuation
+
+        results = Task { [weak self] in
+            do {
+                for try await r in transcriber.results {
+                    let text = String(r.text.characters)
+                    let isFinal = r.isFinal
+                    DispatchQueue.main.async { self?.heard(text, isFinal: isFinal, mine) }
+                }
+            } catch {
+                // Ended or cancelled: whatever was heard.
+            }
+            DispatchQueue.main.async {
+                guard let self = self, self.generation == mine else { return }
+                self.end(.success(self.lastText), mine)
+            }
+        }
+
+        Task { [weak self] in
+            let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber])
+            do {
+                try await analyzer.start(inputSequence: stream)
+            } catch {
+                DispatchQueue.main.async {
+                    self?.end(.failure(DuitfulSpeech.Failure(code: "SPEECH", message: "Could not start listening")), mine)
+                }
+                return
+            }
+            guard let self = self else { return }
+            self.audioQueue.async {
+                let failure = self.startAudio(format, continuation, mine)
+                DispatchQueue.main.async {
+                    guard self.generation == mine, self.onFinish != nil else { return }
+                    if let failure = failure {
+                        self.end(.failure(failure), mine)
+                        return
+                    }
+                    self.maxTimer = Timer.scheduledTimer(withTimeInterval: DuitfulSpeech.maxSeconds, repeats: false) { [weak self] _ in
+                        self?.stop()
+                    }
+                    self.arm(DuitfulSpeech.firstWordSeconds)
+                }
+            }
+        }
+    }
+
+    /// Main queue only. Finished segments add up; the volatile one is replaced.
+    private func heard(_ text: String, isFinal: Bool, _ mine: Int) {
+        guard generation == mine, onFinish != nil else { return }
+        if isFinal {
+            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !t.isEmpty { finalText = finalText.isEmpty ? t : finalText + " " + t }
+            volatileText = ""
+        } else {
+            volatileText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let all = [finalText, volatileText].filter { !$0.isEmpty }.joined(separator: " ")
+        if !all.isEmpty && all != lastText {
+            lastText = all
+            onPartial?(all)
+            arm(DuitfulSpeech.silenceSeconds)
+        }
+    }
+
+    /// audioQueue only. nil when the mic is running.
+    private func startAudio(_ format: AVAudioFormat?,
+                            _ cont: AsyncStream<AnalyzerInput>.Continuation,
+                            _ mine: Int) -> DuitfulSpeech.Failure? {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+        } catch {
+            return DuitfulSpeech.Failure(code: "SPEECH", message: "The microphone is busy")
+        }
+        let node = engine.inputNode
+        let micFormat = node.outputFormat(forBus: 0)
+        guard micFormat.sampleRate > 0, micFormat.channelCount > 0 else {
+            return DuitfulSpeech.Failure(code: "SPEECH", message: "No microphone input")
+        }
+        let target = format ?? micFormat
+        converter = nil
+        var lastLevelAt: CFAbsoluteTime = 0
+        node.removeTap(onBus: 0)
+        node.installTap(onBus: 0, bufferSize: 4096, format: micFormat) { [weak self] buffer, _ in
+            guard let self = self else { return }
+            if let converted = self.convert(buffer, to: target) {
+                cont.yield(AnalyzerInput(buffer: converted))
+            }
+            guard let ch = buffer.floatChannelData?[0] else { return }
+            let count = Int(buffer.frameLength)
+            guard count > 0 else { return }
+            let now = CFAbsoluteTimeGetCurrent()
+            guard now - lastLevelAt >= 0.048 else { return }
+            lastLevelAt = now
+            var sum: Float = 0
+            for i in 0..<count {
+                let v = ch[i]
+                sum += v * v
+            }
+            let rms = sqrtf(sum / Float(count))
+            let db = 20.0 * log10(max(Double(rms), 1e-6))
+            let norm = max(0.0, min(1.0, (db + 50.0) / 42.0))
+            DispatchQueue.main.async {
+                guard self.generation == mine, self.onFinish != nil else { return }
+                self.onLevel?(norm)
+            }
+        }
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            node.removeTap(onBus: 0)
+            return DuitfulSpeech.Failure(code: "SPEECH", message: "Could not start the microphone")
+        }
+        return nil
+    }
+
+    /// The tap's buffer in the analyzer's format.
+    private func convert(_ buffer: AVAudioPCMBuffer, to format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        if buffer.format == format { return buffer }
+        if converter == nil || converter?.outputFormat != format || converter?.inputFormat != buffer.format {
+            converter = AVAudioConverter(from: buffer.format, to: format)
+            converter?.primeMethod = .none
+        }
+        guard let conv = converter else { return nil }
+        let ratio = format.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
+        guard capacity > 0, let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+        var fed = false
+        var error: NSError?
+        let status = conv.convert(to: out, error: &error) { _, inputStatus in
+            if fed {
+                inputStatus.pointee = .noDataNow
+                return nil
+            }
+            fed = true
+            inputStatus.pointee = .haveData
+            return buffer
+        }
+        return status == .error ? nil : out
+    }
+
+    /// Let go, tap the mic, silence or time up: finish with what was heard.
+    /// Main queue only.
+    func stop() {
+        guard onFinish != nil else { return }
+        let mine = generation
+        let cont = input
+        let analyzer = self.analyzer
+        audioQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.engine.isRunning { self.engine.stop() }
+            self.engine.inputNode.removeTap(onBus: 0)
+            cont?.finish()
+            Task { try? await analyzer?.finalizeAndFinishThroughEndOfInput() }
+        }
+        // The last words normally arrive within a moment.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self = self, self.generation == mine else { return }
+            self.end(.success(self.lastText), mine)
+        }
+    }
+
+    private func arm(_ seconds: TimeInterval) {
+        silenceTimer?.invalidate()
+        silenceTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            self?.stop()
+        }
+    }
+
+    private func end(_ result: Result<String, DuitfulSpeech.Failure>, _ mine: Int) {
+        guard generation == mine, let finish = onFinish else { return }
+        onFinish = nil
+        onPartial = nil
+        onLevel = nil
+        maxTimer?.invalidate()
+        maxTimer = nil
+        silenceTimer?.invalidate()
+        silenceTimer = nil
+        let cont = input
+        let analyzer = self.analyzer
+        let task = results
+        input = nil
+        self.analyzer = nil
+        results = nil
+        audioQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.engine.isRunning { self.engine.stop() }
+            self.engine.inputNode.removeTap(onBus: 0)
+            cont?.finish()
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            Task {
+                try? await analyzer?.finalizeAndFinishThroughEndOfInput()
+                task?.cancel()
+            }
+        }
         finish(result)
     }
 }

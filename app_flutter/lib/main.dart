@@ -136,23 +136,23 @@ class DuitfulApp extends StatelessWidget {
           colors: switch (vault.theme) {
             ThemeChoice.aisKacang => DuitfulColors.aisKacang,
             ThemeChoice.riso => DuitfulColors.riso,
-            ThemeChoice.classic => DuitfulColors.classicLight,
+            ThemeChoice.tehAis => DuitfulColors.classicLight,
             _ => null,
           },
         ),
         darkTheme: buildDuitfulTheme(
           Brightness.dark,
-          colors: vault.theme == ThemeChoice.classic
+          colors: vault.theme == ThemeChoice.kopiAis
               ? DuitfulColors.classicDark
               : null,
         ),
-        // Classic follows the phone's light / dark, like System.
         themeMode: switch (vault.theme) {
           ThemeChoice.light ||
           ThemeChoice.aisKacang ||
-          ThemeChoice.riso => ThemeMode.light,
-          ThemeChoice.dark => ThemeMode.dark,
-          ThemeChoice.system || ThemeChoice.classic => themeMode,
+          ThemeChoice.riso ||
+          ThemeChoice.tehAis => ThemeMode.light,
+          ThemeChoice.dark || ThemeChoice.kopiAis => ThemeMode.dark,
+          ThemeChoice.system => themeMode,
         },
         // A new language rebuilds every screen below.
         home: KeyedSubtree(key: ValueKey(appLang), child: home!),
