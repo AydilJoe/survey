@@ -160,16 +160,36 @@ class FieldLabel extends StatelessWidget {
 
 /// A label over its field.
 class LabelledField extends StatelessWidget {
-  const LabelledField({super.key, required this.label, required this.child});
+  const LabelledField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.badge,
+  });
   final String label;
   final Widget child;
+
+  /// Beside the label, e.g. the AI+ tag on a box Kira filled.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 9.6),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [FieldLabel(label), child],
+      children: [
+        if (badge == null)
+          FieldLabel(label)
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(child: FieldLabel(label)),
+              badge!,
+            ],
+          ),
+        child,
+      ],
     ),
   );
 }

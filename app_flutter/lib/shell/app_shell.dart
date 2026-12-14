@@ -83,6 +83,7 @@ import '../voice/kira_hub_sheet.dart';
 import '../voice/voice_book.dart' show voiceSavedText, voiceUndoBooked;
 import '../voice/voice_sheet.dart';
 import '../i18n.dart';
+import '../pro/ai_cloud.dart' show aiCloudAllowed;
 import '../widget/home_widget.dart';
 import 'quick_actions.dart';
 
@@ -569,8 +570,14 @@ class _AppShellState extends State<AppShell> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _addDebt() async {
-    final saved = await showDebtSheet(context, state: widget.state, now: _now);
+  Future<void> _addDebt({bool readLetter = false}) async {
+    final saved = await showDebtSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      readLetter: readLetter,
+      save: () => widget.onChanged?.call(),
+    );
     if (!mounted || saved == null) return;
     _changed();
     if (saved.toast != null) _say(saved.toast!);
@@ -659,7 +666,13 @@ class _AppShellState extends State<AppShell> {
         _changed();
         _say(toast);
       case HubPick.loan:
-        _say(tr('Reading documents comes next.'));
+        // Kira AI+ reads the letter into Add debt; without it, the AI+ sheet.
+        if (aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch)) {
+          setState(() => _tab = AppTab.debts);
+          await _addDebt(readLetter: true);
+        } else {
+          await openAiPaywall(context);
+        }
     }
   }
 

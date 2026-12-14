@@ -11,6 +11,20 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../haptics.dart';
+import '../pro/ai_cloud.dart' show aiCloudAllowed;
+import '../pro/ai_cloud_ui.dart' show aiCloudRun;
+import '../pro/ai_plus.dart' show AiPlusApi;
+import '../pro/ai_plus_sheet.dart' show aiHub;
+import '../statement/statement_read.dart' show StmtRead, StmtReadError;
+import '../statement/statement_sheet.dart'
+    show
+        stmtFilePicker,
+        stmtReadBytes,
+        stmtReadPdf,
+        stmtReadScanPdf,
+        stmtReadPhotos;
+import '../data/coerce.dart' show islamicContracts;
+import 'debt_letter.dart';
 
 import '../add/sheet_parts.dart';
 import '../data/brands.dart';
@@ -30,9 +44,19 @@ Future<DebtSaved?> showDebtSheet(
   required DuitfulState state,
   required DateTime now,
   String? editId,
+  bool readLetter = false,
+  AiPlusApi? api,
+  VoidCallback? save,
 }) => showDuitfulSheet<DebtSaved>(
   context,
-  (_) => DebtSheet(state: state, now: now, editId: editId),
+  (_) => DebtSheet(
+    state: state,
+    now: now,
+    editId: editId,
+    readLetter: readLetter,
+    api: api,
+    save: save,
+  ),
 );
 
 class DebtSheet extends StatefulWidget {
@@ -41,10 +65,22 @@ class DebtSheet extends StatefulWidget {
     required this.state,
     required this.now,
     this.editId,
+    this.readLetter = false,
+    this.api,
+    this.save,
   });
+
+  /// Saves the vault (the AI+ first-send answer).
+  final VoidCallback? save;
 
   final DuitfulState state;
   final DateTime now;
+
+  /// Kira & Docs → Loan / financing letter: pick the letter at once.
+  final bool readLetter;
+
+  /// Kira AI+; null uses the app's.
+  final AiPlusApi? api;
 
   /// The debt being edited; null adds one.
   final String? editId;
@@ -78,6 +114,142 @@ class _DebtSheetState extends State<DebtSheet> {
       ? PaywallFeature.installment
       : PaywallFeature.debts;
   late bool _more = _f.extraEffect.isNotEmpty || _f.lockInPenaltyPct.isNotEmpty;
+
+  /* ---------- Read a loan letter (Kira AI+) ---------- */
+  AiPlusApi? get _api => widget.api ?? aiHub?.api;
+  bool get _letterOn =>
+      !_editing &&
+      _api != null &&
+      aiCloudAllowed(_st, widget.now.millisecondsSinceEpoch);
+
+  /// Boxes the letter filled: tagged AI+ until the person edits them.
+  final _aiFilled = <String>{};
+  String _letterSay = '';
+  bool _letterBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.readLetter && _letterOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _readLetter();
+      });
+    }
+  }
+
+  void _say(String s) {
+    if (mounted) setState(() => _letterSay = s);
+  }
+
+  static const _noText = "Couldn't read any text on this. Try a sharper photo.";
+
+  Future<void> _readLetter() async {
+    if (_letterBusy || !_letterOn) return;
+    final files = await stmtFilePicker();
+    if (!mounted || files.isEmpty) return;
+    setState(() => _letterBusy = true);
+    try {
+      await _letterFrom(files);
+    } catch (_) {
+      _say('');
+    } finally {
+      if (mounted) setState(() => _letterBusy = false);
+    }
+  }
+
+  Future<void> _letterFrom(List<({String path, bool pdf})> files) async {
+    void pageSay(int a, int b) =>
+        _say(tr('Reading page {n} of {m} on your phone…', {'n': a, 'm': b}));
+    _say(tr('Reading on your phone…'));
+    StmtRead read;
+    try {
+      final pdf = files.where((f) => f.pdf).firstOrNull;
+      if (pdf != null) {
+        final data = await stmtReadBytes(pdf.path);
+        try {
+          read = await stmtReadPdf(data);
+        } on StmtReadError catch (e) {
+          if (e.code != 'scanned') rethrow;
+          read = await stmtReadScanPdf(data, say: pageSay);
+        }
+      } else {
+        read = await stmtReadPhotos([
+          for (final f in files) f.path,
+        ], say: pageSay);
+      }
+    } on StmtReadError catch (e) {
+      _say(
+        e.code == 'password' || e.code == 'wrong-password'
+            ? tr('This PDF has a password. Open it first, or use a photo.')
+            : tr(_noText),
+      );
+      return;
+    } catch (_) {
+      _say(tr(_noText));
+      return;
+    }
+    var text = [for (final l in read.lines) l.text].join('\n');
+    if (text.length > 16000) text = text.substring(0, 16000);
+    if (text.trim().isEmpty) {
+      _say(tr(_noText));
+      return;
+    }
+    if (!mounted) return;
+    _say(tr('Double-checking with Duitful AI+ (cloud)…'));
+    final out = await aiCloudRun(
+      context,
+      state: widget.state,
+      api: _api!,
+      task: 'loan-read',
+      input: {'text': text, 'kinds': kLoanKinds, 'contracts': islamicContracts},
+      now: widget.now,
+      save: () => widget.save?.call(),
+      check: loanReadCheck,
+    );
+    if (!mounted) return;
+    final ai = out.result;
+    final n = ai == null ? 0 : _letterApply(ai, text);
+    _say(
+      n > 0
+          ? tr(
+              'Filled in from your letter. Check each figure before you add it.',
+            )
+          : tr('Nothing to fill in from this letter.'),
+    );
+  }
+
+  int _letterApply(Json ai, String text) {
+    _read();
+    final typed = _c.entries.any((e) => e.value.text.trim().isNotEmpty);
+    final fill = debtLetterApply(
+      ai,
+      text,
+      kind: _f.kind,
+      contract: _f.contract,
+      values: {for (final e in _c.entries) e.key: e.value.text},
+      typed: typed,
+      blocked: (k) => debtGate(_st, k, pro: _pro) != null,
+      now: widget.now,
+    );
+    var n = 0;
+    setState(() {
+      if (fill.kind != null) {
+        _f.kind = fill.kind!;
+        _gate = null;
+      }
+      if (fill.contract != null) {
+        _f.contract = fill.contract!;
+        _aiFilled.add('contract');
+        n++;
+      }
+      for (final e in fill.fields.entries) {
+        _c[e.key]!.text = e.value;
+        _aiFilled.add(e.key);
+        n++;
+      }
+    });
+    return n;
+  }
 
   static const _textKeys = [
     'name',
@@ -248,6 +420,7 @@ class _DebtSheetState extends State<DebtSheet> {
               feature: _gateFeature,
             ),
           const SizedBox(height: 12),
+          if (_letterOn) _letterRow(c),
         ],
         _text(
           'name',
@@ -375,11 +548,15 @@ class _DebtSheetState extends State<DebtSheet> {
     return [
       LabelledField(
         label: tr('Contract'),
+        badge: _aiFilled.contains('contract') ? _aiBadge(c, 'contract') : null,
         child: ChoiceField(
           key: const Key('debt-contract'),
           value: _f.contract,
           options: [for (final (id, label, _) in kContracts) Choice(id, label)],
-          onChanged: (v) => setState(() => _f.contract = v),
+          onChanged: (v) => setState(() {
+            _f.contract = v;
+            _aiFilled.remove('contract');
+          }),
         ),
       ),
       _note(c, contractNote(_f.contract), key: const Key('debt-contract-note')),
@@ -424,6 +601,53 @@ class _DebtSheetState extends State<DebtSheet> {
       _note(c, tr('Tracks what settling today costs, after ibra\'.')),
     ];
   }
+
+  /// "Read a loan letter": Kira AI+ fills the empty boxes from it.
+  Widget _letterRow(DuitfulColors c) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DuitfulButton(
+          key: const Key('debt-letter-btn'),
+          label: tr('Read a loan letter'),
+          look: ButtonLook.ghost,
+          onPressed: _letterBusy ? null : _readLetter,
+        ),
+        if (_letterSay.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _letterSay,
+                key: const Key('debt-letter-status'),
+                style: DuitfulType.body(c, size: 13.6),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _aiBadge(DuitfulColors c, String k) => Container(
+    key: Key('debt-ai-$k'),
+    margin: const EdgeInsetsDirectional.only(start: 6, bottom: 4.8),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    decoration: BoxDecoration(
+      color: c.accent3.withValues(alpha: 0.25),
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Text(
+      'AI+',
+      style: DuitfulType.label(
+        c,
+        size: 11,
+        weight: FontWeight.w600,
+        color: c.ink2,
+      ),
+    ),
+  );
 
   Widget _kindPills(DuitfulColors c) {
     Widget pill(DebtKind k) {
@@ -552,6 +776,7 @@ class _DebtSheetState extends State<DebtSheet> {
     final c = DuitfulColors.of(context);
     return LabelledField(
       label: label,
+      badge: _aiFilled.contains(k) ? _aiBadge(c, k) : null,
       child: TextField(
         key: Key('debt-$k'),
         controller: _c[k],
@@ -573,6 +798,7 @@ class _DebtSheetState extends State<DebtSheet> {
         textInputAction: TextInputAction.next,
         onChanged: (_) {
           _clear(k);
+          if (_aiFilled.remove(k)) setState(() {});
           if (k == 'name') {
             // Typing after a pick drops it, so "Atome" edited to "Atomic"
             // doesn't keep Atome's colours.
