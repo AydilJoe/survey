@@ -489,6 +489,24 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-festive-kira'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Festive Kira'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      subtitle: Text(
+                        tr('Kira dresses up for Malaysian holidays.'),
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                      value: _v.festiveKira,
+                      onChanged: (on) => _v.setFestiveKira(on),
+                    ),
+                  ),
                 ],
               ),
             ),

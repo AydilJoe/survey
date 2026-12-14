@@ -22,10 +22,18 @@ class HomeScreen extends StatelessWidget {
     this.onMenu,
     this.notices = const [],
     this.pending,
+    this.greeting,
+    this.todayKira = true,
     this.streak,
     this.onStreak,
     this.onNoSpend,
   });
+
+  /// The season's greeting (#kira-greet), above the balance.
+  final Widget? greeting;
+
+  /// Kira beside Today's empty line; false while another Kira is on screen.
+  final bool todayKira;
 
   /// The check-in streak for Today's chip and "No spend today".
   final StreakInfo? streak;
@@ -50,6 +58,7 @@ class HomeScreen extends StatelessWidget {
     return PageColumn(
       children: [
         AppHeader(now: now, onMenu: onMenu, name: glance.name),
+        ?greeting,
         BalanceHero(glance: glance),
         ?pending,
         TodayCard(
@@ -58,6 +67,7 @@ class HomeScreen extends StatelessWidget {
           streak: streak,
           onStreak: onStreak,
           onNoSpend: onNoSpend,
+          kira: todayKira,
         ),
         UpcomingCard(glance: glance),
         ...notices,

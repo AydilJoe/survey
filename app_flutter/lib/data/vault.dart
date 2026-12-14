@@ -3,6 +3,8 @@
 /// the lock screen's modes (script.js "lock screen").
 library;
 
+import '../kira/kira_greet_log.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -53,6 +55,10 @@ const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
 const kThemeKey = 'duitful.theme';
 const kHapticsOffKey = 'duitful.hapticsOff';
+
+/// Festive Kira ("off" = plain Kira, no greetings), like the web's key.
+const kFestiveKiraKey = 'duitful.festiveKira';
+const kKiraGreetKey = 'duitful.kiraGreet';
 const kLangKey = 'duitful.lang';
 
 /// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
@@ -401,6 +407,8 @@ class VaultController extends ChangeNotifier {
     theme = ThemeChoice.parse(await store.get(kThemeKey));
     haptics = await store.get(kHapticsOffKey) != '1';
     hapticsOn = haptics;
+    festiveKira = await store.get(kFestiveKiraKey) != 'off';
+    kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
     language = await store.get(kLangKey) ?? 'auto';
     await setAppLanguage(resolveLang(language, deviceLanguage()));
     notifyListeners();
@@ -419,6 +427,20 @@ class VaultController extends ChangeNotifier {
     await setAppLanguage(resolveLang(pref, deviceLanguage()));
     notifyListeners();
     await store.set(kLangKey, pref);
+  }
+
+  /// Settings → Appearance → Festive Kira (device-only).
+  bool festiveKira = true;
+
+  /// The season greetings shown on this device.
+  KiraGreetLog kiraGreet = KiraGreetLog();
+
+  Future<void> saveKiraGreet() => store.set(kKiraGreetKey, kiraGreet.encode());
+
+  Future<void> setFestiveKira(bool on) async {
+    festiveKira = on;
+    notifyListeners();
+    await store.set(kFestiveKiraKey, on ? 'on' : 'off');
   }
 
   /// Settings → Haptics (device-only, the web's `duitful.hapticsOff`).

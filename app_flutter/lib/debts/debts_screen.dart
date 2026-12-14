@@ -3,6 +3,8 @@
 // payment, debt-free date, total interest) and "When each debt is cleared"
 // with the four strategies and the lump-sum tool. Every figure and line
 // comes from lib/data/debts_view.dart, checked against the web app.
+import '../kira/kira.dart' show Kira;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -648,6 +650,8 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         children: [
+          const Kira(key: Key('debts-empty-kira'), width: 48, idle: true),
+          const SizedBox(height: 8),
           Text(kDebtsEmpty.title, style: DuitfulType.title(c)),
           const SizedBox(height: 4),
           Text(

@@ -4,6 +4,8 @@
 /// and their words come from allEntriesView in lib/data/entries.dart.
 library;
 
+import '../kira/kira.dart' show Kira;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
@@ -506,6 +508,8 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         children: [
+          const Kira(key: Key('entries-empty-kira'), width: 48, idle: true),
+          const SizedBox(height: 8),
           Text(tr('No entries yet'), style: DuitfulType.title(c)),
           const SizedBox(height: 4),
           Text(

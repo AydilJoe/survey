@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 95 %**
+**Done: 96 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -55,7 +55,8 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Receipt photo vault for tax: photos and documents sealed with the vault's key in the same record format as the web's IndexedDB (the old app's photos open after the move); a photo on the claim sheet (Take photo through the document scanner, Choose file, Remove; shrunk to 1600 px JPEG), the review's documents step (receipt, up to 10 documents, Add later), Receipt & documents (pinch to zoom, PDFs and photos to the share sheet); every scanned receipt kept against its spend (250 at most) and copied onto a claim that has none; resealed on a passcode change, swept of orphans after unlock, wiped with the vault |
 |    | 2 | Moving data over from the Capacitor app |
 | ✅ | 1 | Daily check-in streak: the counting golden-tested against `app/streak.js` (runs, freezes, best, the week strip, lapses, every reminder line and the 8:30pm reminders); Today's chip and No spend today, the streak sheet (count, week, longest, freezes, No spend today, the reminder switch), Settings → Show daily check-in streak and Evening check-in reminder (8:30pm). Kira on the sheet comes with Kira; streak milestones with the milestones sheet |
-|    | 2 | First-run setup, Kira, Home cards |
+| ✅ | 1 | Kira and Festive Kira: every mood drawn from `app/kira.js`'s own shapes (generated, coloured from each theme's tokens), the sempoa only for the on-device AI; the seasons golden-tested against `app/kira-seasons.js` for every day 2025–2034 (the table, then the Islamic and Chinese calendars); the outfits; the greeting card on Home once per season (✕ puts it away); Settings → Festive Kira; Kira on the bubble for Kira tiers, beside Today's empty line (sleepy on a no-spend day), on the streak sheet and in the empty Debts, Savings and All entries lists — one Kira on Home at a time. The logging hop, the party celebrations, the kind "a bit over" notes and eyes that follow a tap come with the polish pass |
+|    | 1 | First-run setup, Home cards |
 |    | 2 | Widgets, Siri / Shortcuts, Open with Duitful, background "I've paid" checks |
 
 ## Better than the web app

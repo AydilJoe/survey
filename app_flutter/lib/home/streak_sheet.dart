@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../i18n.dart';
+import '../kira/kira.dart' show Kira;
 
 /// The flame from the web app's markup (24-unit box).
 class StreakFlame extends StatelessWidget {
@@ -218,30 +219,47 @@ class _StreakSheetState extends State<StreakSheet> {
       sub = tr('Log an entry or tap No spend today to start.');
     }
     final lit = info.checkedInToday;
+    final kiraMood = info.todayKind == 'no-spend'
+        ? 'sleepy'
+        : info.current > 0
+        ? 'proud'
+        : 'happy';
     return SheetFrame(
       key: const Key('streak-sheet'),
       title: tr('Daily check-in streak'),
       closeKey: const Key('streak-close'),
       children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            margin: const EdgeInsets.only(top: 4, bottom: 10),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: lit ? Color.lerp(c.card, c.brand, 0.16) : c.cardSoft,
-              border: Border.all(
-                color: lit ? c.brand.withValues(alpha: 0.4) : c.line,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // Sleepy on a no-spend day, proud while a streak runs.
+            Kira(
+              key: Key('streak-kira-$kiraMood'),
+              mood: kiraMood,
+              width: 44,
+              moment: true,
+            ),
+            const SizedBox(width: 12),
+            Container(
+              width: 64,
+              height: 64,
+              margin: const EdgeInsets.only(top: 4, bottom: 10),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: lit ? Color.lerp(c.card, c.brand, 0.16) : c.cardSoft,
+                border: Border.all(
+                  color: lit ? c.brand.withValues(alpha: 0.4) : c.line,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: StreakFlame(
+                size: 32,
+                stroke: lit ? c.brandInk : c.muted,
+                fill: lit ? c.brand : null,
               ),
             ),
-            alignment: Alignment.center,
-            child: StreakFlame(
-              size: 32,
-              stroke: lit ? c.brandInk : c.muted,
-              fill: lit ? c.brand : null,
-            ),
-          ),
+          ],
         ),
         Text(
           trn(info.current, '{n} day', '{n} days'),

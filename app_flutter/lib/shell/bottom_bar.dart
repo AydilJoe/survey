@@ -1,4 +1,7 @@
 import 'dart:math' as math;
+
+import '../kira/kira.dart' show Kira;
+
 import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +50,7 @@ class DuitfulBottomBar extends StatelessWidget {
     this.onBubbleHold,
     this.bubbleKey,
     this.bubbleLabel = 'Add',
+    this.bubbleKira = false,
   });
 
   final AppTab current;
@@ -61,6 +65,9 @@ class DuitfulBottomBar extends StatelessWidget {
 
   /// "Kira: add or ask" with Kira, "Add" on Free.
   final String bubbleLabel;
+
+  /// Kira's face on the bubble (any Kira tier); a + on Free.
+  final bool bubbleKira;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +122,7 @@ class DuitfulBottomBar extends StatelessWidget {
                   onTap: onBubble,
                   onHold: onBubbleHold,
                   label: bubbleLabel,
+                  kira: bubbleKira,
                 ),
               ),
             ),
@@ -168,6 +176,7 @@ class DuitfulBottomBar extends StatelessWidget {
                 onTap: onBubble,
                 onHold: onBubbleHold,
                 label: bubbleLabel,
+                kira: bubbleKira,
               ),
             ),
           ),
@@ -261,7 +270,11 @@ class JellyBubble extends StatelessWidget {
     required this.onTap,
     this.onHold,
     this.label = 'Add',
+    this.kira = false,
   });
+
+  /// Proud Kira (festive outfit included) instead of the +.
+  final bool kira;
 
   final VoidCallback onTap;
   final VoidCallback? onHold;
@@ -311,7 +324,14 @@ class JellyBubble extends StatelessWidget {
       ],
     ),
     child: Center(
-      child: GlyphIcon(Glyph.plus, size: 28, color: glyph, stroke: 2),
+      child: kira
+          ? const Kira(
+              key: Key('bubble-kira'),
+              mood: 'proud',
+              width: 30,
+              moment: true,
+            )
+          : GlyphIcon(Glyph.plus, size: 28, color: glyph, stroke: 2),
     ),
   );
 
@@ -363,7 +383,15 @@ class JellyBubble extends StatelessWidget {
               ),
             ),
           ),
-          GlyphIcon(Glyph.plus, size: 30.4, color: glyph, stroke: 2.2),
+          if (kira)
+            const Kira(
+              key: Key('bubble-kira'),
+              mood: 'proud',
+              width: 31,
+              moment: true,
+            )
+          else
+            GlyphIcon(Glyph.plus, size: 30.4, color: glyph, stroke: 2.2),
         ],
       ),
     );

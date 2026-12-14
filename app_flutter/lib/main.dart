@@ -1,5 +1,7 @@
 import 'split/split_links.dart';
 
+import 'kira/kira.dart' show KiraScope;
+
 import 'dart:async';
 import 'dart:io';
 
@@ -136,34 +138,38 @@ class DuitfulApp extends StatelessWidget {
     // only the app's frame.
     return ListenableBuilder(
       listenable: vault,
-      builder: (context, home) => MaterialApp(
-        title: tr('Duitful'),
-        debugShowCheckedModeBanner: false,
-        theme: buildDuitfulTheme(
-          Brightness.light,
-          colors: switch (vault.theme) {
-            ThemeChoice.aisKacang => DuitfulColors.aisKacang,
-            ThemeChoice.riso => DuitfulColors.riso,
-            ThemeChoice.tehAis => DuitfulColors.classicLight,
-            _ => null,
+      builder: (context, home) => KiraScope(
+        festive: vault.festiveKira,
+        today: now ?? DateTime.now(),
+        child: MaterialApp(
+          title: tr('Duitful'),
+          debugShowCheckedModeBanner: false,
+          theme: buildDuitfulTheme(
+            Brightness.light,
+            colors: switch (vault.theme) {
+              ThemeChoice.aisKacang => DuitfulColors.aisKacang,
+              ThemeChoice.riso => DuitfulColors.riso,
+              ThemeChoice.tehAis => DuitfulColors.classicLight,
+              _ => null,
+            },
+          ),
+          darkTheme: buildDuitfulTheme(
+            Brightness.dark,
+            colors: vault.theme == ThemeChoice.kopiAis
+                ? DuitfulColors.classicDark
+                : null,
+          ),
+          themeMode: switch (vault.theme) {
+            ThemeChoice.light ||
+            ThemeChoice.aisKacang ||
+            ThemeChoice.riso ||
+            ThemeChoice.tehAis => ThemeMode.light,
+            ThemeChoice.dark || ThemeChoice.kopiAis => ThemeMode.dark,
+            ThemeChoice.system => themeMode,
           },
+          // A new language rebuilds every screen below.
+          home: KeyedSubtree(key: ValueKey(appLang), child: home!),
         ),
-        darkTheme: buildDuitfulTheme(
-          Brightness.dark,
-          colors: vault.theme == ThemeChoice.kopiAis
-              ? DuitfulColors.classicDark
-              : null,
-        ),
-        themeMode: switch (vault.theme) {
-          ThemeChoice.light ||
-          ThemeChoice.aisKacang ||
-          ThemeChoice.riso ||
-          ThemeChoice.tehAis => ThemeMode.light,
-          ThemeChoice.dark || ThemeChoice.kopiAis => ThemeMode.dark,
-          ThemeChoice.system => themeMode,
-        },
-        // A new language rebuilds every screen below.
-        home: KeyedSubtree(key: ValueKey(appLang), child: home!),
       ),
       child: VaultGate(vault: vault, now: now),
     );

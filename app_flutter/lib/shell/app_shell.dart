@@ -18,6 +18,8 @@ import '../capture/pending_card.dart';
 import 'dart:async';
 
 import '../haptics.dart';
+import '../kira/kira_greet.dart' show KiraGreetCard;
+import '../kira/kira_seasons.dart' show kiraSeasonFor, kiraIso;
 import '../data/streak.dart';
 import '../home/streak_sheet.dart' show showStreakSheet;
 
@@ -311,6 +313,27 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// A page under Home: All entries.
+  /// The season's greeting card, once per season per device.
+  Widget? _greeting(DateTime now) {
+    final v = widget.vault;
+    if (v == null || !v.festiveKira) return null;
+    final today = kiraIso(now);
+    final season = kiraSeasonFor(today);
+    if (season == null) return null;
+    final (show, changed) = v.kiraGreet.visit(season, today);
+    if (changed) unawaited(v.saveKiraGreet());
+    if (!show) return null;
+    return KiraGreetCard(
+      season: season,
+      showKira: !widget.state.tier(now).paid,
+      onDismiss: () {
+        v.kiraGreet.seen[season.key] = 'x';
+        unawaited(v.saveKiraGreet());
+        setState(() {});
+      },
+    );
+  }
+
   /// checkInNoSpendToday: today counts, nothing booked.
   void _noSpendToday() {
     Haptics.light();
@@ -801,92 +824,103 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final now = _now;
     final glance = HomeGlance.fromState(widget.state, now);
+    final greet = _greeting(now);
+    final bubbleKira = widget.state.tier(now).paid;
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
         index: _tab.index,
-        children: [
-          HomeScreen(
-            glance: glance,
-            now: now,
-            onAllEntries: _openAllEntries,
-            onMenu: _openMenu,
-            streak: computeStreak(widget.state.raw, streakIso(now)),
-            onStreak: _openStreak,
-            onNoSpend: _noSpendToday,
-            pending: PendingCard(
-              state: widget.state,
-              now: now,
-              onChanged: _changed,
-              say: _say,
-              onMoneyOut: _onMoneyOut,
-            ),
-            notices: [
-              RsHomeCard(
-                state: widget.state,
-                now: now,
-                onChanged: _changed,
-                say: _say,
-              ),
-              StmtNudgeCard(
-                state: widget.state,
-                now: now,
-                onChanged: _changed,
-                onImport: _importStatement,
-              ),
-              if (widget.vault?.reminders case final r?)
-                ReminderAskCard(
-                  state: widget.state,
-                  now: now,
-                  reminders: r,
-                  onChanged: _changed,
-                  say: _say,
-                ),
-              TaxHomeCard(
-                state: widget.state,
-                now: now,
-                onChanged: _changed,
-                onOpen: _openTax,
-                region: _region,
-                waiting:
-                    widget.vault?.reminders != null &&
-                    reminderAskDue(widget.state, now),
-              ),
-              if (widget.vault?.store case final store?)
-                CaptureIntroCard(
-                  store: store,
-                  access: _captureAccess,
-                  loggedSpend: _loggedSpend,
-                  waiting:
-                      widget.vault?.reminders != null &&
-                      reminderAskDue(widget.state, now),
-                ),
-            ],
-          ),
-          MonthlyScreen(
-            state: widget.state,
-            now: now,
-            month: _month,
-            onMonth: (m) => setState(() => _month = m),
-            onChanged: _changed,
-            say: _say,
-          ),
-          DebtsScreen(
-            state: widget.state,
-            now: now,
-            onChanged: _changed,
-            say: _say,
-            onPaid: _onMoneyOut,
-          ),
-          SavingsScreen(
-            key: _savingsKey,
-            state: widget.state,
-            now: now,
-            onChanged: _changed,
-            say: _say,
-            onSaved: _onMoneyOut,
-          ),
-        ],
+        children:
+            [
+                  HomeScreen(
+                    glance: glance,
+                    now: now,
+                    onAllEntries: _openAllEntries,
+                    onMenu: _openMenu,
+                    greeting: greet,
+                    // One Kira on Home: the bubble's or the greeting's, else Today's.
+                    todayKira: !bubbleKira && greet == null,
+                    streak: computeStreak(widget.state.raw, streakIso(now)),
+                    onStreak: _openStreak,
+                    onNoSpend: _noSpendToday,
+                    pending: PendingCard(
+                      state: widget.state,
+                      now: now,
+                      onChanged: _changed,
+                      say: _say,
+                      onMoneyOut: _onMoneyOut,
+                    ),
+                    notices: [
+                      RsHomeCard(
+                        state: widget.state,
+                        now: now,
+                        onChanged: _changed,
+                        say: _say,
+                      ),
+                      StmtNudgeCard(
+                        state: widget.state,
+                        now: now,
+                        onChanged: _changed,
+                        onImport: _importStatement,
+                      ),
+                      if (widget.vault?.reminders case final r?)
+                        ReminderAskCard(
+                          state: widget.state,
+                          now: now,
+                          reminders: r,
+                          onChanged: _changed,
+                          say: _say,
+                        ),
+                      TaxHomeCard(
+                        state: widget.state,
+                        now: now,
+                        onChanged: _changed,
+                        onOpen: _openTax,
+                        region: _region,
+                        waiting:
+                            widget.vault?.reminders != null &&
+                            reminderAskDue(widget.state, now),
+                      ),
+                      if (widget.vault?.store case final store?)
+                        CaptureIntroCard(
+                          store: store,
+                          access: _captureAccess,
+                          loggedSpend: _loggedSpend,
+                          waiting:
+                              widget.vault?.reminders != null &&
+                              reminderAskDue(widget.state, now),
+                        ),
+                    ],
+                  ),
+                  MonthlyScreen(
+                    state: widget.state,
+                    now: now,
+                    month: _month,
+                    onMonth: (m) => setState(() => _month = m),
+                    onChanged: _changed,
+                    say: _say,
+                  ),
+                  DebtsScreen(
+                    state: widget.state,
+                    now: now,
+                    onChanged: _changed,
+                    say: _say,
+                    onPaid: _onMoneyOut,
+                  ),
+                  SavingsScreen(
+                    key: _savingsKey,
+                    state: widget.state,
+                    now: now,
+                    onChanged: _changed,
+                    say: _say,
+                    onSaved: _onMoneyOut,
+                  ),
+                  // Tabs out of sight keep their state but never animate.
+                ].indexed
+                .map(
+                  (e) => TickerMode(enabled: e.$1 == _tab.index, child: e.$2),
+                )
+                .toList(),
       ),
       bottomNavigationBar: DuitfulBottomBar(
         current: _tab,
@@ -897,6 +931,7 @@ class _AppShellState extends State<AppShell> {
           _openVoice(listen: true);
         },
         bubbleKey: _bubbleKey,
+        bubbleKira: widget.state.tier(now).paid,
         bubbleLabel: widget.state.tier(now).paid
             ? tr('Kira: add or ask')
             : tr('Add'),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/glance.dart';
 import '../data/streak.dart' show StreakInfo;
 import 'streak_sheet.dart' show StreakPill;
+import '../kira/kira.dart' show Kira;
 import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -21,7 +22,11 @@ class TodayCard extends StatelessWidget {
     this.streak,
     this.onStreak,
     this.onNoSpend,
+    this.kira = true,
   });
+
+  /// Kira beside the empty line (happy; sleepy on a no-spend check-in).
+  final bool kira;
 
   final HomeGlance glance;
 
@@ -70,12 +75,29 @@ class TodayCard extends StatelessWidget {
                   ),
           ),
           if (entries.isEmpty)
-            Text(
-              noSpendDone
-                  ? tr('No spend day logged.')
-                  : tr('Nothing logged today.'),
-              key: Key(noSpendDone ? 'today-nospend-done' : 'today-empty'),
-              style: DuitfulType.label(c, size: 14.4),
+            Row(
+              children: [
+                if (kira) ...[
+                  Kira(
+                    key: Key(noSpendDone ? 'today-kira-sleepy' : 'today-kira'),
+                    mood: noSpendDone ? 'sleepy' : 'happy',
+                    width: 26,
+                    moment: true,
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(
+                    noSpendDone
+                        ? tr('No spend day logged.')
+                        : tr('Nothing logged today.'),
+                    key: Key(
+                      noSpendDone ? 'today-nospend-done' : 'today-empty',
+                    ),
+                    style: DuitfulType.label(c, size: 14.4),
+                  ),
+                ),
+              ],
             )
           else ...[
             for (final (i, e) in entries.indexed)

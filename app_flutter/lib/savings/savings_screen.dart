@@ -9,6 +9,8 @@
 // showed in the entries, while Money out's "To savings" booked it. Here Add
 // money opens that same Money out sheet on this goal; Edit still sets the
 // figure outright for money saved before Duitful.
+import '../kira/kira.dart' show Kira;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../add/money_out_sheet.dart';
@@ -237,6 +239,8 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
         children: [
+          const Kira(key: Key('goals-empty-kira'), width: 48, idle: true),
+          const SizedBox(height: 8),
           Text(kGoalsEmpty.title, style: DuitfulType.title(c)),
           const SizedBox(height: 4),
           Text(
