@@ -14,6 +14,7 @@ import '../i18n.dart';
 
 enum MenuPick {
   search('Search', Glyph.search, 'menu-search'),
+  kiraHub('Kira & Docs', Glyph.sparkle, 'menu-kira-hub'),
   settings('Settings', Glyph.settings, 'menu-settings'),
   allEntries('All entries', Glyph.monthly, 'menu-all-entries'),
   reports('Reports', Glyph.reports, 'menu-reports'),

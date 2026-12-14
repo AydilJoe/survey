@@ -44,6 +44,7 @@ class DuitfulBottomBar extends StatelessWidget {
     required this.current,
     required this.onTab,
     required this.onBubble,
+    this.onBubbleHold,
     this.bubbleKey,
     this.bubbleLabel = 'Add',
   });
@@ -51,6 +52,9 @@ class DuitfulBottomBar extends StatelessWidget {
   final AppTab current;
   final ValueChanged<AppTab> onTab;
   final VoidCallback onBubble;
+
+  /// Hold to talk (BUBBLE_HOLD_MS in app/kira-bubble.js).
+  final VoidCallback? onBubbleHold;
 
   /// Finds the bubble on screen, so the radial comes out of it.
   final GlobalKey? bubbleKey;
@@ -109,6 +113,7 @@ class DuitfulBottomBar extends StatelessWidget {
                 child: JellyBubble(
                   key: bubbleKey,
                   onTap: onBubble,
+                  onHold: onBubbleHold,
                   label: bubbleLabel,
                 ),
               ),
@@ -161,6 +166,7 @@ class DuitfulBottomBar extends StatelessWidget {
               child: JellyBubble(
                 key: bubbleKey,
                 onTap: onBubble,
+                onHold: onBubbleHold,
                 label: bubbleLabel,
               ),
             ),
@@ -250,9 +256,15 @@ class _Tab extends StatelessWidget {
 /// The middle Jelly Bubble, Free look: a crisp + in a dark glossy capsule,
 /// cut from the bar by a 4px stage ring. The one way to add or ask.
 class JellyBubble extends StatelessWidget {
-  const JellyBubble({super.key, required this.onTap, this.label = 'Add'});
+  const JellyBubble({
+    super.key,
+    required this.onTap,
+    this.onHold,
+    this.label = 'Add',
+  });
 
   final VoidCallback onTap;
+  final VoidCallback? onHold;
   final String label;
 
   @override
@@ -264,10 +276,12 @@ class JellyBubble extends StatelessWidget {
       button: true,
       label: label,
       onTap: onTap,
+      onLongPress: onHold,
       excludeSemantics: true,
       child: Pressable(
         key: const Key('kira-bubble'),
         onTap: onTap,
+        onLongPress: onHold,
         scale: c.classic ? 0.94 : 0.97,
         child: Container(
           width: kBubbleSize + 8,
@@ -363,11 +377,13 @@ class Pressable extends StatefulWidget {
     super.key,
     required this.child,
     required this.onTap,
+    this.onLongPress,
     this.scale = 0.98,
   });
 
   final Widget child;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final double scale;
 
   @override
@@ -390,6 +406,12 @@ class _PressableState extends State<Pressable> {
       onTapUp: (_) => _set(false),
       onTapCancel: () => _set(false),
       onTap: widget.onTap,
+      onLongPress: widget.onLongPress == null
+          ? null
+          : () {
+              _set(false);
+              widget.onLongPress!();
+            },
       child: AnimatedScale(
         scale: _down && !still ? widget.scale : 1,
         duration: Duration(milliseconds: _down ? 60 : 220),

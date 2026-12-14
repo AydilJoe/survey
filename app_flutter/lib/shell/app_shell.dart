@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
+import '../split/split_compose.dart' show SplitMethod;
 import '../split/split_sheet.dart';
 import '../split/split_cards.dart' show splitHandleDeepLink, splitPickSend;
 import '../split/split_links.dart';
@@ -45,6 +46,10 @@ import '../data/reports.dart' show ReportsFilter;
 import 'bottom_bar.dart';
 import 'menu_sheet.dart';
 import 'radial.dart';
+import '../voice/kira_answer.dart' show KiraAction;
+import '../voice/kira_hub_sheet.dart';
+import '../voice/voice_book.dart' show voiceSavedText, voiceUndoBooked;
+import '../voice/voice_sheet.dart';
 import '../i18n.dart';
 
 /// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
@@ -348,11 +353,125 @@ class _AppShellState extends State<AppShell> {
       case RadialAction.scan:
         await _scanReceipt();
       case RadialAction.kira:
-        _say(
-          tier.paid
-              ? tr('Kira & Docs comes next.')
-              : tr('Reading documents comes next.'),
+        await _openKiraHub();
+    }
+  }
+
+  /// Kira & Docs: the radial's fourth bubble and ☰.
+  Future<void> _openKiraHub() async {
+    final pick = await showKiraHubSheet(context, tier: widget.state.tier(_now));
+    if (!mounted || pick == null) return;
+    switch (pick) {
+      case HubPick.voice:
+        await _openVoice();
+      case HubPick.splitItems:
+        final saved = await showSplitSheet(
+          context,
+          state: widget.state,
+          now: _now,
+          method: SplitMethod.item,
+          save: () => widget.onChanged?.call(),
         );
+        if (saved == null || !mounted) return;
+        _changed();
+        if (saved.record['pick'] is Map) {
+          await splitPickSend(
+            context,
+            state: widget.state,
+            now: _now,
+            rec: saved.record,
+            say: _say,
+          );
+        } else {
+          _say(saved.toast);
+        }
+      case HubPick.statement:
+      case HubPick.ea:
+      case HubPick.loan:
+        _say(tr('Reading documents comes next.'));
+    }
+  }
+
+  /// Talk to Kira: a hold on the bubble, or the hub's voice row.
+  Future<void> _openVoice() async {
+    final now = _now;
+    final out = await showVoiceSheet(
+      context,
+      state: widget.state,
+      now: now,
+      tier: widget.state.tier(now),
+      month: _month,
+    );
+    if (!mounted || out == null) return;
+    final booked = out.booked;
+    if (booked.isNotEmpty) {
+      Haptics.light();
+      _changed();
+      final split = booked.where((x) => x.splitRec != null).firstOrNull;
+      if (split != null) {
+        // A split request still needs sending.
+        await showSplitShareSheet(
+          context,
+          state: widget.state,
+          now: _now,
+          target: ShareRequest('${split.splitRec!['id']}'),
+          save: () => widget.onChanged?.call(),
+        );
+        if (mounted) _changed();
+        return;
+      }
+      _say(
+        voiceSavedText(booked),
+        action: SnackBarAction(
+          label: tr('Undo'),
+          onPressed: () {
+            voiceUndoBooked(widget.state, booked);
+            _changed();
+            _say(tr('Removed'));
+          },
+        ),
+      );
+      return;
+    }
+    final a = out.action;
+    if (a != null) await _runKiraAction(a);
+  }
+
+  /// voiceRunAction: a command or one of Kira's chips.
+  Future<void> _runKiraAction(KiraAction a) async {
+    switch (a.kind) {
+      case 'open_scan':
+        await _scanReceipt();
+      case 'open_debts':
+        setState(() => _tab = AppTab.debts);
+      case 'open_savings':
+        setState(() => _tab = AppTab.savings);
+      case 'open_monthly':
+        setState(() => _tab = AppTab.monthly);
+      case 'open_reports':
+        final r = a.range;
+        if (r != null) {
+          const presets = {
+            'today': 'today',
+            'this_week': 'thisWeek',
+            'this_month': 'thisMonth',
+            'last_month': 'lastMonth',
+            'last_3_months': 'last3Months',
+          };
+          final preset = presets[r.key] ?? 'custom';
+          _reportsFilter = _reportsFilter.copyWith(
+            preset: preset,
+            customStart: preset == 'custom' ? r.start : null,
+            customEnd: preset == 'custom' ? r.end : null,
+            kinds: {..._reportsFilter.kinds, 'expense'},
+            category: '',
+          );
+        }
+        await _openReports();
+      case 'open_tax':
+        _say(tr('Tax relief comes next.'));
+      case 'open_statement':
+        _say(tr('Reading documents comes next.'));
     }
   }
 
@@ -377,6 +496,8 @@ class _AppShellState extends State<AppShell> {
     switch (pick) {
       case MenuPick.search:
         await _openSearch();
+      case MenuPick.kiraHub:
+        await _openKiraHub();
       case MenuPick.settings:
         await _openSettings();
       case MenuPick.allEntries:
@@ -594,6 +715,10 @@ class _AppShellState extends State<AppShell> {
         current: _tab,
         onTab: (t) => setState(() => _tab = t),
         onBubble: _openRadial,
+        onBubbleHold: () {
+          Haptics.light();
+          _openVoice();
+        },
         bubbleKey: _bubbleKey,
         bubbleLabel: widget.state.tier(now).paid
             ? tr('Kira: add or ask')

@@ -279,17 +279,16 @@ void main() {
       expect(find.byKey(const Key('home-hero')), findsOneWidget);
     });
 
-    testWidgets('each item closes it at once and says what comes next', (
-      tester,
-    ) async {
+    testWidgets('Kira / Docs closes it and opens Kira & Docs', (tester) async {
       await pumpApp(tester);
-      for (final (k, msg) in [('kira', 'Reading documents comes next.')]) {
-        await openRadial(tester);
-        await tester.tap(find.byKey(Key('radial-$k')));
-        await tester.pumpAndSettle();
-        expect(find.text('Money out'), findsNothing, reason: k);
-        expect(find.text(msg), findsOneWidget, reason: k);
-      }
+      await openRadial(tester);
+      await tester.tap(find.byKey(const Key('radial-kira')));
+      await tester.pumpAndSettle();
+      expect(find.text('Money out'), findsNothing);
+      expect(find.byKey(const Key('btn-voice')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('hub-doc-ea')));
+      await tester.pumpAndSettle();
+      expect(find.text('Reading documents comes next.'), findsOneWidget);
     });
 
     testWidgets('the meter shows what is left this month', (tester) async {
