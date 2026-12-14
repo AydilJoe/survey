@@ -18,6 +18,8 @@ import '../capture/pending_card.dart';
 import 'dart:async';
 
 import '../haptics.dart';
+import '../data/streak.dart';
+import '../home/streak_sheet.dart' show showStreakSheet;
 
 import '../add/income_sheet.dart';
 import '../add/money_out_sheet.dart';
@@ -309,6 +311,25 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// A page under Home: All entries.
+  /// checkInNoSpendToday: today counts, nothing booked.
+  void _noSpendToday() {
+    Haptics.light();
+    streakNoSpendToday(widget.state.raw, streakIso(_now));
+    _changed();
+    _say(tr('Checked in — no spend today.'));
+  }
+
+  Future<void> _openStreak() => showStreakSheet(
+    context,
+    raw: widget.state.raw,
+    now: () => _now,
+    onNoSpend: () async => _noSpendToday(),
+    onReminder: (on) async {
+      streakSet(widget.state.raw, reminder: on);
+      _changed();
+    },
+  );
+
   Future<void> _openAllEntries({String query = ''}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -790,6 +811,9 @@ class _AppShellState extends State<AppShell> {
             now: now,
             onAllEntries: _openAllEntries,
             onMenu: _openMenu,
+            streak: computeStreak(widget.state.raw, streakIso(now)),
+            onStreak: _openStreak,
+            onNoSpend: _noSpendToday,
             pending: PendingCard(
               state: widget.state,
               now: now,

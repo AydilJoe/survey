@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 94 %**
+**Done: 95 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -54,7 +54,8 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Borang EA scanner on Tax: the reader golden-tested against `app/ea-extract.js` (the Malay and English synthetic forms, as PDFs and as photos); PDF (password once), scanned PDF, photos or the document scanner; each printed figure in a box with Not printed / Not found / Check / Replaces, Use the items, the year it saves to, Not used yet; Save fills income, PCB and EPF and one SOCSO / EIS claim and moves the page to that year. From the details card, step 1 of the details sheet and Kira's hub |
 | ✅ | 1 | Receipt photo vault for tax: photos and documents sealed with the vault's key in the same record format as the web's IndexedDB (the old app's photos open after the move); a photo on the claim sheet (Take photo through the document scanner, Choose file, Remove; shrunk to 1600 px JPEG), the review's documents step (receipt, up to 10 documents, Add later), Receipt & documents (pinch to zoom, PDFs and photos to the share sheet); every scanned receipt kept against its spend (250 at most) and copied onto a claim that has none; resealed on a passcode change, swept of orphans after unlock, wiped with the vault |
 |    | 2 | Moving data over from the Capacitor app |
-|    | 3 | First-run setup, Kira, streak, Home cards |
+| ✅ | 1 | Daily check-in streak: the counting golden-tested against `app/streak.js` (runs, freezes, best, the week strip, lapses, every reminder line and the 8:30pm reminders); Today's chip and No spend today, the streak sheet (count, week, longest, freezes, No spend today, the reminder switch), Settings → Show daily check-in streak and Evening check-in reminder (8:30pm). Kira on the sheet comes with Kira; streak milestones with the milestones sheet |
+|    | 2 | First-run setup, Kira, Home cards |
 |    | 2 | Widgets, Siri / Shortcuts, Open with Duitful, background "I've paid" checks |
 
 ## Better than the web app
@@ -63,6 +64,10 @@ The web app is the reference, but where it has a bug, a dead end or an odd
 flow, the Flutter app does better on purpose. Each one is listed here, with
 a test that names it, so it isn't mistaken for a porting slip:
 
+- **The streak chip is easy to hit.** The web's `#streak-pill` is a 28px
+  target beside the Today title; the app keeps the same 28px look inside a
+  44px-tall tap area (`streak_test.dart`, "No spend today checks in from
+  the Today card").
 - **Talk to Kira uses each phone's best recogniser.** The web kit used
   SFSpeechRecognizer on every iPhone and, on Android, sent a language the
   on-device recogniser lacked to the phone's speech service every time. On

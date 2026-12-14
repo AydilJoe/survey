@@ -58,10 +58,19 @@ class LedgerCard extends StatelessWidget {
 /// A card's heading row: title on the left, an optional quiet figure
 /// on the right (`.card-head`).
 class CardHead extends StatelessWidget {
-  const CardHead({super.key, required this.title, this.trailing, this.glyph});
+  const CardHead({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.glyph,
+    this.after,
+  });
 
   final String title;
   final Widget? trailing;
+
+  /// Sits right after the title (Today's streak chip).
+  final Widget? after;
 
   /// Soft themes put this glyph in a round badge before the title.
   final Glyph? glyph;
@@ -72,7 +81,7 @@ class CardHead extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        crossAxisAlignment: glyph != null && !c.classic
+        crossAxisAlignment: (glyph != null && !c.classic) || after != null
             ? CrossAxisAlignment.center
             : CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -87,10 +96,23 @@ class CardHead extends StatelessWidget {
             const SizedBox(width: 10),
           ],
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(title, style: DuitfulType.title(c)),
-            ),
+            child: after == null
+                ? Semantics(
+                    header: true,
+                    child: Text(title, style: DuitfulType.title(c)),
+                  )
+                : Row(
+                    children: [
+                      Flexible(
+                        child: Semantics(
+                          header: true,
+                          child: Text(title, style: DuitfulType.title(c)),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      after!,
+                    ],
+                  ),
           ),
           ?trailing,
         ],

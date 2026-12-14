@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/glance.dart';
+import '../data/streak.dart' show StreakInfo;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
@@ -21,7 +22,15 @@ class HomeScreen extends StatelessWidget {
     this.onMenu,
     this.notices = const [],
     this.pending,
+    this.streak,
+    this.onStreak,
+    this.onNoSpend,
   });
+
+  /// The check-in streak for Today's chip and "No spend today".
+  final StreakInfo? streak;
+  final VoidCallback? onStreak;
+  final VoidCallback? onNoSpend;
 
   /// What bank alerts found, right under the balance (#pending-card).
   final Widget? pending;
@@ -43,7 +52,13 @@ class HomeScreen extends StatelessWidget {
         AppHeader(now: now, onMenu: onMenu, name: glance.name),
         BalanceHero(glance: glance),
         ?pending,
-        TodayCard(glance: glance, onAllEntries: onAllEntries),
+        TodayCard(
+          glance: glance,
+          onAllEntries: onAllEntries,
+          streak: streak,
+          onStreak: onStreak,
+          onNoSpend: onNoSpend,
+        ),
         UpcomingCard(glance: glance),
         ...notices,
       ],

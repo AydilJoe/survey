@@ -4,6 +4,8 @@
 /// bank alerts join as their own parts arrive.
 library;
 
+import '../data/streak.dart' show computeStreak, streakIso, streakSet;
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -562,6 +564,26 @@ class _SettingsPageState extends State<SettingsPage> {
                       },
                     ),
                   ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-streak-enabled'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Show daily check-in streak'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: computeStreak(
+                        _v.state.raw,
+                        streakIso(DateTime.now()),
+                      ).enabled,
+                      onChanged: (on) async {
+                        setState(() => streakSet(_v.state.raw, enabled: on));
+                        await _v.save();
+                        widget.onChanged?.call();
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -608,6 +630,26 @@ class _SettingsPageState extends State<SettingsPage> {
                             : <String, dynamic>{};
                         map['splitOverdue'] = on;
                         setState(() => _v.state.raw['reminders'] = map);
+                        await _v.save();
+                        widget.onChanged?.call();
+                      },
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-streak-reminder'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Evening check-in reminder (8:30pm)'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: computeStreak(
+                        _v.state.raw,
+                        streakIso(DateTime.now()),
+                      ).reminder,
+                      onChanged: (on) async {
+                        setState(() => streakSet(_v.state.raw, reminder: on));
                         await _v.save();
                         widget.onChanged?.call();
                       },

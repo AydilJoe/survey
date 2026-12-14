@@ -4,6 +4,7 @@
 /// check-in reminders join with their own parts.
 library;
 
+import 'streak.dart' show streakNativeReminders;
 import '../tax/tax_vault.dart' show taxNativeReminders;
 import '../statement/statement_match.dart' show statementNativeReminders;
 import '../tax/tax_view.dart' show taxRulesFor, taxRegionOf;
@@ -139,6 +140,10 @@ List<Reminder> buildReminders(DuitfulState s, {DateTime? now}) {
     )) {
       once((title: n.title, body: n.body, at: n.at));
     }
+  } catch (_) {}
+  // The gentle evening check-in (8:30pm; off by default, never amounts).
+  try {
+    streakNativeReminders(s.raw, at).forEach(once);
   } catch (_) {}
   return out;
 }

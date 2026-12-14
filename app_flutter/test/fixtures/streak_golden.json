@@ -1,0 +1,7100 @@
+{
+ "vaults": {
+  "empty": {},
+  "today": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-12-10",
+     "date": "2026-12-10",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ]
+  },
+  "run": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-11-20",
+     "date": "2026-11-20",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-21",
+     "date": "2026-11-21",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-22",
+     "date": "2026-11-22",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-23",
+     "date": "2026-11-23",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-24",
+     "date": "2026-11-24",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-25",
+     "date": "2026-11-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-26",
+     "date": "2026-11-26",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-27",
+     "date": "2026-11-27",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-28",
+     "date": "2026-11-28",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-29",
+     "date": "2026-11-29",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-30",
+     "date": "2026-11-30",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-04",
+     "date": "2026-12-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-05",
+     "date": "2026-12-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-06",
+     "date": "2026-12-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-08",
+     "date": "2026-12-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ]
+  },
+  "gap1": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-11-25",
+     "date": "2026-11-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-26",
+     "date": "2026-11-26",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-27",
+     "date": "2026-11-27",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-28",
+     "date": "2026-11-28",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-29",
+     "date": "2026-11-29",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-30",
+     "date": "2026-11-30",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-04",
+     "date": "2026-12-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-06",
+     "date": "2026-12-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-08",
+     "date": "2026-12-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ]
+  },
+  "gap3": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-11-25",
+     "date": "2026-11-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-26",
+     "date": "2026-11-26",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-27",
+     "date": "2026-11-27",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-28",
+     "date": "2026-11-28",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-29",
+     "date": "2026-11-29",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-30",
+     "date": "2026-11-30",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-06",
+     "date": "2026-12-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-08",
+     "date": "2026-12-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ]
+  },
+  "mixed": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ],
+   "streak": {
+    "noSpendDates": [
+     "2026-12-04",
+     "2026-12-05",
+     "2026-12-10"
+    ],
+    "activityDates": [
+     "2026-12-06",
+     "2026-12-08"
+    ],
+    "best": 40,
+    "freezes": [
+     "2026-12-07",
+     "2026-11-01"
+    ]
+   }
+  },
+  "manyGaps": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-11-01",
+     "date": "2026-11-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-03",
+     "date": "2026-11-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-05",
+     "date": "2026-11-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-07",
+     "date": "2026-11-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-09",
+     "date": "2026-11-09",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-11",
+     "date": "2026-11-11",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-13",
+     "date": "2026-11-13",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-15",
+     "date": "2026-11-15",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-17",
+     "date": "2026-11-17",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-19",
+     "date": "2026-11-19",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-21",
+     "date": "2026-11-21",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-23",
+     "date": "2026-11-23",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-25",
+     "date": "2026-11-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-27",
+     "date": "2026-11-27",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-29",
+     "date": "2026-11-29",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-05",
+     "date": "2026-12-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ]
+  },
+  "lapsed": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-11-20",
+     "date": "2026-11-20",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-21",
+     "date": "2026-11-21",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-22",
+     "date": "2026-11-22",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-23",
+     "date": "2026-11-23",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-24",
+     "date": "2026-11-24",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-25",
+     "date": "2026-11-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-26",
+     "date": "2026-11-26",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-27",
+     "date": "2026-11-27",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ]
+  },
+  "long": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-10-01",
+     "date": "2026-10-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-02",
+     "date": "2026-10-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-03",
+     "date": "2026-10-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-04",
+     "date": "2026-10-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-05",
+     "date": "2026-10-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-06",
+     "date": "2026-10-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-07",
+     "date": "2026-10-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-08",
+     "date": "2026-10-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-09",
+     "date": "2026-10-09",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-10",
+     "date": "2026-10-10",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-11",
+     "date": "2026-10-11",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-12",
+     "date": "2026-10-12",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-13",
+     "date": "2026-10-13",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-14",
+     "date": "2026-10-14",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-15",
+     "date": "2026-10-15",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-16",
+     "date": "2026-10-16",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-17",
+     "date": "2026-10-17",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-18",
+     "date": "2026-10-18",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-19",
+     "date": "2026-10-19",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-20",
+     "date": "2026-10-20",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-21",
+     "date": "2026-10-21",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-22",
+     "date": "2026-10-22",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-23",
+     "date": "2026-10-23",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-24",
+     "date": "2026-10-24",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-25",
+     "date": "2026-10-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-26",
+     "date": "2026-10-26",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-27",
+     "date": "2026-10-27",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-28",
+     "date": "2026-10-28",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-29",
+     "date": "2026-10-29",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-30",
+     "date": "2026-10-30",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-10-31",
+     "date": "2026-10-31",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-01",
+     "date": "2026-11-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-02",
+     "date": "2026-11-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-03",
+     "date": "2026-11-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-04",
+     "date": "2026-11-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-05",
+     "date": "2026-11-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-06",
+     "date": "2026-11-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-07",
+     "date": "2026-11-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-08",
+     "date": "2026-11-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-09",
+     "date": "2026-11-09",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-10",
+     "date": "2026-11-10",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-11",
+     "date": "2026-11-11",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-12",
+     "date": "2026-11-12",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-13",
+     "date": "2026-11-13",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-14",
+     "date": "2026-11-14",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-15",
+     "date": "2026-11-15",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-16",
+     "date": "2026-11-16",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-17",
+     "date": "2026-11-17",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-18",
+     "date": "2026-11-18",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-19",
+     "date": "2026-11-19",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-20",
+     "date": "2026-11-20",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-21",
+     "date": "2026-11-21",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-22",
+     "date": "2026-11-22",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-23",
+     "date": "2026-11-23",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-24",
+     "date": "2026-11-24",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-25",
+     "date": "2026-11-25",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-26",
+     "date": "2026-11-26",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-27",
+     "date": "2026-11-27",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-28",
+     "date": "2026-11-28",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-29",
+     "date": "2026-11-29",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-11-30",
+     "date": "2026-11-30",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-04",
+     "date": "2026-12-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-05",
+     "date": "2026-12-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-06",
+     "date": "2026-12-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-08",
+     "date": "2026-12-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ],
+   "streak": {
+    "reminder": true
+   }
+  },
+  "off": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-04",
+     "date": "2026-12-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-05",
+     "date": "2026-12-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-06",
+     "date": "2026-12-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-08",
+     "date": "2026-12-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ],
+   "streak": {
+    "enabled": false
+   }
+  },
+  "quiet": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-12-01",
+     "date": "2026-12-01",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-02",
+     "date": "2026-12-02",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-03",
+     "date": "2026-12-03",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-04",
+     "date": "2026-12-04",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-05",
+     "date": "2026-12-05",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-06",
+     "date": "2026-12-06",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-07",
+     "date": "2026-12-07",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-08",
+     "date": "2026-12-08",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ],
+   "streak": {
+    "reminder": false
+   }
+  },
+  "future": {
+   "dailyExpenses": [
+    {
+     "id": "e-2026-12-12",
+     "date": "2026-12-12",
+     "amount": 5,
+     "kind": "expense"
+    },
+    {
+     "id": "e-2026-12-09",
+     "date": "2026-12-09",
+     "amount": 5,
+     "kind": "expense"
+    }
+   ],
+   "streak": {
+    "noSpendDates": [
+     "2026-12-20",
+     "bad",
+     "2026-12-08"
+    ]
+   }
+  }
+ },
+ "compute": [
+  {
+   "vault": "empty",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 0,
+    "best": 0,
+    "lastLogged": null,
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "empty",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 0,
+    "best": 0,
+    "lastLogged": null,
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "empty",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": null,
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "empty",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": null,
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "empty",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": null,
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "today",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 1,
+    "best": 1,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": true,
+    "todayKind": "entry",
+    "hasDailyEntryToday": true,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "done",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "today",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 1,
+    "best": 1,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "today",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "today",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "today",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "run",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 20,
+    "best": 20,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "run",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 20,
+    "best": 20,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "run",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "run",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "run",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap1",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 14,
+    "best": 14,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-05"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap1",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 14,
+    "best": 14,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-05",
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 2,
+    "freezesLeftThisMonth": 0,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap1",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap1",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap1",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap3",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 4,
+    "best": 4,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap3",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 4,
+    "best": 4,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap3",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap3",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "gap3",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "mixed",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 8,
+    "best": 40,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": true,
+    "todayKind": "no-spend",
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-07",
+     "2026-12-09"
+    ],
+    "freezesUsedThisMonth": 2,
+    "freezesLeftThisMonth": 0,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "no-spend",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "mixed",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 8,
+    "best": 40,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-07",
+     "2026-12-09"
+    ],
+    "freezesUsedThisMonth": 2,
+    "freezesLeftThisMonth": 0,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "no-spend",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "mixed",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 40,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-07"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "mixed",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 40,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-07"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "mixed",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 40,
+    "lastLogged": "2026-12-10",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-07"
+    ],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "manyGaps",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 3,
+    "best": 3,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-06",
+     "2026-12-08"
+    ],
+    "freezesUsedThisMonth": 2,
+    "freezesLeftThisMonth": 0,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "manyGaps",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 2,
+    "best": 2,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-08",
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 2,
+    "freezesLeftThisMonth": 0,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "manyGaps",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "manyGaps",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "manyGaps",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "lapsed",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-11-27",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "lapsed",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-11-27",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "lapsed",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-11-27",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "lapsed",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-11-27",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "lapsed",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-11-27",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "long",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 70,
+    "best": 70,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "long",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 70,
+    "best": 70,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "long",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "long",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "long",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "off",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": false,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 9,
+    "best": 9,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "off",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": false,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 9,
+    "best": 9,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "off",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": false,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "off",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": false,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "off",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": false,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "quiet",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": false,
+    "today": "2026-12-10",
+    "current": 9,
+    "best": 9,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "quiet",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": false,
+    "today": "2026-12-11",
+    "current": 9,
+    "best": 9,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "quiet",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": false,
+    "today": "2026-12-14",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "quiet",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": false,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "quiet",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": false,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "future",
+   "today": "2026-12-10",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-10",
+    "current": 2,
+    "best": 2,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "no-spend",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "future",
+   "today": "2026-12-11",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-11",
+    "current": 2,
+    "best": 2,
+    "lastLogged": "2026-12-09",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-10"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-07",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-08",
+      "label": "Tue",
+      "state": "no-spend",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-09",
+      "label": "Wed",
+      "state": "done",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-10",
+      "label": "Thu",
+      "state": "frozen",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-11",
+      "label": "Fri",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-12",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-13",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "future",
+   "today": "2026-12-14",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-14",
+    "current": 1,
+    "best": 1,
+    "lastLogged": "2026-12-12",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [
+     "2026-12-13"
+    ],
+    "freezesUsedThisMonth": 1,
+    "freezesLeftThisMonth": 1,
+    "weekDays": [
+     {
+      "iso": "2026-12-14",
+      "label": "Mon",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2026-12-15",
+      "label": "Tue",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-16",
+      "label": "Wed",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-17",
+      "label": "Thu",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-18",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-19",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-20",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "future",
+   "today": "2026-12-31",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2026-12-31",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-20",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "future",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  },
+  {
+   "vault": "future",
+   "today": "2027-01-02",
+   "info": {
+    "enabled": true,
+    "reminder": true,
+    "today": "2027-01-02",
+    "current": 0,
+    "best": 0,
+    "lastLogged": "2026-12-20",
+    "checkedInToday": false,
+    "todayKind": null,
+    "hasDailyEntryToday": false,
+    "freezes": [],
+    "freezesUsedThisMonth": 0,
+    "freezesLeftThisMonth": 2,
+    "weekDays": [
+     {
+      "iso": "2026-12-28",
+      "label": "Mon",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-29",
+      "label": "Tue",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-30",
+      "label": "Wed",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2026-12-31",
+      "label": "Thu",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-01",
+      "label": "Fri",
+      "state": "missed",
+      "isToday": false
+     },
+     {
+      "iso": "2027-01-02",
+      "label": "Sat",
+      "state": "today",
+      "isToday": true
+     },
+     {
+      "iso": "2027-01-03",
+      "label": "Sun",
+      "state": "future",
+      "isToday": false
+     }
+    ]
+   }
+  }
+ ],
+ "lapse": [
+  {
+   "vault": "empty",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-14",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-31",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2027-01-02",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "empty",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-14",
+   "index": 0
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-31",
+   "index": 17
+  },
+  {
+   "vault": "today",
+   "day": "2027-01-02",
+   "index": 19
+  },
+  {
+   "vault": "today",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "today",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "run",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "run",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "run",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "gap1",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "gap1",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "gap3",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "gap3",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "mixed",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "mixed",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "manyGaps",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-10",
+   "index": 9
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-11",
+   "index": 10
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-14",
+   "index": 13
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-31",
+   "index": 30
+  },
+  {
+   "vault": "lapsed",
+   "day": "2027-01-02",
+   "index": 32
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-01",
+   "index": 0
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-02",
+   "index": 1
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-03",
+   "index": 2
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-04",
+   "index": 3
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-05",
+   "index": 4
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-06",
+   "index": 5
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-07",
+   "index": 6
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-08",
+   "index": 7
+  },
+  {
+   "vault": "lapsed",
+   "day": "2026-12-09",
+   "index": 8
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "long",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "long",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "long",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "off",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "off",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "off",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-14",
+   "index": 1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-31",
+   "index": 18
+  },
+  {
+   "vault": "quiet",
+   "day": "2027-01-02",
+   "index": 20
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "quiet",
+   "day": "2026-12-09",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-10",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-11",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-14",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-31",
+   "index": 7
+  },
+  {
+   "vault": "future",
+   "day": "2027-01-02",
+   "index": 9
+  },
+  {
+   "vault": "future",
+   "day": "2026-11-28",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-11-29",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-11-30",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-01",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-02",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-03",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-04",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-05",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-06",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-07",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-08",
+   "index": -1
+  },
+  {
+   "vault": "future",
+   "day": "2026-12-09",
+   "index": -1
+  }
+ ],
+ "lines": [
+  {
+   "n": 0,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "✅ Your daily check-in",
+   "body": "Tap to log today or celebrate a no-spend day."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌿 Pause and check in",
+   "body": "Wrap up today with a quick entry or No spend today."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "✨ Quick check-in",
+   "body": "Log a spend or tap No spend today."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌙 How was today?",
+   "body": "Add anything you spent, or mark a no-spend day."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "📝 Evening money check",
+   "body": "A few seconds to log today and keep your rhythm."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌇 Before the day wraps up",
+   "body": "Anything to jot down? Zero-spend days count too."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🔥 Keep your streak warm",
+   "body": "One quick entry or a No spend tap takes two seconds."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "☕ Quiet daily habit",
+   "body": "Did you spend today, or was it a no-spend day?"
+  },
+  {
+   "n": 0,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "📒 End-of-day note",
+   "body": "Log today's spending while it's still fresh."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌱 Small step, big clarity",
+   "body": "Check in for today. Even a no-spend day counts."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "✅ Your daily check-in",
+   "body": "Tap to log today or celebrate a no-spend day."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "✅ Your daily check-in",
+   "body": "Tap to log today or celebrate a no-spend day."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌿 Pause and check in",
+   "body": "Wrap up today with a quick entry or No spend today."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "✨ Quick check-in",
+   "body": "Log a spend or tap No spend today."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌙 How was today?",
+   "body": "Add anything you spent, or mark a no-spend day."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "📝 Evening money check",
+   "body": "A few seconds to log today and keep your rhythm."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌇 Before the day wraps up",
+   "body": "Anything to jot down? Zero-spend days count too."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🔥 Keep your streak warm",
+   "body": "One quick entry or a No spend tap takes two seconds."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "☕ Quiet daily habit",
+   "body": "Did you spend today, or was it a no-spend day?"
+  },
+  {
+   "n": 3,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "📒 End-of-day note",
+   "body": "Log today's spending while it's still fresh."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "🌱 Small step, big clarity",
+   "body": "Check in for today. Even a no-spend day counts."
+  },
+  {
+   "n": 3,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "calm",
+   "title": "✅ Your daily check-in",
+   "body": "Tap to log today or celebrate a no-spend day."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👏 Wah 7 days! Confirm don't want to lose this",
+   "body": "Takes two seconds to lock in today."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "⚡ Steady lah 7 days, one more tap",
+   "body": "Log today's spend or hit No spend today."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "🔥 7-day streak on the line lah",
+   "body": "Log a quick spend or tap No spend today before midnight."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👀 Eh, 7 days already. Don't waste it",
+   "body": "Two seconds to check in. No spend today counts too lah."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "📱 Your 7-day streak is calling you",
+   "body": "Before you scroll TikTok, log today or tap No spend."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "😅 Sayang lah 7 days...",
+   "body": "Quick check-in before the clock hits twelve."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👋 Oi, 7-day streak still waiting",
+   "body": "Spent anything today? If not, tap No spend and done."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "💪 7 days strong, keep it going lah",
+   "body": "Don't let tonight break the momentum."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "⏰ Almost forgot your 7-day streak?",
+   "body": "Quick tap now, thank yourself tomorrow morning."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "🫣 Your 7 days nak hilang lah",
+   "body": "Save it now. Log a spend or tap No spend today."
+  },
+  {
+   "n": 7,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👏 Wah 7 days! Confirm don't want to lose this",
+   "body": "Takes two seconds to lock in today."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👏 Wah 12 days! Confirm don't want to lose this",
+   "body": "Takes two seconds to lock in today."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "⚡ Steady lah 12 days, one more tap",
+   "body": "Log today's spend or hit No spend today."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "🔥 12-day streak on the line lah",
+   "body": "Log a quick spend or tap No spend today before midnight."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👀 Eh, 12 days already. Don't waste it",
+   "body": "Two seconds to check in. No spend today counts too lah."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "📱 Your 12-day streak is calling you",
+   "body": "Before you scroll TikTok, log today or tap No spend."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "😅 Sayang lah 12 days...",
+   "body": "Quick check-in before the clock hits twelve."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👋 Oi, 12-day streak still waiting",
+   "body": "Spent anything today? If not, tap No spend and done."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "💪 12 days strong, keep it going lah",
+   "body": "Don't let tonight break the momentum."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "⏰ Almost forgot your 12-day streak?",
+   "body": "Quick tap now, thank yourself tomorrow morning."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "🫣 Your 12 days nak hilang lah",
+   "body": "Save it now. Log a spend or tap No spend today."
+  },
+  {
+   "n": 12,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👏 Wah 12 days! Confirm don't want to lose this",
+   "body": "Takes two seconds to lock in today."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👏 Wah 29 days! Confirm don't want to lose this",
+   "body": "Takes two seconds to lock in today."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "⚡ Steady lah 29 days, one more tap",
+   "body": "Log today's spend or hit No spend today."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "🔥 29-day streak on the line lah",
+   "body": "Log a quick spend or tap No spend today before midnight."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👀 Eh, 29 days already. Don't waste it",
+   "body": "Two seconds to check in. No spend today counts too lah."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "📱 Your 29-day streak is calling you",
+   "body": "Before you scroll TikTok, log today or tap No spend."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "😅 Sayang lah 29 days...",
+   "body": "Quick check-in before the clock hits twelve."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👋 Oi, 29-day streak still waiting",
+   "body": "Spent anything today? If not, tap No spend and done."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "💪 29 days strong, keep it going lah",
+   "body": "Don't let tonight break the momentum."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "⏰ Almost forgot your 29-day streak?",
+   "body": "Quick tap now, thank yourself tomorrow morning."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "🫣 Your 29 days nak hilang lah",
+   "body": "Save it now. Log a spend or tap No spend today."
+  },
+  {
+   "n": 29,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "warm",
+   "title": "👏 Wah 29 days! Confirm don't want to lose this",
+   "body": "Takes two seconds to lock in today."
+  },
+  {
+   "n": 30,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "⏳ Last call for your 30-day streak!",
+   "body": "Before midnight turns it into history, tap in now."
+  },
+  {
+   "n": 30,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "👻 Hello?! 30-day legend, where are you?!",
+   "body": "Two seconds to check in. Don't ghost your streak lah!"
+  },
+  {
+   "n": 30,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "😱 ALAMAK! 30-day streak about to vanish!",
+   "body": "Don't play-play lah, log today or tap No spend right now!"
+  },
+  {
+   "n": 30,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🤯 Woi! 30 days?! Seriously want to lose it?",
+   "body": "One quick tap saves your 30-day legend status."
+  },
+  {
+   "n": 30,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🚨 EMERGENCY: 30-day streak on life support!",
+   "body": "Quick check-in before midnight. No spend counts too!"
+  },
+  {
+   "n": 30,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "😩 Aiyo! 30 days down the drain if you sleep now!",
+   "body": "Open Duitful two seconds lah, then go sleep."
+  },
+  {
+   "n": 30,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🥵 Your 30-day streak is literally sweating right now",
+   "body": "Save it before midnight. Spend or No spend, both jalan!"
+  },
+  {
+   "n": 30,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🆘 DON'T LET 30 DAYS DIE TONIGHT!",
+   "body": "Tap No spend today or log a spend. Cepat!"
+  },
+  {
+   "n": 30,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "😤 Bro/Sis, 30 days is not easy to build lah!",
+   "body": "Check in now before you regret tomorrow morning."
+  },
+  {
+   "n": 30,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🔥 30 days?! Takkan nak hilang streak now!",
+   "body": "Quick tap and your 30-day run lives another day."
+  },
+  {
+   "n": 30,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "⏳ Last call for your 30-day streak!",
+   "body": "Before midnight turns it into history, tap in now."
+  },
+  {
+   "n": 120,
+   "day": "2026-12-01",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "⏳ Last call for your 120-day streak!",
+   "body": "Before midnight turns it into history, tap in now."
+  },
+  {
+   "n": 120,
+   "day": "2026-12-02",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "👻 Hello?! 120-day legend, where are you?!",
+   "body": "Two seconds to check in. Don't ghost your streak lah!"
+  },
+  {
+   "n": 120,
+   "day": "2026-12-03",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "😱 ALAMAK! 120-day streak about to vanish!",
+   "body": "Don't play-play lah, log today or tap No spend right now!"
+  },
+  {
+   "n": 120,
+   "day": "2026-12-04",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🤯 Woi! 120 days?! Seriously want to lose it?",
+   "body": "One quick tap saves your 120-day legend status."
+  },
+  {
+   "n": 120,
+   "day": "2026-12-05",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🚨 EMERGENCY: 120-day streak on life support!",
+   "body": "Quick check-in before midnight. No spend counts too!"
+  },
+  {
+   "n": 120,
+   "day": "2026-12-06",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "😩 Aiyo! 120 days down the drain if you sleep now!",
+   "body": "Open Duitful two seconds lah, then go sleep."
+  },
+  {
+   "n": 120,
+   "day": "2026-12-07",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🥵 Your 120-day streak is literally sweating right now",
+   "body": "Save it before midnight. Spend or No spend, both jalan!"
+  },
+  {
+   "n": 120,
+   "day": "2026-12-08",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🆘 DON'T LET 120 DAYS DIE TONIGHT!",
+   "body": "Tap No spend today or log a spend. Cepat!"
+  },
+  {
+   "n": 120,
+   "day": "2026-12-09",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "😤 Bro/Sis, 120 days is not easy to build lah!",
+   "body": "Check in now before you regret tomorrow morning."
+  },
+  {
+   "n": 120,
+   "day": "2026-12-10",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "🔥 120 days?! Takkan nak hilang streak now!",
+   "body": "Quick tap and your 120-day run lives another day."
+  },
+  {
+   "n": 120,
+   "day": "2026-12-11",
+   "lapse": -1,
+   "tier": "urgent",
+   "title": "⏳ Last call for your 120-day streak!",
+   "body": "Before midnight turns it into history, tap in now."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-10",
+   "lapse": 0,
+   "tier": "lapsed",
+   "title": "🥺 Have you given up tracking your spending?",
+   "body": "No judgement. One quick entry and you're back."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-10",
+   "lapse": 1,
+   "tier": "lapsed",
+   "title": "🌤️ It's been a few days",
+   "body": "Pick up from today. The missed days can wait."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-10",
+   "lapse": 5,
+   "tier": "lapsed",
+   "title": "👋 Kira misses your check-ins",
+   "body": "Two seconds: log a spend or tap No spend today."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-10",
+   "lapse": 6,
+   "tier": "lapsed",
+   "title": "🥺 Have you given up tracking your spending?",
+   "body": "No judgement. One quick entry and you're back."
+  },
+  {
+   "n": 0,
+   "day": "2026-12-10",
+   "lapse": 13,
+   "tier": "lapsed",
+   "title": "🌤️ It's been a few days",
+   "body": "Pick up from today. The missed days can wait."
+  }
+ ],
+ "evenings": [
+  {
+   "vault": "empty",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🌱 Small step, big clarity",
+     "body": "Check in for today. Even a no-spend day counts.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "empty",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "empty",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "empty",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌙 How was today?",
+     "body": "Add anything you spent, or mark a no-spend day.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "📝 Evening money check",
+     "body": "A few seconds to log today and keep your rhythm.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "today",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "today",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "today",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "today",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🥺 Have you given up tracking your spending?",
+     "body": "No judgement. One quick entry and you're back.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "run",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🫣 Your 20 days nak hilang lah",
+     "body": "Save it now. Log a spend or tap No spend today.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "👏 Wah 20 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "run",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "👏 Wah 20 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "run",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "👏 Wah 20 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "run",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap1",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🫣 Your 14 days nak hilang lah",
+     "body": "Save it now. Log a spend or tap No spend today.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "👏 Wah 14 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap1",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "👏 Wah 14 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap1",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "👏 Wah 14 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap1",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap3",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🌱 Small step, big clarity",
+     "body": "Check in for today. Even a no-spend day counts.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap3",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap3",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "gap3",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "mixed",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "👏 Wah 8 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "mixed",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "👏 Wah 8 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "mixed",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "👏 Wah 8 days! Confirm don't want to lose this",
+     "body": "Takes two seconds to lock in today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "mixed",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "manyGaps",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🌱 Small step, big clarity",
+     "body": "Check in for today. Even a no-spend day counts.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "manyGaps",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "manyGaps",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "manyGaps",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "lapsed",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🧭 Lost track for a bit?",
+     "body": "That happens. Log one thing tonight to get going again.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "🌱 Fresh start tonight?",
+     "body": "No need to catch up. Just log today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "lapsed",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "🌱 Fresh start tonight?",
+     "body": "No need to catch up. Just log today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "lapsed",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "🌱 Fresh start tonight?",
+     "body": "No need to catch up. Just log today.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "lapsed",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "long",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🔥 70 days?! Takkan nak hilang streak now!",
+     "body": "Quick tap and your 70-day run lives another day.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "⏳ Last call for your 70-day streak!",
+     "body": "Before midnight turns it into history, tap in now.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "long",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "⏳ Last call for your 70-day streak!",
+     "body": "Before midnight turns it into history, tap in now.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "long",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "⏳ Last call for your 70-day streak!",
+     "body": "Before midnight turns it into history, tap in now.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "long",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌤️ It's been a few days",
+     "body": "Pick up from today. The missed days can wait.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "🤍 Still here when you're ready",
+     "body": "One entry today is a fresh start.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "off",
+   "now": "2026-12-10T09:00:00",
+   "out": []
+  },
+  {
+   "vault": "off",
+   "now": "2026-12-10T20:29:30",
+   "out": []
+  },
+  {
+   "vault": "off",
+   "now": "2026-12-10T21:00:00",
+   "out": []
+  },
+  {
+   "vault": "off",
+   "now": "2026-12-14T08:00:00",
+   "out": []
+  },
+  {
+   "vault": "quiet",
+   "now": "2026-12-10T09:00:00",
+   "out": []
+  },
+  {
+   "vault": "quiet",
+   "now": "2026-12-10T20:29:30",
+   "out": []
+  },
+  {
+   "vault": "quiet",
+   "now": "2026-12-10T21:00:00",
+   "out": []
+  },
+  {
+   "vault": "quiet",
+   "now": "2026-12-14T08:00:00",
+   "out": []
+  },
+  {
+   "vault": "future",
+   "now": "2026-12-10T09:00:00",
+   "out": [
+    {
+     "title": "🌱 Small step, big clarity",
+     "body": "Check in for today. Even a no-spend day counts.",
+     "at": "2026-12-10 20:30"
+    },
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "future",
+   "now": "2026-12-10T20:29:30",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "future",
+   "now": "2026-12-10T21:00:00",
+   "out": [
+    {
+     "title": "✅ Your daily check-in",
+     "body": "Tap to log today or celebrate a no-spend day.",
+     "at": "2026-12-11 20:30"
+    }
+   ]
+  },
+  {
+   "vault": "future",
+   "now": "2026-12-14T08:00:00",
+   "out": [
+    {
+     "title": "🌙 How was today?",
+     "body": "Add anything you spent, or mark a no-spend day.",
+     "at": "2026-12-14 20:30"
+    },
+    {
+     "title": "📝 Evening money check",
+     "body": "A few seconds to log today and keep your rhythm.",
+     "at": "2026-12-15 20:30"
+    }
+   ]
+  }
+ ]
+}

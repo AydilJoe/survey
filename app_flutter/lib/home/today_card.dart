@@ -1,19 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/glance.dart';
+import '../data/streak.dart' show StreakInfo;
+import 'streak_sheet.dart' show StreakPill;
 import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
+import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart' show LinkButton;
 import '../i18n.dart';
 
 /// Today, at a glance (`#today-card`): what was logged today and its total.
 class TodayCard extends StatelessWidget {
-  const TodayCard({super.key, required this.glance, this.onAllEntries});
+  const TodayCard({
+    super.key,
+    required this.glance,
+    this.onAllEntries,
+    this.streak,
+    this.onStreak,
+    this.onNoSpend,
+  });
 
   final HomeGlance glance;
+
+  /// The check-in streak; its chip shows only while streaks are on.
+  final StreakInfo? streak;
+
+  /// The chip opens the streak sheet.
+  final VoidCallback? onStreak;
+
+  /// "No spend today".
+  final VoidCallback? onNoSpend;
 
   /// The "All entries" link under the list.
   final VoidCallback? onAllEntries;
@@ -22,6 +41,13 @@ class TodayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final entries = glance.todayShown;
+    final st = streak;
+    final on = st != null && st.enabled;
+    // A no-spend check-in with nothing logged replaces "Nothing logged".
+    final noSpendDone =
+        on && st.todayKind == 'no-spend' && !st.hasDailyEntryToday;
+    final askNoSpend =
+        on && onNoSpend != null && !st.checkedInToday && !st.hasDailyEntryToday;
     return LedgerCard(
       key: const Key('today-card'),
       child: Column(
@@ -29,6 +55,9 @@ class TodayCard extends StatelessWidget {
         children: [
           CardHead(
             title: tr('Today'),
+            after: on && onStreak != null
+                ? StreakPill(info: streak!, onTap: onStreak!)
+                : null,
             trailing: entries.isEmpty
                 ? null
                 : Text(
@@ -42,7 +71,10 @@ class TodayCard extends StatelessWidget {
           ),
           if (entries.isEmpty)
             Text(
-              tr('Nothing logged today.'),
+              noSpendDone
+                  ? tr('No spend day logged.')
+                  : tr('Nothing logged today.'),
+              key: Key(noSpendDone ? 'today-nospend-done' : 'today-empty'),
               style: DuitfulType.label(c, size: 14.4),
             )
           else ...[
@@ -60,6 +92,20 @@ class TodayCard extends StatelessWidget {
                 ),
               ),
           ],
+          if (askNoSpend)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: DuitfulButton(
+                  key: const Key('btn-no-spend-today'),
+                  label: tr('No spend today'),
+                  look: ButtonLook.ghost,
+                  icon: Icon(Icons.check_rounded, size: 18, color: c.text),
+                  onPressed: onNoSpend,
+                ),
+              ),
+            ),
           if (onAllEntries != null)
             Align(
               alignment: Alignment.centerLeft,

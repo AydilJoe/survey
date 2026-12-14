@@ -13,6 +13,8 @@ DuitfulState vault({
   List<Json> income = const [],
 }) {
   final s = DuitfulState.empty();
+  // The evening check-in has its own tests (streak_test.dart).
+  (s.raw['streak'] as Map)['reminder'] = false;
   s.raw['debts'] = [...debts];
   s.raw['expenses'] = [...expenses];
   s.raw['income'] = [...income];

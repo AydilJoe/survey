@@ -8,6 +8,7 @@ import 'csv.dart' show systemDebtPoolColor, systemDebtPoolId;
 import 'monthly.dart';
 import 'payoff.dart';
 import 'state.dart';
+import 'streak.dart' show streakSync, streakIso;
 
 /// ensureDebtPool: exactly one system Debt pool, its limit the debts'
 /// minimum payments. Extra copies (a bad import) are dropped.
@@ -59,5 +60,7 @@ RecurResult renderUpkeep(
   final recur = autoRecurFromLastMonth(s.raw, now, newId ?? uid);
   ensureDebtPool(s, now);
   snapshotCurrentMinSum(s, now);
+  // renderStreak: reconciled freezes and longest streak saved back.
+  streakSync(s.raw, streakIso(now));
   return recur;
 }
