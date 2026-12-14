@@ -213,9 +213,10 @@ over-match into promotional content. Run
 Receipt OCR via Tesseract.js. See
 [app/script.js:3402-3440](app/script.js:3402).
 
-- **Bundled locally:** Tesseract WASM + traineddata are downloaded into
-  `vendor/` by `scripts/fetch-tesseract.mjs` and copied into the AAB at
-  build time via `scripts/build-web.mjs`.
+- **Bundled locally:** Tesseract WASM + traineddata are committed in
+  `vendor/tesseract/` (checked by `scripts/fetch-tesseract.mjs`, refreshed
+  only by `npm run update:tesseract`) and copied into the AAB at build time
+  via `scripts/build-web.mjs`.
 - **No remote model fetch at runtime:** the Tesseract worker is loaded
   from `/vendor/tesseract/...` paths (relative to the bundled HTML),
   not from any CDN.

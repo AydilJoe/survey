@@ -75,7 +75,7 @@ npm run stamp:assets           # recompute SHA-256 ?v=<hash> & sw.js VERSION
 npm run check:manifest         # verify index.html, sw.js, build-web.mjs & hashes
 
 # Build & sync web into native projects
-npm run build:web              # copies app/ to www/, fetches Tesseract
+npm run build:web              # copies app/ to www/ plus the committed vendor/tesseract/ (no download)
 npm run cap:sync               # build:web + cap sync
 npm run cap:ios                # sync + open Xcode
 npm run cap:android            # sync + open Android Studio
