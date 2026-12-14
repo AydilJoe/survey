@@ -13,7 +13,11 @@ import '../data/js.dart' show jsRound;
 import '../data/money_out.dart' show Choice;
 import '../data/state.dart' hide Json;
 import '../i18n.dart';
+import '../capture/transfer_read.dart' show aiCloudImage;
 import '../money.dart';
+import '../pro/ai_cloud.dart' show aiCloudAllowed;
+import '../pro/ai_plus.dart' show AiPlusApi;
+import '../scan/receipt_ai.dart' show receiptPhotoBytes, receiptRetryAllowed;
 import '../scan/phone_kit.dart';
 import '../statement/statement_read.dart';
 import '../statement/statement_sheet.dart'
@@ -26,6 +30,7 @@ import '../statement/statement_sheet.dart'
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import 'ea_ai.dart';
 import 'ea_extract.dart';
 import 'tax_rules.dart';
 import 'tax_vault.dart';
@@ -138,6 +143,7 @@ Future<String?> openEaSheet(
   required DateTime now,
   required void Function() save,
   PhoneKit? kit,
+  AiPlusApi? api,
 }) => showDuitfulSheet<String>(
   context,
   (_) => EaSheet(
@@ -146,6 +152,7 @@ Future<String?> openEaSheet(
     now: now,
     save: save,
     kit: kit ?? phoneKit,
+    api: api,
   ),
 );
 
@@ -157,6 +164,7 @@ class EaSheet extends StatefulWidget {
     required this.now,
     required this.save,
     required this.kit,
+    this.api,
   });
 
   final DuitfulState state;
@@ -164,6 +172,9 @@ class EaSheet extends StatefulWidget {
   final DateTime now;
   final void Function() save;
   final PhoneKit kit;
+
+  /// Kira AI+ (tests); else the app's own.
+  final AiPlusApi? api;
 
   @override
   State<EaSheet> createState() => _EaSheetState();
@@ -182,6 +193,16 @@ class _EaSheetState extends State<EaSheet> {
   final Map<String, TextEditingController> _boxes = {};
   int _printedYear = 0;
   int _year = 0;
+
+  // Kira AI+ (ea-read): the phone's text, page 1 of a photo, the boxes it
+  // filled and the boxes the person typed in.
+  String _text = '';
+  String? _photo;
+  bool _assisting = false, _retried = false;
+  final Set<String> _ai = {};
+  final Set<String> _typedIds = {};
+
+  AiPlusApi? get _api => widget.api ?? eaAiApi();
 
   Json get _st => widget.state.raw;
   int get _onScreen => taxYearOf(widget.rules, _st, widget.now);
@@ -225,6 +246,7 @@ class _EaSheetState extends State<EaSheet> {
 
   Future<void> _fromFile(Uint8List data, {String? password}) async {
     _file = data;
+    _photo = null;
     setState(() {
       _busy = true;
       _status = tr('Reading on your phone…');
@@ -270,6 +292,7 @@ class _EaSheetState extends State<EaSheet> {
 
   Future<void> _fromPhotos(List<String> paths) async {
     _file = null;
+    _photo = paths.isEmpty ? null : paths.first;
     setState(() => _busy = true);
     try {
       final read = await stmtReadPhotos(paths, say: _pageSay);
@@ -283,7 +306,18 @@ class _EaSheetState extends State<EaSheet> {
   }
 
   void _show(StmtRead read) {
-    final res = eaExtract([for (final l in read.lines) l.text]);
+    final texts = [for (final l in read.lines) l.text];
+    final res = eaExtract(texts);
+    _text = texts.join('\n');
+    _retried = false;
+    _ai.clear();
+    _typedIds.clear();
+    _res = null;
+    _showRes(res);
+    if (eaWantsCloud(res)) _assist(res);
+  }
+
+  void _showRes(EaResult res) {
     setState(() {
       _busy = false;
       if (res.fields.isEmpty) {
@@ -306,6 +340,126 @@ class _EaSheetState extends State<EaSheet> {
     });
   }
 
+  /// The text-only check (eaCloudAssist), once per read.
+  Future<void> _assist(EaResult res) async {
+    final api = _api;
+    if (api == null ||
+        _text.trim().isEmpty ||
+        !aiCloudAllowed(_st, widget.now.millisecondsSinceEpoch)) {
+      return;
+    }
+    final wasEmpty = res.fields.isEmpty;
+    setState(() {
+      _assisting = true;
+      _status = tr('Double-checking with Duitful AI+ (cloud)…');
+    });
+    final text = _text;
+    final ai = await eaCloudRead(
+      context,
+      state: widget.state,
+      api: api,
+      text: text,
+      now: widget.now,
+      save: widget.save,
+    );
+    if (!mounted || text != _text) return;
+    _assisting = false;
+    _merge(res, ai, wasEmpty: wasEmpty, image: false, text: text);
+  }
+
+  bool get _retryShown =>
+      _photo != null &&
+      !_assisting &&
+      !_retried &&
+      _api != null &&
+      (_res == null || eaWantsCloud(_res!)) &&
+      receiptRetryAllowed(_st, widget.now);
+
+  Future<void> _retry() async {
+    final api = _api, path = _photo;
+    if (api == null || path == null || _retried || _assisting) return;
+    final res =
+        _res ??
+        EaResult(
+          year: 0,
+          fields: {},
+          sumB: 0,
+          parts: const [],
+          totalCheck: 'none',
+        );
+    final wasEmpty = res.fields.isEmpty;
+    setState(() {
+      _retried = true;
+      _assisting = true;
+    });
+    List<int>? bytes;
+    try {
+      bytes = await receiptPhotoBytes(path);
+    } catch (_) {
+      bytes = null;
+    }
+    if (!mounted) return;
+    final text = _text;
+    final ai = await eaCloudRead(
+      context,
+      state: widget.state,
+      api: api,
+      text: text,
+      photo: bytes == null ? null : aiCloudImage(bytes),
+      now: widget.now,
+      save: widget.save,
+    );
+    if (!mounted || text != _text) return;
+    _assisting = false;
+    final added = _merge(res, ai, wasEmpty: wasEmpty, image: true, text: text);
+    _say(
+      added
+          ? tr(
+              'Kira AI+ filled what the form prints. Check each figure before you save.',
+            )
+          : tr("Kira AI+ couldn't read this one. Nothing was changed."),
+    );
+  }
+
+  /// Puts an answer into empty boxes; true when anything was added.
+  bool _merge(
+    EaResult res,
+    Json? ai, {
+    required bool wasEmpty,
+    required bool image,
+    required String text,
+  }) {
+    final m = ai == null
+        ? (ids: <String>{}, year: 0)
+        : eaMergeAi(res, ai, text, image: image, typed: _typedIds);
+    if (m.ids.isEmpty && m.year == 0) {
+      setState(
+        () => _status = wasEmpty
+            ? tr('No EA figures found. Is this a Borang EA?')
+            : '',
+      );
+      return false;
+    }
+    _ai.addAll(m.ids);
+    if (wasEmpty || _res == null) {
+      _showRes(res);
+      _ai.addAll(m.ids);
+      return true;
+    }
+    setState(() {
+      for (final id in m.ids) {
+        _values[id] = res.fields[id]!.value;
+        _boxes.remove(id)?.dispose();
+      }
+      if (m.year != 0) {
+        _printedYear = m.year;
+        if (_year == 0 && _years.contains(m.year)) _year = m.year;
+      }
+      _status = '';
+    });
+    return true;
+  }
+
   void _openWithPassword() {
     final value = _pw.text;
     _pw.clear(); // never kept
@@ -321,6 +475,7 @@ class _EaSheetState extends State<EaSheet> {
       v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
 
   void _typed(String id, String t) {
+    _typedIds.add(id);
     final n = t.trim().isEmpty ? null : double.tryParse(t.trim());
     setState(
       () => _values[id] = n != null && n.isFinite && n >= 0
@@ -345,6 +500,9 @@ class _EaSheetState extends State<EaSheet> {
         : (pcb: 0.0, epf: 0.0, income: 0.0);
     final out = <(String, _Tag)>[];
     final v = _values[id];
+    if (_ai.contains(id) && v == _res?.fields[id]?.value) {
+      out.add(('AI+', _Tag.plain));
+    }
     if (id == 'bTotal') {
       final parts = _res!.parts;
       if (v == null) {
@@ -419,7 +577,12 @@ class _EaSheetState extends State<EaSheet> {
       closeKey: const Key('ea-close'),
       children: [
         Text(
-          tr('Read on your phone. Nothing is uploaded.'),
+          _retryShown
+              ? tr(
+                  'Read on your phone. Read again sends a smaller copy of page 1 to Kira AI+.',
+                )
+              : tr('Read on your phone. Nothing is uploaded.'),
+          key: const Key('ea-privacy'),
           style: DuitfulType.label(c),
         ),
         const SizedBox(height: 14),
@@ -467,6 +630,15 @@ class _EaSheetState extends State<EaSheet> {
               key: const Key('ea-status'),
               style: DuitfulType.label(c, color: c.ink2),
             ),
+          ),
+        ],
+        if (_retryShown) ...[
+          const SizedBox(height: 10),
+          DuitfulButton(
+            key: const Key('ea-ai-retry'),
+            label: 'AI+ · ${tr('Read again with Kira AI+')}',
+            look: ButtonLook.ghost,
+            onPressed: _retry,
           ),
         ],
         if (_stage == _Stage.review) ..._review(c),
