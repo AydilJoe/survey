@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Talk to Kira (#voice-dialog in app/index.html, app/voice.js): type or
 // say a spend and confirm the rows, or ask about your money. Commands open
 // a screen at once; amounts are never saved without a tap on Save; the chat
@@ -21,6 +23,7 @@ import '../shell/bottom_bar.dart' show Pressable;
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import 'kira_answer.dart';
+import 'voice_clarify.dart';
 import 'voice_book.dart';
 import 'voice_learn.dart';
 import 'speech_kit.dart';
@@ -146,10 +149,18 @@ class _VoiceSheetState extends State<VoiceSheet> {
   bool _statusWarn = false;
   double _level = 0;
 
+  /// Kira's question about an unclear row waits until typing settles
+  /// (voiceClarifyMaybe after the labels); asked / skipped keys stay done
+  /// for the session (voiceClarifyDone).
+  final _clarifyDone = <String>{};
+  bool _settled = false;
+  Timer? _settle;
+
   @override
   void initState() {
     super.initState();
     _reparse();
+    _settleSoon();
     _checkMic();
   }
 
@@ -163,6 +174,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
   @override
   void dispose() {
     if (_listening) speechKit.stop();
+    _settle?.cancel();
     _input.dispose();
     _focus.dispose();
     super.dispose();
@@ -237,7 +249,45 @@ class _VoiceSheetState extends State<VoiceSheet> {
       selection: TextSelection.collapsed(offset: corrected.length),
     );
     _reparse();
+    _settleSoon();
   }
+
+  void _settleSoon() {
+    _settled = false;
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 450), () {
+      if (mounted) setState(() => _settled = true);
+    });
+  }
+
+  /// One question, if a row still needs one.
+  VoiceClarify? get _question {
+    if (!_settled || _listening || _items.isEmpty) return null;
+    return voiceLocalClarify(
+      _items,
+      contacts: _contacts,
+      wallets: voiceActiveWallets(_st),
+      done: _clarifyDone,
+    );
+  }
+
+  void _answer(VoiceClarify q, String value) {
+    Haptics.light();
+    setState(
+      () => voiceClarifyApply(
+        _items[q.row],
+        q,
+        value,
+        st: _st,
+        categories: _cats,
+        done: _clarifyDone,
+        learner: _learner,
+      ),
+    );
+  }
+
+  void _skip(VoiceClarify q) =>
+      setState(() => _clarifyDone.add(voiceClarifyKey(_items[q.row], q.field)));
 
   /// renderVoicePreview(parseVoiceEntry(text)), unless it is a command or
   /// a question about a period.
@@ -491,6 +541,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
             children: [for (var i = 0; i < _turns.length; i++) _turn(c, i)],
           ),
         if (_items.isNotEmpty) _preview(c),
+        if (_question case final q?) _clarifyRow(c, q),
         if (_status.isNotEmpty)
           Semantics(
             liveRegion: true,
@@ -522,7 +573,10 @@ class _VoiceSheetState extends State<VoiceSheet> {
                   c,
                   hint: tr('e.g. RM 12 nasi lemak, or ask about spending'),
                 ),
-                onChanged: (_) => setState(_reparse),
+                onChanged: (_) => setState(() {
+                  _reparse();
+                  _settleSoon();
+                }),
                 onSubmitted: (_) => _submit(),
               ),
             ),
@@ -670,6 +724,51 @@ class _VoiceSheetState extends State<VoiceSheet> {
       ),
     );
   }
+
+  /// voiceAskRow: Kira's question with its quick replies and Skip.
+  Widget _clarifyRow(DuitfulColors c, VoiceClarify q) => Padding(
+    key: const Key('voice-clarify'),
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: DuitfulColors.tint(c.primary, 0.08),
+            borderRadius: DuitfulRadii.mdAll,
+          ),
+          child: Text(
+            q.question,
+            key: const Key('voice-clarify-q'),
+            style: DuitfulType.body(c),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          container: true,
+          label: q.question,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final o in q.options)
+                ActionChip(
+                  key: Key('voice-clarify-opt-${o.value}'),
+                  label: Text(o.label),
+                  onPressed: () => _answer(q, o.value),
+                ),
+              ActionChip(
+                key: const Key('voice-clarify-skip'),
+                label: Text(tr('Skip')),
+                onPressed: () => _skip(q),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _preview(DuitfulColors c) => Column(
     key: const Key('voice-preview'),

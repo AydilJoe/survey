@@ -228,4 +228,45 @@ void main() {
       expect(find.byKey(const Key('voice-item-0')), findsOneWidget);
     });
   });
+
+  testWidgets('Kira asks when a row is unclear; a reply changes that row', (
+    tester,
+  ) async {
+    final st = await pumpApp(tester);
+    final before = daily(st).length;
+    await openVoice(tester);
+    await type(tester, 'RM 15 blah');
+    expect(find.byKey(const Key('voice-clarify')), findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('voice-clarify-q')), findsOneWidget);
+    expect(find.textContaining('money in or out?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('voice-clarify-opt-in')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('voice-clarify')), findsNothing);
+    await tester.tap(find.byKey(const Key('voice-save')));
+    await tester.pumpAndSettle();
+    expect(daily(st).length, before);
+    expect(
+      (st.raw['voiceLearn'] as Map).values.any(
+        (v) => (v as Map)['kind'] == 'income',
+      ),
+      isTrue,
+    );
+  });
+
+  testWidgets('Skip puts the question away for the session', (tester) async {
+    await pumpApp(tester);
+    await openVoice(tester);
+    await type(tester, 'RM 15 blah');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('voice-clarify-skip')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('voice-clarify')), findsNothing);
+    await type(tester, 'RM 15 blah ');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('voice-clarify')), findsNothing);
+  });
 }

@@ -1,0 +1,228 @@
+{
+ "state": {
+  "wallets": [
+   {
+    "id": "w1",
+    "name": "Maybank savings",
+    "type": "bank"
+   },
+   {
+    "id": "w2",
+    "name": "Maybank card",
+    "type": "card"
+   },
+   {
+    "id": "w3",
+    "name": "Cash",
+    "type": "cash"
+   },
+   {
+    "id": "w4",
+    "name": "Maybank old",
+    "type": "bank",
+    "archived": true
+   }
+  ],
+  "debts": [],
+  "income": [
+   {
+    "name": "Salary ACME",
+    "month": "2026-11",
+    "day": 25
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "kind": "expense",
+    "note": "Kopi O ais",
+    "category": "Food",
+    "date": "2026-12-02",
+    "createdAt": 2
+   }
+  ],
+  "voiceLearn": {
+   "petty cash": {
+    "kind": "income",
+    "category": "Income",
+    "at": 1
+   }
+  }
+ },
+ "contacts": [
+  "Ali",
+  "Siti",
+  "Mei Ling"
+ ],
+ "out": [
+  {
+   "s": "RM 50 dapat",
+   "q": {
+    "row": 0,
+    "field": "kind",
+    "question": "RM 50.00 Income: money in or out?",
+    "options": [
+     "in",
+     "out"
+    ],
+    "person": ""
+   }
+  },
+  {
+   "s": "found RM 20",
+   "q": {
+    "row": 0,
+    "field": "kind",
+    "question": "RM 20.00 Found: money in or out?",
+    "options": [
+     "in",
+     "out"
+    ],
+    "person": ""
+   }
+  },
+  {
+   "s": "RM 15 blah",
+   "q": {
+    "row": 0,
+    "field": "kind",
+    "question": "RM 15.00 Blah: money in or out?",
+    "options": [
+     "in",
+     "out"
+    ],
+    "person": ""
+   }
+  },
+  {
+   "s": "RM 12 nasi lemak",
+   "q": null
+  },
+  {
+   "s": "RM 200 petty cash",
+   "q": null
+  },
+  {
+   "s": "RM 20 kuih split half with Aly",
+   "q": {
+    "row": 0,
+    "field": "person",
+    "question": "Split with Aly, or did you mean Ali?",
+    "options": [
+     "Ali",
+     "Aly"
+    ],
+    "person": "Aly"
+   }
+  },
+  {
+   "s": "RM 30 makan split with Sitti",
+   "q": {
+    "row": 0,
+    "field": "person",
+    "question": "Split with Sitti, or did you mean Siti?",
+    "options": [
+     "Siti",
+     "Sitti"
+    ],
+    "person": "Sitti"
+   }
+  },
+  {
+   "s": "RM 30 makan split with Ali",
+   "q": null
+  },
+  {
+   "s": "RM 40 maybank petrol",
+   "q": {
+    "row": 0,
+    "field": "wallet",
+    "question": "Which wallet for RM 40.00 Maybank petrol?",
+    "options": [
+     "Maybank savings",
+     "Maybank card"
+    ],
+    "person": ""
+   }
+  },
+  {
+   "s": "RM 9 cash kopi",
+   "q": null
+  },
+  {
+   "s": "RM 15 blah, RM 30 maybank groceries",
+   "q": {
+    "row": 0,
+    "field": "kind",
+    "question": "RM 15.00 Blah: money in or out?",
+    "options": [
+     "in",
+     "out"
+    ],
+    "person": ""
+   }
+  },
+  {
+   "s": "RM 20 dinner split half with Zed",
+   "q": null
+  },
+  {
+   "s": "pay debt RM 100",
+   "q": null
+  },
+  {
+   "s": "terima RM 80",
+   "q": {
+    "row": 0,
+    "field": "kind",
+    "question": "RM 80.00 Income: money in or out?",
+    "options": [
+     "in",
+     "out"
+    ],
+    "person": ""
+   }
+  }
+ ],
+ "near": [
+  {
+   "a": "Ali",
+   "b": "Aly",
+   "near": true
+  },
+  {
+   "a": "Ali",
+   "b": "ali",
+   "near": false
+  },
+  {
+   "a": "Siti",
+   "b": "Sitti",
+   "near": true
+  },
+  {
+   "a": "Mei",
+   "b": "Meiling",
+   "near": true
+  },
+  {
+   "a": "Ali",
+   "b": "Bob",
+   "near": false
+  },
+  {
+   "a": "Jo",
+   "b": "Joe",
+   "near": true
+  },
+  {
+   "a": "Abdullah",
+   "b": "Abdulah",
+   "near": true
+  },
+  {
+   "a": "Tan",
+   "b": "Tanaka",
+   "near": true
+  }
+ ]
+}
