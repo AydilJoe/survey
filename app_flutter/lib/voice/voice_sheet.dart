@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 // Talk to Kira (#voice-dialog in app/index.html, app/voice.js): type or
 // say a spend and confirm the rows, or ask about your money. Commands open
@@ -28,7 +29,9 @@ import 'voice_cloud.dart';
 import 'voice_book.dart';
 import 'voice_learn.dart';
 import 'speech_kit.dart';
+import 'voice_hold.dart';
 import 'voice_parse.dart' show voiceCombine, voiceCorrectHeard;
+import 'voice_stage.dart';
 
 /// VOICE_MAX_TURNS: the chat keeps the last ten.
 const kVoiceMaxTurns = 10;
@@ -68,6 +71,9 @@ class VoiceOutcome {
   final KiraAction? action;
 }
 
+/// Opens Talk to Kira as the full-screen stage over the blurred app.
+/// [hold] follows the finger that popped the bubble (Slide to Save);
+/// [slideHint] shows the first hold's hint.
 Future<VoiceOutcome?> showVoiceSheet(
   BuildContext context, {
   required DuitfulState state,
@@ -78,19 +84,81 @@ Future<VoiceOutcome?> showVoiceSheet(
   bool listen = false,
   AiPlusApi? api,
   VoidCallback? save,
-}) => showDuitfulSheet<VoiceOutcome>(
-  context,
-  (_) => VoiceSheet(
+  VoiceHold? hold,
+  bool slideHint = false,
+}) {
+  VoiceSheet sheet({
+    Key? key,
+    ValueChanged<VoiceOutcome?>? onDone,
+    VoidCallback? onRelease,
+  }) => VoiceSheet(
+    key: key,
     state: state,
     now: now,
     tier: tier,
     month: month,
     initialText: initialText,
-    listen: listen,
+    listen: listen || hold != null,
     api: api ?? aiHub?.api,
     save: save,
-  ),
-);
+    hold: hold,
+    slideHint: slideHint,
+    onDone: onDone,
+    onRelease: onRelease,
+  );
+  PageRouteBuilder<VoiceOutcome> route(Widget child, {bool fade = true}) =>
+      PageRouteBuilder<VoiceOutcome>(
+        opaque: false,
+        fullscreenDialog: true,
+        transitionDuration: Duration(milliseconds: fade ? 220 : 0),
+        reverseTransitionDuration: const Duration(milliseconds: 180),
+        pageBuilder: (_, _, _) => child,
+        transitionsBuilder: (context, a, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
+          child: child,
+        ),
+      );
+  final nav = Navigator.of(context);
+  if (hold == null) return nav.push(route(sheet()));
+
+  // Pushing a route cancels the finger still on the bubble (the Navigator
+  // cancels active pointers), so the held stage starts in the overlay and
+  // moves into a route, state and all, once the finger lifts.
+  final done = Completer<VoiceOutcome?>();
+  final key = GlobalKey();
+  final shown = ValueNotifier<double>(1);
+  late final OverlayEntry entry;
+  var moved = false;
+  void finish(VoiceOutcome? r) {
+    if (moved || done.isCompleted) return;
+    done.complete(r);
+    shown.value = 0;
+    Timer(const Duration(milliseconds: 180), entry.remove);
+  }
+
+  void release() {
+    if (moved || done.isCompleted) return;
+    moved = true;
+    entry.remove();
+    nav.push(route(sheet(key: key), fade: false)).then(done.complete);
+  }
+
+  entry = OverlayEntry(
+    builder: (_) => ValueListenableBuilder<double>(
+      valueListenable: shown,
+      builder: (_, v, child) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: v),
+        duration: Duration(milliseconds: v > 0 ? 220 : 180),
+        curve: Curves.easeOut,
+        builder: (_, o, child) => Opacity(opacity: o, child: child),
+        child: child,
+      ),
+      child: sheet(key: key, onDone: finish, onRelease: release),
+    ),
+  );
+  nav.overlay!.insert(entry);
+  return done.future;
+}
 
 class VoiceSheet extends StatefulWidget {
   const VoiceSheet({
@@ -103,7 +171,24 @@ class VoiceSheet extends StatefulWidget {
     this.listen = false,
     this.api,
     this.save,
+    this.hold,
+    this.slideHint = false,
+    this.onDone,
+    this.onRelease,
   });
+
+  /// Shown in the overlay while held: closes it with the outcome (no route
+  /// to pop yet).
+  final ValueChanged<VoiceOutcome?>? onDone;
+
+  /// Shown in the overlay while held: the finger lifted, move into a route.
+  final VoidCallback? onRelease;
+
+  /// The finger still down after a hold on the bubble (Slide to Save).
+  final VoiceHold? hold;
+
+  /// The first hold's "Slide to Save · Let go to check".
+  final bool slideHint;
 
   /// Kira AI+'s server (aiHub's); none means offline answers only.
   final AiPlusApi? api;
@@ -124,7 +209,7 @@ class VoiceSheet extends StatefulWidget {
   State<VoiceSheet> createState() => _VoiceSheetState();
 }
 
-class _VoiceSheetState extends State<VoiceSheet> {
+class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
   Json get _st => widget.state.raw;
   late final _input = TextEditingController(text: widget.initialText);
   final _focus = FocusNode();
@@ -150,6 +235,20 @@ class _VoiceSheetState extends State<VoiceSheet> {
   bool _statusWarn = false;
   double _level = 0;
 
+  /// The phone sent a level this listen (else the waves move calmly).
+  bool _hasLevel = false;
+
+  /// Slide to Save: the finger is still down.
+  bool get _holding => widget.hold != null && widget.hold!.released == null;
+
+  /// After a hold ends anywhere but Cancel / armed Save: the rows to check,
+  /// with Cancel and Save as tap buttons (is-hold-review).
+  bool _review = false;
+
+  /// Closing (Save, Cancel): late words from the recogniser are dropped.
+  bool _closing = false;
+  Completer<void>? _listenDone;
+
   /// Kira's question about an unclear row waits until typing settles
   /// (voiceClarifyMaybe after the labels); asked / skipped keys stay done
   /// for the session (voiceClarifyDone).
@@ -161,9 +260,75 @@ class _VoiceSheetState extends State<VoiceSheet> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.hold?.addListener(_holdChanged);
     _reparse();
     _settleSoon();
     _checkMic();
+  }
+
+  /// The app leaving the screen while held: stop and check (the web's
+  /// blur / visibilitychange).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s != AppLifecycleState.resumed) widget.hold?.cancel();
+  }
+
+  /// voiceHoldRelease: Cancel closes, armed Save saves, anything else
+  /// stops listening and leaves the rows to check.
+  void _holdChanged() {
+    final h = widget.hold!;
+    if (h.released == null) {
+      return;
+    }
+    h.removeListener(_holdChanged);
+    var at = '';
+    final p = h.releasedAt;
+    if (h.released == 'up' && p != null) {
+      final box = context.findRenderObject() as RenderBox?;
+      final local = box == null ? p : box.globalToLocal(p);
+      final size = box?.size ?? MediaQuery.sizeOf(context);
+      at = voiceHoldHit(
+        local,
+        voiceHoldLayout(
+          h.bubble.shift(-(box?.localToGlobal(Offset.zero) ?? Offset.zero)),
+          size,
+        ),
+        armed: voiceHoldArmed(_items),
+      );
+    }
+    if (at == 'cancel') {
+      _closing = true;
+      if (_listening) speechKit.stop();
+      _pop();
+      return;
+    }
+    if (at == 'save') {
+      _holdSave();
+      return;
+    }
+    widget.onRelease?.call();
+    setState(() => _review = true);
+    if (_listening) speechKit.stop();
+  }
+
+  /// voiceHoldSave: stop, wait for the last words (≤ 600 ms), parse them
+  /// on the phone and save with Undo; nothing to save → the rows to check.
+  Future<void> _holdSave() async {
+    _closing = true;
+    setState(() => _review = true);
+    if (_listening) {
+      await speechKit.stop();
+      await _listenDone?.future.timeout(kVoiceSlideFinal, onTimeout: () {});
+    }
+    if (!mounted) return;
+    setState(_reparse);
+    if (voiceHoldArmed(_items)) {
+      _save();
+      return;
+    }
+    _closing = false;
+    widget.onRelease?.call();
   }
 
   Future<void> _checkMic() async {
@@ -175,6 +340,8 @@ class _VoiceSheetState extends State<VoiceSheet> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.hold?.removeListener(_holdChanged);
     if (_listening) speechKit.stop();
     _settle?.cancel();
     _input.dispose();
@@ -192,9 +359,11 @@ class _VoiceSheetState extends State<VoiceSheet> {
     Haptics.light();
     setState(() {
       _listening = true;
+      _hasLevel = false;
       _status = tr('Listening…');
       _statusWarn = false;
     });
+    final done = _listenDone = Completer<void>();
     String heard;
     try {
       heard = await speechKit.listen(
@@ -204,10 +373,16 @@ class _VoiceSheetState extends State<VoiceSheet> {
           if (mounted) setState(() => _fill(t));
         },
         onLevel: (l) {
-          if (mounted) setState(() => _level = l);
+          if (mounted) {
+            setState(() {
+              _level = l;
+              _hasLevel = true;
+            });
+          }
         },
       );
     } on SpeechDenied {
+      done.complete();
       if (!mounted) return;
       setState(() {
         _listening = false;
@@ -216,6 +391,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
       });
       return;
     } on SpeechFailed {
+      done.complete();
       if (!mounted) return;
       setState(() {
         _listening = false;
@@ -223,13 +399,19 @@ class _VoiceSheetState extends State<VoiceSheet> {
       });
       return;
     }
-    if (!mounted) return;
+    if (!mounted) {
+      done.complete();
+      return;
+    }
     setState(() {
       _listening = false;
       _status = '';
       _level = 0;
       if (heard.isNotEmpty) _fill(heard);
     });
+    done.complete();
+    // Slide to Save or Cancel takes it from here.
+    if (_closing) return;
     final t = _input.text.trim();
     if (t.isEmpty) return;
     // A command opens at once; a question (or any words once the chat has
@@ -400,7 +582,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
     if (t.isEmpty || _thinking) return;
     final cmd = voiceMatchLocalCommand(t);
     if (cmd != null) {
-      Navigator.of(context).pop(VoiceOutcome(action: KiraAction(cmd, '')));
+      _pop(VoiceOutcome(action: KiraAction(cmd, '')));
       return;
     }
     if (_items.isNotEmpty) {
@@ -519,7 +701,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
       });
       return;
     }
-    Navigator.of(context).pop(VoiceOutcome(action: a));
+    _pop(VoiceOutcome(action: a));
   }
 
   void _save() {
@@ -530,7 +712,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
       dayIso(widget.now),
       nowMs: widget.now.millisecondsSinceEpoch,
     );
-    Navigator.of(context).pop(VoiceOutcome(booked: booked));
+    _pop(VoiceOutcome(booked: booked));
   }
 
   /// The Save button names what it does (renderVoicePreview).
@@ -569,9 +751,59 @@ class _VoiceSheetState extends State<VoiceSheet> {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final paid = widget.tier.paid;
-    return SheetFrame(
-      title: paid ? tr('Talk to Kira') : tr('Voice entry'),
-      closeKey: const Key('voice-close'),
+    final mq = MediaQuery.of(context);
+    final holding = _holding;
+    final question = _question;
+    final asking =
+        question != null || (_turns.isNotEmpty && _turns.last.ask != null);
+    final armed = voiceHoldArmed(_items);
+    final head = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                paid ? tr('Talk to Kira') : tr('Voice entry'),
+                style: DuitfulType.title(c).copyWith(fontSize: 20),
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: tr('Close'),
+            excludeSemantics: true,
+            child: Pressable(
+              key: const Key('voice-close'),
+              onTap: _close,
+              scale: 0.94,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: DuitfulColors.tint(c.card, 0.8),
+                      shape: BoxShape.circle,
+                    ),
+                    child: GlyphIcon(Glyph.close, size: 16, color: c.ink2),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // The chat (quality, thread, live words) scrolls; the newest stays in
+    // sight above Kira.
+    final chat = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.tier.paid &&
             aiCloudAllowed(_st, widget.now.millisecondsSinceEpoch)) ...[
@@ -598,124 +830,292 @@ class _VoiceSheetState extends State<VoiceSheet> {
             ),
           const SizedBox(height: 10),
         ],
-        if (_turns.isEmpty && _items.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              tr(
-                'Say or type a spend, split, income, or question. Nothing is saved until you tap Save.',
-              ),
-              key: const Key('voice-hint'),
-              style: DuitfulType.body(c).copyWith(color: c.ink2),
-            ),
-          ),
         if (_turns.isNotEmpty)
           Column(
             key: const Key('voice-thread'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [for (var i = 0; i < _turns.length; i++) _turn(c, i)],
           ),
-        if (_items.isNotEmpty) _preview(c),
-        if (_question case final q?) _clarifyRow(c, q),
-        if (_status.isNotEmpty)
-          Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                _status,
-                key: const Key('voice-status'),
-                style: DuitfulType.body(
-                  c,
-                  size: 14,
-                ).copyWith(color: _statusWarn ? c.warn : c.ink2),
+        // The words as they are heard (#voice-transcript); tap to edit.
+        if (_listening && _input.text.trim().isNotEmpty)
+          Align(
+            alignment: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: () => _focus.requestFocus(),
+              child: Container(
+                key: const Key('voice-transcript'),
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: DuitfulRadii.mdAll,
+                ),
+                child: Text(_input.text, style: DuitfulType.body(c)),
               ),
             ),
           ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                key: const Key('voice-input'),
-                controller: _input,
-                focusNode: _focus,
-                autofocus: widget.initialText.isEmpty,
-                textInputAction: TextInputAction.send,
-                minLines: 1,
-                maxLines: 4,
-                decoration: fieldBox(
-                  c,
-                  hint: tr('e.g. RM 12 nasi lemak, or ask about spending'),
-                ),
-                onChanged: (_) => setState(() {
-                  _reparse();
-                  _settleSoon();
-                }),
-                onSubmitted: (_) => _submit(),
-              ),
-            ),
-            if (_canHear) ...[
-              const SizedBox(width: 4),
-              Semantics(
-                button: true,
-                toggled: _listening,
-                label: _listening
-                    ? tr('Stop listening')
-                    : tr('Start voice input'),
-                excludeSemantics: true,
-                child: Pressable(
-                  key: const Key('voice-mic-btn'),
-                  onTap: _startListening,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 90),
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _listening
-                          ? DuitfulColors.tint(c.primary, 0.14 + _level * 0.3)
-                          : null,
-                    ),
-                    child: Center(
-                      child: GlyphIcon(
-                        Glyph.mic,
-                        size: 22,
-                        color: _listening ? c.primary : c.ink2,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(width: 4),
-            Semantics(
-              button: true,
-              label: tr('Send'),
-              excludeSemantics: true,
-              child: Pressable(
-                key: const Key('voice-send'),
-                onTap: _submit,
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(
-                    child: GlyphIcon(Glyph.send, size: 22, color: c.primary),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        DuitfulButton(
-          key: const Key('voice-save'),
-          label: _saveLabel(),
-          onPressed: _items.isEmpty ? null : _save,
-        ),
       ],
     );
+
+    final centre = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        VoiceFigure(
+          kira: paid,
+          listening: _listening,
+          level: _level,
+          small: asking || _items.length > 1,
+        ),
+        if (!MediaQuery.disableAnimationsOf(context))
+          VoiceWaves(
+            listening: _listening,
+            level: _level,
+            hasLevel: _hasLevel,
+            height: asking ? 0 : 64,
+          ),
+        if (_status.isNotEmpty)
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: DuitfulColors.tint(c.card, 0.86),
+                borderRadius: DuitfulRadii.pillAll,
+              ),
+              child: Text(
+                _status,
+                key: const Key('voice-status'),
+                textAlign: TextAlign.center,
+                style: DuitfulType.body(c, size: 14).copyWith(
+                  color: _statusWarn ? c.warn : c.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+
+    // The rows and the box sit on one card at the bottom.
+    final bottom = Container(
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      decoration: BoxDecoration(
+        color: c.card,
+        borderRadius: c.classic ? DuitfulRadii.mdAll : DuitfulRadii.lgAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_turns.isEmpty && _items.isEmpty && !holding)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                tr(
+                  'Say or type a spend, split, income, or question. Nothing is saved until you tap Save.',
+                ),
+                key: const Key('voice-hint'),
+                style: DuitfulType.body(c).copyWith(color: c.ink2),
+              ),
+            ),
+          if (_items.isNotEmpty || question != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: mq.size.height * 0.36),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_items.isNotEmpty) _preview(c),
+                    if (question != null) _clarifyRow(c, question),
+                  ],
+                ),
+              ),
+            ),
+          if (!holding) ...[
+            const SizedBox(height: 8),
+            _inputRow(c),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (_review) ...[
+                  Expanded(
+                    child: DuitfulButton(
+                      key: const Key('voice-cancel'),
+                      label: tr('Cancel'),
+                      look: ButtonLook.ghost,
+                      onPressed: _close,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  flex: 2,
+                  child: DuitfulButton(
+                    key: const Key('voice-save'),
+                    label: _saveLabel(),
+                    onPressed: _items.isEmpty ? null : _save,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _closing = true;
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            const VoiceBackdrop(),
+            Padding(
+              padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    head,
+                    Expanded(
+                      child: SingleChildScrollView(
+                        reverse: true,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [chat, const SizedBox(height: 8), centre],
+                        ),
+                      ),
+                    ),
+                    bottom,
+                    // Room for the targets above the bubble while held.
+                    if (holding) SizedBox(height: _holdZone(mq)),
+                  ],
+                ),
+              ),
+            ),
+            if (holding)
+              Positioned.fill(
+                child: VoiceHoldLayer(
+                  hold: widget.hold!,
+                  armed: armed,
+                  level: _level,
+                  hint: widget.slideHint,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
+
+  /// --voice-hold-zone: keep the rows above the targets (and the hint).
+  double _holdZone(MediaQueryData mq) {
+    final h = widget.hold!;
+    final pts = voiceHoldLayout(h.bubble, mq.size);
+    final top = math.min(pts.cancel.dy, pts.save.dy) - 32;
+    final hint = widget.slideHint ? 40 : 0;
+    return math.max(
+      0,
+      mq.size.height - mq.padding.bottom - (top - 14 - hint) - 8,
+    );
+  }
+
+  void _close() {
+    _closing = true;
+    if (_listening) speechKit.stop();
+    _pop();
+  }
+
+  /// Closes the stage: the route's pop, or the overlay's while held.
+  void _pop([VoiceOutcome? r]) {
+    final done = widget.onDone;
+    if (done != null) {
+      done(r);
+    } else {
+      Navigator.of(context).pop(r);
+    }
+  }
+
+  Widget _inputRow(DuitfulColors c) => Row(
+    children: [
+      Expanded(
+        child: TextField(
+          key: const Key('voice-input'),
+          controller: _input,
+          focusNode: _focus,
+          autofocus: widget.initialText.isEmpty && !widget.listen,
+          textInputAction: TextInputAction.send,
+          minLines: 1,
+          maxLines: 4,
+          decoration: fieldBox(
+            c,
+            hint: tr('e.g. RM 12 nasi lemak, or ask about spending'),
+          ),
+          onChanged: (_) => setState(() {
+            _reparse();
+            _settleSoon();
+          }),
+          onSubmitted: (_) => _submit(),
+        ),
+      ),
+      if (_canHear) ...[
+        const SizedBox(width: 4),
+        Semantics(
+          button: true,
+          toggled: _listening,
+          label: _listening ? tr('Stop listening') : tr('Start voice input'),
+          excludeSemantics: true,
+          child: Pressable(
+            key: const Key('voice-mic-btn'),
+            onTap: _startListening,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 90),
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _listening
+                    ? DuitfulColors.tint(c.primary, 0.14 + _level * 0.3)
+                    : null,
+              ),
+              child: Center(
+                child: GlyphIcon(
+                  Glyph.mic,
+                  size: 22,
+                  color: _listening ? c.primary : c.ink2,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+      const SizedBox(width: 4),
+      Semantics(
+        button: true,
+        label: tr('Send'),
+        excludeSemantics: true,
+        child: Pressable(
+          key: const Key('voice-send'),
+          onTap: _submit,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: GlyphIcon(Glyph.send, size: 22, color: c.primary),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 
   Widget _turn(DuitfulColors c, int i) {
     final t = _turns[i];

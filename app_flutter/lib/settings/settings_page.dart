@@ -555,6 +555,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   Material(
                     type: MaterialType.transparency,
                     child: SwitchListTile(
+                      key: const Key('pref-bubble-sound'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Bubble & save sounds'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: _v.sounds,
+                      onChanged: (on) => _v.setSounds(on),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
                       key: const Key('pref-haptics'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(

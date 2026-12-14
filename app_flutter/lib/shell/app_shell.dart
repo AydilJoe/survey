@@ -89,8 +89,10 @@ import 'radial.dart';
 import '../voice/kira_answer.dart' show KiraAction;
 import '../voice/kira_hub_sheet.dart';
 import '../voice/voice_book.dart' show voiceSavedText, voiceUndoBooked;
+import '../voice/voice_hold.dart' show VoiceHold;
 import '../voice/voice_sheet.dart';
 import '../i18n.dart';
+import '../sound/sounds.dart';
 import '../pro/ai_cloud.dart' show aiCloudAllowed;
 import '../widget/home_widget.dart';
 import 'quick_actions.dart';
@@ -254,6 +256,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     _nudges?.cancel();
+    _nudgeTimer?.cancel();
     _life?.dispose();
     SplitLinks.instance.detach(_onLink);
     sharedInSource.onShared = null;
@@ -364,6 +367,46 @@ class _AppShellState extends State<AppShell> {
   /// A save's toast with Kira's hop (kiraHop after a logged entry).
   void _sayHop(String text) => _say(text, hop: KiraHop.proud);
 
+  /// The once-only nudge after a manual save (maybeShowVoiceNudge), shown
+  /// above the bubble for 6.5 s.
+  String? _nudge;
+  Timer? _nudgeTimer;
+
+  /// Not in the session that showed Welcome to Duitful 2.0.
+  bool _welcomeSession = false;
+
+  /// Hold to talk: the pill above the bubble until the first hold, or the
+  /// nudge while it shows.
+  String? _barHint() {
+    final v = widget.vault;
+    if (v == null || v.holdTalkDone || _welcomeSession) return null;
+    if (_nudge != null) return _nudge;
+    return widget.state.tier(_now).paid
+        ? tr('Hold to talk to Kira')
+        : tr('Hold to talk');
+  }
+
+  /// kiraPlaySaveFeedback: the bloop and a light tap; the first manual
+  /// save may also nudge toward Talk to Kira.
+  void _savedByHand() {
+    Sounds.bloop();
+    Haptics.light();
+    final v = widget.vault;
+    if (v == null || v.holdTalkDone || v.voiceNudgeShown || _welcomeSession) {
+      return;
+    }
+    v.markVoiceNudge();
+    setState(
+      () => _nudge = widget.state.tier(_now).paid
+          ? tr('Faster next time — hold Kira and say it.')
+          : tr('Faster next time — hold + and say it.'),
+    );
+    _nudgeTimer?.cancel();
+    _nudgeTimer = Timer(const Duration(milliseconds: 6500), () {
+      if (mounted) setState(() => _nudge = null);
+    });
+  }
+
   Future<void> _openMoneyOut(MoneyOutType type, {String? amount}) async {
     final out = await showMoneyOutSheet(
       context,
@@ -417,7 +460,7 @@ class _AppShellState extends State<AppShell> {
     switch (out) {
       case MoneyOutDone():
         _lastDate = out.date;
-        Haptics.light();
+        _savedByHand();
         _changed();
         if (out.saved.type == MoneyOutType.expense) {
           _taxAfter(out.saved.entry, out.saved.toast);
@@ -743,14 +786,14 @@ class _AppShellState extends State<AppShell> {
       month: _month,
     );
     if (!mounted || saved == null) return;
-    Haptics.light();
+    _savedByHand();
     _changed();
     _sayHop(saved.toast);
   }
 
-  /// A tap on the bubble: a light tick, then the four bubbles fan out.
+  /// A tap on the bubble (its bloop and tick play as the finger lands),
+  /// then the four bubbles fan out.
   Future<void> _openRadial() async {
-    Haptics.light();
     final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final rect = box.localToGlobal(Offset.zero) & box.size;
@@ -872,8 +915,21 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// Talk to Kira: a hold on the bubble, or the hub's voice row.
-  Future<void> _openVoice({bool listen = false, String text = ''}) async {
+  Future<void> _openVoice({
+    bool listen = false,
+    String text = '',
+    VoiceHold? hold,
+  }) async {
     final now = _now;
+    final v = widget.vault;
+    var slideHint = false;
+    if (hold != null && v != null) {
+      // markHoldTalkDone; the first hold also shows the slide hint.
+      slideHint = !v.slideHintShown;
+      if (slideHint) v.markSlideHint();
+      v.markHoldTalkDone();
+      setState(() => _nudge = null);
+    }
     final out = await showVoiceSheet(
       context,
       state: widget.state,
@@ -883,10 +939,13 @@ class _AppShellState extends State<AppShell> {
       listen: listen,
       initialText: text,
       save: () => widget.onChanged?.call(),
+      hold: hold,
+      slideHint: slideHint,
     );
     if (!mounted || out == null) return;
     final booked = out.booked;
     if (booked.isNotEmpty) {
+      Sounds.bloop();
       Haptics.light();
       _changed();
       final split = booked.where((x) => x.splitRec != null).firstOrNull;
@@ -1297,6 +1356,7 @@ class _AppShellState extends State<AppShell> {
     if (back != null) await back;
     if (!mounted) return;
     if (!welcome2Due(raw, v.welcome2)) return;
+    setState(() => _welcomeSession = true);
     await v.markWelcome2();
     if (!mounted) return;
     final now = _now;
@@ -1570,10 +1630,8 @@ class _AppShellState extends State<AppShell> {
         current: _tab,
         onTab: (t) => setState(() => _tab = t),
         onBubble: _openRadial,
-        onBubbleHold: () {
-          Haptics.light();
-          _openVoice(listen: true);
-        },
+        onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
+        hint: _barHint(),
         bubbleKey: _bubbleKey,
         bubbleKira: widget.state.tier(now).paid,
         bubbleLabel: widget.state.tier(now).paid

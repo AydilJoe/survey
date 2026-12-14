@@ -541,6 +541,11 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
       case "speechStop":
         DuitfulKit.stopListening()
         result(nil)
+      case "playSound":
+        if let wav = args["wav"] as? FlutterStandardTypedData {
+          DuitfulSound.play(wav.data)
+        }
+        result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -570,7 +575,9 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
       let level: (Double) -> Void = { [weak self] level in
         self?.channel.invokeMethod("speechLevel", arguments: ["level": level])
       }
+      DuitfulSound.micBusy = true
       let finish: (Result<String, DuitfulSpeech.Failure>) -> Void = { outcome in
+        DuitfulSound.micBusy = false
         switch outcome {
         case .success(let text): result(["text": text])
         case .failure(let f): result(FlutterError(code: f.code, message: f.message, details: nil))
@@ -1836,4 +1843,31 @@ struct DuitfulAppShortcuts: AppShortcutsProvider {
             "Log it in \(.applicationName)",
         ], shortTitle: "Tell Duitful", systemImageName: "mic")
     }
+}
+
+/// One short bubble / save tone (lib/sound/tones.dart makes the WAV) played
+/// from memory. Ambient: it mixes with other audio and the silent switch
+/// mutes it. While Talk to Kira is listening nothing plays, so the mic's
+/// session is never touched.
+enum DuitfulSound {
+  private static var playing: [AVAudioPlayer] = []
+
+  /// True from speechStart until the listen finishes.
+  static var micBusy = false
+
+  static func play(_ data: Data) {
+    if micBusy { return }
+    let session = AVAudioSession.sharedInstance()
+    if session.category != .ambient {
+      try? session.setCategory(.ambient, options: [.mixWithOthers])
+      try? session.setActive(true, options: [])
+    }
+    guard let player = try? AVAudioPlayer(data: data) else { return }
+    playing.append(player)
+    player.play()
+    let ms = Int(player.duration * 1000) + 200
+    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(ms)) {
+      playing.removeAll { $0 === player }
+    }
+  }
 }

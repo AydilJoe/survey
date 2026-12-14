@@ -16,6 +16,9 @@ import 'package:flutter/foundation.dart';
 
 import '../backup/cloud_backup.dart' show CloudBackup;
 import '../haptics.dart';
+import '../sound/sounds.dart';
+import '../voice/voice_hold.dart'
+    show kHoldSlideHintKey, kHoldTalkDoneKey, kVoiceNudgeKey;
 import '../i18n.dart';
 import '../money.dart';
 import '../reminders/reminder_sync.dart';
@@ -58,6 +61,7 @@ const kNoMatch = "Passcodes don't match";
 const kWrongPasscode = 'Incorrect passcode';
 const kThemeKey = 'duitful.theme';
 const kHapticsOffKey = 'duitful.hapticsOff';
+const kSoundOffKey = 'duitful.soundOff';
 
 /// Festive Kira ("off" = plain Kira, no greetings), like the web's key.
 const kFestiveKiraKey = 'duitful.festiveKira';
@@ -420,6 +424,11 @@ class VaultController extends ChangeNotifier {
     theme = ThemeChoice.parse(await store.get(kThemeKey));
     haptics = await store.get(kHapticsOffKey) != '1';
     hapticsOn = haptics;
+    sounds = await store.get(kSoundOffKey) != '1';
+    holdTalkDone = await store.get(kHoldTalkDoneKey) == '1';
+    slideHintShown = await store.get(kHoldSlideHintKey) == '1';
+    voiceNudgeShown = await store.get(kVoiceNudgeKey) == '1';
+    soundOn = sounds;
     festiveKira = await store.get(kFestiveKiraKey) != 'off';
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
     welcome2 = await store.get(kWelcome2Key) ?? '';
@@ -467,6 +476,44 @@ class VaultController extends ChangeNotifier {
     festiveKira = on;
     notifyListeners();
     await store.set(kFestiveKiraKey, on ? 'on' : 'off');
+  }
+
+  /// A hold on the bubble has opened Talk to Kira (the "Hold to talk" pill
+  /// and the voice nudge stop). Unread stores (tests) count as done.
+  bool holdTalkDone = true;
+
+  /// The first hold's "Slide to Save · Let go to check" has shown.
+  bool slideHintShown = true;
+
+  /// The once-only "Faster next time" nudge after a manual save has shown.
+  bool voiceNudgeShown = true;
+
+  Future<void> markHoldTalkDone() async {
+    if (holdTalkDone) return;
+    holdTalkDone = true;
+    notifyListeners();
+    await store.set(kHoldTalkDoneKey, '1');
+  }
+
+  Future<void> markSlideHint() async {
+    slideHintShown = true;
+    await store.set(kHoldSlideHintKey, '1');
+  }
+
+  Future<void> markVoiceNudge() async {
+    voiceNudgeShown = true;
+    await store.set(kVoiceNudgeKey, '1');
+  }
+
+  /// Settings → Bubble & save sounds (device-only, the web's
+  /// `duitful.soundOff`).
+  bool sounds = true;
+
+  Future<void> setSounds(bool on) async {
+    sounds = on;
+    soundOn = on;
+    notifyListeners();
+    await store.set(kSoundOffKey, on ? '' : '1');
   }
 
   /// Settings → Haptics (device-only, the web's `duitful.hapticsOff`).

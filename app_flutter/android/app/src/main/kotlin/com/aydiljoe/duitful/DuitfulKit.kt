@@ -37,6 +37,7 @@ import org.json.JSONObject
  *    `speechPartial {text}` and `speechLevel {level}` sent back while it
  *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
  *    listen; refused → error DENIED.
+ *  - `playSound {wav}`: one short bubble / save tone (DuitfulSound.kt).
  *  - `relayWatch {boxes, seen, on, strings}`: the background "I've paid"
  *    check (DuitfulRelayWatch.java, WorkManager every ~15 minutes).
  */
@@ -76,6 +77,10 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     call.argument<Map<*, *>>("strings"),
                     result,
                 )
+                "playSound" -> {
+                    DuitfulSound.play(call.argument<ByteArray>("wav"))
+                    result.success(null)
+                }
                 "syncWidget" -> {
                     syncWidget(call.arguments as? Map<*, *>)
                     result.success(true)

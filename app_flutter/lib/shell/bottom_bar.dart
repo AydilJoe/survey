@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import '../kira/kira.dart' show Kira;
@@ -6,8 +7,11 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
+import '../sound/sounds.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../voice/voice_hold.dart';
 import '../widgets/glyphs.dart';
 
 enum AppTab {
@@ -51,14 +55,23 @@ class DuitfulBottomBar extends StatelessWidget {
     this.bubbleKey,
     this.bubbleLabel = 'Add',
     this.bubbleKira = false,
+    this.hint,
+    this.onHint,
   });
+
+  /// A pill above the bubble: "Hold to talk to Kira" until the first hold
+  /// (#bubble-hold-hint), or the once-only nudge after a manual save
+  /// (#voice-nudge-chip). A tap puts it away.
+  final String? hint;
+  final VoidCallback? onHint;
 
   final AppTab current;
   final ValueChanged<AppTab> onTab;
   final VoidCallback onBubble;
 
-  /// Hold to talk (BUBBLE_HOLD_MS in app/kira-bubble.js).
-  final VoidCallback? onBubbleHold;
+  /// Hold to talk: the bubble pops at [kBubbleHold] and hands over the
+  /// finger, still down (Slide to Save).
+  final ValueChanged<VoiceHold?>? onBubbleHold;
 
   /// Finds the bubble on screen, so the radial comes out of it.
   final GlobalKey? bubbleKey;
@@ -112,6 +125,15 @@ class DuitfulBottomBar extends StatelessWidget {
                 ),
               ),
             ),
+            if (hint != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: -44,
+                child: Center(
+                  child: BubbleHint(text: hint!, onTap: onHint),
+                ),
+              ),
             Positioned(
               top: 0,
               left: 0,
@@ -120,7 +142,7 @@ class DuitfulBottomBar extends StatelessWidget {
                 child: JellyBubble(
                   key: bubbleKey,
                   onTap: onBubble,
-                  onHold: onBubbleHold,
+                  onHoldStart: onBubbleHold,
                   label: bubbleLabel,
                   kira: bubbleKira,
                 ),
@@ -134,6 +156,7 @@ class DuitfulBottomBar extends StatelessWidget {
     return SizedBox(
       height: kBubbleLift + kBarHeight + bottom,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Positioned(
             top: kBubbleLift,
@@ -166,6 +189,15 @@ class DuitfulBottomBar extends StatelessWidget {
               ),
             ),
           ),
+          if (hint != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: -44,
+              child: Center(
+                child: BubbleHint(text: hint!, onTap: onHint),
+              ),
+            ),
           Positioned(
             top: 0,
             left: 0,
@@ -174,7 +206,7 @@ class DuitfulBottomBar extends StatelessWidget {
               child: JellyBubble(
                 key: bubbleKey,
                 onTap: onBubble,
-                onHold: onBubbleHold,
+                onHoldStart: onBubbleHold,
                 label: bubbleLabel,
                 kira: bubbleKira,
               ),
@@ -262,13 +294,26 @@ class _Tab extends StatelessWidget {
   }
 }
 
+/// BUBBLE_HOLD_MS: how long a press must last to pop the bubble.
+const Duration kBubbleHold = Duration(milliseconds: 480);
+
+/// BUBBLE_HOLD_SLOP: a finger that moves further than this is not a hold.
+const double kBubbleHoldSlop = 12;
+
 /// The middle Jelly Bubble, Free look: a crisp + in a dark glossy capsule,
 /// cut from the bar by a 4px stage ring. The one way to add or ask.
-class JellyBubble extends StatelessWidget {
+///
+/// Tap vs hold (app/kira-bubble.js): a press plays the bloop and a light
+/// tap at once; held, the bubble charges (grows and wobbles) while rising
+/// bubbling blips and stronger taps follow, then at [kBubbleHold] it pops
+/// (pop sound, heavy tap, a ring and 14 droplets) and [onHoldStart] opens
+/// Talk to Kira with the finger still down. Moving away or letting go
+/// early is neither a tap nor a hold.
+class JellyBubble extends StatefulWidget {
   const JellyBubble({
     super.key,
     required this.onTap,
-    this.onHold,
+    this.onHoldStart,
     this.label = 'Add',
     this.kira = false,
   });
@@ -277,35 +322,200 @@ class JellyBubble extends StatelessWidget {
   final bool kira;
 
   final VoidCallback onTap;
-  final VoidCallback? onHold;
+  final ValueChanged<VoiceHold?>? onHoldStart;
   final String label;
+
+  @override
+  State<JellyBubble> createState() => _JellyBubbleState();
+}
+
+class _JellyBubbleState extends State<JellyBubble>
+    with SingleTickerProviderStateMixin {
+  late final _charge = AnimationController(vsync: this, duration: kBubbleHold);
+  final _rnd = math.Random();
+  Timer? _holdTimer;
+  Timer? _bubbling;
+  int _pointer = -1;
+  Offset _downAt = Offset.zero;
+  VoiceHold? _hold;
+  DateTime? _firedAt;
+  bool _popped = false;
+
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  @override
+  void dispose() {
+    _stop();
+    _charge.dispose();
+    super.dispose();
+  }
+
+  void _stop() {
+    _holdTimer?.cancel();
+    _holdTimer = null;
+    _bubbling?.cancel();
+    _bubbling = null;
+  }
+
+  /// Back to rest without a hold (moved away, let go early, cancelled).
+  void _reset() {
+    _stop();
+    _pointer = -1;
+    if (_charge.value > 0) _charge.reverse();
+  }
+
+  /// startBubbling: blips that climb, with taps that grow stronger.
+  void _bubble(int step) {
+    _bubbling = Timer(
+      Duration(
+        milliseconds: step == 0
+            ? 65
+            : math.max(48, 82 - step * 6) + _rnd.nextInt(14),
+      ),
+      () {
+        if (!mounted || _holdTimer == null) return;
+        Sounds.blip(step);
+        if (step < 2) {
+          Haptics.selection();
+        } else if (step < 4) {
+          Haptics.light();
+        } else if (step < 6) {
+          Haptics.medium();
+        } else {
+          Haptics.heavy();
+        }
+        _bubble(step + 1);
+      },
+    );
+  }
+
+  void _down(PointerDownEvent e) {
+    if (widget.onHoldStart == null || _pointer != -1) return;
+    _pointer = e.pointer;
+    _downAt = e.position;
+    _hold = null;
+    Sounds.bloop();
+    Haptics.light();
+    _bubble(0);
+    if (!_still) _charge.forward(from: 0);
+    _holdTimer = Timer(kBubbleHold, _fire);
+  }
+
+  void _fire() {
+    _bubbling?.cancel();
+    _bubbling = null;
+    _holdTimer = null;
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final rect = box == null || !box.hasSize
+        ? Rect.fromCircle(center: _downAt, radius: kBubbleSize / 2)
+        : box.localToGlobal(Offset.zero) & box.size;
+    Sounds.pop();
+    Haptics.heavy();
+    _firedAt = DateTime.now();
+    final hold = VoiceHold(rect);
+    _hold = hold;
+    setState(() => _popped = true);
+    _charge.value = 0;
+    widget.onHoldStart?.call(hold);
+    if (!_still) PopDroplets.show(context, rect.center);
+    Future<void>.delayed(const Duration(milliseconds: 340), () {
+      if (mounted) setState(() => _popped = false);
+    });
+  }
+
+  void _move(PointerMoveEvent e) {
+    if (e.pointer != _pointer) return;
+    final h = _hold;
+    if (h != null) {
+      h.move(e.position);
+    } else if ((e.position - _downAt).distance > kBubbleHoldSlop) {
+      _reset();
+    }
+  }
+
+  void _up(PointerUpEvent e) {
+    if (e.pointer != _pointer) return;
+    _hold?.up(e.position);
+    _hold = null;
+    _reset();
+  }
+
+  void _cancel(PointerCancelEvent e) {
+    if (e.pointer != _pointer) return;
+    _hold?.cancel();
+    _hold = null;
+    _reset();
+  }
+
+  void _tap() {
+    // The release that ends a hold is not a tap.
+    final at = _firedAt;
+    if (at != null && DateTime.now().difference(at).inMilliseconds < 900) {
+      _firedAt = null;
+      return;
+    }
+    if (widget.onHoldStart == null) {
+      Sounds.bloop();
+      Haptics.light();
+    }
+    widget.onTap();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final glyph = Theme.of(context).colorScheme.onPrimary;
 
+    final disc = Container(
+      width: kBubbleSize + 8,
+      height: kBubbleSize + 8,
+      padding: const EdgeInsets.all(4),
+      decoration: c.classic
+          ? BoxDecoration(color: c.stage, shape: BoxShape.circle)
+          : null,
+      child: c.classic ? _classicDisc(context, c, glyph) : _softDisc(c, glyph),
+    );
+
     return Semantics(
       button: true,
-      label: label,
-      onTap: onTap,
-      onLongPress: onHold,
+      label: widget.label,
+      onTap: _tap,
+      // A screen reader's long press opens Talk to Kira listening, with no
+      // finger to follow (the stage's own buttons save and cancel).
+      onLongPress: widget.onHoldStart == null
+          ? null
+          : () => widget.onHoldStart!(null),
       excludeSemantics: true,
-      child: Pressable(
-        key: const Key('kira-bubble'),
-        onTap: onTap,
-        onLongPress: onHold,
-        scale: c.classic ? 0.94 : 0.97,
-        child: Container(
-          width: kBubbleSize + 8,
-          height: kBubbleSize + 8,
-          padding: const EdgeInsets.all(4),
-          decoration: c.classic
-              ? BoxDecoration(color: c.stage, shape: BoxShape.circle)
-              : null,
-          child: c.classic
-              ? _classicDisc(context, c, glyph)
-              : _softDisc(c, glyph),
+      child: Listener(
+        onPointerDown: _down,
+        onPointerMove: _move,
+        onPointerUp: _up,
+        onPointerCancel: _cancel,
+        child: Pressable(
+          key: const Key('kira-bubble'),
+          onTap: _tap,
+          scale: c.classic ? 0.94 : 0.97,
+          child: AnimatedBuilder(
+            animation: _charge,
+            builder: (context, child) {
+              // jelly-charge: grow to 1.36 × 1.32 with a small wobble.
+              final t = Curves.easeInOut.transform(_charge.value);
+              final wob = math.sin(t * math.pi * 4) * 0.04 * t;
+              return AnimatedOpacity(
+                opacity: _popped && !_still ? 0 : 1,
+                duration: Duration(milliseconds: _popped ? 280 : 120),
+                child: Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..rotateZ(wob)
+                    ..scaleByDouble(1 + 0.36 * t, 1 + 0.32 * t, 1, 1),
+                  child: child,
+                ),
+              );
+            },
+            child: disc,
+          ),
         ),
       ),
     );
@@ -324,7 +534,7 @@ class JellyBubble extends StatelessWidget {
       ],
     ),
     child: Center(
-      child: kira
+      child: widget.kira
           ? const Kira(
               key: Key('bubble-kira'),
               mood: 'proud',
@@ -383,7 +593,7 @@ class JellyBubble extends StatelessWidget {
               ),
             ),
           ),
-          if (kira)
+          if (widget.kira)
             const Kira(
               key: Key('bubble-kira'),
               mood: 'proud',
@@ -506,4 +716,170 @@ class _NotchedBarPainter extends CustomPainter {
       old.shadow != shadow ||
       old.notchCentreY != notchCentreY ||
       old.notchRadius != notchRadius;
+}
+
+/// The pop (spawnPopDroplets): a ring that swells and fades and 14 droplets
+/// flying out from the bubble's centre, above whatever just opened.
+class PopDroplets extends StatefulWidget {
+  const PopDroplets({super.key, required this.at, required this.onDone});
+
+  final Offset at;
+  final VoidCallback onDone;
+
+  static void show(BuildContext context, Offset at) {
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return;
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => PopDroplets(at: at, onDone: () => entry.remove()),
+    );
+    overlay.insert(entry);
+  }
+
+  @override
+  State<PopDroplets> createState() => _PopDropletsState();
+}
+
+class _PopDropletsState extends State<PopDroplets>
+    with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 620),
+  )..forward().whenComplete(widget.onDone);
+
+  late final List<Offset> _to = () {
+    final rnd = math.Random();
+    return [
+      for (var i = 0; i < 14; i++)
+        () {
+          final ang = math.pi * 2 * i / 14 + (rnd.nextDouble() * 0.3 - 0.15);
+          final dist = 42 + rnd.nextDouble() * 58;
+          return Offset(math.cos(ang) * dist, math.sin(ang) * dist - 18);
+        }(),
+    ];
+  }();
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _t,
+        builder: (context, _) {
+          final ring = (_t.value / 0.52).clamp(0.0, 1.0);
+          final fly = const Cubic(0.16, 1, 0.3, 1).transform(_t.value);
+          return Stack(
+            children: [
+              Positioned(
+                left: widget.at.dx - 32,
+                top: widget.at.dy - 32,
+                child: Opacity(
+                  opacity: (1 - ring).clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: 1.36 + ring * 0.8,
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: DuitfulColors.tint(c.brand, 0.65),
+                          width: 2.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              for (final to in _to)
+                Positioned(
+                  left: widget.at.dx - 5 + to.dx * fly,
+                  top: widget.at.dy - 5 + to.dy * fly,
+                  child: Opacity(
+                    opacity: 0.95 * (1 - fly),
+                    child: Transform.scale(
+                      scale: 1 - 0.85 * fly,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            center: const Alignment(-0.4, -0.4),
+                            colors: [
+                              DuitfulColors.mix(
+                                c.brand,
+                                0.35,
+                                const Color(0xFFFFFFFF),
+                              ),
+                              c.brand,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The pill above the bubble (.bubble-hold-hint): a mic and a few words.
+class BubbleHint extends StatelessWidget {
+  const BubbleHint({super.key, required this.text, this.onTap});
+
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    return Semantics(
+      liveRegion: true,
+      button: onTap != null,
+      child: GestureDetector(
+        key: const Key('bubble-hold-hint'),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: c.card,
+            borderRadius: DuitfulRadii.pillAll,
+            border: Border.all(color: c.line, width: hairline),
+            boxShadow: [
+              BoxShadow(
+                color: DuitfulColors.tint(c.text, 0.12),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GlyphIcon(Glyph.mic, size: 15, color: c.primary),
+              const SizedBox(width: 6),
+              Text(
+                text,
+                style: DuitfulType.body(
+                  c,
+                  size: 13,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
