@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 97 %**
+**Done: 98 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -57,7 +57,8 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Daily check-in streak: the counting golden-tested against `app/streak.js` (runs, freezes, best, the week strip, lapses, every reminder line and the 8:30pm reminders); Today's chip and No spend today, the streak sheet (count, week, longest, freezes, No spend today, the reminder switch), Settings → Show daily check-in streak and Evening check-in reminder (8:30pm). Kira on the sheet comes with Kira; streak milestones with the milestones sheet |
 | ✅ | 1 | Kira and Festive Kira: every mood drawn from `app/kira.js`'s own shapes (generated, coloured from each theme's tokens), the sempoa only for the on-device AI; the seasons golden-tested against `app/kira-seasons.js` for every day 2025–2034 (the table, then the Islamic and Chinese calendars); the outfits; the greeting card on Home once per season (✕ puts it away); Settings → Festive Kira; Kira on the bubble for Kira tiers, beside Today's empty line (sleepy on a no-spend day), on the streak sheet and in the empty Debts, Savings and All entries lists — one Kira on Home at a time. The logging hop, the party celebrations, the kind "a bit over" notes and eyes that follow a tap come with the polish pass |
 | ✅ | 1 | Customisable Home cards: Top spending on Home, `state.homeLayout` read and written as the web's (`null` = the default glance), the first card where the balance is and the rest before the notices; the tax, debts, goal (one per goal), report, wallets, pools, streak, owed and net worth cards with their own tabs' figures, a tap opens the tab; Edit Home (last on Home, or hold a card) with ↑ / ↓ / remove, the goal picker, Add a card, Reset to default and each change said aloud. The drag grip comes with the polish pass |
-|    | 1 | First-run setup, Finish setting up card, Welcome 2.0 |
+| ✅ | 1 | First-run setup: a brand-new vault (Get started / Create passcode) gets the one-question-a-page setup right after the lock screen — name, language and look; a passcode after Get started (the lock screen's rules, then the re-key); income and pay day; bills; debts (two numbers each, the type's typical rate); a goal (Emergency fund suggests three months of the bills); wallets (Cash picked, the free count); how friends pay you back; the helpers (reminders, bank alerts on Android, backup that never writes over an existing one); Get more with Kira for Free (the trial only on tap, AI+ with its price); the plan with the debt-free month, the extra-payment lever and what's set up. Every page writes real records on Continue and Back replaces them; no Skip, Android's back goes a page back, a closed app resumes on the same page; restores never see it. Older vaults get Home's "Finish setting up · {n} left" card instead |
+| ✅ | 1 | Welcome to Duitful 2.0: once per device for a vault with data (someone moving over from the old app or restoring), never for a brand-new vault; three swipeable cards — Kira, tap or talk, everything else in ☰ — and on Free a fourth with what Pro and Kira AI+ add, the trial only on tap or AI+ with its price; Skip, the dots and Next → Got it |
 |    | 2 | Widgets, Siri / Shortcuts, Open with Duitful, background "I've paid" checks |
 
 ## Better than the web app

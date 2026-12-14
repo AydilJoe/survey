@@ -1,4 +1,12 @@
+import 'dart:io' show Platform;
+
 import '../home/home_cards.dart';
+import '../onboarding/setup_core.dart';
+import '../onboarding/setup_finish_card.dart';
+import '../onboarding/setup_screen.dart';
+import '../onboarding/welcome2_sheet.dart';
+import '../pro/ai_plus_sheet.dart' show aiHub, openAiPaywall;
+import '../pro/pro.dart' show canStartTrial, startTrial, trialDaysLeft;
 import '../home/home_edit_sheet.dart';
 import '../home/home_layout.dart';
 
@@ -62,7 +70,7 @@ import '../tax/tax_view.dart' show taxRegionOf, taxRulesFor;
 import '../tax/ea_sheet.dart' show openEaSheet;
 import '../reports/reports_page.dart';
 import '../settings/settings_page.dart';
-import '../data/vault.dart' show VaultController;
+import '../data/vault.dart' show VaultController, ThemeChoice;
 import '../data/reports.dart' show ReportsFilter;
 import 'bottom_bar.dart';
 import 'menu_sheet.dart';
@@ -146,6 +154,7 @@ class _AppShellState extends State<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) SplitLinks.instance.attach(_onLink);
       if (mounted) _captureStart();
+      if (mounted) _welcome2Maybe();
     });
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
@@ -845,8 +854,155 @@ class _AppShellState extends State<AppShell> {
         );
   }
 
+  /// Welcome to Duitful 2.0, once per device, for a vault with data that
+  /// isn't in the first-run setup. Seen the moment it opens.
+  Future<void> _welcome2Maybe() async {
+    final v = widget.vault;
+    final raw = widget.state.raw;
+    if (v == null || setupShouldResume(raw)) return;
+    final back = v.welcomeBack;
+    if (back != null) await back;
+    if (!mounted) return;
+    if (!welcome2Due(raw, v.welcome2)) return;
+    await v.markWelcome2();
+    if (!mounted) return;
+    final now = _now;
+    final tier = kiraTier(raw, now);
+    final key = switch (tier) {
+      KiraTier.aiplus => 'aiplus',
+      KiraTier.proTaste => 'pro_taste',
+      KiraTier.trial => 'trial',
+      KiraTier.free => 'free',
+    };
+    await showWelcome2(
+      context,
+      offer: (
+        tier: key,
+        canTry: canStartTrial(raw),
+        status: welcome2Status(
+          key,
+          trialDays: trialDaysLeft(raw, now),
+          quota: kiraQuota(raw, now)?.limit,
+        ),
+        aiPrice: aiHub?.priceLabel('monthly') ?? '',
+      ),
+      backup: _setupDevice.backup.isNotEmpty,
+      onTrial: () {
+        final ok = startTrial(raw, _now);
+        if (ok) _changed();
+        return ok;
+      },
+      onAiPlus: aiHub == null ? null : (ctx) => openAiPaywall(ctx),
+    );
+  }
+
+  /// The phone's helpers the setup can offer (setupPermKinds).
+  SetupDevice get _setupDevice {
+    final cloud = widget.vault?.cloud;
+    final backup =
+        cloud?.transports
+            .where((t) => t.configured && !(t.id == 'drive' && Platform.isIOS))
+            .firstOrNull
+            ?.id ??
+        '';
+    return (
+      reminders: widget.vault?.reminders != null,
+      alerts: captureKit.available,
+      backup: backup,
+    );
+  }
+
+  Future<String> _setupAllow(String kind) async {
+    final raw = widget.state.raw;
+    switch (kind) {
+      case 'reminders':
+        final r = raw['reminders'] is Map
+            ? (raw['reminders'] as Map).cast<String, dynamic>()
+            : <String, dynamic>{};
+        r['enabled'] = true;
+        raw['reminders'] = r;
+        streakSet(raw, enabled: true, reminder: true);
+        raw['reminderAskDone'] = true;
+        final ok =
+            await widget.vault?.reminders?.sync(widget.state, ask: true) ??
+            false;
+        return ok ? 'on' : 'blocked';
+      case 'alerts':
+        await captureKit.openSettings();
+        return 'asked';
+      default:
+        final cloud = widget.vault?.cloud;
+        final id = _setupDevice.backup;
+        final t = cloud?.transports.where((t) => t.id == id).firstOrNull;
+        if (cloud == null || t == null) return 'later';
+        try {
+          if (!t.signedIn) {
+            if (id == 'icloud') return 'blocked';
+            await t.signIn();
+          }
+          // Never write over a backup that is already there.
+          if (await t.remoteMeta() != null) return 'found';
+          await cloud.upload(only: id);
+          return 'on';
+        } catch (_) {
+          _say(tr("Couldn't do that just now. You can try again in Settings."));
+          return 'later';
+        }
+    }
+  }
+
+  Widget _setup() {
+    final v = widget.vault;
+    final raw = widget.state.raw;
+    String planName() => switch (kiraTier(raw, _now)) {
+      KiraTier.aiplus => 'Kira AI+',
+      KiraTier.proTaste => 'Pro',
+      KiraTier.trial => tr('Trial'),
+      KiraTier.free => tr('Free'),
+    };
+    return SetupScreen(
+      host: SetupHost(
+        state: widget.state,
+        now: () => _now,
+        save: () => widget.onChanged?.call(),
+        device: _setupDevice,
+        openVault: () => v?.isOpenVault ?? false,
+        free: () => kiraTier(raw, _now) == KiraTier.free,
+        pro: () => isPro(raw, _now.millisecondsSinceEpoch),
+        planName: planName,
+        onPasscode: v == null
+            ? null
+            : (pass) async {
+                try {
+                  await v.rekey(pass);
+                  return null;
+                } catch (_) {
+                  return tr(
+                    "Couldn't do that just now. You can try again in Settings.",
+                  );
+                }
+              },
+        onAllow: _setupAllow,
+        trialOffered: canStartTrial(raw),
+        onTrial: () => startTrial(raw, _now),
+        aiPrice: aiHub?.priceLabel('monthly') ?? '',
+        onAiPlus: aiHub == null ? null : (ctx) => openAiPaywall(ctx),
+        theme: v?.theme ?? ThemeChoice.system,
+        onTheme: v == null ? null : (t) => v.setTheme(t),
+        language: v?.language ?? 'auto',
+        onLanguage: v == null ? null : (l) => v.setLanguage(l),
+        onDone: () {
+          _debtSeen = debtBalances(raw);
+          _goalSeen = goalsReachedMap(raw);
+          _changed();
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (setupShouldResume(widget.state.raw)) return _setup();
     final now = _now;
     final glance = HomeGlance.fromState(widget.state, now);
     final greet = _greeting(now);
@@ -894,6 +1050,12 @@ class _AppShellState extends State<AppShell> {
                       onMoneyOut: _onMoneyOut,
                     ),
                     notices: [
+                      SetupFinishCard(
+                        state: widget.state,
+                        now: now,
+                        onChanged: _changed,
+                        say: _say,
+                      ),
                       RsHomeCard(
                         state: widget.state,
                         now: now,

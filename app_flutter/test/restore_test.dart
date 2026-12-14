@@ -215,6 +215,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('restore-sheet')), findsNothing);
       expect(find.byKey(const Key('home-hero')), findsOneWidget);
+      // Welcome to Duitful 2.0 waits for the welcome back, then comes once.
+      expect(find.byKey(const Key('welcome2')), findsOneWidget);
     });
 
     testWidgets('a file that isn\'t an export says so', (tester) async {

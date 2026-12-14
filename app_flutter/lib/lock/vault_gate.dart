@@ -138,7 +138,10 @@ class _VaultGateState extends State<VaultGate> {
           _maybeCloud();
           if (v.restored != null) {
             // Welcome back first; the fingerprint offer waits for it.
-            showWelcomeBack(context, v).then((_) => _maybeOffer());
+            v.welcomeBack = showWelcomeBack(context, v).then((_) {
+              v.welcomeBack = null;
+              _maybeOffer();
+            });
           } else {
             _maybeOffer();
           }

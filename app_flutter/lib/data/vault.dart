@@ -3,6 +3,9 @@
 /// the lock screen's modes (script.js "lock screen").
 library;
 
+import '../onboarding/welcome2_sheet.dart' show kWelcome2Key;
+import '../onboarding/setup_core.dart'
+    show setupEnabled, emptyOnboard, setupMarkRestored;
 import '../kira/kira_greet_log.dart';
 
 import 'dart:async';
@@ -270,7 +273,17 @@ class VaultController extends ChangeNotifier {
     }
     final salt = VaultKey.newSalt(random);
     _key = await _derive(passcode, salt);
-    state = initial ?? DuitfulState.empty();
+    // A brand-new vault gets the first-run setup; a restore never does.
+    state =
+        initial ??
+        (DuitfulState.empty()
+          ..raw['onboard'] = setupEnabled ? emptyOnboard() : null);
+    if (initial != null) {
+      setupMarkRestored(state.raw);
+    } else {
+      // The setup covers new people, never the 2.0 welcome.
+      await markWelcome2();
+    }
     await _write();
     if (open) {
       await store.set(kOpenFlag, '1');
@@ -409,6 +422,7 @@ class VaultController extends ChangeNotifier {
     hapticsOn = haptics;
     festiveKira = await store.get(kFestiveKiraKey) != 'off';
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
+    welcome2 = await store.get(kWelcome2Key) ?? '';
     language = await store.get(kLangKey) ?? 'auto';
     await setAppLanguage(resolveLang(language, deviceLanguage()));
     notifyListeners();
@@ -434,6 +448,18 @@ class VaultController extends ChangeNotifier {
 
   /// The season greetings shown on this device.
   KiraGreetLog kiraGreet = KiraGreetLog();
+
+  /// Welcome to Duitful 2.0 on this device: '' not yet, 'x' seen (or a
+  /// brand-new vault). Unread stores (tests) count as seen.
+  String welcome2 = 'x';
+
+  /// The welcome-back sheet while it is open; other sheets wait for it.
+  Future<void>? welcomeBack;
+
+  Future<void> markWelcome2() async {
+    welcome2 = 'x';
+    await store.set(kWelcome2Key, 'x');
+  }
 
   Future<void> saveKiraGreet() => store.set(kKiraGreetKey, kiraGreet.encode());
 

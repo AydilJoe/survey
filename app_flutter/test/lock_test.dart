@@ -71,7 +71,10 @@ void main() {
 
     await tapAndWait(tester, find.byKey(const Key('start-open')));
     expect(find.byKey(const Key('lock')), findsNothing);
-    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+    // A brand-new vault goes to the first-run setup; the lock screen was
+    // step 1.
+    expect(find.byKey(const Key('setup')), findsOneWidget);
+    expect(find.textContaining('Step 2 of'), findsOneWidget);
     expect(store.data[kOpenFlag], '1');
     expect(store.data[kEncKey], isNotNull);
   });
@@ -124,7 +127,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('lock-input')), '1234');
     await tester.enterText(find.byKey(const Key('lock-confirm')), '1234');
     await tapAndWait(tester, find.byKey(const Key('lock-submit')));
-    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+    expect(find.byKey(const Key('setup')), findsOneWidget);
     expect(store.data[kOpenFlag], isNull);
   });
 

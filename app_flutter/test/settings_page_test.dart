@@ -144,6 +144,7 @@ void main() {
           await v.setup(passcode, passcode);
         }
         v.state.raw['guideSeen'] = true;
+        v.state.raw['onboard'] = null;
         v.offerBiometricFor = null;
       });
       await tester.pumpWidget(
