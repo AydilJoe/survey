@@ -1,0 +1,1843 @@
+{
+ "state": {
+  "payoffStrategy": "avalanche",
+  "debts": [
+   {
+    "id": "d1",
+    "name": "Car loan",
+    "balance": 20000,
+    "apr": 3.5,
+    "minPayment": 600
+   },
+   {
+    "id": "d2",
+    "name": "Credit card",
+    "balance": 4000,
+    "apr": 18,
+    "minPayment": 200
+   },
+   {
+    "id": "d3",
+    "name": "Done",
+    "balance": 0,
+    "apr": 30
+   }
+  ],
+  "income": [
+   {
+    "name": "Salary",
+    "amount": 5000,
+    "month": "2026-12",
+    "day": 1
+   },
+   {
+    "name": "Salary",
+    "amount": 5000,
+    "month": "2026-11",
+    "day": 1
+   },
+   {
+    "name": "Side job",
+    "amount": 300,
+    "month": "2026-11",
+    "day": "20"
+   },
+   {
+    "name": "Salary",
+    "amount": 4800,
+    "month": "2026-10",
+    "day": 1
+   }
+  ],
+  "expenses": [
+   {
+    "name": "Rent",
+    "amount": 1200,
+    "month": "2026-12"
+   },
+   {
+    "name": "Rent",
+    "amount": 1200,
+    "month": "2026-11"
+   },
+   {
+    "name": "Unifi",
+    "amount": 129,
+    "month": "2026-11"
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "kind": "expense",
+    "amount": 12.5,
+    "category": "Food",
+    "note": "Nasi lemak",
+    "date": "2026-12-13"
+   },
+   {
+    "kind": "expense",
+    "amount": 40,
+    "category": "Transport",
+    "note": "Grab to office",
+    "date": "2026-12-12"
+   },
+   {
+    "kind": "expense",
+    "amount": 8,
+    "category": "Food",
+    "note": "Kopi mamak",
+    "date": "2026-12-08"
+   },
+   {
+    "kind": "expense",
+    "amount": 150,
+    "category": "Groceries",
+    "note": "Mydin",
+    "date": "2026-12-02"
+   },
+   {
+    "kind": "expense",
+    "amount": 60,
+    "category": "Food",
+    "note": "Dinner mamak",
+    "date": "2026-11-28"
+   },
+   {
+    "kind": "expense",
+    "amount": 35,
+    "category": "Transport",
+    "note": "Grab",
+    "date": "2026-11-10"
+   },
+   {
+    "kind": "expense",
+    "amount": 220,
+    "category": "Shopping",
+    "note": "Shoes",
+    "date": "2026-11-05"
+   },
+   {
+    "kind": "expense",
+    "amount": 90,
+    "category": "Fuel",
+    "note": "Petrol",
+    "date": "2026-10-15"
+   },
+   {
+    "kind": "debt",
+    "amount": 600,
+    "note": "Car loan",
+    "date": "2026-12-05"
+   },
+   {
+    "kind": "expense",
+    "amount": 5,
+    "category": "Food",
+    "note": "Teh",
+    "date": "2025-12-20"
+   }
+  ]
+ },
+ "out": [
+  {
+   "q": "open tax",
+   "command": {
+    "kind": "open_tax"
+   },
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Under LHDN (), you have claimed RM 0.00 so far. Open Tax Relief to check remaining caps.",
+   "actions": [
+    {
+     "kind": "open_tax",
+     "label": "Open Tax Relief"
+    }
+   ],
+   "intent": null,
+   "ctxIn": null
+  },
+  {
+   "q": "buka hutang",
+   "command": {
+    "kind": "open_debts"
+   },
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Under your avalanche strategy, focus on Credit card (RM 4,000.00, 18% APR) first. Extra payments go straight to principal and cut interest.",
+   "actions": [
+    {
+     "kind": "open_debts",
+     "label": "Open Debts"
+    }
+   ],
+   "intent": null,
+   "ctxIn": null
+  },
+  {
+   "q": "打开报告",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "This month (December) you spent RM 1,410.50. Top: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": null
+  },
+  {
+   "q": "scan receipt",
+   "command": {
+    "kind": "open_scan"
+   },
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "This month (December) you spent RM 1,410.50. Top: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "import statement",
+   "command": {
+    "kind": "open_statement"
+   },
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "This month (December) you spent RM 1,410.50. Top: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "show my savings",
+   "command": {
+    "kind": "open_savings"
+   },
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "This month (December) you spent RM 1,410.50. Top: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "open monthly",
+   "command": {
+    "kind": "open_monthly"
+   },
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "How much was “open monthly”? Say it with the amount, like “RM 12 open monthly”.",
+   "actions": [],
+   "intent": null,
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "open tax 2025",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Under LHDN (), you have claimed RM 0.00 so far. Open Tax Relief to check remaining caps.",
+   "actions": [
+    {
+     "kind": "open_tax",
+     "label": "Open Tax Relief"
+    }
+   ],
+   "intent": null,
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "how much did I spend this month?",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) you spent RM 1,410.50. Top: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "how much did I spend last month",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 1,644.00. Top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "spending last week",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_week",
+    "kind": "week",
+    "start": "2026-12-07",
+    "end": "2026-12-13",
+    "months": [],
+    "when": "Last week",
+    "whenIn": "last week",
+    "partial": false,
+    "upTo": "2026-12-13",
+    "prev": {
+     "start": "2026-11-30",
+     "end": "2026-12-06",
+     "months": [],
+     "whenIn": "the week before"
+    }
+   },
+   "reply": "Last week you spent RM 60.50. Top: Transport RM 40.00, Food RM 20.50.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "key": "last_week"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "what did I spend this week?",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_week",
+    "kind": "week",
+    "start": "2026-12-14",
+    "end": "2026-12-14",
+    "months": [],
+    "when": "This week",
+    "whenIn": "this week",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-12-07",
+     "end": "2026-12-07",
+     "months": [],
+     "whenIn": "the same days last week"
+    }
+   },
+   "reply": "Nothing logged for this week.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-14",
+      "end": "2026-12-14",
+      "key": "this_week"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "last_week",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "how much today",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "today",
+    "kind": "day",
+    "start": "2026-12-14",
+    "end": "2026-12-14",
+    "months": [],
+    "when": "Today",
+    "whenIn": "today",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-12-13",
+     "end": "2026-12-13",
+     "months": [],
+     "whenIn": "yesterday"
+    }
+   },
+   "reply": "Nothing logged for today.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-14",
+      "end": "2026-12-14",
+      "key": "today"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_week",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "yesterday spending",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "yesterday",
+    "kind": "day",
+    "start": "2026-12-13",
+    "end": "2026-12-13",
+    "months": [],
+    "when": "Yesterday",
+    "whenIn": "yesterday",
+    "partial": false,
+    "upTo": "2026-12-13",
+    "prev": {
+     "start": "2026-12-12",
+     "end": "2026-12-12",
+     "months": [],
+     "whenIn": "the day before"
+    }
+   },
+   "reply": "Yesterday you spent RM 12.50. Top: Food RM 12.50.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-13",
+      "end": "2026-12-13",
+      "key": "yesterday"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "today",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "berapa belanja bulan lepas",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 1,644.00. Top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "yesterday",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "上个月花了多少",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 1,644.00. Top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "10月花了多少",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "month_2026-10",
+    "kind": "month",
+    "start": "2026-10-01",
+    "end": "2026-10-31",
+    "months": [
+     "2026-10"
+    ],
+    "when": "In October",
+    "whenIn": "October",
+    "partial": false,
+    "upTo": "2026-10-31",
+    "prev": {
+     "start": "2026-09-01",
+     "end": "2026-09-30",
+     "months": [
+      "2026-09"
+     ],
+     "whenIn": "September"
+    }
+   },
+   "reply": "In October you spent RM 90.00. Top: Fuel RM 90.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "key": "month_2026-10"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "how much in October?",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "month_2026-10",
+    "kind": "month",
+    "start": "2026-10-01",
+    "end": "2026-10-31",
+    "months": [
+     "2026-10"
+    ],
+    "when": "In October",
+    "whenIn": "October",
+    "partial": false,
+    "upTo": "2026-10-31",
+    "prev": {
+     "start": "2026-09-01",
+     "end": "2026-09-30",
+     "months": [
+      "2026-09"
+     ],
+     "whenIn": "September"
+    }
+   },
+   "reply": "In October you spent RM 90.00. Top: Fuel RM 90.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-10-01",
+      "end": "2026-10-31",
+      "key": "month_2026-10"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "month_2026-10",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "spending in october 2025",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "month_2025-10",
+    "kind": "month",
+    "start": "2025-10-01",
+    "end": "2025-10-31",
+    "months": [
+     "2025-10"
+    ],
+    "when": "In October 2025",
+    "whenIn": "October 2025",
+    "partial": false,
+    "upTo": "2025-10-31",
+    "prev": {
+     "start": "2025-09-01",
+     "end": "2025-09-30",
+     "months": [
+      "2025-09"
+     ],
+     "whenIn": "September 2025"
+    }
+   },
+   "reply": "Nothing logged for October 2025.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2025-10-01",
+      "end": "2025-10-31",
+      "key": "month_2025-10"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "month_2026-10",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "how much in may?",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "month_2026-05",
+    "kind": "month",
+    "start": "2026-05-01",
+    "end": "2026-05-31",
+    "months": [
+     "2026-05"
+    ],
+    "when": "In May",
+    "whenIn": "May",
+    "partial": false,
+    "upTo": "2026-05-31",
+    "prev": {
+     "start": "2026-04-01",
+     "end": "2026-04-30",
+     "months": [
+      "2026-04"
+     ],
+     "whenIn": "April"
+    }
+   },
+   "reply": "Nothing logged for May.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-05-01",
+      "end": "2026-05-31",
+      "key": "month_2026-05"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "month_2025-10",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "last 3 months spending",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_3_months",
+    "kind": "months3",
+    "start": "2026-10-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-10",
+     "2026-11",
+     "2026-12"
+    ],
+    "when": "The last 3 months",
+    "whenIn": "the last 3 months",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "months": [
+      "2026-07",
+      "2026-08",
+      "2026-09"
+     ],
+     "whenIn": "the 3 months before"
+    }
+   },
+   "reply": "The last 3 months you spent RM 3,144.50. Top: Monthly bills RM 2,529.00, Shopping RM 220.00, Groceries RM 150.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-10-01",
+      "end": "2026-12-14",
+      "key": "last_3_months"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "month_2026-05",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "this year spending",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "this_year",
+    "kind": "year",
+    "start": "2026-01-01",
+    "end": "2026-12-14",
+    "months": [
+     "2026-01",
+     "2026-02",
+     "2026-03",
+     "2026-04",
+     "2026-05",
+     "2026-06",
+     "2026-07",
+     "2026-08",
+     "2026-09",
+     "2026-10",
+     "2026-11",
+     "2026-12"
+    ],
+    "when": "This year (2026)",
+    "whenIn": "this year (2026)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2025-01-01",
+     "end": "2025-12-14",
+     "months": [
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12"
+     ],
+     "whenIn": "the same time last year"
+    }
+   },
+   "reply": "This year (2026) you spent RM 3,144.50. Top: Monthly bills RM 2,529.00, Shopping RM 220.00, Groceries RM 150.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-01-01",
+      "end": "2026-12-14",
+      "key": "this_year"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "last_3_months",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "last year spending",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_year",
+    "kind": "year",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "months": [
+     "2025-01",
+     "2025-02",
+     "2025-03",
+     "2025-04",
+     "2025-05",
+     "2025-06",
+     "2025-07",
+     "2025-08",
+     "2025-09",
+     "2025-10",
+     "2025-11",
+     "2025-12"
+    ],
+    "when": "Last year (2025)",
+    "whenIn": "last year (2025)",
+    "partial": false,
+    "upTo": "2025-12-31",
+    "prev": {
+     "start": "2024-01-01",
+     "end": "2024-12-31",
+     "months": [
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12"
+     ],
+     "whenIn": "2024"
+    }
+   },
+   "reply": "Last year (2025) you spent RM 5.00. Top: Food RM 5.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "key": "last_year"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_year",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "compare this month",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) you spent RM 1,410.50. That's RM 173.50 less than the same days last month (RM 1,584.00).",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "compare",
+   "ctxIn": {
+    "key": "last_year",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "compare last month with the month before",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 1,644.00. That's RM 1,554.00 more than October (RM 90.00).",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "compare",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "compare"
+   }
+  },
+  {
+   "q": "how much on food this month",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) you spent RM 20.50 on Food, out of RM 1,410.50 in total.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "category",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "compare"
+   }
+  },
+  {
+   "q": "food last month vs before",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 60.00 on Food, out of RM 1,644.00 in total. Nothing was logged for October, so there's nothing to compare.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "category",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "how much on grab?",
+   "command": null,
+   "question": true,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Last month (November) “grab” came to RM 35.00 over 1 entry.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "word",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "mamak this month",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) “mamak” came to RM 8.00 over 1 entry.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "word",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "word"
+   }
+  },
+  {
+   "q": "income this month",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) your income was RM 5,000.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "income",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "word"
+   }
+  },
+  {
+   "q": "income last month compared",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) your income was RM 5,300.00. That's RM 500.00 more than October (RM 4,800.00).",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "compare",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "income"
+   }
+  },
+  {
+   "q": "balance this month",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December): RM 5,000.00 in, RM 1,410.50 out, RM 3,589.50 left.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "balance",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "compare"
+   }
+  },
+  {
+   "q": "balance this week",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_week",
+    "kind": "week",
+    "start": "2026-12-14",
+    "end": "2026-12-14",
+    "months": [],
+    "when": "This week",
+    "whenIn": "this week",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-12-07",
+     "end": "2026-12-07",
+     "months": [],
+     "whenIn": "the same days last week"
+    }
+   },
+   "reply": "Nothing logged for this week.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-14",
+      "end": "2026-12-14",
+      "key": "this_week"
+     }
+    }
+   ],
+   "intent": "balance",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "balance"
+   }
+  },
+  {
+   "q": "how many spends this month",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) you logged 4 spends, RM 1,410.50 in total.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "count",
+   "ctxIn": {
+    "key": "this_week",
+    "intent": "balance"
+   }
+  },
+  {
+   "q": "average per day this month",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "this_month",
+    "kind": "month",
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "months": [
+     "2026-12"
+    ],
+    "when": "This month (December)",
+    "whenIn": "this month (December)",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-11-01",
+     "end": "2026-11-14",
+     "months": [
+      "2026-11"
+     ],
+     "whenIn": "the same days last month"
+    }
+   },
+   "reply": "This month (December) you spent RM 1,410.50, about RM 100.75 a day.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "avg",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "count"
+   }
+  },
+  {
+   "q": "top categories last month",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 1,644.00. Top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "top",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "avg"
+   }
+  },
+  {
+   "q": "where did my money go in november",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Last month (November) you spent RM 1,644.00. Top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "top",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "top"
+   }
+  },
+  {
+   "q": "monthly bills last month",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": {
+    "key": "last_month",
+    "kind": "month",
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "months": [
+     "2026-11"
+    ],
+    "when": "Last month (November)",
+    "whenIn": "last month (November)",
+    "partial": false,
+    "upTo": "2026-11-30",
+    "prev": {
+     "start": "2026-10-01",
+     "end": "2026-10-31",
+     "months": [
+      "2026-10"
+     ],
+     "whenIn": "October"
+    }
+   },
+   "reply": "Nothing was logged under Bills for last month (November).",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "key": "last_month"
+     }
+    }
+   ],
+   "intent": "category",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "top"
+   }
+  },
+  {
+   "q": "what's my debt strategy?",
+   "command": null,
+   "question": true,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Under your avalanche strategy, focus on Credit card (RM 4,000.00, 18% APR) first. Extra payments go straight to principal and cut interest.",
+   "actions": [
+    {
+     "kind": "open_debts",
+     "label": "Open Debts"
+    }
+   ],
+   "intent": null,
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "tax relief left?",
+   "command": null,
+   "question": true,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Under LHDN (), you have claimed RM 0.00 so far. Open Tax Relief to check remaining caps.",
+   "actions": [
+    {
+     "kind": "open_tax",
+     "label": "Open Tax Relief"
+    }
+   ],
+   "intent": null,
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "what's the weather today?",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "today",
+    "kind": "day",
+    "start": "2026-12-14",
+    "end": "2026-12-14",
+    "months": [],
+    "when": "Today",
+    "whenIn": "today",
+    "partial": true,
+    "upTo": "2026-12-14",
+    "prev": {
+     "start": "2026-12-13",
+     "end": "2026-12-13",
+     "months": [],
+     "whenIn": "yesterday"
+    }
+   },
+   "reply": "I can help with your money in Duitful — like what you spent this month, your debts or your tax relief.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports"
+    },
+    {
+     "kind": "open_debts",
+     "label": "Open Debts"
+    }
+   ],
+   "intent": null,
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "nasi lemak",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "How much was “nasi lemak”? Say it with the amount, like “RM 12 nasi lemak”.",
+   "actions": [],
+   "intent": null,
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "hello",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "I can help with your money in Duitful — like what you spent this month, your debts or your tax relief.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports"
+    },
+    {
+     "kind": "open_debts",
+     "label": "Open Debts"
+    }
+   ],
+   "intent": null,
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "summary",
+   "command": null,
+   "question": false,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "This month (December) you spent RM 1,410.50. Top: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-01",
+      "end": "2026-12-14",
+      "key": "this_month"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "last_month",
+    "intent": "category"
+   }
+  },
+  {
+   "q": "and last week?",
+   "command": null,
+   "question": true,
+   "periodQuestion": true,
+   "period": {
+    "key": "last_week",
+    "kind": "week",
+    "start": "2026-12-07",
+    "end": "2026-12-13",
+    "months": [],
+    "when": "Last week",
+    "whenIn": "last week",
+    "partial": false,
+    "upTo": "2026-12-13",
+    "prev": {
+     "start": "2026-11-30",
+     "end": "2026-12-06",
+     "months": [],
+     "whenIn": "the week before"
+    }
+   },
+   "reply": "Last week you spent RM 60.50. Top: Transport RM 40.00, Food RM 20.50.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "key": "last_week"
+     }
+    }
+   ],
+   "intent": "total",
+   "ctxIn": {
+    "key": "this_month",
+    "intent": "total"
+   }
+  },
+  {
+   "q": "what about transport?",
+   "command": null,
+   "question": true,
+   "periodQuestion": false,
+   "period": null,
+   "reply": "Last week you spent RM 40.00 on Transport, out of RM 60.50 in total.",
+   "actions": [
+    {
+     "kind": "open_reports",
+     "label": "Open Reports",
+     "range": {
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "key": "last_week"
+     }
+    }
+   ],
+   "intent": "category",
+   "ctxIn": {
+    "key": "last_week",
+    "intent": "total"
+   }
+  }
+ ]
+}
