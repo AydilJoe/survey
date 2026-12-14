@@ -3,10 +3,14 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Talk to Kira: asked at the first listen (DuitfulSpeech.kt). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- The quick-add notification and its "N to review" count. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="duitful"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:fullBackupContent="@xml/duitful_backup_rules"
+        android:dataExtractionRules="@xml/duitful_data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -55,6 +59,35 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- Bank alerts. Class names match the Capacitor app's, so an update
+             keeps notification access and any alerts still in the store. -->
+        <service
+            android:name="com.aydiljoe.duitful.plugins.DuitfulNotificationListenerService"
+            android:label="Duitful Notification Listener"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name="com.aydiljoe.duitful.plugins.DuitfulQuickAddReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.aydiljoe.duitful.QUICK_ADD" />
+                <action android:name="com.aydiljoe.duitful.QUICK_ADD_REPLY" />
+                <action android:name="com.aydiljoe.duitful.QUICK_ADD_UNDO" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.aydiljoe.duitful.plugins.DuitfulQuickAddBootReceiver"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
         <!-- Receipt scan: Play services fetches the text models ahead of the first scan. -->

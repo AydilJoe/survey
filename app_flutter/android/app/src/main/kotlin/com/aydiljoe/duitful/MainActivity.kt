@@ -3,10 +3,12 @@ package com.aydiljoe.duitful
 import android.content.Intent
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import com.aydiljoe.duitful.plugins.NotificationListenerPlugin
 
 class MainActivity : FlutterFragmentActivity() {
     private var legacy: LegacyMove? = null
     private var kit: DuitfulKit? = null
+    private var capture: NotificationListenerPlugin? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -14,6 +16,9 @@ class MainActivity : FlutterFragmentActivity() {
         legacy = LegacyMove(this, flutterEngine.dartExecutor.binaryMessenger)
         // Receipt scan: text reading and the document scanner (DuitfulKit.kt).
         kit = DuitfulKit(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Bank alerts and the quick-add notification (plugins/*.java, the
+        // same classes as the Capacitor app so notification access carries over).
+        capture = NotificationListenerPlugin(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     @Deprecated("The document scanner answers through startIntentSenderForResult.")
@@ -37,6 +42,8 @@ class MainActivity : FlutterFragmentActivity() {
         legacy = null
         kit?.dispose()
         kit = null
+        capture?.dispose()
+        capture = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick-add entries wait here until the app saves them to the vault: never back them up. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="duitful_quickadd.xml" />
+</full-backup-content>
