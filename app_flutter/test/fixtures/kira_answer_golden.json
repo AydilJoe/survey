@@ -155,7 +155,8 @@
     }
    ],
    "intent": null,
-   "ctxIn": null
+   "ctxIn": null,
+   "summary": "Month: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "buka hutang",
@@ -173,7 +174,8 @@
     }
    ],
    "intent": null,
-   "ctxIn": null
+   "ctxIn": null,
+   "summary": "Month: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "打开报告",
@@ -194,7 +196,8 @@
     }
    ],
    "intent": "total",
-   "ctxIn": null
+   "ctxIn": null,
+   "summary": "Month: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "scan receipt",
@@ -220,7 +223,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "import statement",
@@ -246,7 +250,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "show my savings",
@@ -272,7 +277,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "open monthly",
@@ -288,7 +294,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "open tax 2025",
@@ -307,7 +314,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much did I spend this month?",
@@ -351,7 +359,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much did I spend last month",
@@ -395,7 +404,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "spending last week",
@@ -435,7 +445,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last week (2026-12-07 to 2026-12-13). Spent RM 60.50 (3 spends RM 60.50). Income RM 0.00.\nAsked period categories: Transport RM 40.00, Food RM 20.50\nPeriod before (the week before, 2026-11-30 to 2026-12-06): spent RM 150.00, income RM 5,000.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "what did I spend this week?",
@@ -475,7 +486,8 @@
    "ctxIn": {
     "key": "last_week",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this week (2026-12-14 to 2026-12-14). Spent RM 0.00 (0 spends RM 0.00). Income RM 0.00.\nPeriod before (the same days last week, 2026-12-07 to 2026-12-07): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much today",
@@ -515,7 +527,8 @@
    "ctxIn": {
     "key": "this_week",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: today (2026-12-14 to 2026-12-14). Spent RM 0.00 (0 spends RM 0.00). Income RM 0.00.\nPeriod before (yesterday, 2026-12-13 to 2026-12-13): spent RM 12.50, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "yesterday spending",
@@ -555,7 +568,8 @@
    "ctxIn": {
     "key": "today",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: yesterday (2026-12-13 to 2026-12-13). Spent RM 12.50 (1 spends RM 12.50). Income RM 0.00.\nAsked period categories: Food RM 12.50\nPeriod before (the day before, 2026-12-12 to 2026-12-12): spent RM 40.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "berapa belanja bulan lepas",
@@ -599,7 +613,8 @@
    "ctxIn": {
     "key": "yesterday",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "上个月花了多少",
@@ -643,7 +658,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "10月花了多少",
@@ -687,7 +703,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: October (2026-10-01 to 2026-10-31). Spent RM 90.00 (1 spends RM 90.00). Income RM 4,800.00. Balance RM 4,710.00.\nAsked period categories: Fuel RM 90.00\nPeriod before (September, 2026-09-01 to 2026-09-30): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much in October?",
@@ -731,7 +748,8 @@
    "ctxIn": {
     "key": "month_2026-10",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: October (2026-10-01 to 2026-10-31). Spent RM 90.00 (1 spends RM 90.00). Income RM 4,800.00. Balance RM 4,710.00.\nAsked period categories: Fuel RM 90.00\nPeriod before (September, 2026-09-01 to 2026-09-30): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "spending in october 2025",
@@ -775,7 +793,8 @@
    "ctxIn": {
     "key": "month_2026-10",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: October 2025 (2025-10-01 to 2025-10-31). Spent RM 0.00 (0 spends RM 0.00). Income RM 0.00. Balance RM 0.00.\nPeriod before (September 2025, 2025-09-01 to 2025-09-30): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much in may?",
@@ -819,7 +838,8 @@
    "ctxIn": {
     "key": "month_2025-10",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: May (2026-05-01 to 2026-05-31). Spent RM 0.00 (0 spends RM 0.00). Income RM 0.00. Balance RM 0.00.\nPeriod before (April, 2026-04-01 to 2026-04-30): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "last 3 months spending",
@@ -867,7 +887,8 @@
    "ctxIn": {
     "key": "month_2026-05",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: the last 3 months (2026-10-01 to 2026-12-14). Spent RM 3,144.50 (8 spends RM 615.50 + Monthly bills RM 2,529.00). Income RM 15,100.00.\nAsked period categories: Monthly bills RM 2,529.00, Shopping RM 220.00, Groceries RM 150.00, Fuel RM 90.00, Food RM 80.50, Transport RM 75.00\nPeriod before (the 3 months before, 2026-07-01 to 2026-09-30): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "this year spending",
@@ -933,7 +954,8 @@
    "ctxIn": {
     "key": "last_3_months",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this year (2026) (2026-01-01 to 2026-12-14). Spent RM 3,144.50 (8 spends RM 615.50 + Monthly bills RM 2,529.00). Income RM 15,100.00.\nAsked period categories: Monthly bills RM 2,529.00, Shopping RM 220.00, Groceries RM 150.00, Fuel RM 90.00, Food RM 80.50, Transport RM 75.00\nPeriod before (the same time last year, 2025-01-01 to 2025-12-14): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "last year spending",
@@ -999,7 +1021,8 @@
    "ctxIn": {
     "key": "this_year",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last year (2025) (2025-01-01 to 2025-12-31). Spent RM 5.00 (1 spends RM 5.00). Income RM 0.00.\nAsked period categories: Food RM 5.00\nPeriod before (2024, 2024-01-01 to 2024-12-31): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "compare this month",
@@ -1043,7 +1066,8 @@
    "ctxIn": {
     "key": "last_year",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "compare last month with the month before",
@@ -1087,7 +1111,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "compare"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much on food this month",
@@ -1131,7 +1156,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "compare"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nAsked category Food in that period: RM 20.50\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "food last month vs before",
@@ -1175,7 +1201,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nAsked category Food in that period: RM 60.00\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how much on grab?",
@@ -1199,7 +1226,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nEntries in that period whose note has \"grab\": RM 35.00 over 1\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "mamak this month",
@@ -1243,7 +1271,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "word"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nEntries in that period whose note has \"mamak\": RM 8.00 over 1\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "income this month",
@@ -1287,7 +1316,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "word"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "income last month compared",
@@ -1331,7 +1361,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "income"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "balance this month",
@@ -1375,7 +1406,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "compare"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "balance this week",
@@ -1415,7 +1447,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "balance"
-   }
+   },
+   "summary": "Asked period: this week (2026-12-14 to 2026-12-14). Spent RM 0.00 (0 spends RM 0.00). Income RM 0.00.\nPeriod before (the same days last week, 2026-12-07 to 2026-12-07): spent RM 0.00, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "how many spends this month",
@@ -1459,7 +1492,8 @@
    "ctxIn": {
     "key": "this_week",
     "intent": "balance"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "average per day this month",
@@ -1503,7 +1537,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "count"
-   }
+   },
+   "summary": "Asked period: this month (December) (2026-12-01 to 2026-12-14). Spent RM 1,410.50 (4 spends RM 210.50 + Monthly bills RM 1,200.00). Income RM 5,000.00. Balance RM 3,589.50.\nAsked period categories: Monthly bills RM 1,200.00, Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nPeriod before (the same days last month, 2026-11-01 to 2026-11-14): spent RM 1,584.00, income RM 5,300.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "top categories last month",
@@ -1547,7 +1582,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "avg"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "where did my money go in november",
@@ -1591,7 +1627,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "top"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "monthly bills last month",
@@ -1635,7 +1672,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "top"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nAsked category Bills in that period: RM 0.00\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "what's my debt strategy?",
@@ -1654,7 +1692,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "tax relief left?",
@@ -1673,7 +1712,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "what's the weather today?",
@@ -1712,7 +1752,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: today (2026-12-14 to 2026-12-14). Spent RM 0.00 (0 spends RM 0.00). Income RM 0.00.\nPeriod before (yesterday, 2026-12-13 to 2026-12-13): spent RM 12.50, income RM 0.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "nasi lemak",
@@ -1726,7 +1767,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nEntries in that period whose note has \"nasi\": RM 0.00 over 0\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "hello",
@@ -1749,7 +1791,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "summary",
@@ -1773,7 +1816,8 @@
    "ctxIn": {
     "key": "last_month",
     "intent": "category"
-   }
+   },
+   "summary": "Asked period: last month (November) (2026-11-01 to 2026-11-30). Spent RM 1,644.00 (3 spends RM 315.00 + Monthly bills RM 1,329.00). Income RM 5,300.00. Balance RM 3,656.00.\nAsked period categories: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00, Transport RM 35.00\nPeriod before (October, 2026-10-01 to 2026-10-31): spent RM 90.00, income RM 4,800.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "and last week?",
@@ -1813,7 +1857,8 @@
    "ctxIn": {
     "key": "this_month",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last week (2026-12-07 to 2026-12-13). Spent RM 60.50 (3 spends RM 60.50). Income RM 0.00.\nAsked period categories: Transport RM 40.00, Food RM 20.50\nPeriod before (the week before, 2026-11-30 to 2026-12-06): spent RM 150.00, income RM 5,000.00.\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   },
   {
    "q": "what about transport?",
@@ -1837,7 +1882,8 @@
    "ctxIn": {
     "key": "last_week",
     "intent": "total"
-   }
+   },
+   "summary": "Asked period: last week (2026-12-07 to 2026-12-13). Spent RM 60.50 (3 spends RM 60.50). Income RM 0.00.\nAsked period categories: Transport RM 40.00, Food RM 20.50\nPeriod before (the week before, 2026-11-30 to 2026-12-06): spent RM 150.00, income RM 5,000.00.\nAsked category Transport in that period: RM 40.00\nMonth: 2026-12\nIncome: RM 5,000.00 | Total spent: RM 1,410.50 | Balance: RM 3,589.50\nTop spending categories: Groceries RM 150.00, Transport RM 40.00, Food RM 20.50\nLast month (2026-11): income RM 5,300.00 | spent RM 1,644.00 | balance RM 3,656.00 | top: Monthly bills RM 1,329.00, Shopping RM 220.00, Food RM 60.00\nLast 3 months: 2026-12 spent RM 1,410.50 income RM 5,000.00; 2026-11 spent RM 1,644.00 income RM 5,300.00; 2026-10 spent RM 90.00 income RM 4,800.00\nActive debts: 2 totaling RM 24,000.00 (strategy: avalanche)\nPriority debt: Debt 1 (standard), balance RM 4,000.00, APR 18%, extra-payment effect: reduces_interest"
   }
  ]
 }

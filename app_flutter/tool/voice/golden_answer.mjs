@@ -1,11 +1,11 @@
 // Makes test/fixtures/kira_answer_golden.json from app/voice.js (run from the repo root):
 //   node app_flutter/tool/voice/golden_answer.mjs app/voice.js app_flutter/test/fixtures/kira_answer_golden.json
-// Slices: commands + question (1438–1473), snapshot (1526–1603), the answer
-// engine (1666–2265). Update the line numbers when voice.js moves.
+// Slices: commands + question (1438–1473), snapshot + summary (1526–1665),
+// the answer engine (1666–2265). Update the line numbers when voice.js moves.
 import fs from "node:fs";
 const src = fs.readFileSync(process.argv[2], "utf8").split("\n");
 const lines = (a, b) => src.slice(a - 1, b).join("\n");
-const body = [lines(1438, 1473), lines(1526, 1603), lines(1666, 2265)].join("\n");
+const body = [lines(1438, 1473), lines(1526, 1665), lines(1666, 2265)].join("\n");
 const state = {
   payoffStrategy: "avalanche",
   debts: [
@@ -86,6 +86,8 @@ const fn = new Function("state", "questions", `
       intent: a.intent || null,
       ctxIn: ctx ? { key: ctx.period.key, intent: ctx.intent } : null,
     };
+    const asked = kiraResolvePeriod(q) || (ctx && ctx.period) || null;
+    res.summary = buildKiraSummaryString(snap, asked ? { period: asked, question: q } : null);
     if (a.period) ctx = { period: a.period, intent: a.intent };
     return res;
   });

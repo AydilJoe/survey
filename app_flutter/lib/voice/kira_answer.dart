@@ -1049,6 +1049,9 @@ class KiraAsk {
       count: active.length,
       strategy: strategy,
       top: {
+        'label': name.isNotEmpty
+            ? 'Debt 1 (${jsTruthyStr(first['kind']) ?? 'standard'})'
+            : 'Debt 1',
         'displayName': name.isNotEmpty ? name : tr('Debt'),
         'apr': _n(first['apr']),
         'balance': voiceRound2(_n(first['balance'])),
@@ -1161,4 +1164,161 @@ class KiraAsk {
     return moneyAnswer('how much did I spend', null) ??
         KiraAnswer(steer, [KiraAction('open_reports', tr('Open Reports'))]);
   }
+
+  /// kiraPeriodSummaryLines: the asked period's figures, first in the summary.
+  List<String> periodSummaryLines(KiraPeriod p, String q) {
+    final f = figures(p);
+    final upTo = p.upTo.isNotEmpty && p.upTo.compareTo(p.end) < 0
+        ? p.upTo
+        : p.end;
+    final lines = [
+      'Asked period: ${p.whenIn} (${p.start} to $upTo). Spent ${money(f.spent)} '
+          '(${f.count} spends ${money(f.daily)}'
+          '${f.bills > 0 ? ' + Monthly bills ${money(f.bills)}' : ''}). '
+          'Income ${money(f.income)}.'
+          '${p.kind == 'month' ? ' Balance ${money(voiceRound2(f.income - f.spent))}.' : ''}',
+    ];
+    if (f.cats.isNotEmpty) {
+      lines.add(
+        'Asked period categories: '
+        '${f.cats.take(6).map((c) => '${c.name} ${money(c.amount)}').join(', ')}',
+      );
+    }
+    final prev = p.prev;
+    if (prev != null) {
+      final b = figures(prev);
+      lines.add(
+        'Period before (${prev.whenIn}, ${prev.start} to ${prev.end}): '
+        'spent ${money(b.spent)}, income ${money(b.income)}.',
+      );
+    }
+    final category = findCategory(q);
+    final word = category.isNotEmpty ? '' : findWord(q);
+    if (category.isNotEmpty || word.isNotEmpty) {
+      final m = category.isNotEmpty
+          ? figures(p, category: category)
+          : figures(p, word: word);
+      lines.add(
+        category.isNotEmpty
+            ? 'Asked category $category in that period: '
+                  '${money(category == 'Monthly bills' ? m.bills : m.matched)}'
+            : 'Entries in that period whose note has "$word": '
+                  '${money(m.matched)} over ${m.matchedCount}',
+      );
+    }
+    return lines;
+  }
+
+  /// buildKiraSummaryString: the redacted totals kira-ask gets (≤ 2400).
+  /// [taxClaimed] / [taxGaps] come from Tax once it is tracking.
+  String summary({
+    KiraPeriod? period,
+    String question = '',
+    double taxClaimed = 0,
+    List<({String title, double left})> taxGaps = const [],
+  }) {
+    final m = (_selected != null && _selected.isNotEmpty)
+        ? _selected
+        : thisMonth;
+    var inc = 0.0, bills = 0.0, dailySum = 0.0;
+    for (final x in _list('income')) {
+      if (x['month'] == m) inc += _n(x['amount']);
+    }
+    for (final x in _list('expenses')) {
+      if (x['month'] == m) bills += _n(x['amount']);
+    }
+    final catMap = <String, double>{};
+    final order = <String>[];
+    for (final x in _list('dailyExpenses')) {
+      if (!'${x['date'] ?? ''}'.startsWith(m) || x['kind'] != 'expense') {
+        continue;
+      }
+      final a = _n(x['amount']);
+      dailySum += a;
+      final c = jsTruthyStr(x['category']) ?? 'Others';
+      if (!catMap.containsKey(c)) order.add(c);
+      catMap[c] = (catMap[c] ?? 0) + a;
+    }
+    final income = voiceRound2(inc);
+    final spent = voiceRound2(bills + dailySum);
+    final idx = [for (var i = 0; i < order.length; i++) i]
+      ..sort((a, b) {
+        final c = catMap[order[b]]!.compareTo(catMap[order[a]]!);
+        return c != 0 ? c : a.compareTo(b);
+      });
+    final topCats = [for (final i in idx.take(3)) order[i]];
+
+    final lines = <String>[
+      if (period != null) ...periodSummaryLines(period, question),
+      'Month: $m',
+      'Income: ${money(income)} | Total spent: ${money(spent)} | '
+          'Balance: ${money(voiceRound2(inc - spent))}',
+    ];
+    if (topCats.isNotEmpty) {
+      lines.add(
+        'Top spending categories: '
+        '${topCats.map((c) => '$c ${money(voiceRound2(catMap[c]!))}').join(', ')}',
+      );
+    }
+    KiraFigures monthFig(String mm) => figures(
+      KiraRange(start: '$mm-01', end: _monthEnd(mm), months: [mm], whenIn: ''),
+    );
+    final lm = _shiftMonth(thisMonth, -1);
+    final lf = monthFig(lm);
+    final lastMonthLine =
+        'Last month ($lm): income ${money(lf.income)} | spent ${money(lf.spent)} | '
+        'balance ${money(voiceRound2(lf.income - lf.spent))}'
+        '${lf.cats.isNotEmpty ? ' | top: ${lf.cats.take(3).map((c) => '${c.name} ${money(c.amount)}').join(', ')}' : ''}';
+    lines.add(lastMonthLine);
+    final three = [0, -1, -2].map((d) {
+      final mm = _shiftMonth(thisMonth, d);
+      final f = monthFig(mm);
+      return '$mm spent ${money(f.spent)} income ${money(f.income)}';
+    });
+    final threeLine = 'Last 3 months: ${three.join('; ')}';
+    lines.add(threeLine);
+
+    final debts = debtSnapshot();
+    if (debts.count > 0) {
+      final active = [
+        for (final d in _list('debts'))
+          if (_n(d['balance']) > 0) d,
+      ];
+      final total = voiceRound2(
+        active.fold<double>(0, (s, d) => s + _n(d['balance'])),
+      );
+      lines.add(
+        'Active debts: ${debts.count} totaling ${money(total)} '
+        '(strategy: ${debts.strategy})',
+      );
+      final top = debts.top!;
+      lines.add(
+        'Priority debt: ${top['label']}, balance ${money(top['balance'] as num)}, '
+        'APR ${jsNumStr(top['apr'] as num)}%, extra-payment effect: ${top['extraEffect']}',
+      );
+    } else {
+      lines.add('Active debts: 0');
+    }
+    if (taxClaimed > 0 || taxGaps.isNotEmpty) {
+      lines.add(
+        'Tax relief claimed: ${money(taxClaimed)}. Remaining room: '
+        '${taxGaps.map((g) => '${g.title} ${money(g.left)} left').join(', ')}',
+      );
+    }
+    String joined() => lines.join('\n');
+    for (final extra in [threeLine, lastMonthLine]) {
+      if (joined().length <= kKiraSummaryMax) break;
+      lines.remove(extra);
+    }
+    while (lines.length > 1 && joined().length > kKiraSummaryMax) {
+      lines.removeLast();
+    }
+    final out = joined();
+    return out.length > kKiraSummaryMax
+        ? out.substring(0, kKiraSummaryMax)
+        : out;
+  }
 }
+
+/// KIRA_SUMMARY_MAX: the server refuses a longer summary.
+const kKiraSummaryMax = 2400;

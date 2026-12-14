@@ -36,6 +36,8 @@ void main() {
       expect(a.reply, o['reply']);
       expect(a.actions.map((x) => x.toJson()).toList(), o['actions']);
       expect(a.intent, o['intent']);
+      final asked = ask.resolvePeriod(q) ?? ctxIn?.period;
+      expect(ask.summary(period: asked, question: q), o['summary']);
     });
     // The follow-up memory, as voiceLastAsk keeps it.
     final a = ask.localAnswer(q, ctx: ctxIn);
