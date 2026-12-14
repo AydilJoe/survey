@@ -602,6 +602,8 @@ class _AppShellState extends State<AppShell> {
           filter: _reportsFilter,
           onFilter: (f) => _reportsFilter = f,
           onEdit: _editEntry,
+          onChanged: _changed,
+          say: _say,
         ),
       ),
     );

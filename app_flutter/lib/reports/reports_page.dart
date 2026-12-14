@@ -17,6 +17,10 @@ import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import '../i18n.dart';
+import '../pro/ai_plus.dart' show AiPlusApi;
+import '../pro/ai_plus_sheet.dart' show aiHub;
+import '../pro/recap_ai.dart';
+import '../widgets/buttons.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({
@@ -26,7 +30,19 @@ class ReportsPage extends StatefulWidget {
     this.onEdit,
     this.onFilter,
     this.filter = const ReportsFilter(),
+    this.api,
+    this.onChanged,
+    this.say,
   });
+
+  /// Kira AI+ (tests); else the app's own.
+  final AiPlusApi? api;
+
+  /// Saves the vault (the recap cache).
+  final VoidCallback? onChanged;
+
+  /// A toast.
+  final ValueChanged<String>? say;
 
   final DuitfulState state;
   final DateTime now;
@@ -48,6 +64,102 @@ class _ReportsPageState extends State<ReportsPage> {
   late ReportsFilter _f = widget.filter;
 
   Json get _raw => widget.state.raw;
+
+  bool _recapBusy = false;
+  String _recapAsked = '';
+
+  AiPlusApi? get _api => widget.api ?? aiHub?.api;
+
+  void _save() => widget.onChanged?.call();
+
+  /// Automatic Kira AI+ recap: once the preview was agreed to, once a day.
+  void _recapAuto(RecapFacts f) {
+    final lines = recapFactLines(f);
+    if (_recapBusy || _recapAsked == lines || _api == null) return;
+    if (!recapCloudDue(_raw, f, widget.now)) return;
+    _recapAsked = lines;
+    _recapBusy = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      try {
+        await recapAskCloud(
+          context,
+          state: widget.state,
+          api: _api!,
+          facts: f,
+          now: widget.now,
+          save: _save,
+        );
+      } finally {
+        _recapBusy = false;
+      }
+      if (mounted) super.setState(() {});
+    });
+  }
+
+  Future<void> _recapTap(RecapFacts f) async {
+    final api = _api;
+    if (_recapBusy || api == null) return;
+    super.setState(() => _recapBusy = true);
+    var text = '';
+    try {
+      text = await recapAskCloud(
+        context,
+        state: widget.state,
+        api: api,
+        facts: f,
+        now: widget.now,
+        save: _save,
+        tap: true,
+      );
+    } finally {
+      _recapBusy = false;
+    }
+    if (!mounted) return;
+    super.setState(() {});
+    if (text.isEmpty && aiKindPreviewed(_raw, 'recap-write')) {
+      widget.say?.call(recapCloudFailed);
+    }
+  }
+
+  Widget _recap(DuitfulColors c, RecapFacts recap) {
+    final cloudOn = recapCloudOn(_raw, widget.now);
+    final cloud = cloudOn ? recapCloudText(_raw, recap) : null;
+    if (cloudOn && cloud == null) _recapAuto(recap);
+    final ask =
+        cloudOn && cloud == null && !aiKindPreviewed(_raw, 'recap-write');
+    return LedgerCard(
+      key: const Key('recap-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CardHead(title: recap.title, glyph: Glyph.sparkle),
+          Text(
+            cloud ?? recapText(recap),
+            key: const Key('recap-text'),
+            style: DuitfulType.body(c, size: 15),
+          ),
+          if (cloud != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'AI+ · ${tr("Written by Kira AI+ from your month's totals only.")}',
+              key: const Key('recap-tag-cloud'),
+              style: DuitfulType.body(c, size: 13).copyWith(color: c.ink2),
+            ),
+          ],
+          if (ask) ...[
+            const SizedBox(height: 8),
+            DuitfulButton(
+              key: const Key('recap-ai-btn'),
+              label: 'AI+ · ${tr('Write it with Kira AI+')}',
+              look: ButtonLook.ghost,
+              onPressed: _recapBusy ? null : () => _recapTap(recap),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   @override
   void setState(VoidCallback fn) {
@@ -80,21 +192,7 @@ class _ReportsPageState extends State<ReportsPage> {
     return SubPage(
       title: tr('Reports'),
       children: [
-        if (recap != null)
-          LedgerCard(
-            key: const Key('recap-card'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CardHead(title: recap.title, glyph: Glyph.sparkle),
-                Text(
-                  recapText(recap),
-                  key: const Key('recap-text'),
-                  style: DuitfulType.body(c, size: 15),
-                ),
-              ],
-            ),
-          ),
+        if (recap != null) _recap(c, recap),
         _filters(c, v),
         _headline(c, v),
         _pie(c, v),
