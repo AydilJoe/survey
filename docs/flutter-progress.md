@@ -368,9 +368,14 @@ CSV file" (`lib/lock/restore.dart`, `VaultController.restoreCsv`): the
 file's data in a new vault without a passcode, as the web's restore makes,
 then "Welcome back." with what came back (`test/restore_test.dart`).
 
-**Still needed before this row counts:** restore from an iCloud or Drive
-backup on the same screen (with the Backups part), and a test on real
-phones. PR CI compiles the Kotlin but not the
+"Restore from backup" sits beside it (`VaultController.restoreBackup`,
+handleRestoreFromDrive / openLockCloudPick): iCloud or Google Drive (a
+choice when both are there), signing in to Drive first; a backup made
+without a passcode opens by itself, else it asks for the passcode used on
+the other phone, which the new vault keeps; then "Welcome back."
+(`test/restore_test.dart`).
+
+**Still needed before this row counts:** a test on real phones. PR CI compiles the Kotlin but not the
 Swift; iOS builds only on the `flutter-release` branch. On each phone:
 install the live store app, add data with a passcode and a receipt photo,
 then install the Flutter internal-test build over it as an update, and

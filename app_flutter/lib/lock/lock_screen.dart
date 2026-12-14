@@ -8,7 +8,13 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:convert';
+
+import '../add/sheet_parts.dart' show showDuitfulSheet, SheetFrame;
+import '../backup/cloud_backup.dart' show CloudTransport;
 import '../data/vault.dart';
+import '../data/vault_crypto.dart' show VaultRecord;
+import '../settings/passcode_sheet.dart' show askPasscode;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -32,6 +38,7 @@ class _LockScreenState extends State<LockScreen> {
   bool _busy = false;
   bool _skipBusy = false;
   bool _restoreBusy = false;
+  bool _cloudBusy = false;
   String? _pickError;
   bool _bioTried = false;
   LockMode? _lastMode;
@@ -135,6 +142,104 @@ class _LockScreenState extends State<LockScreen> {
     }
   }
 
+  /// The backups this build can reach (iCloud on iPhone, Google Drive).
+  List<CloudTransport> get _clouds => [
+    for (final t in v.cloud?.transports ?? const <CloudTransport>[])
+      if (t.configured) t,
+  ];
+
+  /// "Restore from backup": one place goes straight there, two ask.
+  Future<void> _restoreCloud() async {
+    if (_busy || _skipBusy || _restoreBusy || _cloudBusy) return;
+    final list = _clouds;
+    if (list.isEmpty) return;
+    final t = list.length == 1
+        ? list.single
+        : await showDuitfulSheet<CloudTransport>(
+            context,
+            (ctx) => SheetFrame(
+              key: const Key('restore-pick'),
+              title: tr('Restore from'),
+              closeKey: const Key('restore-pick-close'),
+              children: [
+                for (final x in list)
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      key: Key('restore-from-${x.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        x.id == 'icloud'
+                            ? Icons.cloud_outlined
+                            : Icons.add_to_drive_outlined,
+                      ),
+                      title: Text(x.name),
+                      onTap: () => Navigator.of(ctx).pop(x),
+                    ),
+                  ),
+              ],
+            ),
+          );
+    if (t == null || !mounted) return;
+    await _fromCloud(t);
+  }
+
+  void _err(String text) {
+    if (mounted) setState(() => _pickError = text);
+  }
+
+  /// openLockCloudPick → handleRestoreFromDrive.
+  Future<void> _fromCloud(CloudTransport t) async {
+    final icloud = t.id == 'icloud';
+    setState(() {
+      _cloudBusy = true;
+      _pickError = null;
+    });
+    try {
+      if (!t.signedIn) {
+        if (icloud) {
+          await t.refresh();
+        } else {
+          await t.signIn();
+        }
+      }
+      if (!t.signedIn) {
+        if (icloud) _err(tr('Sign in to iCloud in the Settings app first.'));
+        return;
+      }
+      final raw = await t.download();
+      final rec = raw == null ? null : VaultRecord.tryParse(jsonEncode(raw));
+      if (rec == null) {
+        _err(
+          icloud
+              ? tr('No Duitful backup found in this iCloud account.')
+              : tr('No backup found in this Google account.'),
+        );
+        return;
+      }
+      // A backup made without a passcode opens by itself.
+      if (await v.restoreBackup(rec, t.id)) return;
+      if (!mounted) return;
+      setState(() => _cloudBusy = false);
+      await askPasscode(
+        context,
+        title: tr('Restore from {where}', {'where': t.name}),
+        label: tr('Passcode used on other device'),
+        note: tr('Enter the passcode you used on the other device.'),
+        ok: tr('Restore'),
+        wrong: 'Wrong passcode for that backup.',
+        check: (p) => v.restoreBackup(rec, t.id, passcode: p),
+      );
+    } catch (e) {
+      final why = '$e'.startsWith('Exception: ') ? '$e'.substring(11) : '$e';
+      _err(
+        '${icloud ? tr("Couldn't reach iCloud:") : tr('Google sign-in failed:')} $why',
+      );
+    } finally {
+      if (mounted) setState(() => _cloudBusy = false);
+    }
+  }
+
   Future<void> _forgot() async {
     if (!await duitfulConfirm(
       context,
@@ -232,6 +337,17 @@ class _LockScreenState extends State<LockScreen> {
                     const SizedBox(height: 16),
                     const _Or(),
                     const SizedBox(height: 10),
+                    if (_clouds.isNotEmpty) ...[
+                      DuitfulButton(
+                        key: const Key('restore-cloud'),
+                        label: tr('Restore from backup'),
+                        look: ButtonLook.ghost,
+                        icon: const Icon(Icons.cloud_download_outlined),
+                        busy: _cloudBusy,
+                        onPressed: _restoreCloud,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     DuitfulButton(
                       key: const Key('restore-csv'),
                       label: tr('Restore from a CSV file'),

@@ -87,7 +87,7 @@ const kNotCsv = "That file isn't a Duitful CSV export.";
 class Restored {
   const Restored(this.from, {this.legacyCards = false});
 
-  /// "csv" (later "icloud" and "drive").
+  /// "csv", "icloud" or "drive".
   final String from;
 
   /// The CSV predates the card columns: its card spends count as cash.
@@ -307,6 +307,32 @@ class VaultController extends ChangeNotifier {
       return false;
     }
     restored = Restored('csv', legacyCards: imported.legacyCards);
+    notifyListeners();
+    return true;
+  }
+
+  /// The start screen's "Restore from backup" (handleRestoreFromDrive): a
+  /// backup made without a passcode opens with the open code, else with
+  /// [passcode], the one used on the other phone, which this vault keeps.
+  /// False when the code doesn't open it.
+  Future<bool> restoreBackup(
+    VaultRecord rec,
+    String from, {
+    String? passcode,
+  }) async {
+    final code = passcode ?? kOpenPasscode;
+    Object? plain;
+    try {
+      plain = await (await _derive(code, rec.salt)).decrypt(rec);
+    } catch (_) {
+      return false;
+    }
+    final next = DuitfulState.coerce(plain, now: _clock());
+    // Someone bringing data back never sees the tour.
+    next.raw['guideSeen'] = true;
+    final open = code == kOpenPasscode;
+    if (!await setup(code, code, open: open, initial: next)) return false;
+    restored = Restored(from);
     notifyListeners();
     return true;
   }
