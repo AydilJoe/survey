@@ -31,6 +31,81 @@ import VisionKit
     icloud = DuitfulICloud(messenger: engineBridge.applicationRegistrar.messenger())
     // Receipt scan: Vision text reading and the document camera.
     kit = DuitfulKit(messenger: engineBridge.applicationRegistrar.messenger())
+    // Share / Open in: statement PDFs and photos (DuitfulSharedIn below).
+    DuitfulSharedIn.shared.attach(messenger: engineBridge.applicationRegistrar.messenger())
+  }
+}
+
+/// Share / Open in Duitful (the Capacitor app's readSharedFile): iOS copies a
+/// PDF or photo from Mail, Files or a bank app into the app's Inbox and opens
+/// Duitful with its file URL (SceneDelegate). Each one is moved straight into
+/// tmp/shared (nothing left in Documents/Inbox) and kept until the app is
+/// unlocked and asks. Channel `duitful/share`: `take` → [{path, mime, name}],
+/// once; `shared` (to Dart) when something new arrives while open. Only
+/// files inside the app's own container, PDFs and images, at most 12, each at
+/// most 25 MB.
+final class DuitfulSharedIn {
+  static let shared = DuitfulSharedIn()
+  private var channel: FlutterMethodChannel?
+  private var kept: [[String: String]] = []
+  private let maxFiles = 12
+  private let maxBytes = 25 * 1024 * 1024
+
+  func attach(messenger: FlutterBinaryMessenger) {
+    let ch = FlutterMethodChannel(name: "duitful/share", binaryMessenger: messenger)
+    ch.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else { return result(FlutterMethodNotImplemented) }
+      switch call.method {
+      case "take":
+        let out = self.kept
+        self.kept = []
+        result(out)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    channel = ch
+  }
+
+  /// File URLs from an open; true when any was kept.
+  @discardableResult
+  func keep(_ urls: [URL]) -> Bool {
+    let fm = FileManager.default
+    let home = URL(fileURLWithPath: NSHomeDirectory()).standardizedFileURL.resolvingSymlinksInPath().path
+    let dir = fm.temporaryDirectory.appendingPathComponent("shared", isDirectory: true)
+    try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+    var got: [[String: String]] = []
+    for url in urls where url.isFileURL {
+      let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+      guard path.hasPrefix(home + "/") else { continue }
+      let ext = url.pathExtension.lowercased()
+      let mime: String
+      switch ext {
+      case "pdf": mime = "application/pdf"
+      case "jpg", "jpeg": mime = "image/jpeg"
+      case "png": mime = "image/png"
+      case "heic", "heif": mime = "image/heic"
+      case "webp": mime = "image/webp"
+      default: try? fm.removeItem(at: url); continue
+      }
+      let size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.intValue ?? 0
+      guard size > 0, size <= maxBytes, got.count < maxFiles else {
+        try? fm.removeItem(at: url)
+        continue
+      }
+      let dest = dir.appendingPathComponent("in-\(UUID().uuidString).\(ext)")
+      do {
+        try fm.moveItem(at: url, to: dest)
+      } catch {
+        guard (try? fm.copyItem(at: url, to: dest)) != nil else { continue }
+        try? fm.removeItem(at: url)
+      }
+      got.append(["path": dest.path, "mime": mime, "name": url.lastPathComponent])
+    }
+    guard !got.isEmpty else { return false }
+    kept = got
+    channel?.invokeMethod("shared", arguments: nil)
+    return true
   }
 }
 

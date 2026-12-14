@@ -9,6 +9,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var legacy: LegacyMove? = null
     private var kit: DuitfulKit? = null
     private var capture: NotificationListenerPlugin? = null
+    private var shared: SharedIn? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -19,6 +20,13 @@ class MainActivity : FlutterFragmentActivity() {
         // Bank alerts and the quick-add notification (plugins/*.java, the
         // same classes as the Capacitor app so notification access carries over).
         capture = NotificationListenerPlugin(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Share / Open with: statement PDFs and photos (SharedIn.kt).
+        shared = SharedIn(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        shared?.onNewIntent(intent)
     }
 
     @Deprecated("The document scanner answers through startIntentSenderForResult.")
@@ -44,6 +52,8 @@ class MainActivity : FlutterFragmentActivity() {
         kit = null
         capture?.dispose()
         capture = null
+        shared?.dispose()
+        shared = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

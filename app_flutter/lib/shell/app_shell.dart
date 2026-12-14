@@ -20,7 +20,7 @@ import '../split/split_links.dart';
 import '../split/rs_home_card.dart';
 
 import '../scan/receipt_scan.dart' show startReceiptScan;
-import '../statement/statement_sheet.dart' show openStatementImport;
+import '../statement/statement_sheet.dart' show openStatementImport, StmtPicked;
 import '../statement/stmt_nudge_card.dart';
 import '../capture/capture_channel.dart';
 import '../capture/capture_drain.dart';
@@ -32,6 +32,7 @@ import 'dart:async';
 import '../haptics.dart';
 import '../kira/kira_greet.dart' show KiraGreetCard;
 import '../kira/kira_moments.dart';
+import '../share/shared_in.dart';
 import '../kira/kira_seasons.dart' show kiraSeasonFor, kiraIso;
 import '../data/streak.dart';
 import '../home/streak_sheet.dart' show showStreakSheet;
@@ -156,6 +157,7 @@ class _AppShellState extends State<AppShell> {
       if (mounted) SplitLinks.instance.attach(_onLink);
       if (mounted) _captureStart();
       if (mounted) _welcome2Maybe();
+      if (mounted) _sharedStart();
     });
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
@@ -206,6 +208,7 @@ class _AppShellState extends State<AppShell> {
     _nudges?.cancel();
     _life?.dispose();
     SplitLinks.instance.detach(_onLink);
+    sharedInSource.onShared = null;
     super.dispose();
   }
 
@@ -652,6 +655,88 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  bool _sharedBusy = false;
+
+  void _sharedStart() {
+    sharedInSource.onShared = () {
+      if (mounted) _drainShared();
+    };
+    _drainShared();
+  }
+
+  /// Share / Open with Duitful (drainSharedFiles): only with the vault open
+  /// and the first-run setup done.
+  Future<void> _drainShared() async {
+    if (_sharedBusy || setupShouldResume(widget.state.raw)) return;
+    _sharedBusy = true;
+    try {
+      final files = await sharedInSource.take();
+      if (!mounted || files.isEmpty) return;
+      try {
+        await _handleShared(files);
+      } finally {
+        sharedForget(files);
+      }
+    } finally {
+      _sharedBusy = false;
+    }
+  }
+
+  /// handleSharedFiles: a PDF opens the statement import; photos ask.
+  Future<void> _handleShared(List<SharedFile> files) async {
+    // Whatever sheet was open gives way, as the web closes its dialogs.
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    switch (sharedRoute(files)) {
+      case SharedRoute.none:
+        _say(tr('Duitful opens PDFs and photos only.'));
+      case SharedRoute.statement:
+        await _importShared([
+          for (final f in files)
+            if (sharedIsPdf(f) || sharedIsImage(f))
+              (path: f.path, pdf: sharedIsPdf(f)),
+        ]);
+      case SharedRoute.ask:
+        final photos = [
+          for (final f in files)
+            if (sharedIsImage(f)) f.path,
+        ];
+        final pick = await showSharedInSheet(context, photos.length);
+        if (!mounted || pick == null) return;
+        if (pick == SharedPick.statement) {
+          await _importShared([for (final p in photos) (path: p, pdf: false)]);
+          return;
+        }
+        // Receipts one at a time; closing one stops the rest.
+        for (final p in photos) {
+          final added = await startReceiptScan(
+            context,
+            state: widget.state,
+            now: () => _now,
+            save: () => widget.onChanged?.call(),
+            receipts: widget.vault?.receipts,
+            photoPath: p,
+          );
+          if (!mounted || added == null) return;
+          Haptics.light();
+          _changed();
+          _sayHop(added.saved.toast);
+        }
+    }
+  }
+
+  Future<void> _importShared(List<StmtPicked> files) async {
+    final toast = await openStatementImport(
+      context,
+      state: widget.state,
+      now: () => _now,
+      save: () => widget.onChanged?.call(),
+      initial: files,
+    );
+    if (!mounted || toast == null) return;
+    _changed();
+    _say(toast);
+  }
+
   /// Import bank statement (app/statement.js openStatementImport).
   Future<void> _importStatement({String walletId = ''}) async {
     final toast = await openStatementImport(
@@ -1002,6 +1087,10 @@ class _AppShellState extends State<AppShell> {
           _debtSeen = debtBalances(raw);
           _goalSeen = goalsReachedMap(raw);
           _changed();
+          // Files shared while the setup was open come after it.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _drainShared();
+          });
         },
       ),
     );

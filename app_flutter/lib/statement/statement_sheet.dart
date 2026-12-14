@@ -85,6 +85,7 @@ Future<String?> openStatementImport(
   required void Function() save,
   String walletId = '',
   PhoneKit? kit,
+  List<StmtPicked> initial = const [],
 }) => showDuitfulSheet<String>(
   context,
   (_) => StatementSheet(
@@ -93,6 +94,7 @@ Future<String?> openStatementImport(
     save: save,
     walletId: walletId,
     kit: kit ?? phoneKit,
+    initial: initial,
   ),
 );
 
@@ -104,6 +106,7 @@ class StatementSheet extends StatefulWidget {
     required this.save,
     required this.walletId,
     required this.kit,
+    this.initial = const [],
   });
 
   final DuitfulState state;
@@ -111,6 +114,9 @@ class StatementSheet extends StatefulWidget {
   final void Function() save;
   final String walletId;
   final PhoneKit kit;
+
+  /// Files shared to Duitful: read at once, as if just picked.
+  final List<StmtPicked> initial;
 
   @override
   State<StatementSheet> createState() => _StatementSheetState();
@@ -145,6 +151,11 @@ class _StatementSheetState extends State<StatementSheet> {
     _fixed =
         widget.walletId.isNotEmpty && walletById(_st, widget.walletId) != null;
     if (_fixed) _wallet = widget.walletId;
+    if (widget.initial.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(widget.initial);
+      });
+    }
   }
 
   @override
@@ -163,6 +174,10 @@ class _StatementSheetState extends State<StatementSheet> {
   Future<void> _choose() async {
     final files = await stmtFilePicker();
     if (!mounted || files.isEmpty) return;
+    return _open(files);
+  }
+
+  Future<void> _open(List<StmtPicked> files) async {
     final pdfs = [
       for (final f in files)
         if (f.pdf) f.path,

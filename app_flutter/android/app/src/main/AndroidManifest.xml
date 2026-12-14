@@ -43,6 +43,25 @@
                 <data android:scheme="https" android:host="duitful.app" android:pathPrefix="/split" />
                 <data android:scheme="https" android:host="www.duitful.app" android:pathPrefix="/split" />
             </intent-filter>
+            <!-- Share / Open with: a statement PDF or photos (SharedIn.kt; the
+                 same filters as the Capacitor app's SHARE_FILTERS). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
             <!-- app_links handles the link, not Flutter's router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>

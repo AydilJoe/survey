@@ -55,6 +55,7 @@ Future<ScanAdded?> startReceiptScan(
   PhoneKit? kit,
   PhotoPicker? pick,
   ReceiptVault? receipts,
+  String? photoPath,
 }) async {
   String? photo;
   final out = await _scan(
@@ -65,6 +66,7 @@ Future<ScanAdded?> startReceiptScan(
     kit: kit,
     pick: pick,
     onPhoto: (p) => photo = p,
+    given: photoPath,
   );
   if (out is! ScanAdded) return null;
   if (photo != null && receipts != null) {
@@ -111,6 +113,7 @@ Future<ScanSheetResult?> _scan(
   PhotoPicker? pick,
   bool forSplit = false,
   void Function(String path)? onPhoto,
+  String? given,
 }) async {
   kit ??= phoneKit;
   pick ??= photoPicker;
@@ -121,18 +124,22 @@ Future<ScanSheetResult?> _scan(
       await openPaywall(context, PaywallFeature.ocr);
       if (!context.mounted || !canOcr(raw, now())) return null;
     }
-    String? path;
-    switch (await kit.scanDocument(pages: 1)) {
-      case ScanPages(:final paths):
-        path = paths.first;
-      case ScanCancelled():
-        return null;
-      case ScanUnavailable():
-        try {
-          path = await pick();
-        } catch (_) {
-          path = null;
-        }
+    // A photo shared to Duitful is read first; a retake uses the scanner.
+    String? path = given;
+    given = null;
+    if (path == null) {
+      switch (await kit.scanDocument(pages: 1)) {
+        case ScanPages(:final paths):
+          path = paths.first;
+        case ScanCancelled():
+          return null;
+        case ScanUnavailable():
+          try {
+            path = await pick();
+          } catch (_) {
+            path = null;
+          }
+      }
     }
     if (path == null || !context.mounted) return null;
     trackOcrUsage(raw, now());
