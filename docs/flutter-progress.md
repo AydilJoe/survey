@@ -16,6 +16,7 @@ motion, screen by screen), before the last parts. Plan:
 
 TestFlight 1.112.0 (Split bills core + encrypted relay) went out at 77 %.
 TestFlight 1.114.0 (Split bills complete) went out at 81 %.
+TestFlight 1.116.0 (everything but the iPhone widget, for the move-over test on real phones) went out at 96 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
