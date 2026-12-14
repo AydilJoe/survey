@@ -52,6 +52,7 @@ enum SearchTarget {
   retirement,
   zakat,
   tax,
+  statement,
 }
 
 /// SEARCH_FEATURES, in the web's order.
@@ -136,6 +137,7 @@ List<SearchFeature> get kSearchFeatures => [
     tr('Import bank statement'),
     tr('All entries'),
     'import bank statement pdf scan photo card account import penyata bank imbas foto kad akaun 对账单 导入',
+    SearchTarget.statement,
   ),
   SearchFeature(
     tr('Import income from CSV'),

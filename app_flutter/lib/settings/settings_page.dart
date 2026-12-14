@@ -38,6 +38,7 @@ import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'passcode_sheet.dart';
 import '../i18n.dart';
+import '../statement/statement_sheet.dart' show openStatementImport;
 
 /// Hands a finished export to the phone (the share sheet: Files, Drive,
 /// mail …). Tests put their own in its place.
@@ -152,6 +153,18 @@ class _SettingsPageState extends State<SettingsPage> {
   void dispose() {
     _daysCtl.dispose();
     super.dispose();
+  }
+
+  Future<void> _importStatement() async {
+    final toast = await openStatementImport(
+      context,
+      state: _v.state,
+      now: () => widget.now,
+      save: () => _v.save(),
+    );
+    if (!mounted || toast == null) return;
+    widget.onChanged?.call();
+    _say(toast);
   }
 
   void _say(String text) {
@@ -423,6 +436,27 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                ],
+              ),
+            ),
+            LedgerCard(
+              key: const Key('settings-statements'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CardHead(title: tr('Bank statements'), glyph: Glyph.docs),
+                  hint(
+                    tr(
+                      'A PDF from your bank, a scan or photos of the pages. Read on your phone, checked, then imported.',
+                    ),
+                  ),
+                  row([
+                    DuitfulButton(
+                      key: const Key('btn-stmt-import'),
+                      label: tr('Import bank statement'),
+                      onPressed: _importStatement,
+                    ),
+                  ]),
                 ],
               ),
             ),

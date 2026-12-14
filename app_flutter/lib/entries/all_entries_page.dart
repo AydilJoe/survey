@@ -23,6 +23,7 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'entry_edit_sheet.dart';
+import '../statement/statement_sheet.dart' show openStatementImport;
 import '../widgets/tab_bits.dart';
 import '../i18n.dart';
 
@@ -227,8 +228,29 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        DuitfulButton(
+          key: const Key('entries-stmt-import'),
+          label: tr('Import bank statement'),
+          look: ButtonLook.ghost,
+          onPressed: _importStatement,
+        ),
       ],
     );
+  }
+
+  /// #btn-stmt-import-daily: the new rows land in this list.
+  Future<void> _importStatement() async {
+    final toast = await openStatementImport(
+      context,
+      state: widget.state,
+      now: () => widget.now,
+      save: widget.onChanged,
+    );
+    if (!mounted || toast == null) return;
+    widget.onChanged();
+    setState(() {});
+    _say(toast);
   }
 
   Widget _filterBox(DuitfulColors c) => TextField(

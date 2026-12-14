@@ -8,6 +8,8 @@ import '../split/split_links.dart';
 import '../split/rs_home_card.dart';
 
 import '../scan/receipt_scan.dart' show startReceiptScan;
+import '../statement/statement_sheet.dart' show openStatementImport;
+import '../statement/stmt_nudge_card.dart';
 import '../capture/capture_channel.dart';
 import '../capture/capture_drain.dart';
 import '../capture/capture_intro_card.dart';
@@ -461,6 +463,7 @@ class _AppShellState extends State<AppShell> {
           _say(saved.toast);
         }
       case HubPick.statement:
+        await _importStatement();
       case HubPick.ea:
       case HubPick.loan:
         _say(tr('Reading documents comes next.'));
@@ -548,8 +551,22 @@ class _AppShellState extends State<AppShell> {
       case 'open_tax':
         await _openTax();
       case 'open_statement':
-        _say(tr('Reading documents comes next.'));
+        await _importStatement();
     }
+  }
+
+  /// Import bank statement (app/statement.js openStatementImport).
+  Future<void> _importStatement({String walletId = ''}) async {
+    final toast = await openStatementImport(
+      context,
+      state: widget.state,
+      now: () => _now,
+      save: () => widget.onChanged?.call(),
+      walletId: walletId,
+    );
+    if (!mounted || toast == null) return;
+    _changed();
+    _say(toast);
   }
 
   /// Scan receipt: the scanner, the phone's reader, the confirm sheet.
@@ -715,6 +732,8 @@ class _AppShellState extends State<AppShell> {
         await _openAllEntries();
       case SearchTarget.reports:
         await _openReports();
+      case SearchTarget.statement:
+        await _importStatement();
       case SearchTarget.tax:
         await _openTax();
       case SearchTarget.upcoming:
@@ -771,6 +790,12 @@ class _AppShellState extends State<AppShell> {
                 now: now,
                 onChanged: _changed,
                 say: _say,
+              ),
+              StmtNudgeCard(
+                state: widget.state,
+                now: now,
+                onChanged: _changed,
+                onImport: _importStatement,
               ),
               if (widget.vault?.reminders case final r?)
                 ReminderAskCard(

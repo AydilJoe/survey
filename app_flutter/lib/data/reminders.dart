@@ -5,6 +5,7 @@
 library;
 
 import '../tax/tax_vault.dart' show taxNativeReminders;
+import '../statement/statement_match.dart' show statementNativeReminders;
 import '../tax/tax_view.dart' show taxRulesFor, taxRegionOf;
 
 import 'package:duitful/i18n.dart';
@@ -121,6 +122,12 @@ List<Reminder> buildReminders(DuitfulState s, {DateTime? now}) {
   final book = SplitBook(s, now: at);
   splitNativeReminders(book).forEach(once);
   RsBook(book).reminders().forEach(once);
+  // "Your statement should be out": one-off, a month after the last import.
+  try {
+    for (final n in statementNativeReminders(s.raw, at)) {
+      once((title: n.title, body: n.body, at: n.at));
+    }
+  } catch (_) {}
   // Tax check-ins (November, and before e-Filing opens), one-off.
   try {
     final rules = taxRulesFor(s.raw, region: taxRegionOf(s.currency));

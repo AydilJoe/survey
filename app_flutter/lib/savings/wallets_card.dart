@@ -6,10 +6,11 @@
 // Better than the web: a move or balance date can't be after today; an
 // adjustment with nothing typed says so; Archive and the ✕ on a move have
 // Undo; the detail sheet says when older movements aren't listed.
-// "Import statement" comes with statement import; the bank-alert link is
+// "Import statement" opens statement import into that wallet; the bank-alert link is
 // kept but not shown until bank alerts are read (Android).
 import '../pro/paywall_sheet.dart' show GateNote;
 import '../pro/pro.dart' show PaywallFeature;
+import '../statement/statement_sheet.dart' show openStatementImport;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,7 +50,7 @@ class WalletsCard extends StatefulWidget {
   State<WalletsCard> createState() => _WalletsCardState();
 }
 
-enum _Next { move, adjust, edit }
+enum _Next { move, adjust, import, edit }
 
 class _WalletsCardState extends State<WalletsCard> {
   bool _showArchived = false;
@@ -95,6 +96,20 @@ class _WalletsCardState extends State<WalletsCard> {
     if (toast.isNotEmpty) widget.say(toast);
   }
 
+  /// Import statement (walletImportStatement): straight into [id] when given.
+  Future<void> _import(String id) async {
+    final toast = await openStatementImport(
+      context,
+      state: widget.state,
+      now: () => widget.now,
+      save: widget.onChanged,
+      walletId: id,
+    );
+    if (toast == null) return;
+    widget.onChanged();
+    widget.say(toast);
+  }
+
   /// The detail sheet; what it asks for opens next, then it comes back.
   Future<void> _open(String id) async {
     while (true) {
@@ -115,6 +130,9 @@ class _WalletsCardState extends State<WalletsCard> {
           await _move(id);
         case _Next.adjust:
           await _adjust(id);
+        case _Next.import:
+          await _import(id);
+          return;
         case _Next.edit:
           // Archived: back to the card, where its Undo can be reached.
           if (await _edit(id)) return;
@@ -194,6 +212,13 @@ class _WalletsCardState extends State<WalletsCard> {
                     label: tr('Move money'),
                     look: ButtonLook.ghost,
                     onPressed: () => _move(''),
+                  ),
+                  const SizedBox(width: 8),
+                  DuitfulButton(
+                    key: const Key('wallet-import'),
+                    label: tr('Import statement'),
+                    look: ButtonLook.ghost,
+                    onPressed: () => _import(''),
                   ),
                 ],
               ),
@@ -349,6 +374,12 @@ class _WalletDetailSheetState extends State<WalletDetailSheet> {
                 label: tr('Adjust to actual'),
                 look: ButtonLook.ghost,
                 onPressed: () => Navigator.of(context).pop(_Next.adjust),
+              ),
+              DuitfulButton(
+                key: const Key('wallet-detail-import'),
+                label: tr('Import statement'),
+                look: ButtonLook.ghost,
+                onPressed: () => Navigator.of(context).pop(_Next.import),
               ),
             ],
           ),

@@ -247,6 +247,9 @@ class StmtItem {
   /// Set when the person changed the category / payee (AI never overwrites).
   bool userCat = false;
   bool userPayee = false;
+  bool userOn = false;
+  bool userKind = false;
+  bool userTarget = false;
 
   /// Filled by the phone's AI.
   bool ai = false;
@@ -996,4 +999,112 @@ List<({DateTime at, String title, String body})> statementNativeReminders(
     bank: parsed.bank.isNotEmpty ? parsed.bank : (meta?.bank ?? ''),
     score: s[0].score,
   );
+}
+
+/// After the review is worked out again (a subscription became a bill),
+/// what the person changed carries over to the same row.
+void stmtCarryEdits(List<StmtItem> prev, List<StmtItem> next) {
+  final used = <StmtItem>{};
+  for (final old in prev) {
+    if (!(old.userPayee ||
+        old.userCat ||
+        old.userOn ||
+        old.userKind ||
+        old.userTarget)) {
+      continue;
+    }
+    final hit = next
+        .where(
+          (n) =>
+              !used.contains(n) &&
+              n.date == old.date &&
+              n.row.dir == old.row.dir &&
+              (n.amount - old.amount).abs() < 0.005,
+        )
+        .firstOrNull;
+    if (hit == null) continue;
+    used.add(hit);
+    if (old.userPayee) {
+      hit.payee = old.payee;
+      hit.userPayee = true;
+    }
+    if (old.userCat) {
+      hit.category = old.category;
+      hit.userCat = true;
+    }
+    if (old.userKind) {
+      hit.kind = old.kind;
+      hit.userKind = true;
+      if (hit.kind == 'move') hit.on = false;
+    }
+    if (old.userTarget) {
+      hit.debtId = old.debtId;
+      hit.billId = old.billId;
+      hit.billName = old.billName;
+      hit.billPlanned = old.billPlanned;
+      hit.userTarget = true;
+    }
+    if (old.userOn) {
+      hit.on = hit.kind == 'move' ? false : old.on;
+      hit.userOn = true;
+    }
+  }
+}
+
+/// "Add as Monthly bill": a repeating bill in the month of the latest
+/// charge, due that day.
+void stmtSubAddBill(Json st, StmtSub sub, String id) {
+  final list = (st['expenses'] ??= <dynamic>[]) as List;
+  list.add({
+    'id': id,
+    'name': sub.name,
+    'amount': sub.amount,
+    'month': sub.date.substring(0, 7),
+    'day': sub.day,
+    'repeatNext': true,
+  });
+}
+
+/// "Not a bill": remembered on this device's vault, never in the CSV.
+void stmtSubTurnOff(Json st, StmtSub sub) {
+  st['stmtSubsOff'] = coerceStmtSubsOff([
+    ...(st['stmtSubsOff'] is List ? st['stmtSubsOff'] as List : const []),
+    sub.key,
+  ]);
+}
+
+/* ---------- the free limit (pro.js) ---------- */
+
+const kFreeStatementImportsMonthly = 1;
+
+String _monthNow(DateTime now) =>
+    '${now.year}-${'${now.month}'.padLeft(2, '0')}';
+
+int statementImportsUsed(Json st, DateTime now) {
+  final u = st['statementUsage'];
+  if (u is! Map || u['month'] != _monthNow(now)) return 0;
+  final n = jsNumber(u['imports']);
+  return n.isFinite ? n.toInt() : 0;
+}
+
+bool canImportStatement(Json st, DateTime now, {required bool pro}) =>
+    pro || statementImportsUsed(st, now) < kFreeStatementImportsMonthly;
+
+/// Counted only once rows are booked: a cancelled import is free.
+void trackStatementImport(Json st, DateTime now, {required bool pro}) {
+  if (pro) return;
+  st['statementUsage'] = {
+    'month': _monthNow(now),
+    'imports': statementImportsUsed(st, now) + 1,
+  };
+}
+
+/// freeCountText("statements"), null with Pro.
+String? statementFreeCount(Json st, DateTime now, {required bool pro}) {
+  if (pro) return null;
+  final left = kFreeStatementImportsMonthly - statementImportsUsed(st, now);
+  return tr('{n} free statement import a month · {left} left', {
+    'n': kFreeStatementImportsMonthly,
+    'left': left < 0 ? 0 : left,
+  });
 }
