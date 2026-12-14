@@ -1850,24 +1850,38 @@ struct DuitfulAppShortcuts: AppShortcutsProvider {
 /// mutes it. While Talk to Kira is listening nothing plays, so the mic's
 /// session is never touched.
 enum DuitfulSound {
+  /// Players are made and started here, never on the main thread: on iOS
+  /// Flutter's UI runs on the main thread, and making a player or switching
+  /// the audio session there dropped frames mid-animation (1.120.0).
+  private static let queue = DispatchQueue(label: "app.duitful.sound", qos: .userInteractive)
   private static var playing: [AVAudioPlayer] = []
+  private static var ready = false
 
-  /// True from speechStart until the listen finishes.
-  static var micBusy = false
+  /// True from speechStart until the listen finishes (read on any thread).
+  static var micBusy: Bool {
+    get { lock.lock(); defer { lock.unlock() }; return busy }
+    set { lock.lock(); busy = newValue; lock.unlock() }
+  }
+  private static var busy = false
+  private static let lock = NSLock()
 
   static func play(_ data: Data) {
     if micBusy { return }
-    let session = AVAudioSession.sharedInstance()
-    if session.category != .ambient {
-      try? session.setCategory(.ambient, options: [.mixWithOthers])
-      try? session.setActive(true, options: [])
-    }
-    guard let player = try? AVAudioPlayer(data: data) else { return }
-    playing.append(player)
-    player.play()
-    let ms = Int(player.duration * 1000) + 200
-    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(ms)) {
-      playing.removeAll { $0 === player }
+    queue.async {
+      if micBusy { return }
+      let session = AVAudioSession.sharedInstance()
+      if !ready || session.category != .ambient {
+        try? session.setCategory(.ambient, options: [.mixWithOthers])
+        try? session.setActive(true, options: [])
+        ready = true
+      }
+      guard let player = try? AVAudioPlayer(data: data) else { return }
+      playing.append(player)
+      player.play()
+      let ms = Int(player.duration * 1000) + 200
+      queue.asyncAfter(deadline: .now() + .milliseconds(ms)) {
+        playing.removeAll { $0 === player }
+      }
     }
   }
 }

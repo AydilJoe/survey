@@ -233,7 +233,10 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
   bool _listening = false;
   String _status = '';
   bool _statusWarn = false;
-  double _level = 0;
+
+  /// The mic level (0..1): only the waves, the mic and the hold layer
+  /// follow it, so the whole stage doesn't rebuild ~40 times a second.
+  final _level = ValueNotifier<double>(0);
 
   /// The phone sent a level this listen (else the waves move calmly).
   bool _hasLevel = false;
@@ -346,6 +349,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
     _settle?.cancel();
     _input.dispose();
     _focus.dispose();
+    _level.dispose();
     super.dispose();
   }
 
@@ -373,12 +377,9 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
           if (mounted) setState(() => _fill(t));
         },
         onLevel: (l) {
-          if (mounted) {
-            setState(() {
-              _level = l;
-              _hasLevel = true;
-            });
-          }
+          if (!mounted) return;
+          _level.value = l;
+          if (!_hasLevel) setState(() => _hasLevel = true);
         },
       );
     } on SpeechDenied {
@@ -406,7 +407,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
     setState(() {
       _listening = false;
       _status = '';
-      _level = 0;
+      _level.value = 0;
       if (heard.isNotEmpty) _fill(heard);
     });
     done.complete();
@@ -863,12 +864,23 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
     final centre = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        VoiceFigure(
-          kira: paid,
-          listening: _listening,
-          level: _level,
-          small: asking || _items.length > 1,
-        ),
+        if (MediaQuery.disableAnimationsOf(context))
+          ValueListenableBuilder<double>(
+            valueListenable: _level,
+            builder: (_, l, _) => VoiceFigure(
+              kira: paid,
+              listening: _listening,
+              level: l,
+              small: asking || _items.length > 1,
+            ),
+          )
+        else
+          VoiceFigure(
+            kira: paid,
+            listening: _listening,
+            level: 0,
+            small: asking || _items.length > 1,
+          ),
         if (!MediaQuery.disableAnimationsOf(context))
           VoiceWaves(
             listening: _listening,
@@ -1076,15 +1088,19 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
           child: Pressable(
             key: const Key('voice-mic-btn'),
             onTap: _startListening,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 90),
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _listening
-                    ? DuitfulColors.tint(c.primary, 0.14 + _level * 0.3)
-                    : null,
+            child: ValueListenableBuilder<double>(
+              valueListenable: _level,
+              builder: (_, level, child) => AnimatedContainer(
+                duration: const Duration(milliseconds: 90),
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _listening
+                      ? DuitfulColors.tint(c.primary, 0.14 + level * 0.3)
+                      : null,
+                ),
+                child: child,
               ),
               child: Center(
                 child: GlyphIcon(

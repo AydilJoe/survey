@@ -6,6 +6,7 @@ import android.media.AudioTrack
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import java.util.concurrent.Executors
 
 /**
  * Plays one short 16-bit mono PCM WAV (the bubble's bloop, blips and pop,
@@ -16,8 +17,15 @@ import android.os.Looper
 object DuitfulSound {
     private val main = Handler(Looper.getMainLooper())
 
+    /** Built and started off the main thread, which Flutter's UI shares. */
+    private val worker = Executors.newSingleThreadExecutor()
+
     fun play(wav: ByteArray?) {
         if (wav == null || wav.size <= 44 || Build.VERSION.SDK_INT < 23) return
+        worker.execute { playNow(wav) }
+    }
+
+    private fun playNow(wav: ByteArray) {
         try {
             val rate = (wav[24].toInt() and 0xff) or ((wav[25].toInt() and 0xff) shl 8) or
                 ((wav[26].toInt() and 0xff) shl 16) or ((wav[27].toInt() and 0xff) shl 24)

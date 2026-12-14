@@ -19,6 +19,7 @@ TestFlight 1.114.0 (Split bills complete) went out at 81 %.
 TestFlight 1.116.0 (everything but the iPhone widget, for the move-over test on real phones) went out at 96 %.
 TestFlight 1.118.0 (with the iPhone widget) went out at 100 %.
 TestFlight 1.120.0 (hold to talk: bubbling pop, blurred Kira stage, Slide to Save) went out at 100 %.
+TestFlight 1.122.0 (smoother hold to talk at 120 Hz: sounds off the main thread, the mic level no longer rebuilds the stage, time-based waves) went out at 100 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash

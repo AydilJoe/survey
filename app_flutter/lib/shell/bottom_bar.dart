@@ -771,67 +771,76 @@ class _PopDropletsState extends State<PopDroplets>
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _t,
-        builder: (context, _) {
-          final ring = (_t.value / 0.52).clamp(0.0, 1.0);
-          final fly = const Cubic(0.16, 1, 0.3, 1).transform(_t.value);
-          return Stack(
-            children: [
-              Positioned(
-                left: widget.at.dx - 32,
-                top: widget.at.dy - 32,
-                child: Opacity(
-                  opacity: (1 - ring).clamp(0.0, 1.0),
-                  child: Transform.scale(
-                    scale: 1.36 + ring * 0.8,
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: DuitfulColors.tint(c.brand, 0.65),
-                          width: 2.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              for (final to in _to)
-                Positioned(
-                  left: widget.at.dx - 5 + to.dx * fly,
-                  top: widget.at.dy - 5 + to.dy * fly,
-                  child: Opacity(
-                    opacity: 0.95 * (1 - fly),
-                    child: Transform.scale(
-                      scale: 1 - 0.85 * fly,
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            center: const Alignment(-0.4, -0.4),
-                            colors: [
-                              DuitfulColors.mix(
-                                c.brand,
-                                0.35,
-                                const Color(0xFFFFFFFF),
-                              ),
-                              c.brand,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
+        builder: (context, _) => CustomPaint(
+          size: Size.infinite,
+          painter: _DropletsPainter(
+            t: _t.value,
+            at: widget.at,
+            to: _to,
+            brand: c.brand,
+          ),
+        ),
       ),
     );
   }
+}
+
+/// The ring and the droplets in one paint: fading each with its own
+/// Opacity layer cost frames at 120 Hz.
+class _DropletsPainter extends CustomPainter {
+  _DropletsPainter({
+    required this.t,
+    required this.at,
+    required this.to,
+    required this.brand,
+  });
+
+  final double t;
+  final Offset at;
+  final List<Offset> to;
+  final Color brand;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ring = (t / 0.52).clamp(0.0, 1.0);
+    final fly = const Cubic(0.16, 1, 0.3, 1).transform(t);
+    final ringA = (1 - ring).clamp(0.0, 1.0);
+    if (ringA > 0) {
+      canvas.drawCircle(
+        at,
+        32 * (1.36 + ring * 0.8),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5 * (1.36 + ring * 0.8)
+          ..color = DuitfulColors.tint(
+            brand,
+            0.65,
+          ).withValues(alpha: DuitfulColors.tint(brand, 0.65).a * ringA),
+      );
+    }
+    final a = 0.95 * (1 - fly);
+    if (a <= 0) return;
+    final r = 5 * (1 - 0.85 * fly);
+    final light = DuitfulColors.mix(brand, 0.35, const Color(0xFFFFFFFF));
+    for (final d in to) {
+      final c = at + d * fly;
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.4, -0.4),
+            colors: [
+              light.withValues(alpha: light.a * a),
+              brand.withValues(alpha: brand.a * a),
+            ],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DropletsPainter old) => old.t != t;
 }
 
 /// The pill above the bubble (.bubble-hold-hint): a mic and a few words.

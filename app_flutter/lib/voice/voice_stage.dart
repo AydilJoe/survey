@@ -8,6 +8,8 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../haptics.dart';
@@ -75,7 +77,7 @@ class VoiceWaves extends StatefulWidget {
   });
 
   final bool listening;
-  final double level;
+  final ValueListenable<double> level;
   final bool hasLevel;
   final double height;
 
@@ -108,6 +110,7 @@ class _VoiceWavesState extends State<VoiceWaves>
     final run = widget.listening && !MediaQuery.disableAnimationsOf(context);
     if (run && !_tick.isAnimating) {
       _smooth = 0.12;
+      _last = Duration.zero;
       _tick.repeat();
     } else if (!run && _tick.isAnimating) {
       _tick.stop();
@@ -115,11 +118,23 @@ class _VoiceWavesState extends State<VoiceWaves>
     }
   }
 
+  Duration _last = Duration.zero;
+
+  /// Eases by elapsed time (tuned per 60 Hz frame), so ProMotion's 120 Hz
+  /// is as fast as 60 Hz, only smoother.
   void _step() {
+    final now = _tick.lastElapsedDuration ?? Duration.zero;
+    var f = (now - _last).inMicroseconds / 16667;
+    _last = now;
+    if (f <= 0) f = 1;
+    f = f.clamp(0.0, 4.0);
     final active = widget.hasLevel;
-    final target = active ? 0.18 + widget.level.clamp(0.0, 1.0) * 0.82 : 0.18;
-    _smooth += (target - _smooth) * (active ? 0.24 : 0.06);
-    _phase += active ? 0.095 + _smooth * 0.11 : 0.042;
+    final target = active
+        ? 0.18 + widget.level.value.clamp(0.0, 1.0) * 0.82
+        : 0.18;
+    final k = active ? 0.24 : 0.06;
+    _smooth += (target - _smooth) * (1 - math.pow(1 - k, f));
+    _phase += (active ? 0.095 + _smooth * 0.11 : 0.042) * f;
     setState(() {});
   }
 
@@ -139,11 +154,13 @@ class _VoiceWavesState extends State<VoiceWaves>
         key: const Key('voice-waves'),
         height: widget.height,
         width: double.infinity,
-        child: CustomPaint(
-          painter: _WavesPainter(
-            amp: _smooth,
-            phase: _phase,
-            colors: [c.brand, c.gain, c.accent3],
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _WavesPainter(
+              amp: _smooth,
+              phase: _phase,
+              colors: [c.brand, c.gain, c.accent3],
+            ),
           ),
         ),
       ),
@@ -288,7 +305,7 @@ class VoiceHoldLayer extends StatefulWidget {
 
   final VoiceHold hold;
   final bool armed;
-  final double level;
+  final ValueListenable<double> level;
 
   /// The first hold's "Slide to Save · Let go to check".
   final bool hint;
@@ -461,28 +478,33 @@ class _VoiceHoldLayerState extends State<VoiceHoldLayer>
               Positioned(
                 left: mic.dx - size / 2,
                 top: mic.dy - size / 2,
-                child: Transform.scale(
-                  scale: still ? 1 : 1 + widget.level.clamp(0.0, 1.0) * 0.14,
-                  child: Container(
-                    key: const Key('voice-hold-mic'),
-                    width: size,
-                    height: size,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: c.primary,
-                      boxShadow: [
-                        BoxShadow(
-                          color: DuitfulColors.tint(c.primary, 0.35),
-                          blurRadius: 10 + widget.level * 18,
-                          spreadRadius: widget.level * 6,
+                child: RepaintBoundary(
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: widget.level,
+                    builder: (context, level, _) => Transform.scale(
+                      scale: still ? 1 : 1 + level.clamp(0.0, 1.0) * 0.14,
+                      child: Container(
+                        key: const Key('voice-hold-mic'),
+                        width: size,
+                        height: size,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: c.primary,
+                          boxShadow: [
+                            BoxShadow(
+                              color: DuitfulColors.tint(c.primary, 0.35),
+                              blurRadius: 10 + level * 18,
+                              spreadRadius: level * 6,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: GlyphIcon(
-                        Glyph.mic,
-                        size: 26,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        child: Center(
+                          child: GlyphIcon(
+                            Glyph.mic,
+                            size: 26,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
                       ),
                     ),
                   ),

@@ -928,7 +928,9 @@ class _AppShellState extends State<AppShell> {
       slideHint = !v.slideHintShown;
       if (slideHint) v.markSlideHint();
       v.markHoldTalkDone();
-      setState(() => _nudge = null);
+      // Only when it shows: a rebuild of the whole tab on the pop frame
+      // costs a frame on the phone.
+      if (_nudge != null) setState(() => _nudge = null);
     }
     final out = await showVoiceSheet(
       context,
