@@ -76,6 +76,10 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     call.argument<Map<*, *>>("strings"),
                     result,
                 )
+                "syncWidget" -> {
+                    syncWidget(call.arguments as? Map<*, *>)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -107,6 +111,28 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                 activity.runOnUiThread { result.error("FAILED", e.message, null) }
             }
         }.start()
+    }
+
+    /**
+     * The home-screen widget's summary (syncWidget in DuitfulKitPlugin.java):
+     * words, the month ring, counts and bill names, never an amount. Sent to
+     * DuitfulWidgetProvider as an explicit in-app broadcast it keeps in memory.
+     */
+    private fun syncWidget(summary: Map<*, *>?) {
+        if (summary == null) return
+        val pkg = activity.packageName
+        val sync = Intent("$pkg.WIDGET_SYNC")
+        sync.setClassName(pkg, "$pkg.DuitfulWidgetProvider")
+        for ((k, v) in summary) {
+            val key = k as? String ?: continue
+            when (v) {
+                is Boolean -> sync.putExtra(key, v)
+                is Int -> sync.putExtra(key, v)
+                is Long -> sync.putExtra(key, v.toInt())
+                is String -> sync.putExtra(key, v)
+            }
+        }
+        activity.sendBroadcast(sync)
     }
 
     fun dispose() {

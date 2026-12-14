@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
+import 'package:flutter/services.dart';
 
 class SplitLinks {
   SplitLinks._();
@@ -22,6 +23,29 @@ class SplitLinks {
       _sub = (source ?? AppLinks().uriLinkStream).listen(add, onError: (_) {});
     } catch (_) {
       // No platform channel (tests, desktop): links simply never arrive.
+    }
+    if (source == null) _quickStart();
+  }
+
+  /// iPhone's quick actions and Siri / Shortcuts (DuitfulQuickLinks in
+  /// AppDelegate.swift) hand over duitful://action/ links on their own
+  /// channel: `take` once at launch, then `link` as they come.
+  static const _quick = MethodChannel('duitful/quick');
+  Future<void> _quickStart() async {
+    try {
+      _quick.setMethodCallHandler((call) async {
+        if (call.method == 'link') {
+          final u = Uri.tryParse('${call.arguments ?? ''}');
+          if (u != null) add(u);
+        }
+      });
+      final waiting = await _quick.invokeMethod<List<Object?>>('take');
+      for (final l in waiting ?? const []) {
+        final u = Uri.tryParse('$l');
+        if (u != null) add(u);
+      }
+    } on Object {
+      // Android and tests: the links come through app_links.
     }
   }
 

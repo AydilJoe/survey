@@ -99,8 +99,8 @@ class CaptureDrainer {
   }
 
   /// The quick-add notification's entries become cards (drainQuickAdd).
+  /// On iPhone (no bank alerts) it is the Siri / Shortcuts queue.
   Future<int> drainQuickAdd() async {
-    if (!kit.available) return 0;
     final items = await kit.drainQuickAdd();
     if (items.isEmpty) return 0;
     final book = captureBookFor(state, now);

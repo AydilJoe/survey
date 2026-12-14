@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 98 %**
+**Done: 99 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -61,7 +61,9 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Welcome to Duitful 2.0: once per device for a vault with data (someone moving over from the old app or restoring), never for a brand-new vault; three swipeable cards — Kira, tap or talk, everything else in ☰ — and on Free a fourth with what Pro and Kira AI+ add, the trial only on tap or AI+ with its price; Skip, the dots and Next → Got it |
 | ✅ | 1 | Open with Duitful: a statement PDF or photos shared from a bank app, Mail or Files (Android Share / Open with, iPhone Open in); the phone keeps a copy in the app's cache until the vault is open and the first-run setup is done, then a PDF opens the statement import already reading it and photos ask "What are these?" — receipts (one after another) or statement pages; read on the phone, the copies deleted once handled. The payment-screenshot and pay-later choices come with Kira AI+'s document readers |
 | ✅ | 1 | Background "I've paid": the open split bills (mailbox id and key, title, the people still owing) handed to the phone when they change and when Duitful goes to the background; Android checks every ~15 minutes with WorkManager, iPhone when iOS grants a background refresh, and both post "{who} says they paid {a}" in the app's language. The same native classes, storage, Keystore / Keychain items and task names as the Capacitor app, so a check it scheduled carries on after the update. Notifications asked for the first time a bill is worth watching; Settings → "Notify me when someone says they've paid" |
-|    | 2 | Widgets, Siri / Shortcuts |
+| ✅ | 1 | Android home-screen widget, launcher shortcuts and Quick Settings tile: the Capacitor app's own files from `scripts/patch-android-widget.mjs` and `patch-android-shortcuts.mjs` (same class names, so a widget already on the home screen keeps working after the update); the summary golden-checked against `buildWidgetSummary` (theme, month ring, On track / Careful / Over, review count, next two bills by name, streak; never an amount; cleared on lock), sent when anything it shows changes; the +5 / +10 / +20 / +50 chips land in the quick-add queue and come back as cards to confirm. `duitful://action/…` (widget, shortcuts, tile, Review on the quick-add notification) waits for the vault and the first-run setup, then runs once (Spend, Pay debt, Save, Scan, Split, Review, No spend today, Tell Kira) |
+| ✅ | 1 | iPhone Siri / Shortcuts and the Home Screen quick actions: the same App Intents as the Capacitor app (Log a spend with category and wallet for Wallet automations, Scan a receipt, No spend today, Tell Duitful, Draft a split request) and the same phrases; Log a spend queues in `duitful.quickAdd.queue` and becomes a card on the next open; the long-press menu and the intents that open the app come in on their own channel. Swift not built until TestFlight |
+|    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
 
 ## Better than the web app
 

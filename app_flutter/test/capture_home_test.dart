@@ -66,6 +66,17 @@ class FakeCaptureKit implements CaptureKit {
   Stream<({CaptureData data, bool queued})> get nudges => const Stream.empty();
 }
 
+/// iPhone: no bank alerts, only the Siri / Shortcuts queue.
+class FakeSiriKit extends NoCaptureKit {
+  List<QuickAddItem> quick = [];
+  @override
+  Future<List<QuickAddItem>> drainQuickAdd() async {
+    final out = quick;
+    quick = [];
+    return out;
+  }
+}
+
 Json spend(String id, {bool transfer = false, int mins = 10}) => {
   'id': id,
   'createdAt': at(mins),
@@ -239,6 +250,30 @@ void main() {
     ]);
     expect(diag['lastDrainAt'], greaterThan(0));
     expect(kit.counts.last, 2);
+  });
+
+  testWidgets('iPhone: a Siri "Log a spend" becomes a card to confirm', (
+    tester,
+  ) async {
+    final siri = FakeSiriKit()
+      ..quick = [
+        {
+          'a': 12.5,
+          'c': 'Kedai Contoh',
+          'cat': 'Food',
+          't': at(1),
+          's': 'shortcut',
+        },
+      ];
+    captureKit = siri;
+    final st = await boot(tester, sample([]));
+    final p = pendingOf(st);
+    expect(p, hasLength(1));
+    expect(p.first['amount'], 12.5);
+    expect(p.first['category'], 'Food');
+    expect(p.first['providerName'], 'Shortcut · Kedai Contoh');
+    // No bank-alert access card on iPhone.
+    expect(find.byKey(const Key('capture-intro')), findsNothing);
   });
 
   testWidgets('Home asks for access once a spend was logged', (tester) async {

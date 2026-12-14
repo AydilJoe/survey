@@ -65,6 +65,41 @@
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.aydiljoe.duitful.spend</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log a spend</string>
+			<key>UIApplicationShortcutItemIconType</key>
+			<string>UIApplicationShortcutIconTypeAdd</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.aydiljoe.duitful.scan</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Scan a receipt</string>
+			<key>UIApplicationShortcutItemIconType</key>
+			<string>UIApplicationShortcutIconTypeCapture</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.aydiljoe.duitful.split</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Split a bill</string>
+			<key>UIApplicationShortcutItemIconType</key>
+			<string>UIApplicationShortcutIconTypeShare</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.aydiljoe.duitful.debt</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log a debt payment</string>
+			<key>UIApplicationShortcutItemIconType</key>
+			<string>UIApplicationShortcutIconTypeConfirmation</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -125,6 +160,16 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.googleusercontent.apps.184121637925-7aiidqonv3s7bhpppabi1hssjss8vvn3</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.aydiljoe.duitful.actions</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>duitful</string>
 			</array>
 		</dict>
 	</array>

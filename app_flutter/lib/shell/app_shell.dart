@@ -83,6 +83,8 @@ import '../voice/kira_hub_sheet.dart';
 import '../voice/voice_book.dart' show voiceSavedText, voiceUndoBooked;
 import '../voice/voice_sheet.dart';
 import '../i18n.dart';
+import '../widget/home_widget.dart';
+import 'quick_actions.dart';
 
 /// The four tabs behind the bottom bar (docs/flutter-plan.md has the order
 /// of what's still to come).
@@ -158,7 +160,21 @@ class _AppShellState extends State<AppShell> {
   void _relaySync() {
     if (widget.vault == null) return;
     _relayWatch.sync(widget.state).catchError((_) => false);
+    _widgetSync();
   }
+
+  /// The home-screen widget's words (syncWidgetSummary).
+  final _widget = WidgetSync();
+  void _widgetSync() {
+    final v = widget.vault;
+    if (v == null) return;
+    _widget.sync(widget.state, _now, theme: v.theme).catchError((_) => false);
+  }
+
+  /// A quick action waiting for the first-run setup to finish.
+  QuickAction? _quickWaiting;
+  String _quickText = '';
+  final _quickDedupe = QuickActionDedupe();
 
   /// Notification access: null while not known.
   bool? _captureAccess;
@@ -196,7 +212,12 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _captureStart() {
-    if (!captureKit.available) return;
+    if (!captureKit.available) {
+      // iPhone: Siri / Shortcuts "Log a spend" waits in its queue.
+      _life = AppLifecycleListener(onResume: _capture.drainQuickAdd);
+      _capture.drainQuickAdd();
+      return;
+    }
     _nudges = captureKit.nudges.listen((n) {
       if (!mounted) return;
       if (n.queued) {
@@ -228,11 +249,26 @@ class _AppShellState extends State<AppShell> {
     SplitLinks.instance.detach(_onLink);
     sharedInSource.onShared = null;
     _relayLife?.dispose();
+    // Locked: the widget keeps only the month ring.
+    final v = widget.vault;
+    if (v != null) {
+      _widget
+          .sync(null, DateTime.now(), theme: v.theme)
+          .catchError((_) => false);
+    }
     super.dispose();
   }
 
   void _onLink(Uri uri) {
     if (!mounted) return;
+    final quick = quickActionFromUrl(uri.toString());
+    if (quick != null) {
+      _quickWaiting = quick;
+      _quickText = quickActionTextFromUrl(uri.toString());
+      _flushQuick();
+      return;
+    }
+    if (uri.scheme == 'duitful') return;
     splitHandleDeepLink(
       context,
       state: widget.state,
@@ -241,6 +277,43 @@ class _AppShellState extends State<AppShell> {
       say: _say,
       onChanged: _changed,
     );
+  }
+
+  /// flushQuickAction: after setup, once per tap.
+  void _flushQuick() {
+    final a = _quickWaiting;
+    if (a == null || !mounted || setupShouldResume(widget.state.raw)) return;
+    final text = _quickText;
+    _quickWaiting = null;
+    _quickText = '';
+    if (!_quickDedupe.fresh(a, DateTime.now())) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _tab = AppTab.home);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _runQuick(a, text);
+    });
+  }
+
+  /// runQuickAction.
+  Future<void> _runQuick(QuickAction a, String text) async {
+    switch (a) {
+      case QuickAction.spend:
+        await _openMoneyOut(MoneyOutType.expense);
+      case QuickAction.debt:
+        await _openMoneyOut(MoneyOutType.debt);
+      case QuickAction.saving:
+        await _openMoneyOut(MoneyOutType.saving);
+      case QuickAction.scan:
+        await _scanReceipt();
+      case QuickAction.split:
+        await _openSplit(const MoneyOutSplit(amount: '', note: ''));
+      case QuickAction.review:
+        await _captureCatchUp();
+      case QuickAction.noSpend:
+        _noSpendToday();
+      case QuickAction.voice:
+        await _openVoice(text: text);
+    }
   }
 
   /// After a change: the render upkeep, a save, and a repaint.
@@ -591,7 +664,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// Talk to Kira: a hold on the bubble, or the hub's voice row.
-  Future<void> _openVoice({bool listen = false}) async {
+  Future<void> _openVoice({bool listen = false, String text = ''}) async {
     final now = _now;
     final out = await showVoiceSheet(
       context,
@@ -600,6 +673,7 @@ class _AppShellState extends State<AppShell> {
       tier: widget.state.tier(now),
       month: _month,
       listen: listen,
+      initialText: text,
       save: () => widget.onChanged?.call(),
     );
     if (!mounted || out == null) return;
@@ -1111,6 +1185,7 @@ class _AppShellState extends State<AppShell> {
           // Files shared while the setup was open come after it.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _drainShared();
+            if (mounted) _flushQuick();
           });
         },
       ),

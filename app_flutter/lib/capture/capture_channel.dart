@@ -43,6 +43,8 @@ typedef QuickAddItem = Map<String, Object?>;
 /// The kit the app uses; tests put a fake here.
 CaptureKit captureKit = Platform.isAndroid
     ? ChannelCaptureKit()
+    : Platform.isIOS
+    ? const IosQuickAddKit()
     : const NoCaptureKit();
 
 abstract class CaptureKit {
@@ -91,6 +93,26 @@ class NoCaptureKit implements CaptureKit {
   Future<bool> setQuickAdd(bool on) async => false;
   @override
   Stream<({CaptureData data, bool queued})> get nudges => const Stream.empty();
+}
+
+/// iPhone: no bank alerts, but Siri / Shortcuts "Log a spend" queues
+/// entries the same shape as Android's quick add (DuitfulQuickAddQueue).
+class IosQuickAddKit extends NoCaptureKit {
+  const IosQuickAddKit();
+  static const _ch = MethodChannel('duitful/kit');
+
+  @override
+  Future<List<QuickAddItem>> drainQuickAdd() async {
+    try {
+      final r = await _ch.invokeMethod<List<Object?>>('drainQuickAdd');
+      return [
+        for (final m in r ?? const [])
+          if (m is Map) m.cast<String, Object?>(),
+      ];
+    } on Object {
+      return const [];
+    }
+  }
 }
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;

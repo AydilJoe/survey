@@ -116,3 +116,17 @@ String dayOrdinal(int n) {
     _ => '${n}th',
   };
 }
+
+const _wdLong = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+/// "Monday" / "Isnin" / "星期一" (the web's `{ weekday: "long" }`).
+String longWeekday(int weekday) =>
+    _intl(DateFormat.EEEE, DateTime(2024, 1, weekday)) ?? _wdLong[weekday - 1];

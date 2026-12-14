@@ -1,5 +1,6 @@
 import Flutter
 import AVFoundation
+import AppIntents
 import BackgroundTasks
 import CryptoKit
 import Security
@@ -25,6 +26,8 @@ import VisionKit
     UNUserNotificationCenter.current().delegate = self
     // The split-payment check must be registered before launch ends.
     DuitfulRelayWatch.register()
+    // Siri and Spotlight only learn the App Shortcuts when the app says so.
+    if #available(iOS 17.0, *) { DuitfulAppShortcuts.updateAppShortcutParameters() }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -38,6 +41,8 @@ import VisionKit
     kit = DuitfulKit(messenger: engineBridge.applicationRegistrar.messenger())
     // Share / Open in: statement PDFs and photos (DuitfulSharedIn below).
     DuitfulSharedIn.shared.attach(messenger: engineBridge.applicationRegistrar.messenger())
+    // Home Screen quick actions and Siri / Shortcuts (DuitfulQuickLinks below).
+    DuitfulQuickLinks.shared.attach(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }
 
@@ -475,6 +480,22 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
     channel.setMethodCallHandler { [weak self] call, result in
       let args = call.arguments as? [String: Any] ?? [:]
       switch call.method {
+      case "drainQuickAdd":
+        // The Siri & Shortcuts queue ("Log a spend"), taken once.
+        let defaults = UserDefaults.standard
+        let items = defaults.array(forKey: DuitfulQuickAddQueue.key) ?? []
+        defaults.removeObject(forKey: DuitfulQuickAddQueue.key)
+        result(items)
+      case "syncWidget":
+        // The widget summary (words and counts, never an amount) and the
+        // wallet names "Log a spend" offers, as the Capacitor kit kept them.
+        UserDefaults.standard.set(args.filter { !($0.value is [Any]) }, forKey: "duitful.widget.summary")
+        let locked = args["locked"] as? Bool ?? false
+        let names = locked ? [] : (args["walletNames"] as? [Any] ?? []).compactMap {
+          ($0 as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }.filter { !$0.isEmpty }
+        UserDefaults.standard.set(Array(names.prefix(12)), forKey: "duitful.assistant.wallets")
+        result(true)
       case "relayWatch":
         // The split bills to watch while Duitful is closed (DuitfulRelayWatch).
         do {
@@ -1510,5 +1531,309 @@ public enum DuitfulRelayWatch {
 
     static func deleteState() {
         SecItemDelete(baseQuery() as CFDictionary)
+    }
+}
+
+// MARK: - Quick actions (Home Screen menu, Siri / Shortcuts)
+
+/// duitful://action/<name> links that come from inside the app: a Home Screen
+/// quick action (SceneDelegate) or an App Intent that opens Duitful. Kept
+/// until Dart takes them at launch (`take` → [String]); later ones go
+/// straight over as `link`. Channel `duitful/quick`; lib/split/split_links.dart
+/// treats them like any other link, and lib/shell/quick_actions.dart only
+/// runs names it knows. Main thread only.
+final class DuitfulQuickLinks {
+  static let shared = DuitfulQuickLinks()
+  private var channel: FlutterMethodChannel?
+  private var taken = false
+  private var kept: [String] = []
+
+  func attach(messenger: FlutterBinaryMessenger) {
+    let ch = FlutterMethodChannel(name: "duitful/quick", binaryMessenger: messenger)
+    ch.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else { return result(FlutterMethodNotImplemented) }
+      switch call.method {
+      case "take":
+        self.taken = true
+        let out = self.kept
+        self.kept = []
+        result(out)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+    channel = ch
+  }
+
+  func keep(_ url: URL) {
+    guard url.scheme == "duitful" else { return }
+    let link = url.absoluteString
+    if taken, let ch = channel {
+      ch.invokeMethod("link", arguments: link)
+    } else {
+      kept.append(link)
+      if kept.count > 5 { kept.removeFirst(kept.count - 5) }
+    }
+  }
+
+  /// "com.aydiljoe.duitful.spend" → duitful://action/spend.
+  @discardableResult
+  func keep(_ item: UIApplicationShortcutItem) -> Bool {
+    guard let name = item.type.components(separatedBy: ".").last, !name.isEmpty,
+          let url = URL(string: "duitful://action/" + name) else { return false }
+    keep(url)
+    return true
+  }
+}
+
+// MARK: - Siri & Shortcuts (from scripts/patch-ios.mjs section 3b)
+
+/// The queue "Log a spend" writes to. The key is shared with
+/// the `drainQuickAdd` case of DuitfulKit above; rename both or neither.
+enum DuitfulQuickAddQueue {
+    static let key = "duitful.quickAdd.queue"
+    static let cap = 50
+
+    /// "RM12.50", "12.5", "MYR 1,234.00" -> 12.5 / 1234.0. Wallet hands the
+    /// amount over as formatted currency text.
+    static func parseAmount(_ raw: String) -> Double? {
+        let cleaned = raw.replacingOccurrences(of: ",", with: "")
+        guard let range = cleaned.range(of: #"\d+(?:\.\d{1,2})?"#, options: .regularExpression),
+              let value = Double(cleaned[range]), value > 0, value < 1_000_000 else { return nil }
+        return (value * 100).rounded() / 100
+    }
+
+    static func append(amount: Double, merchant: String?, category: String? = nil, wallet: String? = nil) {
+        let defaults = UserDefaults.standard
+        var items = defaults.array(forKey: key) as? [[String: Any]] ?? []
+        var entry: [String: Any] = ["a": amount, "t": Date().timeIntervalSince1970 * 1000, "s": "shortcut"]
+        if let name = merchant?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+            entry["c"] = String(name.prefix(60))
+        }
+        if let cat = category?.trimmingCharacters(in: .whitespacesAndNewlines), !cat.isEmpty {
+            entry["cat"] = String(cat.prefix(32))
+        }
+        if let w = wallet?.trimmingCharacters(in: .whitespacesAndNewlines), !w.isEmpty {
+            entry["w"] = String(w.prefix(40))
+        }
+        items.append(entry)
+        if items.count > cap { items.removeFirst(items.count - cap) }
+        defaults.set(items, forKey: key)
+    }
+}
+
+@available(iOS 16.0, *)
+enum DuitfulCategoryEnum: String, AppEnum {
+    case food = "Food"
+    case groceries = "Groceries"
+    case transport = "Transport"
+    case bills = "Bills"
+    case health = "Health"
+    case shopping = "Shopping"
+    case others = "Others"
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Category"
+    static var caseDisplayRepresentations: [DuitfulCategoryEnum: DisplayRepresentation] = [
+        .food: "Food",
+        .groceries: "Groceries",
+        .transport: "Transport",
+        .bills: "Bills",
+        .health: "Health",
+        .shopping: "Shopping",
+        .others: "Others",
+    ]
+}
+
+@available(iOS 16.0, *)
+struct DuitfulWalletEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Wallet"
+    static var defaultQuery = DuitfulWalletQuery()
+
+    var id: String
+    var name: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)")
+    }
+}
+
+@available(iOS 16.0, *)
+struct DuitfulWalletQuery: EntityQuery {
+    private static func savedNames() -> [String] {
+        UserDefaults.standard.stringArray(forKey: "duitful.assistant.wallets") ?? []
+    }
+
+    func entities(for identifiers: [String]) async throws -> [DuitfulWalletEntity] {
+        let known = Set(Self.savedNames())
+        return identifiers.filter { known.contains($0) }.map { DuitfulWalletEntity(id: $0, name: $0) }
+    }
+
+    func suggestedEntities() async throws -> [DuitfulWalletEntity] {
+        Self.savedNames().map { DuitfulWalletEntity(id: $0, name: $0) }
+    }
+}
+
+@available(iOS 16.0, *)
+struct DuitfulLogSpendIntent: AppIntent {
+    static var title: LocalizedStringResource = "Log a spend"
+    static var description = IntentDescription(
+        "Adds a spend to Duitful to confirm next time you open it. Add it to a Wallet transaction automation to log every card tap.")
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "Amount", requestValueDialog: "How much did you spend?")
+    var amount: String
+
+    @Parameter(title: "Merchant")
+    var merchant: String?
+
+    @Parameter(title: "Category")
+    var category: DuitfulCategoryEnum?
+
+    @Parameter(title: "Wallet")
+    var wallet: DuitfulWalletEntity?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Log \(\.$amount) at \(\.$merchant) in Duitful") {
+            \.$category
+            \.$wallet
+        }
+    }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let value = DuitfulQuickAddQueue.parseAmount(amount) else {
+            throw $amount.needsValueError("What was the amount? For example 12.50")
+        }
+        DuitfulQuickAddQueue.append(amount: value, merchant: merchant, category: category?.rawValue, wallet: wallet?.name)
+        return .result(dialog: "Added to Duitful. Open it to confirm.")
+    }
+}
+
+@available(iOS 16.0, *)
+struct DuitfulScanReceiptIntent: AppIntent {
+    static var title: LocalizedStringResource = "Scan a receipt"
+    static var description = IntentDescription("Opens Duitful's receipt scanner.")
+    static var openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        // The same door the Home Screen quick action uses (DuitfulQuickLinks).
+        if let url = URL(string: "duitful://action/scan") {
+            DuitfulQuickLinks.shared.keep(url)
+        }
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct DuitfulNoSpendTodayIntent: AppIntent {
+    static var title: LocalizedStringResource = "No spend today"
+    static var description = IntentDescription("Checks in today as a no-spend day to keep your Duitful streak alive.")
+    static var openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if let url = URL(string: "duitful://action/no-spend") {
+            DuitfulQuickLinks.shared.keep(url)
+        }
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct DuitfulLogBySentenceIntent: AppIntent {
+    static var title: LocalizedStringResource = "Tell Duitful"
+    static var description = IntentDescription("Say a sentence like 'RM 40 nasi lemak, split half with Ali' and Duitful pre-fills the spend or split for 1-tap confirmation.")
+    static var openAppWhenRun: Bool = true
+
+    @Parameter(title: "Sentence", requestValueDialog: "What did you spend?")
+    var text: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Tell Duitful \(\.$text)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let q = text.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        if let url = URL(string: "duitful://action/voice?text=\(q)") {
+            DuitfulQuickLinks.shared.keep(url)
+        }
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct DuitfulCreateSplitRequestIntent: AppIntent {
+    static var title: LocalizedStringResource = "Draft a split request"
+    static var description = IntentDescription("Builds a ready-to-send split request message you can chain into Send Message or WhatsApp in Shortcuts, and queues the spend in Duitful.")
+    static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "Total amount", requestValueDialog: "What was the total bill?")
+    var totalAmount: String
+
+    @Parameter(title: "Person", requestValueDialog: "Who are you splitting with?")
+    var person: String
+
+    @Parameter(title: "Item", default: "Shared bill")
+    var item: String
+
+    @Parameter(title: "Share percent", default: 50)
+    var sharePercent: Int
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Split \(\.$totalAmount) for \(\.$item) (\(\.$sharePercent)%) with \(\.$person)")
+    }
+
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        guard let total = DuitfulQuickAddQueue.parseAmount(totalAmount) else {
+            throw $totalAmount.needsValueError("What was the total amount? For example 40")
+        }
+        let pct = max(1, min(100, sharePercent))
+        let share = ((total * Double(pct) / 100.0) * 100).rounded() / 100
+        let cleanPerson = person.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanItem = item.trimmingCharacters(in: .whitespacesAndNewlines)
+        DuitfulQuickAddQueue.append(amount: total, merchant: cleanItem.isEmpty ? "Shared bill" : cleanItem)
+        let msg = String(format: "Hi %@, your share for %@ is RM %.2f (from RM %.2f total).", cleanPerson, cleanItem.isEmpty ? "our bill" : cleanItem, share, total)
+        return .result(value: msg, dialog: "Drafted split request for \(cleanPerson).")
+    }
+}
+
+// Siri only runs an App Shortcut when what you say is close to one of these
+// phrases; anything else goes to Siri's own answer ("Duitful does not
+// support Siri"). A phrase can't carry the amount (only an AppEntity or
+// AppEnum can be spoken inline), so each one starts the intent and Siri asks
+// "How much did you spend?".
+// Keep 3 to 5 plain English phrases per shortcut, in the base language only.
+// 1.69.0 to 1.70.0 mixed Malay and Chinese lines into this English list, and
+// Siri on a real iPhone never picked the shortcuts up. Other languages belong
+// in an AppShortcuts.strings per .lproj, keyed by these English phrases (Siri
+// has no Malay, so a Malay list would never be heard). tests/e2e.mjs checks it.
+@available(iOS 17.0, *)
+struct DuitfulAppShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: DuitfulLogSpendIntent(), phrases: [
+            "Log a spend in \(.applicationName)",
+            "Add a spend to \(.applicationName)",
+            "Add spending to \(.applicationName)",
+            "Log spending in \(.applicationName)",
+            "Add an expense to \(.applicationName)",
+        ], shortTitle: "Log a spend", systemImageName: "plus.circle")
+        AppShortcut(intent: DuitfulScanReceiptIntent(), phrases: [
+            "Scan a receipt in \(.applicationName)",
+            "Scan a receipt with \(.applicationName)",
+            "Scan receipt in \(.applicationName)",
+        ], shortTitle: "Scan a receipt", systemImageName: "doc.viewfinder")
+        AppShortcut(intent: DuitfulNoSpendTodayIntent(), phrases: [
+            "No spend today in \(.applicationName)",
+            "Mark no spend today in \(.applicationName)",
+            "Log a no spend day in \(.applicationName)",
+        ], shortTitle: "No spend today", systemImageName: "flame")
+        AppShortcut(intent: DuitfulLogBySentenceIntent(), phrases: [
+            "Tell \(.applicationName)",
+            "Tell \(.applicationName) what I spent",
+            "Log by voice in \(.applicationName)",
+            "Help me log in \(.applicationName)",
+            "Log it in \(.applicationName)",
+        ], shortTitle: "Tell Duitful", systemImageName: "mic")
     }
 }

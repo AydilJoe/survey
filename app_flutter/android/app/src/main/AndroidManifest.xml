@@ -64,6 +64,19 @@
             </intent-filter>
             <!-- app_links handles the link, not Flutter's router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <!-- Points the launcher at res/xml/shortcuts.xml; without this the
+                 long-press menu shows nothing. -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+            <!-- Custom scheme used by the launcher shortcuts (duitful://action/…).
+                 Deliberately separate from the https App Links filter added by
+                 patch-android-applinks.mjs — different scheme, no autoVerify,
+                 and both filters live on this activity side by side. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="duitful" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
@@ -111,6 +124,34 @@
         </receiver>
         <!-- Receipt scan: Play services fetches the text models ahead of the first scan. -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr,ocr_chinese" />
+    
+        <!-- Duitful Option D home-screen widget: month ring & status at ~2x2,
+             status + upcoming bills + one-tap chips at ~4x2, and full tile
+             dashboard with sticky category pills at ~4x4. Installed by
+             scripts/patch-android-widget.mjs. -->
+        <receiver
+            android:name="com.aydiljoe.duitful.DuitfulWidgetProvider"
+            android:label="@string/duitful_widget_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/duitful_widget_info" />
+        </receiver>
+        <!-- Quick Settings tile ("Log spend") in the Android notification shade. -->
+        <service
+            android:name=".DuitfulQuickTileService"
+            android:exported="true"
+            android:icon="@drawable/duitful_widget_ic_spend"
+            android:label="@string/duitful_qs_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
