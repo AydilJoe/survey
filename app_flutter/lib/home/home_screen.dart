@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
+import '../widgets/buttons.dart';
+
 import '../data/glance.dart';
 import '../data/streak.dart' show StreakInfo;
 import '../theme/theme.dart';
@@ -27,7 +30,33 @@ class HomeScreen extends StatelessWidget {
     this.streak,
     this.onStreak,
     this.onNoSpend,
+    this.layout = const [
+      {'id': 'hero'},
+      {'id': 'today'},
+      {'id': 'upcoming'},
+      {'id': 'cats'},
+    ],
+    this.cats,
+    this.dashCard,
+    this.onEditHome,
+    this.onHoldCard,
   });
+
+  /// The dashboard cards in order (homeLayoutCards): the first sits where
+  /// the balance does, the rest before the notices.
+  final List<Map<String, dynamic>> layout;
+
+  /// Top spending (#home-cats); null while the month has no spending.
+  final Widget? cats;
+
+  /// Draws an optional card (tax, debts, goal …); null = leave it out.
+  final Widget? Function(Map<String, dynamic> card)? dashCard;
+
+  /// "Edit Home", last on Home.
+  final VoidCallback? onEditHome;
+
+  /// A 500 ms hold on a card opens Edit Home too.
+  final void Function(Map<String, dynamic> card)? onHoldCard;
 
   /// The season's greeting (#kira-greet), above the balance.
   final Widget? greeting;
@@ -53,24 +82,63 @@ class HomeScreen extends StatelessWidget {
   /// ☰: Search, All entries, Wallets (the rest as their parts arrive).
   final VoidCallback? onMenu;
 
+  Widget? _card(Map<String, dynamic> c) {
+    final Widget? w = switch (c['id']) {
+      'hero' => BalanceHero(glance: glance),
+      'today' => TodayCard(
+        glance: glance,
+        onAllEntries: onAllEntries,
+        streak: streak,
+        onStreak: onStreak,
+        onNoSpend: onNoSpend,
+        kira: todayKira,
+      ),
+      'upcoming' => UpcomingCard(glance: glance),
+      'cats' => cats,
+      _ => dashCard?.call(c),
+    };
+    if (w == null) return null;
+    final hold = onHoldCard;
+    if (hold == null) return w;
+    return GestureDetector(
+      key: Key('home-card-${c['id']}'),
+      behavior: HitTestBehavior.deferToChild,
+      onLongPress: () {
+        Haptics.light();
+        hold(c);
+      },
+      child: w,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cards = [for (final c in layout) _card(c)];
     return PageColumn(
       children: [
         AppHeader(now: now, onMenu: onMenu, name: glance.name),
         ?greeting,
-        BalanceHero(glance: glance),
+        if (cards.isNotEmpty) ?cards.first,
         ?pending,
-        TodayCard(
-          glance: glance,
-          onAllEntries: onAllEntries,
-          streak: streak,
-          onStreak: onStreak,
-          onNoSpend: onNoSpend,
-          kira: todayKira,
-        ),
-        UpcomingCard(glance: glance),
+        for (final w in cards.skip(1)) ?w,
         ...notices,
+        if (onEditHome != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Center(
+              child: DuitfulButton(
+                key: const Key('btn-edit-home'),
+                label: tr('Edit Home'),
+                look: ButtonLook.ghost,
+                icon: GlyphIcon(
+                  Glyph.settings,
+                  size: 18,
+                  color: DuitfulColors.of(context).text,
+                ),
+                onPressed: onEditHome,
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -1,3 +1,7 @@
+import '../home/home_cards.dart';
+import '../home/home_edit_sheet.dart';
+import '../home/home_layout.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
@@ -340,6 +344,27 @@ class _AppShellState extends State<AppShell> {
     streakNoSpendToday(widget.state.raw, streakIso(_now));
     _changed();
     _say(tr('Checked in — no spend today.'));
+  }
+
+  Future<void> _editHome() =>
+      showHomeEditSheet(context, state: widget.state, onChanged: _changed);
+
+  /// A Home card's link opens its own tab.
+  Future<void> _openHomeCard(String id) async {
+    switch (id) {
+      case 'tax':
+        await _openTax();
+      case 'report' || 'cats':
+        await _openReports();
+      case 'streak':
+        await _openStreak();
+      case 'debts' || 'owed':
+        setState(() => _tab = AppTab.debts);
+      case 'pools':
+        setState(() => _tab = AppTab.monthly);
+      default:
+        setState(() => _tab = AppTab.savings);
+    }
   }
 
   Future<void> _openStreak() => showStreakSheet(
@@ -843,6 +868,24 @@ class _AppShellState extends State<AppShell> {
                     streak: computeStreak(widget.state.raw, streakIso(now)),
                     onStreak: _openStreak,
                     onNoSpend: _noSpendToday,
+                    layout: homeLayoutCards(widget.state.raw),
+                    cats: switch (topSpendingView(widget.state, now)) {
+                      final v? => HomeDashCard(
+                        key: const Key('home-cats'),
+                        view: v,
+                        linkLabel: homeCardLinkLabel('cats'),
+                        onOpen: _openReports,
+                      ),
+                      null => null,
+                    },
+                    dashCard: (card) => HomeDashCard(
+                      key: Key('home-dash-${homeCardKey(card)}'),
+                      view: homeCardView(widget.state, card, now),
+                      linkLabel: homeCardLinkLabel('${card['id']}'),
+                      onOpen: () => _openHomeCard('${card['id']}'),
+                    ),
+                    onEditHome: _editHome,
+                    onHoldCard: (_) => _editHome(),
                     pending: PendingCard(
                       state: widget.state,
                       now: now,
