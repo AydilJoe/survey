@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Cross-platform replacement for the old bash one-liner:
-//   rm -rf www && mkdir www && cp app/*.* www/ && fetch:tesseract && cp -R vendor www/vendor
+//   rm -rf www && mkdir www && cp app/*.* www/ && fetch:tesseract (a check) && cp -R vendor www/vendor
 //
 // Works on macOS, Linux, and Windows (PowerShell / cmd) because it uses
 // only node:fs primitives.
@@ -133,7 +133,7 @@ console.log("build-web: copying the purchase plugin's JS -> www/vendor/cdv-purch
 mkdirSync(resolve(WWW, "vendor", "cdv-purchase"), { recursive: true });
 cpSync(PURCHASE_JS, resolve(WWW, "vendor", "cdv-purchase", "store.js"));
 
-console.log("build-web: fetching tesseract (if needed)");
+console.log("build-web: checking the committed vendor/tesseract/ (no download)");
 const fetchResult = spawnSync("npm", ["run", "fetch:tesseract"], {
   cwd: ROOT,
   stdio: "inherit",

@@ -1,7 +1,18 @@
 #!/usr/bin/env node
-/* Download Tesseract.js runtime + English traineddata into
-   vendor/tesseract/ so native (Capacitor) builds work fully offline.
-   Skips files that already exist. */
+/* Tesseract.js runtime + English traineddata for web and Android OCR.
+
+   The files are COMMITTED in vendor/tesseract/ (about 10 MB). Builds used to
+   download them from unpkg.com and tessdata.projectnaptha.com on every run,
+   and a single 503 from unpkg failed the whole Vercel build.
+
+   Default (every build: Vercel, build-web.mjs, e2e, Pages): check that the
+   committed files and the version stamp match the pins below. No network.
+   Exits 1 with a hint when something is missing.
+
+   --download: fetch whatever is missing (after a pin change the stamp no
+   longer matches, so the folder is wiped and everything is re-fetched).
+   Use it only to update the pins, then commit vendor/tesseract/:
+     npm run update:tesseract */
 
 import { mkdir, writeFile, readFile, readdir, stat, unlink, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -81,6 +92,36 @@ async function dropMismatchedVendor() {
   await rm(OUT, { recursive: true, force: true });
   console.log(`✗ cleared ${OUT} (was ${current.trim() || "an unstamped/older build"})`);
 }
+const DOWNLOAD = process.argv.includes("--download");
+
+/* Build-time check: no downloads, just make sure the committed copy is whole
+   and matches the pins, so a pin bump without re-committing fails loudly. */
+async function checkCommitted() {
+  const problems = [];
+  let current = "";
+  try { current = await readFile(STAMP, "utf8"); } catch {}
+  if (current !== STAMP_BODY) {
+    problems.push(`${STAMP} is "${current.trim() || "missing"}", expected "${STAMP_BODY.trim()}"`);
+  }
+  for (const f of files) {
+    try {
+      if ((await stat(f.path)).size === 0) problems.push(`${f.path} is empty`);
+    } catch { problems.push(`${f.path} is missing`); }
+  }
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`);
+    console.error("\nvendor/tesseract/ is committed to git. Run `npm run update:tesseract`" +
+      " and commit vendor/tesseract/ (including .versions).");
+    process.exit(1);
+  }
+  console.log(`✓ vendor/tesseract/ is complete (${STAMP_BODY.trim()}), nothing downloaded.`);
+}
+
+if (!DOWNLOAD) {
+  await checkCommitted();
+  process.exit(0);
+}
+
 await dropMismatchedVendor();
 
 async function download({ url, path }) {

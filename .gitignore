@@ -6,11 +6,16 @@ www/
 /ios/
 /android/
 vendor/
+# …except the root Tesseract runtime (vendor/tesseract/, about 10 MB), which is
+# committed so builds never download it (scripts/fetch-tesseract.mjs only
+# checks it; `npm run update:tesseract` refreshes it after a pin change).
+!/vendor/
+/vendor/*
+!/vendor/tesseract/
 # …but app/vendor/ holds the SOURCE-CONTROLLED single-file QR libraries
 # (qrcode.js encoder, jsQR decoder). They are not downloaded by any build
 # step, so if they aren't tracked they simply don't exist on the deployed
-# site and every share/scan surface 404s. The `vendor/` rule above still
-# covers the root Tesseract dir, which IS fetched at build time.
+# site and every share/scan surface 404s.
 !app/vendor/
 # …except the Tesseract runtime, which the e2e suite symlinks in from the
 # root vendor/ dir so the served app can reach it at /app/vendor/tesseract/.
