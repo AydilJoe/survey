@@ -1,10 +1,11 @@
 # Flutter migration progress
 
 How far `app_flutter/` is from replacing the Capacitor app. Each line has a
-weight (they add up to 100); a line counts only when it is done, matches the
-web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
+weight; done = the weight of the finished lines over the whole. A line counts
+only when it is done, matches the web app in `app/` and has tests. Plan:
+`docs/flutter-plan.md`.
 
-**Done: 99 %**
+**Done: 92 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -63,6 +64,7 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Background "I've paid": the open split bills (mailbox id and key, title, the people still owing) handed to the phone when they change and when Duitful goes to the background; Android checks every ~15 minutes with WorkManager, iPhone when iOS grants a background refresh, and both post "{who} says they paid {a}" in the app's language. The same native classes, storage, Keystore / Keychain items and task names as the Capacitor app, so a check it scheduled carries on after the update. Notifications asked for the first time a bill is worth watching; Settings → "Notify me when someone says they've paid" |
 | ✅ | 1 | Android home-screen widget, launcher shortcuts and Quick Settings tile: the Capacitor app's own files from `scripts/patch-android-widget.mjs` and `patch-android-shortcuts.mjs` (same class names, so a widget already on the home screen keeps working after the update); the summary golden-checked against `buildWidgetSummary` (theme, month ring, On track / Careful / Over, review count, next two bills by name, streak; never an amount; cleared on lock), sent when anything it shows changes; the +5 / +10 / +20 / +50 chips land in the quick-add queue and come back as cards to confirm. `duitful://action/…` (widget, shortcuts, tile, Review on the quick-add notification) waits for the vault and the first-run setup, then runs once (Spend, Pay debt, Save, Scan, Split, Review, No spend today, Tell Kira) |
 | ✅ | 1 | iPhone Siri / Shortcuts and the Home Screen quick actions: the same App Intents as the Capacitor app (Log a spend with category and wallet for Wallet automations, Scan a receipt, No spend today, Tell Duitful, Draft a split request) and the same phrases; Log a spend queues in `duitful.quickAdd.queue` and becomes a card on the next open; the long-press menu and the intents that open the app come in on their own channel. Swift not built until TestFlight |
+|    | 5 | Kira AI+ batches A and B (web 1.108.0): Read again with Kira AI+ (receipt, statement, EA), payment screenshot, forgotten subscriptions, the tax relief finder on iPhone, SST and service in restaurant splits, pay-later plan, EPF / ASB / Tabung Haji, Kira suggests a category, the AI+ recap, several receipts at once (and their share-in choices) |
 |    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
 
 ## Better than the web app
