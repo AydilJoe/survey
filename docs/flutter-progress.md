@@ -5,7 +5,7 @@ weight; done = the weight of the finished lines over the whole. A line counts
 only when it is done, matches the web app in `app/` and has tests. Plan:
 `docs/flutter-plan.md`.
 
-**Done: 93 %**
+**Done: 94 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -65,7 +65,8 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Android home-screen widget, launcher shortcuts and Quick Settings tile: the Capacitor app's own files from `scripts/patch-android-widget.mjs` and `patch-android-shortcuts.mjs` (same class names, so a widget already on the home screen keeps working after the update); the summary golden-checked against `buildWidgetSummary` (theme, month ring, On track / Careful / Over, review count, next two bills by name, streak; never an amount; cleared on lock), sent when anything it shows changes; the +5 / +10 / +20 / +50 chips land in the quick-add queue and come back as cards to confirm. `duitful://action/…` (widget, shortcuts, tile, Review on the quick-add notification) waits for the vault and the first-run setup, then runs once (Spend, Pay debt, Save, Scan, Split, Review, No spend today, Tell Kira) |
 | ✅ | 1 | iPhone Siri / Shortcuts and the Home Screen quick actions: the same App Intents as the Capacitor app (Log a spend with category and wallet for Wallet automations, Scan a receipt, No spend today, Tell Duitful, Draft a split request) and the same phrases; Log a spend queues in `duitful.quickAdd.queue` and becomes a card on the next open; the long-press menu and the intents that open the app come in on their own channel. Swift not built until TestFlight |
 | ✅ | 1 | Kira AI+ payment screenshot and pay-later plan (web 1.108.0): Kira & Docs rows and the share-in choices (shown only with Kira AI+ on). A screenshot is downscaled to 1280px, sent once (its own first-send preview), and comes back as one card: money in or out, amount, who (account numbers and references stripped), date, wallet (from the bank or e-wallet named), category; Save books a spend or a one-off income, nothing before. A pay-later plan is read on the phone and only its text is sent; the reply fills the empty boxes of Add debt as a pay-later plan, tagged AI+, with the printed outstanding as a check line; Add (and its Free limit) decides |
-|    | 4 | Kira AI+ batches A and B, the rest: Read again with Kira AI+ (receipt, statement, EA), forgotten subscriptions, the tax relief finder on iPhone, SST and service in restaurant splits, EPF / ASB / Tabung Haji, Kira suggests a category, the AI+ recap, several receipts at once |
+| ✅ | 1 | Kira AI+ EPF / ASB / Tabung Haji statement (web 1.108.0): Kira & Docs row and a quiet AI+ button on the Investments card (only with Kira AI+ on). Read on the phone, only the redacted text sent; the fund counts only when the text names it, figures and a whole as-at date only when printed. Save sets a balance holding of the same fund (or a new one, inside the Free limit) to the printed balance with one reinvested dividend row, never added on top and never twice, or sets a savings goal's balance |
+|    | 3 | Kira AI+ batches A and B, the rest: Read again with Kira AI+ (receipt, statement, EA), forgotten subscriptions, the tax relief finder on iPhone, SST and service in restaurant splits, Kira suggests a category, the AI+ recap, several receipts at once |
 |    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
 
 ## Better than the web app

@@ -39,6 +39,7 @@
   "Delete this claim?": "Padam tuntutan ini?",
   "Did they pay?": "Dah bayar ke?",
   "Disabled children": "Anak OKU",
+  "Dismissed": "Diketepikan",
   "Dividend from {name}": "Dividen daripada {name}",
   "Duitful": "Duitful",
   "Duitful is a product of Codyl Enterprise · +60 13-493 2131": "Duitful ialah produk Codyl Enterprise · +60 13-493 2131",
@@ -120,7 +121,9 @@
   "Nothing logged in this period.": "Tiada rekod dalam tempoh ini.",
   "Nothing logged in {period} ({when}) to compare with.": "Tiada rekod dalam {period} ({when}) untuk dibandingkan.",
   "Notifications are off for Duitful. Turn them on in your phone’s Settings → Apps → Duitful → Notifications, then tap Allow notifications in Settings → Reminders here.": "Pemberitahuan Duitful dimatikan. Hidupkan di Tetapan telefon → Apl → Duitful → Pemberitahuan, kemudian tekan Benarkan pemberitahuan di Tetapan → Peringatan di sini.",
+  "Off. Duitful can read alerts from your bank apps.": "Mati. Duitful boleh baca notifikasi daripada app bank anda.",
   "On your offer letter": "Ada dalam surat tawaran anda",
+  "On. Alerts with an amount become cards on Home for you to check.": "Hidup. Notifikasi yang ada jumlah jadi kad di Utama untuk anda semak.",
   "Optional": "Pilihan",
   "Optional, e.g. 2–3% on housing loans": "Pilihan, cth. 2–3% untuk pinjaman rumah",
   "Originally {orig} @ rate {rate} on {date}. Editing the amount overrides the converted value but does not change the original.": "Asal {orig} @ kadar {rate} pada {date}. Menukar jumlah akan menggantikan nilai tukaran tetapi tidak mengubah nilai asal.",
@@ -137,6 +140,7 @@
   "Pick a day up to today.": "Pilih hari sehingga hari ini.",
   "Pick a day.": "Pilih hari.",
   "Pick a different passcode.": "Pilih kod laluan lain.",
+  "Pick a goal.": "Pilih matlamat.",
   "Pick an age after your age now ({n}).": "Pilih umur selepas umur anda sekarang ({n}).",
   "Previous": "Sebelum",
   "Quick win": "Menang cepat",
@@ -200,8 +204,5 @@
   "{p}% of {a}": "{p}% daripada {a}",
   "{wh} (tax deducted)": "{wh} (cukai dipotong)",
   "{wh} and {pen}": "{wh} dan {pen}",
-  "✓ Paid": "✓ Dibayar",
-  "Dismissed": "Diketepikan",
-  "Off. Duitful can read alerts from your bank apps.": "Mati. Duitful boleh baca notifikasi daripada app bank anda.",
-  "On. Alerts with an amount become cards on Home for you to check.": "Hidup. Notifikasi yang ada jumlah jadi kad di Utama untuk anda semak."
+  "✓ Paid": "✓ Dibayar"
 }

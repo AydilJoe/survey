@@ -15,15 +15,8 @@ import '../pro/ai_cloud.dart' show aiCloudAllowed;
 import '../pro/ai_cloud_ui.dart' show aiCloudRun;
 import '../pro/ai_plus.dart' show AiPlusApi;
 import '../pro/ai_plus_sheet.dart' show aiHub;
-import '../statement/statement_read.dart' show StmtRead, StmtReadError;
-import '../statement/statement_sheet.dart'
-    show
-        stmtFilePicker,
-        stmtReadBytes,
-        stmtReadPdf,
-        stmtReadScanPdf,
-        stmtReadPhotos,
-        StmtPicked;
+import '../statement/doc_text.dart';
+import '../statement/statement_sheet.dart' show stmtFilePicker, StmtPicked;
 import '../data/coerce.dart' show islamicContracts;
 import 'debt_letter.dart';
 
@@ -157,8 +150,6 @@ class _DebtSheetState extends State<DebtSheet> {
     if (mounted) setState(() => _letterSay = s);
   }
 
-  static const _noText = "Couldn't read any text on this. Try a sharper photo.";
-
   Future<void> _readLetter({bool plan = false, List<StmtPicked>? files}) async {
     if (_letterBusy || !_letterOn) return;
     final picked = files ?? await stmtFilePicker();
@@ -177,40 +168,11 @@ class _DebtSheetState extends State<DebtSheet> {
     List<({String path, bool pdf})> files, {
     bool plan = false,
   }) async {
-    void pageSay(int a, int b) =>
-        _say(tr('Reading page {n} of {m} on your phone…', {'n': a, 'm': b}));
-    _say(tr('Reading on your phone…'));
-    StmtRead read;
+    String text;
     try {
-      final pdf = files.where((f) => f.pdf).firstOrNull;
-      if (pdf != null) {
-        final data = await stmtReadBytes(pdf.path);
-        try {
-          read = await stmtReadPdf(data);
-        } on StmtReadError catch (e) {
-          if (e.code != 'scanned') rethrow;
-          read = await stmtReadScanPdf(data, say: pageSay);
-        }
-      } else {
-        read = await stmtReadPhotos([
-          for (final f in files) f.path,
-        ], say: pageSay);
-      }
-    } on StmtReadError catch (e) {
-      _say(
-        e.code == 'password' || e.code == 'wrong-password'
-            ? tr('This PDF has a password. Open it first, or use a photo.')
-            : tr(_noText),
-      );
-      return;
-    } catch (_) {
-      _say(tr(_noText));
-      return;
-    }
-    var text = [for (final l in read.lines) l.text].join('\n');
-    if (text.length > 16000) text = text.substring(0, 16000);
-    if (text.trim().isEmpty) {
-      _say(tr(_noText));
+      text = await docReadText(files, _say);
+    } on DocReadFailed catch (e) {
+      _say(e.message);
       return;
     }
     if (!mounted) return;

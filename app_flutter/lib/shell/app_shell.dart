@@ -22,6 +22,7 @@ import '../split/rs_home_card.dart';
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../statement/statement_sheet.dart' show openStatementImport, StmtPicked;
 import '../statement/stmt_nudge_card.dart';
+import '../savings/fund_sheet.dart' show showFundSheet;
 import '../capture/transfer_sheet.dart' show showTransferSheet;
 import '../capture/capture_channel.dart';
 import '../capture/capture_drain.dart';
@@ -684,6 +685,20 @@ class _AppShellState extends State<AppShell> {
         if (aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch)) {
           setState(() => _tab = AppTab.debts);
           await _addDebt(readPlan: true);
+        } else {
+          await openAiPaywall(context);
+        }
+      case HubPick.fund:
+        if (aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch)) {
+          final toast = await showFundSheet(
+            context,
+            state: widget.state,
+            now: _now,
+            save: () => widget.onChanged?.call(),
+          );
+          if (!mounted || toast == null) return;
+          _changed();
+          _say(toast);
         } else {
           await openAiPaywall(context);
         }

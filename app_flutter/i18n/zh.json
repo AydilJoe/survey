@@ -39,6 +39,7 @@
   "Delete this claim?": "删除这项申报？",
   "Did they pay?": "对方付了吗？",
   "Disabled children": "残疾孩子",
+  "Dismissed": "已忽略",
   "Dividend from {name}": "来自 {name} 的股息",
   "Duitful": "Duitful",
   "Duitful is a product of Codyl Enterprise · +60 13-493 2131": "Duitful 是 Codyl Enterprise 的产品 · +60 13-493 2131",
@@ -120,7 +121,9 @@
   "Nothing logged in this period.": "这段时间没有记录。",
   "Nothing logged in {period} ({when}) to compare with.": "{period}（{when}）没有记录可比较。",
   "Notifications are off for Duitful. Turn them on in your phone’s Settings → Apps → Duitful → Notifications, then tap Allow notifications in Settings → Reminders here.": "Duitful 的通知已关闭。请在手机的 设置 → 应用 → Duitful → 通知 中开启，然后在这里的 设置 → 提醒 点“允许通知”。",
+  "Off. Duitful can read alerts from your bank apps.": "已关闭。Duitful 可以读取银行应用的通知。",
   "On your offer letter": "见您的贷款批准信",
+  "On. Alerts with an amount become cards on Home for you to check.": "已开启。带金额的通知会变成首页上的卡片，供你核对。",
   "Optional": "可选",
   "Optional, e.g. 2–3% on housing loans": "可选，例如房贷 2–3%",
   "Originally {orig} @ rate {rate} on {date}. Editing the amount overrides the converted value but does not change the original.": "原为 {orig}，{date} 汇率 {rate}。修改金额会覆盖换算值，但不改变原始金额。",
@@ -137,6 +140,7 @@
   "Pick a day up to today.": "请选择今天或之前的日期。",
   "Pick a day.": "请选择日期。",
   "Pick a different passcode.": "请选择另一个密码。",
+  "Pick a goal.": "请选择一个目标。",
   "Pick an age after your age now ({n}).": "请选择大于您现在年龄（{n}）的年龄。",
   "Previous": "上一步",
   "Quick win": "速胜",
@@ -200,8 +204,5 @@
   "{p}% of {a}": "{a} 的 {p}%",
   "{wh} (tax deducted)": "{wh}（已扣税）",
   "{wh} and {pen}": "{wh} 和 {pen}",
-  "✓ Paid": "✓ 已付",
-  "Dismissed": "已忽略",
-  "Off. Duitful can read alerts from your bank apps.": "已关闭。Duitful 可以读取银行应用的通知。",
-  "On. Alerts with an amount become cards on Home for you to check.": "已开启。带金额的通知会变成首页上的卡片，供你核对。"
+  "✓ Paid": "✓ 已付"
 }

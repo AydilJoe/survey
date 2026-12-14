@@ -17,6 +17,8 @@ import 'invest_action_sheet.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
 import '../i18n.dart';
+import '../pro/ai_cloud.dart' show aiCloudAllowed;
+import 'fund_sheet.dart' show showFundSheet;
 
 class InvestmentsCard extends StatelessWidget {
   const InvestmentsCard({
@@ -39,6 +41,18 @@ class InvestmentsCard extends StatelessWidget {
     if (toast == null) return;
     onChanged();
     if (toast.isNotEmpty) say(toast);
+  }
+
+  Future<void> _readFund(BuildContext context) async {
+    final toast = await showFundSheet(
+      context,
+      state: state,
+      now: now,
+      save: onChanged,
+    );
+    if (toast == null) return;
+    onChanged();
+    say(toast);
   }
 
   Future<void> _edit(BuildContext context, String id) async {
@@ -137,6 +151,21 @@ class InvestmentsCard extends StatelessWidget {
               card.freeCount!,
               key: const Key('invest-free-count'),
               style: DuitfulType.label(c, size: 12.5),
+            ),
+          // Kira AI+ only: read a fund statement into a holding or a goal.
+          if (aiCloudAllowed(_st, now.millisecondsSinceEpoch))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: DuitfulButton(
+                  key: const Key('btn-fund-read'),
+                  label:
+                      'AI+ · ${tr('Read an EPF, ASB or Tabung Haji statement')}',
+                  look: ButtonLook.ghost,
+                  onPressed: () => _readFund(context),
+                ),
+              ),
             ),
           if (card.rows.isEmpty)
             Padding(
