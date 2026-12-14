@@ -22,7 +22,8 @@ import '../statement/statement_sheet.dart'
         stmtReadBytes,
         stmtReadPdf,
         stmtReadScanPdf,
-        stmtReadPhotos;
+        stmtReadPhotos,
+        StmtPicked;
 import '../data/coerce.dart' show islamicContracts;
 import 'debt_letter.dart';
 
@@ -37,6 +38,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../i18n.dart';
+import '../money.dart' show formatRm;
 
 /// Resolves with the save (the vault is already changed), or null.
 Future<DebtSaved?> showDebtSheet(
@@ -45,6 +47,8 @@ Future<DebtSaved?> showDebtSheet(
   required DateTime now,
   String? editId,
   bool readLetter = false,
+  bool readPlan = false,
+  List<StmtPicked>? planFiles,
   AiPlusApi? api,
   VoidCallback? save,
 }) => showDuitfulSheet<DebtSaved>(
@@ -54,6 +58,8 @@ Future<DebtSaved?> showDebtSheet(
     now: now,
     editId: editId,
     readLetter: readLetter,
+    readPlan: readPlan,
+    planFiles: planFiles,
     api: api,
     save: save,
   ),
@@ -66,9 +72,16 @@ class DebtSheet extends StatefulWidget {
     required this.now,
     this.editId,
     this.readLetter = false,
+    this.readPlan = false,
+    this.planFiles,
     this.api,
     this.save,
   });
+
+  /// Kira & Docs → Pay-later plan: read the plan into a pay-later debt
+  /// ([planFiles] were shared in; else the picker opens).
+  final bool readPlan;
+  final List<StmtPicked>? planFiles;
 
   /// Saves the vault (the AI+ first-send answer).
   final VoidCallback? save;
@@ -130,9 +143,12 @@ class _DebtSheetState extends State<DebtSheet> {
   @override
   void initState() {
     super.initState();
-    if (widget.readLetter && _letterOn) {
+    if (widget.readPlan && _letterOn) _f.kind = DebtKind.installment;
+    if ((widget.readLetter || widget.readPlan) && _letterOn) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _readLetter();
+        if (mounted) {
+          _readLetter(plan: widget.readPlan, files: widget.planFiles);
+        }
       });
     }
   }
@@ -143,13 +159,13 @@ class _DebtSheetState extends State<DebtSheet> {
 
   static const _noText = "Couldn't read any text on this. Try a sharper photo.";
 
-  Future<void> _readLetter() async {
+  Future<void> _readLetter({bool plan = false, List<StmtPicked>? files}) async {
     if (_letterBusy || !_letterOn) return;
-    final files = await stmtFilePicker();
-    if (!mounted || files.isEmpty) return;
+    final picked = files ?? await stmtFilePicker();
+    if (!mounted || picked.isEmpty) return;
     setState(() => _letterBusy = true);
     try {
-      await _letterFrom(files);
+      await _letterFrom(picked, plan: plan);
     } catch (_) {
       _say('');
     } finally {
@@ -157,7 +173,10 @@ class _DebtSheetState extends State<DebtSheet> {
     }
   }
 
-  Future<void> _letterFrom(List<({String path, bool pdf})> files) async {
+  Future<void> _letterFrom(
+    List<({String path, bool pdf})> files, {
+    bool plan = false,
+  }) async {
     void pageSay(int a, int b) =>
         _say(tr('Reading page {n} of {m} on your phone…', {'n': a, 'm': b}));
     _say(tr('Reading on your phone…'));
@@ -195,6 +214,7 @@ class _DebtSheetState extends State<DebtSheet> {
       return;
     }
     if (!mounted) return;
+    if (plan) return _planFrom(text);
     _say(tr('Double-checking with Duitful AI+ (cloud)…'));
     final out = await aiCloudRun(
       context,
@@ -215,6 +235,50 @@ class _DebtSheetState extends State<DebtSheet> {
               'Filled in from your letter. Check each figure before you add it.',
             )
           : tr('Nothing to fill in from this letter.'),
+    );
+  }
+
+  /// A pay-later plan's text → bnpl-read → the empty boxes of a pay-later
+  /// debt, tagged AI+; the printed outstanding is only a check line.
+  Future<void> _planFrom(String text) async {
+    _say(tr('Reading with Kira AI+…'));
+    final out = await aiCloudRun(
+      context,
+      state: widget.state,
+      api: _api!,
+      task: 'bnpl-read',
+      input: {'text': text, 'providers': kBnplProviders},
+      now: widget.now,
+      save: () => widget.save?.call(),
+      check: bnplReadCheck,
+    );
+    if (!mounted) return;
+    final ai = out.result;
+    if (ai == null) {
+      _say(tr("Kira AI+ couldn't read this one. Nothing was saved."));
+      return;
+    }
+    _read();
+    final fill = bnplApply(
+      ai,
+      values: {for (final e in _c.entries) e.key: e.value.text},
+    );
+    setState(() {
+      _f.kind = DebtKind.installment;
+      _gate = null;
+      for (final e in fill.fields.entries) {
+        _c[e.key]!.text = e.value;
+        _aiFilled.add(e.key);
+      }
+    });
+    final o = fill.outstanding;
+    final check = o == null
+        ? ''
+        : ' ${fill.mismatch ? tr("Outstanding on the statement: {a}. Check: monthly × months left doesn't match it.", {'a': formatRm((o * 100).round())}) : tr('Outstanding on the statement: {a}.', {'a': formatRm((o * 100).round())})}';
+    _say(
+      fill.fields.isEmpty
+          ? tr("Kira AI+ couldn't read this one. Nothing was saved.")
+          : '${tr('Filled in from your plan. Check each figure before you add it.')}$check',
     );
   }
 

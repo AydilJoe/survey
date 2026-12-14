@@ -16,6 +16,8 @@ enum HubPick {
   statement('Import bank statement', Glyph.docs, 'hub-doc-statement'),
   ea('Import Borang EA (tax)', Glyph.docs, 'hub-doc-ea'),
   loan('Read loan / financing letter', Glyph.docs, 'hub-doc-loan'),
+  transfer('Payment screenshot', Glyph.docs, 'hub-doc-transfer'),
+  bnpl('Pay-later or instalment plan', Glyph.docs, 'hub-doc-bnpl'),
   splitItems('Split bill by receipt items', Glyph.split, 'hub-doc-split');
 
   const HubPick(this._label, this.glyph, this.key);

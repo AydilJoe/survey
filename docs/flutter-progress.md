@@ -5,7 +5,7 @@ weight; done = the weight of the finished lines over the whole. A line counts
 only when it is done, matches the web app in `app/` and has tests. Plan:
 `docs/flutter-plan.md`.
 
-**Done: 92 %**
+**Done: 93 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -64,7 +64,8 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Background "I've paid": the open split bills (mailbox id and key, title, the people still owing) handed to the phone when they change and when Duitful goes to the background; Android checks every ~15 minutes with WorkManager, iPhone when iOS grants a background refresh, and both post "{who} says they paid {a}" in the app's language. The same native classes, storage, Keystore / Keychain items and task names as the Capacitor app, so a check it scheduled carries on after the update. Notifications asked for the first time a bill is worth watching; Settings → "Notify me when someone says they've paid" |
 | ✅ | 1 | Android home-screen widget, launcher shortcuts and Quick Settings tile: the Capacitor app's own files from `scripts/patch-android-widget.mjs` and `patch-android-shortcuts.mjs` (same class names, so a widget already on the home screen keeps working after the update); the summary golden-checked against `buildWidgetSummary` (theme, month ring, On track / Careful / Over, review count, next two bills by name, streak; never an amount; cleared on lock), sent when anything it shows changes; the +5 / +10 / +20 / +50 chips land in the quick-add queue and come back as cards to confirm. `duitful://action/…` (widget, shortcuts, tile, Review on the quick-add notification) waits for the vault and the first-run setup, then runs once (Spend, Pay debt, Save, Scan, Split, Review, No spend today, Tell Kira) |
 | ✅ | 1 | iPhone Siri / Shortcuts and the Home Screen quick actions: the same App Intents as the Capacitor app (Log a spend with category and wallet for Wallet automations, Scan a receipt, No spend today, Tell Duitful, Draft a split request) and the same phrases; Log a spend queues in `duitful.quickAdd.queue` and becomes a card on the next open; the long-press menu and the intents that open the app come in on their own channel. Swift not built until TestFlight |
-|    | 5 | Kira AI+ batches A and B (web 1.108.0): Read again with Kira AI+ (receipt, statement, EA), payment screenshot, forgotten subscriptions, the tax relief finder on iPhone, SST and service in restaurant splits, pay-later plan, EPF / ASB / Tabung Haji, Kira suggests a category, the AI+ recap, several receipts at once (and their share-in choices) |
+| ✅ | 1 | Kira AI+ payment screenshot and pay-later plan (web 1.108.0): Kira & Docs rows and the share-in choices (shown only with Kira AI+ on). A screenshot is downscaled to 1280px, sent once (its own first-send preview), and comes back as one card: money in or out, amount, who (account numbers and references stripped), date, wallet (from the bank or e-wallet named), category; Save books a spend or a one-off income, nothing before. A pay-later plan is read on the phone and only its text is sent; the reply fills the empty boxes of Add debt as a pay-later plan, tagged AI+, with the printed outstanding as a check line; Add (and its Free limit) decides |
+|    | 4 | Kira AI+ batches A and B, the rest: Read again with Kira AI+ (receipt, statement, EA), forgotten subscriptions, the tax relief finder on iPhone, SST and service in restaurant splits, EPF / ASB / Tabung Haji, Kira suggests a category, the AI+ recap, several receipts at once |
 |    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
 
 ## Better than the web app
@@ -73,6 +74,13 @@ The web app is the reference, but where it has a bug, a dead end or an odd
 flow, the Flutter app does better on purpose. Each one is listed here, with
 a test that names it, so it isn't mistaken for a porting slip:
 
+- **A pay-later plan goes straight into Add debt.** The web reads the plan
+  into its own sheet of five boxes, then "Continue to Add debt" copies them
+  into the debt form, which is the same review twice (`bnplShow` /
+  `bnplToDebtForm` in `app/doc-read.js`). The app reads it inside Add debt,
+  so the boxes are filled and tagged AI+ where they are saved, and the
+  printed outstanding check sits under them (`ai_docs_test.dart`, "the Add
+  debt sheet reads a plan into a pay-later debt").
 - **Kira's hop always lands on the toast.** The web measures the toast and
   places a floating Kira where it should come to rest, and skips the hop
   when the toast isn't showing yet (`kiraHop` in `app/kira.js`). The app

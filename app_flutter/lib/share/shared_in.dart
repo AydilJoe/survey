@@ -89,19 +89,24 @@ void sharedForget(List<SharedFile> files) {
 }
 
 /// What the photos are.
-enum SharedPick { receipt, statement }
+enum SharedPick { receipt, statement, transfer, bnpl }
 
 /// "What are these?" for shared photos (#shared-in-dialog).
-Future<SharedPick?> showSharedInSheet(BuildContext context, int photos) =>
-    showDuitfulSheet<SharedPick>(
-      context,
-      (_) => _SharedInSheet(photos: photos),
-    );
+/// [cloud]: Kira AI+ is on, so a payment screenshot is a third choice.
+Future<SharedPick?> showSharedInSheet(
+  BuildContext context,
+  int photos, {
+  bool cloud = false,
+}) => showDuitfulSheet<SharedPick>(
+  context,
+  (_) => _SharedInSheet(photos: photos, cloud: cloud),
+);
 
 class _SharedInSheet extends StatelessWidget {
-  const _SharedInSheet({required this.photos});
+  const _SharedInSheet({required this.photos, required this.cloud});
 
   final int photos;
+  final bool cloud;
 
   @override
   Widget build(BuildContext context) {
@@ -134,9 +139,29 @@ class _SharedInSheet extends StatelessWidget {
           big: true,
           onPressed: () => Navigator.of(context).pop(SharedPick.statement),
         ),
+        if (cloud) ...[
+          const SizedBox(height: 10),
+          DuitfulButton(
+            key: const Key('shared-in-transfer'),
+            label: '${tr('A payment screenshot')} · AI+',
+            look: ButtonLook.ghost,
+            onPressed: () => Navigator.of(context).pop(SharedPick.transfer),
+          ),
+          const SizedBox(height: 10),
+          DuitfulButton(
+            key: const Key('shared-in-bnpl'),
+            label: '${tr('A pay-later plan')} · AI+',
+            look: ButtonLook.ghost,
+            onPressed: () => Navigator.of(context).pop(SharedPick.bnpl),
+          ),
+        ],
         const SizedBox(height: 12),
         Text(
-          tr('Read on your phone. Nothing is uploaded.'),
+          cloud
+              ? tr(
+                  'A receipt or statement pages are read on your phone. A payment screenshot is read by Kira AI+; a pay-later plan is read on your phone, then its text by Kira AI+.',
+                )
+              : tr('Read on your phone. Nothing is uploaded.'),
           style: DuitfulType.label(c, size: 13, color: c.ink2),
         ),
         const SizedBox(height: 8),

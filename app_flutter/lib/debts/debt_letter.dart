@@ -191,3 +191,124 @@ LetterFill debtLetterApply(
   }
   return (kind: newKind, contract: newContract, fields: fields);
 }
+
+/* ---------- Pay-later / instalment plan (bnpl-read, app/doc-read.js) ---------- */
+
+/// BNPL_PROVIDERS: the names the model may answer with.
+const kBnplProviders = [
+  'SPayLater',
+  'Atome',
+  'Grab PayLater',
+  'Boost PayFlex',
+  'Shopee',
+  'Lazada',
+  'Maybank',
+  'CIMB',
+  'Public Bank',
+  'RHB',
+  'Hong Leong',
+  'AmBank',
+  'UOB',
+  'HSBC',
+  'Standard Chartered',
+  'OCBC',
+  'Alliance Bank',
+  'Bank Islam',
+  'Affin',
+  'Citibank',
+];
+
+/// intInText: a whole number printed on its own.
+bool aiIntInText(int n, String text) =>
+    n >= 0 && RegExp('(?<![\\d.,])$n(?![\\d]|[.,]\\d)').hasMatch(text);
+
+String _cleanPlan(Object? raw) {
+  if (raw is! String) return '';
+  var s = raw
+      .replaceAll(RegExp(r'[*x•·]{2,}\s*\d*', caseSensitive: false), ' ')
+      .replaceAll(RegExp(r'\d{4,}'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (s.length > 60) s = s.substring(0, 60);
+  return s;
+}
+
+/// The server's bnpl-read check, again on the phone.
+Json? bnplReadCheck(Object? output, Json input) {
+  if (output is! Map) return null;
+  final text = '${input['text'] ?? ''}';
+  if (text.trim().isEmpty) return null;
+  final out = <String, dynamic>{};
+  final prov = aiInList(output['provider'], input['providers']);
+  if (prov != null && aiWordsInText(prov, text) != null) out['provider'] = prov;
+  final plan = aiWordsInText(_cleanPlan(output['plan']), text);
+  if (plan != null && RegExp(r'[a-z]', caseSensitive: false).hasMatch(plan)) {
+    out['plan'] = plan;
+  }
+  for (final k in const ['outstanding', 'monthly']) {
+    final n = _amt(output[k]);
+    if (n != null && aiAmountInText(n, text)) out[k] = (n * 100).round() / 100;
+  }
+  for (final k in const ['monthsLeft', 'totalMonths']) {
+    final v = output[k];
+    final n = v is num && v == v.roundToDouble() ? v.toInt() : null;
+    if (n != null && n >= 1 && n <= 120 && aiIntInText(n, text)) out[k] = n;
+  }
+  if (out['monthsLeft'] is int &&
+      out['totalMonths'] is int &&
+      (out['monthsLeft'] as int) > (out['totalMonths'] as int)) {
+    out.remove('monthsLeft');
+  }
+  final due = output['nextDue'];
+  if (due is String && debtLetterDatePrinted(due.trim(), text)) {
+    out['nextDue'] = due.trim();
+  }
+  // A plan with nothing to owe is no plan.
+  if (out['monthly'] == null &&
+      out['outstanding'] == null &&
+      out['monthsLeft'] == null) {
+    return null;
+  }
+  return out;
+}
+
+/// bnplToDebtForm: the boxes a plan fills (only empty ones), as a pay-later
+/// plan. [outstanding] is only a check line, never a figure in the form.
+({Map<String, String> fields, double? outstanding, bool mismatch}) bnplApply(
+  Json ai, {
+  required Map<String, String> values,
+}) {
+  bool empty(String k) => (values[k] ?? '').trim().isEmpty;
+  final fields = <String, String>{};
+  final prov = '${ai['provider'] ?? ''}';
+  final plan = '${ai['plan'] ?? ''}';
+  var name = [
+    prov,
+    if (plan.isNotEmpty && plan != prov) plan,
+  ].where((s) => s.isNotEmpty).join(' — ');
+  if (name.length > 60) name = name.substring(0, 60);
+  if (name.isNotEmpty && empty('name')) fields['name'] = name;
+  final monthly = ai['monthly'];
+  if (monthly is num && monthly > 0 && empty('installment')) {
+    fields['installment'] = monthly.toStringAsFixed(2);
+  }
+  final left = ai['monthsLeft'];
+  if (left is int && empty('monthsLeft')) fields['monthsLeft'] = '$left';
+  final total = ai['totalMonths'];
+  if (total is int && empty('termMonths')) fields['termMonths'] = '$total';
+  final due = RegExp(r'^\d{4}-\d{2}-(\d{2})$').firstMatch('${ai['nextDue']}');
+  if (due != null && empty('dueDay')) {
+    fields['dueDay'] = '${int.parse(due[1]!)}';
+  }
+  final out = ai['outstanding'] is num
+      ? (ai['outstanding'] as num).toDouble()
+      : null;
+  final m = monthly is num ? monthly.toDouble() : 0.0;
+  final l = left is int ? left : 0;
+  final mismatch =
+      out != null &&
+      m > 0 &&
+      l > 0 &&
+      (m * l - out).abs() > (out * 0.02 > 1 ? out * 0.02 : 1);
+  return (fields: fields, outstanding: out, mismatch: mismatch);
+}

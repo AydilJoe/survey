@@ -22,6 +22,7 @@ import '../split/rs_home_card.dart';
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../statement/statement_sheet.dart' show openStatementImport, StmtPicked;
 import '../statement/stmt_nudge_card.dart';
+import '../capture/transfer_sheet.dart' show showTransferSheet;
 import '../capture/capture_channel.dart';
 import '../capture/capture_drain.dart';
 import '../capture/capture_intro_card.dart';
@@ -570,12 +571,18 @@ class _AppShellState extends State<AppShell> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _addDebt({bool readLetter = false}) async {
+  Future<void> _addDebt({
+    bool readLetter = false,
+    bool readPlan = false,
+    List<StmtPicked>? planFiles,
+  }) async {
     final saved = await showDebtSheet(
       context,
       state: widget.state,
       now: _now,
       readLetter: readLetter,
+      readPlan: readPlan,
+      planFiles: planFiles,
       save: () => widget.onChanged?.call(),
     );
     if (!mounted || saved == null) return;
@@ -673,7 +680,34 @@ class _AppShellState extends State<AppShell> {
         } else {
           await openAiPaywall(context);
         }
+      case HubPick.bnpl:
+        if (aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch)) {
+          setState(() => _tab = AppTab.debts);
+          await _addDebt(readPlan: true);
+        } else {
+          await openAiPaywall(context);
+        }
+      case HubPick.transfer:
+        if (aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch)) {
+          await _readTransfer();
+        } else {
+          await openAiPaywall(context);
+        }
     }
+  }
+
+  /// Payment screenshot (Kira AI+): the hub row or a shared photo.
+  Future<void> _readTransfer([String? path]) async {
+    final toast = await showTransferSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      path: path,
+      save: () => widget.onChanged?.call(),
+    );
+    if (!mounted || toast == null) return;
+    _changed();
+    _say(toast);
   }
 
   /// Talk to Kira: a hold on the bubble, or the hub's voice row.
@@ -808,8 +842,24 @@ class _AppShellState extends State<AppShell> {
           for (final f in files)
             if (sharedIsImage(f)) f.path,
         ];
-        final pick = await showSharedInSheet(context, photos.length);
+        final pick = await showSharedInSheet(
+          context,
+          photos.length,
+          cloud: aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch),
+        );
         if (!mounted || pick == null) return;
+        if (pick == SharedPick.transfer) {
+          await _readTransfer(photos.first);
+          return;
+        }
+        if (pick == SharedPick.bnpl) {
+          setState(() => _tab = AppTab.debts);
+          await _addDebt(
+            readPlan: true,
+            planFiles: [for (final p in photos) (path: p, pdf: false)],
+          );
+          return;
+        }
         if (pick == SharedPick.statement) {
           await _importShared([for (final p in photos) (path: p, pdf: false)]);
           return;
