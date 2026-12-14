@@ -3,7 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../add/sheet_parts.dart' show SheetFrame, showDuitfulSheet;
+import '../add/sheet_parts.dart' show SheetFrame, SwitchRow, showDuitfulSheet;
 import '../data/tier.dart';
 import '../i18n.dart';
 import '../theme/theme.dart';
@@ -11,6 +11,8 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
+import 'ai_cloud.dart';
+import 'ai_cloud_ui.dart';
 import 'ai_plus.dart';
 import 'paywall_sheet.dart' show noPurchaseText;
 
@@ -107,7 +109,10 @@ class _AiPlusSheetState extends State<AiPlusSheet> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('✓ ', style: DuitfulType.body(c).copyWith(color: c.gain)),
+                  Text(
+                    '✓ ',
+                    style: DuitfulType.body(c).copyWith(color: c.gain),
+                  ),
                   Expanded(child: Text(f, style: DuitfulType.body(c))),
                 ],
               ),
@@ -263,6 +268,27 @@ class AiPlusCard extends StatelessWidget {
                   key: const Key('ai-plus-meter'),
                   style: DuitfulType.label(c, size: 13),
                 ),
+              if (aiCloudHasEntitlement(raw, now.millisecondsSinceEpoch)) ...[
+                const SizedBox(height: 8),
+                SwitchRow(
+                  key: const Key('ai-cloud-toggle'),
+                  label: tr('Use AI+'),
+                  value: raw['aiPlusEnabled'] == true,
+                  onChanged: (v) async {
+                    if (v && !await showAiDisclosure(context)) return;
+                    await ai.setCloud(v);
+                  },
+                ),
+                if (raw['aiPlusEnabled'] == true) ...[
+                  const SizedBox(height: 6),
+                  Text(tr('Kira model'), style: DuitfulType.label(c, size: 13)),
+                  const SizedBox(height: 4),
+                  AiQualityPicker(
+                    value: aiCloudQuality(raw),
+                    onChanged: ai.setQuality,
+                  ),
+                ],
+              ],
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Wrap(

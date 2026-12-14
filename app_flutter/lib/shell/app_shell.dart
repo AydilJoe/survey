@@ -402,6 +402,7 @@ class _AppShellState extends State<AppShell> {
       tier: widget.state.tier(now),
       month: _month,
       listen: listen,
+      save: () => widget.onChanged?.call(),
     );
     if (!mounted || out == null) return;
     final booked = out.booked;

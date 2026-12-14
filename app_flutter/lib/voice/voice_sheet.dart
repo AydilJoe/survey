@@ -5,12 +5,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
-import '../data/js.dart' show jsNumber, jsRound;
+import '../data/js.dart' show jsNumStr, jsNumber, jsRound;
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../haptics.dart';
 import '../i18n.dart';
 import '../money.dart' show formatRm;
+import '../pro/ai_cloud.dart';
+import '../pro/ai_cloud_ui.dart';
+import '../pro/ai_plus.dart' show AiPlusApi;
+import '../pro/ai_plus_sheet.dart' show aiHub;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../shell/bottom_bar.dart' show Pressable;
@@ -24,6 +28,34 @@ import 'voice_parse.dart' show voiceCombine, voiceCorrectHeard;
 
 /// VOICE_MAX_TURNS: the chat keeps the last ten.
 const kVoiceMaxTurns = 10;
+
+/// VOICE_HISTORY_TURNS: how much of the chat goes back to Kira AI+.
+const kVoiceHistoryTurns = 8;
+
+/// One line of the chat: the person's, or Kira's with its chips and its
+/// own follow-up question.
+class VoiceTurn {
+  const VoiceTurn.user(this.text)
+    : kira = false,
+      actions = const [],
+      ask = null;
+  const VoiceTurn.kira(this.text, {this.actions = const [], this.ask})
+    : kira = true;
+  final bool kira;
+  final String text;
+  final List<KiraAction> actions;
+  final ({String question, List<String> options})? ask;
+
+  /// voiceTurnLine.
+  String get line {
+    var l = '${kira ? 'Kira' : 'User'}: $text';
+    final a = ask;
+    if (kira && a != null) {
+      l += ' [Kira asked: ${a.question} Options: ${a.options.join(' / ')}]';
+    }
+    return l.length > 260 ? l.substring(0, 260) : l;
+  }
+}
 
 /// What the sheet hands back: rows booked, or a screen to open.
 class VoiceOutcome {
@@ -40,6 +72,8 @@ Future<VoiceOutcome?> showVoiceSheet(
   String? month,
   String initialText = '',
   bool listen = false,
+  AiPlusApi? api,
+  VoidCallback? save,
 }) => showDuitfulSheet<VoiceOutcome>(
   context,
   (_) => VoiceSheet(
@@ -49,6 +83,8 @@ Future<VoiceOutcome?> showVoiceSheet(
     month: month,
     initialText: initialText,
     listen: listen,
+    api: api ?? aiHub?.api,
+    save: save,
   ),
 );
 
@@ -61,7 +97,15 @@ class VoiceSheet extends StatefulWidget {
     this.month,
     this.initialText = '',
     this.listen = false,
+    this.api,
+    this.save,
   });
+
+  /// Kira AI+'s server (aiHub's); none means offline answers only.
+  final AiPlusApi? api;
+
+  /// Persists the vault (the first-send preview, the AI+ meter).
+  final VoidCallback? save;
 
   final DuitfulState state;
   final DateTime now;
@@ -91,8 +135,9 @@ class _VoiceSheetState extends State<VoiceSheet> {
 
   /// The rows on screen; empty when the box holds no amount.
   List<Json> _items = [];
-  final _turns = <({String q, KiraAnswer a})>[];
+  final _turns = <VoiceTurn>[];
   KiraContext? _last;
+  bool _thinking = false;
 
   /// The mic shows only when the phone can hear (voiceSyncMic).
   bool _canHear = false;
@@ -218,13 +263,19 @@ class _VoiceSheetState extends State<VoiceSheet> {
     return n.isNaN ? 0 : n;
   }
 
+  /// toLocaleString("en-MY") for the meter: 1,000.
+  static String _group(double n) => jsNumStr(n).replaceAllMapped(
+    RegExp(r'^(\d+)'),
+    (m) => m[1]!.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ','),
+  );
+
   static String _money(Object? v) => formatRm(jsRound(_n(v) * 100).toInt());
 
-  /// Enter / send: a command opens its screen; anything without an amount
-  /// is a chat turn.
+  /// Enter / send: a command opens its screen; an amount saves; anything
+  /// else is a chat turn.
   void _submit() {
     final t = _input.text.trim();
-    if (t.isEmpty) return;
+    if (t.isEmpty || _thinking) return;
     final cmd = voiceMatchLocalCommand(t);
     if (cmd != null) {
       Navigator.of(context).pop(VoiceOutcome(action: KiraAction(cmd, '')));
@@ -234,17 +285,119 @@ class _VoiceSheetState extends State<VoiceSheet> {
       _save();
       return;
     }
-    final a = _ask.localAnswer(t, ctx: _last);
+    _askKira(t);
+  }
+
+  void _push(VoiceTurn t) {
+    _turns.add(t);
+    while (_turns.length > kVoiceMaxTurns) {
+      _turns.removeAt(0);
+    }
+  }
+
+  /// voiceAskKira: Kira AI+ with the redacted summary when it is on, else
+  /// (or when it can't answer) the offline answer.
+  Future<void> _askKira(String q) async {
+    final ms = widget.now.millisecondsSinceEpoch;
+    final ctx = _last;
+    final asked = _ask.resolvePeriod(q);
+    final focus =
+        asked ??
+        (ctx?.period != null && q.split(RegExp(r'\s+')).length <= 6
+            ? ctx!.period
+            : null);
+    final history = [for (final t in _turns) t.line];
+    final recent = history.length > kVoiceHistoryTurns
+        ? history.sublist(history.length - kVoiceHistoryTurns)
+        : history;
     setState(() {
-      if (a.period != null) _last = (period: a.period, intent: a.intent);
-      _turns.add((q: t, a: a));
-      while (_turns.length > kVoiceMaxTurns) {
-        _turns.removeAt(0);
-      }
+      _push(VoiceTurn.user(q));
       _input.clear();
       _items = [];
+      _thinking = true;
+      if (!_statusWarn) _status = tr('Thinking…');
+    });
+    Json? cloud;
+    final api = widget.api;
+    if (api != null && aiCloudAllowed(_st, ms)) {
+      final input = <String, dynamic>{
+        'question': q.length > 300 ? q.substring(0, 300) : q,
+        'lang': appLang,
+        'summary': _ask.summary(period: focus, question: q),
+        'history': recent,
+      };
+      final out = await aiCloudRun(
+        context,
+        state: widget.state,
+        api: api,
+        task: 'kira-ask',
+        input: input,
+        now: widget.now,
+        save: widget.save ?? () {},
+        check: (o, redacted) => aiCheckKiraAsk(o, redacted),
+      );
+      if (!mounted) return;
+      cloud = out.result;
+      if (out.quota) {
+        _status = tr('Kira reached the monthly limit — using on-device voice.');
+        _statusWarn = true;
+      }
+    }
+    final VoiceTurn turn;
+    if (cloud != null) {
+      final ask = cloud['ask'] is Map
+          ? (
+              question: '${(cloud['ask'] as Map)['question']}',
+              options: [
+                for (final o in (cloud['ask'] as Map)['options'] as List) '$o',
+              ],
+            )
+          : null;
+      turn = VoiceTurn.kira(
+        '${cloud['reply']}',
+        actions: [
+          if (cloud['actions'] is List)
+            for (final a in (cloud['actions'] as List).cast<Map>())
+              KiraAction(
+                '${a['kind']}',
+                '${a['label']}',
+                sentence: a['sentence'] is String
+                    ? a['sentence'] as String
+                    : null,
+              ),
+        ],
+        ask: ask,
+      );
+      if (focus != null) {
+        _last = (period: focus, intent: ctx?.intent ?? KiraAsk.intentOf(q));
+      }
+    } else {
+      final a = _ask.localAnswer(q, ctx: ctx);
+      turn = VoiceTurn.kira(a.reply, actions: a.actions);
+      if (a.period != null) {
+        _last = (period: a.period, intent: a.intent ?? 'total');
+      } else if (focus != null) {
+        _last = (period: focus, intent: ctx?.intent ?? KiraAsk.intentOf(q));
+      }
+    }
+    setState(() {
+      _thinking = false;
+      if (!_statusWarn) _status = '';
+      _push(turn);
     });
     _focus.requestFocus();
+  }
+
+  /// voiceRunAction: prefill_spend fills the box; the rest close the sheet.
+  void _runAction(KiraAction a) {
+    if (a.kind == 'prefill_spend' && (a.sentence ?? '').isNotEmpty) {
+      setState(() {
+        _input.text = a.sentence!;
+        _reparse();
+      });
+      return;
+    }
+    Navigator.of(context).pop(VoiceOutcome(action: a));
   }
 
   void _save() {
@@ -295,6 +448,31 @@ class _VoiceSheetState extends State<VoiceSheet> {
       title: paid ? tr('Talk to Kira') : tr('Voice entry'),
       closeKey: const Key('voice-close'),
       children: [
+        if (widget.tier.paid &&
+            aiCloudAllowed(_st, widget.now.millisecondsSinceEpoch)) ...[
+          AiQualityPicker(
+            key: const Key('voice-quality'),
+            keyPrefix: 'voice-quality',
+            value: aiCloudQuality(_st),
+            onChanged: (q) {
+              setState(() => _st['aiQuality'] = q);
+              widget.save?.call();
+            },
+          ),
+          if (kiraQuota(_st, widget.now) case final q?)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                tr('Kira this month: {n} of {m} left', {
+                  'n': _group(q.left),
+                  'm': _group(q.limit),
+                }),
+                key: const Key('voice-quality-hint'),
+                style: DuitfulType.body(c, size: 13).copyWith(color: c.ink2),
+              ),
+            ),
+          const SizedBox(height: 10),
+        ],
         if (_turns.isEmpty && _items.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -412,24 +590,32 @@ class _VoiceSheetState extends State<VoiceSheet> {
 
   Widget _turn(DuitfulColors c, int i) {
     final t = _turns[i];
+    if (!t.kira) {
+      return Padding(
+        key: Key('voice-turn-$i'),
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: c.bg,
+              borderRadius: DuitfulRadii.mdAll,
+            ),
+            child: Text(t.text, style: DuitfulType.body(c)),
+          ),
+        ),
+      );
+    }
+    final k = _turns.take(i).where((x) => x.kira).length;
+    final ask = t.ask;
+    final newest = i == _turns.length - 1;
     return Padding(
       key: Key('voice-turn-$i'),
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: c.bg,
-                borderRadius: DuitfulRadii.mdAll,
-              ),
-              child: Text(t.q, style: DuitfulType.body(c)),
-            ),
-          ),
-          const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -437,24 +623,45 @@ class _VoiceSheetState extends State<VoiceSheet> {
               borderRadius: DuitfulRadii.mdAll,
             ),
             child: SelectableText(
-              t.a.reply,
-              key: Key('voice-reply-$i'),
+              t.text,
+              key: Key('voice-reply-$k'),
               style: DuitfulType.body(c),
             ),
           ),
-          if (t.a.actions.isNotEmpty)
+          // Kira's own question: its quick replies only on the newest turn.
+          if (ask != null && newest) ...[
+            const SizedBox(height: 6),
+            Text(
+              ask.question,
+              key: Key('voice-ask-$k'),
+              style: DuitfulType.body(c, size: 15),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final o in ask.options)
+                  ActionChip(
+                    key: Key('voice-reply-chip-$o'),
+                    label: Text(o),
+                    onPressed: _thinking ? null : () => _askKira(o),
+                  ),
+              ],
+            ),
+          ],
+          if (t.actions.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  for (final a in t.a.actions)
+                  for (final a in t.actions)
                     ActionChip(
                       key: Key('voice-act-${a.kind}'),
                       label: Text(a.label),
-                      onPressed: () =>
-                          Navigator.of(context).pop(VoiceOutcome(action: a)),
+                      onPressed: () => _runAction(a),
                     ),
                 ],
               ),
@@ -473,11 +680,11 @@ class _VoiceSheetState extends State<VoiceSheet> {
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            voiceCombine(_input.text, _items)['amount'] is num
-                ? tr('Total {a}', {
+            _items.every((it) => it['entryKind'] == 'expense')
+                ? trn(_items.length, '{n} spend · {a}', '{n} spends · {a}', {
                     'a': _money(voiceCombine(_input.text, _items)['amount']),
                   })
-                : '',
+                : trn(_items.length, '{n} entry', '{n} entries'),
             style: DuitfulType.body(c, size: 13).copyWith(color: c.ink2),
           ),
         ),

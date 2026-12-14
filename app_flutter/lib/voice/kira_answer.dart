@@ -198,8 +198,11 @@ class KiraFigures {
 }
 
 class KiraAction {
-  const KiraAction(this.kind, this.label, {this.range});
+  const KiraAction(this.kind, this.label, {this.range, this.sentence});
   final String kind, label;
+
+  /// prefill_spend (Kira AI+): the sentence to put in the box.
+  final String? sentence;
   final ({String start, String end, String key})? range;
   Json toJson() => {
     'kind': kind,

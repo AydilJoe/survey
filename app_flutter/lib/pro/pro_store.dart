@@ -170,7 +170,8 @@ class InAppProStore implements ProStore {
     for (final p in r.productDetails) {
       var base = '', offer = '', price = p.price;
       if (p is GooglePlayProductDetails && p.subscriptionIndex != null) {
-        final o = p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
+        final o =
+            p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!];
         base = o.basePlanId;
         offer = o.offerId ?? '';
         // The first paid phase, not a free-trial phase.
@@ -182,7 +183,13 @@ class InAppProStore implements ProStore {
         }
       }
       out.add(
-        StoreOffer(sku: p.id, price: price, basePlan: base, offerId: offer, handle: p),
+        StoreOffer(
+          sku: p.id,
+          price: price,
+          basePlan: base,
+          offerId: offer,
+          handle: p,
+        ),
       );
     }
     return out;
@@ -199,7 +206,9 @@ class InAppProStore implements ProStore {
             applicationUserName: account,
             offerToken: p.subscriptionIndex == null
                 ? null
-                : p.productDetails.subscriptionOfferDetails![p.subscriptionIndex!]
+                : p
+                      .productDetails
+                      .subscriptionOfferDetails![p.subscriptionIndex!]
                       .offerIdToken,
           )
         : PurchaseParam(productDetails: p, applicationUserName: account);

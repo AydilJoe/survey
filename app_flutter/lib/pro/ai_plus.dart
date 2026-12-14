@@ -16,6 +16,7 @@ import '../data/tier.dart';
 import '../data/vault.dart';
 import '../i18n.dart';
 import 'pro.dart';
+import 'ai_cloud.dart' show kAiQualityWeights;
 import 'pro_store.dart';
 
 /// AI_IOS_SKUS / AI_ANDROID_SKU.
@@ -193,7 +194,13 @@ String aiVerifyErrorText(String? code) {
   );
 }
 
-/// The server's two AI+ calls this file makes.
+/// What one ?op=run call came back with.
+typedef AiRunAnswer = ({Map? result, Map? status, bool quota});
+
+/// AI_CLOUD_TIMEOUT_MS: a stalled network gives up, never waits for ever.
+const kAiCloudTimeout = Duration(seconds: 36);
+
+/// The server's AI+ calls.
 class AiPlusApi {
   AiPlusApi({http.Client? client, this.base = kAiEndpoint})
     : client = client ?? http.Client();
@@ -220,11 +227,66 @@ class AiPlusApi {
           _str(data['subToken']).isNotEmpty;
       if (!ok) {
         final err = data is Map ? _str(data['error']) : '';
-        return {'ok': false, 'error': err.isNotEmpty ? err : 'http-${r.statusCode}'};
+        return {
+          'ok': false,
+          'error': err.isNotEmpty ? err : 'http-${r.statusCode}',
+        };
       }
       return data.cast<String, Object?>();
     } catch (_) {
       return {'ok': false, 'error': 'offline'};
+    }
+  }
+
+  /// POST ?op=run {task, input, quality}: the task's raw result (checked by
+  /// the caller), the status the server sends along, and whether this
+  /// month's limit was hit. Never throws.
+  Future<AiRunAnswer> run(
+    String task,
+    Map<String, Object?> input, {
+    required String quality,
+    required Map<String, String> headers,
+    Duration timeout = kAiCloudTimeout,
+  }) async {
+    try {
+      final r = await client
+          .post(
+            Uri.parse('$base?op=run'),
+            headers: {'Content-Type': 'application/json', ...headers},
+            body: jsonEncode({
+              'task': task,
+              'input': input,
+              'quality': quality,
+            }),
+          )
+          .timeout(timeout);
+      Object? data;
+      try {
+        data = jsonDecode(r.body);
+      } catch (_) {}
+      final status = data is Map && data['status'] is Map
+          ? data['status'] as Map
+          : null;
+      if (r.statusCode == 429 &&
+          data is Map &&
+          (data['error'] == 'quota' || data['reason'] == 'quota')) {
+        return (result: null, status: status, quota: true);
+      }
+      final ok =
+          r.statusCode >= 200 &&
+          r.statusCode < 300 &&
+          data is Map &&
+          data['ok'] == true &&
+          data['result'] != null;
+      return (
+        result: ok
+            ? (data['result'] is Map ? data['result'] as Map : null)
+            : null,
+        status: status,
+        quota: false,
+      );
+    } catch (_) {
+      return (result: null, status: null, quota: false);
     }
   }
 
@@ -291,6 +353,22 @@ class AiPlusController extends ChangeNotifier {
   bool get proOwner => jsTruthy(_raw['pro']);
   bool get active => aiSubIsActive(_raw['aiSub'], _now);
 
+  /// Settings → "Use AI+" (#ai-cloud-toggle): the caller shows the
+  /// disclosure before the first time on.
+  Future<void> setCloud(bool on) async {
+    _raw['aiPlusEnabled'] = on;
+    if (on) _raw['aiPlusDisclosureSeen'] = true;
+    await vault.save();
+    notifyListeners();
+  }
+
+  /// setAiCloudQuality.
+  Future<void> setQuality(String q) async {
+    _raw['aiQuality'] = kAiQualityWeights.containsKey(q) ? q : 'fast';
+    await vault.save();
+    notifyListeners();
+  }
+
   Future<void> loadOffers() async {
     try {
       offers = await store.offers(
@@ -339,8 +417,10 @@ class AiPlusController extends ChangeNotifier {
     try {
       started = await store.buyOffer(offer, account: account());
     } catch (e) {
-      if (RegExp('ALREADY_OWNED|alreadyOwned', caseSensitive: false)
-          .hasMatch('$e')) {
+      if (RegExp(
+        'ALREADY_OWNED|alreadyOwned',
+        caseSensitive: false,
+      ).hasMatch('$e')) {
         // An earlier purchase that wasn't confirmed: confirm that one.
         unawaited(restore());
         return _timed(settle);
