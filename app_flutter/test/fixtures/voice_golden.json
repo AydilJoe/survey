@@ -1,0 +1,1699 @@
+{
+ "state": {
+  "wallets": [
+   {
+    "id": "w1",
+    "name": "MAE"
+   },
+   {
+    "id": "w2",
+    "name": "TNG"
+   },
+   {
+    "id": "w3",
+    "name": "Cash"
+   }
+  ],
+  "debts": [
+   {
+    "id": "d1",
+    "name": "Car loan",
+    "balance": 1000
+   },
+   {
+    "id": "d2",
+    "name": "PTPTN",
+    "balance": 0
+   }
+  ]
+ },
+ "out": [
+  {
+   "s": "",
+   "corrected": "",
+   "spans": [],
+   "clauses": [],
+   "items": [
+    {
+     "raw": "",
+     "amount": 0,
+     "category": "Others",
+     "note": "",
+     "walletId": "",
+     "walletName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "RM 12 nasi lemak",
+   "corrected": "RM 12 nasi lemak",
+   "spans": [
+    {
+     "start": 0,
+     "end": 5
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "items": [
+    {
+     "raw": "RM 12 nasi lemak",
+     "entryKind": "expense",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "log my spending 12 ringgit nasi lemak, five ringgit teh tarik, two ringgit roti canai",
+   "corrected": "log my spending 12 ringgit nasi lemak, five ringgit teh tarik, two ringgit roti canai",
+   "spans": [
+    {
+     "start": 16,
+     "end": 26
+    },
+    {
+     "start": 39,
+     "end": 51
+    },
+    {
+     "start": 63,
+     "end": 74
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 37
+    },
+    {
+     "start": 39,
+     "end": 61
+    },
+    {
+     "start": 63,
+     "end": 85
+    }
+   ],
+   "items": [
+    {
+     "raw": "log my spending 12 ringgit nasi lemak",
+     "entryKind": "expense",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "five ringgit teh tarik",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Food",
+     "note": "Teh tarik",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "two ringgit roti canai",
+     "entryKind": "expense",
+     "amount": 2,
+     "category": "Food",
+     "note": "Roti canai",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "nasi lemak 12 ringgit dan teh tarik 5 ringgit",
+   "corrected": "nasi lemak 12 ringgit dan teh tarik 5 ringgit",
+   "spans": [
+    {
+     "start": 11,
+     "end": 21
+    },
+    {
+     "start": 36,
+     "end": 45
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 45
+    }
+   ],
+   "items": [
+    {
+     "raw": "nasi lemak 12 ringgit",
+     "entryKind": "expense",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "teh tarik 5 ringgit",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Food",
+     "note": "Teh tarik",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "Nazi lemak RM 8 pakai MAE",
+   "corrected": "nasi lemak RM 8 pakai MAE",
+   "spans": [
+    {
+     "start": 11,
+     "end": 15
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 25
+    }
+   ],
+   "items": [
+    {
+     "raw": "nasi lemak RM 8 pakai MAE",
+     "entryKind": "expense",
+     "amount": 8,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "w1",
+     "walletName": "MAE",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "lock my lunch 15 ringgit",
+   "corrected": "log my lunch 15 ringgit",
+   "spans": [
+    {
+     "start": 14,
+     "end": 24
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 24
+    }
+   ],
+   "items": [
+    {
+     "raw": "log my lunch 15 ringgit",
+     "entryKind": "expense",
+     "amount": 15,
+     "category": "Food",
+     "note": "Lunch",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "lock RM 20 parking",
+   "corrected": "log RM 20 parking",
+   "spans": [
+    {
+     "start": 5,
+     "end": 10
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 18
+    }
+   ],
+   "items": [
+    {
+     "raw": "log RM 20 parking",
+     "entryKind": "expense",
+     "amount": 20,
+     "category": "Transport",
+     "note": "Parking",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "to ringgit kopi",
+   "corrected": "two ringgit kopi",
+   "spans": [],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 15
+    }
+   ],
+   "items": [
+    {
+     "raw": "two ringgit kopi",
+     "entryKind": "expense",
+     "amount": 2,
+     "category": "Food",
+     "note": "Kopi",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "for ringgit roti",
+   "corrected": "four ringgit roti",
+   "spans": [],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "items": [
+    {
+     "raw": "four ringgit roti",
+     "entryKind": "expense",
+     "amount": 4,
+     "category": "Food",
+     "note": "Roti",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "dua belas ringgit lima puluh sen nasi goreng",
+   "corrected": "dua belas ringgit lima puluh sen nasi goreng",
+   "spans": [
+    {
+     "start": 0,
+     "end": 32
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ],
+   "items": [
+    {
+     "raw": "dua belas ringgit lima puluh sen nasi goreng",
+     "entryKind": "expense",
+     "amount": 12.5,
+     "category": "Food",
+     "note": "Nasi goreng",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "twelve ringgit fifty cents roti channel",
+   "corrected": "twelve ringgit fifty cents roti canai",
+   "spans": [
+    {
+     "start": 0,
+     "end": 26
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 39
+    }
+   ],
+   "items": [
+    {
+     "raw": "twelve ringgit fifty cents roti canai",
+     "entryKind": "expense",
+     "amount": 12.5,
+     "category": "Food",
+     "note": "Roti canai",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "one hundred and twenty ringgit groceries at Mydin",
+   "corrected": "one hundred and twenty ringgit groceries at Mydin",
+   "spans": [
+    {
+     "start": 0,
+     "end": 30
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 49
+    }
+   ],
+   "items": [
+    {
+     "raw": "one hundred and twenty ringgit groceries at Mydin",
+     "entryKind": "expense",
+     "amount": 120,
+     "category": "Groceries",
+     "note": "Groceries at Mydin",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "seratus ringgit petrol Shell",
+   "corrected": "seratus ringgit petrol Shell",
+   "spans": [
+    {
+     "start": 0,
+     "end": 15
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 28
+    }
+   ],
+   "items": [
+    {
+     "raw": "seratus ringgit petrol Shell",
+     "entryKind": "expense",
+     "amount": 100,
+     "category": "Transport",
+     "note": "Petrol Shell",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "dinner RM 90 split with Ali and Siti",
+   "corrected": "dinner RM 90 split with Ali and Siti",
+   "spans": [
+    {
+     "start": 7,
+     "end": 12
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 36
+    }
+   ],
+   "items": [
+    {
+     "raw": "dinner RM 90 split with Ali and Siti",
+     "entryKind": "expense",
+     "amount": 90,
+     "category": "Food",
+     "note": "Dinner",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "equal",
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 30
+       },
+       {
+        "name": "Siti",
+        "amount": 30
+       }
+      ],
+      "matched": "split with Ali and Siti"
+     },
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "lunch RM 40 split half with Ali",
+   "corrected": "lunch RM 40 split half with Ali",
+   "spans": [
+    {
+     "start": 6,
+     "end": 11
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 31
+    }
+   ],
+   "items": [
+    {
+     "raw": "lunch RM 40 split half with Ali",
+     "entryKind": "expense",
+     "amount": 40,
+     "category": "Food",
+     "note": "Lunch",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "fraction",
+      "fraction": 0.5,
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 20
+       }
+      ],
+      "matched": "split half with Ali"
+     },
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "makan RM 60 request RM 20 from Ah Kow",
+   "corrected": "makan RM 60 request RM 20 from Ah Kow",
+   "spans": [
+    {
+     "start": 6,
+     "end": 11
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 37
+    }
+   ],
+   "items": [
+    {
+     "raw": "makan RM 60 request RM 20 from Ah Kow",
+     "entryKind": "expense",
+     "amount": 60,
+     "category": "Food",
+     "note": "Makan",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "exact",
+      "people": [
+       {
+        "name": "Ah Kow",
+        "amount": 20
+       }
+      ],
+      "matched": "request RM 20 from Ah Kow"
+     },
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "makan 30 ringgit bahagi dua dengan Ali",
+   "corrected": "makan 30 ringgit bahagi dua dengan Ali",
+   "spans": [
+    {
+     "start": 6,
+     "end": 16
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 38
+    }
+   ],
+   "items": [
+    {
+     "raw": "makan 30 ringgit bahagi dua dengan Ali",
+     "entryKind": "expense",
+     "amount": 30,
+     "category": "Food",
+     "note": "Makan",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "fraction",
+      "fraction": 0.5,
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 15
+       }
+      ],
+      "matched": "bahagi dua dengan Ali"
+     },
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "12 ringgit nasi lemak split half with Ali, then found 50 ringgit",
+   "corrected": "12 ringgit nasi lemak split half with Ali, then found 50 ringgit",
+   "spans": [
+    {
+     "start": 0,
+     "end": 10
+    },
+    {
+     "start": 54,
+     "end": 64
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 41
+    },
+    {
+     "start": 48,
+     "end": 64
+    }
+   ],
+   "items": [
+    {
+     "raw": "12 ringgit nasi lemak split half with Ali",
+     "entryKind": "expense",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "fraction",
+      "fraction": 0.5,
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 6
+       }
+      ],
+      "matched": "split half with Ali"
+     },
+     "source": "local"
+    },
+    {
+     "raw": "found 50 ringgit",
+     "entryKind": "income",
+     "amount": 50,
+     "category": "Income",
+     "note": "Found",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "received salary RM 5,200",
+   "corrected": "received salary RM 5,200",
+   "spans": [
+    {
+     "start": 16,
+     "end": 24
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 20
+    },
+    {
+     "start": 21,
+     "end": 24
+    }
+   ],
+   "items": [
+    {
+     "raw": "received salary RM 5,200",
+     "entryKind": "income",
+     "amount": 5200,
+     "category": "Income",
+     "note": "Salary",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "gaji masuk RM 4,500.50",
+   "corrected": "gaji masuk RM 4,500.50",
+   "spans": [
+    {
+     "start": 11,
+     "end": 22
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 15
+    },
+    {
+     "start": 16,
+     "end": 22
+    }
+   ],
+   "items": [
+    {
+     "raw": "gaji masuk RM 4,500.50",
+     "entryKind": "income",
+     "amount": 4500.5,
+     "category": "Income",
+     "note": "Gaji masuk",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "pay debt car loan RM 480",
+   "corrected": "pay debt car loan RM 480",
+   "spans": [
+    {
+     "start": 18,
+     "end": 24
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 24
+    }
+   ],
+   "items": [
+    {
+     "raw": "pay debt car loan RM 480",
+     "entryKind": "debt",
+     "amount": 480,
+     "category": "Debt",
+     "note": "Car loan",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "d1",
+     "debtName": "Car loan",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "bayar hutang PTPTN 200",
+   "corrected": "bayar hutang PTPTN 200",
+   "spans": [],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 22
+    }
+   ],
+   "items": [
+    {
+     "raw": "bayar hutang PTPTN 200",
+     "entryKind": "debt",
+     "amount": 200,
+     "category": "Debt",
+     "note": "PTPTN",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "d1",
+     "debtName": "Car loan",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "花了20块吃饭",
+   "corrected": "花了20块吃饭",
+   "spans": [
+    {
+     "start": 2,
+     "end": 5
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 7
+    }
+   ],
+   "items": [
+    {
+     "raw": "花了20块吃饭",
+     "entryKind": "expense",
+     "amount": 20,
+     "category": "Food",
+     "note": "吃饭",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "午饭十五块五",
+   "corrected": "午饭十五块五",
+   "spans": [
+    {
+     "start": 2,
+     "end": 6
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 6
+    }
+   ],
+   "items": [
+    {
+     "raw": "午饭十五块五",
+     "entryKind": "expense",
+     "amount": 15.5,
+     "category": "Food",
+     "note": "午饭",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "收到工资三千块",
+   "corrected": "收到工资三千块",
+   "spans": [
+    {
+     "start": 4,
+     "end": 7
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 7
+    }
+   ],
+   "items": [
+    {
+     "raw": "收到工资三千块",
+     "entryKind": "income",
+     "amount": 3000,
+     "category": "Income",
+     "note": "工资",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "Grab RM 18.50 using TNG",
+   "corrected": "Grab RM 18.50 using TNG",
+   "spans": [
+    {
+     "start": 5,
+     "end": 13
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 23
+    }
+   ],
+   "items": [
+    {
+     "raw": "Grab RM 18.50 using TNG",
+     "entryKind": "expense",
+     "amount": 18.5,
+     "category": "Transport",
+     "note": "Grab",
+     "walletId": "w2",
+     "walletName": "TNG",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "TNB bill RM 120 via MAE",
+   "corrected": "TNB bill RM 120 via MAE",
+   "spans": [
+    {
+     "start": 9,
+     "end": 15
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 23
+    }
+   ],
+   "items": [
+    {
+     "raw": "TNB bill RM 120 via MAE",
+     "entryKind": "expense",
+     "amount": 120,
+     "category": "Bills",
+     "note": "TNB bill",
+     "walletId": "w1",
+     "walletName": "MAE",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "Watsons RM 35.90",
+   "corrected": "Watsons RM 35.90",
+   "spans": [
+    {
+     "start": 8,
+     "end": 16
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "items": [
+    {
+     "raw": "Watsons RM 35.90",
+     "entryKind": "expense",
+     "amount": 35.9,
+     "category": "Health",
+     "note": "Watsons",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "Shopee RM 89 and Lazada RM 45",
+   "corrected": "Shopee RM 89 and Lazada RM 45",
+   "spans": [
+    {
+     "start": 7,
+     "end": 12
+    },
+    {
+     "start": 24,
+     "end": 29
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 29
+    }
+   ],
+   "items": [
+    {
+     "raw": "Shopee RM 89",
+     "entryKind": "expense",
+     "amount": 89,
+     "category": "Shopping",
+     "note": "Shopee",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "Lazada RM 45",
+     "entryKind": "expense",
+     "amount": 45,
+     "category": "Shopping",
+     "note": "Lazada",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "RM 5 teh tarik RM 3 roti canai RM 2 kuih",
+   "corrected": "RM 5 teh tarik RM 3 roti canai RM 2 kuih",
+   "spans": [
+    {
+     "start": 0,
+     "end": 4
+    },
+    {
+     "start": 15,
+     "end": 19
+    },
+    {
+     "start": 31,
+     "end": 35
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 40
+    }
+   ],
+   "items": [
+    {
+     "raw": "RM 5 teh tarik",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Food",
+     "note": "Teh tarik",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "RM 3 roti canai",
+     "entryKind": "expense",
+     "amount": 3,
+     "category": "Food",
+     "note": "Roti canai",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "RM 2 kuih",
+     "entryKind": "expense",
+     "amount": 2,
+     "category": "Others",
+     "note": "Kuih",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "2 roti canai 5 ringgit",
+   "corrected": "2 roti canai 5 ringgit",
+   "spans": [
+    {
+     "start": 13,
+     "end": 22
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 22
+    }
+   ],
+   "items": [
+    {
+     "raw": "2 roti canai 5 ringgit",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Food",
+     "note": "2 roti canai",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "spent 40",
+   "corrected": "spent 40",
+   "spans": [],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 8
+    }
+   ],
+   "items": [
+    {
+     "raw": "spent 40",
+     "entryKind": "expense",
+     "amount": 40,
+     "category": "Others",
+     "note": "",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "touch n go reload 50 ringgit",
+   "corrected": "Touch 'n Go reload 50 ringgit",
+   "spans": [
+    {
+     "start": 18,
+     "end": 28
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 28
+    }
+   ],
+   "items": [
+    {
+     "raw": "Touch 'n Go reload 50 ringgit",
+     "entryKind": "expense",
+     "amount": 50,
+     "category": "Others",
+     "note": "Touch 'n Go reload",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "duit now transfer RM 100 may bank",
+   "corrected": "DuitNow transfer RM 100 Maybank",
+   "spans": [
+    {
+     "start": 18,
+     "end": 24
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 33
+    }
+   ],
+   "items": [
+    {
+     "raw": "DuitNow transfer RM 100 Maybank",
+     "entryKind": "expense",
+     "amount": 100,
+     "category": "Others",
+     "note": "DuitNow transfer Maybank",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "nasi lemak, 12 ringgit",
+   "corrected": "nasi lemak, 12 ringgit",
+   "spans": [
+    {
+     "start": 12,
+     "end": 22
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 10
+    },
+    {
+     "start": 12,
+     "end": 22
+    }
+   ],
+   "items": [
+    {
+     "raw": "nasi lemak, 12 ringgit",
+     "entryKind": "expense",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "beli baju RM 120 lepas tu makan RM 25",
+   "corrected": "beli baju RM 120 lepas tu makan RM 25",
+   "spans": [
+    {
+     "start": 10,
+     "end": 16
+    },
+    {
+     "start": 32,
+     "end": 37
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 16
+    },
+    {
+     "start": 26,
+     "end": 37
+    }
+   ],
+   "items": [
+    {
+     "raw": "beli baju RM 120",
+     "entryKind": "expense",
+     "amount": 120,
+     "category": "Shopping",
+     "note": "Baju",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "makan RM 25",
+     "entryKind": "expense",
+     "amount": 25,
+     "category": "Food",
+     "note": "Makan",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "Netflix 55 ringgit, Spotify 15.90 ringgit",
+   "corrected": "Netflix 55 ringgit, Spotify 15.90 ringgit",
+   "spans": [
+    {
+     "start": 8,
+     "end": 18
+    },
+    {
+     "start": 28,
+     "end": 41
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 18
+    },
+    {
+     "start": 20,
+     "end": 41
+    }
+   ],
+   "items": [
+    {
+     "raw": "Netflix 55 ringgit",
+     "entryKind": "expense",
+     "amount": 55,
+     "category": "Bills",
+     "note": "Netflix",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "Spotify 15.90 ringgit",
+     "entryKind": "expense",
+     "amount": 15.9,
+     "category": "Bills",
+     "note": "Spotify",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "parking RM 3. toll RM 6.",
+   "corrected": "parking RM 3. toll RM 6.",
+   "spans": [
+    {
+     "start": 8,
+     "end": 12
+    },
+    {
+     "start": 19,
+     "end": 23
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 12
+    },
+    {
+     "start": 14,
+     "end": 23
+    }
+   ],
+   "items": [
+    {
+     "raw": "parking RM 3",
+     "entryKind": "expense",
+     "amount": 3,
+     "category": "Transport",
+     "note": "Parking",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    },
+    {
+     "raw": "toll RM 6",
+     "entryKind": "expense",
+     "amount": 6,
+     "category": "Transport",
+     "note": "Toll",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "jumpa duit RM 10",
+   "corrected": "jumpa duit RM 10",
+   "spans": [
+    {
+     "start": 11,
+     "end": 16
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "items": [
+    {
+     "raw": "jumpa duit RM 10",
+     "entryKind": "income",
+     "amount": 10,
+     "category": "Income",
+     "note": "Jumpa duit",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "RM12.50 kopi Zus",
+   "corrected": "RM12.50 kopi Zus",
+   "spans": [
+    {
+     "start": 0,
+     "end": 7
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 16
+    }
+   ],
+   "items": [
+    {
+     "raw": "RM12.50 kopi Zus",
+     "entryKind": "expense",
+     "amount": 12.5,
+     "category": "Food",
+     "note": "Kopi Zus",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "50 bucks gift for mum",
+   "corrected": "50 bucks gift for mum",
+   "spans": [
+    {
+     "start": 0,
+     "end": 8
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 21
+    }
+   ],
+   "items": [
+    {
+     "raw": "50 bucks gift for mum",
+     "entryKind": "expense",
+     "amount": 50,
+     "category": "Shopping",
+     "note": "Gift for mum",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "five ringgit",
+   "corrected": "five ringgit",
+   "spans": [
+    {
+     "start": 0,
+     "end": 12
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 12
+    }
+   ],
+   "items": [
+    {
+     "raw": "five ringgit",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Others",
+     "note": "",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "dinner with friends",
+   "corrected": "dinner with friends",
+   "spans": [],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 19
+    }
+   ],
+   "items": [
+    {
+     "raw": "dinner with friends",
+     "entryKind": "expense",
+     "amount": 0,
+     "category": "Food",
+     "note": "Dinner with friends",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "RM 1,200 rent",
+   "corrected": "RM 1,200 rent",
+   "spans": [
+    {
+     "start": 0,
+     "end": 8
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 4
+    },
+    {
+     "start": 5,
+     "end": 13
+    }
+   ],
+   "items": [
+    {
+     "raw": "RM 1,200 rent",
+     "entryKind": "expense",
+     "amount": 1200,
+     "category": "Bills",
+     "note": "Rent",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "minta RM 15 dari Siti untuk makan RM 45",
+   "corrected": "minta RM 15 dari Siti untuk makan RM 45",
+   "spans": [],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 39
+    }
+   ],
+   "items": [
+    {
+     "raw": "minta RM 15 dari Siti untuk makan RM 45",
+     "entryKind": "expense",
+     "amount": 15,
+     "category": "Food",
+     "note": "Food",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "exact",
+      "people": [
+       {
+        "name": "Siti untuk makan RM 45",
+        "amount": 15
+       }
+      ],
+      "matched": "minta RM 15 dari Siti untuk makan RM 45"
+     },
+     "source": "local"
+    }
+   ]
+  },
+  {
+   "s": "kongsi dengan Ali dan Ah Kow RM 75 makan malam",
+   "corrected": "kongsi dengan Ali dan Ah Kow RM 75 makan malam",
+   "spans": [
+    {
+     "start": 29,
+     "end": 34
+    }
+   ],
+   "clauses": [
+    {
+     "start": 0,
+     "end": 46
+    }
+   ],
+   "items": [
+    {
+     "raw": "kongsi dengan Ali dan Ah Kow RM 75 makan malam",
+     "entryKind": "expense",
+     "amount": 75,
+     "category": "Food",
+     "note": "Food",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "equal",
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 25
+       },
+       {
+        "name": "Ah Kow RM 75 makan malam",
+        "amount": 25
+       }
+      ],
+      "matched": "kongsi dengan Ali dan Ah Kow RM 75 makan malam"
+     },
+     "source": "local"
+    }
+   ]
+  }
+ ]
+}
