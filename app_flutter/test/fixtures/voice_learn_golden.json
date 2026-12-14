@@ -1,0 +1,484 @@
+{
+ "state": {
+  "wallets": [],
+  "debts": [],
+  "income": [
+   {
+    "name": "Salary ACME",
+    "month": "2026-11",
+    "day": 25
+   },
+   {
+    "name": "Freelance design",
+    "month": "2026-12",
+    "day": "3"
+   },
+   {
+    "name": "Tutor fee",
+    "month": "2026-12"
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "kind": "expense",
+    "note": "Kuih raya",
+    "category": "Snacks",
+    "date": "2026-12-01",
+    "createdAt": 1
+   },
+   {
+    "kind": "expense",
+    "note": "Kopi O ais",
+    "category": "Food",
+    "date": "2026-12-02",
+    "createdAt": 2
+   },
+   {
+    "kind": "expense",
+    "note": "Parking KLCC",
+    "category": "Transport",
+    "date": "2026-12-03",
+    "createdAt": 3
+   },
+   {
+    "kind": "expense",
+    "note": "Parking hospital",
+    "category": "Health",
+    "date": "2026-12-04",
+    "createdAt": 4
+   },
+   {
+    "kind": "expense",
+    "note": "Durian stall",
+    "category": "groceries",
+    "date": "2026-12-05",
+    "createdAt": 5
+   },
+   {
+    "kind": "debt",
+    "note": "Tutor fee",
+    "category": "",
+    "date": "2026-12-06"
+   }
+  ],
+  "voiceLearn": {
+   "petty cash": {
+    "kind": "income",
+    "category": "Income",
+    "at": 1
+   },
+   "angpow": {
+    "kind": "income",
+    "category": "Income",
+    "at": 2
+   },
+   "refund shopee": {
+    "kind": "expense",
+    "category": "Shopping",
+    "at": 3
+   }
+  }
+ },
+ "out": [
+  {
+   "s": "RM 5 kuih raya",
+   "items": [
+    {
+     "raw": "RM 5 kuih raya",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Snacks",
+     "note": "Kuih raya",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "history",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "kuih RM 3",
+   "items": [
+    {
+     "raw": "kuih RM 3",
+     "entryKind": "expense",
+     "amount": 3,
+     "category": "Snacks",
+     "note": "Kuih",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "word",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "kopi o ais 4 ringgit",
+   "items": [
+    {
+     "raw": "kopi o ais 4 ringgit",
+     "entryKind": "expense",
+     "amount": 4,
+     "category": "Food",
+     "note": "Kopi o ais",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "history",
+     "catFrom": "history"
+    }
+   ]
+  },
+  {
+   "s": "parking RM 3",
+   "items": [
+    {
+     "raw": "parking RM 3",
+     "entryKind": "expense",
+     "amount": 3,
+     "category": "Transport",
+     "note": "Parking",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "rule"
+    }
+   ]
+  },
+  {
+   "s": "durian RM 40",
+   "items": [
+    {
+     "raw": "durian RM 40",
+     "entryKind": "expense",
+     "amount": 40,
+     "category": "groceries",
+     "note": "Durian",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "word",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "RM 200 petty cash",
+   "items": [
+    {
+     "raw": "RM 200 petty cash",
+     "entryKind": "income",
+     "amount": 200,
+     "category": "Income",
+     "note": "Petty cash",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "learn",
+     "catFrom": "none",
+     "spendCat": "Others",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "angpow 50 ringgit",
+   "items": [
+    {
+     "raw": "angpow 50 ringgit",
+     "entryKind": "income",
+     "amount": 50,
+     "category": "Income",
+     "note": "Angpow",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "learn",
+     "catFrom": "none",
+     "spendCat": "Others",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "dapat RM 50 refund shopee",
+   "items": [
+    {
+     "raw": "dapat RM 50 refund shopee",
+     "entryKind": "expense",
+     "amount": 50,
+     "category": "Shopping",
+     "note": "Refund shopee",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "learn",
+     "catFrom": "learn",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "received RM 30 refund shopee",
+   "items": [
+    {
+     "raw": "received RM 30 refund shopee",
+     "entryKind": "expense",
+     "amount": 30,
+     "category": "Shopping",
+     "note": "Refund shopee",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "learn",
+     "catFrom": "learn",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "RM 3000 salary acme",
+   "items": [
+    {
+     "raw": "RM 3000 salary acme",
+     "entryKind": "income",
+     "amount": 3000,
+     "category": "Income",
+     "note": "Salary acme",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "rule",
+     "catFrom": "none"
+    }
+   ]
+  },
+  {
+   "s": "spent RM 300 freelance design",
+   "items": [
+    {
+     "raw": "spent RM 300 freelance design",
+     "entryKind": "income",
+     "amount": 300,
+     "category": "Income",
+     "note": "Freelance design",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "history",
+     "catFrom": "none"
+    }
+   ]
+  },
+  {
+   "s": "freelance design RM 300",
+   "items": [
+    {
+     "raw": "freelance design RM 300",
+     "entryKind": "income",
+     "amount": 300,
+     "category": "Income",
+     "note": "Freelance design",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "history",
+     "catFrom": "none"
+    }
+   ]
+  },
+  {
+   "s": "tutor fee RM 80",
+   "items": [
+    {
+     "raw": "tutor fee RM 80",
+     "entryKind": "income",
+     "amount": 80,
+     "category": "Income",
+     "note": "Tutor fee",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "history",
+     "catFrom": "none",
+     "spendCat": "Others",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "RM 20 kuih raya split half with Ali",
+   "items": [
+    {
+     "raw": "RM 20 kuih raya split half with Ali",
+     "entryKind": "expense",
+     "amount": 20,
+     "category": "Snacks",
+     "note": "Kuih raya",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": {
+      "mode": "fraction",
+      "fraction": 0.5,
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 10
+       }
+      ],
+      "matched": "split half with Ali"
+     },
+     "source": "local",
+     "kindFrom": "rule",
+     "catFrom": "history",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "RM 12 nasi lemak",
+   "items": [
+    {
+     "raw": "RM 12 nasi lemak",
+     "entryKind": "expense",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "rule"
+    }
+   ]
+  },
+  {
+   "s": "RM 10 parking, RM 5 kuih raya",
+   "items": [
+    {
+     "raw": "RM 10 parking",
+     "entryKind": "expense",
+     "amount": 10,
+     "category": "Transport",
+     "note": "Parking",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "rule"
+    },
+    {
+     "raw": "RM 5 kuih raya",
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Snacks",
+     "note": "Kuih raya",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "none",
+     "catFrom": "history",
+     "learned": true
+    }
+   ]
+  },
+  {
+   "s": "pay debt RM 100",
+   "items": [
+    {
+     "raw": "pay debt RM 100",
+     "entryKind": "expense",
+     "amount": 100,
+     "category": "Debt",
+     "note": "Debt",
+     "walletId": "",
+     "walletName": "",
+     "debtId": "",
+     "debtName": "",
+     "split": null,
+     "source": "local",
+     "kindFrom": "rule",
+     "catFrom": "rule"
+    }
+   ]
+  }
+ ],
+ "remembered": {
+  "petty cash": {
+   "kind": "expense",
+   "category": "Others",
+   "at": "now"
+  },
+  "angpow": {
+   "kind": "income",
+   "category": "Income",
+   "at": 2
+  },
+  "refund shopee": {
+   "kind": "expense",
+   "category": "Shopping",
+   "at": 3
+  },
+  "duit raya": {
+   "kind": "income",
+   "category": "Income",
+   "at": "now"
+  }
+ }
+}
