@@ -29,6 +29,10 @@ import 'tax_sheets.dart';
 import 'tax_vault.dart';
 import 'tax_view.dart';
 import 'ea_sheet.dart' show openEaSheet;
+import 'tax_ai.dart';
+import '../pro/ai_cloud.dart' show aiKindPreviewed;
+import '../pro/ai_cloud_ui.dart' show aiReadingDialog;
+import '../pro/ai_plus.dart' show AiPlusApi;
 
 String _rm(double x) => formatRm(toSen(x));
 
@@ -42,7 +46,11 @@ class TaxPage extends StatefulWidget {
     this.aiOn = false,
     this.openReview = false,
     this.receipts,
+    this.aiApi,
   });
+
+  /// Kira AI+ (null: the app's own; tests pass a mock).
+  final AiPlusApi? aiApi;
 
   /// The sealed receipt photos and documents (null: none on this device).
   final ReceiptVault? receipts;
@@ -78,6 +86,10 @@ class _TaxPageState extends State<TaxPage> {
     super.initState();
     if (widget.openReview) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _reviewYear());
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mounted && await _aiFind() > 0 && mounted) setState(() {});
+      });
     }
     // A claim made before its spend's scan was kept picks the photo up.
     taxAttachScannedReceipts(_st, widget.receipts).then((n) {
@@ -99,10 +111,48 @@ class _TaxPageState extends State<TaxPage> {
 
   int get _year => taxYearOf(_rules, _st, widget.now);
 
+  /// Kept AI matches count: the phone's AI, or Kira AI+ on Malaysian rules.
+  bool get _aiOn => widget.aiOn || taxAiCloudOn(_rules, _st, widget.now);
+
+  /// Spends asked this visit (answer or not), so none is asked twice.
+  final Set<Object?> _aiTried = {};
+
+  /// Kira AI+ looks at spends the keywords miss; [tap] ("Review my year") may
+  /// show the first-send preview, otherwise only once it was agreed to.
+  Future<int> _aiFind({bool tap = false}) async {
+    if (!jsTruthy(taxStateOf(_st)['enabled']) ||
+        !taxAiCloudOn(_rules, _st, widget.now)) {
+      return 0;
+    }
+    final shown = tap && aiKindPreviewed(_st, 'tax-match');
+    final close = shown
+        ? aiReadingDialog(
+            context,
+            tr('Kira AI+ is reading…'),
+            key: const Key('tax-ai-reading'),
+          )
+        : null;
+    try {
+      return await taxAiCloudRun(
+        context,
+        state: widget.state,
+        rules: _rules,
+        now: widget.now,
+        save: widget.onChanged,
+        api: widget.aiApi,
+        year: _year,
+        tap: tap,
+        tried: _aiTried,
+      );
+    } finally {
+      close?.call();
+    }
+  }
+
   Future<void> _enable() async {
     taxEnable(_st, widget.now);
     _changed();
-    final items = taxReviewItems(_rules, _st, _year, aiOn: widget.aiOn);
+    final items = taxReviewItems(_rules, _st, _year, aiOn: _aiOn);
     if (items.isNotEmpty) await _review(items, 'first');
   }
 
@@ -116,7 +166,7 @@ class _TaxPageState extends State<TaxPage> {
       items: items,
       source: source,
       year: _year,
-      aiOn: widget.aiOn,
+      aiOn: _aiOn,
       onChanged: widget.onChanged,
       receipts: widget.receipts,
     );
@@ -125,7 +175,9 @@ class _TaxPageState extends State<TaxPage> {
   }
 
   Future<void> _reviewYear() async {
-    final items = taxReviewItems(_rules, _st, _year, aiOn: widget.aiOn);
+    await _aiFind(tap: true);
+    if (!mounted) return;
+    final items = taxReviewItems(_rules, _st, _year, aiOn: _aiOn);
     if (items.isEmpty) {
       _say(
         tr('All sorted — nothing left to review for {ya}', {
@@ -300,7 +352,7 @@ class _TaxPageState extends State<TaxPage> {
       children.add(_welcome(c));
     } else if (on) {
       final s = taxSummary(_rules, _st, year);
-      final pending = taxPendingExpenses(_rules, _st, year, aiOn: widget.aiOn);
+      final pending = taxPendingExpenses(_rules, _st, year, aiOn: _aiOn);
       final claims = _sorted(taxYearClaims(_rules, _st, year));
       children
         ..add(_hero(c, year, s, pending))
@@ -392,7 +444,7 @@ class _TaxPageState extends State<TaxPage> {
 
   Widget _welcome(DuitfulColors c) {
     final year = _rules.defaultYear(widget.now);
-    final f = taxFound(_rules, _st, year, aiOn: widget.aiOn);
+    final f = taxFound(_rules, _st, year, aiOn: _aiOn);
     return LedgerCard(
       key: const Key('tax-welcome'),
       child: Column(

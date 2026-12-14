@@ -207,3 +207,36 @@ class AiQualityPicker extends StatelessWidget {
     );
   }
 }
+
+/// A small "reading" dialog; the returned function closes it (once).
+VoidCallback aiReadingDialog(BuildContext context, String label, {Key? key}) {
+  final nav = Navigator.of(context, rootNavigator: true);
+  var open = true;
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (c) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        key: key,
+        content: Row(
+          children: [
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Text(label)),
+          ],
+        ),
+      ),
+    ),
+  ).whenComplete(() => open = false);
+  return () {
+    if (open) {
+      open = false;
+      nav.pop();
+    }
+  };
+}

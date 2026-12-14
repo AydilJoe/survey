@@ -10,6 +10,7 @@ import '../data/receipt_vault.dart';
 import '../data/state.dart';
 import '../tax/receipt_files.dart' show taxKeepScanReceipt;
 import '../i18n.dart';
+import '../pro/ai_cloud_ui.dart' show aiReadingDialog;
 import '../pro/ai_cloud.dart' show aiCloudAllowed, aiKindPreviewed;
 import '../pro/ai_plus.dart' show AiPlusApi;
 import '../pro/ai_plus_sheet.dart' show aiHub;
@@ -225,34 +226,5 @@ Future<ScanSheetResult?> _scan(
 }
 
 /// A small "reading" dialog; the returned function closes it (once).
-VoidCallback _reading(BuildContext context, String label) {
-  final nav = Navigator.of(context, rootNavigator: true);
-  var open = true;
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (c) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        key: const Key('scan-reading'),
-        content: Row(
-          children: [
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            ),
-            const SizedBox(width: 14),
-            Expanded(child: Text(label)),
-          ],
-        ),
-      ),
-    ),
-  ).whenComplete(() => open = false);
-  return () {
-    if (open) {
-      open = false;
-      nav.pop();
-    }
-  };
-}
+VoidCallback _reading(BuildContext context, String label) =>
+    aiReadingDialog(context, label, key: const Key('scan-reading'));
