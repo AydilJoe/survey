@@ -67,7 +67,12 @@ Json sample({List<Map>? claims, List<Map>? scans}) => {
     },
   ],
   'guideSeen': true,
-  'tax': <String, dynamic>{'enabled': true, 'claims': ?claims, 'scans': ?scans},
+  'tax': <String, dynamic>{
+    'enabled': true,
+    'reviews': <String, dynamic>{'2026-nov': 1},
+    'claims': ?claims,
+    'scans': ?scans,
+  },
 };
 
 Map claim({String receiptId = '', List<String> docIds = const []}) => {

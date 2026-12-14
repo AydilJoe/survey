@@ -44,7 +44,10 @@ Json sample({bool ai = true, bool previewed = true}) => {
     },
   ],
   'guideSeen': true,
-  'tax': <String, dynamic>{'enabled': true},
+  'tax': <String, dynamic>{
+    'enabled': true,
+    'reviews': <String, dynamic>{'2026-nov': 1},
+  },
   if (ai) ...{
     'aiSub': {
       'active': true,

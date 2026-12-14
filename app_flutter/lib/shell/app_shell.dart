@@ -74,8 +74,11 @@ import '../savings/savings_screen.dart';
 import '../search/search_sheet.dart';
 import '../tax/tax_home_card.dart';
 import '../tax/tax_page.dart';
-import '../tax/tax_view.dart' show taxRegionOf, taxRulesFor;
+import '../tax/tax_view.dart' show taxEnable, taxRegionOf, taxRulesFor;
 import '../tax/ea_sheet.dart' show openEaSheet;
+import '../tax/tax_ai.dart' show taxAiCloudOn;
+import '../tax/tax_checks.dart';
+import '../tax/tax_sheets.dart' show showTaxReviewSheet;
 import '../reports/reports_page.dart';
 import '../settings/settings_page.dart';
 import '../data/vault.dart' show VaultController, ThemeChoice;
@@ -416,9 +419,11 @@ class _AppShellState extends State<AppShell> {
         _lastDate = out.date;
         Haptics.light();
         _changed();
-        _sayHop(out.saved.toast);
         if (out.saved.type == MoneyOutType.expense) {
+          _taxAfter(out.saved.entry, out.saved.toast);
           unawaited(_catPickAfterSave('${out.saved.entry['id']}'));
+        } else {
+          _sayHop(out.saved.toast);
         }
       case MoneyOutSplit():
         _openSplit(out);
@@ -433,6 +438,83 @@ class _AppShellState extends State<AppShell> {
             (_) => _savingsKey.currentState?.addGoal(),
           );
         }
+    }
+  }
+
+  /// taxAfterExpense: a spend that looks like a relief. Tracking on: the
+  /// check-ins run shortly. Not tracking: one quiet hint, the first time
+  /// only, in place of the save's toast. [toast]: the save's own toast.
+  void _taxAfter(Map entry, String? toast) {
+    final st = widget.state.raw;
+    final rules = taxRulesFor(st, region: _region);
+    final relief = taxHintFor(
+      rules,
+      st,
+      entry,
+      vaultCurrency: widget.state.currency,
+    );
+    if (relief != null) {
+      widget.onChanged?.call();
+      _say(
+        '${tr('Spending added')} · '
+        '${tr('may count as {relief} tax relief', {'relief': relief})}',
+        hop: KiraHop.proud,
+        action: SnackBarAction(
+          label: tr('Track it'),
+          onPressed: () {
+            final at = jsNumber(entry['createdAt']);
+            taxEnable(st, _now, since: at.isFinite ? at.toInt() - 1 : null);
+            widget.onChanged?.call();
+            _openTax();
+          },
+        ),
+      );
+      return;
+    }
+    if (toast != null) _sayHop(toast);
+    if (taxWantsCheck(rules, st, entry)) {
+      Future<void>.delayed(const Duration(milliseconds: 900), _taxChecks);
+    }
+  }
+
+  bool _taxChecking = false;
+
+  /// taxRunChecks: new spending first, then a seasonal review that is due.
+  /// Never over another sheet.
+  Future<void> _taxChecks() async {
+    if (!mounted || _taxChecking) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final st = widget.state.raw;
+    final rules = taxRulesFor(st, region: _region);
+    final check = taxDueCheck(
+      rules,
+      st,
+      _now,
+      vaultCurrency: widget.state.currency,
+      aiOn: taxAiCloudOn(rules, st, _now),
+    );
+    if (check == null) return;
+    widget.onChanged?.call();
+    if (check.items.isEmpty) return;
+    _taxChecking = true;
+    try {
+      final msg = await showTaxReviewSheet(
+        context,
+        state: widget.state,
+        rules: rules,
+        now: _now,
+        items: check.items,
+        source: check.source,
+        year: check.year,
+        aiOn: taxAiCloudOn(rules, st, _now),
+        onChanged: () => widget.onChanged?.call(),
+        receipts: widget.vault?.receipts,
+      );
+      if (!mounted) return;
+      _changed();
+      if (msg != null) _say(msg);
+    } finally {
+      _taxChecking = false;
     }
   }
 
@@ -960,7 +1042,7 @@ class _AppShellState extends State<AppShell> {
           if (!mounted || added == null) return;
           Haptics.light();
           _changed();
-          _sayHop(added.saved.toast);
+          _taxAfter(added.saved.entry, added.saved.toast);
         }
     }
   }
@@ -1022,7 +1104,7 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || added == null) return;
     Haptics.light();
     _changed();
-    _sayHop(added.saved.toast);
+    _taxAfter(added.saved.entry, added.saved.toast);
   }
 
   /// ☰ on the header.

@@ -30,6 +30,7 @@ import 'tax_vault.dart';
 import 'tax_view.dart';
 import 'ea_sheet.dart' show openEaSheet;
 import 'tax_ai.dart';
+import 'tax_checks.dart';
 import '../pro/ai_cloud.dart' show aiKindPreviewed;
 import '../pro/ai_cloud_ui.dart' show aiReadingDialog;
 import '../pro/ai_plus.dart' show AiPlusApi;
@@ -89,6 +90,7 @@ class _TaxPageState extends State<TaxPage> {
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (mounted && await _aiFind() > 0 && mounted) setState(() {});
+        if (mounted) await _checks();
       });
     }
     // A claim made before its spend's scan was kept picks the photo up.
@@ -156,7 +158,23 @@ class _TaxPageState extends State<TaxPage> {
     if (items.isNotEmpty) await _review(items, 'first');
   }
 
-  Future<void> _review(List<Json> items, String source) async {
+  /// taxRunChecks when the page opens: new spending, then a season due.
+  Future<void> _checks() async {
+    final check = taxDueCheck(
+      _rules,
+      _st,
+      widget.now,
+      vaultCurrency: widget.state.currency,
+      aiOn: _aiOn,
+    );
+    if (check == null) return;
+    _changed();
+    if (check.items.isNotEmpty) {
+      await _review(check.items, check.source, year: check.year);
+    }
+  }
+
+  Future<void> _review(List<Json> items, String source, {int? year}) async {
     if (items.isEmpty) return;
     final msg = await showTaxReviewSheet(
       context,
@@ -165,7 +183,7 @@ class _TaxPageState extends State<TaxPage> {
       now: widget.now,
       items: items,
       source: source,
-      year: _year,
+      year: year ?? _year,
       aiOn: _aiOn,
       onChanged: widget.onChanged,
       receipts: widget.receipts,

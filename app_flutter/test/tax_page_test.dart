@@ -28,7 +28,11 @@ Json sample({bool tracking = false}) => {
     },
   ],
   'guideSeen': true,
-  if (tracking) 'tax': <String, dynamic>{'enabled': true},
+  if (tracking)
+    'tax': <String, dynamic>{
+      'enabled': true,
+      'reviews': <String, dynamic>{'2026-nov': 1},
+    },
 };
 
 Future<DuitfulState> boot(WidgetTester tester, Json raw) async {
