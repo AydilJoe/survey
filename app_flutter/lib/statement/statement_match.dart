@@ -254,6 +254,12 @@ class StmtItem {
   /// Filled by the phone's AI.
   bool ai = false;
 
+  /// Read or named by Kira AI+ (statement-read / payee-clean).
+  bool aiPlus = false;
+
+  /// payee-clean asked already (answer or not).
+  bool cloudAsked = false;
+
   StmtItem copy() =>
       StmtItem(
           id: id,

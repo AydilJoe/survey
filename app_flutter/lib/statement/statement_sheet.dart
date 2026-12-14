@@ -20,9 +20,11 @@ import '../data/wallets.dart' show activeWallets, walletById;
 import '../dates.dart';
 import '../i18n.dart';
 import '../money.dart';
+import '../pro/ai_cloud.dart' show aiCloudAllowed;
 import '../pro/ai_plus.dart' show AiPlusApi;
 import '../pro/ai_plus_sheet.dart' show aiHub;
 import '../pro/cat_pick.dart';
+import '../scan/receipt_ai.dart' show receiptRetryAllowed;
 import '../pro/paywall_sheet.dart' show openPaywall;
 import '../pro/pro.dart' show PaywallFeature;
 import '../scan/phone_kit.dart';
@@ -30,6 +32,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../voice/voice_learn.dart' show scanAllCategories;
 import '../widgets/buttons.dart';
+import 'statement_ai.dart';
 import 'statement_match.dart';
 import 'statement_parse.dart';
 import 'statement_read.dart';
@@ -141,6 +144,7 @@ class _StatementSheetState extends State<StatementSheet> {
   final _pw = TextEditingController();
   StmtParsed? _parsed;
   StmtRecon? _recon;
+  StmtRead? _read;
   List<StmtItem> _items = [];
   List<StmtSub> _subs = [];
   String _wallet = '';
@@ -321,6 +325,7 @@ class _StatementSheetState extends State<StatementSheet> {
   void _show(StmtRead read) {
     final parsed = parseStatement(read.lines, scanned: read.scanned);
     final recon = reconcileStatement(parsed);
+    _read = read;
     _parsed = parsed;
     _recon = recon;
     _items = statementItems(parsed, recon, _st);
@@ -335,8 +340,109 @@ class _StatementSheetState extends State<StatementSheet> {
     _stage = _Stage.review;
     _refreshSubs();
     setState(() {});
-    _catPick();
+    _runAi();
   }
+
+  /// AI+ names first (when on), then Kira's category suggestions.
+  Future<void> _runAi() async {
+    final api = _api;
+    final items = _items;
+    if (api != null &&
+        aiCloudAllowed(_st, widget.now().millisecondsSinceEpoch)) {
+      try {
+        await stmtCloudPayees(
+          context,
+          state: widget.state,
+          api: api,
+          items: items,
+          now: widget.now(),
+          save: widget.save,
+          alive: () => mounted && identical(items, _items),
+          onAnswer: (_) => setState(() {}),
+        );
+      } catch (_) {
+        // The review stays as the phone read it.
+      }
+    }
+    if (mounted && identical(items, _items)) _catPick();
+  }
+
+  /* ---------- Read again with Kira AI+ (statement-read) ---------- */
+  bool _cloudBusy = false;
+
+  /// While the phone's read doesn't check out, or its layout is unknown.
+  bool get _cloudShown {
+    final p = _parsed, r = _recon, read = _read;
+    if (p == null || r == null || read == null || p.aiPlus) return false;
+    final unsure = r.status != 'ok' || p.layout == 'generic';
+    return unsure &&
+        _api != null &&
+        receiptRetryAllowed(_st, widget.now()) &&
+        stmtReadText(read).trim().isNotEmpty;
+  }
+
+  Future<void> _cloudRead() async {
+    final api = _api, read = _read, prev = _parsed;
+    if (_cloudBusy || api == null || read == null || prev == null) return;
+    setState(() {
+      _cloudBusy = true;
+      _status = tr('Reading with Duitful AI+ (cloud)…');
+    });
+    final parsed = await stmtCloudRead(
+      context,
+      state: widget.state,
+      api: api,
+      read: read,
+      prev: prev,
+      now: widget.now(),
+      save: widget.save,
+    );
+    if (!mounted) return;
+    _cloudBusy = false;
+    if (!identical(read, _read)) return;
+    final recon = parsed == null ? null : reconcileStatement(parsed);
+    // Never worse than today: a read that doesn't check out replaces
+    // nothing that had rows.
+    if (parsed == null ||
+        recon == null ||
+        !(recon.status == 'ok' || prev.rows.isEmpty)) {
+      _say(tr("Duitful AI+ couldn't read this one. Your review is unchanged."));
+      return;
+    }
+    final before = _items;
+    _parsed = parsed;
+    _recon = recon;
+    if (!_fixed && _wallet.isEmpty) _resolveWallet(parsed);
+    _items = statementItems(parsed, recon, _st);
+    for (final it in _items) {
+      it.aiPlus = true;
+    }
+    stmtCarryEdits(before, _items);
+    _status = '';
+    _stage = _Stage.review;
+    _refreshSubs();
+    setState(() {});
+    _runAi();
+  }
+
+  List<Widget> _cloudBox(DuitfulColors c) => [
+    const SizedBox(height: 10),
+    DuitfulButton(
+      key: const Key('stmt-cloud-read'),
+      label: 'AI+ · ${tr('Read again with Kira AI+')}',
+      look: ButtonLook.ghost,
+      onPressed: _cloudBusy ? null : _cloudRead,
+    ),
+    Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        tr(
+          "Sends this statement's text to Duitful AI+, with account numbers, phone numbers and emails removed first. The figures must still add up before anything imports.",
+        ),
+        style: DuitfulType.label(c, size: 12),
+      ),
+    ),
+  ];
 
   /* ---------- Kira suggests a category (cat-pick) ---------- */
   bool _catBusy = false;
@@ -431,6 +537,9 @@ class _StatementSheetState extends State<StatementSheet> {
     stmtSubAddBill(_st, sub, uid());
     final before = _items;
     _items = statementItems(_parsed!, _recon, _st);
+    for (final it in _items) {
+      it.aiPlus = _parsed!.aiPlus;
+    }
     stmtCarryEdits(before, _items);
     widget.save();
     _refreshSubs();
@@ -541,6 +650,7 @@ class _StatementSheetState extends State<StatementSheet> {
             ),
           ),
         ],
+        if (_cloudShown) ..._cloudBox(c),
         if (_stage == _Stage.review) ..._review(c),
       ],
     );
@@ -1011,23 +1121,40 @@ class _Row extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextFormField(
-                          key: Key('stmt-payee-${it.id}'),
-                          initialValue: it.payee,
-                          maxLength: 60,
-                          style: DuitfulType.body(c, size: 15),
-                          decoration: const InputDecoration(
-                            isDense: true,
-                            counterText: '',
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: 6),
+                        child: KeyedSubtree(
+                          key: ValueKey('payee-${it.id}-${it.aiPlus}'),
+                          child: TextFormField(
+                            key: Key('stmt-payee-${it.id}'),
+                            initialValue: it.payee,
+                            maxLength: 60,
+                            style: DuitfulType.body(c, size: 15),
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              counterText: '',
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.symmetric(vertical: 6),
+                            ),
+                            onChanged: (v) {
+                              it.payee = v.trim();
+                              it.userPayee = true;
+                            },
                           ),
-                          onChanged: (v) {
-                            it.payee = v.trim();
-                            it.userPayee = true;
-                          },
                         ),
                       ),
+                      if (it.aiPlus && !it.userPayee)
+                        Tooltip(
+                          message: tr('Suggested by Duitful AI+ (cloud)'),
+                          child: Text(
+                            'AI+',
+                            key: Key('stmt-aiplus-${it.id}'),
+                            style: DuitfulType.label(
+                              c,
+                              size: 11,
+                              weight: FontWeight.w700,
+                              color: c.ink2,
+                            ),
+                          ),
+                        ),
                       const SizedBox(width: 8),
                       if (scanned)
                         SizedBox(
