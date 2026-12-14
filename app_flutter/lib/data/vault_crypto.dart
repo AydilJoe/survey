@@ -106,6 +106,37 @@ class VaultKey {
     );
   }
 
+  /// Seals raw bytes as WebCrypto's AES-GCM does (the cipher text with its
+  /// tag at the end): the receipt photos, base64 like the web app's.
+  Future<({String iv, String ct})> sealBytes(
+    List<int> plain, [
+    Random? random,
+  ]) async {
+    final iv = _randomBytes(kIvBytes, random);
+    final box = await _aes.encrypt(plain, secretKey: _key, nonce: iv);
+    final out = Uint8List(box.cipherText.length + kTagBytes)
+      ..setAll(0, box.cipherText)
+      ..setAll(box.cipherText.length, box.mac.bytes);
+    return (iv: base64Encode(iv), ct: base64Encode(out));
+  }
+
+  /// Opens what [sealBytes] (or the web app) sealed; throws [VaultLocked]
+  /// when this key didn't seal it.
+  Future<Uint8List> openBytes(String iv, String ct) async {
+    final all = base64Decode(ct);
+    if (all.length < kTagBytes) throw const VaultLocked();
+    final box = SecretBox(
+      all.sublist(0, all.length - kTagBytes),
+      nonce: base64Decode(iv),
+      mac: Mac(all.sublist(all.length - kTagBytes)),
+    );
+    try {
+      return Uint8List.fromList(await _aes.decrypt(box, secretKey: _key));
+    } on SecretBoxAuthenticationError {
+      throw const VaultLocked();
+    }
+  }
+
   /// The decoded state. Throws [VaultLocked] when the passcode is wrong.
   Future<Object?> decrypt(VaultRecord rec) async {
     final iv = base64Decode(rec.iv);

@@ -6,7 +6,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart' show showDuitfulSheet;
+import '../data/receipt_vault.dart';
 import '../data/state.dart';
+import '../tax/receipt_files.dart' show taxKeepScanReceipt;
 import '../i18n.dart';
 import '../pro/paywall_sheet.dart' show openPaywall;
 import '../pro/pro.dart' show PaywallFeature;
@@ -43,6 +45,8 @@ void _say(BuildContext context, String text) {
 
 /// Resolves with what was added, or null (closed, refused, unreadable).
 /// [save] writes the vault (the scan count changes before the sheet).
+/// With [receipts], the photo is kept sealed for tax against the new spend
+/// (taxAfterExpense → taxKeepScanReceipt), whether or not it claims today.
 Future<ScanAdded?> startReceiptScan(
   BuildContext context, {
   required DuitfulState state,
@@ -50,7 +54,9 @@ Future<ScanAdded?> startReceiptScan(
   required void Function() save,
   PhoneKit? kit,
   PhotoPicker? pick,
+  ReceiptVault? receipts,
 }) async {
+  String? photo;
   final out = await _scan(
     context,
     state: state,
@@ -58,8 +64,20 @@ Future<ScanAdded?> startReceiptScan(
     save: save,
     kit: kit,
     pick: pick,
+    onPhoto: (p) => photo = p,
   );
-  return out is ScanAdded ? out : null;
+  if (out is! ScanAdded) return null;
+  if (photo != null && receipts != null) {
+    await taxKeepScanReceipt(
+      state.raw,
+      receipts,
+      out.saved.entry,
+      photo!,
+      now: now(),
+      save: save,
+    );
+  }
+  return out;
 }
 
 /// splitStartScan: the same scan and the same limit, but the sheet's answer
@@ -92,6 +110,7 @@ Future<ScanSheetResult?> _scan(
   PhoneKit? kit,
   PhotoPicker? pick,
   bool forSplit = false,
+  void Function(String path)? onPhoto,
 }) async {
   kit ??= phoneKit;
   pick ??= photoPicker;
@@ -180,6 +199,7 @@ Future<ScanSheetResult?> _scan(
       ),
     );
     if (out is ScanRetake) continue;
+    if (out is ScanAdded) onPhoto?.call(path);
     return out;
   }
   return null;

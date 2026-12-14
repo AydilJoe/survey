@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 93 %**
+**Done: 94 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -52,7 +52,8 @@ final Flutter release is 2.0.0.
 | ✅ | 3 | Android bank-alert capture: the parser and the pending list golden-tested against `app/capture.js` (66 banks and e-wallets, EN / MS / ZH / ID / TH / FIL / VI, OTP and failed-payment drops, refunds, transfers paired into moves, own accounts, split repayments); the Capacitor listener, encrypted store and quick-add classes reused unchanged (same class names, so an update keeps notification access and waiting alerts) on a Flutter channel; Home's To check card (Add / Edit / Dismiss, Add income, Confirm / Not a move, This is my account, Settle), the access card, drains on open, resume and each alert, the quick-add notification and its count; Settings → Bank alerts (access, quick add, Check auto-capture, Share the wording) and Your own accounts. The phone's AI pass for alerts the rules can't place comes with the on-device AI piece |
 | ✅ | 2 | Bank statement import: parsing, checking, matching, subscriptions and import golden-tested against `app/statement.js` (the five synthetic PDFs plus three more: account, e-wallet and generic card statements); PDFs read on the phone with pdfium (`pdfrx`, password once, never kept), scanned PDFs, photos and the document scanner through the phone's own text reader; the review sheet (wallet remembered or matched, the check, subscriptions, debt and bill links, kinds and categories, scan figures editable), several PDFs one at a time oldest first, the free monthly import; Settings → Bank statements, All entries, search, Kira, a wallet's Import statement; Home's "should be out" card and its 9am reminder |
 | ✅ | 1 | Borang EA scanner on Tax: the reader golden-tested against `app/ea-extract.js` (the Malay and English synthetic forms, as PDFs and as photos); PDF (password once), scanned PDF, photos or the document scanner; each printed figure in a box with Not printed / Not found / Check / Replaces, Use the items, the year it saves to, Not used yet; Save fills income, PCB and EPF and one SOCSO / EIS claim and moves the page to that year. From the details card, step 1 of the details sheet and Kira's hub |
-|    | 3 | Moving data over from the Capacitor app, and the receipt photo vault (photos on claims, scanned receipts kept for tax) |
+| ✅ | 1 | Receipt photo vault for tax: photos and documents sealed with the vault's key in the same record format as the web's IndexedDB (the old app's photos open after the move); a photo on the claim sheet (Take photo through the document scanner, Choose file, Remove; shrunk to 1600 px JPEG), the review's documents step (receipt, up to 10 documents, Add later), Receipt & documents (pinch to zoom, PDFs and photos to the share sheet); every scanned receipt kept against its spend (250 at most) and copied onto a claim that has none; resealed on a passcode change, swept of orphans after unlock, wiped with the vault |
+|    | 2 | Moving data over from the Capacitor app |
 |    | 3 | First-run setup, Kira, streak, Home cards |
 |    | 2 | Widgets, Siri / Shortcuts, Open with Duitful, background "I've paid" checks |
 
@@ -322,6 +323,11 @@ a test that names it, so it isn't mistaken for a porting slip:
   chips on each row instead of two selects.
 - **The matched wallet says so.** A statement put into a wallet it matched by
   bank reads "Matched to {bank} — change if needed" under the picker.
+- **Receipts can leave the phone.** Inside the phone app the web's
+  Receipt & documents sheet hid its Download link, so a photo kept for
+  LHDN could be looked at but not sent to an accountant or saved. Each file
+  now has Share (the phone's share sheet), and a photo opens full screen
+  with pinch to zoom (`test/tax_receipts_test.dart`).
 
 ## Moving data over
 

@@ -24,6 +24,8 @@ import 'tax_rules.dart';
 import 'tax_vault.dart';
 import 'tax_view.dart';
 import 'ea_sheet.dart' show openEaSheet;
+import 'receipt_files.dart';
+import '../data/receipt_vault.dart';
 
 String _rm(double x) => formatRm(toSen(x));
 
@@ -53,6 +55,7 @@ Future<String?> showTaxClaimSheet(
   String? claimId,
   String? entryId,
   String? relief,
+  ReceiptVault? receipts,
 }) => showDuitfulSheet<String>(
   context,
   (_) => TaxClaimSheet(
@@ -62,6 +65,7 @@ Future<String?> showTaxClaimSheet(
     claimId: claimId,
     entryId: entryId,
     relief: relief,
+    receipts: receipts,
   ),
 );
 
@@ -74,11 +78,15 @@ class TaxClaimSheet extends StatefulWidget {
     this.claimId,
     this.entryId,
     this.relief,
+    this.receipts,
   });
   final DuitfulState state;
   final TaxRules rules;
   final DateTime now;
   final String? claimId, entryId, relief;
+
+  /// Where receipt photos are sealed; null hides the receipt row.
+  final ReceiptVault? receipts;
 
   @override
   State<TaxClaimSheet> createState() => _TaxClaimSheetState();
@@ -124,6 +132,17 @@ class _TaxClaimSheetState extends State<TaxClaimSheet> {
   late String _relief;
   late String _sub;
   String? _error;
+
+  // The receipt: a new pick waiting for Save, or the saved one (dropped
+  // only on Save, so closing the sheet changes nothing).
+  ReceiptPick? _newReceipt;
+  bool _dropReceipt = false;
+  bool _busy = false;
+  String get _receiptId => jsString(_existing?['receiptId'] ?? '');
+  late final Future<ReceiptFile?>? _savedReceipt =
+      widget.receipts == null || _receiptId.isEmpty
+      ? null
+      : widget.receipts!.get(_receiptId).catchError((_) => null);
 
   bool get _vault => _rules.mode == 'vault_only';
   int get _year => _rules.dateToYear(_date, taxYearOf(_rules, _st, widget.now));
@@ -189,13 +208,58 @@ class _TaxClaimSheetState extends State<TaxClaimSheet> {
     }
   }
 
-  void _save() {
+  Future<void> _pickReceipt(bool camera) async {
+    ReceiptPick? p;
+    try {
+      p = camera ? await receiptCamera() : await receiptFilePicker();
+    } catch (_) {
+      p = null;
+    }
+    if (p == null || !mounted) return;
+    final big = receiptTooBig(p);
+    if (big != null) {
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(big)));
+      return;
+    }
+    setState(() {
+      _newReceipt = p;
+      _dropReceipt = false;
+    });
+  }
+
+  /// taxSaveClaim's receipt half: the new photo sealed, the one it
+  /// replaces deleted. Returns the id to keep, and whether it failed.
+  Future<(String, bool)> _saveReceipt() async {
+    final vault = widget.receipts;
+    var id = _receiptId;
+    if (vault == null) return (id, false);
+    try {
+      if (_newReceipt != null) {
+        final fresh = await putReceipt(vault, _newReceipt!);
+        if (id.isNotEmpty) await vault.delete(id);
+        id = fresh;
+      } else if (_dropReceipt && id.isNotEmpty) {
+        await vault.delete(id);
+        id = '';
+      }
+      return (id, false);
+    } catch (_) {
+      return (_dropReceipt ? '' : id, true);
+    }
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
     final amount = double.tryParse(_amount.text.trim()) ?? double.nan;
     if (!amount.isFinite || amount <= 0 || amount > kMaxAmount) {
       setState(() => _error = tr('Enter an amount'));
       _amountFocus.requestFocus();
       return;
     }
+    setState(() => _busy = true);
+    final (receiptId, failed) = await _saveReceipt();
+    if (!mounted) return;
     final year = _year;
     final before = _vault ? null : taxSummary(_rules, _st, year);
     final entryId = jsString(_existing?['entryId'] ?? _entry?['id'] ?? '');
@@ -212,18 +276,26 @@ class _TaxClaimSheetState extends State<TaxClaimSheet> {
       amount: amount,
       date: _date,
       note: _note.text.trim(),
-      receiptId: jsString(_existing?['receiptId'] ?? ''),
+      receiptId: receiptId,
       docIds: [
         for (final d in (_existing?['docIds'] as List?) ?? const []) '$d',
       ],
     );
-    if (claim == null) return;
+    if (claim == null) {
+      setState(() => _busy = false);
+      return;
+    }
     taxPutClaim(_st, claim);
     final after = _vault ? null : taxSummary(_rules, _st, year);
     // The vault keeps receipts without bands: its toast needs no estimate.
     final none = before ?? after ?? _rules.estimate(TaxInput(year: year));
-    Navigator.of(context)
-        .pop(taxClaimToast(_rules, claim, before ?? none, after ?? none));
+    Navigator.of(context).pop(
+      failed
+          ? tr(
+              "Couldn't save the receipt photo — the claim was saved without it",
+            )
+          : taxClaimToast(_rules, claim, before ?? none, after ?? none),
+    );
   }
 
   Future<void> _delete() async {
@@ -236,6 +308,86 @@ class _TaxClaimSheetState extends State<TaxClaimSheet> {
     if (!ok || !mounted) return;
     taxDeleteClaim(_st, jsString(_existing!['id']));
     Navigator.of(context).pop(tr('Claim deleted'));
+  }
+
+  Widget _receiptRow(DuitfulColors c) {
+    Widget preview(Uint8List bytes, String type) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: InkWell(
+          key: const Key('tax-claim-receipt-img'),
+          onTap: type.startsWith('image/')
+              ? () => showReceiptZoom(context, bytes, tr('Receipt'))
+              : null,
+          child: ReceiptThumb(bytes: bytes, type: type, size: 96),
+        ),
+      ),
+    );
+    final none = Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        '${_rules.terms['authority']} ${tr("can ask for receipts for up to 7 years. Keep a photo here — it's encrypted on this device and never uploaded.")}',
+        key: const Key('tax-claim-receipt-none'),
+        style: DuitfulType.label(c, size: 12.5),
+      ),
+    );
+    final Widget shown;
+    if (_newReceipt != null) {
+      shown = preview(_newReceipt!.bytes, _newReceipt!.type);
+    } else if (_dropReceipt || _savedReceipt == null) {
+      shown = none;
+    } else {
+      shown = FutureBuilder<ReceiptFile?>(
+        future: _savedReceipt,
+        builder: (_, snap) => snap.connectionState != ConnectionState.done
+            ? const SizedBox(height: 96)
+            : snap.data == null
+            ? none
+            : preview(snap.data!.bytes, snap.data!.type),
+      );
+    }
+    final has = _newReceipt != null || (_receiptId.isNotEmpty && !_dropReceipt);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: LabelledField(
+        label: tr('Receipt'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            shown,
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                DuitfulButton(
+                  key: const Key('tax-claim-photo'),
+                  label: tr('Take photo'),
+                  look: ButtonLook.ghost,
+                  onPressed: () => _pickReceipt(true),
+                ),
+                DuitfulButton(
+                  key: const Key('tax-claim-file'),
+                  label: tr('Choose file'),
+                  look: ButtonLook.ghost,
+                  onPressed: () => _pickReceipt(false),
+                ),
+                if (has)
+                  DuitfulButton(
+                    key: const Key('tax-claim-receipt-remove'),
+                    label: tr('Remove'),
+                    look: ButtonLook.ghost,
+                    onPressed: () => setState(() {
+                      _newReceipt = null;
+                      _dropReceipt = true;
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -325,6 +477,7 @@ class _TaxClaimSheetState extends State<TaxClaimSheet> {
             style: DuitfulType.body(c, size: 15.2),
           ),
         ),
+        if (widget.receipts != null) _receiptRow(c),
         if (!_vault &&
             (items.isNotEmpty || jsTruthy(info['required_documentation'])))
           Material(
@@ -375,6 +528,7 @@ class _TaxClaimSheetState extends State<TaxClaimSheet> {
             DuitfulButton(
               key: const Key('tax-claim-save'),
               label: _existing != null || _vault ? tr('Save') : tr('Claim'),
+              busy: _busy,
               onPressed: _save,
             ),
           ],
@@ -401,6 +555,7 @@ Future<String?> showTaxReviewSheet(
   required int year,
   bool aiOn = false,
   VoidCallback? onChanged,
+  ReceiptVault? receipts,
 }) => showDuitfulSheet<String>(
   context,
   (_) => TaxReviewSheet(
@@ -412,6 +567,7 @@ Future<String?> showTaxReviewSheet(
     year: year,
     aiOn: aiOn,
     onChanged: onChanged,
+    receipts: receipts,
   ),
 );
 
@@ -426,6 +582,7 @@ class TaxReviewSheet extends StatefulWidget {
     required this.year,
     this.aiOn = false,
     this.onChanged,
+    this.receipts,
   });
   final DuitfulState state;
   final TaxRules rules;
@@ -435,6 +592,9 @@ class TaxReviewSheet extends StatefulWidget {
   final int year;
   final bool aiOn;
   final VoidCallback? onChanged;
+
+  /// Where receipts and documents are sealed; null hides the pickers.
+  final ReceiptVault? receipts;
 
   @override
   State<TaxReviewSheet> createState() => _TaxReviewSheetState();
@@ -451,6 +611,12 @@ class _TaxReviewSheetState extends State<TaxReviewSheet> {
   bool _just = false;
   double _gained = 0;
   int _claimed = 0;
+
+  // The docs step's files, sealed only on Save.
+  ReceiptPick? _stagedReceipt;
+  bool _fromScan = false;
+  final List<ReceiptPick> _stagedDocs = [];
+  bool _saving = false;
   late final double _savedBefore = _rules.vaultOnly
       ? 0
       : taxSummary(_rules, _st, widget.year).savedByClaims;
@@ -476,6 +642,9 @@ class _TaxReviewSheetState extends State<TaxReviewSheet> {
 
   /// Steps past items that disappeared or were decided meanwhile.
   void _go(int i) {
+    _stagedReceipt = null;
+    _fromScan = false;
+    _stagedDocs.clear();
     var at = i;
     final t = taxStateMut(_st);
     while (at < widget.items.length) {
@@ -566,12 +735,196 @@ class _TaxReviewSheetState extends State<TaxReviewSheet> {
           100;
       _step = 'docs';
     });
+    _stageScan(jsString(e['id']));
+  }
+
+  /// The photo from the scan that made this spend is the claim's receipt.
+  Future<void> _stageScan(String entryId) async {
+    final vault = widget.receipts;
+    final scan = taxScanFor(_st, entryId);
+    if (vault == null || scan == null) return;
+    final claimId = _claimId;
+    try {
+      final f = await vault.get(jsString(scan['id']));
+      if (f == null || !mounted || _claimId != claimId) return;
+      if (_stagedReceipt != null || jsTruthy(_claim(claimId)?['receiptId'])) {
+        return;
+      }
+      setState(() {
+        _stagedReceipt = (bytes: f.bytes, type: f.type, name: 'receipt');
+        _fromScan = true;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _stage(String kind) async {
+    ReceiptPick? p;
+    try {
+      p = switch (kind) {
+        'photo' => await receiptCamera(),
+        'receipt' => await receiptFilePicker(pdf: true),
+        _ => await receiptFilePicker(pdf: true),
+      };
+    } catch (_) {
+      p = null;
+    }
+    if (p == null || !mounted) return;
+    final big = receiptTooBig(p);
+    if (big != null) {
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(big)));
+      return;
+    }
+    setState(() {
+      if (kind == 'doc') {
+        _stagedDocs.add(p!);
+      } else {
+        _stagedReceipt = p;
+        _fromScan = false;
+      }
+    });
+  }
+
+  /// taxReviewSaveDocs.
+  Future<void> _saveDocs() async {
+    final vault = widget.receipts;
+    final c = _claim(_claimId);
+    if (vault == null || c == null || _saving) {
+      return setState(() => _go(_i + 1));
+    }
+    setState(() => _saving = true);
+    try {
+      if (_stagedReceipt != null && !jsTruthy(c['receiptId'])) {
+        c['receiptId'] = await putReceipt(vault, _stagedReceipt!);
+      }
+      for (final d in _stagedDocs) {
+        final ids = [for (final x in (c['docIds'] as List?) ?? const []) '$x'];
+        if (ids.length >= kTaxDocsMax) break;
+        c['docIds'] = [...ids, await putReceipt(vault, d)];
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(
+                "Couldn't save that file — the claim is kept, add it again later",
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    widget.onChanged?.call();
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _go(_i + 1);
+    });
   }
 
   void _no() {
     taxSkip(_st, jsString(widget.items[_i]['entryId']));
     widget.onChanged?.call();
     setState(() => _go(_i + 1));
+  }
+
+  /// What is saved, what waits for Save, and the pickers.
+  List<Widget> _files(DuitfulColors c, Json cl, bool hasReceipt) {
+    final docs = (cl['docIds'] as List?)?.length ?? 0;
+    Widget saved(String text, Key key) => Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        key: key,
+        children: [
+          Icon(Icons.check_circle, size: 18, color: c.gain),
+          const SizedBox(width: 8),
+          Text(text, style: DuitfulType.body(c, size: 14)),
+        ],
+      ),
+    );
+    Widget staged(ReceiptPick p, String name, Key key, VoidCallback remove) =>
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(
+            key: key,
+            children: [
+              ReceiptThumb(bytes: p.bytes, type: p.type),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  name,
+                  overflow: TextOverflow.ellipsis,
+                  style: DuitfulType.body(c, size: 14),
+                ),
+              ),
+              TextButton(
+                onPressed: remove,
+                child: Text(
+                  tr('Remove'),
+                  semanticsLabel: tr('Remove {name}', {'name': name}),
+                ),
+              ),
+            ],
+          ),
+        );
+    return [
+      if (hasReceipt)
+        saved(tr('Receipt saved'), const Key('tax-review-has-receipt')),
+      if (docs > 0)
+        saved(
+          trn(docs, '{n} document saved', '{n} documents saved'),
+          const Key('tax-review-has-docs'),
+        ),
+      if (_stagedReceipt != null)
+        staged(
+          _stagedReceipt!,
+          _fromScan ? tr('Receipt from your scan') : tr('Receipt'),
+          const Key('tax-review-staged-receipt'),
+          () => setState(() => _stagedReceipt = null),
+        ),
+      for (var i = 0; i < _stagedDocs.length; i++)
+        staged(
+          _stagedDocs[i],
+          _stagedDocs[i].name.isNotEmpty
+              ? _stagedDocs[i].name
+              : tr('Document {n}', {'n': i + 1}),
+          Key('tax-review-staged-doc-$i'),
+          () => setState(() => _stagedDocs.removeAt(i)),
+        ),
+      if (!hasReceipt && _stagedReceipt == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              DuitfulButton(
+                key: const Key('tax-review-receipt-photo'),
+                label: tr('Take photo'),
+                look: ButtonLook.ghost,
+                onPressed: () => _stage('photo'),
+              ),
+              DuitfulButton(
+                key: const Key('tax-review-receipt-file'),
+                label: tr('Choose receipt'),
+                look: ButtonLook.ghost,
+                onPressed: () => _stage('receipt'),
+              ),
+            ],
+          ),
+        ),
+      if (docs + _stagedDocs.length < kTaxDocsMax)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('tax-review-doc-file'),
+            onPressed: () => _stage('doc'),
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(tr('Add another document')),
+          ),
+        ),
+    ];
   }
 
   String _sourceLabel(int year) {
@@ -768,14 +1121,27 @@ class _TaxReviewSheetState extends State<TaxReviewSheet> {
                   'who': _rules.terms['authority'],
                 }),
         ),
+        if (widget.receipts != null) ..._files(c, cl, hasReceipt),
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
-          child: DuitfulButton(
-            key: const Key('tax-review-next'),
-            label: _i + 1 < widget.items.length ? tr('Next') : tr('Done'),
-            onPressed: () => setState(() => _go(_i + 1)),
-          ),
+          child: _stagedReceipt != null || _stagedDocs.isNotEmpty
+              ? DuitfulButton(
+                  key: const Key('tax-review-save'),
+                  label: tr('Save'),
+                  busy: _saving,
+                  onPressed: _saveDocs,
+                )
+              : DuitfulButton(
+                  key: const Key('tax-review-next'),
+                  label: widget.receipts == null
+                      ? (_i + 1 < widget.items.length ? tr('Next') : tr('Done'))
+                      : tr('Add later'),
+                  look: widget.receipts == null
+                      ? ButtonLook.primary
+                      : ButtonLook.ghost,
+                  onPressed: () => setState(() => _go(_i + 1)),
+                ),
         ),
       ];
     }

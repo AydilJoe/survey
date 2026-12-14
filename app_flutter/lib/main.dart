@@ -47,6 +47,14 @@ Future<void> main() async {
     biometric: DeviceBiometricGate(),
     legacy: mover,
   );
+  try {
+    final base = await getApplicationSupportDirectory();
+    vault.receiptsDir = Directory(
+      '${base.path}${Platform.pathSeparator}receipts',
+    );
+  } catch (_) {
+    // No folder: claims are kept without photos.
+  }
   if (defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS) {
     vault.reminders = ReminderSync(LocalReminderScheduler());

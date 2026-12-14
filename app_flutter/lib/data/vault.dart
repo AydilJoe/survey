@@ -4,6 +4,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,7 @@ import 'coerce.dart';
 import 'csv.dart';
 import 'legacy.dart';
 import 'local_store.dart';
+import 'receipt_vault.dart';
 import 'state.dart';
 import 'vault_crypto.dart';
 
@@ -159,6 +161,29 @@ class VaultController extends ChangeNotifier {
 
   bool get unlocked => _key != null || _readOnly;
 
+  /// Where the receipt photos kept for tax live (the app's support folder);
+  /// null where nothing can be kept.
+  Directory? receiptsDir;
+
+  /// Tests hand the vault a store with a fake key.
+  ReceiptVault? receiptsForTest;
+
+  /// The receipt photos, while unlocked.
+  ReceiptVault? get receipts {
+    if (receiptsForTest != null) return receiptsForTest;
+    final key = _key, dir = receiptsDir;
+    if (key == null || dir == null) return null;
+    return ReceiptVault(dir, KeySealer(key, random), clock: _clock);
+  }
+
+  /// Photos nothing points at any more (a claim deleted, its Undo long
+  /// gone) go once the vault opens.
+  void _sweepReceipts() {
+    final r = receipts;
+    if (r == null) return;
+    unawaited(r.sweep(receiptIdsIn(state.raw)).catchError((_) => 0));
+  }
+
   /// Decide the first lock mode, like the boot block in script.js.
   Future<void> boot() async {
     await loadTheme();
@@ -221,6 +246,7 @@ class VaultController extends ChangeNotifier {
     error = null;
     if (passcode != kOpenPasscode) await _maybeOfferBiometric(passcode);
     _set(LockMode.open);
+    _sweepReceipts();
     return true;
   }
 
@@ -528,6 +554,10 @@ class VaultController extends ChangeNotifier {
   /// "Forgot passcode? Reset and wipe data".
   Future<void> resetAndWipe() async {
     await _saveChain;
+    final dir = receiptsDir;
+    if (dir != null) {
+      await ReceiptVault(dir, _NoSealer()).wipe(); // the photos go too
+    }
     await store.remove(kEncKey);
     await store.remove(kOpenFlag);
     await store.remove(kBiometricFlag);
@@ -557,7 +587,11 @@ class VaultController extends ChangeNotifier {
   /// [open]: no lock from now on). Biometrics follow the new code.
   Future<void> rekey(String newPass, {bool open = false}) async {
     await _saveChain;
-    _key = await _derive(newPass, VaultKey.newSalt(random));
+    final old = receipts;
+    final next = await _derive(newPass, VaultKey.newSalt(random));
+    // The photos are sealed with the vault's key: reseal them first.
+    if (old != null) await old.rekey(KeySealer(next, random));
+    _key = next;
     await _write();
     if (open) {
       await store.set(kOpenFlag, '1');
@@ -612,4 +646,13 @@ class VaultController extends ChangeNotifier {
     await disableBiometric();
     return false;
   }
+}
+
+class _NoSealer implements ReceiptSealer {
+  @override
+  Future<({String iv, String ct})> seal(List<int> plain) =>
+      throw UnsupportedError('locked');
+  @override
+  Future<Uint8List> open(String iv, String ct) =>
+      throw UnsupportedError('locked');
 }

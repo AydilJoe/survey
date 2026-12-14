@@ -381,6 +381,7 @@ class _AppShellState extends State<AppShell> {
           onChanged: _changed,
           region: _region,
           openReview: review,
+          receipts: widget.vault?.receipts,
         ),
       ),
     );
@@ -587,6 +588,7 @@ class _AppShellState extends State<AppShell> {
       state: widget.state,
       now: () => _now,
       save: () => widget.onChanged?.call(),
+      receipts: widget.vault?.receipts,
     );
     if (!mounted || added == null) return;
     Haptics.light();

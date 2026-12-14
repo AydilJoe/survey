@@ -23,6 +23,8 @@ import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'tax_rules.dart';
+import 'receipt_files.dart';
+import '../data/receipt_vault.dart';
 import 'tax_sheets.dart';
 import 'tax_vault.dart';
 import 'tax_view.dart';
@@ -39,7 +41,11 @@ class TaxPage extends StatefulWidget {
     this.region = 'MY',
     this.aiOn = false,
     this.openReview = false,
+    this.receipts,
   });
+
+  /// The sealed receipt photos and documents (null: none on this device).
+  final ReceiptVault? receipts;
 
   final DuitfulState state;
   final DateTime now;
@@ -73,6 +79,10 @@ class _TaxPageState extends State<TaxPage> {
     if (widget.openReview) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _reviewYear());
     }
+    // A claim made before its spend's scan was kept picks the photo up.
+    taxAttachScannedReceipts(_st, widget.receipts).then((n) {
+      if (n > 0) _changed();
+    });
   }
 
   void _changed() {
@@ -108,6 +118,7 @@ class _TaxPageState extends State<TaxPage> {
       year: _year,
       aiOn: widget.aiOn,
       onChanged: widget.onChanged,
+      receipts: widget.receipts,
     );
     _changed();
     if (msg != null && mounted) _say(msg);
@@ -139,10 +150,28 @@ class _TaxPageState extends State<TaxPage> {
       claimId: claimId,
       entryId: entryId,
       relief: relief,
+      receipts: widget.receipts,
     );
     if (msg == null) return;
     _changed();
     if (mounted) _say(msg);
+  }
+
+  /// "Add receipt": the review's documents step for one claim.
+  Future<void> _docs(String claimId) => _review([
+    {'kind': 'claim', 'claimId': claimId, 'year': _year},
+  ], 'year');
+
+  Future<void> _view(Json claim) async {
+    final vault = widget.receipts;
+    if (vault == null) return;
+    final add = await showTaxReceiptViewer(
+      context,
+      rules: _rules,
+      claim: claim,
+      vault: vault,
+    );
+    if (add == true && mounted) await _docs(jsString(claim['id']));
   }
 
   Future<void> _details([String field = '']) async {
@@ -1064,7 +1093,12 @@ class _TaxPageState extends State<TaxPage> {
                         ],
                       ),
                     ),
-                    if (!jsTruthy(x['receiptId']))
+                    if (widget.receipts != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _filesChip(c, x),
+                      )
+                    else if (!jsTruthy(x['receiptId']))
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Icon(
@@ -1097,6 +1131,49 @@ class _TaxPageState extends State<TaxPage> {
             ),
         ],
       ),
+    );
+  }
+
+  /// The claim's files: "Receipt + 2" opens them, "Add receipt" asks.
+  Widget _filesChip(DuitfulColors c, Json x) {
+    final docs = (x['docIds'] as List?)?.length ?? 0;
+    final id = jsString(x['id']);
+    Widget chip(
+      String label,
+      Key key,
+      Color tone,
+      VoidCallback onTap, {
+      IconData? icon,
+    }) => ActionChip(
+      key: key,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      avatar: icon == null ? null : Icon(icon, size: 16, color: tone),
+      label: Text(label, style: DuitfulType.label(c, size: 12.5, color: tone)),
+      onPressed: onTap,
+    );
+    if (jsTruthy(x['receiptId'])) {
+      return chip(
+        docs > 0 ? '${tr('Receipt')} + $docs' : tr('Receipt'),
+        Key('tax-view-$id'),
+        c.gain,
+        () => _view(x),
+        icon: Icons.check,
+      );
+    }
+    if (docs > 0) {
+      return chip(
+        trn(docs, '{n} document', '{n} documents'),
+        Key('tax-view-$id'),
+        c.text,
+        () => _view(x),
+      );
+    }
+    return chip(
+      tr('Add receipt'),
+      Key('tax-docs-$id'),
+      c.warn,
+      () => _docs(id),
     );
   }
 
