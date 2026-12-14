@@ -33,6 +33,7 @@ import '../haptics.dart';
 import '../kira/kira_greet.dart' show KiraGreetCard;
 import '../kira/kira_moments.dart';
 import '../share/shared_in.dart';
+import '../split/relay_watch.dart';
 import '../kira/kira_seasons.dart' show kiraSeasonFor, kiraIso;
 import '../data/streak.dart';
 import '../home/streak_sheet.dart' show showStreakSheet;
@@ -144,6 +145,21 @@ class _AppShellState extends State<AppShell> {
   StreamSubscription<Object?>? _nudges;
   AppLifecycleListener? _life;
 
+  /// The background "I've paid" check: told what to watch (relay_watch.dart).
+  late final _relayWatch = RelayWatchSync(
+    ask: () async {
+      final sched = widget.vault?.reminders?.scheduler;
+      if (sched != null && !await sched.granted()) await sched.request();
+    },
+  );
+  AppLifecycleListener? _relayLife;
+
+  /// Leaving the app is when the background check takes over.
+  void _relaySync() {
+    if (widget.vault == null) return;
+    _relayWatch.sync(widget.state).catchError((_) => false);
+  }
+
   /// Notification access: null while not known.
   bool? _captureAccess;
 
@@ -158,7 +174,9 @@ class _AppShellState extends State<AppShell> {
       if (mounted) _captureStart();
       if (mounted) _welcome2Maybe();
       if (mounted) _sharedStart();
+      if (mounted) _relaySync();
     });
+    _relayLife = AppLifecycleListener(onHide: _relaySync);
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -209,6 +227,7 @@ class _AppShellState extends State<AppShell> {
     _life?.dispose();
     SplitLinks.instance.detach(_onLink);
     sharedInSource.onShared = null;
+    _relayLife?.dispose();
     super.dispose();
   }
 
@@ -230,6 +249,7 @@ class _AppShellState extends State<AppShell> {
     widget.onChanged?.call();
     setState(() {});
     _capture.syncCount();
+    _relaySync();
     final toast = recur.toast;
     if (toast != null) _say(toast);
     final raw = widget.state.raw;
@@ -425,6 +445,7 @@ class _AppShellState extends State<AppShell> {
           now: _now,
           onChanged: () {
             if (mounted) setState(() {});
+            _relaySync();
           },
         ),
       ),

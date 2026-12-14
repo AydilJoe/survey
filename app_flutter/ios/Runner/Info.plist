@@ -28,6 +28,14 @@
 	<string>Unlock Duitful with Face ID — your passcode stays the only key</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.aydiljoe.duitful.relay-watch</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

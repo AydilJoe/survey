@@ -585,6 +585,37 @@ class _SettingsPageState extends State<SettingsPage> {
                   Material(
                     type: MaterialType.transparency,
                     child: SwitchListTile(
+                      key: const Key('pref-split-notify'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr("Notify me when someone says they've paid"),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      value: _split.split['relayNotifyOff'] != true,
+                      onChanged: (on) async {
+                        setState(() => _split.split['relayNotifyOff'] = !on);
+                        await _v.save();
+                        widget.onChanged?.call();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                on
+                                    ? tr(
+                                        "You'll be told when someone says they've paid",
+                                      )
+                                    : tr('No payment notifications'),
+                              ),
+                            ),
+                          );
+                      },
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
                       key: const Key('pref-streak-enabled'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(

@@ -16,9 +16,12 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.aydiljoe.duitful.plugins.DuitfulRelayWatch
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * The phone's own kits for the receipt scan (DuitfulKitPlugin.java and
@@ -34,6 +37,8 @@ import java.io.File
  *    `speechPartial {text}` and `speechLevel {level}` sent back while it
  *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
  *    listen; refused → error DENIED.
+ *  - `relayWatch {boxes, seen, on, strings}`: the background "I've paid"
+ *    check (DuitfulRelayWatch.java, WorkManager every ~15 minutes).
  */
 private const val MIC_REQUEST = 7401
 
@@ -64,9 +69,44 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     speech.stop()
                     result.success(null)
                 }
+                "relayWatch" -> relayWatch(
+                    call.argument<List<*>>("boxes"),
+                    call.argument<List<*>>("seen"),
+                    call.argument<Boolean>("on") ?: false,
+                    call.argument<Map<*, *>>("strings"),
+                    result,
+                )
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /**
+     * The split bills to watch while Duitful is closed (DuitfulRelayWatch.java):
+     * `{boxes: [{id, key, ti, p: {personId: name}}], seen, on, strings}`.
+     * Off or empty cancels the check and deletes the list.
+     */
+    private fun relayWatch(
+        boxes: List<*>?,
+        seen: List<*>?,
+        on: Boolean,
+        strings: Map<*, *>?,
+        result: MethodChannel.Result,
+    ) {
+        Thread {
+            try {
+                DuitfulRelayWatch.update(
+                    activity.applicationContext,
+                    JSONArray(boxes ?: emptyList<Any>()),
+                    JSONArray(seen ?: emptyList<Any>()),
+                    on,
+                    if (strings == null) null else JSONObject(strings),
+                )
+                activity.runOnUiThread { result.success(true) }
+            } catch (e: Exception) {
+                activity.runOnUiThread { result.error("FAILED", e.message, null) }
+            }
+        }.start()
     }
 
     fun dispose() {

@@ -75,4 +75,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     implementation("com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1")
+    // The background "I've paid" check (DuitfulRelayWatch.java), the same
+    // WorkManager as the Capacitor app, so its scheduled check carries over.
+    implementation("androidx.work:work-runtime:2.9.1")
 }

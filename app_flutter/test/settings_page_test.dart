@@ -132,7 +132,7 @@ void main() {
       ReminderScheduler? reminders,
     }) async {
       tester.view.devicePixelRatio = 3;
-      tester.view.physicalSize = const Size(360 * 3, 2400 * 3);
+      tester.view.physicalSize = const Size(360 * 3, 2700 * 3);
       addTearDown(tester.view.reset);
       final v = make(bio: bio);
       if (reminders != null) v.reminders = ReminderSync(reminders);
