@@ -5,7 +5,7 @@ weight; done = the weight of the finished lines over the whole. A line counts
 only when it is done, matches the web app in `app/` and has tests. Plan:
 `docs/flutter-plan.md`.
 
-**Done: 98 %**
+**Done: 100 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -17,6 +17,7 @@ motion, screen by screen), before the last parts. Plan:
 TestFlight 1.112.0 (Split bills core + encrypted relay) went out at 77 %.
 TestFlight 1.114.0 (Split bills complete) went out at 81 %.
 TestFlight 1.116.0 (everything but the iPhone widget, for the move-over test on real phones) went out at 96 %.
+TestFlight 1.118.0 (with the iPhone widget) went out at 100 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
@@ -74,7 +75,7 @@ final Flutter release is 2.0.0.
 | ✅ | 0.25 | Kira AI+ and the EA form: when the phone's read leaves boxes empty or a total doesn't add up, the text is checked once and fills only empty boxes with printed figures (never the Section B total), tagged AI+; for a photo, "Read again with Kira AI+" sends a smaller copy of page 1 once per document, and the privacy line says so |
 | ✅ | 0.25 | Kira AI+ tax relief finder (iPhone and Android): spends the keywords miss send only their words (note and category, never an amount) with that year's relief names as the only choices, up to 8 at a time; on its own only after the first send was agreed to, else from "Review my year"; each spend asked once with its words, tagged "Suggested by Kira AI+", nothing claimed without Yes |
 | ✅ | 0.25 | Several receipts at once (web 1.108.0): Kira & Docs row, and two or more photos shared in as receipts; up to 5 read one by one on the phone, each counted as a scan (a failed read gives it back, past the Free limit a row says so and isn't read); Ready only for a total the receipt backs and a printed date, else Check; "Save {n} ready" saves only those, a row opens the normal confirm sheet with no second scan counted |
-|    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
+| ✅ | 2 | iPhone home-screen widget: the Capacitor app's actions-only widget (no amount, balance or name; no shared container) as its own Xcode target with the same bundle ID and widget kind, so widgets already on a Home Screen carry over; its taps open the same duitful://action links; signed by storeduo's Fastfile, which now signs every app extension it finds |
 
 ## Better than the web app
 

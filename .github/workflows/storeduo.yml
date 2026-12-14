@@ -265,7 +265,7 @@ jobs:
         run: |
           PBX=ios/Runner.xcodeproj/project.pbxproj
           test -f "$PBX" || { echo "::error::Missing $PBX"; exit 1; }
-          ID=$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)"?;.*/\1/p' "$PBX" | grep -v '[$](' | grep -viE 'Tests$' | head -1)
+          ID=$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = "?([^";]+)"?;.*/\1/p' "$PBX" | grep -v '[$](' | grep -viE 'Tests$' | awk '{ print length($0) " " $0 }' | sort -n | head -1 | cut -d' ' -f2-)
           test -n "$ID" || { echo "::error::No PRODUCT_BUNDLE_IDENTIFIER found in $PBX"; exit 1; }
           echo "APP_ID=$ID" >> "$GITHUB_ENV"
 
