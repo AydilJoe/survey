@@ -5,7 +5,7 @@ weight; done = the weight of the finished lines over the whole. A line counts
 only when it is done, matches the web app in `app/` and has tests. Plan:
 `docs/flutter-plan.md`.
 
-**Done: 96 %**
+**Done: 98 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -55,7 +55,7 @@ final Flutter release is 2.0.0.
 | ✅ | 2 | Bank statement import: parsing, checking, matching, subscriptions and import golden-tested against `app/statement.js` (the five synthetic PDFs plus three more: account, e-wallet and generic card statements); PDFs read on the phone with pdfium (`pdfrx`, password once, never kept), scanned PDFs, photos and the document scanner through the phone's own text reader; the review sheet (wallet remembered or matched, the check, subscriptions, debt and bill links, kinds and categories, scan figures editable), several PDFs one at a time oldest first, the free monthly import; Settings → Bank statements, All entries, search, Kira, a wallet's Import statement; Home's "should be out" card and its 9am reminder |
 | ✅ | 1 | Borang EA scanner on Tax: the reader golden-tested against `app/ea-extract.js` (the Malay and English synthetic forms, as PDFs and as photos); PDF (password once), scanned PDF, photos or the document scanner; each printed figure in a box with Not printed / Not found / Check / Replaces, Use the items, the year it saves to, Not used yet; Save fills income, PCB and EPF and one SOCSO / EIS claim and moves the page to that year. From the details card, step 1 of the details sheet and Kira's hub |
 | ✅ | 1 | Receipt photo vault for tax: photos and documents sealed with the vault's key in the same record format as the web's IndexedDB (the old app's photos open after the move); a photo on the claim sheet (Take photo through the document scanner, Choose file, Remove; shrunk to 1600 px JPEG), the review's documents step (receipt, up to 10 documents, Add later), Receipt & documents (pinch to zoom, PDFs and photos to the share sheet); every scanned receipt kept against its spend (250 at most) and copied onto a claim that has none; resealed on a passcode change, swept of orphans after unlock, wiped with the vault |
-|    | 2 | Moving data over from the Capacitor app |
+| ✅ | 2 | Moving data over from the Capacitor app (tested on real phones with 1.116.0: the live app's data, passcode and receipt photos come across) |
 | ✅ | 1 | Daily check-in streak: the counting golden-tested against `app/streak.js` (runs, freezes, best, the week strip, lapses, every reminder line and the 8:30pm reminders); Today's chip and No spend today, the streak sheet (count, week, longest, freezes, No spend today, the reminder switch), Settings → Show daily check-in streak and Evening check-in reminder (8:30pm). Kira on the sheet comes with Kira; streak milestones with the milestones sheet |
 | ✅ | 1 | Kira and Festive Kira: every mood drawn from `app/kira.js`'s own shapes (generated, coloured from each theme's tokens), the sempoa only for the on-device AI; the seasons golden-tested against `app/kira-seasons.js` for every day 2025–2034 (the table, then the Islamic and Chinese calendars); the outfits; the greeting card on Home once per season (✕ puts it away); Settings → Festive Kira; Kira on the bubble for Kira tiers, beside Today's empty line (sleepy on a no-spend day), on the streak sheet and in the empty Debts, Savings and All entries lists — one Kira on Home at a time. Polish: the logging hop on the toast (proud Kira and a coin after a spend, income, a bank-alert card, a voice save or a receipt scan; party when a goal is reached; never for a statement import), party Kira and confetti on the debt paid-off sheet and on the setup plan's debt-free date (no confetti in a calm season, nothing under reduced motion), worried Kira's kind lines on the hero ("A bit over this month. It happens.", Today's Kira steps aside) and under Budget Pools, and a squish when Kira is tapped (the button under her keeps its tap). Eyes that follow a tap are left out: on a phone the finger covers Kira as it lands |
 | ✅ | 1 | Customisable Home cards: Top spending on Home, `state.homeLayout` read and written as the web's (`null` = the default glance), the first card where the balance is and the rest before the notices; the tax, debts, goal (one per goal), report, wallets, pools, streak, owed and net worth cards with their own tabs' figures, a tap opens the tab; Edit Home (last on Home, or hold a card) with ↑ / ↓ / remove, the goal picker, Add a card, Reset to default and each change said aloud. The drag grip comes with the polish pass |
@@ -425,11 +425,7 @@ without a passcode opens by itself, else it asks for the passcode used on
 the other phone, which the new vault keeps; then "Welcome back."
 (`test/restore_test.dart`).
 
-**Still needed before this row counts:** a test on real phones. PR CI compiles the Kotlin but not the
-Swift; iOS builds only on the `flutter-release` branch. On each phone:
-install the live store app, add data with a passcode and a receipt photo,
-then install the Flutter internal-test build over it as an update, and
-check the lock screen line, the passcode, the entries and the photos.
+**Tested on real phones** with TestFlight / internal testing 1.116.0 installed over the live store app: the lock screen line, the same passcode, the entries and the receipt photos all came across.
 
 ## Parity checks
 
