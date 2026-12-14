@@ -20,6 +20,9 @@ import '../data/wallets.dart' show activeWallets, walletById;
 import '../dates.dart';
 import '../i18n.dart';
 import '../money.dart';
+import '../pro/ai_plus.dart' show AiPlusApi;
+import '../pro/ai_plus_sheet.dart' show aiHub;
+import '../pro/cat_pick.dart';
 import '../pro/paywall_sheet.dart' show openPaywall;
 import '../pro/pro.dart' show PaywallFeature;
 import '../scan/phone_kit.dart';
@@ -86,6 +89,7 @@ Future<String?> openStatementImport(
   String walletId = '',
   PhoneKit? kit,
   List<StmtPicked> initial = const [],
+  AiPlusApi? api,
 }) => showDuitfulSheet<String>(
   context,
   (_) => StatementSheet(
@@ -95,6 +99,7 @@ Future<String?> openStatementImport(
     walletId: walletId,
     kit: kit ?? phoneKit,
     initial: initial,
+    api: api,
   ),
 );
 
@@ -107,7 +112,11 @@ class StatementSheet extends StatefulWidget {
     required this.walletId,
     required this.kit,
     this.initial = const [],
+    this.api,
   });
+
+  /// Kira AI+ (category suggestions); null uses the app's.
+  final AiPlusApi? api;
 
   final DuitfulState state;
   final DateTime Function() now;
@@ -326,6 +335,63 @@ class _StatementSheetState extends State<StatementSheet> {
     _stage = _Stage.review;
     _refreshSubs();
     setState(() {});
+    _catPick();
+  }
+
+  /* ---------- Kira suggests a category (cat-pick) ---------- */
+  bool _catBusy = false;
+  AiPlusApi? get _api => widget.api ?? aiHub?.api;
+
+  List<StmtItem> get _catRows => [
+    for (final it in _items)
+      if (it.kind == 'spend' &&
+          it.category.isEmpty &&
+          !it.userCat &&
+          it.payee.isNotEmpty)
+        it,
+  ];
+
+  /// The quiet ask: on, not automatic yet, and a row not asked before.
+  bool get _catAskShown =>
+      catPickOn(_st, widget.now()) &&
+      !catPickAuto(_st, widget.now()) &&
+      _catRows.any((it) => !catPickAsked(_st, it.payee));
+
+  Future<void> _catPick({bool tap = false}) async {
+    final api = _api;
+    final now = widget.now();
+    if (_catBusy || api == null) return;
+    if (!tap && !catPickAuto(_st, now)) return;
+    final items = _items;
+    final rows = _catRows;
+    if (rows.isEmpty) return;
+    setState(() => _catBusy = true);
+    var n = 0;
+    try {
+      n = await catPickAsk(
+        context,
+        state: widget.state,
+        api: api,
+        texts: [for (final it in rows) it.payee],
+        now: now,
+        save: widget.save,
+        tap: tap,
+      );
+    } finally {
+      if (mounted) setState(() => _catBusy = false);
+    }
+    if (!mounted || !identical(items, _items)) return;
+    if (tap && n == 0) _say(tr('Kira AI+ had no suggestions this time.'));
+  }
+
+  void _catUse(StmtItem it, String category) {
+    if (it.category.isNotEmpty || it.userCat) return;
+    setState(() {
+      it.category = category;
+      it.userCat = true;
+    });
+    catPickLearn(_st, it.payee, category, widget.now());
+    widget.save();
   }
 
   void _resolveWallet(StmtParsed parsed) {
@@ -636,6 +702,27 @@ class _StatementSheetState extends State<StatementSheet> {
             ),
           ),
       ],
+      if (_catAskShown)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DuitfulButton(
+                key: const Key('stmt-catpick-ask'),
+                label: 'AI+ · ${tr('Ask Kira AI+ for categories')}',
+                look: ButtonLook.ghost,
+                onPressed: _catBusy ? null : () => _catPick(tap: true),
+              ),
+              Text(
+                tr(
+                  'Sends only the payee names of rows with no category, with your category and wallet names. Never amounts or balances.',
+                ),
+                style: DuitfulType.label(c, size: 12.5),
+              ),
+            ],
+          ),
+        ),
       for (final sub in _subs)
         _SubCard(
           sub: sub,
@@ -679,6 +766,14 @@ class _StatementSheetState extends State<StatementSheet> {
           date: _fmtDate(_items[i].date),
           onChanged: () => setState(() {}),
           onFigures: () => setState(_recheck),
+          suggest:
+              _items[i].kind == 'spend' &&
+                  _items[i].category.isEmpty &&
+                  !_items[i].userCat &&
+                  catPickOn(_st, widget.now())
+              ? catPickFor(_st, _items[i].payee)?.category
+              : null,
+          onUse: (cat) => _catUse(_items[i], cat),
         ),
       if (free != null) ...[
         const SizedBox(height: 8),
@@ -781,7 +876,13 @@ class _Row extends StatelessWidget {
     required this.date,
     required this.onChanged,
     required this.onFigures,
+    this.suggest,
+    required this.onUse,
   });
+
+  /// Kira AI+'s suggested category for this row, if any.
+  final String? suggest;
+  final ValueChanged<String> onUse;
 
   final StmtItem it;
   final Json st;
@@ -995,6 +1096,12 @@ class _Row extends StatelessWidget {
                             it.userCat = true;
                             onChanged();
                           },
+                        ),
+                      if (suggest != null)
+                        CatPickChip(
+                          key: Key('stmt-catpick-${it.id}'),
+                          category: suggest!,
+                          onUse: () => onUse(suggest!),
                         ),
                       if (tag.isNotEmpty)
                         Container(

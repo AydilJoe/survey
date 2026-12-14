@@ -15,6 +15,9 @@ import '../data/state.dart';
 import '../haptics.dart';
 import '../i18n.dart';
 import '../money.dart' show formatRm;
+import '../pro/ai_plus.dart' show AiPlusApi;
+import '../pro/ai_plus_sheet.dart' show aiHub;
+import '../pro/cat_pick.dart';
 import '../shell/bottom_bar.dart' show Pressable;
 import '../split/split_core.dart';
 import '../theme/theme.dart';
@@ -40,6 +43,7 @@ class PendingCard extends StatefulWidget {
     this.sayHop,
     required this.onMoneyOut,
     this.shareAllowed,
+    this.api,
   });
 
   final DuitfulState state;
@@ -55,6 +59,9 @@ class PendingCard extends StatefulWidget {
 
   /// Tests: whether "Wrong?" shows (else Android only).
   final bool? shareAllowed;
+
+  /// Kira AI+ (category suggestions); null uses the app's.
+  final AiPlusApi? api;
 
   @override
   State<PendingCard> createState() => _PendingCardState();
@@ -74,6 +81,52 @@ class _PendingCardState extends State<PendingCard> {
   }
 
   String _money(Object? v) => formatRm((jsNumber(v) * 100).round());
+
+  /* ---------- Kira suggests a category (catPickPendingRun) ---------- */
+  bool _catBusy = false;
+
+  bool _catOpen(Json p) {
+    final cat = jsString(p['category']);
+    return p['kind'] == null &&
+        jsString(p['merchant']).isNotEmpty &&
+        (cat.isEmpty || cat == 'Others');
+  }
+
+  /// Automatic only (after the "category" preview): payees not asked yet.
+  void _catRun(List<Json> items) {
+    final st = widget.state.raw;
+    final api = widget.api ?? aiHub?.api;
+    if (_catBusy || api == null || !catPickAuto(st, widget.now)) return;
+    final texts = [
+      for (final p in items)
+        if (_catOpen(p) && !catPickAsked(st, p['merchant'])) p['merchant'],
+    ];
+    if (texts.isEmpty) return;
+    _catBusy = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      try {
+        final n = await catPickAsk(
+          context,
+          state: widget.state,
+          api: api,
+          texts: texts,
+          now: widget.now,
+          save: widget.onChanged,
+        );
+        if (n > 0 && mounted) setState(() {});
+      } finally {
+        _catBusy = false;
+      }
+    });
+  }
+
+  void _catUse(Json p, String category) {
+    p['category'] = category;
+    catPickLearn(widget.state.raw, p['merchant'], category, widget.now);
+    widget.onChanged();
+    setState(() {});
+  }
 
   /// A lone transfer out waits out of sight; repaint when its wait ends.
   void _armHold(CaptureBook b) {
@@ -369,6 +422,16 @@ class _PendingCardState extends State<PendingCard> {
     );
   }
 
+  Widget? _catChip(Json p) {
+    final s = catPickFor(widget.state.raw, p['merchant']);
+    if (s == null) return null;
+    return CatPickChip(
+      key: Key('pending-catpick-${p['id']}'),
+      category: s.category,
+      onUse: () => _catUse(p, s.category),
+    );
+  }
+
   Widget _spend(DuitfulColors c, Json p) {
     final merchant = jsString(p['merchant']);
     final cat = jsString(p['category']);
@@ -384,6 +447,8 @@ class _PendingCardState extends State<PendingCard> {
       amount: _money(p['amount']),
       source: cat.isNotEmpty ? '$src · $cat' : src,
       quiet: [
+        if (_catOpen(p) && catPickOn(widget.state.raw, widget.now))
+          ?_catChip(p),
         if (jsTruthy(p['transfer']) && merchant.isNotEmpty)
           _quiet(
             c,
@@ -545,6 +610,7 @@ class _PendingCardState extends State<PendingCard> {
         (x, y) => jsNumber(y['createdAt']).compareTo(jsNumber(x['createdAt'])),
       );
     if (items.isEmpty) return const SizedBox.shrink();
+    _catRun(items);
     final c = DuitfulColors.of(context);
     final rows = <Widget>[
       for (final p in items)

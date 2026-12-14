@@ -22,6 +22,8 @@ import '../split/rs_home_card.dart';
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../statement/statement_sheet.dart' show openStatementImport, StmtPicked;
 import '../statement/stmt_nudge_card.dart';
+import '../data/js.dart';
+import '../pro/cat_pick.dart';
 import '../savings/fund_sheet.dart' show showFundSheet;
 import '../capture/transfer_sheet.dart' show showTransferSheet;
 import '../capture/capture_channel.dart';
@@ -414,6 +416,9 @@ class _AppShellState extends State<AppShell> {
         Haptics.light();
         _changed();
         _sayHop(out.saved.toast);
+        if (out.saved.type == MoneyOutType.expense) {
+          unawaited(_catPickAfterSave('${out.saved.entry['id']}'));
+        }
       case MoneyOutSplit():
         _openSplit(out);
       case MoneyOutGoAdd():
@@ -428,6 +433,60 @@ class _AppShellState extends State<AppShell> {
           );
         }
     }
+  }
+
+  /// catPickAfterSave: a manual spend left under "Others" with a note gets
+  /// Kira AI+'s suggestion as a toast with Use (automatic only).
+  Future<void> _catPickAfterSave(String id) async {
+    final st = widget.state.raw;
+    final ai = aiHub?.api;
+    if (ai == null || !catPickAuto(st, _now)) return;
+    Json? find() => (st['dailyExpenses'] as List? ?? const [])
+        .whereType<Json>()
+        .where((x) => x['id'] == id)
+        .firstOrNull;
+    bool open(Json? e) {
+      final cat = jsString(e?['category']);
+      return e != null &&
+          e['kind'] == 'expense' &&
+          (cat.isEmpty || cat == 'Others') &&
+          jsString(e['note']).trim().isNotEmpty;
+    }
+
+    final e = find();
+    if (!open(e)) return;
+    await catPickAsk(
+      context,
+      state: widget.state,
+      api: ai,
+      texts: [e!['note']],
+      now: _now,
+      save: () => widget.onChanged?.call(),
+    );
+    final cur = find();
+    if (!mounted || !open(cur)) return;
+    final s = catPickFor(st, cur!['note']);
+    if (s == null) return;
+    var name = jsString(cur['note']);
+    if (name.length > 40) name = name.substring(0, 40);
+    _say(
+      tr('Kira suggests {cat} for {name}', {'cat': s.category, 'name': name}),
+      action: SnackBarAction(
+        label: tr('Use'),
+        onPressed: () {
+          final now = find();
+          if (!open(now)) return;
+          now!['category'] = s.category;
+          final w = catPickWalletId(st, s.wallet);
+          if (w != null && jsString(now['walletId']).isEmpty) {
+            now['walletId'] = w;
+          }
+          catPickLearn(st, now['note'], s.category, _now);
+          _changed();
+          _say(tr('Moved to {cat}', {'cat': s.category}));
+        },
+      ),
+    );
   }
 
   /// A page under Home: All entries.
