@@ -1,0 +1,241 @@
+package com.aydiljoe.duitful
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.util.Log
+
+/**
+ * "Talk to Kira": Android's own SpeechRecognizer turns a short spoken spend
+ * into text (DuitfulKitSpeech.java in the Capacitor app, kept in step).
+ *
+ *  - On-device first: on Android 12+ with an on-device recogniser,
+ *    createOnDeviceSpeechRecognizer keeps the audio on the phone; otherwise
+ *    the phone's default service with EXTRA_PREFER_OFFLINE.
+ *  - Nothing is recorded or kept: text goes back to Dart, never the audio.
+ *  - At most MAX_MS (30 s) per listen; the recogniser ends on silence. Every
+ *    SpeechRecognizer call runs on the main thread, as the API requires.
+ *  - Hints (EXTRA_BIASING_STRINGS) go only to the on-device recogniser on
+ *    Android 13+, so names never reach a service off the phone.
+ *
+ * The caller checks RECORD_AUDIO first.
+ */
+class DuitfulSpeech(context: Context) {
+
+    interface Callback {
+        fun partial(text: String)
+        fun level(level: Float)
+        fun done(text: String)
+        fun error(code: String, message: String)
+    }
+
+    companion object {
+        const val MAX_MS = 30_000L
+
+        fun onDeviceAvailable(ctx: Context): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+            return try {
+                SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
+            } catch (t: Throwable) {
+                false
+            }
+        }
+
+        fun available(ctx: Context): Boolean = try {
+            onDeviceAvailable(ctx) || SpeechRecognizer.isRecognitionAvailable(ctx)
+        } catch (t: Throwable) {
+            false
+        }
+
+        /** Strings only, trimmed, 1–40 characters, no repeats, at most 100. */
+        fun cleanHints(raw: List<*>?): ArrayList<String> {
+            val seen = HashSet<String>()
+            val out = ArrayList<String>()
+            for (x in raw ?: emptyList<Any>()) {
+                val t = (x as? String)?.trim() ?: continue
+                if (t.isEmpty() || t.length > 40) continue
+                if (!seen.add(t.lowercase())) continue
+                out.add(t)
+                if (out.size >= 100) break
+            }
+            return out
+        }
+    }
+
+    private val ctx = context.applicationContext
+    private val main = Handler(Looper.getMainLooper())
+    private var rec: SpeechRecognizer? = null
+    private var cb: Callback? = null
+    private var lang = "en-MY"
+    private var last = ""
+    private var triedFallback = false
+    private var hints: ArrayList<String>? = null
+
+    /** Bumped on every listen, so a late safety net never ends the next one. */
+    private var gen = 0
+    private val timeout = Runnable { stop() }
+
+    fun start(language: String?, hintList: ArrayList<String>?, callback: Callback) {
+        main.post {
+            if (cb != null) {
+                callback.error("BUSY", "Already listening")
+                return@post
+            }
+            cb = callback
+            gen++
+            lang = if (language.isNullOrEmpty()) "en-MY" else language
+            hints = hintList
+            last = ""
+            triedFallback = false
+            if (!begin(onDeviceAvailable(ctx))) return@post
+            main.postDelayed(timeout, MAX_MS)
+        }
+    }
+
+    /** Released, timed out or cancelled: finish with what was heard. */
+    fun stop() {
+        main.post {
+            val r = rec ?: return@post
+            val mine = gen
+            try {
+                r.stopListening()
+            } catch (t: Throwable) {
+                finish(last)
+                return@post
+            }
+            // A safety net in case the service never answers after stopping.
+            main.postDelayed({ if (cb != null && gen == mine) finish(last) }, 2_000L)
+        }
+    }
+
+    private fun begin(onDevice: Boolean): Boolean {
+        destroyRecognizer()
+        val r = try {
+            if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
+            } else {
+                SpeechRecognizer.createSpeechRecognizer(ctx)
+            }
+        } catch (t: Throwable) {
+            Log.w("Duitful", "speech: could not create a recogniser", t)
+            null
+        }
+        if (r == null) {
+            fail("UNAVAILABLE", "No speech recogniser")
+            return false
+        }
+        rec = r
+        r.setRecognitionListener(Listener(onDevice))
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.packageName)
+            val h = hints
+            if (onDevice && !h.isNullOrEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, h)
+            }
+        }
+        return try {
+            r.startListening(intent)
+            true
+        } catch (t: Throwable) {
+            Log.w("Duitful", "speech: startListening threw", t)
+            fail("SPEECH", "Could not start listening")
+            false
+        }
+    }
+
+    private inner class Listener(private val onDevice: Boolean) : RecognitionListener {
+        private var lastLevelMs = 0L
+
+        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onBeginningOfSpeech() {}
+        override fun onRmsChanged(rmsdB: Float) {
+            val c = cb ?: return
+            val now = SystemClock.uptimeMillis()
+            if (now - lastLevelMs < 48L) return
+            lastLevelMs = now
+            // Roughly -2..10 dB to 0..1; only the float goes to Dart.
+            c.level(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+        }
+        override fun onBufferReceived(buffer: ByteArray?) {}
+        override fun onEndOfSpeech() {}
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            val text = first(partialResults)
+            if (text.isEmpty() || text == last) return
+            val c = cb ?: return
+            last = text
+            c.partial(text)
+        }
+
+        override fun onResults(results: Bundle?) {
+            val text = first(results)
+            finish(text.ifEmpty { last })
+        }
+
+        override fun onError(error: Int) {
+            if (cb == null) return
+            // The on-device recogniser doesn't know this language: once, try
+            // the phone's own service, still preferring offline.
+            if (onDevice && !triedFallback && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                (error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
+                    error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
+            ) {
+                triedFallback = true
+                if (SpeechRecognizer.isRecognitionAvailable(ctx)) {
+                    begin(false)
+                    return
+                }
+            }
+            when (error) {
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> finish(last)
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> fail("DENIED", "Microphone permission denied")
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> fail("BUSY", "The recogniser is busy")
+                else -> if (last.isNotEmpty()) finish(last) else fail("SPEECH", "Speech error $error")
+            }
+        }
+    }
+
+    private fun first(b: Bundle?): String {
+        val list = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+        return list?.firstOrNull()?.trim() ?: ""
+    }
+
+    private fun finish(text: String) {
+        val c = cb
+        cleanup()
+        c?.done(text)
+    }
+
+    private fun fail(code: String, message: String) {
+        val c = cb
+        cleanup()
+        c?.error(code, message)
+    }
+
+    private fun cleanup() {
+        cb = null
+        main.removeCallbacks(timeout)
+        destroyRecognizer()
+    }
+
+    private fun destroyRecognizer() {
+        val r = rec ?: return
+        try { r.cancel() } catch (_: Throwable) {}
+        try { r.destroy() } catch (_: Throwable) {}
+        rec = null
+    }
+}

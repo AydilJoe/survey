@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Reminders come back after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Talk to Kira: asked at the first listen (DuitfulSpeech.kt). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="duitful"
         android:name="${applicationName}"
@@ -72,6 +74,10 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
+        </intent>
+        <!-- Talk to Kira: the phone's speech recognition service. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.SENDTO"/>

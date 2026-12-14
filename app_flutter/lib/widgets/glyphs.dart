@@ -28,6 +28,8 @@ enum Glyph {
   chevronDown,
   chevronUp,
   lock,
+  mic,
+  send,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -230,6 +232,26 @@ class _GlyphPainter extends CustomPainter {
         for (final y in const [7.0, 12.0, 17.0]) {
           canvas.drawLine(Offset(4, y), Offset(20, y), line);
         }
+      case Glyph.mic:
+        // #voice-mic-btn: rect x9 y2 w6 h12 rx3, M5 10a7 7 0 0 0 14 0 M12 17v5 M8 22h8
+        canvas.drawRRect(
+          RRect.fromLTRBR(9, 2, 15, 14, const Radius.circular(3)),
+          line,
+        );
+        canvas.drawArc(
+          Rect.fromCircle(center: const Offset(12, 10), radius: 7),
+          0,
+          3.14159265,
+          false,
+          line,
+        );
+        canvas.drawLine(const Offset(12, 17), const Offset(12, 22), line);
+        canvas.drawLine(const Offset(8, 22), const Offset(16, 22), line);
+      case Glyph.send:
+        // An arrow up: M12 19V5 M5 12l7-7 7 7
+        canvas.drawLine(const Offset(12, 19), const Offset(12, 5), line);
+        canvas.drawLine(const Offset(5, 12), const Offset(12, 5), line);
+        canvas.drawLine(const Offset(12, 5), const Offset(19, 12), line);
       case Glyph.search:
         // circle cx11 cy11 r6.5, M20 20l-4.2-4.2
         canvas.drawCircle(const Offset(11, 11), 6.5, line);

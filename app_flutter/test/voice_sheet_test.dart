@@ -3,6 +3,7 @@ import 'package:duitful/data/sample.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/voice/speech_kit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,41 @@ Future<void> type(WidgetTester tester, String text) async {
 List<Json> daily(DuitfulState st) =>
     (st.raw['dailyExpenses'] as List).cast<Json>();
 
+/// A phone that hears [say] (or refuses the mic).
+class FakeSpeech implements SpeechKit {
+  FakeSpeech(this.say, {this.deny = false, this.hears = true});
+  final List<String> say;
+  final bool deny;
+  final bool hears;
+  int listens = 0;
+  List<String> lastHints = const [];
+
+  @override
+  Future<bool> available(String lang) async => hears;
+
+  @override
+  Future<String> listen(
+    String lang,
+    List<String> hints, {
+    void Function(String text)? onPartial,
+    void Function(double level)? onLevel,
+  }) async {
+    listens++;
+    lastHints = hints;
+    if (deny) throw const SpeechDenied();
+    final words = say.isEmpty ? '' : say.removeAt(0);
+    onLevel?.call(0.6);
+    if (words.length > 4) onPartial?.call(words.substring(0, 4));
+    return words;
+  }
+
+  @override
+  Future<void> stop() async {}
+}
+
 void main() {
+  tearDown(() => speechKit = ChannelSpeechKit());
+
   testWidgets('a spend: preview, then Save books it with Undo', (tester) async {
     final st = await pumpApp(tester);
     final before = daily(st).length;
@@ -133,5 +168,64 @@ void main() {
     await tester.tap(find.byKey(const Key('btn-voice')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('voice-input')), findsOneWidget);
+  });
+
+  group('speech', () {
+    testWidgets('no ears: no mic', (tester) async {
+      speechKit = FakeSpeech([], hears: false);
+      await pumpApp(tester);
+      await openVoice(tester);
+      expect(find.byKey(const Key('voice-mic-btn')), findsNothing);
+    });
+
+    testWidgets('the hold listens at once; heard words are corrected', (
+      tester,
+    ) async {
+      final ear = FakeSpeech(['Nazi lemak 12 ringgit']);
+      speechKit = ear;
+      final st = await pumpApp(tester);
+      await openVoice(tester);
+      expect(ear.listens, 1);
+      expect(ear.lastHints, contains('nasi lemak'));
+      expect(find.byKey(const Key('voice-mic-btn')), findsOneWidget);
+      final box = tester.widget<TextField>(
+        find.byKey(const Key('voice-input')),
+      );
+      expect(box.controller!.text, 'nasi lemak 12 ringgit');
+      expect(find.byKey(const Key('voice-item-0')), findsOneWidget);
+      // Never saved without a tap.
+      final before = daily(st).length;
+      await tester.pumpAndSettle();
+      expect(daily(st).length, before);
+    });
+
+    testWidgets('a spoken question goes to Kira', (tester) async {
+      speechKit = FakeSpeech(['how much did I spend this month']);
+      await pumpApp(tester);
+      await openVoice(tester);
+      expect(find.byKey(const Key('voice-reply-0')), findsOneWidget);
+    });
+
+    testWidgets('a spoken command opens its screen', (tester) async {
+      speechKit = FakeSpeech(['open savings']);
+      await pumpApp(tester);
+      await tester.longPress(find.byKey(const Key('kira-bubble')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('voice-input')), findsNothing);
+    });
+
+    testWidgets('a refused mic says where to allow it; typing still works', (
+      tester,
+    ) async {
+      speechKit = FakeSpeech([], deny: true);
+      await pumpApp(tester);
+      await openVoice(tester);
+      expect(
+        find.text('Allow the microphone in Settings to talk to Kira.'),
+        findsOneWidget,
+      );
+      await type(tester, 'RM 3 kopi');
+      expect(find.byKey(const Key('voice-item-0')), findsOneWidget);
+    });
   });
 }

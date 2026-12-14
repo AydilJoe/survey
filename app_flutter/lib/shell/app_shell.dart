@@ -393,7 +393,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// Talk to Kira: a hold on the bubble, or the hub's voice row.
-  Future<void> _openVoice() async {
+  Future<void> _openVoice({bool listen = false}) async {
     final now = _now;
     final out = await showVoiceSheet(
       context,
@@ -401,6 +401,7 @@ class _AppShellState extends State<AppShell> {
       now: now,
       tier: widget.state.tier(now),
       month: _month,
+      listen: listen,
     );
     if (!mounted || out == null) return;
     final booked = out.booked;
@@ -717,7 +718,7 @@ class _AppShellState extends State<AppShell> {
         onBubble: _openRadial,
         onBubbleHold: () {
           Haptics.light();
-          _openVoice();
+          _openVoice(listen: true);
         },
         bubbleKey: _bubbleKey,
         bubbleLabel: widget.state.tier(now).paid

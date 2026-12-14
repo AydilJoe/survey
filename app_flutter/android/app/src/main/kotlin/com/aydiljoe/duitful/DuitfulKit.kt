@@ -1,8 +1,12 @@
 package com.aydiljoe.duitful
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
@@ -25,22 +29,89 @@ import java.io.File
  *    Latin alone when the Chinese model isn't there). On the phone only.
  *  - `scanDocument {pages}` → `{paths}` (JPEG files in the cache), `{cancelled}`
  *    or an error, from ML Kit's document scanner.
+ *  - `speechAvailable {lang}` → `{available, onDevice}`; `speechStart {lang,
+ *    hints}` → `{text}` once the listen ends (DuitfulSpeech.kt), with
+ *    `speechPartial {text}` and `speechLevel {level}` sent back while it
+ *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
+ *    listen; refused → error DENIED.
  */
+private const val MIC_REQUEST = 7401
+
 class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "duitful/kit")
     private var scanResult: MethodChannel.Result? = null
+    private val speech = DuitfulSpeech(activity)
+    private var micWaiting: (() -> Unit)? = null
+    private var micRefused: (() -> Unit)? = null
 
     init {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "recognizeText" -> recognize(call.argument<String>("path") ?: "", result)
                 "scanDocument" -> scan(call.argument<Int>("pages") ?: 5, result)
+                "speechAvailable" -> result.success(
+                    mapOf(
+                        "available" to DuitfulSpeech.available(activity),
+                        "onDevice" to DuitfulSpeech.onDeviceAvailable(activity),
+                    ),
+                )
+                "speechStart" -> speechStart(
+                    call.argument<String>("lang") ?: "en-MY",
+                    DuitfulSpeech.cleanHints(call.argument<List<*>>("hints")),
+                    result,
+                )
+                "speechStop" -> {
+                    speech.stop()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
     }
 
-    fun dispose() = channel.setMethodCallHandler(null)
+    fun dispose() {
+        speech.stop()
+        channel.setMethodCallHandler(null)
+    }
+
+    private fun speechStart(lang: String, hints: ArrayList<String>, result: MethodChannel.Result) {
+        val go = {
+            speech.start(lang, hints, object : DuitfulSpeech.Callback {
+                override fun partial(text: String) {
+                    channel.invokeMethod("speechPartial", mapOf("text" to text))
+                }
+                override fun level(level: Float) {
+                    channel.invokeMethod("speechLevel", mapOf("level" to level.toDouble()))
+                }
+                override fun done(text: String) = result.success(mapOf("text" to text))
+                override fun error(code: String, message: String) = result.error(code, message, null)
+            })
+        }
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            go()
+            return
+        }
+        if (micWaiting != null) {
+            result.error("BUSY", "Already asking for the microphone", null)
+            return
+        }
+        micWaiting = go
+        micRefused = { result.error("DENIED", "Microphone permission denied", null) }
+        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.RECORD_AUDIO), MIC_REQUEST)
+    }
+
+    /** MainActivity hands the microphone answer back here. */
+    fun onPermissionResult(requestCode: Int, grantResults: IntArray): Boolean {
+        if (requestCode != MIC_REQUEST) return false
+        val go = micWaiting
+        val no = micRefused
+        micWaiting = null
+        micRefused = null
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) go?.invoke() else no?.invoke()
+        return true
+    }
 
     private fun recognize(path: String, result: MethodChannel.Result) {
         val file = File(path)

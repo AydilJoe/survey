@@ -8,6 +8,7 @@ import '../add/sheet_parts.dart';
 import '../data/js.dart' show jsNumber, jsRound;
 import '../data/state.dart';
 import '../data/tier.dart';
+import '../haptics.dart';
 import '../i18n.dart';
 import '../money.dart' show formatRm;
 import '../theme/theme.dart';
@@ -18,7 +19,8 @@ import '../widgets/glyphs.dart';
 import 'kira_answer.dart';
 import 'voice_book.dart';
 import 'voice_learn.dart';
-import 'voice_parse.dart' show voiceCombine;
+import 'speech_kit.dart';
+import 'voice_parse.dart' show voiceCombine, voiceCorrectHeard;
 
 /// VOICE_MAX_TURNS: the chat keeps the last ten.
 const kVoiceMaxTurns = 10;
@@ -37,6 +39,7 @@ Future<VoiceOutcome?> showVoiceSheet(
   required KiraTier tier,
   String? month,
   String initialText = '',
+  bool listen = false,
 }) => showDuitfulSheet<VoiceOutcome>(
   context,
   (_) => VoiceSheet(
@@ -45,6 +48,7 @@ Future<VoiceOutcome?> showVoiceSheet(
     tier: tier,
     month: month,
     initialText: initialText,
+    listen: listen,
   ),
 );
 
@@ -56,6 +60,7 @@ class VoiceSheet extends StatefulWidget {
     required this.tier,
     this.month,
     this.initialText = '',
+    this.listen = false,
   });
 
   final DuitfulState state;
@@ -63,6 +68,9 @@ class VoiceSheet extends StatefulWidget {
   final KiraTier tier;
   final String? month;
   final String initialText;
+
+  /// Open already listening (a hold on the bubble).
+  final bool listen;
 
   @override
   State<VoiceSheet> createState() => _VoiceSheetState();
@@ -86,17 +94,104 @@ class _VoiceSheetState extends State<VoiceSheet> {
   final _turns = <({String q, KiraAnswer a})>[];
   KiraContext? _last;
 
+  /// The mic shows only when the phone can hear (voiceSyncMic).
+  bool _canHear = false;
+  bool _listening = false;
+  String _status = '';
+  bool _statusWarn = false;
+  double _level = 0;
+
   @override
   void initState() {
     super.initState();
     _reparse();
+    _checkMic();
+  }
+
+  Future<void> _checkMic() async {
+    final ok = await speechKit.available(voiceLangTag());
+    if (!mounted) return;
+    setState(() => _canHear = ok);
+    if (ok && widget.listen) _startListening();
   }
 
   @override
   void dispose() {
+    if (_listening) speechKit.stop();
     _input.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// The mic: listen, fill the box as words come (corrected), then act on
+  /// the final text like the web's after-speech step.
+  Future<void> _startListening() async {
+    if (_listening) {
+      await speechKit.stop();
+      return;
+    }
+    Haptics.light();
+    setState(() {
+      _listening = true;
+      _status = tr('Listening…');
+      _statusWarn = false;
+    });
+    String heard;
+    try {
+      heard = await speechKit.listen(
+        voiceLangTag(),
+        voiceSpeechHints(_st),
+        onPartial: (t) {
+          if (mounted) setState(() => _fill(t));
+        },
+        onLevel: (l) {
+          if (mounted) setState(() => _level = l);
+        },
+      );
+    } on SpeechDenied {
+      if (!mounted) return;
+      setState(() {
+        _listening = false;
+        _status = tr('Allow the microphone in Settings to talk to Kira.');
+        _statusWarn = true;
+      });
+      return;
+    } on SpeechFailed {
+      if (!mounted) return;
+      setState(() {
+        _listening = false;
+        _status = '';
+      });
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _listening = false;
+      _status = '';
+      _level = 0;
+      if (heard.isNotEmpty) _fill(heard);
+    });
+    final t = _input.text.trim();
+    if (t.isEmpty) return;
+    // A command opens at once; a question (or any words once the chat has
+    // turns) goes to Kira; an amount waits for Save.
+    if (voiceMatchLocalCommand(t) != null ||
+        (_items.isEmpty &&
+            (_turns.isNotEmpty ||
+                voiceLooksLikeQuestion(t) ||
+                _ask.isPeriodQuestion(t)))) {
+      _submit();
+    }
+  }
+
+  /// voiceFill: recognised speech is corrected, typed text never is.
+  void _fill(String text) {
+    final corrected = voiceCorrectHeard(text);
+    _input.value = TextEditingValue(
+      text: corrected,
+      selection: TextSelection.collapsed(offset: corrected.length),
+    );
+    _reparse();
   }
 
   /// renderVoicePreview(parseVoiceEntry(text)), unless it is a command or
@@ -218,6 +313,21 @@ class _VoiceSheetState extends State<VoiceSheet> {
             children: [for (var i = 0; i < _turns.length; i++) _turn(c, i)],
           ),
         if (_items.isNotEmpty) _preview(c),
+        if (_status.isNotEmpty)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                _status,
+                key: const Key('voice-status'),
+                style: DuitfulType.body(
+                  c,
+                  size: 14,
+                ).copyWith(color: _statusWarn ? c.warn : c.ink2),
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -238,7 +348,40 @@ class _VoiceSheetState extends State<VoiceSheet> {
                 onSubmitted: (_) => _submit(),
               ),
             ),
-            const SizedBox(width: 8),
+            if (_canHear) ...[
+              const SizedBox(width: 4),
+              Semantics(
+                button: true,
+                toggled: _listening,
+                label: _listening
+                    ? tr('Stop listening')
+                    : tr('Start voice input'),
+                excludeSemantics: true,
+                child: Pressable(
+                  key: const Key('voice-mic-btn'),
+                  onTap: _startListening,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 90),
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _listening
+                          ? DuitfulColors.tint(c.primary, 0.14 + _level * 0.3)
+                          : null,
+                    ),
+                    child: Center(
+                      child: GlyphIcon(
+                        Glyph.mic,
+                        size: 22,
+                        color: _listening ? c.primary : c.ink2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(width: 4),
             Semantics(
               button: true,
               label: tr('Send'),
@@ -250,7 +393,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
                   width: 44,
                   height: 44,
                   child: Center(
-                    child: GlyphIcon(Glyph.check, size: 22, color: c.primary),
+                    child: GlyphIcon(Glyph.send, size: 22, color: c.primary),
                   ),
                 ),
               ),

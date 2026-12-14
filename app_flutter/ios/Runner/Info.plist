@@ -70,6 +70,10 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Duitful listens only while you hold the mic, to fill in a spend. Speech is turned into text on this iPhone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Duitful listens only while you hold the mic, to fill in a spend. Speech is turned into text on this iPhone.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan receipts and split-bill QR codes — images never leave your device</string>
 	<key>NSPhotoLibraryUsageDescription</key>
