@@ -29,6 +29,7 @@ jobs:
           node-version: 22
       - name: Self-host Tesseract under /app/
         run: |
+          # Checks the committed vendor/tesseract/ (no download).
           node scripts/fetch-tesseract.mjs
           mkdir -p app/vendor
           # Copy the CONTENTS, not the directory: app/vendor/ now exists in

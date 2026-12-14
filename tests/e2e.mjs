@@ -31,7 +31,8 @@ const VENDOR_SRC = path.join(REPO_ROOT, 'vendor', 'tesseract');
 const VENDOR_LINK = path.join(REPO_ROOT, 'app', 'vendor', 'tesseract');
 let vendorLinkCreated = false;
 if (!existsSync(path.join(VENDOR_SRC, 'tesseract.min.js'))) {
-  console.log('e2e: vendoring tesseract (one-time download)…');
+  // vendor/tesseract/ is committed, so this only runs on a broken checkout;
+  // the check prints which file is missing.
   const r = spawnSync('node', ['scripts/fetch-tesseract.mjs'], { cwd: REPO_ROOT, stdio: 'inherit' });
   if (r.status !== 0) throw new Error('could not vendor tesseract — the OCR engine check needs it');
 }
