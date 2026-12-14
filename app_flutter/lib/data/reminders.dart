@@ -4,6 +4,9 @@
 /// check-in reminders join with their own parts.
 library;
 
+import '../tax/tax_vault.dart' show taxNativeReminders;
+import '../tax/tax_view.dart' show taxRulesFor, taxRegionOf;
+
 import 'package:duitful/i18n.dart';
 
 import '../money.dart';
@@ -118,6 +121,18 @@ List<Reminder> buildReminders(DuitfulState s, {DateTime? now}) {
   final book = SplitBook(s, now: at);
   splitNativeReminders(book).forEach(once);
   RsBook(book).reminders().forEach(once);
+  // Tax check-ins (November, and before e-Filing opens), one-off.
+  try {
+    final rules = taxRulesFor(s.raw, region: taxRegionOf(s.currency));
+    for (final n in taxNativeReminders(
+      rules,
+      s.raw,
+      at,
+      vaultCurrency: s.currency,
+    )) {
+      once((title: n.title, body: n.body, at: n.at));
+    }
+  } catch (_) {}
   return out;
 }
 

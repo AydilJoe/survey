@@ -29,7 +29,7 @@ import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
 import '../entries/entry_edit_sheet.dart';
-import '../data/reminders.dart' show ensureFirstRun;
+import '../data/reminders.dart' show ensureFirstRun, reminderAskDue;
 import '../home/home_screen.dart';
 import '../home/reminder_ask_card.dart';
 import '../monthly/flow_edit_sheet.dart';
@@ -39,6 +39,9 @@ import '../savings/goal_sheet.dart';
 import '../savings/holding_sheet.dart';
 import '../savings/savings_screen.dart';
 import '../search/search_sheet.dart';
+import '../tax/tax_home_card.dart';
+import '../tax/tax_page.dart';
+import '../tax/tax_view.dart' show taxRegionOf;
 import '../reports/reports_page.dart';
 import '../settings/settings_page.dart';
 import '../data/vault.dart' show VaultController;
@@ -309,6 +312,28 @@ class _AppShellState extends State<AppShell> {
     if (mounted) setState(() {});
   }
 
+  /// The phone's country (regionCountry): picks the tax rules.
+  String get _region => taxRegionOf(
+    widget.state.currency,
+    phoneCountry: WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+  );
+
+  /// A page under Home: Tax relief (app/tax.js's #tab-tax).
+  Future<void> _openTax({bool review = false}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => TaxPage(
+          state: widget.state,
+          now: _now,
+          onChanged: _changed,
+          region: _region,
+          openReview: review,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   Future<void> _addDebt() async {
     final saved = await showDebtSheet(context, state: widget.state, now: _now);
     if (!mounted || saved == null) return;
@@ -471,7 +496,7 @@ class _AppShellState extends State<AppShell> {
         }
         await _openReports();
       case 'open_tax':
-        _say(tr('Tax relief comes next.'));
+        await _openTax();
       case 'open_statement':
         _say(tr('Reading documents comes next.'));
     }
@@ -506,6 +531,8 @@ class _AppShellState extends State<AppShell> {
         await _openAllEntries();
       case MenuPick.reports:
         await _openReports();
+      case MenuPick.tax:
+        await _openTax();
       case MenuPick.wallets:
         setState(() => _tab = AppTab.savings);
     }
@@ -638,6 +665,8 @@ class _AppShellState extends State<AppShell> {
         await _openAllEntries();
       case SearchTarget.reports:
         await _openReports();
+      case SearchTarget.tax:
+        await _openTax();
       case SearchTarget.upcoming:
         setState(() => _tab = AppTab.home);
       case SearchTarget.calendar ||
@@ -686,6 +715,16 @@ class _AppShellState extends State<AppShell> {
                   onChanged: _changed,
                   say: _say,
                 ),
+              TaxHomeCard(
+                state: widget.state,
+                now: now,
+                onChanged: _changed,
+                onOpen: _openTax,
+                region: _region,
+                waiting:
+                    widget.vault?.reminders != null &&
+                    reminderAskDue(widget.state, now),
+              ),
             ],
           ),
           MonthlyScreen(

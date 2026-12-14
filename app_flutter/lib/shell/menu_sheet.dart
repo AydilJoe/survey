@@ -18,6 +18,7 @@ enum MenuPick {
   settings('Settings', Glyph.settings, 'menu-settings'),
   allEntries('All entries', Glyph.monthly, 'menu-all-entries'),
   reports('Reports', Glyph.reports, 'menu-reports'),
+  tax('Tax', Glyph.docs, 'menu-tax'),
   wallets('Wallets', Glyph.wallet, 'menu-wallets');
 
   const MenuPick(this._label, this.glyph, this.key);

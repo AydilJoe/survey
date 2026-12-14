@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 84 %**
+**Done: 87 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -42,12 +42,12 @@ final Flutter release is 2.0.0.
 | ✅ | 3 | Settings and the rest of the ☰ menu (set / change / turn off passcode, the fingerprint switch, Export CSV through the share sheet, Import CSV, the themes, the display currency (46, each in its own country's format, display only), the Haptics switch (device-only), About, Contact, Legal, Clear all data; language, reminders, backups and the Pro card come with their own parts below) |
 | ✅ | 3 | All entries, search, Reports, monthly recap (the ☰ menu with Search / All entries / Reports / Wallets; Reports: the recap card, presets and Custom, kinds, category, the headline and its comparison, the pie, the trend, Top 5 opening the edit sheet, filters kept for the session; the Portfolio value chart comes with the investment history, the tax cards with Tax, the AI recap with AI+) |
 | ✅ | 4 | Languages: English, Bahasa Melayu, Chinese |
-| ✅ | 3 | Reminders (local notifications): debt due days, bills and pay days at 9am monthly (one per title and day, the newest figure, 60 at most), rescheduled after each change, never asking by itself; Settings → Reminders (days ahead, Allow notifications and its status); the day-3 Home ask with the missing due days (split, statement, tax and check-in reminders come with their own parts) |
+| ✅ | 3 | Reminders (local notifications): debt due days, bills and pay days at 9am monthly (one per title and day, the newest figure, 60 at most), rescheduled after each change, never asking by itself; Settings → Reminders (days ahead, Allow notifications and its status); the day-3 Home ask with the missing due days (tax check-ins and split reminders included; statement and check-in reminders come with their own parts) |
 | ✅ | 3 | Backups: iCloud (CloudKit, the same record as the Capacitor app) and Google Drive (appDataFolder, the same file as the web), Back up now and restore free, automatic backup for Pro 5 s after each change, the newer-backup question after unlock, restore from a backup made with another passcode (the Pro switch opens the paywall once Pro arrives) |
 | ✅ | 4 | Pro and AI+ purchases, free limits, paywall: Pro from the store (StoreKit 2 / Play), Restore, refunds relock, the LAUNCH100 launch price on Android, the opt-in 14-day trial, web licence keys, "Unlock Pro" under every free limit; Kira AI+ monthly / yearly (Play base plans and the Pro loyalty offers), the server check (`verify-sub`, `status`), a Play purchase never acknowledged after a passing failure, the AI+ sheet and Settings card. Pairing a web browser comes with the Kira chat part |
 | ✅ | 4 | Receipt scan and on-device text reading: the phone's document scanner (VisionKit, ML Kit; a library photo where there is none), Apple Vision on iPhone and ML Kit (Latin + Chinese) on Android, rows rebuilt from word boxes, the total only when the receipt backs it (TOTAL, payment, its own sums), shop / date / category / items vs subtotal, duplicates asked, five free scans a month with a refund for an unreadable photo. Keeping the photo for tax relief, Pay debt from a scan, Split from a scan and Read again with Kira AI+ come with Tax, Split and Kira |
 | ✅ | 4 | Split bills, the relay, recurring splits: split / request / lent, by person and by item, sharing, the encrypted relay with "I've paid" and the receipt photo, How to pay me, split links, split from a receipt scan, tick what you had, recurring splits (setup, Home card, who-paid grid), due-date and recurring reminders ("I've paid" in the background comes with the native extras below) |
-|    | 3 | Tax relief (incl. checking a vault's own country rules, kept as they are until then) |
+| ✅ | 3 | Tax relief: the engine golden-tested against `app/tax.js` for Malaysia, Singapore, Hong Kong, the Global receipt vault and custom rules; the Tax page under Home (☰ → Tax, search, Kira's Open Tax) with the year, the refund hero and how it's worked out, To check with Not tax / Undo, the relief tiles, claims (add / edit / delete, filters, Copy for my accountant), the three-step details sheet (Monthly / Yearly), country packs and pasted rules; the review sheet (first look, Review my year); Home's intro and season card; November and e-Filing reminders. The EA form scanner and the kept receipt photos come with Bank statement import (the same document readers); the AI relief match with Android capture |
 | ✅ | 3 | Kira chat and voice: the parser (several items, splits, income, debt payments), Kira learns from corrections and history, offline answers and commands, on-device speech (iPhone and Android, with hints and the sound-alike fixes), the AI+ chat with its redacted summary, history and quick replies, AI+ labels on what was said (`voice-entry` v2, amounts always the phone's), and Kira's one question when a row is unclear — all checked against voice.js / ai-cloud.js. Slide to Save, the hold hint and the voice nudge come with the polish pass; the phone's own on-device AI (Gemini Nano / Apple's model) comes as one piece with bank-alert capture |
 |    | 3 | Android bank-alert capture |
 |    | 3 | Bank statement import |
@@ -296,6 +296,11 @@ a test that names it, so it isn't mistaken for a porting slip:
 
 - **A reminder needs a whole day.** The web scheduled a bill on day "2.5"
   as given; the phone's calendar can't fire it. Only 1–31 count.
+- **Tax rules follow the vault's money.** The web picked the country pack
+  from the phone's time zone, so a ringgit vault opened abroad switched to
+  the Global vault; the Flutter app keeps Malaysia's rules for a ringgit
+  vault (SGD → Singapore, HKD → Hong Kong), and asks the phone only for
+  other currencies.
 - **A reminder on the 31st waits for a month that has one**, and the
   first one is worked out from today, so it never fires on the wrong day.
 

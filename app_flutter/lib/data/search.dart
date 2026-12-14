@@ -51,6 +51,7 @@ enum SearchTarget {
   investments,
   retirement,
   zakat,
+  tax,
 }
 
 /// SEARCH_FEATURES, in the web's order.
@@ -105,6 +106,7 @@ List<SearchFeature> get kSearchFeatures => [
     tr('Tax refund estimate'),
     'Home',
     'tax lhdn relief refund pcb e-filing claim receipt cukai pelepasan bayaran balik resit',
+    SearchTarget.tax,
   ),
   SearchFeature(
     tr('Spending calendar'),
