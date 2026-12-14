@@ -2,7 +2,7 @@
 // who may call it, what is stripped on the phone first, which data kind a
 // task sends (asked once per kind), and the same checks as the server on
 // what comes back. Pure: the HTTP call is AiPlusApi.run.
-import '../data/js.dart' show jsTruthy;
+import '../data/js.dart' show jsNumber, jsRound, jsTruthy;
 import '../data/state.dart' show Json;
 import '../data/tier.dart' show aiSubIsActive, isTrialActive;
 
@@ -289,6 +289,241 @@ Json? aiCheckKiraAsk(Object? output, Json input) {
   final ask = aiCheckAsk(output['ask'], input);
   if (ask != null) {
     out['ask'] = {'question': ask.question, 'options': ask.options};
+  }
+  return out;
+}
+
+/* ---------- voice-entry (v2: several items + a clarify question) ---------- */
+
+double? _finiteAmt(Object? v) {
+  final n = v is num ? v.toDouble() : jsNumber(v);
+  return n.isFinite && n > 0 && n <= 1e9 ? jsRound(n * 100) / 100 : null;
+}
+
+/// aiAmountInText: [amount] is a figure [text] says.
+bool aiAmountInText(Object? amount, String text) {
+  final target = _finiteAmt(amount);
+  if (target == null) return false;
+  return RegExp(r'\d[\d,]*(?:\.\d{1,2})?').allMatches(text).any((m) {
+    final n = double.tryParse(m[0]!.replaceAll(',', ''));
+    return n != null && (n - target).abs() < 0.005;
+  });
+}
+
+/// aiInList: exact first, then case-insensitive.
+String? aiInList(Object? val, Object? list) {
+  if (val is! String || list is! List) return null;
+  final t = val.trim();
+  if (t.isEmpty) return null;
+  for (final x in list) {
+    if (x == t) return t;
+  }
+  for (final x in list) {
+    if ('$x'.toLowerCase() == t.toLowerCase()) return '$x';
+  }
+  return null;
+}
+
+final _cjk = RegExp(r'[一-鿿]');
+final _notLatin = RegExp(r'[^a-z0-9]');
+final _figure = RegExp(r'\d[\d,]*(?:\.\d{1,2})?');
+
+/// aiCheckClarify: AI+'s follow-up on a voice entry; [kept] maps the
+/// cloud's item index to the kept list's.
+Json? aiCheckClarify(
+  Object? raw,
+  Json input,
+  String sentence,
+  Map<int, int> kept,
+) {
+  if (raw is! Map) return null;
+  final atN = jsNumber(raw['item']);
+  if (!atN.isFinite || atN != atN.truncateToDouble()) return null;
+  final at = atN.toInt();
+  if (!kept.containsKey(at)) return null;
+  final field = raw['field'] is String
+      ? (raw['field'] as String).trim().toLowerCase()
+      : '';
+  if (!const ['kind', 'category', 'wallet', 'person'].contains(field)) {
+    return null;
+  }
+  final question = raw['question'] is String
+      ? (raw['question'] as String).replaceAll(RegExp(r'\s+'), ' ').trim()
+      : '';
+  if (question.isEmpty ||
+      question.length > 140 ||
+      RegExp(r'https?:|www\.|[<>]', caseSensitive: false).hasMatch(question)) {
+    return null;
+  }
+  for (final m in _figure.allMatches(question)) {
+    if (!aiAmountInText(jsNumber(m[0]!.replaceAll(',', '')), sentence)) {
+      return null;
+    }
+  }
+  if (raw['options'] is! List) return null;
+  final options = <String>[];
+  for (final o in raw['options'] as List) {
+    String? v;
+    if (field == 'kind') {
+      final k = o is String ? o.trim().toLowerCase() : '';
+      v = k == 'in' || k == 'income'
+          ? 'in'
+          : (k == 'out' || k == 'spend' ? 'out' : null);
+    } else if (field == 'category') {
+      v = aiInList(o, input['categories']);
+    } else if (field == 'wallet') {
+      v = aiInList(o, input['wallets']);
+    } else {
+      v =
+          aiInList(o, input['people']) ??
+          (o is String &&
+                  o.trim().isNotEmpty &&
+                  o.trim().length <= 40 &&
+                  sentence.toLowerCase().contains(o.trim().toLowerCase())
+              ? o.trim()
+              : null);
+    }
+    if (v == null) return null;
+    if (!options.contains(v)) options.add(v);
+  }
+  return options.length >= 2 && options.length <= 4
+      ? {
+          'item': kept[at],
+          'field': field,
+          'question': question,
+          'options': options,
+        }
+      : null;
+}
+
+/// The voice-entry branch of aiCloudCheck.
+Json? aiCheckVoiceEntry(Object? output, Json input) {
+  if (output is! Map) return null;
+  final sentence = _str(input['sentence']);
+  const kinds = {'spend', 'income', 'debt'};
+  final hasDigit = RegExp(r'\d').hasMatch(sentence);
+  String? noteIn(Object? rawNote) {
+    if (rawNote is! String) return null;
+    var clean = rawNote.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (clean.length > 120) clean = clean.substring(0, 120);
+    if (clean.isEmpty) return null;
+    final hayRaw = sentence.toLowerCase();
+    final hayLatin = hayRaw.replaceAll(_notLatin, '');
+    if (hayRaw.trim().isEmpty) return null;
+    final cjk = _cjk.allMatches(clean).map((m) => m[0]!).toList();
+    if (cjk.isNotEmpty && !cjk.every(hayRaw.contains)) return null;
+    final words = clean
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .map((w) => w.replaceAll(_notLatin, ''))
+        .where((w) => w.length >= 2)
+        .toList();
+    if (words.isNotEmpty && !words.every(hayLatin.contains)) return null;
+    return cjk.isNotEmpty || words.isNotEmpty ? clean : null;
+  }
+
+  Json? checkSplit(Object? rawSplit) {
+    if (rawSplit is! Map || rawSplit['people'] is! List) return null;
+    final mode = rawSplit['mode'] == 'exact' ? 'exact' : 'equal';
+    final people = <Json>[];
+    for (final p in (rawSplit['people'] as List).take(10)) {
+      if (p is! Map) continue;
+      final pn = p['name'];
+      var name = aiInList(pn, input['people']);
+      if (name == null &&
+          pn is String &&
+          pn.trim().isNotEmpty &&
+          sentence.toLowerCase().contains(pn.trim().toLowerCase())) {
+        final t = pn.trim();
+        name = t.length > 40 ? t.substring(0, 40) : t;
+      }
+      if (name == null) continue;
+      final row = <String, dynamic>{'name': name};
+      if (p['share'] != null) {
+        final sh = _finiteAmt(p['share']);
+        if (sh != null && (!hasDigit || aiAmountInText(sh, sentence))) {
+          row['share'] = sh;
+        }
+      }
+      people.add(row);
+    }
+    return people.isEmpty ? null : {'mode': mode, 'people': people};
+  }
+
+  Json? checkItem(Object? raw) {
+    if (raw is! Map) return null;
+    final kind = raw['kind'] is String
+        ? (raw['kind'] as String).trim().toLowerCase()
+        : '';
+    if (!kinds.contains(kind)) return null;
+    final a = raw['amount'] != null ? _finiteAmt(raw['amount']) : null;
+    if (a == null) return null;
+    if (hasDigit && !aiAmountInText(a, sentence)) return null;
+    final item = <String, dynamic>{'kind': kind, 'amount': a};
+    final cat = aiInList(raw['category'], input['categories']);
+    if (cat != null) item['category'] = cat;
+    final w = aiInList(raw['wallet'], input['wallets']);
+    if (w != null) item['wallet'] = w;
+    final note = noteIn(raw['note']);
+    if (note != null) item['note'] = note;
+    final sp = checkSplit(raw['split']);
+    if (sp != null) item['split'] = sp;
+    return item;
+  }
+
+  if (output['items'] is List) {
+    final items = <Json>[];
+    final kept = <int, int>{};
+    final list = (output['items'] as List).take(10).toList();
+    for (var i = 0; i < list.length; i++) {
+      final clean = checkItem(list[i]);
+      if (clean != null) {
+        kept[i] = items.length;
+        items.add(clean);
+      }
+    }
+    if (items.isEmpty) return null;
+    final out = items.length == 1
+        ? <String, dynamic>{...items[0], 'items': items}
+        : <String, dynamic>{'items': items};
+    final clarify = aiCheckClarify(output['clarify'], input, sentence, kept);
+    if (clarify != null) out['clarify'] = clarify;
+    return out;
+  }
+  final out = <String, dynamic>{};
+  if (output['kind'] != null) {
+    final k = output['kind'] is String
+        ? (output['kind'] as String).trim().toLowerCase()
+        : '';
+    if (!kinds.contains(k)) return null;
+    out['kind'] = k;
+  }
+  if (output['amount'] != null) {
+    final a = _finiteAmt(output['amount']);
+    if (a != null && (!hasDigit || aiAmountInText(a, sentence))) {
+      out['amount'] = a;
+    }
+  }
+  final cat = aiInList(output['category'], input['categories']);
+  if (cat != null) out['category'] = cat;
+  final w = aiInList(output['wallet'], input['wallets']);
+  if (w != null) out['wallet'] = w;
+  final note = noteIn(output['note']);
+  if (note != null) out['note'] = note;
+  final sp = checkSplit(output['split']);
+  if (sp != null) out['split'] = sp;
+  if (out.isEmpty) return null;
+  if (out.containsKey('amount')) {
+    out['items'] = [
+      {
+        'kind': out['kind'] ?? 'spend',
+        'amount': out['amount'],
+        if (out['category'] != null) 'category': out['category'],
+        if (out['wallet'] != null) 'wallet': out['wallet'],
+        if (out['note'] != null) 'note': out['note'],
+        if (out['split'] != null) 'split': out['split'],
+      },
+    ];
   }
   return out;
 }

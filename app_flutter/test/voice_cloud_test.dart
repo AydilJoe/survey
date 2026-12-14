@@ -191,4 +191,43 @@ void main() {
     expect(sent, isEmpty);
     expect(find.byKey(const Key('voice-reply-0')), findsOneWidget);
   });
+
+  testWidgets('AI+ labels a typed spend; the amount stays the phone\'s', (
+    tester,
+  ) async {
+    server = (b) => http.Response(
+      jsonEncode({
+        'ok': true,
+        'result': {
+          'items': [
+            {'kind': 'spend', 'amount': 99, 'category': 'Food'},
+            {'kind': 'income', 'amount': 15, 'note': 'blah'},
+          ],
+          'clarify': {
+            'item': 1,
+            'field': 'kind',
+            'question': 'Was 15 money in?',
+            'options': ['in', 'out'],
+          },
+        },
+      }),
+      200,
+    );
+    await open(tester);
+    await tester.enterText(find.byKey(const Key('voice-input')), 'RM 15 blah');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ai-preview-send')));
+    await tester.pumpAndSettle();
+    expect(sent.single['task'], 'voice-entry');
+    expect((sent.single['input'] as Map)['sentence'], 'RM 15 blah');
+    // Money in now, still RM 15.00; AI+'s own question shows.
+    expect(find.textContaining('+RM'), findsOneWidget);
+    expect(find.textContaining('15.00'), findsWidgets);
+    expect(find.text('Was 15 money in?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('voice-clarify-opt-out')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('+RM'), findsNothing);
+    expect(find.byKey(const Key('voice-clarify')), findsNothing);
+  });
 }

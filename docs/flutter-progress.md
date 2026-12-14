@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 81 %**
+**Done: 84 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -48,7 +48,7 @@ final Flutter release is 2.0.0.
 | ✅ | 4 | Receipt scan and on-device text reading: the phone's document scanner (VisionKit, ML Kit; a library photo where there is none), Apple Vision on iPhone and ML Kit (Latin + Chinese) on Android, rows rebuilt from word boxes, the total only when the receipt backs it (TOTAL, payment, its own sums), shop / date / category / items vs subtotal, duplicates asked, five free scans a month with a refund for an unreadable photo. Keeping the photo for tax relief, Pay debt from a scan, Split from a scan and Read again with Kira AI+ come with Tax, Split and Kira |
 | ✅ | 4 | Split bills, the relay, recurring splits: split / request / lent, by person and by item, sharing, the encrypted relay with "I've paid" and the receipt photo, How to pay me, split links, split from a receipt scan, tick what you had, recurring splits (setup, Home card, who-paid grid), due-date and recurring reminders ("I've paid" in the background comes with the native extras below) |
 |    | 3 | Tax relief (incl. checking a vault's own country rules, kept as they are until then) |
-|    | 3 | Kira chat and voice (in progress: the parser, Kira learns, offline answers and the AI+ summary — all checked against voice.js — and the sheet for typing, hold on the bubble and Kira & Docs are in; speech, AI+ chat and clarify questions next) |
+| ✅ | 3 | Kira chat and voice: the parser (several items, splits, income, debt payments), Kira learns from corrections and history, offline answers and commands, on-device speech (iPhone and Android, with hints and the sound-alike fixes), the AI+ chat with its redacted summary, history and quick replies, AI+ labels on what was said (`voice-entry` v2, amounts always the phone's), and Kira's one question when a row is unclear — all checked against voice.js / ai-cloud.js. Slide to Save, the hold hint and the voice nudge come with the polish pass; the phone's own on-device AI (Gemini Nano / Apple's model) comes as one piece with bank-alert capture |
 |    | 3 | Android bank-alert capture |
 |    | 3 | Bank statement import |
 |    | 3 | Moving data over from the Capacitor app |

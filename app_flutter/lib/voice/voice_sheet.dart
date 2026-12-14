@@ -24,6 +24,7 @@ import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import 'kira_answer.dart';
 import 'voice_clarify.dart';
+import 'voice_cloud.dart';
 import 'voice_book.dart';
 import 'voice_learn.dart';
 import 'speech_kit.dart';
@@ -154,6 +155,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
   /// for the session (voiceClarifyDone).
   final _clarifyDone = <String>{};
   bool _settled = false;
+  Json? _cloudClarify;
   Timer? _settle;
 
   @override
@@ -254,21 +256,91 @@ class _VoiceSheetState extends State<VoiceSheet> {
 
   void _settleSoon() {
     _settled = false;
+    _cloudClarify = null;
     _settle?.cancel();
-    _settle = Timer(const Duration(milliseconds: 450), () {
-      if (mounted) setState(() => _settled = true);
+    _settle = Timer(const Duration(milliseconds: 450), () async {
+      if (!mounted) return;
+      final t = _input.text.trim();
+      if (t.length >= 4 &&
+          !voiceLooksLikeQuestion(t) &&
+          voiceMatchLocalCommand(t) == null &&
+          !_ask.isPeriodQuestion(t)) {
+        await _cloudLabel(t);
+      }
+      if (mounted && _input.text.trim() == t) setState(() => _settled = true);
     });
   }
 
-  /// One question, if a row still needs one.
+  /// voiceSmartThenAi: AI+ labels what the sheet shows when it answers;
+  /// the phone keeps every amount (voiceMergeCloud).
+  Future<void> _cloudLabel(String text) async {
+    final api = widget.api;
+    final ms = widget.now.millisecondsSinceEpoch;
+    if (api == null || !aiCloudAllowed(_st, ms)) return;
+    final input = <String, dynamic>{
+      'sentence': text.length > kVoiceCloudSentenceMax
+          ? text.substring(0, kVoiceCloudSentenceMax)
+          : text,
+      'categories': _cats.take(60).toList(),
+      'wallets': [for (final w in voiceActiveWallets(_st)) '${w['name']}']
+          .take(40)
+          .toList(),
+      'people': _contacts.take(30).toList(),
+    };
+    final out = await aiCloudRun(
+      context,
+      state: widget.state,
+      api: api,
+      task: 'voice-entry',
+      input: input,
+      now: widget.now,
+      save: widget.save ?? () {},
+      check: (o, redacted) => aiCheckVoiceEntry(o, redacted),
+    );
+    if (!mounted || _input.text.trim() != text) return;
+    if (out.quota) {
+      setState(() {
+        _status = tr('Kira reached the monthly limit — using on-device voice.');
+        _statusWarn = true;
+      });
+    }
+    final base = _items.isNotEmpty
+        ? _items
+        : parseVoiceItems(text, _st, contacts: _contacts, learner: _learner);
+    final m = voiceMergeCloud(
+      base,
+      out.result,
+      text,
+      VoiceCloudCtx(
+        st: _st,
+        categories: _cats,
+        contacts: _contacts,
+        learner: _learner,
+      ),
+    );
+    if (m == null) return;
+    setState(() {
+      _items = m.items;
+      _cloudClarify = m.clarify;
+    });
+  }
+
+  /// One question, if a row still needs one: AI+'s own first.
   VoiceClarify? get _question {
     if (!_settled || _listening || _items.isEmpty) return null;
-    return voiceLocalClarify(
-      _items,
-      contacts: _contacts,
-      wallets: voiceActiveWallets(_st),
-      done: _clarifyDone,
-    );
+    return voiceCloudClarify(
+          _items,
+          _cloudClarify,
+          st: _st,
+          categories: _cats,
+          done: _clarifyDone,
+        ) ??
+        voiceLocalClarify(
+          _items,
+          contacts: _contacts,
+          wallets: voiceActiveWallets(_st),
+          done: _clarifyDone,
+        );
   }
 
   void _answer(VoiceClarify q, String value) {
@@ -488,7 +560,10 @@ class _VoiceSheetState extends State<VoiceSheet> {
     };
   }
 
-  void _drop(int i) => setState(() => _items = [..._items]..removeAt(i));
+  void _drop(int i) => setState(() {
+    _items = [..._items]..removeAt(i);
+    _cloudClarify = null;
+  });
 
   @override
   Widget build(BuildContext context) {
