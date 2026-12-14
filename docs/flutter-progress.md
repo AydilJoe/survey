@@ -5,7 +5,7 @@ weight; done = the weight of the finished lines over the whole. A line counts
 only when it is done, matches the web app in `app/` and has tests. Plan:
 `docs/flutter-plan.md`.
 
-**Done: 95 %**
+**Done: 96 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -72,7 +72,7 @@ final Flutter release is 2.0.0.
 | ✅ | 0.25 | Kira AI+ and bank statements: "Read again with Kira AI+" while the phone's read doesn't add up or the layout is one Duitful doesn't know (also when it found no rows); only the redacted text goes out, every amount must be printed and a real date, and the rows replace the phone's only when they add up (or the phone found none), keeping what the person already changed. Payee names are tidied one row at a time, never a row the person changed, tagged AI+; Import never waits |
 | ✅ | 0.25 | Kira AI+ and the EA form: when the phone's read leaves boxes empty or a total doesn't add up, the text is checked once and fills only empty boxes with printed figures (never the Section B total), tagged AI+; for a photo, "Read again with Kira AI+" sends a smaller copy of page 1 once per document, and the privacy line says so |
 | ✅ | 0.25 | Kira AI+ tax relief finder (iPhone and Android): spends the keywords miss send only their words (note and category, never an amount) with that year's relief names as the only choices, up to 8 at a time; on its own only after the first send was agreed to, else from "Review my year"; each spend asked once with its words, tagged "Suggested by Kira AI+", nothing claimed without Yes |
-|    | 0.25 | Kira AI+ batches A and B, the rest: several receipts at once |
+| ✅ | 0.25 | Several receipts at once (web 1.108.0): Kira & Docs row, and two or more photos shared in as receipts; up to 5 read one by one on the phone, each counted as a scan (a failed read gives it back, past the Free limit a row says so and isn't read); Ready only for a total the receipt backs and a printed date, else Check; "Save {n} ready" saves only those, a row opens the normal confirm sheet with no second scan counted |
 |    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
 
 ## Better than the web app
@@ -88,6 +88,13 @@ a test that names it, so it isn't mistaken for a porting slip:
   so the boxes are filled and tagged AI+ where they are saved, and the
   printed outstanding check sits under them (`ai_docs_test.dart`, "the Add
   debt sheet reads a plan into a pay-later debt").
+- **Receipts saved from the list keep their photos for tax.** On the web,
+  "Save {n} ready" (`batchSaveReady` in `app/batch-capture.js`) pushes the
+  spends straight into the list without `taxAfterExpense`, so those photos
+  are dropped, while a single scan keeps its photo for tax. The app keeps
+  each saved receipt's photo the same way as a single scan
+  (`batch_capture_test.dart`, "a receipt saved from the list keeps its photo
+  for tax").
 - **A receipt checked by Kira AI+ says so.** On the web, when the cloud
   check fills the shop or the date, the scan sheet shows "Some fields were
   read by your phone's built-in AI. Nothing left your phone." (`#scan-ai-note`

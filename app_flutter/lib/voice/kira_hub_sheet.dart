@@ -19,6 +19,7 @@ enum HubPick {
   transfer('Payment screenshot', Glyph.docs, 'hub-doc-transfer'),
   bnpl('Pay-later or instalment plan', Glyph.docs, 'hub-doc-bnpl'),
   fund('EPF, ASB or Tabung Haji statement', Glyph.docs, 'hub-doc-fund'),
+  receipts('Several receipts at once', Glyph.docs, 'hub-doc-receipts'),
   splitItems('Split bill by receipt items', Glyph.split, 'hub-doc-split');
 
   const HubPick(this._label, this.glyph, this.key);

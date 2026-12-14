@@ -19,6 +19,7 @@ import '../split/split_cards.dart' show splitHandleDeepLink, splitPickSend;
 import '../split/split_links.dart';
 import '../split/rs_home_card.dart';
 
+import '../scan/batch_capture.dart' show openBatchReceipts;
 import '../scan/receipt_scan.dart' show startReceiptScan;
 import '../statement/statement_sheet.dart' show openStatementImport, StmtPicked;
 import '../statement/stmt_nudge_card.dart';
@@ -749,6 +750,8 @@ class _AppShellState extends State<AppShell> {
         } else {
           await openAiPaywall(context);
         }
+      case HubPick.receipts:
+        await _batchReceipts();
       case HubPick.fund:
         if (aiCloudAllowed(widget.state.raw, _now.millisecondsSinceEpoch)) {
           final toast = await showFundSheet(
@@ -940,7 +943,11 @@ class _AppShellState extends State<AppShell> {
           await _importShared([for (final p in photos) (path: p, pdf: false)]);
           return;
         }
-        // Receipts one at a time; closing one stops the rest.
+        // Two or more: one list, read one by one (batch-capture.js).
+        if (photos.length > 1) {
+          await _batchReceipts(photos);
+          return;
+        }
         for (final p in photos) {
           final added = await startReceiptScan(
             context,
@@ -983,6 +990,24 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || toast == null) return;
     _changed();
     _say(toast);
+  }
+
+  /// Several receipts at once: picked here, or shared to Duitful.
+  Future<void> _batchReceipts([List<String> photos = const []]) async {
+    final n = await openBatchReceipts(
+      context,
+      state: widget.state,
+      now: () => _now,
+      save: () => widget.onChanged?.call(),
+      receipts: widget.vault?.receipts,
+      photos: photos,
+    );
+    if (!mounted) return;
+    _changed();
+    if (n != null && n > 0) {
+      Haptics.light();
+      _sayHop(trn(n, '{n} receipt saved', '{n} receipts saved'));
+    }
   }
 
   /// Scan receipt: the scanner, the phone's reader, the confirm sheet.
