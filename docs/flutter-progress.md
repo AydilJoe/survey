@@ -68,7 +68,8 @@ final Flutter release is 2.0.0.
 | ✅ | 1 | Kira AI+ EPF / ASB / Tabung Haji statement (web 1.108.0): Kira & Docs row and a quiet AI+ button on the Investments card (only with Kira AI+ on). Read on the phone, only the redacted text sent; the fund counts only when the text names it, figures and a whole as-at date only when printed. Save sets a balance holding of the same fund (or a new one, inside the Free limit) to the printed balance with one reinvested dividend row, never added on top and never twice, or sets a savings goal's balance |
 | ✅ | 1 | Kira AI+ suggests a category (web 1.108.0): spends left under "Others" send only the payee words (no amounts) with the person's own categories and wallet names, ≤ 20 a call. A chip "Kira suggests: {cat} · Use" on statement review rows (one quiet ask before the first preview) and on bank-alert cards, and a toast with Use after a manual "Others" spend; a chosen category is never touched; Use teaches Talk to Kira; answers and misses cached (≤ 300), a refused preview caches nothing. Forgotten subscriptions on the statement review were already in (only the AI+ name tidy is left) |
 | ✅ | 0.5 | Kira AI+ recap on Reports (web 1.108.0): the recap's own fact lines (totals, rises and falls, pool names, bills still due; never an entry, a shop or an account) and the app's language go out; a text with advice (English, Malay or Chinese), a number not in the facts, a link or markup is dropped. Once a day per month and language, shown only while its facts are still true, else the template; one quiet "Write it with Kira AI+" until the first send is agreed to |
-|    | 1.5 | Kira AI+ batches A and B, the rest: Read again with Kira AI+ (receipt, statement, EA), the tax relief finder on iPhone, SST and service in restaurant splits, several receipts at once, the subscription name tidy |
+| ✅ | 0.5 | Kira AI+ and receipts (web 1.108.0 and before): when the phone isn't sure, the text (never the photo) is checked once and may fill an empty shop name the receipt prints and an empty date within two years, never the total; while the total is missing or unsure, "Read again with Kira AI+" sends a smaller copy of the photo, and the total it reads is offered as one more figure to pick, never filled. SST and service charges in restaurant splits were already in (printed figures only, spread by item share in sen) |
+|    | 1 | Kira AI+ batches A and B, the rest: Kira AI+ for statements (read the rows when they don't add up, Read again, the payee name tidy) and the EA form (the automatic check, Read again), the tax relief finder on iPhone, several receipts at once |
 |    | 2 | iPhone home-screen widget (WidgetKit needs its own Xcode target; the summary is already written where it will read it) |
 
 ## Better than the web app
@@ -84,6 +85,13 @@ a test that names it, so it isn't mistaken for a porting slip:
   so the boxes are filled and tagged AI+ where they are saved, and the
   printed outstanding check sits under them (`ai_docs_test.dart`, "the Add
   debt sheet reads a plan into a pay-later debt").
+- **A receipt checked by Kira AI+ says so.** On the web, when the cloud
+  check fills the shop or the date, the scan sheet shows "Some fields were
+  read by your phone's built-in AI. Nothing left your phone." (`#scan-ai-note`
+  is shown for any filled field in `runReceiptOcr`, `app/ocr.js`), which is
+  wrong once the text went to Kira AI+. The app says "Some fields were read
+  by Kira AI+. Check them against your receipt." (`receipt_ai_test.dart`,
+  "unsure: the text is checked once; the total is never filled").
 - **Kira's hop always lands on the toast.** The web measures the toast and
   places a floating Kira where it should come to rest, and skips the hop
   when the toast isn't showing yet (`kiraHop` in `app/kira.js`). The app

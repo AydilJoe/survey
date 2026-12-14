@@ -11,9 +11,11 @@ import '../data/state.dart';
 import '../data/glance.dart' show toSen;
 import '../i18n.dart';
 import '../money.dart';
+import '../pro/ai_plus.dart' show AiPlusApi;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import 'receipt_ai.dart';
 import 'receipt_extract.dart';
 import 'scan_data.dart';
 
@@ -57,6 +59,9 @@ class ScanSheet extends StatefulWidget {
     this.image,
     this.forSplit = false,
     this.raw = '',
+    this.cloudUsed = false,
+    this.api,
+    this.save,
   });
   final DuitfulState state;
   final DateTime now;
@@ -68,6 +73,15 @@ class ScanSheet extends StatefulWidget {
 
   /// The phone's text, for the split's item rows.
   final String raw;
+
+  /// Kira AI+ filled the shop or the date from the text.
+  final bool cloudUsed;
+
+  /// Kira AI+ for "Read again"; null hides it.
+  final AiPlusApi? api;
+
+  /// Writes the vault (the first-send preview, the AI+ meter).
+  final VoidCallback? save;
 
   @override
   State<ScanSheet> createState() => _ScanSheetState();
@@ -87,6 +101,60 @@ class _ScanSheetState extends State<ScanSheet> {
       : dayIso(widget.now);
   late bool _amountTouched = false;
   String? _error;
+
+  // "Read again with Kira AI+": once per scan.
+  bool _retryUsed = false, _retryBusy = false;
+  double? _aiTotal;
+  String _retryNote = '';
+
+  bool get _retryShown {
+    final t = widget.read.total;
+    return !_retryUsed &&
+        widget.api != null &&
+        widget.image != null &&
+        (t.value == null || t.confidence != Confidence.high) &&
+        receiptRetryAllowed(_st, widget.now);
+  }
+
+  Future<void> _retry() async {
+    final api = widget.api;
+    if (_retryBusy || _retryUsed || api == null) return;
+    setState(() => _retryBusy = true);
+    List<int>? bytes;
+    try {
+      bytes = await receiptPhotoBytes(widget.image!);
+    } catch (_) {
+      bytes = null;
+    }
+    if (!mounted) return;
+    final res = await receiptRetryRead(
+      context,
+      state: widget.state,
+      api: api,
+      photo: bytes,
+      text: widget.raw,
+      now: widget.now,
+      save: widget.save ?? () {},
+    );
+    if (!mounted) return;
+    setState(() {
+      _retryBusy = false;
+      _retryUsed = true;
+      if (res == null) {
+        _retryNote = tr(
+          "Kira AI+ couldn't read this one. Your scan is unchanged.",
+        );
+        return;
+      }
+      _aiTotal = res.total;
+      if (res.vendor.isNotEmpty && _vendor.text.trim().isEmpty) {
+        _vendor.text = res.vendor;
+      }
+      _retryNote = tr(
+        'Kira AI+ read it again. Check the figure against your receipt before you use it.',
+      );
+    });
+  }
 
   @override
   void dispose() {
@@ -276,6 +344,41 @@ class _ScanSheetState extends State<ScanSheet> {
                   tr("Couldn't find the total. Type it in from the receipt."),
                   key: const Key('scan-amount-conf'),
                 ),
+              if (_aiTotal != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: ActionChip(
+                    key: const Key('scan-use-ai'),
+                    label: Text(
+                      'AI+ · ${tr('Kira AI+ read')} '
+                      '${formatRm(toSen(_aiTotal!))} · ${tr('Use this')}',
+                    ),
+                    onPressed: () => setState(() {
+                      _amount.text = _aiTotal!.toStringAsFixed(2);
+                      _amountTouched = true;
+                      _error = null;
+                    }),
+                  ),
+                ),
+              if (_retryNote.isNotEmpty)
+                _badge(c, _retryNote, key: const Key('scan-ai-status')),
+              if (_retryShown) ...[
+                const SizedBox(height: 6),
+                DuitfulButton(
+                  key: const Key('scan-ai-retry'),
+                  label: 'AI+ · ${tr('Read again with Kira AI+')}',
+                  look: ButtonLook.ghost,
+                  onPressed: _retryBusy ? null : _retry,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    tr('Sends a smaller copy of this photo to Kira AI+.'),
+                    key: const Key('scan-ai-retry-note'),
+                    style: DuitfulType.label(c, size: 12),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -320,6 +423,15 @@ class _ScanSheetState extends State<ScanSheet> {
                     })
                   : trn(items.items.length, '{n} item', '{n} items'),
               key: const Key('scan-items-summary'),
+              style: DuitfulType.label(c, size: 13),
+            ),
+          ),
+        if (widget.cloudUsed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'AI+ · ${tr('Some fields were read by Kira AI+. Check them against your receipt.')}',
+              key: const Key('scan-ai-note'),
               style: DuitfulType.label(c, size: 13),
             ),
           ),
