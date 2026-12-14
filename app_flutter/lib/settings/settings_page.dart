@@ -13,6 +13,9 @@ import '../split/split_core.dart';
 import '../haptics.dart';
 
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../capture/bank_alerts_card.dart';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -602,6 +605,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ],
               ),
+            ),
+            BankAlertsCard(
+              state: _v.state,
+              onChanged: () async {
+                await _v.save();
+                widget.onChanged?.call();
+              },
             ),
             LedgerCard(
               key: const Key('settings-about'),

@@ -200,5 +200,8 @@
   "{p}% of {a}": "{a} 的 {p}%",
   "{wh} (tax deducted)": "{wh}（已扣税）",
   "{wh} and {pen}": "{wh} 和 {pen}",
-  "✓ Paid": "✓ 已付"
+  "✓ Paid": "✓ 已付",
+  "Dismissed": "已忽略",
+  "Off. Duitful can read alerts from your bank apps.": "已关闭。Duitful 可以读取银行应用的通知。",
+  "On. Alerts with an amount become cards on Home for you to check.": "已开启。带金额的通知会变成首页上的卡片，供你核对。"
 }

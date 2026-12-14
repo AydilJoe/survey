@@ -200,5 +200,8 @@
   "{p}% of {a}": "{p}% daripada {a}",
   "{wh} (tax deducted)": "{wh} (cukai dipotong)",
   "{wh} and {pen}": "{wh} dan {pen}",
-  "✓ Paid": "✓ Dibayar"
+  "✓ Paid": "✓ Dibayar",
+  "Dismissed": "Diketepikan",
+  "Off. Duitful can read alerts from your bank apps.": "Mati. Duitful boleh baca notifikasi daripada app bank anda.",
+  "On. Alerts with an amount become cards on Home for you to check.": "Hidup. Notifikasi yang ada jumlah jadi kad di Utama untuk anda semak."
 }

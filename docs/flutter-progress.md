@@ -4,7 +4,7 @@ How far `app_flutter/` is from replacing the Capacitor app. Each line has a
 weight (they add up to 100); a line counts only when it is done, matches the
 web app in `app/` and has tests. Plan: `docs/flutter-plan.md`.
 
-**Done: 87 %**
+**Done: 90 %**
 
 TestFlight builds (internal testers, from the `flutter-release` branch) at
 65 %, 80 % and 100 %; 100 % ships as 2.0.
@@ -49,7 +49,7 @@ final Flutter release is 2.0.0.
 | ✅ | 4 | Split bills, the relay, recurring splits: split / request / lent, by person and by item, sharing, the encrypted relay with "I've paid" and the receipt photo, How to pay me, split links, split from a receipt scan, tick what you had, recurring splits (setup, Home card, who-paid grid), due-date and recurring reminders ("I've paid" in the background comes with the native extras below) |
 | ✅ | 3 | Tax relief: the engine golden-tested against `app/tax.js` for Malaysia, Singapore, Hong Kong, the Global receipt vault and custom rules; the Tax page under Home (☰ → Tax, search, Kira's Open Tax) with the year, the refund hero and how it's worked out, To check with Not tax / Undo, the relief tiles, claims (add / edit / delete, filters, Copy for my accountant), the three-step details sheet (Monthly / Yearly), country packs and pasted rules; the review sheet (first look, Review my year); Home's intro and season card; November and e-Filing reminders. The EA form scanner and the kept receipt photos come with Bank statement import (the same document readers); the AI relief match with Android capture |
 | ✅ | 3 | Kira chat and voice: the parser (several items, splits, income, debt payments), Kira learns from corrections and history, offline answers and commands, on-device speech (iPhone and Android, with hints and the sound-alike fixes), the AI+ chat with its redacted summary, history and quick replies, AI+ labels on what was said (`voice-entry` v2, amounts always the phone's), and Kira's one question when a row is unclear — all checked against voice.js / ai-cloud.js. Slide to Save, the hold hint and the voice nudge come with the polish pass; the phone's own on-device AI (Gemini Nano / Apple's model) comes as one piece with bank-alert capture |
-|    | 3 | Android bank-alert capture |
+| ✅ | 3 | Android bank-alert capture: the parser and the pending list golden-tested against `app/capture.js` (66 banks and e-wallets, EN / MS / ZH / ID / TH / FIL / VI, OTP and failed-payment drops, refunds, transfers paired into moves, own accounts, split repayments); the Capacitor listener, encrypted store and quick-add classes reused unchanged (same class names, so an update keeps notification access and waiting alerts) on a Flutter channel; Home's To check card (Add / Edit / Dismiss, Add income, Confirm / Not a move, This is my account, Settle), the access card, drains on open, resume and each alert, the quick-add notification and its count; Settings → Bank alerts (access, quick add, Check auto-capture, Share the wording) and Your own accounts. The phone's AI pass for alerts the rules can't place comes with the on-device AI piece |
 |    | 3 | Bank statement import |
 |    | 3 | Moving data over from the Capacitor app |
 |    | 3 | First-run setup, Kira, streak, Home cards |
@@ -296,6 +296,12 @@ a test that names it, so it isn't mistaken for a porting slip:
 
 - **A reminder needs a whole day.** The web scheduled a bill on day "2.5"
   as given; the phone's calendar can't fire it. Only 1–31 count.
+- **A dismissed alert card can come back.** The web removed it at once;
+  the Flutter app shows Undo for a few seconds.
+- **Edit on an alert card loses nothing.** The web dropped the card as soon
+  as Edit opened the form, so closing the form lost the alert; the Flutter
+  app keeps the card until the spend is saved, and opens the details it
+  filled in (note, category, the alert's wallet).
 - **Tax rules follow the vault's money.** The web picked the country pack
   from the phone's time zone, so a ringgit vault opened abroad switched to
   the Global vault; the Flutter app keeps Malaysia's rules for a ringgit

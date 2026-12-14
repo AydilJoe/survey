@@ -20,7 +20,11 @@ class HomeScreen extends StatelessWidget {
     this.onAllEntries,
     this.onMenu,
     this.notices = const [],
+    this.pending,
   });
+
+  /// What bank alerts found, right under the balance (#pending-card).
+  final Widget? pending;
 
   /// Cards after Upcoming that come and go (the reminders ask).
   final List<Widget> notices;
@@ -38,6 +42,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         AppHeader(now: now, onMenu: onMenu, name: glance.name),
         BalanceHero(glance: glance),
+        ?pending,
         TodayCard(glance: glance, onAllEntries: onAllEntries),
         UpcomingCard(glance: glance),
         ...notices,

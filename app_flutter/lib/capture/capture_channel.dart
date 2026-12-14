@@ -36,9 +36,9 @@ class CaptureStatus {
   final int sdk;
 }
 
-/// A tap on the quick-add notification or the widget: a plain amount the
-/// app still has to book.
-typedef QuickAddItem = ({double amount, String category, int at});
+/// A tap on the quick-add notification or the widget, as the store keeps
+/// it: {a: amount, c: category, t: time}. quickAddToPending reads it.
+typedef QuickAddItem = Map<String, Object?>;
 
 /// The kit the app uses; tests put a fake here.
 CaptureKit captureKit = Platform.isAndroid
@@ -55,6 +55,12 @@ abstract class CaptureKit {
   Future<CaptureStatus?> status();
   Future<void> setPendingCount(int count);
   Future<void> setStrings(Map<String, String> strings);
+
+  /// The always-there quick-add notification: whether it's on.
+  Future<bool> quickAddOn();
+
+  /// Turns it on or off; returns whether Android will show it.
+  Future<bool> setQuickAdd(bool on);
 
   /// A new alert reached the store (or, with queued false, could not be
   /// stored and carries its own text).
@@ -79,6 +85,10 @@ class NoCaptureKit implements CaptureKit {
   Future<void> setPendingCount(int count) async {}
   @override
   Future<void> setStrings(Map<String, String> strings) async {}
+  @override
+  Future<bool> quickAddOn() async => false;
+  @override
+  Future<bool> setQuickAdd(bool on) async => false;
   @override
   Stream<({CaptureData data, bool queued})> get nudges => const Stream.empty();
 }
@@ -153,19 +163,10 @@ class ChannelCaptureKit implements CaptureKit {
   Future<List<QuickAddItem>> drainQuickAdd() async {
     try {
       final items = await _ch.invokeListMethod<Object?>('drainQuickAdd') ?? [];
-      final out = <QuickAddItem>[];
-      for (final it in items) {
-        if (it is! Map) continue;
-        final a = it['a'];
-        final amount = a is num ? a.toDouble() : double.tryParse('$a') ?? 0;
-        if (!(amount > 0)) continue;
-        out.add((
-          amount: amount,
-          category: _str(it['c']).trim(),
-          at: _int(it['t']),
-        ));
-      }
-      return out;
+      return [
+        for (final it in items)
+          if (it is Map) it.map((k, v) => MapEntry('$k', v)),
+      ];
     } catch (_) {
       return const [];
     }
@@ -210,5 +211,27 @@ class ChannelCaptureKit implements CaptureKit {
     try {
       await _ch.invokeMethod<void>('setStrings', {'strings': strings});
     } catch (_) {}
+  }
+
+  @override
+  Future<bool> quickAddOn() async {
+    try {
+      final m = await _ch.invokeMapMethod<String, Object?>('quickAddState');
+      return m?['enabled'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> setQuickAdd(bool on) async {
+    try {
+      final m = await _ch.invokeMapMethod<String, Object?>(
+        on ? 'enableQuickAddNotification' : 'disableQuickAddNotification',
+      );
+      return m?['permitted'] == true;
+    } catch (_) {
+      return false;
+    }
   }
 }

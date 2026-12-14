@@ -54,6 +54,9 @@ Future<MoneyOutOutcome?> showMoneyOutSheet(
   String? date,
   String? target,
   String? amount,
+  String? note,
+  String? category,
+  String? wallet,
 }) {
   return showDuitfulSheet<MoneyOutOutcome>(
     context,
@@ -64,6 +67,9 @@ Future<MoneyOutOutcome?> showMoneyOutSheet(
       date: date,
       target: target,
       amount: amount,
+      note: note,
+      category: category,
+      wallet: wallet,
     ),
   );
 }
@@ -77,7 +83,15 @@ class MoneyOutSheet extends StatefulWidget {
     this.date,
     this.target,
     this.amount,
+    this.note,
+    this.category,
+    this.wallet,
   });
+
+  /// A bank alert's Edit: what the alert said, shown under More details.
+  final String? note;
+  final String? category;
+  final String? wallet;
 
   final DuitfulState state;
   final DateTime now;
@@ -117,6 +131,11 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
         ? widget.target!
         : targets.first.value;
     if (widget.amount != null) _amount.text = widget.amount!;
+    if (widget.note != null) _note.text = widget.note!;
+    if (widget.category != null) _category.text = widget.category!;
+    if (widget.wallet case final w? when w.isNotEmpty) _wallet = w;
+    // Pre-filled details open, so they're checked before saving.
+    if (widget.note != null || widget.category != null) _more = true;
     _category.addListener(_suggestPool);
   }
 

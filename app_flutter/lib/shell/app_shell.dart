@@ -8,6 +8,13 @@ import '../split/split_links.dart';
 import '../split/rs_home_card.dart';
 
 import '../scan/receipt_scan.dart' show startReceiptScan;
+import '../capture/capture_channel.dart';
+import '../capture/capture_drain.dart';
+import '../capture/capture_intro_card.dart';
+import '../capture/pending_card.dart';
+
+import 'dart:async';
+
 import '../haptics.dart';
 
 import '../add/income_sheet.dart';
@@ -106,6 +113,19 @@ class _AppShellState extends State<AppShell> {
 
   final _savingsKey = GlobalKey<SavingsScreenState>();
 
+  /// Bank alerts and quick-add (Android): drained on open, on resume and
+  /// on each nudge from the listener.
+  late final CaptureDrainer _capture = CaptureDrainer(
+    state: widget.state,
+    now: () => _now,
+    onChanged: _changed,
+  );
+  StreamSubscription<Object?>? _nudges;
+  AppLifecycleListener? _life;
+
+  /// Notification access: null while not known.
+  bool? _captureAccess;
+
   @override
   void initState() {
     super.initState();
@@ -114,6 +134,7 @@ class _AppShellState extends State<AppShell> {
     // Split links wait for the open vault, then come here.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) SplitLinks.instance.attach(_onLink);
+      if (mounted) _captureStart();
     });
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
@@ -133,8 +154,36 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  void _captureStart() {
+    if (!captureKit.available) return;
+    _nudges = captureKit.nudges.listen((n) {
+      if (!mounted) return;
+      if (n.queued) {
+        _capture.drain();
+      } else {
+        // The store failed: the event carries the alert itself.
+        _capture.handle([n.data]);
+      }
+    });
+    _life = AppLifecycleListener(onResume: _captureCatchUp);
+    captureKit.setStrings(nativeQuickAddStrings());
+    _captureCatchUp();
+  }
+
+  Future<void> _captureCatchUp() async {
+    if (!mounted) return;
+    await _capture.drainQuickAdd();
+    await _capture.drain();
+    final access = await captureKit.isEnabled();
+    if (!mounted) return;
+    _capture.syncCount(force: true);
+    if (access != _captureAccess) setState(() => _captureAccess = access);
+  }
+
   @override
   void dispose() {
+    _nudges?.cancel();
+    _life?.dispose();
     SplitLinks.instance.detach(_onLink);
     super.dispose();
   }
@@ -156,6 +205,7 @@ class _AppShellState extends State<AppShell> {
     final recur = renderUpkeep(widget.state, _now);
     widget.onChanged?.call();
     setState(() {});
+    _capture.syncCount();
     final toast = recur.toast;
     if (toast != null) _say(toast);
     final raw = widget.state.raw;
@@ -686,6 +736,14 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  bool get _loggedSpend {
+    final list = widget.state.raw['dailyExpenses'];
+    return list is List &&
+        list.any(
+          (e) => e is Map && e['kind'] != 'debt' && e['kind'] != 'saving',
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = _now;
@@ -700,6 +758,13 @@ class _AppShellState extends State<AppShell> {
             now: now,
             onAllEntries: _openAllEntries,
             onMenu: _openMenu,
+            pending: PendingCard(
+              state: widget.state,
+              now: now,
+              onChanged: _changed,
+              say: _say,
+              onMoneyOut: _onMoneyOut,
+            ),
             notices: [
               RsHomeCard(
                 state: widget.state,
@@ -725,6 +790,15 @@ class _AppShellState extends State<AppShell> {
                     widget.vault?.reminders != null &&
                     reminderAskDue(widget.state, now),
               ),
+              if (widget.vault?.store case final store?)
+                CaptureIntroCard(
+                  store: store,
+                  access: _captureAccess,
+                  loggedSpend: _loggedSpend,
+                  waiting:
+                      widget.vault?.reminders != null &&
+                      reminderAskDue(widget.state, now),
+                ),
             ],
           ),
           MonthlyScreen(
