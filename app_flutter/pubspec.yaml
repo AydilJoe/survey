@@ -56,6 +56,7 @@ dependencies:
   in_app_purchase_android: ^0.5.5
   qr_flutter: ^4.1.0
   app_links: ^7.2.2
+  pdfrx: ^3.7.0
 
 dev_dependencies:
   flutter_test:
