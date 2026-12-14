@@ -37,6 +37,7 @@ class PendingCard extends StatefulWidget {
     required this.now,
     required this.onChanged,
     required this.say,
+    this.sayHop,
     required this.onMoneyOut,
     this.shareAllowed,
   });
@@ -45,6 +46,9 @@ class PendingCard extends StatefulWidget {
   final DateTime now;
   final VoidCallback onChanged;
   final void Function(String text, {SnackBarAction? action}) say;
+
+  /// A booked card's toast with Kira's hop (else [say]).
+  final void Function(String text)? sayHop;
 
   /// Edit saved through the Money out sheet: the shell's own follow-up.
   final void Function(MoneyOutOutcome out) onMoneyOut;
@@ -98,11 +102,22 @@ class _PendingCardState extends State<PendingCard> {
     return s.isNotEmpty ? s : jsString(half['pkg']);
   }
 
-  void _done(VoidCallback change, String? toast, {bool hop = true}) {
+  void _done(
+    VoidCallback change,
+    String? toast, {
+    bool hop = true,
+    bool kira = false,
+  }) {
     change();
     if (hop) Haptics.light();
     widget.onChanged();
-    if (toast != null) widget.say(toast);
+    if (toast == null) return;
+    final sayHop = widget.sayHop;
+    if (kira && sayHop != null) {
+      sayHop(toast);
+    } else {
+      widget.say(toast);
+    }
   }
 
   void _accept(Json p) {
@@ -110,6 +125,7 @@ class _PendingCardState extends State<PendingCard> {
     _done(
       () => _book.acceptSpend(id),
       '${tr('Spending added')} · ${_money(p['amount'])}',
+      kira: true,
     );
   }
 
@@ -118,6 +134,7 @@ class _PendingCardState extends State<PendingCard> {
     _done(
       () => _book.acceptIncome(id),
       tr('{a} added to income', {'a': _money(p['amount'])}),
+      kira: true,
     );
   }
 

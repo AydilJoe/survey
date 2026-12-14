@@ -14,6 +14,7 @@ import '../data/wallets.dart' show kBrands;
 import '../haptics.dart';
 import '../i18n.dart';
 import '../kira/kira.dart';
+import '../kira/kira_moments.dart';
 import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -1582,12 +1583,15 @@ class _SetupScreenState extends State<SetupScreen> {
       children: [
         Row(
           children: [
-            Kira(
-              key: Key(p.party ? 'setup-kira-party' : 'setup-kira-proud'),
-              mood: p.party ? 'party' : 'proud',
-              width: 56,
-              moment: true,
-            ),
+            if (p.party)
+              const KiraCelebrate(key: Key('setup-kira-party'), width: 56)
+            else
+              const Kira(
+                key: Key('setup-kira-proud'),
+                mood: 'proud',
+                width: 56,
+                moment: true,
+              ),
             const SizedBox(width: 12),
             Semantics(
               header: true,

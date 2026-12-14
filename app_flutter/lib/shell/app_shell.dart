@@ -31,6 +31,7 @@ import 'dart:async';
 
 import '../haptics.dart';
 import '../kira/kira_greet.dart' show KiraGreetCard;
+import '../kira/kira_moments.dart';
 import '../kira/kira_seasons.dart' show kiraSeasonFor, kiraIso;
 import '../data/streak.dart';
 import '../home/streak_sheet.dart' show showStreakSheet;
@@ -242,16 +243,21 @@ class _AppShellState extends State<AppShell> {
     if (reached != null) {
       // After the save's own toast, as the web's comes 400ms later.
       Future.delayed(const Duration(milliseconds: 400), () {
-        if (mounted) _say(reached);
+        if (mounted) _say(reached, hop: KiraHop.party);
       });
     }
   }
 
-  void _say(String text, {SnackBarAction? action}) {
+  void _say(String text, {SnackBarAction? action, KiraHop? hop}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text), action: action));
+      ..showSnackBar(
+        SnackBar(content: kiraHopContent(context, text, hop), action: action),
+      );
   }
+
+  /// A save's toast with Kira's hop (kiraHop after a logged entry).
+  void _sayHop(String text) => _say(text, hop: KiraHop.proud);
 
   Future<void> _openMoneyOut(MoneyOutType type, {String? amount}) async {
     final out = await showMoneyOutSheet(
@@ -308,7 +314,7 @@ class _AppShellState extends State<AppShell> {
         _lastDate = out.date;
         Haptics.light();
         _changed();
-        _say(out.saved.toast);
+        _sayHop(out.saved.toast);
       case MoneyOutSplit():
         _openSplit(out);
       case MoneyOutGoAdd():
@@ -483,7 +489,7 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || saved == null) return;
     Haptics.light();
     _changed();
-    _say(saved.toast);
+    _sayHop(saved.toast);
   }
 
   /// A tap on the bubble: a light tick, then the four bubbles fan out.
@@ -592,6 +598,7 @@ class _AppShellState extends State<AppShell> {
       }
       _say(
         voiceSavedText(booked),
+        hop: KiraHop.proud,
         action: SnackBarAction(
           label: tr('Undo'),
           onPressed: () {
@@ -671,7 +678,7 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || added == null) return;
     Haptics.light();
     _changed();
-    _say(added.saved.toast);
+    _sayHop(added.saved.toast);
   }
 
   /// ☰ on the header.
@@ -1020,7 +1027,7 @@ class _AppShellState extends State<AppShell> {
                     onMenu: _openMenu,
                     greeting: greet,
                     // One Kira on Home: the bubble's or the greeting's, else Today's.
-                    todayKira: !bubbleKira && greet == null,
+                    todayKira: !bubbleKira && greet == null && !glance.kiraOver,
                     streak: computeStreak(widget.state.raw, streakIso(now)),
                     onStreak: _openStreak,
                     onNoSpend: _noSpendToday,
@@ -1047,6 +1054,7 @@ class _AppShellState extends State<AppShell> {
                       now: now,
                       onChanged: _changed,
                       say: _say,
+                      sayHop: _sayHop,
                       onMoneyOut: _onMoneyOut,
                     ),
                     notices: [

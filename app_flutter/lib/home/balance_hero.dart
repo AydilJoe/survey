@@ -7,6 +7,7 @@ import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/glyphs.dart';
 import '../i18n.dart';
+import '../kira/kira_moments.dart';
 
 /// The first thing on Home (`#home-hero`): the month, the balance (green
 /// when positive, red when negative), the spend bar, the per-day figure and
@@ -161,6 +162,13 @@ class BalanceHero extends StatelessWidget {
                       child: _TargetLine(glance: g),
                     ),
                 ],
+                // Over for the month: one kind line under the target line,
+                // never on the figures (#hero-kira-note).
+                if (g.kiraOver)
+                  KiraNote(
+                    key: const Key('hero-kira-note'),
+                    text: tr('A bit over this month. It happens.'),
+                  ),
                 _DebtGlance(glance: g),
               ],
             ),

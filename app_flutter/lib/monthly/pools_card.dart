@@ -16,6 +16,7 @@ import 'pool_sheet.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
 import '../i18n.dart';
+import '../kira/kira_moments.dart';
 
 class PoolsCard extends StatelessWidget {
   const PoolsCard({
@@ -149,14 +150,7 @@ class PoolsCard extends StatelessWidget {
               onDelete: () => _delete(r.id),
             ),
           if (card.over)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                kPoolOverNote,
-                key: const Key('pool-over-note'),
-                style: DuitfulType.label(c, size: 13, color: c.ink2),
-              ),
-            ),
+            KiraNote(key: const Key('pool-over-note'), text: kPoolOverNote),
           if (card.templates) ...[
             const SizedBox(height: 6),
             Text(tr('Start with:'), style: DuitfulType.label(c, size: 12.5)),

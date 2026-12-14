@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../haptics.dart';
+import '../kira/kira_moments.dart';
 
 import '../widgets/tab_bits.dart';
 import '../widgets/glyphs.dart';
@@ -33,22 +34,31 @@ class PaidOffSheet extends StatelessWidget {
       titleColor: c.gain,
       closeKey: const Key('paid-off-close'),
       children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: DuitfulColors.tint(c.gain, 0.14),
-            ),
-            child: uiIcon(
-              c,
-              Glyph.check,
-              Icons.check_rounded,
-              size: 38,
-              color: c.gain,
-            ),
+        // Party Kira and the confetti beside the seal (#debt-paid-kira).
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const KiraCelebrate(key: Key('paid-off-kira'), width: 46),
+              const SizedBox(width: 12),
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: DuitfulColors.tint(c.gain, 0.14),
+                ),
+                child: uiIcon(
+                  c,
+                  Glyph.check,
+                  Icons.check_rounded,
+                  size: 38,
+                  color: c.gain,
+                ),
+              ),
+            ],
           ),
         ),
         Text(

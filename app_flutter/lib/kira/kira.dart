@@ -339,7 +339,19 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 900),
   );
+  // A tap on Kira: squish and spring back (kiraTap, ~0.5s).
+  late final _tap = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  );
   bool _started = false;
+
+  void _onTap(PointerDownEvent _) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    if (widget.mood == 'counting' || widget.mood == 'listening') return;
+    if (_tap.isAnimating) return;
+    _tap.forward(from: 0);
+  }
 
   @override
   void didChangeDependencies() {
@@ -369,6 +381,7 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
   void dispose() {
     _loop.dispose();
     _once.dispose();
+    _tap.dispose();
     super.dispose();
   }
 
@@ -392,7 +405,7 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
     final mood = widget.mood;
     return ExcludeSemantics(
       child: AnimatedBuilder(
-        animation: Listenable.merge([_loop, _once]),
+        animation: Listenable.merge([_loop, _once, _tap]),
         builder: (context, child) {
           final t = _loop.value * 2 * math.pi;
           final o = _once.isAnimating ? _once.value : 1.0;
@@ -414,23 +427,47 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
                 scale = 1 + 0.06 * k;
             }
           }
+          // kira-squish: wide and short, then tall, then rest.
+          var sx = 1.0, sy = 1.0;
+          if (_tap.isAnimating) {
+            final v = _tap.value;
+            if (v < 0.22) {
+              final k = v / 0.22;
+              sx = 1 + 0.12 * k;
+              sy = 1 - 0.16 * k;
+            } else if (v < 0.48) {
+              final k = (v - 0.22) / 0.26;
+              sx = 1.12 - 0.18 * k;
+              sy = 0.84 + 0.26 * k;
+              dy -= 3 * k;
+            } else {
+              final k = Curves.easeOut.transform((v - 0.48) / 0.52);
+              sx = 0.94 + 0.06 * k;
+              sy = 1.1 - 0.1 * k;
+              dy -= 3 * (1 - k);
+            }
+          }
           return Transform.translate(
             offset: Offset(0, dy),
             child: Transform.rotate(
               angle: rot,
               alignment: Alignment.bottomCenter,
-              child: Transform.scale(
-                scale: scale,
+              child: Transform(
                 alignment: Alignment.bottomCenter,
+                transform: Matrix4.diagonal3Values(scale * sx, scale * sy, 1),
                 child: child,
               ),
             ),
           );
         },
-        child: SizedBox(
-          width: widget.width,
-          height: widget.width * ratio,
-          child: SvgPicture.string(svg, key: ValueKey(svg.hashCode)),
+        // A Listener, not a tap: the button Kira sits on keeps its tap.
+        child: Listener(
+          onPointerDown: _onTap,
+          child: SizedBox(
+            width: widget.width,
+            height: widget.width * ratio,
+            child: SvgPicture.string(svg, key: ValueKey(svg.hashCode)),
+          ),
         ),
       ),
     );

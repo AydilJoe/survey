@@ -115,6 +115,9 @@ class HomeGlance {
   bool get hasIncome => hero.income > 0;
   bool get over => hasIncome && hero.totalOut > hero.income;
 
+  /// Worried Kira's note on the hero: income this month, balance below zero.
+  bool get kiraOver => hasIncome && balanceSen < 0;
+
   int get todaySen =>
       toSen(todayEntries.fold<double>(0, (s, e) => s + e.amount));
   List<TodayRow> get todayShown => todayEntries.take(todayCardMax).toList();
