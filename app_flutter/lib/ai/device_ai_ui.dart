@@ -538,7 +538,7 @@ class AiIntroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr("Your phone's AI is ready"),
+                      tr('Your phone’s AI is ready'),
                       style: DuitfulType.title(c),
                     ),
                     const SizedBox(height: 4),
