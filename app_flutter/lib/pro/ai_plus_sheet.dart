@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../add/sheet_parts.dart' show SheetFrame, SwitchRow, showDuitfulSheet;
 import '../data/tier.dart';
 import '../i18n.dart';
+import '../data/js.dart' show jsTruthy;
+import '../kira/kira_thanks.dart';
+import 'pro_store.dart' show BuyResult;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -51,12 +54,27 @@ class _AiPlusSheetState extends State<AiPlusSheet> {
       _busy = true;
       _error = null;
     });
-    final r = await _a.buy(plan);
+    final wait = KiraWait.show(context);
+    final BuyResult r;
+    try {
+      r = await _a.buy(plan);
+    } finally {
+      wait.close();
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     if (r.ok) {
-      Navigator.of(context).pop();
-      _say(context, tr('Kira AI+ is on. Thanks for subscribing!'));
+      final nav = Navigator.of(context);
+      final root = nav.context;
+      nav.pop();
+      // Paying didn't switch AI+ on: the thanks card asks (web 1.80.0).
+      final offer = !jsTruthy(_a.vault.state.raw['aiPlusEnabled']);
+      if (!root.mounted) return;
+      await showKiraThanks(
+        root,
+        offerTurnOn: offer,
+        turnOn: () => _a.setCloud(true),
+      );
     } else if (!r.cancelled) {
       setState(() => _error = r.message);
     }

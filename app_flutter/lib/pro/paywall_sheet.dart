@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart' show SheetFrame, fieldBox, showDuitfulSheet;
 import '../i18n.dart';
+import '../kira/kira_thanks.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -74,7 +75,13 @@ class _PaywallSheetState extends State<PaywallSheet> {
       _busy = true;
       _status = null;
     });
-    final r = await _p.buy(promo: _promo);
+    final wait = KiraWait.show(context);
+    final BuyResult r;
+    try {
+      r = await _p.buy(promo: _promo);
+    } finally {
+      wait.close();
+    }
     if (!mounted) return;
     setState(() => _busy = false);
     if (r.ok) {
@@ -384,14 +391,9 @@ class _LicenseSheetState extends State<_LicenseSheet> {
   }
 }
 
-/// openProWelcome: once, after a genuinely new purchase or licence.
-Future<void> showProWelcome(BuildContext context) => duitfulConfirm(
-  context,
-  tr('Pro unlocked. Thanks for supporting the app!'),
-  title: tr("You're Pro now"),
-  ok: tr('Got it'),
-  cancel: tr('Close'),
-);
+/// openProWelcome: once, after a genuinely new purchase or licence —
+/// Kira dances and bows (ensureProCelebrateBlock).
+Future<void> showProWelcome(BuildContext context) => showProCelebrate(context);
 
 /// The Restore answer when the store had nothing (per store's account).
 String noPurchaseText({required bool ios}) => ios
