@@ -5,9 +5,12 @@
 import 'receipt_device_ai.dart' show receiptDeviceCheck;
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../add/sheet_parts.dart' show showDuitfulSheet;
+import '../add/sheet_parts.dart' show SheetFrame, showDuitfulSheet;
+import '../widgets/buttons.dart';
 import '../data/receipt_vault.dart';
 import '../data/state.dart';
 import '../tax/receipt_files.dart' show taxKeepScanReceipt;
@@ -32,8 +35,15 @@ AiPlusApi? Function() receiptAiApi = () => aiHub?.api;
 /// The library picker the app uses; tests put a fake here.
 PhotoPicker photoPicker = pickReceiptPhoto;
 
-/// A receipt photo from the phone's library.
+/// A receipt photo from the phone's library: the Photos picker on a phone,
+/// the file chooser elsewhere.
 Future<String?> pickReceiptPhoto() async {
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android)) {
+    final x = await ImagePicker().pickImage(source: ImageSource.gallery);
+    return x?.path;
+  }
   final f = await openFile(
     acceptedTypeGroups: const [
       XTypeGroup(
@@ -45,6 +55,43 @@ Future<String?> pickReceiptPhoto() async {
     ],
   );
   return f?.path;
+}
+
+/// Where a receipt comes from on iPhone: Apple's document camera has no
+/// "choose a photo" of its own (Android's scanner does, so it opens directly).
+enum ScanSource { camera, photo }
+
+/// Asks the source on iPhone; elsewhere the scanner straight away.
+/// Tests can swap it.
+Future<ScanSource?> Function(BuildContext context) askScanSource =
+    _askScanSource;
+
+Future<ScanSource?> _askScanSource(BuildContext context) async {
+  if (defaultTargetPlatform != TargetPlatform.iOS) return ScanSource.camera;
+  return showDuitfulSheet<ScanSource>(
+    context,
+    (ctx) => SheetFrame(
+      key: const Key('scan-source'),
+      title: tr('Scan receipt'),
+      closeKey: const Key('scan-source-close'),
+      children: [
+        DuitfulButton(
+          key: const Key('scan-source-camera'),
+          label: tr('Scan with camera'),
+          big: true,
+          onPressed: () => Navigator.of(ctx).pop(ScanSource.camera),
+        ),
+        const SizedBox(height: 10),
+        DuitfulButton(
+          key: const Key('scan-source-photo'),
+          label: tr('Choose photo'),
+          look: ButtonLook.ghost,
+          big: true,
+          onPressed: () => Navigator.of(ctx).pop(ScanSource.photo),
+        ),
+      ],
+    ),
+  );
 }
 
 void _say(BuildContext context, String text) {
@@ -137,6 +184,19 @@ Future<ScanSheetResult?> _scan(
     // A photo shared to Duitful is read first; a retake uses the scanner.
     String? path = given;
     given = null;
+    if (path == null) {
+      if (!context.mounted) return null;
+      final source = await askScanSource(context);
+      if (source == null || !context.mounted) return null;
+      if (source == ScanSource.photo) {
+        try {
+          path = await pick();
+        } catch (_) {
+          path = null;
+        }
+        if (path == null) return null;
+      }
+    }
     if (path == null) {
       switch (await kit.scanDocument(pages: 1)) {
         case ScanPages(:final paths):

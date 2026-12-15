@@ -6,6 +6,7 @@ import 'package:duitful/main.dart';
 import 'package:duitful/scan/phone_kit.dart';
 import 'package:duitful/scan/receipt_scan.dart';
 import 'package:duitful/scan/scan_data.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,16 +28,22 @@ class FakeKit implements PhoneKit {
       scan ?? const ScanPages(['/nowhere/page.jpg']);
 }
 
-const receipt = 'KEDAI MAKAN SERI\nDate: 05/11/2026\nNasi lemak 12.00\n'
+const receipt =
+    'KEDAI MAKAN SERI\nDate: 05/11/2026\nNasi lemak 12.00\n'
     'Teh tarik 2.50\nSubtotal 14.50\nTOTAL 14.50\nCASH 20.00\nCHANGE 5.50';
 
-Future<DuitfulState> pumpApp(WidgetTester tester, {void Function(Json)? edit}) async {
+Future<DuitfulState> pumpApp(
+  WidgetTester tester, {
+  void Function(Json)? edit,
+}) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = const Size(360 * 3, 780 * 3);
   addTearDown(tester.view.reset);
   final st = sampleState(now);
   edit?.call(st.raw);
-  await tester.pumpWidget(DuitfulApp(vault: VaultController.unlocked(st), now: now));
+  await tester.pumpWidget(
+    DuitfulApp(vault: VaultController.unlocked(st), now: now),
+  );
   await tester.pumpAndSettle();
   return st;
 }
@@ -62,11 +69,16 @@ void main() {
     final before = (st.raw['dailyExpenses'] as List).length;
     await tapScan(tester);
     expect(find.byKey(const Key('scan-dialog')), findsOneWidget);
-    final amount = tester.widget<TextField>(find.byKey(const Key('scan-amount')));
+    final amount = tester.widget<TextField>(
+      find.byKey(const Key('scan-amount')),
+    );
     expect(amount.controller!.text, '14.50');
     expect(find.textContaining('Matches Total & cash'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byKey(const Key('scan-vendor'))).controller!.text,
+      tester
+          .widget<TextField>(find.byKey(const Key('scan-vendor')))
+          .controller!
+          .text,
       'Kedai Makan Seri',
     );
     expect(find.text('4 of 5 free scans left this month'), findsOneWidget);
@@ -83,6 +95,43 @@ void main() {
     expect(find.textContaining('Spending added'), findsOneWidget);
   });
 
+  testWidgets('iPhone: scan with the camera or choose a photo', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    var picked = 0;
+    photoPicker = () async {
+      picked++;
+      return '/nowhere/photo.jpg';
+    };
+    await pumpApp(tester);
+    await tapScan(tester);
+    expect(find.byKey(const Key('scan-source')), findsOneWidget);
+    expect(find.text('Scan with camera'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('scan-source-photo')));
+    await tester.pumpAndSettle();
+    expect(picked, 1);
+    expect(kit.reads, 1);
+    expect(find.byKey(const Key('scan-dialog')), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('iPhone: closing the choice scans nothing', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final st = await pumpApp(tester);
+    await tapScan(tester);
+    await tester.tap(find.byKey(const Key('scan-source-close')));
+    await tester.pumpAndSettle();
+    expect(kit.reads, 0);
+    expect(st.raw['ocrUsage'], isNot(containsPair('scans', 1)));
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('Android: the scanner opens straight away', (tester) async {
+    await pumpApp(tester);
+    await tapScan(tester);
+    expect(find.byKey(const Key('scan-source')), findsNothing);
+    expect(kit.reads, 1);
+  });
+
   testWidgets('nothing readable: the scan is given back', (tester) async {
     kit.text = '';
     final st = await pumpApp(tester);
@@ -93,19 +142,26 @@ void main() {
   });
 
   testWidgets('the sixth free scan opens the paywall instead', (tester) async {
-    await pumpApp(tester, edit: (raw) {
-      raw['ocrUsage'] = {'month': '2026-11', 'scans': kFreeOcrMonthly};
-    });
+    await pumpApp(
+      tester,
+      edit: (raw) {
+        raw['ocrUsage'] = {'month': '2026-11', 'scans': kFreeOcrMonthly};
+      },
+    );
     await tapScan(tester);
     expect(kit.reads, 0);
     expect(find.byKey(const Key('scan-dialog')), findsNothing);
   });
 
-  testWidgets('a total the receipt does not back is picked, not filled', (tester) async {
+  testWidgets('a total the receipt does not back is picked, not filled', (
+    tester,
+  ) async {
     kit.text = 'KEDAI\nRoti 3.00\nSubtotal 3.00\nTOTAL 4.00\nVISA 5.00';
     await pumpApp(tester);
     await tapScan(tester);
-    final amount = tester.widget<TextField>(find.byKey(const Key('scan-amount')));
+    final amount = tester.widget<TextField>(
+      find.byKey(const Key('scan-amount')),
+    );
     expect(amount.controller!.text, '');
     await tester.tap(find.byKey(const Key('scan-use-4.00')));
     await tester.pump();
