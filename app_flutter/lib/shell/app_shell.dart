@@ -1,5 +1,7 @@
 import 'dart:io' show Platform;
 
+import '../ai/device_ai.dart' show refreshAiStatus;
+import '../ai/device_ai_ui.dart' show AiBadge, AiIntroCard;
 import '../home/home_cards.dart';
 import '../onboarding/setup_core.dart';
 import '../onboarding/setup_finish_card.dart';
@@ -76,7 +78,7 @@ import '../tax/tax_home_card.dart';
 import '../tax/tax_page.dart';
 import '../tax/tax_view.dart' show taxEnable, taxRegionOf, taxRulesFor;
 import '../tax/ea_sheet.dart' show openEaSheet;
-import '../tax/tax_ai.dart' show taxAiCloudOn;
+import '../tax/tax_ai.dart' show taxAiAnyOn;
 import '../tax/tax_checks.dart';
 import '../tax/tax_sheets.dart' show showTaxReviewSheet;
 import '../reports/reports_page.dart';
@@ -166,6 +168,7 @@ class _AppShellState extends State<AppShell> {
     },
   );
   AppLifecycleListener? _relayLife;
+  AppLifecycleListener? _aiLife;
 
   /// Leaving the app is when the background check takes over.
   void _relaySync() {
@@ -202,7 +205,9 @@ class _AppShellState extends State<AppShell> {
       if (mounted) _welcome2Maybe();
       if (mounted) _sharedStart();
       if (mounted) _relaySync();
+      if (mounted) refreshAiStatus();
     });
+    _aiLife = AppLifecycleListener(onResume: refreshAiStatus);
     _relayLife = AppLifecycleListener(onHide: _relaySync);
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
@@ -261,6 +266,7 @@ class _AppShellState extends State<AppShell> {
     SplitLinks.instance.detach(_onLink);
     sharedInSource.onShared = null;
     _relayLife?.dispose();
+    _aiLife?.dispose();
     // Locked: the widget keeps only the month ring.
     final v = widget.vault;
     if (v != null) {
@@ -534,7 +540,7 @@ class _AppShellState extends State<AppShell> {
       st,
       _now,
       vaultCurrency: widget.state.currency,
-      aiOn: taxAiCloudOn(rules, st, _now),
+      aiOn: taxAiAnyOn(rules, st, _now),
     );
     if (check == null) return;
     widget.onChanged?.call();
@@ -549,7 +555,7 @@ class _AppShellState extends State<AppShell> {
         items: check.items,
         source: check.source,
         year: check.year,
-        aiOn: taxAiCloudOn(rules, st, _now),
+        aiOn: taxAiAnyOn(rules, st, _now),
         onChanged: () => widget.onChanged?.call(),
         receipts: widget.vault?.receipts,
       );
@@ -1542,6 +1548,10 @@ class _AppShellState extends State<AppShell> {
                     ),
                     onEditHome: _editHome,
                     onHoldCard: (_) => _editHome(),
+                    badge: AiBadge(
+                      st: widget.state.raw,
+                      onSettings: _openSettings,
+                    ),
                     pending: PendingCard(
                       state: widget.state,
                       now: now,
@@ -1596,6 +1606,11 @@ class _AppShellState extends State<AppShell> {
                               widget.vault?.reminders != null &&
                               reminderAskDue(widget.state, now),
                         ),
+                      AiIntroCard(
+                        st: widget.state.raw,
+                        today: dayIso(now),
+                        save: _changed,
+                      ),
                     ],
                   ),
                   MonthlyScreen(

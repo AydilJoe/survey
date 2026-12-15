@@ -4,6 +4,7 @@
 /// bank alerts join as their own parts arrive.
 library;
 
+import '../ai/device_ai_ui.dart' show AiSettingsCard;
 import '../data/streak.dart' show computeStreak, streakIso, streakSet;
 
 import 'dart:io';
@@ -334,6 +335,13 @@ class _SettingsPageState extends State<SettingsPage> {
           title: tr('Settings'),
           children: [
             if (proHub case final pro?) ProCard(pro: pro, now: widget.now),
+            AiSettingsCard(
+              st: _v.state.raw,
+              save: () async {
+                await _v.save();
+                widget.onChanged?.call();
+              },
+            ),
             if (aiHub case final ai?) AiPlusCard(ai: ai, now: widget.now),
             LedgerCard(
               key: const Key('settings-security'),

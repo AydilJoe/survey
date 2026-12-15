@@ -114,7 +114,7 @@ class _TaxPageState extends State<TaxPage> {
   int get _year => taxYearOf(_rules, _st, widget.now);
 
   /// Kept AI matches count: the phone's AI, or Kira AI+ on Malaysian rules.
-  bool get _aiOn => widget.aiOn || taxAiCloudOn(_rules, _st, widget.now);
+  bool get _aiOn => widget.aiOn || taxAiAnyOn(_rules, _st, widget.now);
 
   /// Spends asked this visit (answer or not), so none is asked twice.
   final Set<Object?> _aiTried = {};
@@ -122,10 +122,20 @@ class _TaxPageState extends State<TaxPage> {
   /// Kira AI+ looks at spends the keywords miss; [tap] ("Review my year") may
   /// show the first-send preview, otherwise only once it was agreed to.
   Future<int> _aiFind({bool tap = false}) async {
-    if (!jsTruthy(taxStateOf(_st)['enabled']) ||
-        !taxAiCloudOn(_rules, _st, widget.now)) {
-      return 0;
+    if (!jsTruthy(taxStateOf(_st)['enabled'])) return 0;
+    // The phone's own AI where there is one, else Kira AI+.
+    if (taxAiDeviceOn(_rules, _st)) {
+      return taxAiDeviceRun(
+        _st,
+        _rules,
+        widget.now,
+        save: widget.onChanged,
+        year: _year,
+        tried: _aiTried,
+        overlay: tap,
+      );
     }
+    if (!taxAiCloudOn(_rules, _st, widget.now)) return 0;
     final shown = tap && aiKindPreviewed(_st, 'tax-match');
     final close = shown
         ? aiReadingDialog(

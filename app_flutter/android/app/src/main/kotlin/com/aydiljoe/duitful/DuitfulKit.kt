@@ -16,6 +16,9 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import android.os.Build
+import com.aydiljoe.duitful.plugins.DuitfulAi
+import com.aydiljoe.duitful.plugins.DuitfulEntities
 import com.aydiljoe.duitful.plugins.DuitfulRelayWatch
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -38,6 +41,13 @@ import org.json.JSONObject
  *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
  *    listen; refused → error DENIED.
  *  - `playSound {wav}`: one short bubble / save tone (DuitfulSound.kt).
+ *  - `aiStatus` → `{available, reason}`; `aiReadReceipt {text}`,
+ *    `aiReadAlert {text, categories}`, `aiReadVoice {text, categories}`,
+ *    `aiWriteRecap {facts}` → `{json}`: Gemini Nano through ML Kit's Prompt
+ *    API (DuitfulAi.java), on the phone, Android 8+. The app checks every
+ *    answer against its own text; the model never sets an amount.
+ *  - `extractEntities {text}` → `{money, dates}`: ML Kit Entity Extraction
+ *    (DuitfulEntities.java), its English model downloaded once.
  *  - `relayWatch {boxes, seen, on, strings}`: the background "I've paid"
  *    check (DuitfulRelayWatch.java, WorkManager every ~15 minutes).
  */
@@ -81,11 +91,66 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     DuitfulSound.play(call.argument<ByteArray>("wav"))
                     result.success(null)
                 }
+                "aiStatus" -> if (Build.VERSION.SDK_INT < 26) {
+                    result.success(mapOf("available" to false, "reason" to "unsupported"))
+                } else {
+                    guard(result) { DuitfulAi.status(activity, result) }
+                }
+                "aiReadReceipt", "aiReadAlert", "aiReadVoice", "aiWriteRecap" -> aiRead(
+                    call.method,
+                    call.argument<String>(if (call.method == "aiWriteRecap") "facts" else "text") ?: "",
+                    call.argument<List<*>>("categories"),
+                    result,
+                )
+                "extractEntities" -> {
+                    val text = call.argument<String>("text") ?: ""
+                    if (Build.VERSION.SDK_INT < 26) {
+                        result.error("UNSUPPORTED", "Needs Android 8 or newer", null)
+                    } else if (text.isBlank()) {
+                        result.success(mapOf("money" to emptyList<Any>(), "dates" to emptyList<Any>()))
+                    } else {
+                        guard(result) { DuitfulEntities.extract(text, result) }
+                    }
+                }
                 "syncWidget" -> {
                     syncWidget(call.arguments as? Map<*, *>)
                     result.success(true)
                 }
                 else -> result.notImplemented()
+            }
+        }
+    }
+
+    /** A throw from ML Kit (a phone without it) is an error, never a crash. */
+    private fun guard(result: MethodChannel.Result, run: () -> Unit) {
+        try {
+            run()
+        } catch (t: Throwable) {
+            result.error("UNAVAILABLE", "Unavailable", null)
+        }
+    }
+
+    /** One Gemini Nano call (DuitfulKitPlugin.java's aiRead* methods). */
+    private fun aiRead(method: String, text: String, cats: List<*>?, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < 26) {
+            result.error("UNSUPPORTED", "Needs Android 8 or newer", null)
+            return
+        }
+        if (text.isBlank()) {
+            result.error("EMPTY", "No text", null)
+            return
+        }
+        val max = if (method == "aiReadVoice") 40 else 20
+        val categories = (cats ?: emptyList<Any>())
+            .mapNotNull { (it as? String)?.takeIf { c -> c.isNotEmpty() } }
+            .take(max)
+            .joinToString(", ")
+        guard(result) {
+            when (method) {
+                "aiReadReceipt" -> DuitfulAi.readReceipt(activity, text, result)
+                "aiReadAlert" -> DuitfulAi.readAlert(activity, text, categories, result)
+                "aiReadVoice" -> DuitfulAi.readVoice(activity, text, categories, result)
+                else -> DuitfulAi.writeRecap(activity, text, result)
             }
         }
     }

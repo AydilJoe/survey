@@ -254,6 +254,9 @@ class StmtItem {
   /// Filled by the phone's AI.
   bool ai = false;
 
+  /// The phone's AI was asked about this row already.
+  bool aiAsked = false;
+
   /// Read or named by Kira AI+ (statement-read / payee-clean).
   bool aiPlus = false;
 

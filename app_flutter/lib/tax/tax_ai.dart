@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../ai/device_ai.dart';
 import '../data/js.dart';
 import '../data/state.dart' show DuitfulState;
 import '../pro/ai_cloud.dart' show aiInList, aiKindPreviewed;
@@ -185,5 +186,99 @@ Future<int> taxAiCloudRun(
     changed = true;
   }
   if (changed) save();
+  return found;
+}
+
+/// The phone's own AI may match (taxAiDeviceOn): Malaysian rules, Android
+/// (iPhone's model has no alert reader), switched on and ready.
+bool taxAiDeviceOn(TaxRules rules, Json st) =>
+    rules.isMy && aiHasAlertReader && aiAllowed(st) && aiStatus.value == 'on';
+
+/// Either finder may run: the phone's own AI or Kira AI+.
+bool taxAiAnyOn(TaxRules rules, Json st, DateTime now) =>
+    taxAiDeviceOn(rules, st) || taxAiCloudOn(rules, st, now);
+
+/// taxAiMatchRun on the phone: one spend at a time with that year's relief
+/// names as the only choices, no amounts. More than one spend is a batch
+/// (the badge fills; "Review my year" shows the sheet). A spend with no
+/// answer is not cached, so it may be asked again another day.
+Future<int> taxAiDeviceRun(
+  Json st,
+  TaxRules rules,
+  DateTime now, {
+  required VoidCallback save,
+  int? year,
+  Set<Object?>? tried,
+  bool overlay = false,
+}) async {
+  if (!taxAiDeviceOn(rules, st)) return 0;
+  final asked = tried ?? <Object?>{};
+  final list = taxAiCandidates(rules, st, now, year: year, tried: asked);
+  if (list.isEmpty) return 0;
+  final kit = await aiReadyKit(st);
+  if (kit == null) return 0;
+  final years = {...taxOpenYears(rules, now), ?year};
+  final t = taxStateOf(st);
+  final m = t['aiMatch'] is Map
+      ? Map<String, dynamic>.from(t['aiMatch'] as Map)
+      : <String, dynamic>{};
+  final batch = list.length > 1
+      ? aiThinking.batchStart(
+          'Checking tax relief',
+          'AI is checking tax relief',
+          list.length,
+        )
+      : null;
+  if (batch != null && !overlay) aiThinking.hide();
+  var found = 0;
+  try {
+    for (var k = 0; k < list.length; k++) {
+      final e = list[k];
+      if (batch != null) aiThinking.batchStep(batch, k);
+      asked.add(e['id']);
+      final y = years.firstWhere(
+        (y) => rules.dateInYear(e['date'], y),
+        orElse: () => -1,
+      );
+      if (y < 0) continue;
+      final choices = rules.aiChoices(y);
+      final names = choices.keys.toList();
+      if (names.isEmpty) continue;
+      final note = jsString(jsTruthy(e['note']) ? e['note'] : '');
+      final cat = jsString(jsTruthy(e['category']) ? e['category'] : '');
+      final text =
+          'Spending: ${note.length > 120 ? note.substring(0, 120) : note}'
+          '${cat.isEmpty ? '' : ' (category: ${cat.length > 40 ? cat.substring(0, 40) : cat})'}'
+          '. Which Malaysian tax relief group is this shop or spend most '
+          'likely in? Use "" if none.';
+      final reply = parseAiAlertReply(
+        await aiThinking.run(
+          () => kit.readAlert(text, names),
+          overlay: overlay && batch == null,
+          label: 'Checking tax relief',
+          timeoutMs: 6000,
+        ),
+      );
+      if (reply == null) continue;
+      final name = aiCategoryIn(reply.category, names);
+      final r = name.isNotEmpty && !reply.promo ? choices[name] ?? '' : '';
+      m.remove(e['id']);
+      m['${e['id']}'] = {'r': r, 'k': taxAiWords(e)};
+      if (r.isNotEmpty) found++;
+    }
+  } finally {
+    if (batch != null) {
+      aiThinking.batchStep(batch, batch.total);
+      aiThinking.batchEnd(batch);
+    }
+  }
+  final keys = m.keys.toList();
+  if (keys.length > kTaxAiKeep) {
+    for (final k in keys.take(keys.length - kTaxAiKeep)) {
+      m.remove(k);
+    }
+  }
+  t['aiMatch'] = m;
+  save();
   return found;
 }

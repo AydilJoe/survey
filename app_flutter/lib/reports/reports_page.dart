@@ -122,12 +122,24 @@ class _ReportsPageState extends State<ReportsPage> {
     }
   }
 
+  /// The phone's own rewording, once known; asks once per set of facts.
+  String? _recapDevice(RecapFacts f) {
+    final key = '${recapFactLines(f)}|$appLang';
+    final had = recapDeviceCache[key];
+    if (had != null) return had.isEmpty ? null : had;
+    recapAskDevice(_raw, f).then((text) {
+      if (text.isNotEmpty && mounted) super.setState(() {});
+    });
+    return null;
+  }
+
   Widget _recap(DuitfulColors c, RecapFacts recap) {
     final cloudOn = recapCloudOn(_raw, widget.now);
     final cloud = cloudOn ? recapCloudText(_raw, recap) : null;
     if (cloudOn && cloud == null) _recapAuto(recap);
     final ask =
         cloudOn && cloud == null && !aiKindPreviewed(_raw, 'recap-write');
+    final device = cloudOn ? null : _recapDevice(recap);
     return LedgerCard(
       key: const Key('recap-card'),
       child: Column(
@@ -135,7 +147,7 @@ class _ReportsPageState extends State<ReportsPage> {
         children: [
           CardHead(title: recap.title, glyph: Glyph.sparkle),
           Text(
-            cloud ?? recapText(recap),
+            cloud ?? device ?? recapText(recap),
             key: const Key('recap-text'),
             style: DuitfulType.body(c, size: 15),
           ),
@@ -144,6 +156,17 @@ class _ReportsPageState extends State<ReportsPage> {
             Text(
               'AI+ · ${tr("Written by Kira AI+ from your month's totals only.")}',
               key: const Key('recap-tag-cloud'),
+              style: DuitfulType.body(c, size: 13).copyWith(color: c.ink2),
+            ),
+          ],
+          if (device != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              tr(
+                "Written by your phone's AI from your own figures. "
+                'Nothing left your phone.',
+              ),
+              key: const Key('recap-tag'),
               style: DuitfulType.body(c, size: 13).copyWith(color: c.ink2),
             ),
           ],

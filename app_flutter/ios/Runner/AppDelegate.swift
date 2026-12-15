@@ -9,6 +9,9 @@ import UIKit
 import UserNotifications
 import WebKit
 import CloudKit
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
 import Vision
 import VisionKit
 
@@ -512,6 +515,17 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
         }
       case "recognizeText":
         DuitfulKit.recognize(path: args["path"] as? String ?? "", result: result)
+      case "extractEntities":
+        // Dates only (NSDataDetector): iPhones get no bank alerts, which is
+        // what money entities were for.
+        let text = args["text"] as? String ?? ""
+        DispatchQueue.global(qos: .userInitiated).async {
+          let dates = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? [] : DuitfulDateReader.dates(in: text)
+          DispatchQueue.main.async { result(["money": [Any](), "dates": dates]) }
+        }
+      case "aiStatus", "aiReadReceipt", "aiReadVoice", "aiWriteRecap":
+        DuitfulDeviceAI.handle(call.method, args: args, result: result)
       case "scanDocument":
         self?.scan(pages: args["pages"] as? Int ?? 5, result: result)
       case "speechAvailable":
@@ -1884,4 +1898,186 @@ enum DuitfulSound {
       }
     }
   }
+}
+
+
+// MARK: - On-device AI (Apple's Foundation Models, iOS 26 with Apple Intelligence)
+
+/// The Capacitor kit's aiStatus / aiReadReceipt / aiReadVoice / aiWriteRecap
+/// on Flutter's channel. The app checks every answer against its own text:
+/// the model never sets an amount it can't find there. No aiReadAlert:
+/// iPhones get no bank alerts (and so no statement or tax suggestions).
+enum DuitfulDeviceAI {
+  static func handle(_ method: String, args: [String: Any], result: @escaping FlutterResult) {
+    let done: (Any?) -> Void = { v in DispatchQueue.main.async { result(v) } }
+    if method == "aiStatus" {
+      #if canImport(FoundationModels)
+      if #available(iOS 26.0, *) {
+        switch SystemLanguageModel.default.availability {
+        case .available:
+          done(["available": true, "reason": ""])
+        case .unavailable(let reason):
+          done(["available": false, "reason": String(describing: reason)])
+        }
+        return
+      }
+      #endif
+      done(["available": false, "reason": "unsupported"])
+      return
+    }
+    let key = method == "aiWriteRecap" ? "facts" : "text"
+    let limit = method == "aiReadReceipt" ? DuitfulReceiptAI.maxChars
+      : method == "aiReadVoice" ? DuitfulVoiceAI.maxChars : 1200
+    let text = String((args[key] as? String ?? "").prefix(limit))
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      done(FlutterError(code: "EMPTY", message: "No text", details: nil))
+      return
+    }
+    let cats = (args["categories"] as? [Any] ?? []).compactMap { $0 as? String }
+      .prefix(40).joined(separator: ", ")
+    #if canImport(FoundationModels)
+    if #available(iOS 26.0, *) {
+      Task {
+        do {
+          switch method {
+          case "aiReadReceipt":
+            done(try await DuitfulReceiptAI.read(text))
+          case "aiReadVoice":
+            done(try await DuitfulVoiceAI.read(text, categories: String(cats.prefix(500))))
+          default:
+            let session = LanguageModelSession(instructions: DuitfulRecapAI.instructions)
+            let response = try await session.respond(to: "Facts:\n" + text)
+            done(["text": response.content])
+          }
+        } catch {
+          done(FlutterError(code: "AI", message: error.localizedDescription, details: nil))
+        }
+      }
+      return
+    }
+    #endif
+    done(FlutterError(code: "UNSUPPORTED", message: "Needs iOS 26 with Apple Intelligence", details: nil))
+  }
+}
+
+enum DuitfulRecapAI {
+    static let instructions = """
+        You write a short monthly spending recap for a personal finance app. \
+        Use only the facts you are given. Write two or three short sentences in plain, friendly English, not formal. \
+        Copy every number exactly as written in the facts. Do not calculate, round, or add any number or percentage. \
+        Describe only; do not give advice or suggestions. No greeting, no emoji, no lists.
+        """
+}
+
+enum DuitfulVoiceAI {
+    static let maxChars = 200
+    static let instructions = """
+        You label one short money note a person said to a Malaysian personal finance app. \
+        direction is spend when the person paid for something, income when money came to them \
+        (pay, freelance work, a gift, a refund, money found), or empty if unsure. \
+        category must be one of the categories you are given, or empty. \
+        note is two to four words copied from the text naming what it was, without the amount. Never write a number.
+        """
+}
+
+enum DuitfulReceiptAI {
+    static let maxChars = 3000
+    static let instructions = """
+        You read the OCR text of a shop receipt, usually from Malaysia, and pull out four fields. \
+        total is the final amount the customer paid after tax, service charge and rounding. \
+        It is never the cash handed over, the change, a subtotal, or a savings line. \
+        merchant is the shop or company name without its registration number. \
+        If a field isn't on the receipt, leave it empty (0 for total).
+        """
+}
+
+#if canImport(FoundationModels)
+@available(iOS 26.0, *)
+@Generable
+struct DuitfulReceiptFields {
+    @Guide(description: "Final amount paid, e.g. 23.40. 0 if not found.")
+    var total: Double
+    @Guide(description: "Shop or company name, without its registration number")
+    var merchant: String
+    @Guide(description: "Receipt date as YYYY-MM-DD, or empty")
+    var date: String
+    @Guide(description: "ISO 4217 currency code such as MYR, or empty")
+    var currency: String
+}
+
+@available(iOS 26.0, *)
+@Generable
+struct DuitfulVoiceFields {
+    @Guide(description: "spend, income, or empty if unsure")
+    var direction: String
+    @Guide(description: "One of the given categories, or empty")
+    var category: String
+    @Guide(description: "Two to four words from the text naming what it was; no numbers")
+    var note: String
+}
+
+@available(iOS 26.0, *)
+extension DuitfulVoiceAI {
+    static func read(_ text: String, categories: String) async throws -> [String: Any] {
+        let session = LanguageModelSession(instructions: instructions)
+        let prompt = "Categories: " + categories + "\n\nText:\n" + text
+        let response = try await session.respond(to: prompt, generating: DuitfulVoiceFields.self)
+        let f = response.content
+        return ["direction": f.direction, "category": f.category, "note": f.note]
+    }
+}
+
+@available(iOS 26.0, *)
+extension DuitfulReceiptAI {
+    static func read(_ text: String) async throws -> [String: Any] {
+        let session = LanguageModelSession(instructions: instructions)
+        let response = try await session.respond(to: "Receipt:\n" + text, generating: DuitfulReceiptFields.self)
+        let f = response.content
+        return [
+            "total": f.total > 0 ? f.total : 0,
+            "merchant": f.merchant,
+            "date": f.date,
+            "currency": f.currency,
+        ]
+    }
+
+}
+#endif
+
+/// Dates in text for DuitfulKit.extractEntities on iOS, with Foundation's
+/// NSDataDetector (no model, no download). Until 1.64 this was ML Kit Entity
+/// Extraction; on iPhone its only job was a receipt's date when the parser
+/// found none (iPhones don't see bank alerts), so money is no longer read.
+enum DuitfulDateReader {
+    static func dates(in text: String) -> [[String: Any]] {
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else {
+            return []
+        }
+        let ns = text as NSString
+        var out: [[String: Any]] = []
+        detector.enumerateMatches(in: text, options: [], range: NSRange(location: 0, length: ns.length)) { match, _, _ in
+            guard let match = match, let date = match.date else { return }
+            let snippet = ns.substring(with: match.range)
+            out.append([
+                "text": snippet,
+                "start": match.range.location,
+                "end": NSMaxRange(match.range),
+                "timestamp": Int64(date.timeIntervalSince1970 * 1000),
+                "hasDay": hasDay(snippet),
+            ])
+        }
+        return out
+    }
+
+    /// NSDataDetector fills in a missing day ("Nov 2026" → the 1st) without
+    /// saying so. A receipt date names its day: two numbers ("24/11/26"), or a
+    /// number of at most two digits beside a month name ("24 Nov 2026").
+    static func hasDay(_ s: String) -> Bool {
+        let groups = s.split(whereSeparator: { !$0.isNumber }).map(String.init)
+        if groups.count >= 3 { return true }
+        let months = ["jan", "feb", "mac", "mar", "apr", "may", "mei", "jun", "jul", "ogo", "aug", "sep", "okt", "oct", "nov", "dis", "dec"]
+        let lower = s.lowercased()
+        let hasMonthName = months.contains { lower.contains($0) }
+        return hasMonthName && groups.contains { $0.count <= 2 }
+    }
 }

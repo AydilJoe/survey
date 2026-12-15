@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:duitful/ai/device_ai.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 320px) measure the app's own type instead of the square test font.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // No phone AI unless a test brings its own (device_ai_test.dart).
+  deviceAi = const NoDeviceAi();
   await _load('Inter', ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold']);
   await _load('Fraunces', ['Fraunces-Medium', 'Fraunces-SemiBold']);
   await _load('Instrument Sans', [

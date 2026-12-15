@@ -40,7 +40,11 @@ class HomeScreen extends StatelessWidget {
     this.dashCard,
     this.onEditHome,
     this.onHoldCard,
+    this.badge,
   });
+
+  /// The phone's AI badge beside the wordmark (only while it's on).
+  final Widget? badge;
 
   /// The dashboard cards in order (homeLayoutCards): the first sits where
   /// the balance does, the rest before the notices.
@@ -116,7 +120,7 @@ class HomeScreen extends StatelessWidget {
     final cards = [for (final c in layout) _card(c)];
     return PageColumn(
       children: [
-        AppHeader(now: now, onMenu: onMenu, name: glance.name),
+        AppHeader(now: now, onMenu: onMenu, name: glance.name, badge: badge),
         ?greeting,
         if (cards.isNotEmpty) ?cards.first,
         ?pending,
@@ -171,9 +175,16 @@ class PageColumn extends StatelessWidget {
 
 /// The wallet mark in a small card tile, the serif wordmark, a greeting.
 class AppHeader extends StatelessWidget {
-  const AppHeader({super.key, required this.now, this.onMenu, this.name = ''});
+  const AppHeader({
+    super.key,
+    required this.now,
+    this.onMenu,
+    this.name = '',
+    this.badge,
+  });
 
   final DateTime now;
+  final Widget? badge;
 
   /// Greets by name when there is one.
   final String name;
@@ -218,6 +229,7 @@ class AppHeader extends StatelessWidget {
                         ),
                       ),
                     ),
+                    ?badge,
                     Flexible(
                       child: Text(
                         '  ·  ${dayLine(now)}',
@@ -276,12 +288,17 @@ class AppHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    tr('Duitful'),
-                    style: DuitfulType.wordmark(c).copyWith(height: 1.2),
-                  ),
+                Row(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        tr('Duitful'),
+                        style: DuitfulType.wordmark(c).copyWith(height: 1.2),
+                      ),
+                    ),
+                    if (badge case final b?) ...[const SizedBox(width: 4), b],
+                  ],
                 ),
                 Text(
                   '${greetingWithName(now, name)} · ${dayLine(now)}',

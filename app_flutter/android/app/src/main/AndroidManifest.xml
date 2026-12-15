@@ -1,4 +1,9 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Entity Extraction and the Prompt API need Android 8; the app runs on
+         older phones too, and calls them only after checking the version
+         (DuitfulKit.kt), as the Capacitor app does. -->
+    <uses-sdk tools:overrideLibrary="com.google.mlkit.nl.entityextraction,com.google.mlkit.genai.prompt,com.google.mlkit.genai.common"/>
     <!-- Reminders come back after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Talk to Kira: asked at the first listen (DuitfulSpeech.kt). -->

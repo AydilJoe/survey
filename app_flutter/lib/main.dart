@@ -1,5 +1,6 @@
 import 'split/split_links.dart';
 
+import 'ai/device_ai_ui.dart' show AiThinkingLayer;
 import 'kira/kira.dart' show KiraScope;
 
 import 'dart:async';
@@ -167,6 +168,8 @@ class DuitfulApp extends StatelessWidget {
             ThemeChoice.dark || ThemeChoice.kopiAis => ThemeMode.dark,
             ThemeChoice.system => themeMode,
           },
+          // The phone's AI thinking sheet floats over every screen.
+          builder: (context, child) => AiThinkingLayer(child: child!),
           // A new language rebuilds every screen below.
           home: KeyedSubtree(key: ValueKey(appLang), child: home!),
         ),

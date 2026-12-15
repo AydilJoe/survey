@@ -60,6 +60,7 @@ class ScanSheet extends StatefulWidget {
     this.forSplit = false,
     this.raw = '',
     this.cloudUsed = false,
+    this.deviceUsed = false,
     this.api,
     this.save,
   });
@@ -76,6 +77,9 @@ class ScanSheet extends StatefulWidget {
 
   /// Kira AI+ filled the shop or the date from the text.
   final bool cloudUsed;
+
+  /// Some fields came from the phone's own AI.
+  final bool deviceUsed;
 
   /// Kira AI+ for "Read again"; null hides it.
   final AiPlusApi? api;
@@ -432,6 +436,18 @@ class _ScanSheetState extends State<ScanSheet> {
             child: Text(
               'AI+ · ${tr('Some fields were read by Kira AI+. Check them against your receipt.')}',
               key: const Key('scan-ai-note'),
+              style: DuitfulType.label(c, size: 13),
+            ),
+          ),
+        if (widget.deviceUsed && !widget.cloudUsed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              tr(
+                "Some fields were read by your phone's built-in AI. "
+                'Nothing left your phone.',
+              ),
+              key: const Key('scan-device-note'),
               style: DuitfulType.label(c, size: 13),
             ),
           ),

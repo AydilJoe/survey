@@ -10,6 +10,8 @@
 // card offers one quiet "Write it with Kira AI+".
 library;
 
+import '../ai/device_ai.dart' show aiReadyKit, aiThinking;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/glance.dart' show monthYearOf, toSen;
@@ -185,3 +187,24 @@ Future<String> recapAskCloud(
 /// "Couldn't write it" line for a tap that came back empty.
 String get recapCloudFailed =>
     tr("Kira AI+ couldn't write it this time. Your recap is unchanged.");
+
+/// recapAskAi: in English only, the phone's own AI may reword the fact
+/// lines (8 s at most, badge only); kept only if recapTextOk passes. One ask
+/// per set of facts ([recapDeviceCache]); '' = the template.
+final Map<String, String> recapDeviceCache = {};
+
+Future<String> recapAskDevice(Json st, RecapFacts f) async {
+  if (appLang != 'en') return '';
+  final lines = recapFactLines(f);
+  final key = '$lines|$appLang';
+  final had = recapDeviceCache[key];
+  if (had != null) return had;
+  recapDeviceCache[key] = '';
+  final kit = await aiReadyKit(st);
+  if (kit == null) return '';
+  final r = await aiThinking.run(() => kit.writeRecap(lines), timeoutMs: 8000);
+  final text = (r ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final ok = recapTextOk(text, lines) ? text : '';
+  recapDeviceCache[key] = ok;
+  return ok;
+}

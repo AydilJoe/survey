@@ -2,6 +2,8 @@
 // limit first, then the phone's document scanner (a photo from the library
 // where there is none), the phone's own text reader, and the confirm sheet.
 // A read that finds nothing gives its scan back.
+import 'receipt_device_ai.dart' show receiptDeviceCheck;
+
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -204,6 +206,28 @@ Future<ScanSheetResult?> _scan(
       shown = checked.read;
       aiUsed = checked.used;
     }
+    // The phone's own AI, only when AI+ gave nothing.
+    var deviceUsed = false;
+    if (!aiUsed) {
+      VoidCallback? wait;
+      final merged = await receiptDeviceCheck(
+        raw,
+        shown,
+        text,
+        now(),
+        onAsk: () {
+          if (context.mounted) {
+            wait = _reading(context, tr('Double-checking with on-device AI…'));
+          }
+        },
+      );
+      wait?.call();
+      if (!context.mounted) return null;
+      if (merged != null) {
+        shown = merged;
+        deviceUsed = true;
+      }
+    }
     final out = await showDuitfulSheet<ScanSheetResult>(
       context,
       (_) => ScanSheet(
@@ -214,6 +238,7 @@ Future<ScanSheetResult?> _scan(
         forSplit: forSplit,
         raw: text,
         cloudUsed: aiUsed,
+        deviceUsed: deviceUsed,
         api: api,
         save: save,
       ),

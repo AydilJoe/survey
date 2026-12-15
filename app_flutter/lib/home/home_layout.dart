@@ -144,6 +144,19 @@ String? homeEditAct(Json st, String act, String key) {
   return say;
 }
 
+/// A dragged row lands at [to] (homeDragEnd); null when nothing moved.
+String? homeEditMove(Json st, int from, int to) {
+  final cards = homeLayoutCards(st);
+  if (from < 0 || from >= cards.length || to < 0 || to >= cards.length) {
+    return null;
+  }
+  if (from == to) return null;
+  final c = cards.removeAt(from);
+  cards.insert(to, c);
+  homeSetCards(st, cards);
+  return tr('{name} moved', {'name': homeRowName(st, c)});
+}
+
 /// Puts a card at the end of Home.
 String homeEditAdd(Json st, String id, [String? goalId]) {
   final cards = homeLayoutCards(st);

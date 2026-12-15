@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'voice_device_ai.dart' show voiceDeviceLabel;
+
 import 'dart:math' as math;
 
 // Talk to Kira (#voice-dialog in app/index.html, app/voice.js): type or
@@ -449,6 +452,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
           voiceMatchLocalCommand(t) == null &&
           !_ask.isPeriodQuestion(t)) {
         await _cloudLabel(t);
+        if (mounted && _input.text.trim() == t) await _deviceLabel(t);
       }
       if (mounted && _input.text.trim() == t) setState(() => _settled = true);
     });
@@ -506,6 +510,23 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
       _items = m.items;
       _cloudClarify = m.clarify;
     });
+  }
+
+  /// The phone's own AI for rows nothing else answered; rows the person
+  /// touched are left alone, and answers stop once the box changes.
+  Future<void> _deviceLabel(String text) async {
+    final items = _items;
+    if (items.isEmpty) return;
+    await voiceDeviceLabel(
+      _st,
+      items,
+      _cats,
+      still: () =>
+          mounted && identical(_items, items) && _input.text.trim() == text,
+      onRow: () {
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   /// One question, if a row still needs one: AI+'s own first.
@@ -1355,6 +1376,20 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
                       runSpacing: 6,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        if (it['ai'] == true)
+                          Tooltip(
+                            message: tr("Suggested by your phone's AI"),
+                            child: Text(
+                              'AI',
+                              key: Key('voice-ai-$i'),
+                              style: DuitfulType.label(
+                                c,
+                                size: 12,
+                                weight: FontWeight.w700,
+                                color: c.brandInk,
+                              ),
+                            ),
+                          ),
                         if (people.isEmpty)
                           FilterChip(
                             key: Key('voice-kind-$i'),

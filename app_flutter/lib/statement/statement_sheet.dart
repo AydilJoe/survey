@@ -5,6 +5,8 @@
 // and bill payments link to what they pay. A scan imports only once its
 // figures add up. Nothing is uploaded; the password and the pictures are
 // forgotten after reading.
+import 'statement_device_ai.dart' show stmtDeviceSuggest;
+
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
@@ -363,6 +365,14 @@ class _StatementSheetState extends State<StatementSheet> {
       } catch (_) {
         // The review stays as the phone read it.
       }
+    }
+    if (mounted && identical(items, _items)) {
+      await stmtDeviceSuggest(
+        _st,
+        items,
+        alive: () => mounted && identical(items, _items),
+        onAnswer: (_) => setState(() {}),
+      );
     }
     if (mounted && identical(items, _items)) _catPick();
   }
@@ -1122,7 +1132,7 @@ class _Row extends StatelessWidget {
                     children: [
                       Expanded(
                         child: KeyedSubtree(
-                          key: ValueKey('payee-${it.id}-${it.aiPlus}'),
+                          key: ValueKey('payee-${it.id}-${it.aiPlus}-${it.ai}'),
                           child: TextFormField(
                             key: Key('stmt-payee-${it.id}'),
                             initialValue: it.payee,
@@ -1141,6 +1151,20 @@ class _Row extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (it.ai && !it.aiPlus && !it.userPayee)
+                        Tooltip(
+                          message: tr("Suggested by your phone's AI"),
+                          child: Text(
+                            'AI',
+                            key: Key('stmt-ai-${it.id}'),
+                            style: DuitfulType.label(
+                              c,
+                              size: 11,
+                              weight: FontWeight.w700,
+                              color: c.ink2,
+                            ),
+                          ),
+                        ),
                       if (it.aiPlus && !it.userPayee)
                         Tooltip(
                           message: tr('Suggested by Duitful AI+ (cloud)'),

@@ -1,6 +1,8 @@
 // Edit Home (#home-edit-dialog in app/home-cards.js): ↑ / ↓ / remove per
 // card, a goal picker on goal cards, "Add a card", Reset to default. Every
-// change is saved at once and said aloud, like the web's live line.
+// change is saved at once and said aloud, like the web's live line. With
+// motion allowed, each row also has a grip: drag it to reorder (the order
+// is saved when the finger lifts; ↑ / ↓ stay the way for screen readers).
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,26 +75,46 @@ class _HomeEditSheetState extends State<HomeEditSheet> {
           style: DuitfulType.label(c, size: 14),
         ),
         _Heading(tr('On Home')),
-        for (final (i, card) in cards.indexed)
-          _OnRow(
-            key: Key('home-edit-row-${homeCardKey(card)}'),
-            name: homeRowName(_st, card),
-            first: i == 0,
-            last: i == cards.length - 1,
-            removable: card['id'] != 'hero',
-            goals: card['id'] == 'goal' && _goals.length > 1 ? _goals : null,
-            goalId: homeGoalFor(_st, card)?['id'] as String?,
-            onAct: (act) => _done(homeEditAct(_st, act, homeCardKey(card))),
-            onGoal: (id) {
-              homeEditGoal(_st, homeCardKey(card), id);
-              _done(
-                homeRowName(_st, {
-                  'id': 'goal',
-                  'opts': {'goalId': id},
-                }),
-              );
-            },
+        ReorderableListView(
+          key: const Key('home-edit-list'),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          padding: EdgeInsets.zero,
+          proxyDecorator: (child, _, _) => Material(
+            color: Colors.transparent,
+            elevation: 6,
+            borderRadius: DuitfulRadii.mdAll,
+            child: child,
           ),
+          onReorderItem: (from, to) => _done(homeEditMove(_st, from, to)),
+          children: [
+            for (final (i, card) in cards.indexed)
+              _OnRow(
+                key: Key('home-edit-row-${homeCardKey(card)}'),
+                index: i,
+                grip: !MediaQuery.disableAnimationsOf(context),
+                name: homeRowName(_st, card),
+                first: i == 0,
+                last: i == cards.length - 1,
+                removable: card['id'] != 'hero',
+                goals: card['id'] == 'goal' && _goals.length > 1
+                    ? _goals
+                    : null,
+                goalId: homeGoalFor(_st, card)?['id'] as String?,
+                onAct: (act) => _done(homeEditAct(_st, act, homeCardKey(card))),
+                onGoal: (id) {
+                  homeEditGoal(_st, homeCardKey(card), id);
+                  _done(
+                    homeRowName(_st, {
+                      'id': 'goal',
+                      'opts': {'goalId': id},
+                    }),
+                  );
+                },
+              ),
+          ],
+        ),
         _Heading(tr('Add a card')),
         if (add.isEmpty)
           Text(
@@ -170,8 +192,14 @@ class _OnRow extends StatelessWidget {
     required this.goalId,
     required this.onAct,
     required this.onGoal,
+    this.index = 0,
+    this.grip = false,
   });
 
+  final int index;
+
+  /// The drag grip (motion allowed only, like the web).
+  final bool grip;
   final String name;
   final bool first, last, removable;
   final List<Json>? goals;
@@ -192,13 +220,29 @@ class _OnRow extends StatelessWidget {
     final gs = goals;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 3),
-      padding: const EdgeInsets.only(left: 12),
+      padding: EdgeInsets.only(left: grip ? 0 : 12),
       decoration: BoxDecoration(
         color: c.cardSoft,
         borderRadius: DuitfulRadii.mdAll,
       ),
       child: Row(
         children: [
+          if (grip)
+            ReorderableDragStartListener(
+              index: index,
+              child: ExcludeSemantics(
+                child: Container(
+                  key: Key('home-edit-grip-$index'),
+                  width: 36,
+                  height: 44,
+                  alignment: Alignment.center,
+                  child: CustomPaint(
+                    size: const Size(14, 18),
+                    painter: _GripPainter(c.muted),
+                  ),
+                ),
+              ),
+            ),
           Expanded(
             child: gs == null
                 ? Text(name, style: DuitfulType.body(c, size: 14.5))
@@ -280,4 +324,27 @@ class _AddRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Six dots (the web's grip icon).
+class _GripPainter extends CustomPainter {
+  const _GripPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = color;
+    for (final x in [size.width * .25, size.width * .75]) {
+      for (final y in [
+        size.height * .17,
+        size.height * .5,
+        size.height * .83,
+      ]) {
+        canvas.drawCircle(Offset(x, y), 1.6, p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GripPainter old) => old.color != color;
 }
