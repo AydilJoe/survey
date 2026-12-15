@@ -5,6 +5,13 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.common.InputImage
@@ -56,6 +63,25 @@ private const val MIC_REQUEST = 7401
 class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "duitful/kit")
     private var scanResult: MethodChannel.Result? = null
+
+    /**
+     * The scanner answers through the Activity Result API, as the Capacitor
+     * kit did (its proven path); the old startIntentSenderForResult route is
+     * kept only for an activity without a registry.
+     */
+    private val scanLauncher: ActivityResultLauncher<IntentSenderRequest>? =
+        (activity as? ComponentActivity)?.let { a ->
+            try {
+                a.activityResultRegistry.register(
+                    "duitful-scan",
+                    ActivityResultContracts.StartIntentSenderForResult(),
+                ) { res -> scanAnswered(res.resultCode, res.data) }
+            } catch (t: Throwable) {
+                Log.w("Duitful", "scan: no result registry", t)
+                null
+            }
+        }
+    private val main = Handler(Looper.getMainLooper())
     private val speech = DuitfulSpeech(activity)
     private var micWaiting: (() -> Unit)? = null
     private var micRefused: (() -> Unit)? = null
@@ -208,6 +234,7 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
 
     fun dispose() {
         speech.stop()
+        scanLauncher?.unregister()
         channel.setMethodCallHandler(null)
     }
 
@@ -313,28 +340,58 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
             result.error("BUSY", "A scan is already open", null)
             return
         }
+        scanResult = result
+        try {
+            startScan(pages.coerceIn(1, 20), 0)
+        } catch (t: Throwable) {
+            // A scanner that can't start falls back, never closes the app.
+            Log.e("Duitful", "scan: threw", t)
+            finishScan { it.error("UNAVAILABLE", t.message, null) }
+        }
+    }
+
+    /**
+     * The first scan on a phone can fail while Google Play services fetches
+     * the scanner module; try again a few times before falling back.
+     */
+    private fun startScan(pages: Int, attempt: Int) {
         val options = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
-            .setPageLimit(pages.coerceIn(1, 20))
+            .setPageLimit(pages)
             .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
             .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
             .build()
-        val scanner = try {
-            GmsDocumentScanning.getClient(options)
-        } catch (e: Throwable) {
-            result.error("UNAVAILABLE", e.message, null)
-            return
-        }
-        scanResult = result
+        val scanner = GmsDocumentScanning.getClient(options)
         scanner.getStartScanIntent(activity)
             .addOnSuccessListener { sender ->
                 try {
-                    activity.startIntentSenderForResult(sender, REQUEST_SCAN, null, 0, 0, 0)
+                    val launcher = scanLauncher
+                    if (launcher != null) {
+                        launcher.launch(IntentSenderRequest.Builder(sender).build())
+                    } else {
+                        activity.startIntentSenderForResult(sender, REQUEST_SCAN, null, 0, 0, 0)
+                    }
                 } catch (e: Exception) {
+                    Log.e("Duitful", "scan: launch failed", e)
                     finishScan { it.error("UNAVAILABLE", e.message, null) }
                 }
             }
-            .addOnFailureListener { e -> finishScan { it.error("UNAVAILABLE", e.message, null) } }
+            .addOnFailureListener { e ->
+                Log.w("Duitful", "scan: not ready (try ${attempt + 1})", e)
+                if (attempt < 3 && scanResult != null) {
+                    main.postDelayed({
+                        if (scanResult != null) {
+                            try {
+                                startScan(pages, attempt + 1)
+                            } catch (t: Throwable) {
+                                finishScan { it.error("UNAVAILABLE", t.message, null) }
+                            }
+                        }
+                    }, 1_500L)
+                } else {
+                    finishScan { it.error("UNAVAILABLE", e.message, null) }
+                }
+            }
     }
 
     private fun finishScan(f: (MethodChannel.Result) -> Unit) {
@@ -346,9 +403,14 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
     /** From MainActivity.onActivityResult; true when it was the scanner's. */
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
         if (requestCode != REQUEST_SCAN) return false
-        if (resultCode != Activity.RESULT_OK) {
+        scanAnswered(resultCode, data)
+        return true
+    }
+
+    private fun scanAnswered(resultCode: Int, data: Intent?) {
+        if (resultCode != Activity.RESULT_OK || data == null) {
             finishScan { it.success(mapOf("cancelled" to true)) }
-            return true
+            return
         }
         val pages = GmsDocumentScanningResult.fromActivityResultIntent(data)?.pages.orEmpty()
         val dir = File(activity.cacheDir, "scan").apply { mkdirs() }
@@ -364,7 +426,6 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
             }
         }
         finishScan { it.success(mapOf("paths" to paths)) }
-        return true
     }
 
     companion object {
