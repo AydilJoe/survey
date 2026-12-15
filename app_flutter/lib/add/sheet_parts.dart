@@ -638,6 +638,7 @@ class CategoryField extends StatefulWidget {
     required this.controller,
     required this.options,
     required this.decoration,
+    this.picks = const [],
   });
 
   /// On the text field itself, for tests.
@@ -646,6 +647,9 @@ class CategoryField extends StatefulWidget {
   final List<String> options;
   final InputDecoration decoration;
 
+  /// Ready-made categories shown as chips under the box (categoryPicks).
+  final List<String> picks;
+
   @override
   State<CategoryField> createState() => _CategoryFieldState();
 }
@@ -653,16 +657,127 @@ class CategoryField extends StatefulWidget {
 class _CategoryFieldState extends State<CategoryField> {
   final _focus = FocusNode();
 
+  /// Chips shown before "More".
+  static const _shown = 10;
+  bool _all = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(CategoryField old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_changed);
+      widget.controller.addListener(_changed);
+    }
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    widget.controller.removeListener(_changed);
     _focus.dispose();
     super.dispose();
   }
 
+  void _pick(String v) {
+    final ctrl = widget.controller;
+    final on = ctrl.text.trim().toLowerCase() == v.toLowerCase();
+    ctrl.value = TextEditingValue(
+      text: on ? '' : v,
+      selection: TextSelection.collapsed(offset: on ? 0 : v.length),
+    );
+    _focus.unfocus();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final field = _field(context);
+    final picks = widget.picks;
+    if (picks.isEmpty) return field;
     final c = DuitfulColors.of(context);
-    final options = widget.options;
+    final cur = widget.controller.text.trim().toLowerCase();
+    final shown = _all || picks.length <= _shown + 1
+        ? picks
+        : picks.take(_shown).toList();
+    final hairline = 1 / MediaQuery.devicePixelRatioOf(context);
+    Widget chip(Key key, String text, bool on, VoidCallback tap) => Semantics(
+      button: true,
+      selected: on,
+      label: text,
+      excludeSemantics: true,
+      child: Pressable(
+        key: key,
+        onTap: tap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: on
+                ? DuitfulColors.tint(c.brand, 0.14)
+                : DuitfulColors.tint(c.cardSoft, 0.6),
+            borderRadius: DuitfulRadii.pillAll,
+            border: Border.all(
+              color: on ? c.brand : DuitfulColors.tint(c.border, 0.6),
+              width: hairline,
+            ),
+          ),
+          child: Text(
+            text,
+            style: DuitfulType.label(
+              c,
+              size: 13.1,
+              weight: FontWeight.w500,
+              color: on ? c.brandInk : c.ink2,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field,
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6.4,
+          runSpacing: 6.4,
+          children: [
+            for (final (i, p) in shown.indexed)
+              chip(
+                Key('cat-pick-$i'),
+                p,
+                p.toLowerCase() == cur,
+                () => _pick(p),
+              ),
+            if (shown.length < picks.length)
+              chip(
+                const Key('cat-pick-more'),
+                tr('More'),
+                false,
+                () => setState(() => _all = true),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _field(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final options = [
+      ...widget.options,
+      for (final p in widget.picks)
+        if (!widget.options.contains(p)) p,
+    ];
     return RawAutocomplete<String>(
       textEditingController: widget.controller,
       focusNode: _focus,

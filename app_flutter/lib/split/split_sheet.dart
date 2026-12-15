@@ -5,7 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
-import '../data/money_out.dart' show moneyOutCategories, moneyOutDefaultWallet;
+import '../data/money_out.dart'
+    show categoryPicks, moneyOutCategories, moneyOutDefaultWallet;
 import '../data/state.dart';
 import '../i18n.dart';
 import '../money.dart';
@@ -533,6 +534,7 @@ class _SplitSheetState extends State<SplitSheet> {
               fieldKey: const Key('split-category'),
               controller: _category,
               options: moneyOutCategories(widget.state.raw),
+              picks: categoryPicks(widget.state.raw),
               decoration: fieldBox(c, hint: tr('Food')),
             ),
           ),

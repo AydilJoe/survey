@@ -140,6 +140,32 @@ void main() {
     expect(e['note'], 'Roti canai');
   });
 
+  testWidgets('ready-made category chips fill the box', (tester) async {
+    final st = await pumpApp(
+      tester,
+      height: 1400,
+      edit: (raw) => raw['dailyExpenses'] = <Object?>[],
+    );
+    await openMoneyOut(tester);
+    await tester.tap(find.byKey(const Key('money-out-more')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cat-pick-0')), findsOneWidget);
+    expect(find.text('Groceries'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('money-out-amount')), '42');
+    await tester.ensureVisible(find.text('Groceries'));
+    await tester.tap(find.text('Groceries'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('money-out-category')))
+          .controller!
+          .text,
+      'Groceries',
+    );
+    await save(tester);
+    expect(entries(st).last['category'], 'Groceries');
+  });
+
   testWidgets('a spend charged to a card raises what the card owes', (
     tester,
   ) async {
@@ -148,6 +174,8 @@ void main() {
     await tester.tap(find.byKey(const Key('money-out-more')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('money-out-amount')), '100');
+    await tester.ensureVisible(find.byKey(const Key('money-out-card')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('money-out-card')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Maybank card · RM\u00a04,620.00').last);

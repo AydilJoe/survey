@@ -195,6 +195,35 @@ List<String> moneyOutCategories(Json st) {
   return seen.toList()..sort();
 }
 
+/// The ready-made categories every spend sheet offers (the web's
+/// scanAllCategories built-ins). Stored in English, like every category.
+const kCategoryPresets = [
+  'Food', 'Groceries', 'Transport', 'Fuel', 'Bills', //
+  'Shopping', 'Health', 'Books', 'Entertainment', 'Others',
+];
+
+/// The quick picks under a category box: the person's own categories, most
+/// used first, then the presets they don't have yet (case ignored).
+List<String> categoryPicks(Json st) {
+  final count = <String, int>{};
+  for (final e in _list(st, 'dailyExpenses')) {
+    if (e['kind'] != 'expense' || !jsTruthy(e['category'])) continue;
+    final c = jsString(e['category']).trim();
+    if (c.isNotEmpty) count[c] = (count[c] ?? 0) + 1;
+  }
+  final own = count.keys.toList()
+    ..sort((a, b) {
+      final d = count[b]! - count[a]!;
+      return d != 0 ? d : a.compareTo(b);
+    });
+  final have = {for (final c in own) c.toLowerCase()};
+  return [
+    ...own,
+    for (final p in kCategoryPresets)
+      if (!have.contains(p.toLowerCase())) p,
+  ];
+}
+
 /// The user's own pools (never the system Debt pool), after "(none)".
 List<Choice> moneyOutPools(Json st) => [
   const Choice('', '(none)'),

@@ -278,4 +278,21 @@ void main() {
       expect(jsToFixed2(1.5), '1.50');
     });
   });
+
+  test('categoryPicks: own categories by use, then the presets', () {
+    final st = <String, Object?>{
+      'dailyExpenses': [
+        {'kind': 'expense', 'category': 'Kopi'},
+        {'kind': 'expense', 'category': 'Kopi'},
+        {'kind': 'expense', 'category': 'food'},
+        {'kind': 'debt', 'category': 'Ignored'},
+      ],
+    };
+    final picks = categoryPicks(st);
+    expect(picks.take(2), ['Kopi', 'food']);
+    expect(picks, isNot(contains('Food')));
+    expect(picks, contains('Groceries'));
+    expect(picks, isNot(contains('Ignored')));
+    expect(categoryPicks(<String, Object?>{}), kCategoryPresets);
+  });
 }

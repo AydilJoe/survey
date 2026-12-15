@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
 import '../data/entries.dart';
-import '../data/money_out.dart' show Choice, moneyOutCategories;
+import '../data/money_out.dart' show Choice, categoryPicks, moneyOutCategories;
 import '../data/state.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -157,6 +157,7 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
               fieldKey: const Key('entry-edit-category'),
               controller: _category,
               options: moneyOutCategories(_st),
+              picks: categoryPicks(_st),
               decoration: fieldBox(c, hint: tr('Food, Transport…')),
             ),
           ),

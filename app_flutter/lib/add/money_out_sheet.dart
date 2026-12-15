@@ -534,6 +534,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
               fieldKey: const Key('money-out-category'),
               controller: _category,
               options: moneyOutCategories(_st),
+              picks: categoryPicks(_st),
               decoration: fieldBox(c, hint: tr('Food, Transport…')),
             ),
           ),
