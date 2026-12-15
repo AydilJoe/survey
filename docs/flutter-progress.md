@@ -22,6 +22,7 @@ TestFlight 1.120.0 (hold to talk: bubbling pop, blurred Kira stage, Slide to Sav
 TestFlight 1.122.0 (smoother hold to talk at 120 Hz: sounds off the main thread, the mic level no longer rebuilds the stage, time-based waves) went out at 97 %.
 TestFlight 1.124.0 (the phone's on-device AI and the Edit Home drag grip) is the 100 % build.
 TestFlight 1.126.0 (ready-made category chips in every category box) went out at 100 %.
+TestFlight 1.128.0 (Kira's purchase moments: the wait card, the dance, bow and thank you) went out at 100 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
