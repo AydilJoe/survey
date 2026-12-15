@@ -376,6 +376,8 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
       heard = await speechKit.listen(
         voiceLangTag(),
         voiceSpeechHints(_st),
+        // Hold to talk: a pause never ends it while the finger is down.
+        continuous: _holding,
         onPartial: (t) {
           if (mounted) setState(() => _fill(t));
         },

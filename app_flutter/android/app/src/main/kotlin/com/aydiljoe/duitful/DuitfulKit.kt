@@ -74,6 +74,7 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                 "speechStart" -> speechStart(
                     call.argument<String>("lang") ?: "en-MY",
                     DuitfulSpeech.cleanHints(call.argument<List<*>>("hints")),
+                    call.argument<Boolean>("continuous") == true,
                     result,
                 )
                 "speechStop" -> {
@@ -210,9 +211,14 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
         channel.setMethodCallHandler(null)
     }
 
-    private fun speechStart(lang: String, hints: ArrayList<String>, result: MethodChannel.Result) {
+    private fun speechStart(
+        lang: String,
+        hints: ArrayList<String>,
+        continuous: Boolean,
+        result: MethodChannel.Result,
+    ) {
         val go = {
-            speech.start(lang, hints, object : DuitfulSpeech.Callback {
+            speech.start(lang, hints, continuous, object : DuitfulSpeech.Callback {
                 override fun partial(text: String) {
                     channel.invokeMethod("speechPartial", mapOf("text" to text))
                 }

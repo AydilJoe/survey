@@ -23,10 +23,12 @@ abstract class SpeechKit {
   Future<bool> available(String lang);
 
   /// speechStart: resolves with the words once the listen ends (silence,
-  /// [stop], 30 s). Throws [SpeechDenied] / [SpeechFailed].
+  /// [stop], 30 s). [continuous] (hold to talk): a pause doesn't end it,
+  /// only [stop] does. Throws [SpeechDenied] / [SpeechFailed].
   Future<String> listen(
     String lang,
     List<String> hints, {
+    bool continuous = false,
     void Function(String text)? onPartial,
     void Function(double level)? onLevel,
   });
@@ -76,6 +78,7 @@ class ChannelSpeechKit implements SpeechKit {
   Future<String> listen(
     String lang,
     List<String> hints, {
+    bool continuous = false,
     void Function(String text)? onPartial,
     void Function(double level)? onLevel,
   }) async {
@@ -86,6 +89,7 @@ class ChannelSpeechKit implements SpeechKit {
       final r = await _ch.invokeMapMethod<String, Object?>('speechStart', {
         'lang': lang,
         'hints': hints,
+        'continuous': continuous,
       });
       return '${r?['text'] ?? ''}'.trim();
     } on PlatformException catch (e) {

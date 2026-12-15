@@ -44,6 +44,7 @@ class FakeSpeech implements SpeechKit {
   final bool hears;
   int listens = 0;
   List<String> lastHints = const [];
+  bool? lastContinuous;
 
   @override
   Future<bool> available(String lang) async => hears;
@@ -52,11 +53,13 @@ class FakeSpeech implements SpeechKit {
   Future<String> listen(
     String lang,
     List<String> hints, {
+    bool continuous = false,
     void Function(String text)? onPartial,
     void Function(double level)? onLevel,
   }) async {
     listens++;
     lastHints = hints;
+    lastContinuous = continuous;
     if (deny) throw const SpeechDenied();
     final words = say.isEmpty ? '' : say.removeAt(0);
     onLevel?.call(0.6);
@@ -187,6 +190,8 @@ void main() {
       await openVoice(tester);
       expect(ear.listens, 1);
       expect(ear.lastHints, contains('nasi lemak'));
+      // Opened by a hold: a pause doesn't end it while held.
+      expect(ear.lastContinuous, isTrue);
       expect(find.byKey(const Key('voice-mic-btn')), findsOneWidget);
       final box = tester.widget<TextField>(
         find.byKey(const Key('voice-input')),

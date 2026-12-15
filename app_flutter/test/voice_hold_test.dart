@@ -167,6 +167,8 @@ void main() {
     expect(played.where((n) => n == 'blip').length, greaterThanOrEqualTo(3));
     expect(played, contains('pop'));
     expect(ear.listens, 1);
+    // While the finger is down a pause never ends the listen.
+    expect(ear.lastContinuous, isTrue);
     expect(find.byKey(const Key('voice-hold-mic')), findsOneWidget);
     expect(find.byKey(const Key('voice-hold-cancel')), findsOneWidget);
     expect(find.byKey(const Key('voice-hold-save')), findsOneWidget);

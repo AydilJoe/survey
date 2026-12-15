@@ -33,6 +33,13 @@ import androidx.annotation.RequiresApi
  *    missing one is downloaded in the background (triggerModelDownload) and
  *    this listen uses the phone's service. Results come formatted
  *    (EXTRA_ENABLE_FORMATTING: "RM12.50", not "twelve fifty").
+ *  - That answer is kept per language for the session, so the next listen
+ *    starts at once instead of losing its first words to the check.
+ *  - Hold to talk (`continuous`): Android ends a listen at the first pause;
+ *    while the finger is down the recogniser is started again and the words
+ *    so far are kept, so a pause never stops it. Only the release (stop) or
+ *    MAX_MS ends it. A tap on the mic still ends on silence, a little later
+ *    than Android's default.
  *
  * The caller checks RECORD_AUDIO first.
  */
@@ -47,6 +54,9 @@ class DuitfulSpeech(context: Context) {
 
     companion object {
         const val MAX_MS = 30_000L
+
+        /** Per language: use the on-device recogniser, and its tag. */
+        private val decided = HashMap<String, Pair<Boolean, String>>()
 
         fun onDeviceAvailable(ctx: Context): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
@@ -87,11 +97,29 @@ class DuitfulSpeech(context: Context) {
     private var triedFallback = false
     private var hints: ArrayList<String>? = null
 
+    /** Hold to talk: listen again after each pause until stop(). */
+    private var continuous = false
+
+    /** Words from the segments already finished in a continuous listen. */
+    private var committed = ""
+    private var stopping = false
+    private var startedAt = 0L
+    private var onDeviceNow = false
+    private var retried = false
+
+    /** The language the caller asked for (the cache's key). */
+    private var asked = "en-MY"
+
     /** Bumped on every listen, so a late safety net never ends the next one. */
     private var gen = 0
     private val timeout = Runnable { stop() }
 
-    fun start(language: String?, hintList: ArrayList<String>?, callback: Callback) {
+    fun start(
+        language: String?,
+        hintList: ArrayList<String>?,
+        keepListening: Boolean,
+        callback: Callback,
+    ) {
         main.post {
             if (cb != null) {
                 callback.error("BUSY", "Already listening")
@@ -100,11 +128,23 @@ class DuitfulSpeech(context: Context) {
             cb = callback
             gen++
             lang = if (language.isNullOrEmpty()) "en-MY" else language
+            asked = lang
             hints = hintList
             last = ""
+            committed = ""
+            stopping = false
+            retried = false
+            continuous = keepListening
+            startedAt = SystemClock.uptimeMillis()
             triedFallback = false
             main.postDelayed(timeout, MAX_MS)
-            chooseThenBegin()
+            val known = decided[lang]
+            if (known != null) {
+                lang = known.second
+                begin(known.first)
+            } else {
+                chooseThenBegin()
+            }
         }
     }
 
@@ -119,12 +159,19 @@ class DuitfulSpeech(context: Context) {
             }
             if (probe != null) {
                 val mine = gen
+                val want = lang
                 var answered = false
                 val decide = { useOnDevice: Boolean ->
                     if (!answered) {
                         answered = true
                         try { probe.destroy() } catch (_: Throwable) {}
-                        if (cb != null && gen == mine) begin(useOnDevice)
+                        if (cb != null && gen == mine) {
+                            decided[want] = Pair(useOnDevice, lang)
+                            // The probe just let go: give the service a beat.
+                            main.postDelayed({
+                                if (cb != null && gen == mine) begin(useOnDevice)
+                            }, 120L)
+                        }
                     }
                 }
                 try {
@@ -178,20 +225,43 @@ class DuitfulSpeech(context: Context) {
     /** Released, timed out or cancelled: finish with what was heard. */
     fun stop() {
         main.post {
-            val r = rec ?: return@post
+            if (cb == null) return@post
+            stopping = true
+            // Between two segments of a continuous listen: done already.
+            val r = rec ?: run {
+                finish(heard(last))
+                return@post
+            }
             val mine = gen
             try {
                 r.stopListening()
             } catch (t: Throwable) {
-                finish(last)
+                finish(heard(last))
                 return@post
             }
             // A safety net in case the service never answers after stopping.
-            main.postDelayed({ if (cb != null && gen == mine) finish(last) }, 2_000L)
+            main.postDelayed({ if (cb != null && gen == mine) finish(heard(last)) }, 1_500L)
         }
     }
 
+    /** The words so far: the finished segments, then [tail]. */
+    private fun heard(tail: String): String =
+        listOf(committed, tail.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** Hold to talk: a segment ended on a pause; listen again. */
+    private fun again(segment: String): Boolean {
+        if (!continuous || stopping || cb == null) return false
+        if (SystemClock.uptimeMillis() - startedAt > MAX_MS - 1_000L) return false
+        committed = heard(segment)
+        last = ""
+        val mine = gen
+        destroyRecognizer()
+        main.postDelayed({ if (cb != null && gen == mine && !stopping) begin(onDeviceNow) }, 60L)
+        return true
+    }
+
     private fun begin(onDevice: Boolean): Boolean {
+        onDeviceNow = onDevice
         destroyRecognizer()
         val r = try {
             if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -229,6 +299,10 @@ class DuitfulSpeech(context: Context) {
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, ctx.packageName)
+            // Hold on through a short pause (services that honour it).
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2_500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2_000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1_500L)
             if (onDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val h = hints
                 if (!h.isNullOrEmpty()) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, h)
@@ -259,12 +333,17 @@ class DuitfulSpeech(context: Context) {
             if (text.isEmpty() || text == last) return
             val c = cb ?: return
             last = text
-            c.partial(text)
+            c.partial(heard(text))
         }
 
         override fun onResults(results: Bundle?) {
-            val text = first(results)
-            finish(text.ifEmpty { last })
+            if (cb == null) return
+            val text = first(results).ifEmpty { last }
+            if (again(text)) {
+                cb?.partial(committed)
+                return
+            }
+            finish(heard(text))
         }
 
         override fun onError(error: Int) {
@@ -276,16 +355,33 @@ class DuitfulSpeech(context: Context) {
                     error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
             ) {
                 triedFallback = true
+                decided[asked] = Pair(false, asked)
+                lang = asked
                 if (SpeechRecognizer.isRecognitionAvailable(ctx)) {
                     begin(false)
                     return
                 }
             }
+            // A recogniser that was still letting go (busy / client): once,
+            // start again a moment later instead of giving up.
+            if (!retried && !stopping &&
+                (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_CLIENT)
+            ) {
+                retried = true
+                val mine = gen
+                destroyRecognizer()
+                main.postDelayed({ if (cb != null && gen == mine) begin(onDevice) }, 300L)
+                return
+            }
             when (error) {
-                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> finish(last)
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                    if (!again(last)) finish(heard(last))
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> fail("DENIED", "Microphone permission denied")
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> fail("BUSY", "The recogniser is busy")
-                else -> if (last.isNotEmpty()) finish(last) else fail("SPEECH", "Speech error $error")
+                else -> {
+                    val all = heard(last)
+                    if (all.isNotEmpty()) finish(all) else fail("SPEECH", "Speech error $error")
+                }
             }
         }
     }
