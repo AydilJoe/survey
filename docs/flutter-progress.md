@@ -24,6 +24,7 @@ TestFlight 1.124.0 (the phone's on-device AI and the Edit Home drag grip) is the
 TestFlight 1.126.0 (ready-made category chips in every category box) went out at 100 %.
 TestFlight 1.128.0 (Kira's purchase moments: the wait card, the dance, bow and thank you) went out at 100 %.
 TestFlight 1.130.0 (hold to talk keeps listening on Android, the real scanner on Android, and on iPhone Scan asks camera or photo) went out at 100 %.
+TestFlight 1.132.0 (Talk with Kira: live voice calls on Kira AI+, 15 minutes a month; the phone's own voice otherwise) went out at 100 %.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
