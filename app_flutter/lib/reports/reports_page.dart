@@ -21,6 +21,8 @@ import '../pro/ai_plus.dart' show AiPlusApi;
 import '../pro/ai_plus_sheet.dart' show aiHub;
 import '../pro/recap_ai.dart';
 import '../widgets/buttons.dart';
+import '../story/story_facts.dart';
+import '../story/story_page.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({
@@ -184,6 +186,52 @@ class _ReportsPageState extends State<ReportsPage> {
     );
   }
 
+  /// Kira's story: last month, and the year in December and January.
+  Widget? _story(DuitfulColors c) {
+    final today = dayIso(widget.now);
+    final month = storyForMonth(_raw, storyLastMonth(today), today);
+    final y = storyYearOnOffer(today);
+    final year = y == null ? null : storyForYear(_raw, y, today);
+    final showMonth = storyHasData(month);
+    final showYear = year != null && storyHasData(year);
+    if (!showMonth && !showYear) return null;
+    return LedgerCard(
+      key: const Key('story-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CardHead(title: tr("Kira's story"), glyph: Glyph.sparkle),
+          Text(
+            tr(
+              'A few slides about how it went. Percentages only, so you can share them.',
+            ),
+            style: DuitfulType.body(c, size: 15),
+          ),
+          const SizedBox(height: DuitfulSpace.s12),
+          Wrap(
+            spacing: DuitfulSpace.s8,
+            runSpacing: DuitfulSpace.s8,
+            children: [
+              if (showYear)
+                DuitfulButton(
+                  key: const Key('story-open-year'),
+                  label: tr('Your {period}', {'period': year.label}),
+                  onPressed: () => openStory(context, year),
+                ),
+              if (showMonth)
+                DuitfulButton(
+                  key: const Key('story-open-month'),
+                  label: tr('Your {period}', {'period': month.label}),
+                  look: showYear ? ButtonLook.ghost : ButtonLook.primary,
+                  onPressed: () => openStory(context, month),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void setState(VoidCallback fn) {
     super.setState(fn);
@@ -215,6 +263,7 @@ class _ReportsPageState extends State<ReportsPage> {
     return SubPage(
       title: tr('Reports'),
       children: [
+        ?_story(c),
         if (recap != null) _recap(c, recap),
         _filters(c, v),
         _headline(c, v),

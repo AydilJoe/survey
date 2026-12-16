@@ -27,6 +27,8 @@ TestFlight 1.130.0 (hold to talk keeps listening on Android, the real scanner on
 TestFlight 1.132.0 (Talk with Kira: live voice calls on Kira AI+, 15 minutes a month; the phone's own voice otherwise) went out at 100 %.
 **2.0.0** is the final Flutter release: the 1.132.0 build plus the last polish items (the `DuitfulSpace` 4px scale for the web's rem gaps, no weight above 600, every sheet on one `DuitfulMotion` curve: 340 ms in, 300 ms out, none under reduced motion), `flutter analyze` clean and every test passing.
 
+**Kira's story** (2.0.0, `lib/story/`): Wrapped-style slides for last month, and for the year in December and January, from a card at the top of Reports. Each slide is a bold theme colour with drifting shapes, a kicker that rises in, a figure that counts up, a line that pops and Kira reacting; tap right / left, hold to pause, auto-advance. Days and whole percentages only, never an amount (debt cleared, days checked in, longest streak, top category's share, share of income kept, a money personality). Share sends the slide as a 1080-wide PNG with a duitful.app tag. Reduced motion shows each end state at once. Still open: a video export, the milestones sheet (`state.milestones` is only carried, not checked) and the debt pet.
+
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash
 on the stores. Each Flutter build stays above the live app's version. The
