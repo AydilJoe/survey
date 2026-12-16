@@ -23,6 +23,7 @@ import '../pro/recap_ai.dart';
 import '../widgets/buttons.dart';
 import '../story/story_facts.dart';
 import '../story/story_page.dart';
+import '../milestones/milestone_ui.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({
@@ -264,6 +265,7 @@ class _ReportsPageState extends State<ReportsPage> {
       title: tr('Reports'),
       children: [
         ?_story(c),
+        MilestonesCard(raw: _raw, today: dayIso(widget.now)),
         if (recap != null) _recap(c, recap),
         _filters(c, v),
         _headline(c, v),

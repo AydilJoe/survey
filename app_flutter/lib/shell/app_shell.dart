@@ -1,3 +1,7 @@
+import '../data/milestones.dart' show checkMilestones, milestoneById;
+import '../milestones/milestone_ui.dart'
+    show milestoneSheets, showMilestoneSheet;
+
 import 'dart:io' show Platform;
 
 import '../ai/device_ai.dart' show refreshAiStatus;
@@ -218,7 +222,11 @@ class _AppShellState extends State<AppShell> {
     final recur = renderUpkeep(widget.state, _now);
     final moved = firstRun || before != widget.state.raw['lastOpenedMonth'];
     final toast = recur.toast;
-    if (moved || toast != null) {
+    // Milestones: the first check on a vault records what's already true,
+    // quietly; anything new since the last open is celebrated.
+    final ms = checkMilestones(widget.state.raw, dayIso(_now));
+    _milestoneQueue(ms.fresh);
+    if (moved || toast != null || ms.changed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         widget.onChanged?.call();
@@ -334,8 +342,38 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  /// A milestone waiting for its sheet: the last (biggest) of several.
+  String? _milestoneWaiting;
+
+  void _milestoneQueue(List<String> fresh) {
+    if (fresh.isEmpty || !milestoneSheets) return;
+    _milestoneWaiting = fresh.last;
+    Future.delayed(const Duration(milliseconds: 1200), _milestoneFlush);
+  }
+
+  /// One sheet at a time, only when nothing else is open on top.
+  void _milestoneFlush([int tries = 0]) {
+    final id = _milestoneWaiting;
+    if (id == null || !mounted) return;
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) {
+      if (tries < 40) {
+        Future.delayed(
+          const Duration(milliseconds: 1500),
+          () => _milestoneFlush(tries + 1),
+        );
+      }
+      return;
+    }
+    _milestoneWaiting = null;
+    final m = milestoneById(id);
+    if (m != null) showMilestoneSheet(context, m);
+  }
+
   /// After a change: the render upkeep, a save, and a repaint.
   void _changed() {
+    final ms = checkMilestones(widget.state.raw, dayIso(_now));
+    _milestoneQueue(ms.fresh);
     final recur = renderUpkeep(widget.state, _now);
     widget.onChanged?.call();
     setState(() {});
@@ -354,7 +392,9 @@ class _AppShellState extends State<AppShell> {
     }
     final reached = goalsReachedToast(goalsReachedSince(_goalSeen, raw));
     _goalSeen = goalsReachedMap(raw);
-    if (reached != null) {
+    // The very first goal gets the milestone sheet instead of a toast.
+    if (reached != null &&
+        !(milestoneSheets && ms.fresh.contains('goal-first'))) {
       // After the save's own toast, as the web's comes 400ms later.
       Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) _say(reached, hop: KiraHop.party);

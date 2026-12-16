@@ -3,6 +3,8 @@
 // payment, debt-free date, total interest) and "When each debt is cleared"
 // with the four strategies and the lump-sum tool. Every figure and line
 // comes from lib/data/debts_view.dart, checked against the web app.
+import '../data/debt_pet.dart';
+import 'debt_pet_card.dart';
 import '../kira/kira.dart' show Kira;
 
 import 'package:flutter/services.dart';
@@ -199,6 +201,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
             figure: summary.total,
             sub: debtGlanceMeta(widget.state, widget.now),
           ),
+        ?_pet(),
         LedgerCard(
           key: const Key('debt-list-card'),
           child: Column(
@@ -262,6 +265,12 @@ class _DebtsScreenState extends State<DebtsScreen> {
         const SizedBox(height: 12),
       ],
     );
+  }
+
+  /// Kira, the debt pet (debt_pet.dart).
+  Widget? _pet() {
+    final v = debtPetView(_st, dayIso(widget.now));
+    return v == null ? null : DebtPetCard(view: v);
   }
 
   Widget _planCard(DuitfulColors c, DebtsSummary s) {

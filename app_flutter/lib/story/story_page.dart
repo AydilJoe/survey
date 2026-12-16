@@ -43,27 +43,43 @@ Future<Directory> Function() storyTempDir = getTemporaryDirectory;
 const kStorySlideTime = Duration(milliseconds: 5600);
 
 Future<void> openStory(BuildContext context, StoryFacts facts) =>
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        opaque: true,
-        transitionDuration: DuitfulMotion.sheetIn,
-        reverseTransitionDuration: DuitfulMotion.sheetOut,
-        pageBuilder: (_, _, _) => StoryPage(facts: facts),
-        transitionsBuilder: (context, a, _, child) {
-          if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-            return child;
-          }
-          final t = CurvedAnimation(parent: a, curve: DuitfulMotion.arrive);
-          return FadeTransition(
-            opacity: t,
-            child: ScaleTransition(
-              scale: Tween(begin: 0.94, end: 1.0).animate(t),
-              child: child,
-            ),
-          );
-        },
-      ),
+    openStorySlides(
+      context,
+      storySlides(facts),
+      shareText: tr('My {period} with Kira on Duitful', {
+        'period': facts.label,
+      }),
     );
+
+/// Plays any [slides] (a milestone, Kira's progress) with the same motion
+/// and Share. [first] picks the first slide's colour.
+Future<void> openStorySlides(
+  BuildContext context,
+  List<StorySlide> slides, {
+  required String shareText,
+  int first = 0,
+}) => Navigator.of(context).push(
+  PageRouteBuilder<void>(
+    opaque: true,
+    transitionDuration: DuitfulMotion.sheetIn,
+    reverseTransitionDuration: DuitfulMotion.sheetOut,
+    pageBuilder: (_, _, _) =>
+        StoryPage(slides: slides, shareText: shareText, first: first),
+    transitionsBuilder: (context, a, _, child) {
+      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        return child;
+      }
+      final t = CurvedAnimation(parent: a, curve: DuitfulMotion.arrive);
+      return FadeTransition(
+        opacity: t,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.94, end: 1.0).animate(t),
+          child: child,
+        ),
+      );
+    },
+  ),
+);
 
 /// What one slide says.
 class StorySlide {
@@ -155,6 +171,9 @@ StorySlide _slide(StoryFacts f, StorySlideKind k) => switch (k) {
     line: tr(f.persona.line),
     mood: 'party',
   ),
+  // Played on their own (milestone_ui.dart, debt_pet_card.dart).
+  StorySlideKind.milestone ||
+  StorySlideKind.pet => _slide(f, StorySlideKind.outro),
   StorySlideKind.outro => StorySlide(
     kind: k,
     kicker: f.year ? tr("That's your year") : tr("That's your month"),
@@ -209,15 +228,26 @@ double _contrast(Color a, Color b) {
 }
 
 class StoryPage extends StatefulWidget {
-  const StoryPage({super.key, required this.facts});
-  final StoryFacts facts;
+  const StoryPage({
+    super.key,
+    required this.slides,
+    required this.shareText,
+    this.first = 0,
+  });
+  final List<StorySlide> slides;
+
+  /// The words that go with a shared picture (never an amount).
+  final String shareText;
+
+  /// The first slide's colour in the palette.
+  final int first;
 
   @override
   State<StoryPage> createState() => _StoryPageState();
 }
 
 class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
-  late final List<StorySlide> _slides = storySlides(widget.facts);
+  List<StorySlide> get _slides => widget.slides;
   late final _clock =
       AnimationController(vsync: this, duration: kStorySlideTime)
         ..addStatusListener((s) {
@@ -282,10 +312,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
       final dir = await storyTempDir();
       final f = File('${dir.path}/duitful-story-${_i + 1}.png');
       await f.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      await storySharer(
-        f.path,
-        tr('My {period} with Kira on Duitful', {'period': widget.facts.label}),
-      );
+      await storySharer(f.path, widget.shareText);
     } catch (_) {
       // Nothing to say: the share sheet simply didn't open.
     } finally {
@@ -299,7 +326,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final bg = storyColor(c, _i);
+    final bg = storyColor(c, _i + widget.first);
     final ink = storyInk(c, bg);
     final s = _slides[_i];
     return Scaffold(

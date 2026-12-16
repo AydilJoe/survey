@@ -18,6 +18,8 @@ enum StorySlideKind {
   kept,
   persona,
   outro,
+  milestone,
+  pet,
 }
 
 /// One money personality: an id and its two lines (English keys for tr).
