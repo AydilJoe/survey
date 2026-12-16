@@ -129,7 +129,8 @@ void widgetTests() {
       find.text('Log an entry or tap No spend today to start.'),
       findsOneWidget,
     );
-    expect(find.text('2 of 2 left'), findsOneWidget);
+    expect(find.text('1 of 1 left'), findsOneWidget);
+    expect(find.text('Free freeze this week'), findsOneWidget);
     expect(find.byKey(const Key('streak-day-2026-12-07')), findsOneWidget);
     expect(find.byKey(const Key('streak-day-2026-12-13')), findsOneWidget);
     await tester.tap(find.byKey(const Key('streak-sheet-nospend')));

@@ -993,5 +993,7 @@
   "{name} updated: {a}": "{name} 已更新：{a}",
   "Kira AI+ couldn't write it this time. Your recap is unchanged.": "Kira AI+ 这次没写成。你的回顾保持不变。",
   "Statement {n} of {m}": "第 {n} 份结单，共 {m} 份",
-  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, pay-later plans, EPF / ASB / Tabung Haji statements, voice entries, split matches, tax relief matches, category suggestions, the monthly recap and Kira questions (tagged AI+).": "读取收据、付款截图、对账单、EA 表格、贷款信、先买后付计划、公积金 / ASB / 朝圣基金结单、语音记账、分账匹配、扣税匹配、类别建议、月度回顾和 Kira 提问（标有 AI+）。"
+  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, pay-later plans, EPF / ASB / Tabung Haji statements, voice entries, split matches, tax relief matches, category suggestions, the monthly recap and Kira questions (tagged AI+).": "读取收据、付款截图、对账单、EA 表格、贷款信、先买后付计划、公积金 / ASB / 朝圣基金结单、语音记账、分账匹配、扣税匹配、类别建议、月度回顾和 Kira 提问（标有 AI+）。",
+  "Free freeze this week": "本周免费冻结",
+  "One missed day a week is forgiven automatically.": "每周自动宽限 1 天漏记。"
 }

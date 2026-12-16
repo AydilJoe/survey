@@ -993,5 +993,7 @@
   "{name} updated: {a}": "{name} dikemas kini: {a}",
   "Kira AI+ couldn't write it this time. Your recap is unchanged.": "Kira AI+ tak dapat menulisnya kali ini. Ringkasan anda tidak berubah.",
   "Statement {n} of {m}": "Penyata {n} daripada {m}",
-  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, pay-later plans, EPF / ASB / Tabung Haji statements, voice entries, split matches, tax relief matches, category suggestions, the monthly recap and Kira questions (tagged AI+).": "Membaca resit, tangkapan skrin pembayaran, penyata, Borang EA, surat pinjaman, pelan bayar kemudian, penyata KWSP / ASB / Tabung Haji, entri suara, padanan split, padanan pelepasan cukai, cadangan kategori, ringkasan bulanan dan soalan Kira (bertanda AI+)."
+  "Reads receipts, payment screenshots, statements, Borang EA, loan letters, pay-later plans, EPF / ASB / Tabung Haji statements, voice entries, split matches, tax relief matches, category suggestions, the monthly recap and Kira questions (tagged AI+).": "Membaca resit, tangkapan skrin pembayaran, penyata, Borang EA, surat pinjaman, pelan bayar kemudian, penyata KWSP / ASB / Tabung Haji, entri suara, padanan split, padanan pelepasan cukai, cadangan kategori, ringkasan bulanan dan soalan Kira (bertanda AI+).",
+  "Free freeze this week": "Beku percuma minggu ini",
+  "One missed day a week is forgiven automatically.": "Satu hari terlepas seminggu dimaafkan secara automatik."
 }

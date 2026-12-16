@@ -33,6 +33,13 @@ const VAULTS = {
   run: { dailyExpenses: days('2026-11-20', 20).map(spend) },
   gap1: { dailyExpenses: [...days('2026-11-25', 10), ...days('2026-12-06', 4)].map(spend) },
   gap3: { dailyExpenses: [...days('2026-11-25', 8), ...days('2026-12-06', 4)].map(spend) },
+  // One freeze a week: two missed days in a row end the streak; one missed
+  // day in each of two weeks is bridged; a second miss in the same week isn't.
+  gap2: { dailyExpenses: [...days('2026-11-25', 8), ...days('2026-12-05', 6)].map(spend) },
+  twoWeeks: { dailyExpenses: ['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'].map(spend) },
+  sameWeek: { dailyExpenses: ['2026-11-30', '2026-12-02', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'].map(spend) },
+  // Two freezes saved under the old two-a-month rule still hold.
+  oldSaved: { dailyExpenses: [...days('2026-11-25', 9), ...days('2026-12-06', 5)].map(spend), streak: { freezes: ['2026-12-04', '2026-12-05'] } },
   mixed: {
     dailyExpenses: days('2026-12-01', 3).map(spend),
     streak: { noSpendDates: ['2026-12-04', '2026-12-05', '2026-12-10'], activityDates: ['2026-12-06', '2026-12-08'], best: 40, freezes: ['2026-12-07', '2026-11-01'] },

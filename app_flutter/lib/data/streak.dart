@@ -1,6 +1,7 @@
 /// Daily check-in streaks (app/streak.js): any logged entry or a one-tap
-/// "No spend today" keeps the streak going; two free freezes a month bridge
-/// missed days; an evening reminder at 8:30pm that grows bolder with the
+/// "No spend today" keeps the streak going; one free freeze a week (Monday
+/// to Sunday) bridges a single missed day, and freezes saved under the old
+/// two-a-month rule still hold; an evening reminder at 8:30pm that grows bolder with the
 /// streak and turns gentle once it lapsed. Never shows an amount.
 library;
 
@@ -8,7 +9,10 @@ import '../i18n.dart';
 import 'coerce.dart' show coerceStreak;
 import 'state.dart';
 
-const kStreakFreezesPerMonth = 2;
+const kStreakFreezesPerWeek = 1;
+
+/// The Monday of [iso]'s week.
+String streakMonday(String iso) => streakShift(iso, -(_utc(iso).weekday - 1));
 final _iso = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
 typedef StreakLine = ({String emoji, String title, String body});
@@ -253,8 +257,8 @@ class StreakInfo {
     required this.todayKind,
     required this.hasDailyEntryToday,
     required this.freezes,
-    required this.freezesUsedThisMonth,
-    required this.freezesLeftThisMonth,
+    required this.freezesUsedThisWeek,
+    required this.freezesLeftThisWeek,
     required this.weekDays,
   });
   final bool enabled, reminder;
@@ -266,7 +270,7 @@ class StreakInfo {
   final String? todayKind;
   final bool hasDailyEntryToday;
   final List<String> freezes;
-  final int freezesUsedThisMonth, freezesLeftThisMonth;
+  final int freezesUsedThisWeek, freezesLeftThisWeek;
   final List<StreakDay> weekDays;
 
   bool get checkedInToday => todayKind != null;
@@ -282,8 +286,8 @@ class StreakInfo {
     'todayKind': todayKind,
     'hasDailyEntryToday': hasDailyEntryToday,
     'freezes': freezes,
-    'freezesUsedThisMonth': freezesUsedThisMonth,
-    'freezesLeftThisMonth': freezesLeftThisMonth,
+    'freezesUsedThisWeek': freezesUsedThisWeek,
+    'freezesLeftThisWeek': freezesLeftThisWeek,
     'weekDays': [for (final d in weekDays) d.toJson()],
   };
 }
@@ -342,13 +346,15 @@ StreakInfo computeStreak(Json src, String today) {
   if (earliest != null) {
     var cursor = checkedIn ? today : streakShift(today, -1);
     var gap = <String>[];
-    int monthCount(String ym) {
+    int weekCount(String mon) {
+      final sun = streakShift(mon, 6);
+      bool inWeek(String d) => d.compareTo(mon) >= 0 && d.compareTo(sun) <= 0;
       var c = 0;
       for (final f in freezes) {
-        if (f.substring(0, 7) == ym) c++;
+        if (inWeek(f)) c++;
       }
       for (final g in gap) {
-        if (!freezes.contains(g) && g.substring(0, 7) == ym) c++;
+        if (!freezes.contains(g) && inWeek(g)) c++;
       }
       return c;
     }
@@ -360,10 +366,13 @@ StreakInfo computeStreak(Json src, String today) {
         current++;
         cursor = streakShift(cursor, -1);
       } else {
-        final ym = cursor.substring(0, 7);
         final saved = freezes.contains(cursor);
-        if (gap.length < kStreakFreezesPerMonth &&
-            (saved || monthCount(ym) < kStreakFreezesPerMonth)) {
+        final fresh = gap.where((g) => !freezes.contains(g)).length;
+        // A saved freeze always holds; a new one bridges a single missed
+        // day, only while its week has none yet.
+        if (saved ||
+            (fresh < kStreakFreezesPerWeek &&
+                weekCount(streakMonday(cursor)) < kStreakFreezesPerWeek)) {
           gap.add(cursor);
           cursor = streakShift(cursor, -1);
         } else {
@@ -373,12 +382,12 @@ StreakInfo computeStreak(Json src, String today) {
     }
   }
 
-  final ymNow = today.substring(0, 7);
-  var used = freezes.where((f) => f.substring(0, 7) == ymNow).length;
-  if (used > kStreakFreezesPerMonth) used = kStreakFreezesPerMonth;
-
-  final dow = _utc(today).weekday; // 1 = Monday
-  final mon = streakShift(today, -(dow - 1));
+  final mon = streakMonday(today);
+  final sunNow = streakShift(mon, 6);
+  var used = freezes
+      .where((f) => f.compareTo(mon) >= 0 && f.compareTo(sunNow) <= 0)
+      .length;
+  if (used > kStreakFreezesPerWeek) used = kStreakFreezesPerWeek;
   const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   final week = [
     for (var i = 0; i < 7; i++)
@@ -416,8 +425,8 @@ StreakInfo computeStreak(Json src, String today) {
     todayKind: todayKind,
     hasDailyEntryToday: entryDates.contains(today),
     freezes: freezes.toList()..sort(),
-    freezesUsedThisMonth: used,
-    freezesLeftThisMonth: kStreakFreezesPerMonth - used,
+    freezesUsedThisWeek: used,
+    freezesLeftThisWeek: kStreakFreezesPerWeek - used,
     weekDays: week,
   );
 }
@@ -473,7 +482,7 @@ int streakLapseIndex(Json src, String day) {
   final gap = _between(last, day);
   if (gap < 3) return -1;
   var first = gap;
-  for (var g = 3; g < gap && g < 3 + kStreakFreezesPerMonth + 2; g++) {
+  for (var g = 3; g < gap && g < 3 + kStreakFreezesPerWeek + 3; g++) {
     if (computeStreak(src, streakShift(last, g)).current == 0) {
       first = g;
       break;

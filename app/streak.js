@@ -3,12 +3,14 @@
    - Any logged entry (daily spend, debt payment, saving deposit, income, bill,
      or confirmed bank alert) OR a one-tap "No spend today" check-in keeps the
      streak going.
-   - 2 free automatic streak freezes per calendar month bridge missed days
-     without wiping a long streak (never sold, never Pro-gated).
+   - 1 free automatic streak freeze per week (Monday to Sunday) bridges a
+     single missed day without wiping a long streak (never sold, never
+     Pro-gated). Two missed days in a row end the streak. Freezes saved
+     under the old rule (2 a month, until 2.0) are still honoured.
    - Stored inside the encrypted vault (`state.streak`), round-tripped in CSV,
      completely hideable in Settings, and never affected by hide-amounts mode. */
 
-const STREAK_FREEZES_PER_MONTH = 2;
+const STREAK_FREEZES_PER_WEEK = 1;
 const STREAK_MILESTONES = [7, 14, 30, 60, 100, 365];
 const STREAK_ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -177,10 +179,12 @@ function computeStreak(src, todayOverride) {
   if (earliestLogged) {
     let cursor = checkedInToday ? today : streakShiftDate(today, -1);
     let pendingGap = [];
-    const monthFreezeCount = (ym) => {
+    const weekFreezeCount = (mon) => {
+      const sun = streakShiftDate(mon, 6);
+      const inWeek = (d) => d >= mon && d <= sun;
       let c = 0;
-      for (const f of allFreezes) if (f.slice(0, 7) === ym) c++;
-      for (const g of pendingGap) if (!allFreezes.has(g) && g.slice(0, 7) === ym) c++;
+      for (const f of allFreezes) if (inWeek(f)) c++;
+      for (const g of pendingGap) if (!allFreezes.has(g) && inWeek(g)) c++;
       return c;
     };
     while (cursor >= earliestLogged) {
@@ -190,13 +194,15 @@ function computeStreak(src, todayOverride) {
         current++;
         cursor = streakShiftDate(cursor, -1);
       } else {
-        const ym = cursor.slice(0, 7);
         const alreadySaved = allFreezes.has(cursor);
-        // Never bridge more than STREAK_FREEZES_PER_MONTH consecutive missed
-        // days (even across a month boundary) or exceed 2 freezes per month.
+        const newInGap = pendingGap.filter((g) => !allFreezes.has(g)).length;
+        // A saved freeze always holds. A new one bridges a single missed day
+        // (never two in a row, even across a week boundary) and only while
+        // that week has no freeze yet.
         if (
-          pendingGap.length < STREAK_FREEZES_PER_MONTH &&
-          (alreadySaved || monthFreezeCount(ym) < STREAK_FREEZES_PER_MONTH)
+          alreadySaved ||
+          (newInGap < STREAK_FREEZES_PER_WEEK &&
+            weekFreezeCount(streakWeekMonday(cursor)) < STREAK_FREEZES_PER_WEEK)
         ) {
           pendingGap.push(cursor);
           cursor = streakShiftDate(cursor, -1);
@@ -207,15 +213,15 @@ function computeStreak(src, todayOverride) {
     }
   }
 
-  const ymNow = today.slice(0, 7);
-  let freezesUsedThisMonth = 0;
-  for (const f of allFreezes) {
-    if (f.slice(0, 7) === ymNow) freezesUsedThisMonth++;
-  }
-  freezesUsedThisMonth = Math.min(STREAK_FREEZES_PER_MONTH, freezesUsedThisMonth);
-  const freezesLeftThisMonth = Math.max(0, STREAK_FREEZES_PER_MONTH - freezesUsedThisMonth);
-
   const mon = streakWeekMonday(today);
+  const sunNow = streakShiftDate(mon, 6);
+  let freezesUsedThisWeek = 0;
+  for (const f of allFreezes) {
+    if (f >= mon && f <= sunNow) freezesUsedThisWeek++;
+  }
+  freezesUsedThisWeek = Math.min(STREAK_FREEZES_PER_WEEK, freezesUsedThisWeek);
+  const freezesLeftThisWeek = Math.max(0, STREAK_FREEZES_PER_WEEK - freezesUsedThisWeek);
+
   const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const weekDays = dayNames.map((label, i) => {
     const iso = streakShiftDate(mon, i);
@@ -240,8 +246,8 @@ function computeStreak(src, todayOverride) {
     todayKind,
     hasDailyEntryToday: entryDates.has(today),
     freezes: Array.from(allFreezes).sort(),
-    freezesUsedThisMonth,
-    freezesLeftThisMonth,
+    freezesUsedThisWeek,
+    freezesLeftThisWeek,
     weekDays,
   };
 }
@@ -351,8 +357,8 @@ function renderStreakDialog(info) {
   const freezesEl = document.getElementById("streak-dialog-freezes");
   if (freezesEl) {
     freezesEl.textContent = tr("{left} of {max} left", {
-      left: info.freezesLeftThisMonth,
-      max: STREAK_FREEZES_PER_MONTH,
+      left: info.freezesLeftThisWeek,
+      max: STREAK_FREEZES_PER_WEEK,
     });
   }
 
@@ -466,9 +472,10 @@ function streakLapseIndex(src, dayIso) {
   const gap = streakDaysBetween(info.lastLogged, dayIso);
   if (gap < 3) return -1;
   // The lapse began on the first day from lastLogged + 3 with no streak left
-  // (with a freeze to spare that is day 4: freezes bridge 2 missed days).
+  // (a freeze bridges one missed day, so that is day 3; a freeze saved under
+  // the old two-a-month rule can push it to day 4).
   let first = gap;
-  for (let g = 3; g < gap && g < 3 + STREAK_FREEZES_PER_MONTH + 2; g++) {
+  for (let g = 3; g < gap && g < 3 + STREAK_FREEZES_PER_WEEK + 3; g++) {
     if (computeStreak(src, streakShiftDate(info.lastLogged, g)).current === 0) { first = g; break; }
   }
   return gap - first;

@@ -16619,14 +16619,14 @@ check('the brand catalogue makes no network calls at all',
       pillText: document.getElementById('streak-pill-count').textContent.trim(),
       noSpendVisible: !document.getElementById('today-nospend-row').hidden,
       current: info.current,
-      freezesLeft: info.freezesLeftThisMonth,
-      // Free freezes are per month: the missed day (3 days ago) uses one of
-      // THIS month's only when it falls in this month (on the 1st–3rd it's last month's).
-      freezeThisMonth: sh(-3).slice(0, 7) === t.slice(0, 7),
+      freezesLeft: info.freezesLeftThisWeek,
+      // One free freeze a week (Monday–Sunday): the missed day (3 days ago)
+      // uses THIS week's only when it falls in this week (Mon–Wed it's last week's).
+      freezeThisWeek: sh(-3) >= streakWeekMonday(t),
     };
   });
   check('daily streaks: bridges a single missed day with an automatic free freeze and shows pending pill + No spend today button',
-    !pending.pillHidden && !pending.pillLit && pending.pillText === '3d' && pending.noSpendVisible && pending.current === 3 && pending.freezesLeft === (pending.freezeThisMonth ? 1 : 2),
+    !pending.pillHidden && !pending.pillLit && pending.pillText === '3d' && pending.noSpendVisible && pending.current === 3 && pending.freezesLeft === (pending.freezeThisWeek ? 0 : 1),
     JSON.stringify(pending));
 
   // 2. Tap "No spend today" -> increments streak, lights pill, hides button, shows "No spend day logged."
@@ -16672,15 +16672,21 @@ check('the brand catalogue makes no network calls at all',
     return { open: true, days, count, best, freezes, overflow };
   });
   check('daily streaks: sheet renders 7-day strip, stats, and freezes with zero overflow at 360px',
-    dlgInfo.days === 7 && dlgInfo.count === '4 days' && dlgInfo.best === '4 days' && dlgInfo.freezes === (pending.freezeThisMonth ? '1 of 2 left' : '2 of 2 left') && !dlgInfo.overflow,
+    dlgInfo.days === 7 && dlgInfo.count === '4 days' && dlgInfo.best === '4 days' && dlgInfo.freezes === (pending.freezeThisWeek ? '0 of 1 left' : '1 of 1 left') && !dlgInfo.overflow,
     JSON.stringify(dlgInfo));
 
   // 5. Pure engine freeze boundaries, CSV round-trip, 10 rotating evening reminders (on by default),
   //    Reports → Milestones integration, and Settings hide toggle.
   const coreChecks = await stp.evaluate(() => {
     const t = '2026-11-25';
+    // One freeze a week (Mon 23 – Sun 29 Nov here): one missed day is bridged,
+    // two in a row end the streak, a second miss in the same week too;
+    // freezes saved under the old two-a-month rule still hold.
+    const gap1 = computeStreak({ dailyExpenses: [{ date: '2026-11-24' }, { date: '2026-11-22' }, { date: '2026-11-21' }], streak: emptyStreak() }, t);
     const gap2 = computeStreak({ dailyExpenses: [{ date: '2026-11-22' }, { date: '2026-11-21' }], streak: emptyStreak() }, t);
     const gap3 = computeStreak({ dailyExpenses: [{ date: '2026-11-21' }], streak: emptyStreak() }, t);
+    const twoInWeek = computeStreak({ dailyExpenses: [{ date: '2026-11-26' }, { date: '2026-11-24' }, { date: '2026-11-22' }], streak: emptyStreak() }, '2026-11-27');
+    const oldSaved = computeStreak({ dailyExpenses: [{ date: '2026-11-24' }, { date: '2026-11-23' }, { date: '2026-11-20' }], streak: { ...emptyStreak(), freezes: ['2026-11-21', '2026-11-22'] } }, t);
 
     // Evening reminder is ON by default, escalates across 3 tiers (0-6 calm, 7-29 warm Malaysian, 30+ urgent Malaysian),
     // rotates 10 distinct lines per tier with zero money/wallets, skips tonight when checked in, and stops when toggled off.
@@ -16740,8 +16746,11 @@ check('the brand catalogue makes no network calls at all',
     const streakTilesHiddenOff = !titlesOff.includes('7-day streak');
 
     return {
+      gap1: [gap1.current, gap1.freezes.join(), gap1.freezesLeftThisWeek],
+      twoInWeek: [twoInWeek.current, twoInWeek.freezes.join()],
+      oldSaved: [oldSaved.current, oldSaved.freezes.length],
       gap2Current: gap2.current,
-      gap2Left: gap2.freezesLeftThisMonth,
+      gap2Freezes: gap2.freezes.length,
       gap3Current: gap3.current,
       gap3Freezes: gap3.freezes.length,
       defaultReminderOn,
@@ -16762,8 +16771,10 @@ check('the brand catalogue makes no network calls at all',
       streakTilesHiddenOff,
     };
   });
-  check('daily streaks: 2-day freeze cap, escalating 3-tier Malaysian reminders, Reports Milestones link, CSV round-trip, and Settings hide toggle all work',
-    coreChecks.gap2Current === 2 && coreChecks.gap2Left === 0
+  check('daily streaks: one freeze a week, escalating 3-tier Malaysian reminders, Reports Milestones link, CSV round-trip, and Settings hide toggle all work',
+    coreChecks.gap1.join('|') === '3|2026-11-23|0' && coreChecks.twoInWeek.join('|') === '2|2026-11-25'
+    && coreChecks.oldSaved.join('|') === '3|2'
+    && coreChecks.gap2Current === 0 && coreChecks.gap2Freezes === 0
     && coreChecks.gap3Current === 0 && coreChecks.gap3Freezes === 0
     && coreChecks.defaultReminderOn && coreChecks.uniqueTitles && coreChecks.uniqueBodies && coreChecks.tiersOk && coreChecks.allClean
     && coreChecks.remOnCheckedCount === 1 && coreChecks.remOnUncheckedCount === 2 && coreChecks.distinctConsecutive
@@ -23377,10 +23388,11 @@ check('the brand catalogue makes no network calls at all',
   const lapsed = await S(() => {
     const ex = (dates) => dates.map((d, i) => ({ id: 'lp' + i, date: d, amount: 5, category: 'Food', kind: 'expense' }));
     const nov = (d) => `2026-11-${String(d).padStart(2, '0')}`;
-    // Freezes for November already used (11th, 12th): no streak left on day 3.
+    // Old-rule freezes already saved (11th, 12th): no streak left on day 3.
     const used = { dailyExpenses: ex([10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map(nov)), streak: { ...emptyStreak(), freezes: [nov(11), nov(12)] } };
     const usedNight = streakNativeReminders(used, new Date(2026, 10, 25, 14, 0, 0));
-    // Freezes to spare: day 3 still has a streak (normal tiers); the lapse starts on day 4.
+    // One freeze a week covers a single missed day, so with this week's freeze
+    // unused day 3 (two missed days) is already lapsed; day 2 is not.
     const spare = { dailyExpenses: ex([20, 21, 22].map(nov)), streak: emptyStreak() };
     const spareDay3 = streakNativeReminders(spare, new Date(2026, 10, 25, 14, 0, 0));
     const spareDay4 = streakNativeReminders(spare, new Date(2026, 10, 26, 14, 0, 0));
@@ -23393,6 +23405,7 @@ check('the brand catalogue makes no network calls at all',
       usedNight: usedNight.map((m) => m.title),
       spareDay3: spareDay3.map((m) => m.title),
       spareDay4: spareDay4.map((m) => m.title),
+      spareDay2: streakLapseIndex(spare, nov(24)),
       liveLapsed: liveAll.some((m) => lapsedList.some((l) => m.title.endsWith(l.title))),
       liveStreak: computeStreak(live, nov(25)).current,
       idx: [streakLapseIndex(used, nov(25)), streakLapseIndex(used, nov(26)), streakLapseIndex(spare, nov(25)), streakLapseIndex(spare, nov(26)), streakLapseIndex({ dailyExpenses: [], streak: emptyStreak() }, nov(26))],
@@ -23406,9 +23419,9 @@ check('the brand catalogue makes no network calls at all',
     lapsed.usedNight[0] === '🥺 Have you given up tracking your spending?' && lapsed.usedNight[1].endsWith("It's been a few days")
     && lapsed.idx[0] === 0 && lapsed.idx[1] === 1,
     JSON.stringify(lapsed));
-  check('v1.100.0 lapsed reminder: with a freeze to spare day 3 stays in the streak tiers and the lapse (owner\'s line) starts on day 4; never checked in is not lapsed',
-    !/given up/.test(lapsed.spareDay3[0]) && lapsed.idx[2] === -1 && lapsed.idx[3] === 0 && lapsed.spareDay4[0] === '🥺 Have you given up tracking your spending?'
-    && lapsed.idx[4] === -1,
+  check('lapsed reminder (one freeze a week): day 3 lapses even with this week\'s freeze unused (owner\'s line first), day 2 doesn\'t; never checked in is not lapsed',
+    lapsed.spareDay3[0] === '🥺 Have you given up tracking your spending?' && lapsed.idx[2] === 0 && lapsed.idx[3] === 1
+    && lapsed.spareDay2 === -1 && lapsed.idx[4] === -1,
     JSON.stringify(lapsed));
   check('v1.100.0 lapsed reminder: a streak of 1 or more never uses the lapsed copy; 6 distinct lines, no amounts; Malay and Chinese rows',
     !lapsed.liveLapsed && lapsed.liveStreak >= 1 && lapsed.count === 6 && lapsed.distinct && lapsed.noAmounts

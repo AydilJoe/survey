@@ -297,10 +297,10 @@ class _StreakSheetState extends State<StreakSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: _MetaTile(
-                label: tr('Free freezes'),
+                label: tr('Free freeze this week'),
                 value: tr('{left} of {max} left', {
-                  'left': info.freezesLeftThisMonth,
-                  'max': kStreakFreezesPerMonth,
+                  'left': info.freezesLeftThisWeek,
+                  'max': kStreakFreezesPerWeek,
                 }),
                 valueKey: const Key('streak-sheet-freezes'),
               ),
@@ -309,7 +309,7 @@ class _StreakSheetState extends State<StreakSheet> {
         ),
         const SizedBox(height: 8),
         Text(
-          tr('Up to 2 missed days a month are forgiven automatically.'),
+          tr('One missed day a week is forgiven automatically.'),
           style: DuitfulType.label(c, size: 12.8),
         ),
         if (!info.checkedInToday) ...[
