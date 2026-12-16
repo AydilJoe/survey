@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Talk to Kira: asked at the first listen (DuitfulSpeech.kt). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Talk with Kira live voice: call mode and the loudspeaker (DuitfulLive.kt). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <!-- The quick-add notification and its "N to review" count. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
@@ -172,6 +174,10 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
+        </intent>
+        <!-- Talk with Kira: the phone's own voice (flutter_tts). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
         <!-- Talk to Kira: the phone's speech recognition service. -->
         <intent>

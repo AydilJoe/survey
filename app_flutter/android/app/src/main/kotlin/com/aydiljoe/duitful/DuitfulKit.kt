@@ -103,6 +103,11 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     call.argument<Boolean>("continuous") == true,
                     result,
                 )
+                "micPermission" -> withMic(
+                    { result.success(true) },
+                    { result.success(false) },
+                    { result.error("BUSY", "Already asking for the microphone", null) },
+                )
                 "speechStop" -> {
                     speech.stop()
                     result.success(null)
@@ -256,6 +261,15 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                 override fun error(code: String, message: String) = result.error(code, message, null)
             })
         }
+        withMic(
+            go,
+            { result.error("DENIED", "Microphone permission denied", null) },
+            { result.error("BUSY", "Already asking for the microphone", null) },
+        )
+    }
+
+    /** Runs [go] once the microphone is allowed (asking the first time). */
+    private fun withMic(go: () -> Unit, refused: () -> Unit, busy: () -> Unit) {
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         ) {
@@ -263,11 +277,11 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
             return
         }
         if (micWaiting != null) {
-            result.error("BUSY", "Already asking for the microphone", null)
+            busy()
             return
         }
         micWaiting = go
-        micRefused = { result.error("DENIED", "Microphone permission denied", null) }
+        micRefused = refused
         ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.RECORD_AUDIO), MIC_REQUEST)
     }
 

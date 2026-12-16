@@ -227,4 +227,4 @@ async function handleRun(req, res) {
   });
 }
 
-module.exports = { handleRun };
+module.exports = { handleRun, resolveRunContext };

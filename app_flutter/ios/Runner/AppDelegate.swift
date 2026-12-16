@@ -20,6 +20,7 @@ import VisionKit
   private var legacyMove: DuitfulLegacyMove?
   private var icloud: DuitfulICloud?
   private var kit: DuitfulKit?
+  private var live: DuitfulLive?
 
   override func application(
     _ application: UIApplication,
@@ -42,6 +43,8 @@ import VisionKit
     icloud = DuitfulICloud(messenger: engineBridge.applicationRegistrar.messenger())
     // Receipt scan: Vision text reading and the document camera.
     kit = DuitfulKit(messenger: engineBridge.applicationRegistrar.messenger())
+    // Talk with Kira's live voice: mic + speaker at once (DuitfulLive below).
+    live = DuitfulLive(messenger: engineBridge.applicationRegistrar.messenger())
     // Share / Open in: statement PDFs and photos (DuitfulSharedIn below).
     DuitfulSharedIn.shared.attach(messenger: engineBridge.applicationRegistrar.messenger())
     // Home Screen quick actions and Siri / Shortcuts (DuitfulQuickLinks below).
@@ -555,6 +558,11 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
       case "speechStop":
         DuitfulKit.stopListening()
         result(nil)
+      case "micPermission":
+        // Talk with Kira's live voice asks once, then DuitfulLive starts.
+        AVAudioSession.sharedInstance().requestRecordPermission { ok in
+          DispatchQueue.main.async { result(ok) }
+        }
       case "playSound":
         if let wav = args["wav"] as? FlutterStandardTypedData {
           DuitfulSound.play(wav.data)
@@ -2080,4 +2088,247 @@ enum DuitfulDateReader {
         let hasMonthName = months.contains { lower.contains($0) }
         return hasMonthName && groups.contains { $0.count <= 2 }
     }
+}
+
+/// Talk with Kira's live voice (1.132.0): the microphone and the speaker at
+/// once, like a call. lib/voice/live_audio.dart drives it. Channel
+/// `duitful/live`: `start` (the mic must already be allowed: the kit's
+/// `micPermission`), `play` {pcm: 24 kHz 16-bit mono}, `flush` (Kira was
+/// interrupted: drop what hasn't been heard), `stop`. Events
+/// `duitful/live/events`: {mic: 16 kHz 16-bit mono, ~100 ms, level 0..1},
+/// {speaking: bool}, {out: level 0..1}.
+///
+/// AVAudioEngine with Apple's voice processing (echo cancelling), so Kira's
+/// own voice stays out of the mic and the person can talk over her; the
+/// loudspeaker unless a headset is in. The session and the engine start and
+/// stop on `queue`, never the main thread (see DuitfulSpeech, 1.102.4).
+/// Audio is only passed through, never kept.
+final class DuitfulLive: NSObject, FlutterStreamHandler {
+  private let channel: FlutterMethodChannel
+  private let events: FlutterEventChannel
+  private var sink: FlutterEventSink?
+  private let queue = DispatchQueue(label: "app.duitful.live.audio", qos: .userInitiated)
+  private let micFormat = AVAudioFormat(
+    commonFormat: .pcmFormatInt16, sampleRate: 16000, channels: 1, interleaved: true)!
+  private let outFormat = AVAudioFormat(
+    commonFormat: .pcmFormatFloat32, sampleRate: 24000, channels: 1, interleaved: false)!
+  // Only touched on `queue`.
+  private var engine: AVAudioEngine?
+  private var player: AVAudioPlayerNode?
+  private var pending = 0
+  private var generation = 0
+  private var speaking = false
+  private var lastOutLevel = Date.distantPast
+  // Set before the mic tap is installed; read on the tap's thread.
+  private var converter: AVAudioConverter?
+  private var micHold = Data()
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "duitful/live", binaryMessenger: messenger)
+    events = FlutterEventChannel(name: "duitful/live/events", binaryMessenger: messenger)
+    super.init()
+    events.setStreamHandler(self)
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else {
+        result(nil)
+        return
+      }
+      let args = call.arguments as? [String: Any] ?? [:]
+      switch call.method {
+      case "start":
+        self.queue.async {
+          let answer = self.startNow()
+          DispatchQueue.main.async { result(answer) }
+        }
+      case "play":
+        if let pcm = args["pcm"] as? FlutterStandardTypedData {
+          let data = pcm.data
+          self.queue.async { self.playNow(data) }
+        }
+        result(nil)
+      case "flush":
+        self.queue.async { self.flushNow() }
+        result(nil)
+      case "stop":
+        self.queue.async { self.stopNow() }
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    sink = events
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    sink = nil
+    return nil
+  }
+
+  private func emit(_ map: [String: Any]) {
+    DispatchQueue.main.async { [weak self] in self?.sink?(map) }
+  }
+
+  /// queue only.
+  private func startNow() -> Any? {
+    stopNow()
+    let session = AVAudioSession.sharedInstance()
+    guard session.recordPermission == .granted else {
+      return FlutterError(code: "DENIED", message: "Microphone permission denied", details: nil)
+    }
+    do {
+      try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
+      try? session.setPreferredIOBufferDuration(0.02)
+      try session.setActive(true, options: [])
+      let engine = AVAudioEngine()
+      let input = engine.inputNode
+      try input.setVoiceProcessingEnabled(true)
+      let player = AVAudioPlayerNode()
+      engine.attach(player)
+      engine.connect(player, to: engine.mainMixerNode, format: outFormat)
+      let inFormat = input.outputFormat(forBus: 0)
+      guard inFormat.sampleRate > 0, let conv = AVAudioConverter(from: inFormat, to: micFormat) else {
+        throw NSError(domain: "DuitfulLive", code: 1, userInfo: [NSLocalizedDescriptionKey: "No microphone format"])
+      }
+      converter = conv
+      micHold = Data()
+      input.installTap(onBus: 0, bufferSize: 1024, format: inFormat) { [weak self] buffer, _ in
+        self?.mic(buffer)
+      }
+      engine.prepare()
+      try engine.start()
+      player.play()
+      self.engine = engine
+      self.player = player
+      pending = 0
+      return ["aec": true]
+    } catch {
+      stopNow()
+      return FlutterError(code: "FAILED", message: "\(error)", details: nil)
+    }
+  }
+
+  /// The mic tap's thread: to 16 kHz 16-bit mono, sent every ~100 ms.
+  private func mic(_ buffer: AVAudioPCMBuffer) {
+    guard let conv = converter, buffer.frameLength > 0 else { return }
+    let ratio = micFormat.sampleRate / buffer.format.sampleRate
+    let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio + 64)
+    guard let out = AVAudioPCMBuffer(pcmFormat: micFormat, frameCapacity: capacity) else { return }
+    var given = false
+    var error: NSError?
+    conv.convert(to: out, error: &error) { _, status in
+      if given {
+        status.pointee = .noDataNow
+        return nil
+      }
+      given = true
+      status.pointee = .haveData
+      return buffer
+    }
+    guard error == nil, out.frameLength > 0, let channels = out.int16ChannelData else { return }
+    micHold.append(Data(bytes: channels[0], count: Int(out.frameLength) * 2))
+    if micHold.count >= 3200 {
+      let chunk = micHold
+      micHold = Data()
+      emit(["mic": FlutterStandardTypedData(bytes: chunk), "level": DuitfulLive.level(chunk)])
+    }
+  }
+
+  /// queue only: 24 kHz 16-bit mono from Gemini onto the player.
+  private func playNow(_ data: Data) {
+    guard let player = player, engine?.isRunning == true else { return }
+    let frames = data.count / 2
+    guard frames > 0,
+      let buf = AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: AVAudioFrameCount(frames)),
+      let dst = buf.floatChannelData?[0]
+    else { return }
+    buf.frameLength = AVAudioFrameCount(frames)
+    var sum: Float = 0
+    data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+      let bytes = raw.bindMemory(to: UInt8.self)
+      for i in 0..<frames {
+        let v = Int16(bitPattern: UInt16(bytes[2 * i]) | (UInt16(bytes[2 * i + 1]) << 8))
+        let s = Float(v) / 32768
+        dst[i] = s
+        sum += s * s
+      }
+    }
+    let gen = generation
+    pending += 1
+    if !speaking {
+      speaking = true
+      emit(["speaking": true])
+    }
+    player.scheduleBuffer(buf) { [weak self] in
+      guard let self = self else { return }
+      self.queue.async {
+        guard gen == self.generation else { return }
+        self.pending -= 1
+        if self.pending <= 0 {
+          self.pending = 0
+          if self.speaking {
+            self.speaking = false
+            self.emit(["speaking": false])
+          }
+        }
+      }
+    }
+    if Date().timeIntervalSince(lastOutLevel) > 0.05 {
+      lastOutLevel = Date()
+      emit(["out": Double(min(1, sqrt(sum / Float(frames)) * 4))])
+    }
+  }
+
+  /// queue only: interrupted, so what Kira hasn't said yet goes.
+  private func flushNow() {
+    generation += 1
+    pending = 0
+    if let player = player {
+      player.stop()
+      player.play()
+    }
+    if speaking {
+      speaking = false
+      emit(["speaking": false])
+    }
+  }
+
+  /// queue only.
+  private func stopNow() {
+    generation += 1
+    pending = 0
+    if let engine = engine {
+      engine.inputNode.removeTap(onBus: 0)
+      player?.stop()
+      engine.stop()
+      try? engine.inputNode.setVoiceProcessingEnabled(false)
+    }
+    engine = nil
+    player = nil
+    converter = nil
+    if speaking {
+      speaking = false
+      emit(["speaking": false])
+    }
+    try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+  }
+
+  /// RMS of 16-bit PCM as 0..1 (speech sits around 0.05–0.3).
+  static func level(_ pcm: Data) -> Double {
+    let n = pcm.count / 2
+    if n == 0 { return 0 }
+    var sum = 0.0
+    pcm.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+      let bytes = raw.bindMemory(to: UInt8.self)
+      for i in 0..<n {
+        let v = Int16(bitPattern: UInt16(bytes[2 * i]) | (UInt16(bytes[2 * i + 1]) << 8))
+        let s = Double(v) / 32768
+        sum += s * s
+      }
+    }
+    return min(1, (sum / Double(n)).squareRoot() * 4)
+  }
 }

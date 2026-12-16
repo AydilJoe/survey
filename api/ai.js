@@ -9,6 +9,8 @@
 //   POST /api/ai?op=pair-start       create 10-min single-use 6-digit pair code
 //   POST /api/ai?op=pair-claim       claim pair code (max 3 devices; 409 or replaceOldest)
 //   POST /api/ai?op=run              run a registered JSON-only task against Gemini
+//   POST /api/ai?op=live             single-use Gemini Live token for Talk with Kira (voice minutes)
+//   POST /api/ai?op=live-tick        one more voice minute of the call in progress
 //   POST /api/ai?op=webhook          App Store Server Notifications v2 / Play RTDN
 //   GET  /api/ai?op=status           unified tier (free|pro_taste|trial|aiplus), quotas, resetsAt
 //
@@ -21,6 +23,7 @@ const { send } = require("./_lib/ai/auth");
 const { handleVerifySub } = require("./_lib/ai/verify-sub");
 const { handlePairStart, handlePairClaim } = require("./_lib/ai/pair");
 const { handleRun } = require("./_lib/ai/run");
+const { handleLive, handleLiveTick } = require("./_lib/ai/live");
 const { handleWebhook } = require("./_lib/ai/webhook");
 const { handleStatus } = require("./_lib/ai/status");
 const { handleVerifyPro, handleTrialChallenge, handleVerifyTrial } = require("./_lib/ai/tiers");
@@ -33,6 +36,8 @@ const ROUTES = {
   "pair-start": handlePairStart,
   "pair-claim": handlePairClaim,
   run: handleRun,
+  live: handleLive,
+  "live-tick": handleLiveTick,
   webhook: handleWebhook,
   status: handleStatus,
 };

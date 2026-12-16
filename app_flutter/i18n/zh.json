@@ -205,5 +205,18 @@
   "{p}% of {a}": "{a} 的 {p}%",
   "{wh} (tax deducted)": "{wh}（已扣税）",
   "{wh} and {pen}": "{wh} 和 {pen}",
-  "✓ Paid": "✓ 已付"
+  "✓ Paid": "✓ 已付",
+  "Calling Kira…": "正在呼叫 Kira…",
+  "You've used this month's live voice minutes. Kira will talk with the phone's voice.": "本月的实时语音分钟已用完。Kira 会改用手机的语音和你聊。",
+  "Couldn't reach Kira's live voice. Kira will talk with the phone's voice.": "连接不上 Kira 的实时语音。Kira 会改用手机的语音和你聊。",
+  "Check in Reports": "在报表中查看",
+  "Muted": "已静音",
+  "Kira is talking…": "Kira 正在说话…",
+  "{n} min left this month": "本月剩 {n} 分钟",
+  "This phone can't hear speech yet. You can type instead.": "这部手机暂时无法识别语音，你可以改用打字。",
+  "Got it. Tap Save to keep it.": "好的，点“保存”即可记下。",
+  "End talk": "结束通话",
+  "Talk with Kira": "和 Kira 聊聊",
+  "Unmute": "取消静音",
+  "Mute": "静音"
 }

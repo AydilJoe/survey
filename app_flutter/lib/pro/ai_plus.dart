@@ -194,6 +194,27 @@ String aiVerifyErrorText(String? code) {
   );
 }
 
+/// What ?op=live came back with: a token for the call, or [reason].
+class LiveStart {
+  const LiveStart({
+    this.token = '',
+    this.url = '',
+    this.setup = const {},
+    this.maxSeconds = 0,
+    this.voice,
+    this.reason = '',
+  });
+  final String token;
+  final String url;
+  final Map<String, Object?> setup;
+  final int maxSeconds;
+
+  /// {used, limit, resetsAt}: this month's live voice minutes.
+  final Map? voice;
+  final String reason;
+  bool get ok => token.isNotEmpty;
+}
+
 /// What one ?op=run call came back with.
 typedef AiRunAnswer = ({Map? result, Map? status, bool quota});
 
@@ -287,6 +308,82 @@ class AiPlusApi {
       );
     } catch (_) {
       return (result: null, status: null, quota: false);
+    }
+  }
+
+  /// POST ?op=live {input}: a single-use Gemini Live token for Talk with
+  /// Kira (one voice minute charged), or why not: `quota` (no minutes left
+  /// this month), `denied` (no tier for it) or `offline`. Never throws.
+  Future<LiveStart> live(
+    Map<String, Object?> input, {
+    required Map<String, String> headers,
+  }) async {
+    try {
+      final r = await client
+          .post(
+            Uri.parse('$base?op=live'),
+            headers: {'Content-Type': 'application/json', ...headers},
+            body: jsonEncode({'input': input}),
+          )
+          .timeout(const Duration(seconds: 15));
+      Object? data;
+      try {
+        data = jsonDecode(r.body);
+      } catch (_) {}
+      final voice = data is Map && data['voice'] is Map
+          ? data['voice'] as Map
+          : null;
+      if (r.statusCode == 429 && data is Map && data['reason'] == 'quota') {
+        return LiveStart(reason: 'quota', voice: voice);
+      }
+      if (r.statusCode == 401 || r.statusCode == 403) {
+        return const LiveStart(reason: 'denied');
+      }
+      if (r.statusCode == 200 &&
+          data is Map &&
+          data['ok'] == true &&
+          _str(data['token']).isNotEmpty &&
+          _str(data['url']).startsWith('wss://') &&
+          data['setup'] is Map) {
+        return LiveStart(
+          token: _str(data['token']),
+          url: _str(data['url']),
+          setup: (data['setup'] as Map).cast<String, Object?>(),
+          maxSeconds: data['maxSeconds'] is num
+              ? (data['maxSeconds'] as num).toInt()
+              : 60,
+          voice: voice,
+        );
+      }
+      return LiveStart(reason: 'upstream', voice: voice);
+    } catch (_) {
+      return const LiveStart(reason: 'offline');
+    }
+  }
+
+  /// POST ?op=live-tick: one more voice minute. `ok` false at the month's
+  /// limit (or when the server can't be reached: the call ends either way).
+  Future<({bool ok, Map? voice})> liveTick(Map<String, String> headers) async {
+    try {
+      final r = await client
+          .post(
+            Uri.parse('$base?op=live-tick'),
+            headers: {'Content-Type': 'application/json', ...headers},
+            body: '{}',
+          )
+          .timeout(const Duration(seconds: 12));
+      Object? data;
+      try {
+        data = jsonDecode(r.body);
+      } catch (_) {}
+      return (
+        ok: r.statusCode == 200 && data is Map && data['ok'] == true,
+        voice: data is Map && data['voice'] is Map
+            ? data['voice'] as Map
+            : null,
+      );
+    } catch (_) {
+      return (ok: false, voice: null);
     }
   }
 

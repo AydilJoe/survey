@@ -19,7 +19,7 @@ import '../i18n.dart';
 import '../money.dart' show formatRm;
 import '../pro/ai_cloud.dart';
 import '../pro/ai_cloud_ui.dart';
-import '../pro/ai_plus.dart' show AiPlusApi;
+import '../pro/ai_plus.dart' show AiPlusApi, aiAuthHeaders;
 import '../pro/ai_plus_sheet.dart' show aiHub;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -33,6 +33,8 @@ import 'voice_book.dart';
 import 'voice_learn.dart';
 import 'speech_kit.dart';
 import 'voice_hold.dart';
+import 'live_audio.dart';
+import 'live_call.dart';
 import 'voice_parse.dart' show voiceCombine, voiceCorrectHeard;
 import 'voice_stage.dart';
 
@@ -263,6 +265,19 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
   Json? _cloudClarify;
   Timer? _settle;
 
+  /// Talk with Kira (1.132.0): `live` (Kira AI+'s live voice), `phone`
+  /// (the phone's own voice reads Kira's replies, then listens again), or
+  /// null. [_call] is the live call while one runs.
+  String? _talk;
+  KiraLiveCall? _call;
+  bool _calling = false;
+  bool _kiraTalking = false;
+  bool _muted = false;
+  int _silentListens = 0;
+
+  /// This month's live voice minutes left (from the server), or null.
+  int? _minutesLeft;
+
   @override
   void initState() {
     super.initState();
@@ -278,6 +293,8 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s != AppLifecycleState.resumed) widget.hold?.cancel();
+    // A call never runs on in the background.
+    if (s == AppLifecycleState.paused && _talk != null) _endTalk();
   }
 
   /// voiceHoldRelease: Cancel closes, armed Save saves, anything else
@@ -349,6 +366,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     widget.hold?.removeListener(_holdChanged);
     if (_listening) speechKit.stop();
+    _endTalk(quiet: true);
     _settle?.cancel();
     _input.dispose();
     _focus.dispose();
@@ -392,6 +410,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         _listening = false;
+        if (_talk == 'phone') _talk = null;
         _status = tr('Allow the microphone in Settings to talk to Kira.');
         _statusWarn = true;
       });
@@ -401,6 +420,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         _listening = false;
+        if (_talk == 'phone') _talk = null;
         _status = '';
       });
       return;
@@ -419,6 +439,10 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
     // Slide to Save or Cancel takes it from here.
     if (_closing) return;
     final t = _input.text.trim();
+    if (_talk == 'phone') {
+      _phoneHeard(heard.trim().isEmpty ? '' : t);
+      return;
+    }
     if (t.isEmpty) return;
     // A command opens at once; a question (or any words once the chat has
     // turns) goes to Kira; an amount waits for Save.
@@ -713,6 +737,10 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
       if (!_statusWarn) _status = '';
       _push(turn);
     });
+    if (_talk == 'phone') {
+      await _phoneSay(turn.text);
+      return;
+    }
     _focus.requestFocus();
   }
 
@@ -794,6 +822,8 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
               ),
             ),
           ),
+          if (_talk == 'live' && !_calling) _muteButton(c),
+          if (_canHear || _liveAllowed) _talkButton(c),
           Semantics(
             button: true,
             label: tr('Close'),
@@ -892,7 +922,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
             valueListenable: _level,
             builder: (_, l, _) => VoiceFigure(
               kira: paid,
-              listening: _listening,
+              listening: _listening || _talk == 'live',
               level: l,
               small: asking || _items.length > 1,
             ),
@@ -900,13 +930,13 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
         else
           VoiceFigure(
             kira: paid,
-            listening: _listening,
+            listening: _listening || _talk == 'live',
             level: 0,
             small: asking || _items.length > 1,
           ),
         if (!MediaQuery.disableAnimationsOf(context))
           VoiceWaves(
-            listening: _listening,
+            listening: _listening || _talk == 'live',
             level: _level,
             hasLevel: _hasLevel,
             height: asking ? 0 : 64,
@@ -1066,7 +1096,293 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
   void _close() {
     _closing = true;
     if (_listening) speechKit.stop();
+    _endTalk(quiet: true);
     _pop();
+  }
+
+  /* ---------- Talk with Kira (1.132.0) ---------- */
+
+  /// Kira AI+'s live voice: AI+ / trial with Kira AI+ on.
+  bool get _liveAllowed =>
+      widget.api != null &&
+      widget.tier.paid &&
+      aiCloudAllowed(_st, widget.now.millisecondsSinceEpoch);
+
+  /// The Talk button: a live call when the plan has one, else the phone's
+  /// voice; ends the talk that is running.
+  Future<void> _toggleTalk() async {
+    if (_talk != null) {
+      _endTalk();
+      return;
+    }
+    Haptics.light();
+    if (_listening) await speechKit.stop();
+    if (_liveAllowed) {
+      await _startLive();
+    } else {
+      _startPhone();
+    }
+  }
+
+  Future<void> _startLive() async {
+    final api = widget.api!;
+    final ms = widget.now.millisecondsSinceEpoch;
+    final history = [for (final t in _turns) t.line];
+    final input = redactForCloudAi({
+      'lang': appLang,
+      'summary': _ask.summary(),
+      if (history.isNotEmpty)
+        'history': history.length > kVoiceHistoryTurns
+            ? history.sublist(history.length - kVoiceHistoryTurns)
+            : history,
+    });
+    final ok = await aiConfirmFirstSend(
+      context,
+      raw: _st,
+      task: 'kira-ask',
+      redacted: input,
+      save: widget.save ?? () {},
+    );
+    if (!mounted) return;
+    if (!ok) return;
+    setState(() {
+      _talk = 'live';
+      _calling = true;
+      _status = tr('Calling Kira…');
+      _statusWarn = false;
+    });
+    final start = await api.live(input, headers: aiAuthHeaders(_st, ms));
+    if (!mounted || _talk != 'live') return;
+    _minutesFrom(start.voice);
+    if (!start.ok) {
+      _talk = null;
+      _calling = false;
+      _startPhone(
+        note: start.reason == 'quota'
+            ? tr(
+                "You've used this month's live voice minutes. Kira will talk with the phone's voice.",
+              )
+            : tr(
+                "Couldn't reach Kira's live voice. Kira will talk with the phone's voice.",
+              ),
+      );
+      return;
+    }
+    final call = _call = KiraLiveCall(
+      start: start,
+      tick: () async {
+        final r = await api.liveTick(aiAuthHeaders(_st, ms));
+        if (mounted) setState(() => _minutesFrom(r.voice));
+        return r.ok;
+      },
+      onConnected: () {
+        if (!mounted) return;
+        Haptics.light();
+        setState(() {
+          _calling = false;
+          _status = _liveStatus();
+        });
+      },
+      onUserPartial: (t) {
+        if (mounted) setState(() => _liveHeard(t, partial: true));
+      },
+      onUser: (t) {
+        if (!mounted) return;
+        setState(() {
+          _push(VoiceTurn.user(t));
+          _liveHeard(t, partial: false);
+        });
+      },
+      onKira: (t, _) {
+        if (!mounted) return;
+        final sources = [_ask.summary(), for (final x in _turns) x.text];
+        setState(
+          () => _push(
+            VoiceTurn.kira(
+              t,
+              actions: liveFiguresOk(t, sources)
+                  ? const []
+                  : [KiraAction('open_reports', tr('Check in Reports'))],
+            ),
+          ),
+        );
+      },
+      onSpeaking: (on) {
+        if (!mounted) return;
+        setState(() {
+          _kiraTalking = on;
+          if (!_calling) _status = _liveStatus();
+        });
+      },
+      onLevel: (l) {
+        _level.value = l;
+        if (!_hasLevel && mounted) setState(() => _hasLevel = true);
+      },
+      onEnd: _liveEnded,
+    );
+    await call.begin();
+  }
+
+  void _minutesFrom(Map? voice) {
+    if (voice == null) return;
+    final used = voice['used'], limit = voice['limit'];
+    if (used is num && limit is num) {
+      _minutesLeft = math.max(0, (limit - used).toInt());
+    }
+  }
+
+  String _liveStatus() {
+    if (_muted) return tr('Muted');
+    final base = _kiraTalking ? tr('Kira is talking…') : tr('Listening…');
+    final left = _minutesLeft;
+    if (left == null) return base;
+    return '$base · ${trn(left, '{n} min left this month', '{n} min left this month')}';
+  }
+
+  /// The person's words in a call: an amount shows its Confirm rows (kept
+  /// when a later turn has none); anything else is just the chat.
+  void _liveHeard(String t, {required bool partial}) {
+    final before = _input.text;
+    final hadItems = _items.isNotEmpty;
+    _fill(t);
+    if (_items.isEmpty && hadItems) _fill(before);
+    if (!partial && _items.isEmpty) _input.clear();
+  }
+
+  void _liveEnded(LiveEnd why) {
+    if (!mounted) return;
+    _call = null;
+    final wasLive = _talk == 'live';
+    setState(() {
+      _calling = false;
+      _kiraTalking = false;
+      _level.value = 0;
+    });
+    if (!wasLive || _closing) return;
+    switch (why) {
+      case LiveEnd.hangup:
+        setState(() {
+          _talk = null;
+          _status = '';
+        });
+      case LiveEnd.time:
+        // The token's minutes ran out: carry on with a fresh one.
+        _talk = null;
+        _startLive();
+      case LiveEnd.minutes:
+        _talk = null;
+        _startPhone(
+          note: tr(
+            "You've used this month's live voice minutes. Kira will talk with the phone's voice.",
+          ),
+        );
+      case LiveEnd.denied:
+        setState(() {
+          _talk = null;
+          _status = tr('Allow the microphone in Settings to talk to Kira.');
+          _statusWarn = true;
+        });
+      case LiveEnd.error:
+        _talk = null;
+        _startPhone(
+          note: tr(
+            "Couldn't reach Kira's live voice. Kira will talk with the phone's voice.",
+          ),
+        );
+    }
+  }
+
+  /// The phone's own voice: listen, answer aloud, listen again.
+  void _startPhone({String? note}) {
+    if (!_canHear) {
+      setState(() {
+        _talk = null;
+        _status =
+            note ??
+            tr("This phone can't hear speech yet. You can type instead.");
+        _statusWarn = true;
+      });
+      return;
+    }
+    setState(() {
+      _talk = 'phone';
+      _silentListens = 0;
+      _status = note ?? '';
+      _statusWarn = note != null;
+    });
+    if (note != null) {
+      _phoneSay(note);
+    } else {
+      _startListening();
+    }
+  }
+
+  /// A listen in phone talk ended with [t] (empty: silence).
+  void _phoneHeard(String t) {
+    if (t.isEmpty) {
+      // Two quiet listens in a row end the talk.
+      if (++_silentListens >= 2) {
+        setState(() {
+          _talk = null;
+          _status = '';
+        });
+        return;
+      }
+      _startListening();
+      return;
+    }
+    _silentListens = 0;
+    if (voiceMatchLocalCommand(t) != null) {
+      _submit();
+      return;
+    }
+    if (_items.isNotEmpty) {
+      // An amount: the rows wait for Save (never saved by voice alone).
+      _phoneSay(tr('Got it. Tap Save to keep it.'), listenAfter: false);
+      return;
+    }
+    _askKira(t);
+  }
+
+  Future<void> _phoneSay(String text, {bool listenAfter = true}) async {
+    if (_talk != 'phone') return;
+    setState(() => _kiraTalking = true);
+    await phoneVoice.say(text, appLang);
+    if (!mounted) return;
+    setState(() => _kiraTalking = false);
+    if (_talk == 'phone' && listenAfter && !_closing) _startListening();
+  }
+
+  void _toggleMute() {
+    final call = _call;
+    if (call == null) return;
+    setState(() {
+      _muted = !_muted;
+      call.setMuted(_muted);
+      _status = _liveStatus();
+    });
+  }
+
+  /// Ends whichever talk runs; [quiet] when the sheet is closing.
+  void _endTalk({bool quiet = false}) {
+    final was = _talk;
+    _talk = null;
+    _muted = false;
+    _call?.hangUp();
+    _call = null;
+    if (was == 'phone') {
+      phoneVoice.stop();
+      if (_listening) speechKit.stop();
+    }
+    if (!quiet && mounted && was != null) {
+      setState(() {
+        _calling = false;
+        _kiraTalking = false;
+        _status = '';
+        _statusWarn = false;
+        _level.value = 0;
+      });
+    }
   }
 
   /// Closes the stage: the route's pop, or the overlay's while held.
@@ -1078,6 +1394,83 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
       Navigator.of(context).pop(r);
     }
   }
+
+  /// Talk with Kira: starts a call (live voice on Kira AI+, else the
+  /// phone's voice); while one runs it is the red End button.
+  Widget _talkButton(DuitfulColors c) {
+    final on = _talk != null;
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: Semantics(
+        button: true,
+        label: on ? tr('End talk') : tr('Talk with Kira'),
+        excludeSemantics: true,
+        child: Pressable(
+          key: Key(on ? 'voice-talk-end' : 'voice-talk'),
+          onTap: _toggleTalk,
+          scale: 0.96,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: on ? c.danger : DuitfulColors.tint(c.primary, 0.14),
+              borderRadius: DuitfulRadii.pillAll,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!on) ...[
+                  GlyphIcon(Glyph.mic, size: 16, color: c.primary),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  on ? tr('End') : tr('Talk'),
+                  style: DuitfulType.body(c, size: 14).copyWith(
+                    color: on ? c.card : c.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _muteButton(DuitfulColors c) => Semantics(
+    button: true,
+    toggled: _muted,
+    label: _muted ? tr('Unmute') : tr('Mute'),
+    excludeSemantics: true,
+    child: Pressable(
+      key: const Key('voice-talk-mute'),
+      onTap: _toggleMute,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: _muted
+                  ? DuitfulColors.tint(c.warn, 0.2)
+                  : DuitfulColors.tint(c.card, 0.8),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: GlyphIcon(
+                Glyph.mic,
+                size: 16,
+                color: _muted ? c.warn : c.ink2,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _inputRow(DuitfulColors c) => Row(
     children: [

@@ -10,6 +10,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var kit: DuitfulKit? = null
     private var capture: NotificationListenerPlugin? = null
     private var shared: SharedIn? = null
+    private var live: DuitfulLive? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -22,6 +23,8 @@ class MainActivity : FlutterFragmentActivity() {
         capture = NotificationListenerPlugin(this, flutterEngine.dartExecutor.binaryMessenger)
         // Share / Open with: statement PDFs and photos (SharedIn.kt).
         shared = SharedIn(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Talk with Kira's live voice: mic + speaker at once (DuitfulLive.kt).
+        live = DuitfulLive(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -54,6 +57,8 @@ class MainActivity : FlutterFragmentActivity() {
         capture = null
         shared?.dispose()
         shared = null
+        live?.dispose()
+        live = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

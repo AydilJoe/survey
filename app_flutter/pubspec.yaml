@@ -59,6 +59,7 @@ dependencies:
   pdfrx: ^3.7.0
   flutter_svg: ^2.5.1
   image_picker: ^1.2.4
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

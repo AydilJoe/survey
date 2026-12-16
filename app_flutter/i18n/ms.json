@@ -205,5 +205,18 @@
   "{p}% of {a}": "{p}% daripada {a}",
   "{wh} (tax deducted)": "{wh} (cukai dipotong)",
   "{wh} and {pen}": "{wh} dan {pen}",
-  "✓ Paid": "✓ Dibayar"
+  "✓ Paid": "✓ Dibayar",
+  "Calling Kira…": "Menghubungi Kira…",
+  "You've used this month's live voice minutes. Kira will talk with the phone's voice.": "Minit suara langsung bulan ini sudah habis. Kira akan bercakap guna suara telefon.",
+  "Couldn't reach Kira's live voice. Kira will talk with the phone's voice.": "Tak dapat sambung ke suara langsung Kira. Kira akan bercakap guna suara telefon.",
+  "Check in Reports": "Semak dalam Laporan",
+  "Muted": "Senyap",
+  "Kira is talking…": "Kira sedang bercakap…",
+  "{n} min left this month": "Baki {n} min bulan ini",
+  "This phone can't hear speech yet. You can type instead.": "Telefon ini belum boleh dengar suara. Anda boleh taip.",
+  "Got it. Tap Save to keep it.": "Baik. Tekan Simpan untuk simpan.",
+  "End talk": "Tamatkan perbualan",
+  "Talk with Kira": "Berbual dengan Kira",
+  "Unmute": "Nyahsenyap",
+  "Mute": "Senyap"
 }
