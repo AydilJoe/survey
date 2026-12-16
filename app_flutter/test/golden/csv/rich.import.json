@@ -1,0 +1,733 @@
+{
+ "legacyCards": false,
+ "state": {
+  "income": [
+   {
+    "id": "id-7",
+    "name": "Salary",
+    "amount": 6000,
+    "month": "2026-09",
+    "day": 25,
+    "repeatNext": true,
+    "walletId": "00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "id": "id-9",
+    "name": "Salary",
+    "amount": 6000,
+    "month": "2026-10",
+    "day": 25,
+    "repeatNext": true,
+    "walletId": "00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "id": "id-11",
+    "name": "Salary",
+    "amount": 6000,
+    "month": "2026-11",
+    "day": 25,
+    "repeatNext": true,
+    "walletId": "00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "id": "id-13",
+    "name": "Salary",
+    "amount": 6000,
+    "month": "2026-12",
+    "day": 25,
+    "repeatNext": true,
+    "walletId": "00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "id": "id-15",
+    "name": "Refund · Shopee",
+    "amount": 45.5,
+    "month": "2026-11",
+    "day": 3,
+    "repeatNext": false,
+    "category": "Refund",
+    "note": "Maybank statement",
+    "source": "statement"
+   },
+   {
+    "id": "id-16",
+    "name": "From Ali",
+    "amount": 120,
+    "month": "2026-12",
+    "day": 2,
+    "repeatNext": false,
+    "category": "Money in",
+    "note": "Maybank2u"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "name": "Split repayment — Siti · Dinner",
+    "amount": 60,
+    "month": "2026-12",
+    "day": 1,
+    "repeatNext": false,
+    "category": "Split repayment",
+    "note": "Siti · Dinner",
+    "splitPersonId": "p-siti"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "name": "Split repayment — Ali · Dinner",
+    "amount": 20,
+    "month": "2026-11",
+    "day": 16,
+    "repeatNext": false,
+    "category": "Split repayment",
+    "note": "Ali · Dinner",
+    "splitPersonId": "p-ali"
+   }
+  ],
+  "expenses": [
+   {
+    "id": "id-8",
+    "name": "Rent",
+    "amount": 1500,
+    "month": "2026-09",
+    "day": 1,
+    "repeatNext": true,
+    "budgetPoolId": "id-6",
+    "budgetPoolName": "Makan"
+   },
+   {
+    "id": "id-10",
+    "name": "Rent",
+    "amount": 1500,
+    "month": "2026-10",
+    "day": 1,
+    "repeatNext": true,
+    "budgetPoolId": "id-6",
+    "budgetPoolName": "Makan",
+    "paidDate": "2026-10-01"
+   },
+   {
+    "id": "id-12",
+    "name": "Rent",
+    "amount": 1500,
+    "month": "2026-11",
+    "day": 1,
+    "repeatNext": true,
+    "budgetPoolId": "id-6",
+    "budgetPoolName": "Makan",
+    "plannedAmount": 1450.5
+   },
+   {
+    "id": "id-14",
+    "name": "Rent",
+    "amount": 1500,
+    "month": "2026-12",
+    "day": 1,
+    "repeatNext": true,
+    "budgetPoolId": "id-6",
+    "budgetPoolName": "Makan"
+   },
+   {
+    "id": "id-17",
+    "name": "Netflix",
+    "amount": 54.9,
+    "month": "2026-12",
+    "day": 7,
+    "repeatNext": true,
+    "fx": {
+     "code": "USD",
+     "amount": 12.99,
+     "rate": 4.2263,
+     "base": "MYR",
+     "fetched_at": "2026-01-01T00:00:00Z"
+    }
+   }
+  ],
+  "debts": [
+   {
+    "id": "id-1",
+    "name": "Visa Platinum",
+    "balance": 5000,
+    "apr": 18,
+    "minPayment": 250,
+    "dueDay": 20,
+    "kind": "standard"
+   },
+   {
+    "id": "id-2",
+    "name": "Mastercard Gold",
+    "balance": 1200,
+    "apr": 15,
+    "minPayment": 60,
+    "dueDay": 5,
+    "kind": "standard",
+    "extraEffect": "no_savings",
+    "lockInPenaltyPct": 3
+   },
+   {
+    "id": "id-3",
+    "name": "Car financing",
+    "balance": 30000,
+    "apr": 0,
+    "minPayment": 700,
+    "dueDay": 1,
+    "kind": "islamic",
+    "contract": "murabahah",
+    "principal": 40000,
+    "totalProfit": 8000,
+    "tenureMonths": 72
+   },
+   {
+    "id": "id-4",
+    "name": "Atome phone",
+    "balance": 900,
+    "apr": 0,
+    "minPayment": 150,
+    "dueDay": 12,
+    "kind": "installment",
+    "installment": 150,
+    "monthsLeft": 6,
+    "termMonths": 12,
+    "brand": "atome"
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "id": "id-18",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-10-04",
+    "amount": 35,
+    "category": "Food",
+    "note": "nasi lemak, \"special\"\nwith egg",
+    "budgetPoolId": "id-6",
+    "budgetPoolName": "Makan",
+    "walletId": "00000000-0000-4000-8000-000000000003"
+   },
+   {
+    "id": "id-19",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-10-10",
+    "amount": 2500,
+    "category": "Shopping",
+    "note": "laptop",
+    "cardDebtId": "id-1",
+    "cardDebtName": "Visa Platinum"
+   },
+   {
+    "id": "id-20",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-11-11",
+    "amount": 380.4,
+    "category": "Travel",
+    "note": "flight",
+    "cardDebtId": "id-2",
+    "cardDebtName": "Mastercard Gold"
+   },
+   {
+    "id": "id-21",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-12-02",
+    "amount": 99,
+    "category": "Health",
+    "note": "clinic",
+    "cardDebtId": "id-1",
+    "cardDebtName": "Visa Platinum"
+   },
+   {
+    "id": "id-22",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-11-15",
+    "amount": 62.3,
+    "category": "Groceries",
+    "note": "TESCO",
+    "walletId": "00000000-0000-4000-8000-000000000002",
+    "source": "statement"
+   },
+   {
+    "id": "id-23",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-11-18",
+    "amount": 210,
+    "category": "Medical",
+    "note": "dental"
+   },
+   {
+    "id": "id-24",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-12-03",
+    "amount": 42.26,
+    "category": "Subscriptions",
+    "note": "chatgpt",
+    "fx": {
+     "code": "USD",
+     "amount": 10,
+     "rate": 4.226,
+     "base": "MYR",
+     "fetched_at": null
+    }
+   },
+   {
+    "id": "id-25",
+    "createdAt": 1796864400000,
+    "kind": "debt",
+    "date": "2026-11-20",
+    "amount": 400,
+    "debtId": "id-1",
+    "debtName": "Visa Platinum",
+    "note": "",
+    "budgetPoolId": "system-debt",
+    "budgetPoolName": "Debt"
+   },
+   {
+    "id": "id-26",
+    "createdAt": 1796864400000,
+    "kind": "debt",
+    "date": "2026-12-01",
+    "amount": 700,
+    "debtId": "id-3",
+    "debtName": "Car financing",
+    "note": ""
+   },
+   {
+    "id": "id-27",
+    "createdAt": 1796864400000,
+    "kind": "saving",
+    "date": "2026-11-26",
+    "amount": 500,
+    "savingId": "id-5",
+    "savingName": "Emergency fund",
+    "note": "",
+    "walletId": "00000000-0000-4000-8000-000000000002"
+   },
+   {
+    "id": "id-28",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-11-12",
+    "amount": 180,
+    "category": "Food",
+    "note": "Dinner"
+   },
+   {
+    "id": "id-30",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-11-03",
+    "amount": 25,
+    "category": "Split",
+    "note": "Paid Abu · Movie"
+   }
+  ],
+  "savings": [
+   {
+    "id": "id-5",
+    "createdAt": 1796864400000,
+    "name": "Emergency fund",
+    "target": 10000,
+    "current": 1500
+   }
+  ],
+  "investments": [
+   {
+    "id": "id-31",
+    "name": "ASB",
+    "kind": "balance",
+    "account": "ASB",
+    "balance": 5000,
+    "units": 0,
+    "unitPrice": 0,
+    "costBasis": 0,
+    "zakatable": true,
+    "expectedReturn": 0,
+    "createdAt": 1796864400000,
+    "flows": [
+     {
+      "date": "2026-10-01",
+      "amount": 4800
+     }
+    ],
+    "valuations": [
+     {
+      "date": "2026-10-28",
+      "value": 4800
+     },
+     {
+      "date": "2026-11-28",
+      "value": 5000
+     }
+    ],
+    "dividends": [
+     {
+      "date": "2026-11-30",
+      "amount": 210,
+      "reinvested": true
+     }
+    ]
+   },
+   {
+    "id": "id-32",
+    "name": "Public Mutual",
+    "kind": "units",
+    "account": "Unit trust",
+    "balance": 0,
+    "units": 1234.5,
+    "unitPrice": 0.81,
+    "costBasis": 900,
+    "zakatable": true,
+    "expectedReturn": 5,
+    "createdAt": 1796864400000,
+    "flows": [],
+    "valuations": [],
+    "dividends": []
+   }
+  ],
+  "budgetPools": [
+   {
+    "id": "system-debt",
+    "name": "Debt",
+    "limit": 0,
+    "color": "#3F4747",
+    "active": false,
+    "rollover": false,
+    "monthlyLimits": {},
+    "system": "debt",
+    "createdAt": 1796864400000
+   },
+   {
+    "id": "id-6",
+    "name": "Makan",
+    "limit": 800,
+    "color": "#81B29A",
+    "active": true,
+    "rollover": true,
+    "monthlyLimits": {
+     "2026-11": 900
+    },
+    "createdAt": 1796864400000
+   }
+  ],
+  "extraMonthly": 150.25,
+  "payoffStrategy": "snowball",
+  "currency": "MYR",
+  "fx": {
+   "anchor": "EUR",
+   "rates": {},
+   "fetched_at": null,
+   "stale": false
+  },
+  "monthlyMinSums": {
+   "2026-12": 0,
+   "2026-10": 1160,
+   "2026-11": 1160.5
+  },
+  "lastOpenedMonth": "",
+  "reminders": {
+   "enabled": true,
+   "daysAhead": 3,
+   "notifications": false,
+   "lastNotified": {},
+   "splitOverdue": true
+  },
+  "pro": false,
+  "license": null,
+  "ocrUsage": {
+   "month": "",
+   "scans": 0
+  },
+  "statementUsage": {
+   "month": "",
+   "imports": 0
+  },
+  "statementLast": [],
+  "stmtSubsOff": [],
+  "recapAi": null,
+  "catPick": {},
+  "wallets": [
+   {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "name": "Maybank",
+    "type": "bank",
+    "provider": "maybank",
+    "apps": [
+     "com.mbb.malaysia.android",
+     "com.maybank2u.life"
+    ],
+    "alertDefault": true,
+    "opening": 2000,
+    "openingDate": "2026-09-01",
+    "archived": false,
+    "createdAt": 1796864400000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "name": "Cash, \"petty\"",
+    "type": "cash",
+    "provider": "",
+    "apps": [],
+    "alertDefault": false,
+    "opening": 300,
+    "openingDate": "2026-09-01",
+    "archived": false,
+    "createdAt": 1796864400000
+   }
+  ],
+  "walletMoves": [
+   {
+    "id": "00000000-0000-4000-8000-000000000019",
+    "kind": "move",
+    "date": "2026-11-05",
+    "amount": 200,
+    "from": "00000000-0000-4000-8000-000000000002",
+    "to": "00000000-0000-4000-8000-000000000003",
+    "note": "ATM",
+    "createdAt": 1796864400000
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000020",
+    "kind": "adjust",
+    "date": "2026-12-01",
+    "amount": -415,
+    "from": "",
+    "to": "00000000-0000-4000-8000-000000000003",
+    "note": "",
+    "createdAt": 1796864400000
+   }
+  ],
+  "walletLast": "00000000-0000-4000-8000-000000000002",
+  "pendingTxns": [],
+  "ownAccounts": [
+   "AHMAD BIN ALI"
+  ],
+  "aiEnabled": true,
+  "voiceLearn": {},
+  "captureDiag": {
+   "lastDrainAt": 0,
+   "items": []
+  },
+  "aiIntroSeen": false,
+  "aiIntroShownOn": "",
+  "aiPlusEnabled": false,
+  "aiPlusDisclosureSeen": false,
+  "aiPlusPreviewedKinds": {},
+  "aiSub": null,
+  "purchaseId": "",
+  "guideSeen": false,
+  "deviceId": "",
+  "lastEditedAt": "",
+  "driveAutoSync": true,
+  "icloudBackup": true,
+  "recentSearches": [],
+  "lastSeenVersion": "",
+  "proTrialStartedAt": 0,
+  "kiraStats": {
+   "voiceLogged": 3,
+   "receiptsRead": 2,
+   "splitsMatched": 2,
+   "day12Dismissed": false
+  },
+  "firstRunAt": 0,
+  "proNudgeUntil": 0,
+  "milestones": {
+   "paid-1k": "2026-12-01"
+  },
+  "reminderAskDone": false,
+  "nativeReferrer": "",
+  "proEmail": "",
+  "proRefCode": "",
+  "shariah": {
+   "enabled": true,
+   "zakatEnabled": true,
+   "nisabBasis": "gold",
+   "goldPrice": 420,
+   "silverPrice": 0,
+   "customNisab": 0,
+   "otherAssets": 0,
+   "deductibles": 0,
+   "includeSavings": true,
+   "haulStart": "2026-09-01",
+   "history": [
+    {
+     "id": "00000000-0000-4000-8000-000000000017",
+     "date": "2026-10-15",
+     "amount": 100
+    }
+   ]
+  },
+  "investPlan": {
+   "enabled": true,
+   "currentAge": 34,
+   "retireAge": 58,
+   "realReturn": 3.5,
+   "targetMonthly": 4000,
+   "targetPot": 0,
+   "monthlyContribution": 800,
+   "includeSavings": true
+  },
+  "split": {
+   "out": [
+    {
+     "id": "id-29",
+     "kind": "split",
+     "title": "Dinner",
+     "date": "2026-11-12",
+     "note": "Birthday",
+     "total": 180,
+     "dueDate": "",
+     "expenseId": "id-28",
+     "people": [
+      {
+       "id": "p-siti",
+       "name": "Siti",
+       "amount": 60,
+       "note": "Ayam 50 · charges 10",
+       "status": "settled",
+       "settledDate": "2026-12-01",
+       "repayments": [
+        {
+         "date": "2026-12-01",
+         "amount": 60
+        }
+       ],
+       "pk": ""
+      },
+      {
+       "id": "p-ali",
+       "name": "Ali",
+       "amount": 60,
+       "note": "",
+       "status": "open",
+       "settledDate": "",
+       "repayments": [
+        {
+         "date": "2026-11-16",
+         "amount": 20
+        }
+       ],
+       "pk": ""
+      }
+     ],
+     "relay": null,
+     "pick": null
+    }
+   ],
+   "in": [
+    {
+     "id": "in-abu",
+     "from": "Abu",
+     "title": "Movie",
+     "date": "2026-11-02",
+     "amount": 25,
+     "note": "",
+     "dueDate": "",
+     "pay": [],
+     "status": "settled",
+     "settledDate": "2026-11-03",
+     "expenseId": "id-30",
+     "relay": null
+    }
+   ],
+   "names": [],
+   "me": "Aina",
+   "payTo": [
+    {
+     "label": "DuitNow",
+     "value": "012-345 6789"
+    },
+    {
+     "label": "Maybank",
+     "value": "1234|5678",
+     "walletId": "00000000-0000-4000-8000-000000000002"
+    }
+   ],
+   "payToEnabled": true,
+   "relayOff": false,
+   "relayNotifyOff": false,
+   "meAsked": false,
+   "recurring": []
+  },
+  "tax": {
+   "enabled": true,
+   "pack": "",
+   "year": 2026,
+   "spouse": true,
+   "children": 2,
+   "childrenPre": 0,
+   "childrenTertiary": 0,
+   "disabledChildren": 0,
+   "disabledSelf": false,
+   "disabledSpouse": false,
+   "figures": {
+    "2026": {
+     "pcb": 3000,
+     "epf": 7920,
+     "income": 72000
+    }
+   },
+   "claims": [
+    {
+     "id": "00000000-0000-4000-8000-000000000018",
+     "entryId": "id-23",
+     "relief": "medical",
+     "sub": "dental",
+     "amount": 210,
+     "date": "2026-11-18",
+     "note": "Dr Tan, \"molar\"",
+     "receiptId": "",
+     "docIds": []
+    }
+   ],
+   "skipped": [
+    "id-28"
+   ],
+   "hintSeen": false,
+   "introSeen": false,
+   "introDays": [],
+   "nudges": {},
+   "deltaSince": 1796864400001,
+   "prompted": [],
+   "reviews": {},
+   "scans": [],
+   "aiMatch": {},
+   "rules": null
+  },
+  "streak": {
+   "enabled": true,
+   "reminder": true,
+   "noSpendDates": [],
+   "activityDates": [],
+   "freezes": [],
+   "best": 0,
+   "celebrated": []
+  },
+  "homeLayout": {
+   "v": 1,
+   "cards": [
+    {
+     "id": "debts"
+    },
+    {
+     "id": "hero"
+    },
+    {
+     "id": "today"
+    },
+    {
+     "id": "goal",
+     "opts": {
+      "goalId": "id-5"
+     }
+    },
+    {
+     "id": "networth"
+    }
+   ]
+  },
+  "onboard": null,
+  "setupCardOff": false
+ }
+}

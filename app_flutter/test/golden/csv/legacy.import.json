@@ -1,0 +1,261 @@
+{
+ "legacyCards": true,
+ "state": {
+  "income": [
+   {
+    "id": "00000000-0000-4000-8000-000000000021",
+    "name": "Gaji",
+    "amount": 4500,
+    "month": "2026-11",
+    "day": 25,
+    "repeatNext": true
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000022",
+    "name": "Bonus",
+    "amount": 1000,
+    "month": "2026-12",
+    "day": null,
+    "repeatNext": true
+   }
+  ],
+  "expenses": [
+   {
+    "id": "00000000-0000-4000-8000-000000000023",
+    "name": "TNB",
+    "amount": 120.5,
+    "month": "2026-12",
+    "day": 15,
+    "repeatNext": true
+   }
+  ],
+  "debts": [
+   {
+    "id": "00000000-0000-4000-8000-000000000024",
+    "name": "Credit card",
+    "balance": 3000,
+    "apr": 18,
+    "minPayment": 150,
+    "dueDay": 10,
+    "kind": "standard"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000025",
+    "name": "PTPTN",
+    "balance": 12000,
+    "apr": 1,
+    "minPayment": 200,
+    "dueDay": 28,
+    "kind": "standard"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000026",
+    "name": "Shopee PayLater",
+    "balance": 450,
+    "apr": 0,
+    "minPayment": 150,
+    "dueDay": 5,
+    "kind": "installment",
+    "installment": 150,
+    "monthsLeft": 3,
+    "brand": "spaylater"
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "id": "00000000-0000-4000-8000-000000000028",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-12-09",
+    "amount": 12.5,
+    "category": "Food",
+    "note": "Nasi kandar, \"extra\""
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000030",
+    "createdAt": 1796864400000,
+    "kind": "expense",
+    "date": "2026-12-10",
+    "amount": 8,
+    "category": "Others",
+    "note": "teh"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000031",
+    "createdAt": 1796864400000,
+    "kind": "debt",
+    "date": "2026-12-08",
+    "amount": 150,
+    "debtId": "00000000-0000-4000-8000-000000000024",
+    "debtName": "credit card",
+    "note": ""
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000032",
+    "createdAt": 1796864400000,
+    "kind": "saving",
+    "date": "2026-12-07",
+    "amount": 50,
+    "savingId": "00000000-0000-4000-8000-000000000033",
+    "savingName": "Holiday",
+    "note": ""
+   }
+  ],
+  "savings": [
+   {
+    "id": "00000000-0000-4000-8000-000000000033",
+    "createdAt": 1796864400000,
+    "name": "Holiday",
+    "target": 3000,
+    "current": 200
+   }
+  ],
+  "investments": [],
+  "budgetPools": [],
+  "extraMonthly": 100,
+  "payoffStrategy": "cfi",
+  "currency": "MYR",
+  "fx": {
+   "anchor": "EUR",
+   "rates": {},
+   "fetched_at": null,
+   "stale": false
+  },
+  "monthlyMinSums": {
+   "2026-11": 350
+  },
+  "lastOpenedMonth": "",
+  "reminders": {
+   "enabled": true,
+   "daysAhead": 3,
+   "notifications": false,
+   "lastNotified": {},
+   "splitOverdue": true
+  },
+  "pro": false,
+  "license": null,
+  "ocrUsage": {
+   "month": "",
+   "scans": 0
+  },
+  "statementUsage": {
+   "month": "",
+   "imports": 0
+  },
+  "statementLast": [],
+  "stmtSubsOff": [],
+  "recapAi": null,
+  "catPick": {},
+  "wallets": [],
+  "walletMoves": [],
+  "walletLast": "",
+  "pendingTxns": [],
+  "ownAccounts": [],
+  "aiEnabled": true,
+  "voiceLearn": {},
+  "captureDiag": {
+   "lastDrainAt": 0,
+   "items": []
+  },
+  "aiIntroSeen": false,
+  "aiIntroShownOn": "",
+  "aiPlusEnabled": false,
+  "aiPlusDisclosureSeen": false,
+  "aiPlusPreviewedKinds": {},
+  "aiSub": null,
+  "purchaseId": "",
+  "guideSeen": false,
+  "deviceId": "",
+  "lastEditedAt": "",
+  "driveAutoSync": true,
+  "icloudBackup": true,
+  "recentSearches": [],
+  "lastSeenVersion": "",
+  "proTrialStartedAt": 0,
+  "kiraStats": {
+   "voiceLogged": 0,
+   "receiptsRead": 0,
+   "splitsMatched": 0,
+   "day12Dismissed": false
+  },
+  "firstRunAt": 0,
+  "proNudgeUntil": 0,
+  "milestones": null,
+  "reminderAskDone": false,
+  "nativeReferrer": "",
+  "proEmail": "",
+  "proRefCode": "",
+  "shariah": {
+   "enabled": false,
+   "zakatEnabled": false,
+   "nisabBasis": "gold",
+   "goldPrice": 0,
+   "silverPrice": 0,
+   "customNisab": 0,
+   "otherAssets": 0,
+   "deductibles": 0,
+   "includeSavings": true,
+   "haulStart": "",
+   "history": []
+  },
+  "investPlan": {
+   "enabled": false,
+   "currentAge": 30,
+   "retireAge": 60,
+   "realReturn": 4,
+   "targetMonthly": 0,
+   "targetPot": 0,
+   "monthlyContribution": 0,
+   "includeSavings": true
+  },
+  "split": {
+   "out": [],
+   "in": [],
+   "names": [],
+   "me": "",
+   "payTo": [],
+   "payToEnabled": false,
+   "relayOff": false,
+   "relayNotifyOff": false,
+   "meAsked": false,
+   "recurring": []
+  },
+  "tax": {
+   "enabled": false,
+   "pack": "",
+   "year": 0,
+   "spouse": false,
+   "children": 0,
+   "childrenPre": 0,
+   "childrenTertiary": 0,
+   "disabledChildren": 0,
+   "disabledSelf": false,
+   "disabledSpouse": false,
+   "figures": {},
+   "claims": [],
+   "skipped": [],
+   "hintSeen": false,
+   "introSeen": false,
+   "introDays": [],
+   "nudges": {},
+   "deltaSince": 1796864400001,
+   "prompted": [],
+   "reviews": {},
+   "scans": [],
+   "aiMatch": {},
+   "rules": null
+  },
+  "streak": {
+   "enabled": true,
+   "reminder": true,
+   "noSpendDates": [],
+   "activityDates": [],
+   "freezes": [],
+   "best": 0,
+   "celebrated": []
+  },
+  "homeLayout": null,
+  "onboard": null,
+  "setupCardOff": false
+ }
+}

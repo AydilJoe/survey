@@ -1,0 +1,2532 @@
+{
+ "vaults": {
+  "off": {
+   "shariah": {
+    "zakatEnabled": false
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 10000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "noNisab": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold"
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 10000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "noSilver": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "silver"
+   },
+   "savings": [],
+   "investments": []
+  },
+  "noCustom": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "custom"
+   },
+   "savings": [],
+   "investments": []
+  },
+  "below": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 10000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "above": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 5000,
+    "deductibles": 2000
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 20000,
+     "createdAt": 1735689600000
+    },
+    {
+     "id": "g2",
+     "name": "Umrah",
+     "target": 50000,
+     "current": 10000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "haulRunning": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 5000,
+    "haulStart": "2026-06-01"
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 30000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "haulOneDay": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 5000,
+    "haulStart": "2025-12-22"
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 30000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": []
+  },
+  "haulDone": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 5000,
+    "haulStart": "2025-11-01"
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 30000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "haulBelow": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "haulStart": "2026-06-01"
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 1000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": []
+  },
+  "silver": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "silver",
+    "silverPrice": 4.2
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 3000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": []
+  },
+  "custom": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "custom",
+    "customNisab": 30000,
+    "otherAssets": 31000
+   },
+   "savings": [],
+   "investments": []
+  },
+  "noSavings": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "includeSavings": false,
+    "otherAssets": 40000
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 20000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": [
+    {
+     "id": "h-asb",
+     "name": "ASB",
+     "account": "ASB",
+     "kind": "balance",
+     "balance": 12000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": true,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 12000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 12000
+      }
+     ],
+     "dividends": []
+    },
+    {
+     "id": "h-epf",
+     "name": "KWSP",
+     "account": "EPF",
+     "kind": "balance",
+     "balance": 85000,
+     "units": 0,
+     "unitPrice": 0,
+     "costBasis": 0,
+     "zakatable": false,
+     "expectedReturn": 0,
+     "createdAt": 1735689600000,
+     "flows": [
+      {
+       "date": "2025-01-01",
+       "amount": 85000
+      }
+     ],
+     "valuations": [
+      {
+       "date": "2025-01-01",
+       "value": 85000
+      }
+     ],
+     "dividends": []
+    }
+   ]
+  },
+  "deductAll": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 1000,
+    "deductibles": 50000
+   },
+   "savings": [
+    {
+     "id": "g1",
+     "name": "Emergency fund",
+     "target": 50000,
+     "current": 20000,
+     "createdAt": 1735689600000
+    }
+   ],
+   "investments": []
+  },
+  "history": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 40000,
+    "history": [
+     {
+      "id": "z1",
+      "date": "2020-05-01",
+      "amount": 800
+     },
+     {
+      "id": "z2",
+      "date": "2021-05-01",
+      "amount": 850
+     },
+     {
+      "id": "z3",
+      "date": "2022-05-01",
+      "amount": 900
+     },
+     {
+      "id": "z4",
+      "date": "2023-05-01",
+      "amount": 950
+     },
+     {
+      "id": "z5",
+      "date": "2025-05-01",
+      "amount": 1000
+     },
+     {
+      "id": "z6",
+      "date": "2024-05-01",
+      "amount": 975.5
+     }
+    ]
+   },
+   "savings": [],
+   "investments": []
+  },
+  "exact": {
+   "shariah": {
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "otherAssets": 34000
+   },
+   "savings": [],
+   "investments": []
+  }
+ },
+ "views": {
+  "off": {
+   "optin": "Zakat on wealth Nisab, haul and the 2.5%, worked out on this phone. Set it up",
+   "card": null,
+   "summary": {
+    "nisab": 0,
+    "savings": 10000,
+    "investments": 12000,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 22000,
+    "net": 22000,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 0
+   },
+   "haul": null
+  },
+  "noNisab": {
+   "optin": null,
+   "card": {
+    "pill": "Set nisab",
+    "pillClass": "warn",
+    "due": "RM 0.00",
+    "note": "Nisab not set yet.",
+    "bar": "0%",
+    "nisabLine": "Tap Edit and enter today's gold price to work out your nisab.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 0,
+    "savings": 10000,
+    "investments": 12000,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 22000,
+    "net": 22000,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 0
+   },
+   "haul": null
+  },
+  "noSilver": {
+   "optin": null,
+   "card": {
+    "pill": "Set nisab",
+    "pillClass": "warn",
+    "due": "RM 0.00",
+    "note": "Nisab not set yet.",
+    "bar": "0%",
+    "nisabLine": "Tap Edit and enter today's silver price to work out your nisab.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 0.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 0.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 0,
+    "savings": 0,
+    "investments": 0,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 0,
+    "net": 0,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 0
+   },
+   "haul": null
+  },
+  "noCustom": {
+   "optin": null,
+   "card": {
+    "pill": "Set nisab",
+    "pillClass": "warn",
+    "due": "RM 0.00",
+    "note": "Nisab not set yet.",
+    "bar": "0%",
+    "nisabLine": "Tap Edit and enter your state authority's nisab amount.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 0.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 0.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 0,
+    "savings": 0,
+    "investments": 0,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 0,
+    "net": 0,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 0
+   },
+   "haul": null
+  },
+  "below": {
+   "optin": null,
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 12,000.00 below nisab — nothing owed.",
+    "bar": "64.7%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 22,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 10000,
+    "investments": 12000,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 22000,
+    "net": 22000,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 64.70588235294117
+   },
+   "haul": null
+  },
+  "above": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,125.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 45,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Immediate debts",
+      "− RM 2,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 45,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 30000,
+    "investments": 12000,
+    "other": 5000,
+    "deductibles": 2000,
+    "gross": 47000,
+    "net": 45000,
+    "liable": true,
+    "due": 1125,
+    "pctOfNisab": 100
+   },
+   "haul": null
+  },
+  "haulRunning": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,175.00",
+    "note": "Payable when your haul completes in 162 days.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 47,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 47,000.00"
+     ]
+    ],
+    "haulLine": "Haul completes 21 May 2027 — 162 days to go (354-day lunar year).",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 30000,
+    "investments": 12000,
+    "other": 5000,
+    "deductibles": 0,
+    "gross": 47000,
+    "net": 47000,
+    "liable": true,
+    "due": 1175,
+    "pctOfNisab": 100
+   },
+   "haul": {
+    "daysLeft": 162,
+    "complete": false
+   }
+  },
+  "haulOneDay": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 875.00",
+    "note": "Payable when your haul completes in 1 day.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 35,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 35,000.00"
+     ]
+    ],
+    "haulLine": "Haul completes 11 December 2026 — 1 day to go (354-day lunar year).",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 30000,
+    "investments": 0,
+    "other": 5000,
+    "deductibles": 0,
+    "gross": 35000,
+    "net": 35000,
+    "liable": true,
+    "due": 875,
+    "pctOfNisab": 100
+   },
+   "haul": {
+    "daysLeft": 1,
+    "complete": false
+   }
+  },
+  "haulDone": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,175.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 47,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 47,000.00"
+     ]
+    ],
+    "haulLine": "Haul complete since 21 October 2026.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 30000,
+    "investments": 12000,
+    "other": 5000,
+    "deductibles": 0,
+    "gross": 47000,
+    "net": 47000,
+    "liable": true,
+    "due": 1175,
+    "pctOfNisab": 100
+   },
+   "haul": {
+    "daysLeft": -50,
+    "complete": true
+   }
+  },
+  "haulBelow": {
+   "optin": null,
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 33,000.00 below nisab — nothing owed.",
+    "bar": "2.9%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 1,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 1,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 1,000.00"
+     ]
+    ],
+    "haulLine": "Haul completes 21 May 2027 — 162 days to go (354-day lunar year).",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 1000,
+    "investments": 0,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 1000,
+    "net": 1000,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 2.941176470588235
+   },
+   "haul": {
+    "daysLeft": 162,
+    "complete": false
+   }
+  },
+  "silver": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 75.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 2,499.00 (595 g silver) · your zakatable wealth RM 3,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 3,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 3,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 2499,
+    "savings": 3000,
+    "investments": 0,
+    "other": 0,
+    "deductibles": 0,
+    "gross": 3000,
+    "net": 3000,
+    "liable": true,
+    "due": 75,
+    "pctOfNisab": 100
+   },
+   "haul": null
+  },
+  "custom": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 775.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 30,000.00 (custom nisab) · your zakatable wealth RM 31,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 0.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 31,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 31,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 30000,
+    "savings": 0,
+    "investments": 0,
+    "other": 31000,
+    "deductibles": 0,
+    "gross": 31000,
+    "net": 31000,
+    "liable": true,
+    "due": 775,
+    "pctOfNisab": 100
+   },
+   "haul": null
+  },
+  "noSavings": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,300.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 52,000.00.",
+    "breakdown": [
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 40,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 52,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 0,
+    "investments": 12000,
+    "other": 40000,
+    "deductibles": 0,
+    "gross": 52000,
+    "net": 52000,
+    "liable": true,
+    "due": 1300,
+    "pctOfNisab": 100
+   },
+   "haul": null
+  },
+  "deductAll": {
+   "optin": null,
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 34,000.00 below nisab — nothing owed.",
+    "bar": "0%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 0.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 20,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 1,000.00"
+     ],
+     [
+      "Immediate debts",
+      "− RM 50,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 0.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 20000,
+    "investments": 0,
+    "other": 1000,
+    "deductibles": 50000,
+    "gross": 21000,
+    "net": 0,
+    "liable": false,
+    "due": 0,
+    "pctOfNisab": 0
+   },
+   "haul": null
+  },
+  "history": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,000.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 40,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 0.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 40,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 40,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": [
+     [
+      "Paid 2025-05-01",
+      "RM 1,000.00"
+     ],
+     [
+      "Paid 2024-05-01",
+      "RM 975.50"
+     ],
+     [
+      "Paid 2023-05-01",
+      "RM 950.00"
+     ],
+     [
+      "Paid 2022-05-01",
+      "RM 900.00"
+     ],
+     [
+      "Paid 2021-05-01",
+      "RM 850.00"
+     ]
+    ]
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 0,
+    "investments": 0,
+    "other": 40000,
+    "deductibles": 0,
+    "gross": 40000,
+    "net": 40000,
+    "liable": true,
+    "due": 1000,
+    "pctOfNisab": 100
+   },
+   "haul": null
+  },
+  "exact": {
+   "optin": null,
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 850.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 34,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 0.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 34,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 34,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   },
+   "summary": {
+    "nisab": 34000,
+    "savings": 0,
+    "investments": 0,
+    "other": 34000,
+    "deductibles": 0,
+    "gross": 34000,
+    "net": 34000,
+    "liable": true,
+    "due": 850,
+    "pctOfNisab": 100
+   },
+   "haul": null
+  }
+ },
+ "enables": [
+  {
+   "base": "off",
+   "dialog": {
+    "open": true,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "",
+     "zakat-deductibles": ""
+    },
+    "includeSavings": true
+   },
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 0,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "card": {
+    "pill": "Set nisab",
+    "pillClass": "warn",
+    "due": "RM 0.00",
+    "note": "Nisab not set yet.",
+    "bar": "0%",
+    "nisabLine": "Tap Edit and enter today's gold price to work out your nisab.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  },
+  {
+   "base": "off",
+   "keep": {
+    "goldPrice": 400
+   },
+   "dialog": {
+    "open": false,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "400",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "",
+     "zakat-deductibles": ""
+    },
+    "includeSavings": true
+   },
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 12,000.00 below nisab — nothing owed.",
+    "bar": "64.7%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 22,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  }
+ ],
+ "edits": [
+  {
+   "base": "noNisab",
+   "set": [
+    [
+     "zakat-gold-price",
+     "412.50"
+    ],
+    [
+     "zakat-haul-start",
+     "2026-03-01"
+    ],
+    [
+     "zakat-other-assets",
+     "15000"
+    ],
+    [
+     "zakat-deductibles",
+     "1200"
+    ]
+   ],
+   "first": {
+    "open": true,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "",
+     "zakat-deductibles": ""
+    },
+    "includeSavings": true
+   },
+   "steps": [
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 412.5,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "412.5",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 412.5,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "2026-03-01",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "412.5",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "2026-03-01",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 412.5,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 15000,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "2026-03-01",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "412.5",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "2026-03-01",
+       "zakat-other-assets": "15000",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 412.5,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 15000,
+      "deductibles": 1200,
+      "includeSavings": true,
+      "haulStart": "2026-03-01",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "412.5",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "2026-03-01",
+       "zakat-other-assets": "15000",
+       "zakat-deductibles": "1200"
+      },
+      "includeSavings": true
+     }
+    }
+   ],
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 895.00",
+    "note": "Payable when your haul completes in 70 days.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 35,062.50 (85 g gold) · your zakatable wealth RM 35,800.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 15,000.00"
+     ],
+     [
+      "Immediate debts",
+      "− RM 1,200.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 35,800.00"
+     ]
+    ],
+    "haulLine": "Haul completes 18 February 2027 — 70 days to go (354-day lunar year).",
+    "history": []
+   }
+  },
+  {
+   "base": "below",
+   "set": [
+    [
+     "zakat-gold-price",
+     "-5"
+    ],
+    [
+     "zakat-gold-price",
+     ""
+    ],
+    [
+     "zakat-gold-price",
+     "abc"
+    ]
+   ],
+   "first": {
+    "open": true,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "400",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "",
+     "zakat-deductibles": ""
+    },
+    "includeSavings": true
+   },
+   "steps": [
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 0,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 0,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 0,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    }
+   ],
+   "card": {
+    "pill": "Set nisab",
+    "pillClass": "warn",
+    "due": "RM 0.00",
+    "note": "Nisab not set yet.",
+    "bar": "0%",
+    "nisabLine": "Tap Edit and enter today's gold price to work out your nisab.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  },
+  {
+   "base": "below",
+   "set": [
+    [
+     "zakat-nisab-basis",
+     "silver"
+    ],
+    [
+     "zakat-silver-price",
+     "4.10"
+    ],
+    [
+     "zakat-nisab-basis",
+     "custom"
+    ],
+    [
+     "zakat-custom-nisab",
+     "25000"
+    ]
+   ],
+   "first": {
+    "open": true,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "400",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "",
+     "zakat-deductibles": ""
+    },
+    "includeSavings": true
+   },
+   "steps": [
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "silver",
+      "goldPrice": 400,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "silver",
+      "shown": [
+       "zakat-silver-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "silver",
+      "goldPrice": 400,
+      "silverPrice": 4.1,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "silver",
+      "shown": [
+       "zakat-silver-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "4.1",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "custom",
+      "goldPrice": 400,
+      "silverPrice": 4.1,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "custom",
+      "shown": [
+       "zakat-custom-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "4.1",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "custom",
+      "goldPrice": 400,
+      "silverPrice": 4.1,
+      "customNisab": 25000,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "custom",
+      "shown": [
+       "zakat-custom-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "4.1",
+       "zakat-custom-nisab": "25000",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": true
+     }
+    }
+   ],
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 3,000.00 below nisab — nothing owed.",
+    "bar": "88%",
+    "nisabLine": "Nisab RM 25,000.00 (custom nisab) · your zakatable wealth RM 22,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  },
+  {
+   "base": "above",
+   "set": [
+    [
+     "zakat-include-savings",
+     false
+    ],
+    [
+     "zakat-other-assets",
+     ""
+    ],
+    [
+     "zakat-deductibles",
+     "-100"
+    ]
+   ],
+   "first": {
+    "open": true,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "400",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "5000",
+     "zakat-deductibles": "2000"
+    },
+    "includeSavings": true
+   },
+   "steps": [
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 400,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 5000,
+      "deductibles": 2000,
+      "includeSavings": false,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "5000",
+       "zakat-deductibles": "2000"
+      },
+      "includeSavings": false
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 400,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 2000,
+      "includeSavings": false,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": "2000"
+      },
+      "includeSavings": false
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 400,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 0,
+      "deductibles": 0,
+      "includeSavings": false,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "",
+       "zakat-deductibles": ""
+      },
+      "includeSavings": false
+     }
+    }
+   ],
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 22,000.00 below nisab — nothing owed.",
+    "bar": "35.3%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 12,000.00.",
+    "breakdown": [
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 12,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  },
+  {
+   "base": "above",
+   "set": [
+    [
+     "zakat-haul-start",
+     "2027-03-01"
+    ],
+    [
+     "zakat-haul-start",
+     ""
+    ]
+   ],
+   "first": {
+    "open": true,
+    "basis": "gold",
+    "shown": [
+     "zakat-gold-field"
+    ],
+    "values": {
+     "zakat-gold-price": "400",
+     "zakat-silver-price": "",
+     "zakat-custom-nisab": "",
+     "zakat-haul-start": "",
+     "zakat-other-assets": "5000",
+     "zakat-deductibles": "2000"
+    },
+    "includeSavings": true
+   },
+   "steps": [
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 400,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 5000,
+      "deductibles": 2000,
+      "includeSavings": true,
+      "haulStart": "2027-03-01",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "2027-03-01",
+       "zakat-other-assets": "5000",
+       "zakat-deductibles": "2000"
+      },
+      "includeSavings": true
+     }
+    },
+    {
+     "shariah": {
+      "enabled": false,
+      "zakatEnabled": true,
+      "nisabBasis": "gold",
+      "goldPrice": 400,
+      "silverPrice": 0,
+      "customNisab": 0,
+      "otherAssets": 5000,
+      "deductibles": 2000,
+      "includeSavings": true,
+      "haulStart": "",
+      "history": []
+     },
+     "dialog": {
+      "open": true,
+      "basis": "gold",
+      "shown": [
+       "zakat-gold-field"
+      ],
+      "values": {
+       "zakat-gold-price": "400",
+       "zakat-silver-price": "",
+       "zakat-custom-nisab": "",
+       "zakat-haul-start": "",
+       "zakat-other-assets": "5000",
+       "zakat-deductibles": "2000"
+      },
+      "includeSavings": true
+     }
+    }
+   ],
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,125.00",
+    "note": "2.5% of your zakatable wealth.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 45,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Immediate debts",
+      "− RM 2,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 45,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  }
+ ],
+ "paid": [
+  {
+   "base": "above",
+   "toast": "Zakat recorded: RM 1,125.00",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 5000,
+    "deductibles": 2000,
+    "includeSavings": true,
+    "haulStart": "2026-12-10",
+    "history": [
+     {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "date": "2026-12-10",
+      "amount": 1125
+     }
+    ]
+   },
+   "entries": [
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "createdAt": 1796864400000,
+     "kind": "expense",
+     "date": "2026-12-10",
+     "amount": 1125,
+     "category": "Zakat",
+     "note": "Zakat on wealth (2.5%)"
+    }
+   ],
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,125.00",
+    "note": "Payable when your haul completes in 354 days.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 45,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Immediate debts",
+      "− RM 2,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 45,000.00"
+     ]
+    ],
+    "haulLine": "Haul completes 29 November 2027 — 354 days to go (354-day lunar year).",
+    "history": [
+     [
+      "Paid 2026-12-10",
+      "RM 1,125.00"
+     ]
+    ]
+   }
+  },
+  {
+   "base": "haulRunning",
+   "toast": "Zakat recorded: RM 1,175.00",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 5000,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "2026-12-10",
+    "history": [
+     {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "date": "2026-12-10",
+      "amount": 1175
+     }
+    ]
+   },
+   "entries": [
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "createdAt": 1796864400000,
+     "kind": "expense",
+     "date": "2026-12-10",
+     "amount": 1175,
+     "category": "Zakat",
+     "note": "Zakat on wealth (2.5%)"
+    }
+   ],
+   "card": {
+    "pill": "Above nisab",
+    "pillClass": "due",
+    "due": "RM 1,175.00",
+    "note": "Payable when your haul completes in 354 days.",
+    "bar": "100%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 47,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 30,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 5,000.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 47,000.00"
+     ]
+    ],
+    "haulLine": "Haul completes 29 November 2027 — 354 days to go (354-day lunar year).",
+    "history": [
+     [
+      "Paid 2026-12-10",
+      "RM 1,175.00"
+     ]
+    ]
+   }
+  },
+  {
+   "base": "below",
+   "toast": "No zakat due yet — you're below nisab.",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 400,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "entries": [],
+   "card": {
+    "pill": "Below nisab",
+    "pillClass": "below",
+    "due": "RM 0.00",
+    "note": "RM 12,000.00 below nisab — nothing owed.",
+    "bar": "64.7%",
+    "nisabLine": "Nisab RM 34,000.00 (85 g gold) · your zakatable wealth RM 22,000.00.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  },
+  {
+   "base": "noNisab",
+   "toast": "No zakat due yet — you're below nisab.",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": true,
+    "nisabBasis": "gold",
+    "goldPrice": 0,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "entries": [],
+   "card": {
+    "pill": "Set nisab",
+    "pillClass": "warn",
+    "due": "RM 0.00",
+    "note": "Nisab not set yet.",
+    "bar": "0%",
+    "nisabLine": "Tap Edit and enter today's gold price to work out your nisab.",
+    "breakdown": [
+     [
+      "Savings goals",
+      "RM 10,000.00"
+     ],
+     [
+      "Investments",
+      "RM 12,000.00"
+     ],
+     [
+      "Other zakatable wealth",
+      "RM 0.00"
+     ],
+     [
+      "Zakatable wealth",
+      "RM 22,000.00"
+     ]
+    ],
+    "haulLine": "Tap Edit and set when your haul started to track the lunar year.",
+    "history": []
+   }
+  }
+ ],
+ "disable": {
+  "optin": "Zakat on wealth Nisab, haul and the 2.5%, worked out on this phone. Set it up",
+  "card": null,
+  "shariah": {
+   "enabled": false,
+   "zakatEnabled": false,
+   "nisabBasis": "gold",
+   "goldPrice": 400,
+   "silverPrice": 0,
+   "customNisab": 0,
+   "otherAssets": 5000,
+   "deductibles": 2000,
+   "includeSavings": true,
+   "haulStart": "",
+   "history": []
+  }
+ }
+}

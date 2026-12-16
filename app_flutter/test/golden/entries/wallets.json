@@ -1,0 +1,4002 @@
+{
+ "vaults": {
+  "none": {},
+  "one": {
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "d1",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-03",
+     "amount": 12.5,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "w-cash"
+    }
+   ]
+  },
+  "busy": {
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "d1",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-03",
+     "amount": 12.5,
+     "category": "Food",
+     "note": "Nasi lemak",
+     "walletId": "w-cash"
+    },
+    {
+     "id": "d2",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-04",
+     "amount": 30,
+     "category": "Transport",
+     "note": "",
+     "walletId": "w-cash"
+    },
+    {
+     "id": "d3",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-11-30",
+     "amount": 99,
+     "category": "Food",
+     "note": "",
+     "walletId": "w-cash"
+    },
+    {
+     "id": "d4",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-12",
+     "amount": 45,
+     "category": "Food",
+     "note": "",
+     "walletId": "w-cash"
+    },
+    {
+     "id": "d5",
+     "createdAt": 1767225600000,
+     "kind": "debt",
+     "date": "2026-12-05",
+     "amount": 250,
+     "category": "Debt",
+     "note": "",
+     "walletId": "w-may",
+     "debtName": "PTPTN"
+    },
+    {
+     "id": "d6",
+     "createdAt": 1767225600000,
+     "kind": "saving",
+     "date": "2026-12-06",
+     "amount": 100,
+     "category": "Savings",
+     "note": "",
+     "walletId": "w-may",
+     "savingName": "Umrah"
+    },
+    {
+     "id": "d7",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-07",
+     "amount": 18.9,
+     "category": "Food",
+     "note": "Toll",
+     "walletId": "w-tng"
+    },
+    {
+     "id": "d8",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 300,
+     "category": "Food",
+     "note": "Groceries",
+     "walletId": "w-card"
+    },
+    {
+     "id": "d9",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 5,
+     "category": "Food",
+     "note": "No wallet",
+     "walletId": ""
+    },
+    {
+     "id": "d10",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-09",
+     "amount": 20,
+     "category": "",
+     "note": "",
+     "walletId": "w-cash"
+    }
+   ],
+   "income": [
+    {
+     "id": "i1",
+     "name": "Salary",
+     "amount": 5200,
+     "month": "2026-12",
+     "day": 1,
+     "repeatNext": true,
+     "walletId": "w-may"
+    },
+    {
+     "id": "i2",
+     "name": "Freelance",
+     "amount": 800,
+     "month": "2026-11",
+     "day": 31,
+     "repeatNext": false,
+     "walletId": "w-may"
+    },
+    {
+     "id": "i3",
+     "name": "Bonus",
+     "amount": 1000,
+     "month": "2026-12",
+     "day": 20,
+     "repeatNext": false,
+     "walletId": "w-may"
+    }
+   ],
+   "expenses": [
+    {
+     "id": "b1",
+     "name": "Rent",
+     "amount": 1500,
+     "month": "2026-12",
+     "day": 5,
+     "repeatNext": true,
+     "walletId": "w-may"
+    },
+    {
+     "id": "b2",
+     "name": "Phone",
+     "amount": 58,
+     "month": "2026-12",
+     "day": 0,
+     "repeatNext": true,
+     "walletId": "w-tng"
+    }
+   ],
+   "walletMoves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ]
+  },
+  "three": {
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    }
+   ]
+  },
+  "overLimit": {
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    }
+   ]
+  }
+ },
+ "views": {
+  "none": {
+   "card": {
+    "rows": [
+     {
+      "empty": "Cash, TNG eWallet, MAE, your bank account: add each one to see what's in it."
+     }
+    ],
+    "total": null,
+    "archivedToggle": null,
+    "tools": false,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "archived": null,
+   "wallets": {}
+  },
+  "one": {
+   "card": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 187.50",
+      "neg": false
+     }
+    ],
+    "total": null,
+    "archivedToggle": null,
+    "tools": true,
+    "freeCount": "1 of 3 free wallets used"
+   },
+   "archived": null,
+   "wallets": {
+    "w-cash": {
+     "balance": 187.5,
+     "flows": [
+      {
+       "date": "2026-12-03",
+       "amount": -12.5,
+       "label": "Nasi lemak",
+       "kind": "expense",
+       "ref": "d1",
+       "at": 1767225600000
+      }
+     ],
+     "detail": {
+      "title": "Cash",
+      "sub": "Cash",
+      "bal": "RM 187.50",
+      "actions": true,
+      "list": [
+       {
+        "label": "Nasi lemak",
+        "date": "3 Dec",
+        "amount": "−RM 12.50",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 200.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    }
+   }
+  },
+  "busy": {
+   "card": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 444.10",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 7,300.50",
+      "neg": false
+     },
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 58.10",
+      "neg": false
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,500.00",
+      "neg": true
+     }
+    ],
+    "total": "Total RM 6,302.70",
+    "archivedToggle": "Show 1 archived",
+    "tools": true,
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "archived": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 444.10",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 7,300.50",
+      "neg": false
+     },
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 58.10",
+      "neg": false
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,500.00",
+      "neg": true
+     },
+     {
+      "id": "w-old",
+      "name": "Old account",
+      "sub": "Bank",
+      "bal": "RM 40.00",
+      "neg": false
+     }
+    ],
+    "total": "Total RM 6,302.70",
+    "archivedToggle": "Hide archived",
+    "tools": true,
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "wallets": {
+    "w-cash": {
+     "balance": 444.1,
+     "flows": [
+      {
+       "date": "2026-12-09",
+       "amount": -3.4,
+       "label": "Adjusted to actual",
+       "kind": "adjust",
+       "ref": "a1",
+       "at": 1767225600005
+      },
+      {
+       "date": "2026-12-09",
+       "amount": -20,
+       "label": "Spending",
+       "kind": "expense",
+       "ref": "d10",
+       "at": 1767225600000
+      },
+      {
+       "date": "2026-12-04",
+       "amount": -30,
+       "label": "Transport",
+       "kind": "expense",
+       "ref": "d2",
+       "at": 1767225600000
+      },
+      {
+       "date": "2026-12-03",
+       "amount": -12.5,
+       "label": "Nasi lemak",
+       "kind": "expense",
+       "ref": "d1",
+       "at": 1767225600000
+      },
+      {
+       "date": "2026-12-02",
+       "amount": 10,
+       "label": "Moved from Old account",
+       "kind": "move",
+       "ref": "m5",
+       "at": 1767225600006
+      },
+      {
+       "date": "2026-12-02",
+       "amount": 300,
+       "label": "Moved from Maybank",
+       "kind": "move",
+       "ref": "m1",
+       "at": 1767225600001
+      }
+     ],
+     "detail": {
+      "title": "Cash",
+      "sub": "Cash",
+      "bal": "RM 444.10",
+      "actions": true,
+      "list": [
+       {
+        "label": "Adjusted to actual",
+        "date": "9 Dec",
+        "amount": "−RM 3.40",
+        "in": false,
+        "del": "a1"
+       },
+       {
+        "label": "Spending",
+        "date": "9 Dec",
+        "amount": "−RM 20.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Transport",
+        "date": "4 Dec",
+        "amount": "−RM 30.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Nasi lemak",
+        "date": "3 Dec",
+        "amount": "−RM 12.50",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Moved from Old account",
+        "date": "2 Dec",
+        "amount": "+RM 10.00",
+        "in": true,
+        "del": "m5"
+       },
+       {
+        "label": "Moved from Maybank",
+        "date": "2 Dec",
+        "amount": "+RM 300.00",
+        "in": true,
+        "del": "m1"
+       },
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 200.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-may": {
+     "balance": 7300.5,
+     "flows": [
+      {
+       "date": "2026-12-06",
+       "amount": -100,
+       "label": "Umrah",
+       "kind": "saving",
+       "ref": "d6",
+       "at": 1767225600000
+      },
+      {
+       "date": "2026-12-05",
+       "amount": -250,
+       "label": "PTPTN",
+       "kind": "debt",
+       "ref": "d5",
+       "at": 1767225600000
+      },
+      {
+       "date": "2026-12-05",
+       "amount": -1500,
+       "label": "Rent",
+       "kind": "bill",
+       "ref": "b1",
+       "at": 0
+      },
+      {
+       "date": "2026-12-02",
+       "amount": -50,
+       "label": "Moved to TNG eWallet",
+       "kind": "move",
+       "ref": "m2",
+       "at": 1767225600002
+      },
+      {
+       "date": "2026-12-02",
+       "amount": -300,
+       "label": "Moved to Cash",
+       "kind": "move",
+       "ref": "m1",
+       "at": 1767225600001
+      },
+      {
+       "date": "2026-12-01",
+       "amount": 5200,
+       "label": "Salary",
+       "kind": "income",
+       "ref": "i1",
+       "at": 0
+      },
+      {
+       "date": "2026-11-30",
+       "amount": 800,
+       "label": "Freelance",
+       "kind": "income",
+       "ref": "i2",
+       "at": 0
+      }
+     ],
+     "detail": {
+      "title": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 7,300.50",
+      "actions": true,
+      "list": [
+       {
+        "label": "Umrah",
+        "date": "6 Dec",
+        "amount": "−RM 100.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "PTPTN",
+        "date": "5 Dec",
+        "amount": "−RM 250.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Rent",
+        "date": "5 Dec",
+        "amount": "−RM 1,500.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Moved to TNG eWallet",
+        "date": "2 Dec",
+        "amount": "−RM 50.00",
+        "in": false,
+        "del": "m2"
+       },
+       {
+        "label": "Moved to Cash",
+        "date": "2 Dec",
+        "amount": "−RM 300.00",
+        "in": false,
+        "del": "m1"
+       },
+       {
+        "label": "Salary",
+        "date": "1 Dec",
+        "amount": "+RM 5,200.00",
+        "in": true,
+        "del": null
+       },
+       {
+        "label": "Freelance",
+        "date": "30 Nov",
+        "amount": "+RM 800.00",
+        "in": true,
+        "del": null
+       },
+       {
+        "label": "Opening balance",
+        "date": "15 Nov",
+        "amount": "RM 3,500.50",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-tng": {
+     "balance": 58.1,
+     "flows": [
+      {
+       "date": "2026-12-07",
+       "amount": -18.9,
+       "label": "Toll",
+       "kind": "expense",
+       "ref": "d7",
+       "at": 1767225600000
+      },
+      {
+       "date": "2026-12-06",
+       "amount": -15,
+       "label": "Moved out",
+       "kind": "move",
+       "ref": "m4",
+       "at": 1767225600004
+      },
+      {
+       "date": "2026-12-06",
+       "amount": 20,
+       "label": "From Ali",
+       "kind": "move",
+       "ref": "m3",
+       "at": 1767225600003
+      },
+      {
+       "date": "2026-12-02",
+       "amount": 50,
+       "label": "Moved from Maybank",
+       "kind": "move",
+       "ref": "m2",
+       "at": 1767225600002
+      },
+      {
+       "date": "2026-12-01",
+       "amount": -58,
+       "label": "Phone",
+       "kind": "bill",
+       "ref": "b2",
+       "at": 0
+      }
+     ],
+     "detail": {
+      "title": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 58.10",
+      "actions": true,
+      "list": [
+       {
+        "label": "Toll",
+        "date": "7 Dec",
+        "amount": "−RM 18.90",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Moved out",
+        "date": "6 Dec",
+        "amount": "−RM 15.00",
+        "in": false,
+        "del": "m4"
+       },
+       {
+        "label": "From Ali",
+        "date": "6 Dec",
+        "amount": "+RM 20.00",
+        "in": true,
+        "del": "m3"
+       },
+       {
+        "label": "Moved from Maybank",
+        "date": "2 Dec",
+        "amount": "+RM 50.00",
+        "in": true,
+        "del": "m2"
+       },
+       {
+        "label": "Phone",
+        "date": "1 Dec",
+        "amount": "−RM 58.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 80.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-card": {
+     "balance": -1500,
+     "flows": [
+      {
+       "date": "2026-12-08",
+       "amount": -300,
+       "label": "Groceries",
+       "kind": "expense",
+       "ref": "d8",
+       "at": 1767225600000
+      }
+     ],
+     "detail": {
+      "title": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,500.00",
+      "actions": true,
+      "list": [
+       {
+        "label": "Groceries",
+        "date": "8 Dec",
+        "amount": "−RM 300.00",
+        "in": false,
+        "del": null
+       },
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "-RM 1,200.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-old": {
+     "balance": 40,
+     "flows": [
+      {
+       "date": "2026-12-02",
+       "amount": -10,
+       "label": "Moved to Cash",
+       "kind": "move",
+       "ref": "m5",
+       "at": 1767225600006
+      }
+     ],
+     "detail": {
+      "title": "Old account",
+      "sub": "Bank · Archived",
+      "bal": "RM 40.00",
+      "actions": false,
+      "list": [
+       {
+        "label": "Moved to Cash",
+        "date": "2 Dec",
+        "amount": "−RM 10.00",
+        "in": false,
+        "del": "m5"
+       },
+       {
+        "label": "Opening balance",
+        "date": "1 Jan",
+        "amount": "RM 50.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    }
+   }
+  },
+  "three": {
+   "card": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 200.00",
+      "neg": false
+     },
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 80.00",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 3,500.50",
+      "neg": false
+     }
+    ],
+    "total": "Total RM 3,780.50",
+    "archivedToggle": null,
+    "tools": true,
+    "freeCount": "3 of 3 free wallets used"
+   },
+   "archived": null,
+   "wallets": {
+    "w-cash": {
+     "balance": 200,
+     "flows": [],
+     "detail": {
+      "title": "Cash",
+      "sub": "Cash",
+      "bal": "RM 200.00",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 200.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-tng": {
+     "balance": 80,
+     "flows": [],
+     "detail": {
+      "title": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 80.00",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 80.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-may": {
+     "balance": 3500.5,
+     "flows": [],
+     "detail": {
+      "title": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 3,500.50",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "15 Nov",
+        "amount": "RM 3,500.50",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    }
+   }
+  },
+  "overLimit": {
+   "card": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 200.00",
+      "neg": false
+     },
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 80.00",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 3,500.50",
+      "neg": false
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,200.00",
+      "neg": true
+     }
+    ],
+    "total": "Total RM 2,580.50",
+    "archivedToggle": null,
+    "tools": true,
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "archived": null,
+   "wallets": {
+    "w-cash": {
+     "balance": 200,
+     "flows": [],
+     "detail": {
+      "title": "Cash",
+      "sub": "Cash",
+      "bal": "RM 200.00",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 200.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-tng": {
+     "balance": 80,
+     "flows": [],
+     "detail": {
+      "title": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 80.00",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "RM 80.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-may": {
+     "balance": 3500.5,
+     "flows": [],
+     "detail": {
+      "title": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 3,500.50",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "15 Nov",
+        "amount": "RM 3,500.50",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    },
+    "w-card": {
+     "balance": -1200,
+     "flows": [],
+     "detail": {
+      "title": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,200.00",
+      "actions": true,
+      "list": [
+       {
+        "label": "Opening balance",
+        "date": "1 Dec",
+        "amount": "-RM 1,200.00",
+        "in": false,
+        "del": null
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "saves": [
+  {
+   "base": "none",
+   "f": {
+    "provider": "cash"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Cash",
+    "type": "cash",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Cash added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000008",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "maybank",
+    "opening": "1520.75"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Maybank",
+    "type": "bank",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Maybank added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000010",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.mbb.malaysia.android",
+      "com.maybank2u.life"
+     ],
+     "alertDefault": true,
+     "opening": 1520.75,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "tng",
+    "name": "TNG",
+    "opening": "42"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "TNG eWallet",
+    "type": "ewallet",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "TNG added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000012",
+     "name": "TNG",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [
+      "my.com.tngdigital.ewallet"
+     ],
+     "alertDefault": true,
+     "opening": 42,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "other",
+    "name": "  Koperasi   kampung "
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "",
+    "type": "bank",
+    "ask": true
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Koperasi kampung added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000014",
+     "name": "Koperasi kampung",
+     "type": "bank",
+     "provider": "other",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "other",
+    "name": ""
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "",
+    "type": "bank",
+    "ask": true
+   },
+   "error": "Give the wallet a name.",
+   "stillOpen": true,
+   "toast": null,
+   "paywall": null,
+   "wallets": []
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "",
+    "name": "Tabung"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "",
+    "type": "bank",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Tabung added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000017",
+     "name": "Tabung",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "cash",
+    "opening": "abc"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Cash",
+    "type": "cash",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Cash added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000019",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "cash",
+    "opening": "-250.50",
+    "type": "card"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Cash",
+    "type": "cash",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Cash added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000021",
+     "name": "Cash",
+     "type": "card",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -250.5,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "cash",
+    "date": "2026-11-01"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Cash",
+    "type": "cash",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Cash added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000023",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-11-01",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "cash",
+    "date": "2027-01-01",
+    "opening": "100"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Cash",
+    "type": "cash",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Cash added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000025",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 100,
+     "openingDate": "2027-01-01",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "none",
+   "f": {
+    "provider": "maybank",
+    "name": "Maybank savings"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": "0 of 3 free wallets used"
+   },
+   "picked": {
+    "name": "Maybank",
+    "type": "bank",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Maybank savings added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "00000000-0000-4000-8000-000000000027",
+     "name": "Maybank savings",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.mbb.malaysia.android",
+      "com.maybank2u.life"
+     ],
+     "alertDefault": true,
+     "opening": 0,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "three",
+   "f": {
+    "provider": "cash",
+    "name": "Wallet four"
+   },
+   "opened": false,
+   "form": null,
+   "picked": null,
+   "error": null,
+   "stillOpen": false,
+   "toast": null,
+   "paywall": "Free keeps 3 wallets. Pro keeps every one. Archived wallets don't count.",
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    }
+   ]
+  },
+  {
+   "base": "three",
+   "pro": true,
+   "f": {
+    "provider": "cash",
+    "name": "Wallet four"
+   },
+   "opened": true,
+   "form": {
+    "title": "Add a wallet",
+    "provider": "",
+    "name": "",
+    "opening": "",
+    "date": "2026-12-10",
+    "type": "cash",
+    "moreOpen": false,
+    "archive": null,
+    "freeCount": null
+   },
+   "picked": {
+    "name": "Cash",
+    "type": "cash",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Wallet four added",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000030",
+     "name": "Wallet four",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-12-10",
+     "archived": false,
+     "createdAt": 1796864400000
+    }
+   ]
+  },
+  {
+   "base": "busy",
+   "edit": "w-cash",
+   "f": {
+    "name": "Pocket cash",
+    "opening": "150"
+   },
+   "opened": true,
+   "form": {
+    "title": "Edit wallet",
+    "provider": "cash",
+    "name": "Cash",
+    "opening": "200",
+    "date": "2026-12-01",
+    "type": "cash",
+    "moreOpen": true,
+    "archive": "Archive",
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "picked": null,
+   "error": null,
+   "stillOpen": false,
+   "toast": "Wallet saved",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Pocket cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 150,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ]
+  },
+  {
+   "base": "busy",
+   "edit": "w-may",
+   "f": {
+    "provider": "cimb"
+   },
+   "opened": true,
+   "form": {
+    "title": "Edit wallet",
+    "provider": "maybank",
+    "name": "Maybank",
+    "opening": "3500.5",
+    "date": "2026-11-15",
+    "type": "bank",
+    "moreOpen": true,
+    "archive": "Archive",
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "picked": {
+    "name": "CIMB",
+    "type": "bank",
+    "ask": false
+   },
+   "error": null,
+   "stillOpen": false,
+   "toast": "Wallet saved",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "CIMB",
+     "type": "bank",
+     "provider": "cimb",
+     "apps": [
+      "com.cimb.cimbocto",
+      "com.cimb.mob.my",
+      "com.cimb.octo"
+     ],
+     "alertDefault": true,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ]
+  },
+  {
+   "base": "busy",
+   "edit": "w-card",
+   "f": {
+    "name": ""
+   },
+   "opened": true,
+   "form": {
+    "title": "Edit wallet",
+    "provider": "",
+    "name": "Visa",
+    "opening": "-1200",
+    "date": "2026-12-01",
+    "type": "card",
+    "moreOpen": true,
+    "archive": "Archive",
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "picked": null,
+   "error": "Give the wallet a name.",
+   "stillOpen": true,
+   "toast": null,
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ]
+  },
+  {
+   "base": "busy",
+   "edit": "w-tng",
+   "f": {
+    "opening": "",
+    "date": "2026-12-08"
+   },
+   "opened": true,
+   "form": {
+    "title": "Edit wallet",
+    "provider": "tng",
+    "name": "TNG eWallet",
+    "opening": "80",
+    "date": "2026-12-01",
+    "type": "ewallet",
+    "moreOpen": true,
+    "archive": "Archive",
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "picked": null,
+   "error": null,
+   "stillOpen": false,
+   "toast": "Wallet saved",
+   "paywall": null,
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [
+      "my.com.tngdigital.ewallet"
+     ],
+     "alertDefault": true,
+     "opening": 0,
+     "openingDate": "2026-12-08",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ]
+  }
+ ],
+ "archives": [
+  {
+   "base": "busy",
+   "id": "w-tng",
+   "toast": "TNG eWallet archived. Its entries stay.",
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ],
+   "card": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 444.10",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 7,300.50",
+      "neg": false
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,500.00",
+      "neg": true
+     }
+    ],
+    "total": "Total RM 6,244.60",
+    "archivedToggle": "Show 2 archived",
+    "tools": true,
+    "freeCount": "3 of 3 free wallets used"
+   },
+   "paywall": null,
+   "then": null
+  },
+  {
+   "base": "busy",
+   "id": "w-old",
+   "toast": null,
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-old",
+     "name": "Old account",
+     "type": "bank",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-01-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    }
+   ],
+   "card": {
+    "rows": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "sub": "Cash",
+      "bal": "RM 444.10",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 7,300.50",
+      "neg": false
+     },
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 58.10",
+      "neg": false
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,500.00",
+      "neg": true
+     }
+    ],
+    "total": "Total RM 6,302.70",
+    "archivedToggle": "Show 1 archived",
+    "tools": true,
+    "freeCount": "4 wallets · Free adds up to 3. Yours stay."
+   },
+   "paywall": "Free keeps 3 wallets. Pro keeps every one. Archived wallets don't count.",
+   "then": null
+  },
+  {
+   "base": "overLimit",
+   "id": "w-cash",
+   "then": {
+    "toast": null,
+    "wallets": [
+     {
+      "id": "w-cash",
+      "name": "Cash",
+      "type": "cash",
+      "provider": "cash",
+      "apps": [],
+      "alertDefault": false,
+      "opening": 200,
+      "openingDate": "2026-12-01",
+      "archived": true,
+      "createdAt": 1767225600000
+     },
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "type": "ewallet",
+      "provider": "tng",
+      "apps": [],
+      "alertDefault": false,
+      "opening": 80,
+      "openingDate": "2026-12-01",
+      "archived": false,
+      "createdAt": 1767225600000
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "type": "bank",
+      "provider": "maybank",
+      "apps": [
+       "com.maybank2u.life",
+       "my.com.maybank2u.m2u"
+      ],
+      "alertDefault": false,
+      "opening": 3500.5,
+      "openingDate": "2026-11-15",
+      "archived": false,
+      "createdAt": 1767225600000
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "type": "card",
+      "provider": "",
+      "apps": [],
+      "alertDefault": false,
+      "opening": -1200,
+      "openingDate": "2026-12-01",
+      "archived": false,
+      "createdAt": 1767225600000
+     },
+     {
+      "id": "w-new",
+      "name": "New",
+      "type": "cash",
+      "provider": "cash",
+      "apps": [],
+      "alertDefault": false,
+      "opening": 200,
+      "openingDate": "2026-12-01",
+      "archived": false,
+      "createdAt": 1767225600000
+     }
+    ],
+    "paywall": "Free keeps 3 wallets. Pro keeps every one. Archived wallets don't count."
+   },
+   "toast": "Cash archived. Its entries stay.",
+   "wallets": [
+    {
+     "id": "w-cash",
+     "name": "Cash",
+     "type": "cash",
+     "provider": "cash",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 200,
+     "openingDate": "2026-12-01",
+     "archived": true,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-tng",
+     "name": "TNG eWallet",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 80,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-may",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [
+      "com.maybank2u.life",
+      "my.com.maybank2u.m2u"
+     ],
+     "alertDefault": false,
+     "opening": 3500.5,
+     "openingDate": "2026-11-15",
+     "archived": false,
+     "createdAt": 1767225600000
+    },
+    {
+     "id": "w-card",
+     "name": "Visa",
+     "type": "card",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": -1200,
+     "openingDate": "2026-12-01",
+     "archived": false,
+     "createdAt": 1767225600000
+    }
+   ],
+   "card": {
+    "rows": [
+     {
+      "id": "w-tng",
+      "name": "TNG eWallet",
+      "sub": "E-wallet",
+      "bal": "RM 80.00",
+      "neg": false
+     },
+     {
+      "id": "w-may",
+      "name": "Maybank",
+      "sub": "Bank",
+      "bal": "RM 3,500.50",
+      "neg": false
+     },
+     {
+      "id": "w-card",
+      "name": "Visa",
+      "sub": "Card",
+      "bal": "-RM 1,200.00",
+      "neg": true
+     }
+    ],
+    "total": "Total RM 2,380.50",
+    "archivedToggle": "Show 1 archived",
+    "tools": true,
+    "freeCount": "3 of 3 free wallets used"
+   },
+   "paywall": null
+  }
+ ],
+ "moves": [
+  {
+   "base": "busy",
+   "from": "w-cash",
+   "to": "w-tng",
+   "amount": "25",
+   "note": "",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": null,
+   "toast": "Moved RM 25.00 · not counted as spending or income (Cash → TNG eWallet)",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000039",
+     "kind": "move",
+     "date": "2026-12-10",
+     "amount": 25,
+     "from": "w-cash",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balances": {
+    "w-cash": 419.1,
+    "w-may": 7300.5,
+    "w-tng": 83.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "w-may",
+   "to": "",
+   "amount": "500.255",
+   "note": "To Mum",
+   "opened": {
+    "from": "w-may",
+    "to": "w-cash",
+    "date": "2026-12-10"
+   },
+   "error": null,
+   "toast": "Moved RM 500.26 · not counted as spending or income",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000041",
+     "kind": "move",
+     "date": "2026-12-10",
+     "amount": 500.26,
+     "from": "w-may",
+     "to": "",
+     "note": "To Mum",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 6800.24,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "",
+   "to": "w-cash",
+   "amount": "40",
+   "date": "2026-12-01",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": null,
+   "toast": "Moved RM 40.00 · not counted as spending or income",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000043",
+     "kind": "move",
+     "date": "2026-12-01",
+     "amount": 40,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balances": {
+    "w-cash": 484.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "w-cash",
+   "to": "w-cash",
+   "amount": "10",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": "Pick two different wallets.",
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "",
+   "to": "",
+   "amount": "10",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": "Pick two different wallets.",
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "w-cash",
+   "to": "w-tng",
+   "amount": "0",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": "Enter an amount.",
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "w-cash",
+   "to": "w-tng",
+   "amount": "",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": "Enter an amount.",
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "w-cash",
+   "to": "w-tng",
+   "amount": "-5",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": "Enter an amount.",
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "from": "w-cash",
+   "to": "w-tng",
+   "amount": "5",
+   "date": "2027-02-01",
+   "opened": {
+    "from": "w-cash",
+    "to": "w-may",
+    "date": "2026-12-10"
+   },
+   "error": null,
+   "toast": "Moved RM 5.00 · not counted as spending or income (Cash → TNG eWallet)",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000050",
+     "kind": "move",
+     "date": "2027-02-01",
+     "amount": 5,
+     "from": "w-cash",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  }
+ ],
+ "adjusts": [
+  {
+   "base": "busy",
+   "id": "w-cash",
+   "amount": "400",
+   "value": "400",
+   "head": {
+    "title": "What's in Cash now?",
+    "now": "Duitful has RM 444.10."
+   },
+   "preview": "Books an adjustment of −RM 44.10. Your entries stay as they are.",
+   "stillOpen": false,
+   "toast": "Adjusted · −RM 44.10",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000052",
+     "kind": "adjust",
+     "date": "2026-12-10",
+     "amount": -44.1,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balance": 400
+  },
+  {
+   "base": "busy",
+   "id": "w-cash",
+   "amount": "0",
+   "value": "0",
+   "head": {
+    "title": "What's in Cash now?",
+    "now": "Duitful has RM 444.10."
+   },
+   "preview": "Books an adjustment of −RM 444.10. Your entries stay as they are.",
+   "stillOpen": false,
+   "toast": "Adjusted · −RM 444.10",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000054",
+     "kind": "adjust",
+     "date": "2026-12-10",
+     "amount": -444.1,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balance": 0
+  },
+  {
+   "base": "busy",
+   "id": "w-tng",
+   "amount": "",
+   "value": "",
+   "head": {
+    "title": "What's in TNG eWallet now?",
+    "now": "Duitful has RM 58.10."
+   },
+   "preview": null,
+   "stillOpen": true,
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balance": 58.1
+  },
+  {
+   "base": "busy",
+   "id": "w-card",
+   "amount": "-1500",
+   "value": "-1500",
+   "head": {
+    "title": "What's in Visa now?",
+    "now": "Duitful has -RM 1,500.00."
+   },
+   "preview": "Already matches.",
+   "stillOpen": false,
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balance": -1500
+  },
+  {
+   "base": "busy",
+   "id": "w-cash",
+   "amount": "same",
+   "value": "444.1",
+   "head": {
+    "title": "What's in Cash now?",
+    "now": "Duitful has RM 444.10."
+   },
+   "preview": "Already matches.",
+   "stillOpen": false,
+   "toast": null,
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "balance": 444.1
+  },
+  {
+   "base": "busy",
+   "id": "w-may",
+   "amount": "7000.004",
+   "value": "7000.004",
+   "head": {
+    "title": "What's in Maybank now?",
+    "now": "Duitful has RM 7,300.50."
+   },
+   "preview": "Books an adjustment of −RM 300.50. Your entries stay as they are.",
+   "stillOpen": false,
+   "toast": "Adjusted · −RM 300.50",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000059",
+     "kind": "adjust",
+     "date": "2026-12-10",
+     "amount": -300.5,
+     "from": "",
+     "to": "w-may",
+     "note": "",
+     "createdAt": 1796864400000
+    }
+   ],
+   "balance": 7000
+  }
+ ],
+ "deletes": [
+  {
+   "base": "busy",
+   "wallet": "w-cash",
+   "move": "a1",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m2",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 50,
+     "from": "w-may",
+     "to": "w-tng",
+     "note": "",
+     "createdAt": 1767225600002
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "detail": {
+    "title": "Cash",
+    "sub": "Cash",
+    "bal": "RM 447.50",
+    "actions": true,
+    "list": [
+     {
+      "label": "Spending",
+      "date": "9 Dec",
+      "amount": "−RM 20.00",
+      "in": false,
+      "del": null
+     },
+     {
+      "label": "Transport",
+      "date": "4 Dec",
+      "amount": "−RM 30.00",
+      "in": false,
+      "del": null
+     },
+     {
+      "label": "Nasi lemak",
+      "date": "3 Dec",
+      "amount": "−RM 12.50",
+      "in": false,
+      "del": null
+     },
+     {
+      "label": "Moved from Old account",
+      "date": "2 Dec",
+      "amount": "+RM 10.00",
+      "in": true,
+      "del": "m5"
+     },
+     {
+      "label": "Moved from Maybank",
+      "date": "2 Dec",
+      "amount": "+RM 300.00",
+      "in": true,
+      "del": "m1"
+     },
+     {
+      "label": "Opening balance",
+      "date": "1 Dec",
+      "amount": "RM 200.00",
+      "in": false,
+      "del": null
+     }
+    ]
+   },
+   "balances": {
+    "w-cash": 447.5,
+    "w-may": 7300.5,
+    "w-tng": 58.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  },
+  {
+   "base": "busy",
+   "wallet": "w-tng",
+   "move": "m2",
+   "moves": [
+    {
+     "id": "m1",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 300,
+     "from": "w-may",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600001
+    },
+    {
+     "id": "m3",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 20,
+     "from": "",
+     "to": "w-tng",
+     "note": "From Ali",
+     "createdAt": 1767225600003
+    },
+    {
+     "id": "m4",
+     "kind": "move",
+     "date": "2026-12-06",
+     "amount": 15,
+     "from": "w-tng",
+     "to": "",
+     "note": "",
+     "createdAt": 1767225600004
+    },
+    {
+     "id": "a1",
+     "kind": "adjust",
+     "date": "2026-12-09",
+     "amount": -3.4,
+     "from": "",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600005
+    },
+    {
+     "id": "m5",
+     "kind": "move",
+     "date": "2026-12-02",
+     "amount": 10,
+     "from": "w-old",
+     "to": "w-cash",
+     "note": "",
+     "createdAt": 1767225600006
+    }
+   ],
+   "detail": {
+    "title": "TNG eWallet",
+    "sub": "E-wallet",
+    "bal": "RM 8.10",
+    "actions": true,
+    "list": [
+     {
+      "label": "Toll",
+      "date": "7 Dec",
+      "amount": "−RM 18.90",
+      "in": false,
+      "del": null
+     },
+     {
+      "label": "Moved out",
+      "date": "6 Dec",
+      "amount": "−RM 15.00",
+      "in": false,
+      "del": "m4"
+     },
+     {
+      "label": "From Ali",
+      "date": "6 Dec",
+      "amount": "+RM 20.00",
+      "in": true,
+      "del": "m3"
+     },
+     {
+      "label": "Phone",
+      "date": "1 Dec",
+      "amount": "−RM 58.00",
+      "in": false,
+      "del": null
+     },
+     {
+      "label": "Opening balance",
+      "date": "1 Dec",
+      "amount": "RM 80.00",
+      "in": false,
+      "del": null
+     }
+    ]
+   },
+   "balances": {
+    "w-cash": 444.1,
+    "w-may": 7350.5,
+    "w-tng": 8.1,
+    "w-card": -1500,
+    "w-old": 40
+   }
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+  "hero": {
+    "income": 0,
+    "bills": 0,
+    "minSum": 500,
+    "debtCharge": 500,
+    "cashSpend": 15,
+    "cashSavings": 0,
+    "cardCharged": 0,
+    "carryOver": 0,
+    "totalOut": 515,
+    "net": -515,
+    "daysLeft": 1
+  },
+  "debts": {
+    "total": 50000,
+    "weighted": 24,
+    "minSum": 500,
+    "voice": "conventional"
+  },
+  "upcoming": [
+    {
+      "kind": "debt",
+      "id": "big",
+      "delta": 0,
+      "amount": 500
+    }
+  ],
+  "upcoming31": [
+    {
+      "kind": "debt",
+      "id": "big",
+      "delta": 0
+    }
+  ],
+  "payoff": {
+    "avalanche": {
+      "months": 601,
+      "totalInterest": 3614732028.019908,
+      "infeasible": true,
+      "order": [
+        "big"
+      ],
+      "target": "big"
+    },
+    "snowball": {
+      "months": 601,
+      "totalInterest": 3614732028.019908,
+      "infeasible": true,
+      "order": [
+        "big"
+      ],
+      "target": "big"
+    },
+    "cfi": {
+      "months": 601,
+      "totalInterest": 3614732028.019908,
+      "infeasible": true,
+      "order": [
+        "big"
+      ],
+      "target": "big"
+    },
+    "hybrid": {
+      "months": 601,
+      "totalInterest": 3614732028.019908,
+      "infeasible": true,
+      "order": [
+        "big"
+      ],
+      "target": "big"
+    }
+  }
+}

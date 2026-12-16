@@ -1,0 +1,3492 @@
+{
+ "base": {
+  "rich": {
+   "income": [],
+   "expenses": [],
+   "debts": [
+    {
+     "id": "d-visa",
+     "name": "Visa Platinum",
+     "balance": 500,
+     "apr": 18,
+     "minPayment": 50,
+     "dueDay": 20,
+     "kind": "standard"
+    },
+    {
+     "id": "d-atome",
+     "name": "Atome phone",
+     "balance": 300,
+     "apr": 0,
+     "minPayment": 100,
+     "dueDay": 12,
+     "kind": "installment",
+     "installment": 100,
+     "monthsLeft": 3,
+     "termMonths": 6,
+     "brand": "atome"
+    },
+    {
+     "id": "d-ptptn",
+     "name": "PTPTN",
+     "balance": 8000,
+     "apr": 1,
+     "minPayment": 120,
+     "dueDay": 1,
+     "kind": "standard"
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "e1",
+     "createdAt": 1796778000000,
+     "kind": "expense",
+     "date": "2026-12-09",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak"
+    },
+    {
+     "id": "e2",
+     "createdAt": 1796691600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 14,
+     "category": "Food",
+     "note": "nasi lemak "
+    },
+    {
+     "id": "e3",
+     "createdAt": 1796605200000,
+     "kind": "expense",
+     "date": "2026-12-07",
+     "amount": 11,
+     "category": "Food",
+     "note": "Nasi Lemak"
+    },
+    {
+     "id": "e4",
+     "createdAt": 1796518800000,
+     "kind": "expense",
+     "date": "2026-12-06",
+     "amount": 80,
+     "category": "Food",
+     "note": "Nasi lemak"
+    },
+    {
+     "id": "e5",
+     "createdAt": 1796691600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 20,
+     "category": "Transport",
+     "note": "Grab"
+    },
+    {
+     "id": "e6",
+     "createdAt": 1796432400000,
+     "kind": "expense",
+     "date": "2026-12-05",
+     "amount": 25,
+     "category": "Transport",
+     "note": "Grab"
+    },
+    {
+     "id": "e7",
+     "createdAt": 1796346000000,
+     "kind": "expense",
+     "date": "2026-12-04",
+     "amount": 4.5,
+     "category": "Coffee",
+     "note": ""
+    },
+    {
+     "id": "e8",
+     "createdAt": 1793408400000,
+     "kind": "expense",
+     "date": "2026-10-31",
+     "amount": 99,
+     "category": "Shopping",
+     "note": "Shopee"
+    },
+    {
+     "id": "e9",
+     "createdAt": 1793408400000,
+     "kind": "expense",
+     "date": "2026-10-31",
+     "amount": 99,
+     "category": "Shopping",
+     "note": "Shopee"
+    },
+    {
+     "id": "e10",
+     "createdAt": 1793408400000,
+     "kind": "expense",
+     "date": "2026-10-31",
+     "amount": 99,
+     "category": "Shopping",
+     "note": "Shopee"
+    },
+    {
+     "id": "e11",
+     "createdAt": 1796778000000,
+     "kind": "debt",
+     "date": "2026-12-09",
+     "amount": 50,
+     "debtId": "d-visa",
+     "debtName": "Visa Platinum",
+     "note": ""
+    },
+    {
+     "id": "e12",
+     "createdAt": 1796778000000,
+     "kind": "expense",
+     "date": "2026-12-09",
+     "amount": 6,
+     "category": "Groceries",
+     "note": "Jaya Grocer"
+    }
+   ],
+   "savings": [
+    {
+     "id": "g-emergency",
+     "createdAt": 1700000000000,
+     "name": "Emergency fund",
+     "target": 5000,
+     "current": 100
+    },
+    {
+     "id": "g-trip",
+     "createdAt": 1700000000001,
+     "name": "Trip to Japan",
+     "target": 6000,
+     "current": ""
+    }
+   ],
+   "investments": [],
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 270,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1796864400000
+    },
+    {
+     "id": "p-transport",
+     "name": "Transport",
+     "limit": 300,
+     "color": "#5A7BA8",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1700000000000
+    },
+    {
+     "id": "p-makan",
+     "name": "Makan",
+     "limit": 800,
+     "color": "#81B29A",
+     "active": true,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1700000000001
+    }
+   ],
+   "extraMonthly": 0,
+   "payoffStrategy": "avalanche",
+   "currency": "MYR",
+   "fx": {
+    "anchor": "EUR",
+    "rates": {},
+    "fetched_at": null,
+    "stale": false
+   },
+   "monthlyMinSums": {
+    "2026-12": 270
+   },
+   "lastOpenedMonth": "2026-12",
+   "reminders": {
+    "enabled": true,
+    "daysAhead": 3,
+    "notifications": false,
+    "lastNotified": {},
+    "splitOverdue": true
+   },
+   "pro": false,
+   "license": null,
+   "ocrUsage": {
+    "month": "",
+    "scans": 0
+   },
+   "statementUsage": {
+    "month": "",
+    "imports": 0
+   },
+   "statementLast": [],
+   "stmtSubsOff": [],
+   "recapAi": null,
+   "catPick": {},
+   "wallets": [
+    {
+     "id": "w-maybank",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 1000,
+     "openingDate": "2026-11-01",
+     "archived": false
+    },
+    {
+     "id": "w-tng",
+     "name": "Touch 'n Go",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-11-01",
+     "archived": false
+    },
+    {
+     "id": "w-old",
+     "name": "Old cash",
+     "type": "cash",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-01-01",
+     "archived": true
+    }
+   ],
+   "walletMoves": [],
+   "walletLast": "w-tng",
+   "pendingTxns": [],
+   "ownAccounts": [],
+   "aiEnabled": true,
+   "voiceLearn": {},
+   "captureDiag": {
+    "lastDrainAt": 0,
+    "items": []
+   },
+   "aiIntroSeen": false,
+   "aiIntroShownOn": "",
+   "aiPlusEnabled": false,
+   "aiPlusDisclosureSeen": false,
+   "aiPlusPreviewedKinds": {},
+   "aiSub": null,
+   "purchaseId": "",
+   "guideSeen": false,
+   "deviceId": "00000000-0000-4000-8000-000000000001",
+   "lastEditedAt": "2026-12-10T01:00:00.000Z",
+   "driveAutoSync": true,
+   "icloudBackup": true,
+   "recentSearches": [],
+   "lastSeenVersion": "1.109.1",
+   "proTrialStartedAt": 0,
+   "kiraStats": {
+    "voiceLogged": 0,
+    "receiptsRead": 0,
+    "splitsMatched": 0,
+    "day12Dismissed": false
+   },
+   "firstRunAt": 1796864400000,
+   "proNudgeUntil": 0,
+   "milestones": {},
+   "reminderAskDone": false,
+   "nativeReferrer": "",
+   "proEmail": "",
+   "proRefCode": "",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": false,
+    "nisabBasis": "gold",
+    "goldPrice": 0,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "investPlan": {
+    "enabled": false,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "split": {
+    "out": [],
+    "in": [],
+    "names": [],
+    "me": "",
+    "payTo": [],
+    "payToEnabled": false,
+    "relayOff": false,
+    "relayNotifyOff": false,
+    "meAsked": false,
+    "recurring": []
+   },
+   "tax": {
+    "enabled": false,
+    "pack": "",
+    "year": 0,
+    "spouse": false,
+    "children": 0,
+    "childrenPre": 0,
+    "childrenTertiary": 0,
+    "disabledChildren": 0,
+    "disabledSelf": false,
+    "disabledSpouse": false,
+    "figures": {},
+    "claims": [],
+    "skipped": [],
+    "hintSeen": false,
+    "introSeen": false,
+    "introDays": [],
+    "nudges": {},
+    "deltaSince": 0,
+    "prompted": [],
+    "aiMatch": {},
+    "reviews": {},
+    "rules": null
+   },
+   "streak": {
+    "enabled": true,
+    "reminder": true,
+    "noSpendDates": [],
+    "activityDates": [
+     "2026-12-08"
+    ],
+    "freezes": [],
+    "best": 6,
+    "celebrated": []
+   },
+   "homeLayout": null,
+   "onboard": {
+    "step": "name",
+    "done": false,
+    "ids": {
+     "income": "",
+     "bills": [],
+     "debts": [],
+     "goal": "",
+     "wallets": []
+    },
+    "a": {}
+   },
+   "setupCardOff": false
+  },
+  "empty": {
+   "income": [],
+   "expenses": [],
+   "debts": [],
+   "dailyExpenses": [],
+   "savings": [],
+   "investments": [],
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 0,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1796864400000
+    }
+   ],
+   "extraMonthly": 0,
+   "payoffStrategy": "avalanche",
+   "currency": "MYR",
+   "fx": {
+    "anchor": "EUR",
+    "rates": {},
+    "fetched_at": null,
+    "stale": false
+   },
+   "monthlyMinSums": {
+    "2026-12": 0
+   },
+   "lastOpenedMonth": "2026-12",
+   "reminders": {
+    "enabled": true,
+    "daysAhead": 3,
+    "notifications": false,
+    "lastNotified": {},
+    "splitOverdue": true
+   },
+   "pro": false,
+   "license": null,
+   "ocrUsage": {
+    "month": "",
+    "scans": 0
+   },
+   "statementUsage": {
+    "month": "",
+    "imports": 0
+   },
+   "statementLast": [],
+   "stmtSubsOff": [],
+   "recapAi": null,
+   "catPick": {},
+   "wallets": [],
+   "walletMoves": [],
+   "walletLast": "",
+   "pendingTxns": [],
+   "ownAccounts": [],
+   "aiEnabled": true,
+   "voiceLearn": {},
+   "captureDiag": {
+    "lastDrainAt": 0,
+    "items": []
+   },
+   "aiIntroSeen": false,
+   "aiIntroShownOn": "",
+   "aiPlusEnabled": false,
+   "aiPlusDisclosureSeen": false,
+   "aiPlusPreviewedKinds": {},
+   "aiSub": null,
+   "purchaseId": "",
+   "guideSeen": false,
+   "deviceId": "00000000-0000-4000-8000-000000000002",
+   "lastEditedAt": "2026-12-10T01:00:00.000Z",
+   "driveAutoSync": true,
+   "icloudBackup": true,
+   "recentSearches": [],
+   "lastSeenVersion": "",
+   "proTrialStartedAt": 0,
+   "kiraStats": {
+    "voiceLogged": 0,
+    "receiptsRead": 0,
+    "splitsMatched": 0,
+    "day12Dismissed": false
+   },
+   "firstRunAt": 0,
+   "proNudgeUntil": 0,
+   "milestones": {},
+   "reminderAskDone": false,
+   "nativeReferrer": "",
+   "proEmail": "",
+   "proRefCode": "",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": false,
+    "nisabBasis": "gold",
+    "goldPrice": 0,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "investPlan": {
+    "enabled": false,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "split": {
+    "out": [],
+    "in": [],
+    "names": [],
+    "me": "",
+    "payTo": [],
+    "payToEnabled": false,
+    "relayOff": false,
+    "relayNotifyOff": false,
+    "meAsked": false,
+    "recurring": []
+   },
+   "tax": {
+    "enabled": false,
+    "pack": "",
+    "year": 0,
+    "spouse": false,
+    "children": 0,
+    "childrenPre": 0,
+    "childrenTertiary": 0,
+    "disabledChildren": 0,
+    "disabledSelf": false,
+    "disabledSpouse": false,
+    "figures": {},
+    "claims": [],
+    "skipped": [],
+    "hintSeen": false,
+    "introSeen": false,
+    "introDays": [],
+    "nudges": {},
+    "deltaSince": 0,
+    "prompted": [],
+    "aiMatch": {},
+    "reviews": {},
+    "rules": null
+   },
+   "streak": {
+    "enabled": true,
+    "reminder": true,
+    "noSpendDates": [],
+    "activityDates": [],
+    "freezes": [],
+    "best": 0,
+    "celebrated": []
+   },
+   "homeLayout": null,
+   "onboard": null,
+   "setupCardOff": false
+  }
+ },
+ "unrendered": {
+  "rich": {
+   "income": [],
+   "expenses": [],
+   "debts": [
+    {
+     "id": "d-visa",
+     "name": "Visa Platinum",
+     "balance": 500,
+     "apr": 18,
+     "minPayment": 50,
+     "dueDay": 20,
+     "kind": "standard"
+    },
+    {
+     "id": "d-atome",
+     "name": "Atome phone",
+     "balance": 300,
+     "apr": 0,
+     "minPayment": 100,
+     "dueDay": 12,
+     "kind": "installment",
+     "installment": 100,
+     "monthsLeft": 3,
+     "termMonths": 6,
+     "brand": "atome"
+    },
+    {
+     "id": "d-ptptn",
+     "name": "PTPTN",
+     "balance": 8000,
+     "apr": 1,
+     "minPayment": 120,
+     "dueDay": 1,
+     "kind": "standard"
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "e1",
+     "createdAt": 1796778000000,
+     "kind": "expense",
+     "date": "2026-12-09",
+     "amount": 12,
+     "category": "Food",
+     "note": "Nasi lemak"
+    },
+    {
+     "id": "e2",
+     "createdAt": 1796691600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 14,
+     "category": "Food",
+     "note": "nasi lemak "
+    },
+    {
+     "id": "e3",
+     "createdAt": 1796605200000,
+     "kind": "expense",
+     "date": "2026-12-07",
+     "amount": 11,
+     "category": "Food",
+     "note": "Nasi Lemak"
+    },
+    {
+     "id": "e4",
+     "createdAt": 1796518800000,
+     "kind": "expense",
+     "date": "2026-12-06",
+     "amount": 80,
+     "category": "Food",
+     "note": "Nasi lemak"
+    },
+    {
+     "id": "e5",
+     "createdAt": 1796691600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 20,
+     "category": "Transport",
+     "note": "Grab"
+    },
+    {
+     "id": "e6",
+     "createdAt": 1796432400000,
+     "kind": "expense",
+     "date": "2026-12-05",
+     "amount": 25,
+     "category": "Transport",
+     "note": "Grab"
+    },
+    {
+     "id": "e7",
+     "createdAt": 1796346000000,
+     "kind": "expense",
+     "date": "2026-12-04",
+     "amount": 4.5,
+     "category": "Coffee",
+     "note": ""
+    },
+    {
+     "id": "e8",
+     "createdAt": 1793408400000,
+     "kind": "expense",
+     "date": "2026-10-31",
+     "amount": 99,
+     "category": "Shopping",
+     "note": "Shopee"
+    },
+    {
+     "id": "e9",
+     "createdAt": 1793408400000,
+     "kind": "expense",
+     "date": "2026-10-31",
+     "amount": 99,
+     "category": "Shopping",
+     "note": "Shopee"
+    },
+    {
+     "id": "e10",
+     "createdAt": 1793408400000,
+     "kind": "expense",
+     "date": "2026-10-31",
+     "amount": 99,
+     "category": "Shopping",
+     "note": "Shopee"
+    },
+    {
+     "id": "e11",
+     "createdAt": 1796778000000,
+     "kind": "debt",
+     "date": "2026-12-09",
+     "amount": 50,
+     "debtId": "d-visa",
+     "debtName": "Visa Platinum",
+     "note": ""
+    },
+    {
+     "id": "e12",
+     "createdAt": 1796778000000,
+     "kind": "expense",
+     "date": "2026-12-09",
+     "amount": 6,
+     "category": "Groceries",
+     "note": "Jaya Grocer"
+    }
+   ],
+   "savings": [
+    {
+     "id": "g-emergency",
+     "createdAt": 1700000000000,
+     "name": "Emergency fund",
+     "target": 5000,
+     "current": 100
+    },
+    {
+     "id": "g-trip",
+     "createdAt": 1700000000001,
+     "name": "Trip to Japan",
+     "target": 6000,
+     "current": ""
+    }
+   ],
+   "investments": [],
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 270,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1796864400000
+    },
+    {
+     "id": "p-transport",
+     "name": "Transport",
+     "limit": 300,
+     "color": "#5A7BA8",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1700000000000
+    },
+    {
+     "id": "p-makan",
+     "name": "Makan",
+     "limit": 800,
+     "color": "#81B29A",
+     "active": true,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1700000000001
+    }
+   ],
+   "extraMonthly": 0,
+   "payoffStrategy": "avalanche",
+   "currency": "MYR",
+   "fx": {
+    "anchor": "EUR",
+    "rates": {},
+    "fetched_at": null,
+    "stale": false
+   },
+   "monthlyMinSums": {
+    "2026-12": 0
+   },
+   "lastOpenedMonth": "2026-12",
+   "reminders": {
+    "enabled": true,
+    "daysAhead": 3,
+    "notifications": false,
+    "lastNotified": {},
+    "splitOverdue": true
+   },
+   "pro": false,
+   "license": null,
+   "ocrUsage": {
+    "month": "",
+    "scans": 0
+   },
+   "statementUsage": {
+    "month": "",
+    "imports": 0
+   },
+   "statementLast": [],
+   "stmtSubsOff": [],
+   "recapAi": null,
+   "catPick": {},
+   "wallets": [
+    {
+     "id": "w-maybank",
+     "name": "Maybank",
+     "type": "bank",
+     "provider": "maybank",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 1000,
+     "openingDate": "2026-11-01",
+     "archived": false
+    },
+    {
+     "id": "w-tng",
+     "name": "Touch 'n Go",
+     "type": "ewallet",
+     "provider": "tng",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 50,
+     "openingDate": "2026-11-01",
+     "archived": false
+    },
+    {
+     "id": "w-old",
+     "name": "Old cash",
+     "type": "cash",
+     "provider": "",
+     "apps": [],
+     "alertDefault": false,
+     "opening": 0,
+     "openingDate": "2026-01-01",
+     "archived": true
+    }
+   ],
+   "walletMoves": [],
+   "walletLast": "w-tng",
+   "pendingTxns": [],
+   "ownAccounts": [],
+   "aiEnabled": true,
+   "voiceLearn": {},
+   "captureDiag": {
+    "lastDrainAt": 0,
+    "items": []
+   },
+   "aiIntroSeen": false,
+   "aiIntroShownOn": "",
+   "aiPlusEnabled": false,
+   "aiPlusDisclosureSeen": false,
+   "aiPlusPreviewedKinds": {},
+   "aiSub": null,
+   "purchaseId": "",
+   "guideSeen": false,
+   "deviceId": "00000000-0000-4000-8000-000000000001",
+   "lastEditedAt": "2026-12-10T01:00:00.000Z",
+   "driveAutoSync": true,
+   "icloudBackup": true,
+   "recentSearches": [],
+   "lastSeenVersion": "1.109.1",
+   "proTrialStartedAt": 0,
+   "kiraStats": {
+    "voiceLogged": 0,
+    "receiptsRead": 0,
+    "splitsMatched": 0,
+    "day12Dismissed": false
+   },
+   "firstRunAt": 1796864400000,
+   "proNudgeUntil": 0,
+   "milestones": {},
+   "reminderAskDone": false,
+   "nativeReferrer": "",
+   "proEmail": "",
+   "proRefCode": "",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": false,
+    "nisabBasis": "gold",
+    "goldPrice": 0,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "investPlan": {
+    "enabled": false,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "split": {
+    "out": [],
+    "in": [],
+    "names": [],
+    "me": "",
+    "payTo": [],
+    "payToEnabled": false,
+    "relayOff": false,
+    "relayNotifyOff": false,
+    "meAsked": false,
+    "recurring": []
+   },
+   "tax": {
+    "enabled": false,
+    "pack": "",
+    "year": 0,
+    "spouse": false,
+    "children": 0,
+    "childrenPre": 0,
+    "childrenTertiary": 0,
+    "disabledChildren": 0,
+    "disabledSelf": false,
+    "disabledSpouse": false,
+    "figures": {},
+    "claims": [],
+    "skipped": [],
+    "hintSeen": false,
+    "introSeen": false,
+    "introDays": [],
+    "nudges": {},
+    "deltaSince": 0,
+    "prompted": [],
+    "aiMatch": {},
+    "reviews": {},
+    "rules": null
+   },
+   "streak": {
+    "enabled": true,
+    "reminder": true,
+    "noSpendDates": [],
+    "activityDates": [
+     "2026-12-08"
+    ],
+    "freezes": [],
+    "best": 0,
+    "celebrated": []
+   },
+   "homeLayout": null,
+   "onboard": {
+    "step": "name",
+    "done": false,
+    "ids": {
+     "income": "",
+     "bills": [],
+     "debts": [],
+     "goal": "",
+     "wallets": []
+    },
+    "a": {}
+   },
+   "setupCardOff": false
+  },
+  "empty": {
+   "income": [],
+   "expenses": [],
+   "debts": [],
+   "dailyExpenses": [],
+   "savings": [],
+   "investments": [],
+   "budgetPools": [],
+   "extraMonthly": 0,
+   "payoffStrategy": "avalanche",
+   "currency": "MYR",
+   "fx": {
+    "anchor": "EUR",
+    "rates": {},
+    "fetched_at": null,
+    "stale": false
+   },
+   "monthlyMinSums": {},
+   "lastOpenedMonth": "",
+   "reminders": {
+    "enabled": true,
+    "daysAhead": 3,
+    "notifications": false,
+    "lastNotified": {},
+    "splitOverdue": true
+   },
+   "pro": false,
+   "license": null,
+   "ocrUsage": {
+    "month": "",
+    "scans": 0
+   },
+   "statementUsage": {
+    "month": "",
+    "imports": 0
+   },
+   "statementLast": [],
+   "stmtSubsOff": [],
+   "recapAi": null,
+   "catPick": {},
+   "wallets": [],
+   "walletMoves": [],
+   "walletLast": "",
+   "pendingTxns": [],
+   "ownAccounts": [],
+   "aiEnabled": true,
+   "voiceLearn": {},
+   "captureDiag": {
+    "lastDrainAt": 0,
+    "items": []
+   },
+   "aiIntroSeen": false,
+   "aiIntroShownOn": "",
+   "aiPlusEnabled": false,
+   "aiPlusDisclosureSeen": false,
+   "aiPlusPreviewedKinds": {},
+   "aiSub": null,
+   "purchaseId": "",
+   "guideSeen": false,
+   "deviceId": "",
+   "lastEditedAt": "",
+   "driveAutoSync": true,
+   "icloudBackup": true,
+   "recentSearches": [],
+   "lastSeenVersion": "",
+   "proTrialStartedAt": 0,
+   "kiraStats": {
+    "voiceLogged": 0,
+    "receiptsRead": 0,
+    "splitsMatched": 0,
+    "day12Dismissed": false
+   },
+   "firstRunAt": 0,
+   "proNudgeUntil": 0,
+   "milestones": null,
+   "reminderAskDone": false,
+   "nativeReferrer": "",
+   "proEmail": "",
+   "proRefCode": "",
+   "shariah": {
+    "enabled": false,
+    "zakatEnabled": false,
+    "nisabBasis": "gold",
+    "goldPrice": 0,
+    "silverPrice": 0,
+    "customNisab": 0,
+    "otherAssets": 0,
+    "deductibles": 0,
+    "includeSavings": true,
+    "haulStart": "",
+    "history": []
+   },
+   "investPlan": {
+    "enabled": false,
+    "currentAge": 30,
+    "retireAge": 60,
+    "realReturn": 4,
+    "targetMonthly": 0,
+    "targetPot": 0,
+    "monthlyContribution": 0,
+    "includeSavings": true
+   },
+   "split": {
+    "out": [],
+    "in": [],
+    "names": [],
+    "me": "",
+    "payTo": [],
+    "payToEnabled": false,
+    "relayOff": false,
+    "relayNotifyOff": false,
+    "meAsked": false,
+    "recurring": []
+   },
+   "tax": {
+    "enabled": false,
+    "pack": "",
+    "year": 0,
+    "spouse": false,
+    "children": 0,
+    "childrenPre": 0,
+    "childrenTertiary": 0,
+    "disabledChildren": 0,
+    "disabledSelf": false,
+    "disabledSpouse": false,
+    "figures": {},
+    "claims": [],
+    "skipped": [],
+    "hintSeen": false,
+    "introSeen": false,
+    "introDays": [],
+    "nudges": {},
+    "deltaSince": 0,
+    "prompted": [],
+    "aiMatch": {},
+    "reviews": {},
+    "rules": null
+   },
+   "streak": {
+    "enabled": true,
+    "reminder": true,
+    "noSpendDates": [],
+    "activityDates": [],
+    "freezes": [],
+    "best": 0,
+    "celebrated": []
+   },
+   "homeLayout": null,
+   "onboard": null,
+   "setupCardOff": false
+  }
+ },
+ "cases": [
+  {
+   "name": "spend with a category, note and wallet",
+   "type": "expense",
+   "amount": "12.50",
+   "category": "Food",
+   "note": "  Nasi lemak  ",
+   "wallet": "w-maybank",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-maybank"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 12.5,
+      "category": "Food",
+      "note": "Nasi lemak",
+      "budgetPoolId": "p-makan",
+      "budgetPoolName": "Makan",
+      "walletId": "w-maybank"
+     }
+    ],
+    "walletLast": "w-maybank"
+   },
+   "toast": "Spending added · RM 12.50",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend whose category names a pool",
+   "type": "expense",
+   "amount": "30",
+   "category": "makan ",
+   "note": "",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 30,
+      "category": "makan",
+      "note": "",
+      "budgetPoolId": "p-makan",
+      "budgetPoolName": "Makan",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 30.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend with no category is Others",
+   "type": "expense",
+   "amount": "8",
+   "category": "   ",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 8,
+      "category": "Others",
+      "note": "",
+      "budgetPoolId": "p-makan",
+      "budgetPoolName": "Makan",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 8.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend charged to a card",
+   "type": "expense",
+   "amount": "120",
+   "category": "Shopping",
+   "card": "d-visa",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "debts": [
+     {
+      "id": "d-visa",
+      "name": "Visa Platinum",
+      "balance": 620,
+      "apr": 18,
+      "minPayment": 50,
+      "dueDay": 20,
+      "kind": "standard"
+     },
+     {
+      "id": "d-atome",
+      "name": "Atome phone",
+      "balance": 300,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 12,
+      "kind": "installment",
+      "installment": 100,
+      "monthsLeft": 3,
+      "termMonths": 6,
+      "brand": "atome"
+     },
+     {
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 8000,
+      "apr": 1,
+      "minPayment": 120,
+      "dueDay": 1,
+      "kind": "standard"
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "cardDebtId": "d-visa",
+      "cardDebtName": "Visa Platinum",
+      "budgetPoolId": "p-makan",
+      "budgetPoolName": "Makan",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 120.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend with no wallet while wallets exist",
+   "type": "expense",
+   "amount": "5",
+   "wallet": "",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": ""
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 5,
+      "category": "Others",
+      "note": "",
+      "budgetPoolId": "p-makan",
+      "budgetPoolName": "Makan"
+     }
+    ],
+    "walletLast": ""
+   },
+   "toast": "Spending added · RM 5.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend on another day",
+   "type": "expense",
+   "amount": "45.9",
+   "date": "2026-11-28",
+   "category": "Transport",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-11-28",
+    "pool": "p-transport",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-11-28",
+      "amount": 45.9,
+      "category": "Transport",
+      "note": "",
+      "budgetPoolId": "p-transport",
+      "budgetPoolName": "Transport",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 45.90",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend with the pool set by hand",
+   "type": "expense",
+   "amount": "22",
+   "category": "makan",
+   "pool": "p-transport",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-transport",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 22,
+      "category": "makan",
+      "note": "",
+      "budgetPoolId": "p-transport",
+      "budgetPoolName": "Transport",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 22.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "spend with no pool picked",
+   "type": "expense",
+   "amount": "7",
+   "category": "Coffee",
+   "pool": "",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 7,
+      "category": "Coffee",
+      "note": "",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 7.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "zero is refused",
+   "type": "expense",
+   "amount": "0",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {},
+   "toast": null,
+   "toastActions": []
+  },
+  {
+   "name": "empty is refused",
+   "type": "expense",
+   "amount": "",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {},
+   "toast": null,
+   "toastActions": []
+  },
+  {
+   "name": "over the cap is refused",
+   "type": "expense",
+   "amount": "100000001",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {},
+   "toast": null,
+   "toastActions": []
+  },
+  {
+   "name": "the cap itself is fine",
+   "type": "expense",
+   "amount": "100000000",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 100000000,
+      "category": "Others",
+      "note": "",
+      "budgetPoolId": "p-makan",
+      "budgetPoolName": "Makan",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Spending added · RM 100,000,000.00",
+   "toastActions": [
+    "Split"
+   ]
+  },
+  {
+   "name": "pay part of a card",
+   "type": "debt",
+   "amount": "200",
+   "target": "debt:d-visa",
+   "note": "Dec payment",
+   "shown": {
+    "title": "Money out",
+    "submit": "Record payment",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "debts": [
+     {
+      "id": "d-visa",
+      "name": "Visa Platinum",
+      "balance": 300,
+      "apr": 18,
+      "minPayment": 50,
+      "dueDay": 20,
+      "kind": "standard"
+     },
+     {
+      "id": "d-atome",
+      "name": "Atome phone",
+      "balance": 300,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 12,
+      "kind": "installment",
+      "installment": 100,
+      "monthsLeft": 3,
+      "termMonths": 6,
+      "brand": "atome"
+     },
+     {
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 8000,
+      "apr": 1,
+      "minPayment": 120,
+      "dueDay": 1,
+      "kind": "standard"
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 200,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": "Dec payment",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Payment recorded · RM 200.00",
+   "toastActions": []
+  },
+  {
+   "name": "pay more than a card owes",
+   "type": "debt",
+   "amount": "900",
+   "target": "debt:d-visa",
+   "shown": {
+    "title": "Money out",
+    "submit": "Record payment",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "debts": [
+     {
+      "id": "d-visa",
+      "name": "Visa Platinum",
+      "balance": 0,
+      "apr": 18,
+      "minPayment": 50,
+      "dueDay": 20,
+      "kind": "standard"
+     },
+     {
+      "id": "d-atome",
+      "name": "Atome phone",
+      "balance": 300,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 12,
+      "kind": "installment",
+      "installment": 100,
+      "monthsLeft": 3,
+      "termMonths": 6,
+      "brand": "atome"
+     },
+     {
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 8000,
+      "apr": 1,
+      "minPayment": 120,
+      "dueDay": 1,
+      "kind": "standard"
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 900,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Payment recorded · RM 900.00",
+   "toastActions": []
+  },
+  {
+   "name": "pay a pay-later plan",
+   "type": "debt",
+   "amount": "100",
+   "target": "debt:d-atome",
+   "wallet": "w-tng",
+   "shown": {
+    "title": "Money out",
+    "submit": "Record payment",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "debts": [
+     {
+      "id": "d-visa",
+      "name": "Visa Platinum",
+      "balance": 500,
+      "apr": 18,
+      "minPayment": 50,
+      "dueDay": 20,
+      "kind": "standard"
+     },
+     {
+      "id": "d-atome",
+      "name": "Atome phone",
+      "balance": 200,
+      "apr": 0,
+      "minPayment": 100,
+      "dueDay": 12,
+      "kind": "installment",
+      "installment": 100,
+      "monthsLeft": 3,
+      "termMonths": 6,
+      "brand": "atome"
+     },
+     {
+      "id": "d-ptptn",
+      "name": "PTPTN",
+      "balance": 8000,
+      "apr": 1,
+      "minPayment": 120,
+      "dueDay": 1,
+      "kind": "standard"
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "createdAt": 1796864400000,
+      "kind": "debt",
+      "date": "2026-12-10",
+      "amount": 100,
+      "debtId": "d-atome",
+      "debtName": "Atome phone",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt",
+      "walletId": "w-tng"
+     }
+    ]
+   },
+   "toast": "Payment recorded · RM 100.00",
+   "toastActions": []
+  },
+  {
+   "name": "pay debt with none to pay",
+   "type": "debt",
+   "amount": "50",
+   "base": "empty",
+   "shown": {
+    "title": "Log your first spend",
+    "submit": "Record payment",
+    "date": "2026-12-10",
+    "pool": "",
+    "wallet": ""
+   },
+   "changed": {},
+   "toast": "No debts yet.",
+   "toastActions": [
+    "Add a debt"
+   ]
+  },
+  {
+   "name": "save to a goal",
+   "type": "saving",
+   "amount": "250",
+   "target": "saving:g-emergency",
+   "note": "Bonus",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save deposit",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000016",
+      "createdAt": 1796864400000,
+      "kind": "saving",
+      "date": "2026-12-10",
+      "amount": 250,
+      "savingId": "g-emergency",
+      "savingName": "Emergency fund",
+      "note": "Bonus",
+      "walletId": "w-tng"
+     }
+    ],
+    "savings": [
+     {
+      "id": "g-emergency",
+      "createdAt": 1700000000000,
+      "name": "Emergency fund",
+      "target": 5000,
+      "current": 350
+     },
+     {
+      "id": "g-trip",
+      "createdAt": 1700000000001,
+      "name": "Trip to Japan",
+      "target": 6000,
+      "current": ""
+     }
+    ]
+   },
+   "toast": "Savings added · RM 250.00",
+   "toastActions": []
+  },
+  {
+   "name": "save to the second goal",
+   "type": "saving",
+   "amount": "10.10",
+   "target": "saving:g-trip",
+   "shown": {
+    "title": "Money out",
+    "submit": "Save deposit",
+    "date": "2026-12-10",
+    "pool": "p-makan",
+    "wallet": "w-tng"
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 12,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 14,
+      "category": "Food",
+      "note": "nasi lemak "
+     },
+     {
+      "id": "e3",
+      "createdAt": 1796605200000,
+      "kind": "expense",
+      "date": "2026-12-07",
+      "amount": 11,
+      "category": "Food",
+      "note": "Nasi Lemak"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1796518800000,
+      "kind": "expense",
+      "date": "2026-12-06",
+      "amount": 80,
+      "category": "Food",
+      "note": "Nasi lemak"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1796691600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 20,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1796432400000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 25,
+      "category": "Transport",
+      "note": "Grab"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1796346000000,
+      "kind": "expense",
+      "date": "2026-12-04",
+      "amount": 4.5,
+      "category": "Coffee",
+      "note": ""
+     },
+     {
+      "id": "e8",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e9",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e10",
+      "createdAt": 1793408400000,
+      "kind": "expense",
+      "date": "2026-10-31",
+      "amount": 99,
+      "category": "Shopping",
+      "note": "Shopee"
+     },
+     {
+      "id": "e11",
+      "createdAt": 1796778000000,
+      "kind": "debt",
+      "date": "2026-12-09",
+      "amount": 50,
+      "debtId": "d-visa",
+      "debtName": "Visa Platinum",
+      "note": ""
+     },
+     {
+      "id": "e12",
+      "createdAt": 1796778000000,
+      "kind": "expense",
+      "date": "2026-12-09",
+      "amount": 6,
+      "category": "Groceries",
+      "note": "Jaya Grocer"
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000017",
+      "createdAt": 1796864400000,
+      "kind": "saving",
+      "date": "2026-12-10",
+      "amount": 10.1,
+      "savingId": "g-trip",
+      "savingName": "Trip to Japan",
+      "note": "",
+      "walletId": "w-tng"
+     }
+    ],
+    "savings": [
+     {
+      "id": "g-emergency",
+      "createdAt": 1700000000000,
+      "name": "Emergency fund",
+      "target": 5000,
+      "current": 100
+     },
+     {
+      "id": "g-trip",
+      "createdAt": 1700000000001,
+      "name": "Trip to Japan",
+      "target": 6000,
+      "current": 10.1
+     }
+    ]
+   },
+   "toast": "Savings added · RM 10.10",
+   "toastActions": []
+  },
+  {
+   "name": "save with no goals",
+   "type": "saving",
+   "amount": "50",
+   "base": "empty",
+   "shown": {
+    "title": "Log your first spend",
+    "submit": "Save deposit",
+    "date": "2026-12-10",
+    "pool": "",
+    "wallet": ""
+   },
+   "changed": {},
+   "toast": "No savings goals yet.",
+   "toastActions": [
+    "Add a goal"
+   ]
+  },
+  {
+   "name": "first spend in an empty vault",
+   "type": "expense",
+   "amount": "9.90",
+   "category": "Food",
+   "base": "empty",
+   "shown": {
+    "title": "Log your first spend",
+    "submit": "Save spend",
+    "date": "2026-12-10",
+    "pool": "",
+    "wallet": ""
+   },
+   "changed": {
+    "dailyExpenses": [
+     {
+      "id": "00000000-0000-4000-8000-000000000019",
+      "createdAt": 1796864400000,
+      "kind": "expense",
+      "date": "2026-12-10",
+      "amount": 9.9,
+      "category": "Food",
+      "note": ""
+     }
+    ]
+   },
+   "toast": "Spending added · RM 9.90",
+   "toastActions": [
+    "Split"
+   ]
+  }
+ ],
+ "derived": {
+  "recentChips": [
+   {
+    "amount": "13.00",
+    "category": "Food",
+    "note": "Nasi lemak",
+    "label": "Nasi lemak",
+    "shown": "RM 13.00",
+    "title": "Used 4 times recently"
+   },
+   {
+    "amount": "22.50",
+    "category": "Transport",
+    "note": "Grab",
+    "label": "Grab",
+    "shown": "RM 22.50",
+    "title": "Used 2 times recently"
+   },
+   {
+    "amount": "6.00",
+    "category": "Groceries",
+    "note": "Jaya Grocer",
+    "label": "Jaya Grocer",
+    "shown": "RM 6.00",
+    "title": "Used 1 time recently"
+   }
+  ],
+  "categories": [
+   "Coffee",
+   "Food",
+   "Groceries",
+   "Shopping",
+   "Transport"
+  ],
+  "cards": [
+   {
+    "value": "",
+    "text": "Cash / debit"
+   },
+   {
+    "value": "d-visa",
+    "text": "Visa Platinum · RM 500.00"
+   },
+   {
+    "value": "d-ptptn",
+    "text": "PTPTN · RM 8,000.00"
+   }
+  ],
+  "wallets": [
+   {
+    "value": "",
+    "text": "No wallet"
+   },
+   {
+    "value": "w-maybank",
+    "text": "Maybank"
+   },
+   {
+    "value": "w-tng",
+    "text": "Touch 'n Go"
+   }
+  ],
+  "wallet": "w-tng",
+  "pools": [
+   {
+    "value": "",
+    "text": "(none)"
+   },
+   {
+    "value": "p-transport",
+    "text": "Transport"
+   },
+   {
+    "value": "p-makan",
+    "text": "Makan"
+   }
+  ],
+  "poolFor": {
+   "makan": "p-makan",
+   " MAKAN ": "p-makan",
+   "Transport": "p-transport",
+   "Shopping": "p-makan",
+   "": "p-makan"
+  },
+  "title": "Money out",
+  "debts": [
+   {
+    "value": "debt:d-visa",
+    "text": "Visa Platinum · RM 500.00"
+   },
+   {
+    "value": "debt:d-atome",
+    "text": "Atome phone · RM 300.00"
+   },
+   {
+    "value": "debt:d-ptptn",
+    "text": "PTPTN · RM 8,000.00"
+   }
+  ],
+  "debtLabel": "Pay which debt",
+  "goals": [
+   {
+    "value": "saving:g-emergency",
+    "text": "Emergency fund"
+   },
+   {
+    "value": "saving:g-trip",
+    "text": "Trip to Japan"
+   }
+  ],
+  "goalLabel": "Save to which goal",
+  "debtsEmpty": [
+   {
+    "value": "",
+    "text": "Add a debt first →"
+   }
+  ],
+  "goalsEmpty": [
+   {
+    "value": "",
+    "text": "Add a goal first →"
+   }
+  ],
+  "walletArchivedLast": ""
+ }
+}

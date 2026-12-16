@@ -21870,6 +21870,28 @@ check('the brand catalogue makes no network calls at all',
     && trExpiredRun.status === 403 && trExpiredRun.data?.error === 'trial-expired',
     JSON.stringify({ webTrial: webTrial.data, tr1: tr1.data?.status, trReplay: trReplay.data, trReinstall: trReinstall.data?.status, trExpiredVerify: trExpiredVerify.status, trExpiredRun: trExpiredRun.status }));
 
+  // 5) Talk with Kira (1.132.0): ?op=live gives a single-use Live token with Kira's
+  //    rules locked in, charged by the minute from the voice bucket (AI+ 15 a month,
+  //    Pro taste 0); ?op=live-tick charges each further minute; 429 at the cap.
+  let liveSeen = null;
+  global.__DUITFUL_AI_LIVE_STUB__ = async (b) => { liveSeen = b; return 'auth_tokens/e2e-live'; };
+  const liveAi = await callTierApi({ op: 'live', token: aiVer.data?.subToken, body: { input: { summary: 'This month: spent RM 120.00', lang: 'en' } } });
+  const liveTicks = [];
+  for (let i = 0; i < 15; i++) liveTicks.push(await callTierApi({ op: 'live-tick', token: aiVer.data?.subToken, body: {} }));
+  const livePro = await callTierApi({ op: 'live', token: proVer.data?.tierToken, body: { input: { summary: 'x' } } });
+  const liveBad = await callTierApi({ op: 'live', token: aiVer.data?.subToken, body: { input: { summary: 'x', audio: 'no' } } });
+  delete global.__DUITFUL_AI_LIVE_STUB__;
+  check('v1.132.0: ?op=live issues a locked single-use Live token (Kira rules + summary, uses 1) charged 1 voice minute; live-tick charges per minute up to AI+ 15; Pro taste has no voice minutes; unknown input refused',
+    liveAi.status === 200 && liveAi.data?.ok === true && liveAi.data.token === 'auth_tokens/e2e-live'
+    && /^wss:\/\//.test(liveAi.data.url || '') && liveAi.data.voice?.used === 1 && liveAi.data.voice?.limit === 15
+    && liveSeen?.uses === 1 && /Kira/.test(JSON.stringify(liveSeen?.bidiGenerateContentSetup?.systemInstruction || ''))
+    && JSON.stringify(liveSeen?.bidiGenerateContentSetup || '').includes('This month: spent RM 120.00')
+    && liveTicks[13].status === 200 && liveTicks[13].data?.voice?.used === 15
+    && liveTicks[14].status === 429 && liveTicks[14].data?.reason === 'quota'
+    && livePro.status === 429 && livePro.data?.bucket === 'voice'
+    && liveBad.status === 400,
+    JSON.stringify({ liveAi: liveAi.data?.voice, t14: liveTicks[14].data, livePro: livePro.data, liveBad: liveBad.data }));
+
   // Clean up test globals
   delete global.__DUITFUL_PRO_PUBKEY_PEM__;
   delete global.__DUITFUL_AI_GEMINI_STUB__;

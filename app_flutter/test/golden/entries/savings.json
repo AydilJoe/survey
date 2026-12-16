@@ -1,0 +1,1150 @@
+{
+ "views": {
+  "goals": {
+   "state": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Emergency fund",
+     "target": 10000,
+     "current": 2500
+    },
+    {
+     "id": "g-umrah",
+     "createdAt": 1790000000000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 15000
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 2990
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "cards": [
+    {
+     "id": "g-ef",
+     "name": "Emergency fund",
+     "pct": "25%",
+     "width": "25%",
+     "meta": [
+      "RM 2,500.00 of RM 10,000.00",
+      "RM 7,500.00 to go"
+     ],
+     "deposit": "Deposit amount for Emergency fund",
+     "more": "More actions for Emergency fund"
+    },
+    {
+     "id": "g-umrah",
+     "name": "Umrah",
+     "pct": "100%",
+     "width": "100%",
+     "meta": [
+      "RM 15,000.00 of RM 15,000.00",
+      "reached"
+     ],
+     "deposit": "Deposit amount for Umrah",
+     "more": "More actions for Umrah"
+    },
+    {
+     "id": "g-phone",
+     "name": "Phone",
+     "pct": "100%",
+     "width": "99.7%",
+     "meta": [
+      "RM 2,990.00 of RM 3,000.00",
+      "RM 10.00 to go"
+     ],
+     "deposit": "Deposit amount for Phone",
+     "more": "More actions for Phone"
+    },
+    {
+     "id": "g-over",
+     "name": "Laptop",
+     "pct": "100%",
+     "width": "100%",
+     "meta": [
+      "RM 1,200.00 of RM 1,000.00",
+      "reached"
+     ],
+     "deposit": "Deposit amount for Laptop",
+     "more": "More actions for Laptop"
+    },
+    {
+     "id": "g-cents",
+     "name": "Gift",
+     "pct": "33%",
+     "width": "33.3%",
+     "meta": [
+      "RM 111.11 of RM 333.33",
+      "RM 222.22 to go"
+     ],
+     "deposit": "Deposit amount for Gift",
+     "more": "More actions for Gift"
+    }
+   ],
+   "empty": null,
+   "emptyText": null,
+   "freeCount": "5 of 5 free goals used",
+   "totals": {
+    "current": 21801.11,
+    "target": 29333.33
+   }
+  },
+  "odd": {
+   "state": [
+    {
+     "id": "g-neg",
+     "createdAt": 1790000000000,
+     "name": "Holiday",
+     "target": 2000,
+     "current": -50
+    },
+    {
+     "id": "g-zero",
+     "createdAt": 1790000000000,
+     "name": "Someday",
+     "target": 0,
+     "current": 300
+    },
+    {
+     "id": "g-tiny",
+     "createdAt": 1790000000000,
+     "name": "Coins",
+     "target": 100,
+     "current": 0.4
+    }
+   ],
+   "cards": [
+    {
+     "id": "g-neg",
+     "name": "Holiday",
+     "pct": "0%",
+     "width": "0%",
+     "meta": [
+      "RM 0.00 of RM 2,000.00",
+      "RM 2,000.00 to go"
+     ],
+     "deposit": "Deposit amount for Holiday",
+     "more": "More actions for Holiday"
+    },
+    {
+     "id": "g-zero",
+     "name": "Someday",
+     "pct": "0%",
+     "width": "0%",
+     "meta": [
+      "RM 300.00 of RM 0.00",
+      "reached"
+     ],
+     "deposit": "Deposit amount for Someday",
+     "more": "More actions for Someday"
+    },
+    {
+     "id": "g-tiny",
+     "name": "Coins",
+     "pct": "0%",
+     "width": "0.4%",
+     "meta": [
+      "RM 0.40 of RM 100.00",
+      "RM 99.60 to go"
+     ],
+     "deposit": "Deposit amount for Coins",
+     "more": "More actions for Coins"
+    }
+   ],
+   "empty": null,
+   "emptyText": null,
+   "freeCount": "3 of 5 free goals used",
+   "totals": {
+    "current": 250.4,
+    "target": 2100
+   }
+  },
+  "five": {
+   "state": [
+    {
+     "id": "g-1",
+     "createdAt": 1790000000000,
+     "name": "Goal 1",
+     "target": 1000,
+     "current": 100
+    },
+    {
+     "id": "g-2",
+     "createdAt": 1790000000000,
+     "name": "Goal 2",
+     "target": 2000,
+     "current": 200
+    },
+    {
+     "id": "g-3",
+     "createdAt": 1790000000000,
+     "name": "Goal 3",
+     "target": 3000,
+     "current": 300
+    },
+    {
+     "id": "g-4",
+     "createdAt": 1790000000000,
+     "name": "Goal 4",
+     "target": 4000,
+     "current": 400
+    },
+    {
+     "id": "g-5",
+     "createdAt": 1790000000000,
+     "name": "Goal 5",
+     "target": 5000,
+     "current": 500
+    }
+   ],
+   "cards": [
+    {
+     "id": "g-1",
+     "name": "Goal 1",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 100.00 of RM 1,000.00",
+      "RM 900.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 1",
+     "more": "More actions for Goal 1"
+    },
+    {
+     "id": "g-2",
+     "name": "Goal 2",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 200.00 of RM 2,000.00",
+      "RM 1,800.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 2",
+     "more": "More actions for Goal 2"
+    },
+    {
+     "id": "g-3",
+     "name": "Goal 3",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 300.00 of RM 3,000.00",
+      "RM 2,700.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 3",
+     "more": "More actions for Goal 3"
+    },
+    {
+     "id": "g-4",
+     "name": "Goal 4",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 400.00 of RM 4,000.00",
+      "RM 3,600.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 4",
+     "more": "More actions for Goal 4"
+    },
+    {
+     "id": "g-5",
+     "name": "Goal 5",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 500.00 of RM 5,000.00",
+      "RM 4,500.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 5",
+     "more": "More actions for Goal 5"
+    }
+   ],
+   "empty": null,
+   "emptyText": null,
+   "freeCount": "5 of 5 free goals used",
+   "totals": {
+    "current": 1500,
+    "target": 15000
+   }
+  },
+  "six": {
+   "state": [
+    {
+     "id": "g-1",
+     "createdAt": 1790000000000,
+     "name": "Goal 1",
+     "target": 1000,
+     "current": 100
+    },
+    {
+     "id": "g-2",
+     "createdAt": 1790000000000,
+     "name": "Goal 2",
+     "target": 2000,
+     "current": 200
+    },
+    {
+     "id": "g-3",
+     "createdAt": 1790000000000,
+     "name": "Goal 3",
+     "target": 3000,
+     "current": 300
+    },
+    {
+     "id": "g-4",
+     "createdAt": 1790000000000,
+     "name": "Goal 4",
+     "target": 4000,
+     "current": 400
+    },
+    {
+     "id": "g-5",
+     "createdAt": 1790000000000,
+     "name": "Goal 5",
+     "target": 5000,
+     "current": 500
+    },
+    {
+     "id": "g-6",
+     "createdAt": 1790000000000,
+     "name": "Goal 6",
+     "target": 6000,
+     "current": 600
+    }
+   ],
+   "cards": [
+    {
+     "id": "g-1",
+     "name": "Goal 1",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 100.00 of RM 1,000.00",
+      "RM 900.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 1",
+     "more": "More actions for Goal 1"
+    },
+    {
+     "id": "g-2",
+     "name": "Goal 2",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 200.00 of RM 2,000.00",
+      "RM 1,800.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 2",
+     "more": "More actions for Goal 2"
+    },
+    {
+     "id": "g-3",
+     "name": "Goal 3",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 300.00 of RM 3,000.00",
+      "RM 2,700.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 3",
+     "more": "More actions for Goal 3"
+    },
+    {
+     "id": "g-4",
+     "name": "Goal 4",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 400.00 of RM 4,000.00",
+      "RM 3,600.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 4",
+     "more": "More actions for Goal 4"
+    },
+    {
+     "id": "g-5",
+     "name": "Goal 5",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 500.00 of RM 5,000.00",
+      "RM 4,500.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 5",
+     "more": "More actions for Goal 5"
+    },
+    {
+     "id": "g-6",
+     "name": "Goal 6",
+     "pct": "10%",
+     "width": "10%",
+     "meta": [
+      "RM 600.00 of RM 6,000.00",
+      "RM 5,400.00 to go"
+     ],
+     "deposit": "Deposit amount for Goal 6",
+     "more": "More actions for Goal 6"
+    }
+   ],
+   "empty": null,
+   "emptyText": null,
+   "freeCount": "6 goals · Free adds up to 5. Yours stay.",
+   "totals": {
+    "current": 2100,
+    "target": 21000
+   }
+  },
+  "empty": {
+   "state": [],
+   "cards": [],
+   "empty": null,
+   "emptyText": "No savings goals yet Even RM 50 a month adds up. Add a goal",
+   "freeCount": "0 of 5 free goals used",
+   "totals": {
+    "current": 0,
+    "target": 0
+   }
+  }
+ },
+ "form": {
+  "labels": [
+   "What are you saving for?",
+   "Target (MYR)",
+   "Current (MYR)"
+  ],
+  "placeholder": "Emergency fund, Umrah, new phone…",
+  "submit": "Add goal"
+ },
+ "adds": [
+  {
+   "id": "ok",
+   "base": "goals",
+   "f": {
+    "name": "New car",
+    "target": "45000",
+    "current": "5000"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": null,
+   "toast": null,
+   "paywall": "You've hit the free limit of 5 goals. Pro tracks unlimited."
+  },
+  {
+   "id": "no-current",
+   "base": "empty",
+   "f": {
+    "name": "Umrah",
+    "target": "15000"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "00000000-0000-4000-8000-000000000009",
+     "createdAt": 1796864400000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 0
+    }
+   ],
+   "toast": "Savings goal added: Umrah",
+   "paywall": null
+  },
+  {
+   "id": "cents",
+   "base": "empty",
+   "f": {
+    "name": "  Gift  ",
+    "target": "99.90",
+    "current": "0.5"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "00000000-0000-4000-8000-000000000011",
+     "createdAt": 1796864400000,
+     "name": "Gift",
+     "target": 99.9,
+     "current": 0.5
+    }
+   ],
+   "toast": "Savings goal added: Gift",
+   "paywall": null
+  },
+  {
+   "id": "target-zero",
+   "base": "goals",
+   "f": {
+    "name": "Nothing",
+    "target": "0",
+    "current": "10"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "target-blank",
+   "base": "goals",
+   "f": {
+    "name": "Blank",
+    "current": "10"
+   },
+   "valid": false,
+   "invalid": [
+    "target"
+   ],
+   "savings": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "name-spaces",
+   "base": "goals",
+   "f": {
+    "name": "   ",
+    "target": "100"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "huge",
+   "base": "goals",
+   "f": {
+    "name": "Mansion",
+    "target": "200000000"
+   },
+   "valid": false,
+   "invalid": [
+    "target"
+   ],
+   "savings": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "negative",
+   "base": "goals",
+   "f": {
+    "name": "Owed",
+    "target": "100",
+    "current": "-5"
+   },
+   "valid": false,
+   "invalid": [
+    "current"
+   ],
+   "savings": null,
+   "toast": null,
+   "paywall": null
+  },
+  {
+   "id": "over-target",
+   "base": "empty",
+   "f": {
+    "name": "Done already",
+    "target": "500",
+    "current": "800"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "00000000-0000-4000-8000-000000000018",
+     "createdAt": 1796864400000,
+     "name": "Done already",
+     "target": 500,
+     "current": 800
+    }
+   ],
+   "toast": "Savings goal added: Done already",
+   "paywall": null
+  },
+  {
+   "id": "at-limit",
+   "base": "five",
+   "f": {
+    "name": "Sixth",
+    "target": "600"
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": null,
+   "toast": null,
+   "paywall": "You've hit the free limit of 5 goals. Pro tracks unlimited."
+  }
+ ],
+ "edits": [
+  {
+   "id": "rename",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "name": "Rainy day"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Rainy day",
+     "target": 10000,
+     "current": 2500
+    },
+    {
+     "id": "g-umrah",
+     "createdAt": 1790000000000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 15000
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 2990
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "target",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "target": "12000",
+    "current": "3000"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Emergency fund",
+     "target": 12000,
+     "current": 3000
+    },
+    {
+     "id": "g-umrah",
+     "createdAt": 1790000000000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 15000
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 2990
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "target-zero",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "target": "0"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "target"
+   ],
+   "savings": null,
+   "toast": null,
+   "open": true
+  },
+  {
+   "id": "target-blank",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "target": ""
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": null,
+   "toast": null,
+   "open": true
+  },
+  {
+   "id": "current-blank",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "current": ""
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Emergency fund",
+     "target": 10000,
+     "current": 0
+    },
+    {
+     "id": "g-umrah",
+     "createdAt": 1790000000000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 15000
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 2990
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "current-negative",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "current": "-10"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "current"
+   ],
+   "savings": null,
+   "toast": null,
+   "open": true
+  },
+  {
+   "id": "name-blank",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "name": ""
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "name"
+   ],
+   "savings": null,
+   "toast": null,
+   "open": true
+  },
+  {
+   "id": "huge",
+   "base": "goals",
+   "goal": "g-ef",
+   "f": {
+    "target": "200000000"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Emergency fund",
+     "target": "10000",
+     "current": "2500"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Emergency fund",
+     "target": 200000000,
+     "current": 2500
+    },
+    {
+     "id": "g-umrah",
+     "createdAt": 1790000000000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 15000
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 2990
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "reach",
+   "base": "goals",
+   "goal": "g-phone",
+   "f": {
+    "current": "3000"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Phone",
+     "target": "3000",
+     "current": "2990"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "savings": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Emergency fund",
+     "target": 10000,
+     "current": 2500
+    },
+    {
+     "id": "g-umrah",
+     "createdAt": 1790000000000,
+     "name": "Umrah",
+     "target": 15000,
+     "current": 15000
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 3000
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "toast": null,
+   "open": false
+  },
+  {
+   "id": "odd",
+   "base": "odd",
+   "goal": "g-neg",
+   "f": {
+    "name": "Holiday"
+   },
+   "shown": {
+    "title": "Edit savings goal",
+    "fields": {
+     "name": "Holiday",
+     "target": "2000",
+     "current": "-50"
+    },
+    "labels": [
+     "Name",
+     "Target (RM)",
+     "Current (RM)"
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "current"
+   ],
+   "savings": null,
+   "toast": null,
+   "open": true
+  }
+ ],
+ "deletes": [
+  {
+   "base": "goals",
+   "goal": "g-umrah",
+   "savings": [
+    {
+     "id": "g-ef",
+     "createdAt": 1790000000000,
+     "name": "Emergency fund",
+     "target": 10000,
+     "current": 2500
+    },
+    {
+     "id": "g-phone",
+     "createdAt": 1790000000000,
+     "name": "Phone",
+     "target": 3000,
+     "current": 2990
+    },
+    {
+     "id": "g-over",
+     "createdAt": 1790000000000,
+     "name": "Laptop",
+     "target": 1000,
+     "current": 1200
+    },
+    {
+     "id": "g-cents",
+     "createdAt": 1790000000000,
+     "name": "Gift",
+     "target": 333.33,
+     "current": 111.11
+    }
+   ],
+   "toast": "Deleted Umrah",
+   "actions": [
+    "Undo"
+   ]
+  },
+  {
+   "base": "odd",
+   "goal": "g-zero",
+   "savings": [
+    {
+     "id": "g-neg",
+     "createdAt": 1790000000000,
+     "name": "Holiday",
+     "target": 2000,
+     "current": -50
+    },
+    {
+     "id": "g-tiny",
+     "createdAt": 1790000000000,
+     "name": "Coins",
+     "target": 100,
+     "current": 0.4
+    }
+   ],
+   "toast": "Deleted Someday",
+   "actions": [
+    "Undo"
+   ]
+  }
+ ],
+ "reached": [
+  {
+   "base": "goals",
+   "set": {
+    "g-phone": 3000
+   },
+   "toast": "Phone reached. Well done."
+  },
+  {
+   "base": "goals",
+   "set": {
+    "g-ef": 10000,
+    "g-phone": 3100
+   },
+   "toast": "Phone reached. Well done."
+  },
+  {
+   "base": "goals",
+   "set": {
+    "g-umrah": 16000
+   },
+   "toast": null
+  },
+  {
+   "base": "odd",
+   "set": {
+    "g-zero": 500
+   },
+   "toast": null
+  }
+ ]
+}

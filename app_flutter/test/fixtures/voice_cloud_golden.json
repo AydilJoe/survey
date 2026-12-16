@@ -1,0 +1,622 @@
+{
+ "state": {
+  "wallets": [
+   {
+    "id": "w1",
+    "name": "Maybank savings"
+   },
+   {
+    "id": "w2",
+    "name": "Cash"
+   }
+  ],
+  "debts": [],
+  "income": [
+   {
+    "name": "Salary ACME",
+    "month": "2026-11",
+    "day": 25
+   }
+  ],
+  "dailyExpenses": [
+   {
+    "kind": "expense",
+    "note": "Kopi O ais",
+    "category": "Food",
+    "date": "2026-12-02",
+    "createdAt": 2
+   }
+  ],
+  "voiceLearn": {}
+ },
+ "contacts": [
+  "Ali",
+  "Siti"
+ ],
+ "cats": [
+  "Food",
+  "Groceries",
+  "Transport",
+  "Fuel",
+  "Bills",
+  "Shopping",
+  "Health",
+  "Others"
+ ],
+ "out": [
+  {
+   "s": "RM 15 blah",
+   "raw": {
+    "items": [
+     {
+      "kind": "income",
+      "amount": 15,
+      "note": "blah"
+     }
+    ]
+   },
+   "checked": {
+    "kind": "income",
+    "amount": 15,
+    "note": "blah",
+    "items": [
+     {
+      "kind": "income",
+      "amount": 15,
+      "note": "blah"
+     }
+    ]
+   },
+   "items": [
+    {
+     "entryKind": "income",
+     "amount": 15,
+     "category": "Income",
+     "note": "Blah",
+     "walletId": "",
+     "split": null,
+     "kindFrom": "cloud",
+     "catFrom": "none",
+     "cloud": true
+    }
+   ],
+   "clarify": null
+  },
+  {
+   "s": "RM 15 blah",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 15,
+      "category": "shopping",
+      "wallet": "cash"
+     }
+    ],
+    "clarify": {
+     "item": 0,
+     "field": "category",
+     "question": "What was it?",
+     "options": [
+      "Food",
+      "Shopping"
+     ]
+    }
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 15,
+    "category": "Shopping",
+    "wallet": "Cash",
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 15,
+      "category": "Shopping",
+      "wallet": "Cash"
+     }
+    ],
+    "clarify": {
+     "item": 0,
+     "field": "category",
+     "question": "What was it?",
+     "options": [
+      "Food",
+      "Shopping"
+     ]
+    }
+   },
+   "items": [
+    {
+     "entryKind": "expense",
+     "amount": 15,
+     "category": "Shopping",
+     "note": "Blah",
+     "walletId": "w2",
+     "split": null,
+     "kindFrom": "none",
+     "catFrom": "cloud",
+     "cloud": true
+    }
+   ],
+   "clarify": {
+    "row": 0,
+    "field": "category",
+    "question": "What was it?",
+    "options": [
+     "Food",
+     "Shopping"
+    ]
+   }
+  },
+  {
+   "s": "RM 12 nasi lemak",
+   "raw": {
+    "items": [
+     {
+      "kind": "income",
+      "amount": 12,
+      "category": "Bills",
+      "note": "nasi lemak pagi"
+     }
+    ]
+   },
+   "checked": {
+    "kind": "income",
+    "amount": 12,
+    "category": "Bills",
+    "items": [
+     {
+      "kind": "income",
+      "amount": 12,
+      "category": "Bills"
+     }
+    ]
+   },
+   "items": [
+    {
+     "entryKind": "income",
+     "amount": 12,
+     "category": "Income",
+     "note": "Nasi lemak",
+     "walletId": "",
+     "split": null,
+     "kindFrom": "cloud",
+     "catFrom": "rule",
+     "cloud": true
+    }
+   ],
+   "clarify": null
+  },
+  {
+   "s": "RM 40 makan with ali",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 40,
+      "category": "Food",
+      "split": {
+       "mode": "equal",
+       "people": [
+        {
+         "name": "Ali"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 40,
+    "category": "Food",
+    "split": {
+     "mode": "equal",
+     "people": [
+      {
+       "name": "Ali"
+      }
+     ]
+    },
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 40,
+      "category": "Food",
+      "split": {
+       "mode": "equal",
+       "people": [
+        {
+         "name": "Ali"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "items": [
+    {
+     "entryKind": "expense",
+     "amount": 40,
+     "category": "Food",
+     "note": "Makan with ali",
+     "walletId": "",
+     "split": {
+      "mode": "equal",
+      "people": [
+       {
+        "name": "Ali",
+        "amount": 20
+       }
+      ],
+      "matched": ""
+     },
+     "kindFrom": "rule",
+     "catFrom": "rule",
+     "cloud": true
+    }
+   ],
+   "clarify": null
+  },
+  {
+   "s": "RM 40 makan",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 40,
+      "split": {
+       "mode": "exact",
+       "people": [
+        {
+         "name": "Siti",
+         "share": 15
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 40,
+    "split": {
+     "mode": "exact",
+     "people": [
+      {
+       "name": "Siti"
+      }
+     ]
+    },
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 40,
+      "split": {
+       "mode": "exact",
+       "people": [
+        {
+         "name": "Siti"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "items": [
+    {
+     "entryKind": "expense",
+     "amount": 40,
+     "category": "Food",
+     "note": "Makan",
+     "walletId": "",
+     "split": {
+      "mode": "equal",
+      "people": [
+       {
+        "name": "Siti",
+        "amount": 20
+       }
+      ],
+      "matched": ""
+     },
+     "kindFrom": "rule",
+     "catFrom": "rule",
+     "cloud": true
+    }
+   ],
+   "clarify": null
+  },
+  {
+   "s": "RM 10 parking, RM 5 kuih",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 5,
+      "category": "Food"
+     },
+     {
+      "kind": "spend",
+      "amount": 10,
+      "category": "Transport",
+      "wallet": "Maybank savings"
+     }
+    ],
+    "clarify": {
+     "item": 1,
+     "field": "wallet",
+     "question": "Which wallet?",
+     "options": [
+      "Cash",
+      "Maybank savings"
+     ]
+    }
+   },
+   "checked": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 5,
+      "category": "Food"
+     },
+     {
+      "kind": "spend",
+      "amount": 10,
+      "category": "Transport",
+      "wallet": "Maybank savings"
+     }
+    ],
+    "clarify": {
+     "item": 1,
+     "field": "wallet",
+     "question": "Which wallet?",
+     "options": [
+      "Cash",
+      "Maybank savings"
+     ]
+    }
+   },
+   "items": [
+    {
+     "entryKind": "expense",
+     "amount": 10,
+     "category": "Transport",
+     "note": "Parking",
+     "walletId": "w1",
+     "split": null,
+     "kindFrom": "none",
+     "catFrom": "rule",
+     "cloud": true
+    },
+    {
+     "entryKind": "expense",
+     "amount": 5,
+     "category": "Food",
+     "note": "Kuih",
+     "walletId": "",
+     "split": null,
+     "kindFrom": "none",
+     "catFrom": "cloud",
+     "cloud": true
+    }
+   ],
+   "clarify": {
+    "row": 0,
+    "field": "wallet",
+    "question": "Which wallet?",
+    "options": [
+     "Cash",
+     "Maybank savings"
+    ]
+   }
+  },
+  {
+   "s": "RM 10 parking, RM 5 kuih",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 99,
+      "category": "Food"
+     }
+    ]
+   },
+   "checked": null,
+   "items": null,
+   "clarify": null
+  },
+  {
+   "s": "dua belas ringgit roti",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 12,
+      "category": "Food",
+      "note": "roti"
+     }
+    ]
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 12,
+    "category": "Food",
+    "note": "roti",
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 12,
+      "category": "Food",
+      "note": "roti"
+     }
+    ]
+   },
+   "items": null,
+   "clarify": null
+  },
+  {
+   "s": "roti canai",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 3,
+      "category": "Food"
+     }
+    ]
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 3,
+    "category": "Food",
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 3,
+      "category": "Food"
+     }
+    ]
+   },
+   "items": null,
+   "clarify": null
+  },
+  {
+   "s": "dapat RM 50",
+   "raw": {
+    "kind": "income",
+    "amount": 50
+   },
+   "checked": {
+    "kind": "income",
+    "amount": 50,
+    "items": [
+     {
+      "kind": "income",
+      "amount": 50
+     }
+    ]
+   },
+   "items": null,
+   "clarify": null
+  },
+  {
+   "s": "RM 15 blah",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 15
+     }
+    ],
+    "clarify": {
+     "item": 0,
+     "field": "kind",
+     "question": "In or out for 15?",
+     "options": [
+      "in",
+      "spend",
+      "out"
+     ]
+    }
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 15,
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 15
+     }
+    ],
+    "clarify": {
+     "item": 0,
+     "field": "kind",
+     "question": "In or out for 15?",
+     "options": [
+      "in",
+      "out"
+     ]
+    }
+   },
+   "items": [
+    {
+     "entryKind": "expense",
+     "amount": 15,
+     "category": "Others",
+     "note": "Blah",
+     "walletId": "",
+     "split": null,
+     "kindFrom": "none",
+     "catFrom": "none",
+     "cloud": false
+    }
+   ],
+   "clarify": {
+    "row": 0,
+    "field": "kind",
+    "question": "In or out for 15?",
+    "options": [
+     "in",
+     "out"
+    ]
+   }
+  },
+  {
+   "s": "RM 15 blah",
+   "raw": {
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 15
+     }
+    ],
+    "clarify": {
+     "item": 0,
+     "field": "kind",
+     "question": "In or out for 16?",
+     "options": [
+      "in",
+      "out"
+     ]
+    }
+   },
+   "checked": {
+    "kind": "spend",
+    "amount": 15,
+    "items": [
+     {
+      "kind": "spend",
+      "amount": 15
+     }
+    ]
+   },
+   "items": null,
+   "clarify": null
+  },
+  {
+   "s": "RM 15 blah",
+   "raw": {
+    "items": [
+     {
+      "kind": "debt",
+      "amount": 15
+     }
+    ]
+   },
+   "checked": {
+    "kind": "debt",
+    "amount": 15,
+    "items": [
+     {
+      "kind": "debt",
+      "amount": 15
+     }
+    ]
+   },
+   "items": null,
+   "clarify": null
+  }
+ ]
+}

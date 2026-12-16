@@ -188,6 +188,15 @@ Even a 100% maxed-out user on the lowest discounted RM 35/yr loyalty tier remain
 
 ---
 
+### 3a. Talk with Kira — live voice minutes (1.132.0, Flutter app)
+
+- `POST /api/ai?op=live` (inside `api/ai.js`, no new function): checks the tier like `?op=run`, charges **1 voice minute**, and returns a single-use Gemini Live ephemeral token (`v1beta/auth_tokens`, `uses: 1`) with the model (`MODELS.live`, `gemini-4-live`), voice and Kira's rules plus the phone's redacted summary locked in (`api/_lib/ai/live.js`). The real `GEMINI_API_KEY` never leaves the server; audio goes phone ↔ Google directly and never passes through Vercel.
+- `POST /api/ai?op=live-tick`: the phone asks for each further minute; at the cap it answers 429 `{reason:"quota", bucket:"voice"}` and the call ends. A token lasts at most `LIVE.maxMinutes` (5) or the minutes left.
+- **Minutes a month** (`voice` in the quota tables, `models.js`): AI+ **15**, App Store Sandbox 5, trial 5 (whole trial), Pro taste 0. Tune there, no app release.
+- **Cost**: about US$0.023 (≈ RM 0.10) a minute (audio in US$0.005 + out US$0.018). 15 minutes ≈ RM 1.50 at most per subscriber, against RM 4.16 net a month.
+- Past the minutes (or offline, or no live voice), Kira keeps talking with the **phone's own voice** (on-device text to speech) for free; Free users always get that.
+- Spoken figures can't be checked before they are heard: the app checks Kira's transcript afterwards (`liveFiguresOk`, the server's `numbersAllowed`) and adds "Check in Reports" to a turn with a figure it wasn't given. Money is never saved by voice alone: a spend said aloud shows the Confirm rows.
+
 ## 4. Task Contract (Fixed Named Tasks, JSON-Only Output)
 
 The app **never** sends a prompt to the server. It sends `{ task, input }` to `POST /api/ai?op=run`. The server holds the task's prompt, model key, input limits, output JSON schema, and validator, and returns **JSON only**. This prevents the proxy from being abused as a general Gemini relay, restricts every call to minimal data, keeps costs predictable, and lets prompts improve without an app release.

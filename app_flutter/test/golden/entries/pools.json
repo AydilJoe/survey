@@ -1,0 +1,3080 @@
+{
+ "vaults": {
+  "mixed": {
+   "debts": [
+    {
+     "id": "d1",
+     "name": "Card",
+     "balance": 3000,
+     "apr": 18,
+     "minPayment": 150,
+     "dueDay": 12,
+     "kind": "standard"
+    }
+   ],
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 0,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1780272000000
+    },
+    {
+     "id": "p-shop",
+     "name": "Shopping",
+     "limit": 500,
+     "color": "#E07A5F",
+     "active": true,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1788220800000
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "limit": 800,
+     "color": "#81B29A",
+     "active": false,
+     "rollover": true,
+     "monthlyLimits": {
+      "2026-11": 600
+     },
+     "createdAt": 1792022400000
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "limit": 100,
+     "color": "#5A7BA8",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {
+      "2026-12": 150
+     },
+     "createdAt": 1795132800000
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "e1",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-02",
+     "amount": 120,
+     "category": "Shopping",
+     "note": "",
+     "budgetPoolId": "p-shop",
+     "budgetPoolName": "Shopping"
+    },
+    {
+     "id": "e2",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-08",
+     "amount": 450,
+     "category": "Shopping",
+     "note": "",
+     "budgetPoolId": "p-shop",
+     "budgetPoolName": "Shopping"
+    },
+    {
+     "id": "e3",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-05",
+     "amount": 300,
+     "category": "Groceries",
+     "note": "",
+     "budgetPoolId": "p-groc",
+     "budgetPoolName": "Groceries"
+    },
+    {
+     "id": "e4",
+     "createdAt": 1767225600000,
+     "kind": "debt",
+     "date": "2026-12-03",
+     "amount": 150,
+     "debtId": "d1",
+     "debtName": "Card",
+     "note": "",
+     "budgetPoolId": "system-debt",
+     "budgetPoolName": "Debt"
+    },
+    {
+     "id": "e5",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-11-10",
+     "amount": 450,
+     "category": "Groceries",
+     "note": "",
+     "budgetPoolId": "p-groc",
+     "budgetPoolName": "Groceries"
+    },
+    {
+     "id": "e6",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-11-15",
+     "amount": 200,
+     "category": "Shopping",
+     "note": "",
+     "budgetPoolId": "p-shop",
+     "budgetPoolName": "Shopping"
+    },
+    {
+     "id": "e7",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-10-20",
+     "amount": 700,
+     "category": "Groceries",
+     "note": "",
+     "budgetPoolId": "p-groc",
+     "budgetPoolName": "Groceries"
+    },
+    {
+     "id": "e8",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-09-05",
+     "amount": 100,
+     "category": "Groceries",
+     "note": "",
+     "budgetPoolId": "p-groc",
+     "budgetPoolName": "Groceries"
+    }
+   ],
+   "expenses": [
+    {
+     "id": "x1",
+     "name": "Netflix",
+     "amount": 55,
+     "month": "2026-12",
+     "day": 5,
+     "repeatNext": true,
+     "budgetPoolId": "p-subs",
+     "budgetPoolName": "Subscriptions"
+    },
+    {
+     "id": "x2",
+     "name": "Spotify",
+     "amount": 15.9,
+     "month": "2026-12",
+     "day": 5,
+     "repeatNext": true,
+     "budgetPoolId": "p-subs",
+     "budgetPoolName": "Subscriptions"
+    },
+    {
+     "id": "x3",
+     "name": "Netflix",
+     "amount": 55,
+     "month": "2026-11",
+     "day": 5,
+     "repeatNext": true,
+     "budgetPoolId": "p-subs",
+     "budgetPoolName": "Subscriptions"
+    }
+   ]
+  },
+  "none": {
+   "debts": [],
+   "budgetPools": [],
+   "dailyExpenses": [],
+   "expenses": []
+  },
+  "debtOnly": {
+   "debts": [
+    {
+     "id": "d1",
+     "name": "Card",
+     "balance": 3000,
+     "apr": 18,
+     "minPayment": 150,
+     "dueDay": 12,
+     "kind": "standard"
+    }
+   ],
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 0,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1780272000000
+    }
+   ],
+   "dailyExpenses": [],
+   "expenses": []
+  },
+  "oneUnder": {
+   "debts": [],
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 0,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1780272000000
+    },
+    {
+     "id": "p-fun",
+     "name": "Fun",
+     "limit": 300,
+     "color": "#9B7EBD",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1788220800000
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "f1",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-04",
+     "amount": 240,
+     "category": "Fun",
+     "note": "",
+     "budgetPoolId": "p-fun",
+     "budgetPoolName": "Fun"
+    }
+   ],
+   "expenses": []
+  },
+  "zeroLimit": {
+   "debts": [],
+   "budgetPools": [
+    {
+     "id": "p-zero",
+     "name": "Someday",
+     "limit": 0,
+     "color": "#E6B85C",
+     "active": true,
+     "rollover": false,
+     "monthlyLimits": {},
+     "createdAt": 1788220800000
+    }
+   ],
+   "dailyExpenses": [
+    {
+     "id": "z1",
+     "createdAt": 1767225600000,
+     "kind": "expense",
+     "date": "2026-12-01",
+     "amount": 40,
+     "category": "Someday",
+     "note": "",
+     "budgetPoolId": "p-zero",
+     "budgetPoolName": "Someday"
+    }
+   ],
+   "expenses": []
+  }
+ },
+ "views": [
+  {
+   "vault": "mixed",
+   "month": "2026-12",
+   "rows": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "tags": [],
+     "system": true,
+     "meta": "From your debt minimums · RM 150.00 of RM 150.00",
+     "width": "100%",
+     "over": false,
+     "color": "rgb(63, 71, 71)",
+     "active": null,
+     "more": null
+    },
+    {
+     "id": "p-shop",
+     "name": "Shopping",
+     "tags": [],
+     "system": false,
+     "meta": "RM 570.00 of RM 500.00 (over by RM 70.00)",
+     "width": "100%",
+     "over": true,
+     "color": "rgb(224, 122, 95)",
+     "active": true,
+     "more": "More actions for Shopping"
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "tags": [
+      "rollover"
+     ],
+     "system": false,
+     "meta": "RM 300.00 of RM 1,050.00",
+     "width": "28.6%",
+     "over": false,
+     "color": "rgb(129, 178, 154)",
+     "active": false,
+     "more": "More actions for Groceries"
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "tags": [
+      "override"
+     ],
+     "system": false,
+     "meta": "Base RM 100.00 · RM 70.90 of RM 150.00",
+     "width": "47.3%",
+     "over": false,
+     "color": "rgb(90, 123, 168)",
+     "active": false,
+     "more": "More actions for Subscriptions"
+    }
+   ],
+   "note": null,
+   "templates": null,
+   "copy": true,
+   "kira": true
+  },
+  {
+   "vault": "mixed",
+   "month": "2026-11",
+   "rows": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "tags": [],
+     "system": true,
+     "meta": "From your debt minimums · RM 0.00 of RM 150.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(63, 71, 71)",
+     "active": null,
+     "more": null
+    },
+    {
+     "id": "p-shop",
+     "name": "Shopping",
+     "tags": [],
+     "system": false,
+     "meta": "RM 200.00 of RM 500.00",
+     "width": "40%",
+     "over": false,
+     "color": "rgb(224, 122, 95)",
+     "active": true,
+     "more": "More actions for Shopping"
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "tags": [
+      "override",
+      "rollover"
+     ],
+     "system": false,
+     "meta": "Base RM 800.00 · RM 450.00 of RM 700.00",
+     "width": "64.3%",
+     "over": false,
+     "color": "rgb(129, 178, 154)",
+     "active": false,
+     "more": "More actions for Groceries"
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "tags": [],
+     "system": false,
+     "meta": "RM 55.00 of RM 100.00",
+     "width": "55%",
+     "over": false,
+     "color": "rgb(90, 123, 168)",
+     "active": false,
+     "more": "More actions for Subscriptions"
+    }
+   ],
+   "note": "Showing November 2026 — a finished month. Use the arrows above to come back to December 2026.",
+   "templates": null,
+   "copy": true,
+   "kira": false
+  },
+  {
+   "vault": "mixed",
+   "month": "2026-10",
+   "rows": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "tags": [],
+     "system": true,
+     "meta": "From your debt minimums · RM 0.00 of RM 150.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(63, 71, 71)",
+     "active": null,
+     "more": null
+    },
+    {
+     "id": "p-shop",
+     "name": "Shopping",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 500.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(224, 122, 95)",
+     "active": true,
+     "more": "More actions for Shopping"
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "tags": [
+      "rollover"
+     ],
+     "system": false,
+     "meta": "RM 700.00 of RM 800.00",
+     "width": "87.5%",
+     "over": false,
+     "color": "rgb(129, 178, 154)",
+     "active": false,
+     "more": "More actions for Groceries"
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 0.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(90, 123, 168)",
+     "active": false,
+     "more": "More actions for Subscriptions"
+    }
+   ],
+   "note": "Showing October 2026 — a finished month. Use the arrows above to come back to December 2026.",
+   "templates": null,
+   "copy": true,
+   "kira": false
+  },
+  {
+   "vault": "mixed",
+   "month": "2026-09",
+   "rows": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "tags": [],
+     "system": true,
+     "meta": "From your debt minimums · RM 0.00 of RM 150.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(63, 71, 71)",
+     "active": null,
+     "more": null
+    },
+    {
+     "id": "p-shop",
+     "name": "Shopping",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 500.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(224, 122, 95)",
+     "active": true,
+     "more": "More actions for Shopping"
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "tags": [
+      "rollover"
+     ],
+     "system": false,
+     "meta": "RM 100.00 of RM 0.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(129, 178, 154)",
+     "active": false,
+     "more": "More actions for Groceries"
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 0.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(90, 123, 168)",
+     "active": false,
+     "more": "More actions for Subscriptions"
+    }
+   ],
+   "note": "Showing September 2026 — a finished month. Use the arrows above to come back to December 2026.",
+   "templates": null,
+   "copy": true,
+   "kira": false
+  },
+  {
+   "vault": "mixed",
+   "month": "2027-01",
+   "rows": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "tags": [],
+     "system": true,
+     "meta": "From your debt minimums · RM 0.00 of RM 150.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(63, 71, 71)",
+     "active": null,
+     "more": null
+    },
+    {
+     "id": "p-shop",
+     "name": "Shopping",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 500.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(224, 122, 95)",
+     "active": true,
+     "more": "More actions for Shopping"
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "tags": [
+      "rollover"
+     ],
+     "system": false,
+     "meta": "RM 0.00 of RM 1,550.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(129, 178, 154)",
+     "active": false,
+     "more": "More actions for Groceries"
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 100.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(90, 123, 168)",
+     "active": false,
+     "more": "More actions for Subscriptions"
+    }
+   ],
+   "note": null,
+   "templates": null,
+   "copy": true,
+   "kira": false
+  },
+  {
+   "vault": "none",
+   "month": "2026-12",
+   "rows": [],
+   "note": null,
+   "templates": [
+    "+ Shopping",
+    "+ Subscriptions",
+    "+ Groceries",
+    "+ Vacation"
+   ],
+   "copy": false,
+   "kira": false
+  },
+  {
+   "vault": "debtOnly",
+   "month": "2026-12",
+   "rows": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "tags": [],
+     "system": true,
+     "meta": "From your debt minimums · RM 0.00 of RM 150.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(63, 71, 71)",
+     "active": null,
+     "more": null
+    }
+   ],
+   "note": null,
+   "templates": [
+    "+ Shopping",
+    "+ Subscriptions",
+    "+ Groceries",
+    "+ Vacation"
+   ],
+   "copy": false,
+   "kira": false
+  },
+  {
+   "vault": "oneUnder",
+   "month": "2026-12",
+   "rows": [
+    {
+     "id": "p-fun",
+     "name": "Fun",
+     "tags": [],
+     "system": false,
+     "meta": "RM 240.00 of RM 300.00",
+     "width": "80%",
+     "over": false,
+     "color": "rgb(155, 126, 189)",
+     "active": false,
+     "more": "More actions for Fun"
+    }
+   ],
+   "note": null,
+   "templates": null,
+   "copy": true,
+   "kira": false
+  },
+  {
+   "vault": "oneUnder",
+   "month": "2026-11",
+   "rows": [
+    {
+     "id": "p-fun",
+     "name": "Fun",
+     "tags": [],
+     "system": false,
+     "meta": "RM 0.00 of RM 300.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(155, 126, 189)",
+     "active": false,
+     "more": "More actions for Fun"
+    }
+   ],
+   "note": "Showing November 2026 — a finished month. Use the arrows above to come back to December 2026.",
+   "templates": null,
+   "copy": true,
+   "kira": false
+  },
+  {
+   "vault": "zeroLimit",
+   "month": "2026-12",
+   "rows": [
+    {
+     "id": "p-zero",
+     "name": "Someday",
+     "tags": [],
+     "system": false,
+     "meta": "RM 40.00 of RM 0.00",
+     "width": "0%",
+     "over": false,
+     "color": "rgb(230, 184, 92)",
+     "active": true,
+     "more": "More actions for Someday"
+    }
+   ],
+   "note": null,
+   "templates": null,
+   "copy": true,
+   "kira": false
+  }
+ ],
+ "saves": [
+  {
+   "id": "new-ok",
+   "base": "none",
+   "f": {
+    "name": "Shopping",
+    "limit": "500",
+    "color": "#9B7EBD"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 0,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "Shopping",
+      "limit": 500,
+      "color": "#9B7EBD",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1796864400000
+     }
+    ],
+    "dailyExpenses": [],
+    "expenses": []
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "new-blank-name",
+   "base": "none",
+   "f": {
+    "name": "",
+    "limit": "100"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "name"
+   ],
+   "changed": null,
+   "toast": null,
+   "paywall": null,
+   "open": true
+  },
+  {
+   "id": "new-spaces",
+   "base": "none",
+   "f": {
+    "name": "   ",
+    "limit": "100"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": "Pool name and a positive limit are required.",
+   "paywall": null,
+   "open": true
+  },
+  {
+   "id": "new-limit-zero",
+   "base": "none",
+   "f": {
+    "name": "Fun",
+    "limit": "0"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "limit"
+   ],
+   "changed": null,
+   "toast": null,
+   "paywall": null,
+   "open": true
+  },
+  {
+   "id": "new-limit-blank",
+   "base": "none",
+   "f": {
+    "name": "Fun"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": false,
+   "invalid": [
+    "limit"
+   ],
+   "changed": null,
+   "toast": null,
+   "paywall": null,
+   "open": true
+  },
+  {
+   "id": "new-dup",
+   "base": "mixed",
+   "pro": true,
+   "f": {
+    "name": "shopping ",
+    "limit": "100"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": "A pool named \"Shopping\" already exists.",
+   "paywall": null,
+   "open": true
+  },
+  {
+   "id": "new-dup-debt",
+   "base": "debtOnly",
+   "f": {
+    "name": "debt",
+    "limit": "100"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": "A pool named \"Debt\" already exists.",
+   "paywall": null,
+   "open": true
+  },
+  {
+   "id": "new-gated",
+   "base": "oneUnder",
+   "f": {
+    "name": "Travel",
+    "limit": "100"
+   },
+   "gatedOnOpen": "Multi-pool budgeting is a Pro feature."
+  },
+  {
+   "id": "new-rollover-free",
+   "base": "none",
+   "f": {
+    "name": "Fun",
+    "limit": "200",
+    "rollover": true
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": null,
+   "paywall": "Rollover is a Pro feature — carry unspent budget into the next month.",
+   "open": true
+  },
+  {
+   "id": "new-override-free",
+   "base": "none",
+   "f": {
+    "name": "Fun",
+    "limit": "200",
+    "thisMonthOverride": "300"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": null,
+   "paywall": "Per-month limit overrides are a Pro feature.",
+   "open": true
+  },
+  {
+   "id": "new-pro-all",
+   "base": "mixed",
+   "pro": true,
+   "f": {
+    "name": "Travel",
+    "limit": "1000",
+    "rollover": true,
+    "thisMonthOverride": "1500",
+    "color": "#E6B85C"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 150,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1780272000000
+     },
+     {
+      "id": "p-shop",
+      "name": "Shopping",
+      "limit": 500,
+      "color": "#E07A5F",
+      "active": true,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1788220800000
+     },
+     {
+      "id": "p-groc",
+      "name": "Groceries",
+      "limit": 800,
+      "color": "#81B29A",
+      "active": false,
+      "rollover": true,
+      "monthlyLimits": {
+       "2026-11": 600
+      },
+      "createdAt": 1792022400000
+     },
+     {
+      "id": "p-subs",
+      "name": "Subscriptions",
+      "limit": 100,
+      "color": "#5A7BA8",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {
+       "2026-12": 150
+      },
+      "createdAt": 1795132800000
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "name": "Travel",
+      "limit": 1000,
+      "color": "#E6B85C",
+      "active": false,
+      "rollover": true,
+      "monthlyLimits": {
+       "2026-12": 1500
+      },
+      "createdAt": 1796864400000
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-02",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 450,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e3",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 300,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1767225600000,
+      "kind": "debt",
+      "date": "2026-12-03",
+      "amount": 150,
+      "debtId": "d1",
+      "debtName": "Card",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-10",
+      "amount": 450,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-15",
+      "amount": 200,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 700,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e8",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 100,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "x1",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x2",
+      "name": "Spotify",
+      "amount": 15.9,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x3",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-11",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     }
+    ]
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "template",
+   "base": "none",
+   "template": "Groceries",
+   "f": {
+    "limit": "600"
+   },
+   "shown": {
+    "title": "New pool",
+    "name": "Groceries",
+    "limit": "",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 0,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1796864400000
+     },
+     {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "name": "Groceries",
+      "limit": 600,
+      "color": "#E07A5F",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1796864400000
+     }
+    ],
+    "dailyExpenses": [],
+    "expenses": []
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-rename",
+   "base": "mixed",
+   "edit": "p-shop",
+   "f": {
+    "name": "Shopping & fun",
+    "limit": "600"
+   },
+   "shown": {
+    "title": "Edit Shopping",
+    "name": "Shopping",
+    "limit": "500",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 150,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1780272000000
+     },
+     {
+      "id": "p-shop",
+      "name": "Shopping & fun",
+      "limit": 600,
+      "color": "#E07A5F",
+      "active": true,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1788220800000
+     },
+     {
+      "id": "p-groc",
+      "name": "Groceries",
+      "limit": 800,
+      "color": "#81B29A",
+      "active": false,
+      "rollover": true,
+      "monthlyLimits": {
+       "2026-11": 600
+      },
+      "createdAt": 1792022400000
+     },
+     {
+      "id": "p-subs",
+      "name": "Subscriptions",
+      "limit": 100,
+      "color": "#5A7BA8",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {
+       "2026-12": 150
+      },
+      "createdAt": 1795132800000
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-02",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping & fun"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 450,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping & fun"
+     },
+     {
+      "id": "e3",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 300,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1767225600000,
+      "kind": "debt",
+      "date": "2026-12-03",
+      "amount": 150,
+      "debtId": "d1",
+      "debtName": "Card",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-10",
+      "amount": 450,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-15",
+      "amount": 200,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping & fun"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 700,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e8",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 100,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "x1",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x2",
+      "name": "Spotify",
+      "amount": 15.9,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x3",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-11",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     }
+    ]
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-keep-rollover-free",
+   "base": "mixed",
+   "edit": "p-groc",
+   "f": {
+    "name": "Food"
+   },
+   "shown": {
+    "title": "Edit Groceries",
+    "name": "Groceries",
+    "limit": "800",
+    "rollover": true,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#81B29A",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 150,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1780272000000
+     },
+     {
+      "id": "p-shop",
+      "name": "Shopping",
+      "limit": 500,
+      "color": "#E07A5F",
+      "active": true,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1788220800000
+     },
+     {
+      "id": "p-groc",
+      "name": "Food",
+      "limit": 800,
+      "color": "#81B29A",
+      "active": false,
+      "rollover": true,
+      "monthlyLimits": {
+       "2026-11": 600
+      },
+      "createdAt": 1792022400000
+     },
+     {
+      "id": "p-subs",
+      "name": "Subscriptions",
+      "limit": 100,
+      "color": "#5A7BA8",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {
+       "2026-12": 150
+      },
+      "createdAt": 1795132800000
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-02",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 450,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e3",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 300,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Food"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1767225600000,
+      "kind": "debt",
+      "date": "2026-12-03",
+      "amount": 150,
+      "debtId": "d1",
+      "debtName": "Card",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-10",
+      "amount": 450,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Food"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-15",
+      "amount": 200,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 700,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Food"
+     },
+     {
+      "id": "e8",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 100,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Food"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "x1",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x2",
+      "name": "Spotify",
+      "amount": 15.9,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x3",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-11",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     }
+    ]
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-clear-override-free",
+   "base": "mixed",
+   "edit": "p-subs",
+   "f": {
+    "thisMonthOverride": ""
+   },
+   "shown": {
+    "title": "Edit Subscriptions",
+    "name": "Subscriptions",
+    "limit": "100",
+    "rollover": false,
+    "override": "150",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#5A7BA8",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 150,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1780272000000
+     },
+     {
+      "id": "p-shop",
+      "name": "Shopping",
+      "limit": 500,
+      "color": "#E07A5F",
+      "active": true,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1788220800000
+     },
+     {
+      "id": "p-groc",
+      "name": "Groceries",
+      "limit": 800,
+      "color": "#81B29A",
+      "active": false,
+      "rollover": true,
+      "monthlyLimits": {
+       "2026-11": 600
+      },
+      "createdAt": 1792022400000
+     },
+     {
+      "id": "p-subs",
+      "name": "Subscriptions",
+      "limit": 100,
+      "color": "#5A7BA8",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1795132800000
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-02",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 450,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e3",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 300,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1767225600000,
+      "kind": "debt",
+      "date": "2026-12-03",
+      "amount": 150,
+      "debtId": "d1",
+      "debtName": "Card",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-10",
+      "amount": 450,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-15",
+      "amount": 200,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 700,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e8",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 100,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "x1",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x2",
+      "name": "Spotify",
+      "amount": 15.9,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x3",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-11",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     }
+    ]
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-same-override-free",
+   "base": "mixed",
+   "edit": "p-subs",
+   "f": {
+    "limit": "120"
+   },
+   "shown": {
+    "title": "Edit Subscriptions",
+    "name": "Subscriptions",
+    "limit": "100",
+    "rollover": false,
+    "override": "150",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#5A7BA8",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 150,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1780272000000
+     },
+     {
+      "id": "p-shop",
+      "name": "Shopping",
+      "limit": 500,
+      "color": "#E07A5F",
+      "active": true,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1788220800000
+     },
+     {
+      "id": "p-groc",
+      "name": "Groceries",
+      "limit": 800,
+      "color": "#81B29A",
+      "active": false,
+      "rollover": true,
+      "monthlyLimits": {
+       "2026-11": 600
+      },
+      "createdAt": 1792022400000
+     },
+     {
+      "id": "p-subs",
+      "name": "Subscriptions",
+      "limit": 120,
+      "color": "#5A7BA8",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {
+       "2026-12": 150
+      },
+      "createdAt": 1795132800000
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-02",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 450,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e3",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 300,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1767225600000,
+      "kind": "debt",
+      "date": "2026-12-03",
+      "amount": 150,
+      "debtId": "d1",
+      "debtName": "Card",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-10",
+      "amount": 450,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-15",
+      "amount": 200,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 700,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e8",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 100,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "x1",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x2",
+      "name": "Spotify",
+      "amount": 15.9,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x3",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-11",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     }
+    ]
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-change-override-free",
+   "base": "mixed",
+   "edit": "p-subs",
+   "f": {
+    "thisMonthOverride": "200"
+   },
+   "shown": {
+    "title": "Edit Subscriptions",
+    "name": "Subscriptions",
+    "limit": "100",
+    "rollover": false,
+    "override": "150",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#5A7BA8",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": null,
+   "paywall": "Per-month limit overrides are a Pro feature.",
+   "open": true
+  },
+  {
+   "id": "edit-override-zero",
+   "base": "mixed",
+   "pro": true,
+   "edit": "p-subs",
+   "f": {
+    "thisMonthOverride": "0"
+   },
+   "shown": {
+    "title": "Edit Subscriptions",
+    "name": "Subscriptions",
+    "limit": "100",
+    "rollover": false,
+    "override": "150",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#5A7BA8",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-rollover-on-free",
+   "base": "mixed",
+   "edit": "p-shop",
+   "f": {
+    "rollover": true
+   },
+   "shown": {
+    "title": "Edit Shopping",
+    "name": "Shopping",
+    "limit": "500",
+    "rollover": false,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": false,
+    "color": "#E07A5F",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": null,
+   "paywall": "Rollover is a Pro feature — carry unspent budget into the next month.",
+   "open": true
+  },
+  {
+   "id": "edit-rollover-off-free",
+   "base": "mixed",
+   "edit": "p-groc",
+   "f": {
+    "rollover": false
+   },
+   "shown": {
+    "title": "Edit Groceries",
+    "name": "Groceries",
+    "limit": "800",
+    "rollover": true,
+    "override": "",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#81B29A",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": {
+    "budgetPools": [
+     {
+      "id": "system-debt",
+      "name": "Debt",
+      "limit": 150,
+      "color": "#3F4747",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {},
+      "system": "debt",
+      "createdAt": 1780272000000
+     },
+     {
+      "id": "p-shop",
+      "name": "Shopping",
+      "limit": 500,
+      "color": "#E07A5F",
+      "active": true,
+      "rollover": false,
+      "monthlyLimits": {},
+      "createdAt": 1788220800000
+     },
+     {
+      "id": "p-groc",
+      "name": "Groceries",
+      "limit": 800,
+      "color": "#81B29A",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {
+       "2026-11": 600
+      },
+      "createdAt": 1792022400000
+     },
+     {
+      "id": "p-subs",
+      "name": "Subscriptions",
+      "limit": 100,
+      "color": "#5A7BA8",
+      "active": false,
+      "rollover": false,
+      "monthlyLimits": {
+       "2026-12": 150
+      },
+      "createdAt": 1795132800000
+     }
+    ],
+    "dailyExpenses": [
+     {
+      "id": "e1",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-02",
+      "amount": 120,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e2",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-08",
+      "amount": 450,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e3",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-12-05",
+      "amount": 300,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e4",
+      "createdAt": 1767225600000,
+      "kind": "debt",
+      "date": "2026-12-03",
+      "amount": 150,
+      "debtId": "d1",
+      "debtName": "Card",
+      "note": "",
+      "budgetPoolId": "system-debt",
+      "budgetPoolName": "Debt"
+     },
+     {
+      "id": "e5",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-10",
+      "amount": 450,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e6",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-11-15",
+      "amount": 200,
+      "category": "Shopping",
+      "note": "",
+      "budgetPoolId": "p-shop",
+      "budgetPoolName": "Shopping"
+     },
+     {
+      "id": "e7",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-10-20",
+      "amount": 700,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     },
+     {
+      "id": "e8",
+      "createdAt": 1767225600000,
+      "kind": "expense",
+      "date": "2026-09-05",
+      "amount": 100,
+      "category": "Groceries",
+      "note": "",
+      "budgetPoolId": "p-groc",
+      "budgetPoolName": "Groceries"
+     }
+    ],
+    "expenses": [
+     {
+      "id": "x1",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x2",
+      "name": "Spotify",
+      "amount": 15.9,
+      "month": "2026-12",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     },
+     {
+      "id": "x3",
+      "name": "Netflix",
+      "amount": 55,
+      "month": "2026-11",
+      "day": 5,
+      "repeatNext": true,
+      "budgetPoolId": "p-subs",
+      "budgetPoolName": "Subscriptions"
+     }
+    ]
+   },
+   "toast": null,
+   "paywall": null,
+   "open": false
+  },
+  {
+   "id": "edit-dup",
+   "base": "mixed",
+   "pro": true,
+   "edit": "p-subs",
+   "f": {
+    "name": "GROCERIES"
+   },
+   "shown": {
+    "title": "Edit Subscriptions",
+    "name": "Subscriptions",
+    "limit": "100",
+    "rollover": false,
+    "override": "150",
+    "overrideLabel": "Limit for December 2026 only",
+    "moreOpen": true,
+    "color": "#5A7BA8",
+    "colors": [
+     [
+      "#E07A5F",
+      "Colour 1"
+     ],
+     [
+      "#81B29A",
+      "Colour 2"
+     ],
+     [
+      "#5A7BA8",
+      "Colour 3"
+     ],
+     [
+      "#9B7EBD",
+      "Colour 4"
+     ],
+     [
+      "#E08585",
+      "Colour 5"
+     ],
+     [
+      "#E6B85C",
+      "Colour 6"
+     ]
+    ]
+   },
+   "valid": true,
+   "invalid": [],
+   "changed": null,
+   "toast": "A pool named \"Groceries\" already exists.",
+   "paywall": null,
+   "open": true
+  }
+ ],
+ "deletes": [
+  {
+   "base": "mixed",
+   "pool": "p-shop",
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 150,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1780272000000
+    },
+    {
+     "id": "p-groc",
+     "name": "Groceries",
+     "limit": 800,
+     "color": "#81B29A",
+     "active": false,
+     "rollover": true,
+     "monthlyLimits": {
+      "2026-11": 600
+     },
+     "createdAt": 1792022400000
+    },
+    {
+     "id": "p-subs",
+     "name": "Subscriptions",
+     "limit": 100,
+     "color": "#5A7BA8",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {
+      "2026-12": 150
+     },
+     "createdAt": 1795132800000
+    }
+   ],
+   "toast": "Deleted Shopping",
+   "actions": [
+    "Undo"
+   ]
+  },
+  {
+   "base": "oneUnder",
+   "pool": "p-fun",
+   "budgetPools": [
+    {
+     "id": "system-debt",
+     "name": "Debt",
+     "limit": 0,
+     "color": "#3F4747",
+     "active": false,
+     "rollover": false,
+     "monthlyLimits": {},
+     "system": "debt",
+     "createdAt": 1780272000000
+    }
+   ],
+   "toast": "Deleted Fun",
+   "actions": [
+    "Undo"
+   ]
+  }
+ ],
+ "actives": [
+  {
+   "base": "mixed",
+   "pool": "p-groc",
+   "on": true,
+   "active": [
+    [
+     "system-debt",
+     false
+    ],
+    [
+     "p-shop",
+     false
+    ],
+    [
+     "p-groc",
+     true
+    ],
+    [
+     "p-subs",
+     false
+    ]
+   ]
+  },
+  {
+   "base": "mixed",
+   "pool": "p-shop",
+   "on": false,
+   "active": [
+    [
+     "system-debt",
+     false
+    ],
+    [
+     "p-shop",
+     false
+    ],
+    [
+     "p-groc",
+     false
+    ],
+    [
+     "p-subs",
+     false
+    ]
+   ]
+  }
+ ],
+ "copies": [
+  {
+   "base": "mixed",
+   "pro": false,
+   "monthlyLimits": [
+    [
+     "system-debt",
+     {}
+    ],
+    [
+     "p-shop",
+     {}
+    ],
+    [
+     "p-groc",
+     {
+      "2026-11": 600
+     }
+    ],
+    [
+     "p-subs",
+     {
+      "2026-12": 150
+     }
+    ]
+   ],
+   "toast": null,
+   "paywall": "Per-month limit overrides are a Pro feature."
+  },
+  {
+   "base": "mixed",
+   "pro": true,
+   "monthlyLimits": [
+    [
+     "system-debt",
+     {}
+    ],
+    [
+     "p-shop",
+     {}
+    ],
+    [
+     "p-groc",
+     {
+      "2026-11": 600,
+      "2026-12": 600
+     }
+    ],
+    [
+     "p-subs",
+     {
+      "2026-12": 150
+     }
+    ]
+   ],
+   "toast": "Copied 1 override from last month.",
+   "paywall": null
+  },
+  {
+   "base": "oneUnder",
+   "pro": true,
+   "monthlyLimits": [
+    [
+     "system-debt",
+     {}
+    ],
+    [
+     "p-fun",
+     {}
+    ]
+   ],
+   "toast": "No overrides found in last month.",
+   "paywall": null
+  }
+ ],
+ "previews": [
+  {
+   "base": "mixed",
+   "amount": "10",
+   "picked": "p-shop",
+   "text": "This will put Shopping at RM 580.00 / RM 500.00 — over by RM 80.00.",
+   "tone": "red"
+  },
+  {
+   "base": "mixed",
+   "pool": "p-groc",
+   "amount": "100",
+   "picked": "p-groc",
+   "text": "Groceries: RM 400.00 of RM 1,050.00 — RM 650.00 left.",
+   "tone": null
+  },
+  {
+   "base": "mixed",
+   "pool": "p-groc",
+   "amount": "600",
+   "picked": "p-groc",
+   "text": "Groceries: RM 900.00 of RM 1,050.00 (86%).",
+   "tone": "yellow"
+  },
+  {
+   "base": "mixed",
+   "pool": "p-groc",
+   "amount": "",
+   "picked": "p-groc",
+   "text": "Groceries: RM 300.00 of RM 1,050.00 — RM 750.00 left.",
+   "tone": null
+  },
+  {
+   "base": "mixed",
+   "pool": "p-subs",
+   "amount": "",
+   "picked": "p-subs",
+   "text": "Subscriptions: RM 70.90 of RM 150.00 — RM 79.10 left.",
+   "tone": null
+  },
+  {
+   "base": "mixed",
+   "category": "groceries",
+   "amount": "50",
+   "picked": "p-groc",
+   "text": "Groceries: RM 350.00 of RM 1,050.00 — RM 700.00 left.",
+   "tone": null
+  },
+  {
+   "base": "mixed",
+   "pool": "",
+   "amount": "50",
+   "picked": "",
+   "text": null,
+   "tone": "red"
+  },
+  {
+   "base": "oneUnder",
+   "pool": "p-fun",
+   "amount": "0.5",
+   "picked": "p-fun",
+   "text": "Fun: RM 240.50 of RM 300.00 (80%).",
+   "tone": "yellow"
+  },
+  {
+   "base": "zeroLimit",
+   "amount": "12.5",
+   "picked": "p-zero",
+   "text": "Someday: RM 52.50 (no limit set)",
+   "tone": null
+  }
+ ]
+}

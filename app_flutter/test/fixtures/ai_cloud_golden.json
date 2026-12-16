@@ -1,0 +1,306 @@
+{
+ "redact": [
+  {
+   "t": "RM 12.50 nasi lemak",
+   "r": "RM 12.50 nasi lemak"
+  },
+  {
+   "t": "Pay 850101-14-5678 now",
+   "r": "Pay [nric] now"
+  },
+  {
+   "t": "card 4111 1111 1111 1111 exp",
+   "r": "card [account]exp"
+  },
+  {
+   "t": "acct 1234567890123 balance RM 1,200.00",
+   "r": "acct [account]balance RM 1,200.00"
+  },
+  {
+   "t": "email me at test.user@example.com please",
+   "r": "email me at [email] please"
+  },
+  {
+   "t": "call 012-345 6789 or +6012 3456789 or 03-1234 5678",
+   "r": "call [phone] or [phone] or [phone]"
+  },
+  {
+   "t": "masked ****1234 and XXXX 5678",
+   "r": "masked [account] and [account]"
+  },
+  {
+   "t": "No. 12, Jalan Contoh 3, 50000 Kuala Lumpur",
+   "r": "[address]"
+  },
+  {
+   "t": "Lot 7 Taman Sampel Indah 43000 Kajang",
+   "r": "[address]"
+  },
+  {
+   "t": "dated 2026-12-01 and 01/12/2026, ref 123456",
+   "r": "dated 2026-12-01 and 01/12/2026, ref 123456"
+  },
+  {
+   "t": "how much did I spend on food last month?",
+   "r": "how much did I spend on food last month?"
+  },
+  {
+   "t": "short 12345 and 123456789",
+   "r": "short 12345 and 123456789"
+  }
+ ],
+ "forCloud": {
+  "question": "Pay [nric] now",
+  "history": [
+   "email me at [email] please",
+   "plain"
+  ],
+  "items": [
+   {
+    "text": "card [account]exp",
+    "n": 3
+   }
+  ],
+  "n": 5,
+  "image": "abc 850101-14-5678"
+ },
+ "kinds": [
+  [
+   "receipt-read",
+   "receipt"
+  ],
+  [
+   "statement-read",
+   "statement"
+  ],
+  [
+   "ea-read",
+   "document"
+  ],
+  [
+   "loan-read",
+   "document"
+  ],
+  [
+   "voice-entry",
+   "voice"
+  ],
+  [
+   "kira-ask",
+   "voice"
+  ],
+  [
+   "split-match",
+   "split"
+  ],
+  [
+   "transfer-read",
+   "screenshot"
+  ],
+  [
+   "tax-match",
+   "tax"
+  ],
+  [
+   "bnpl-read",
+   "bnpl"
+  ],
+  [
+   "fund-read",
+   "fund"
+  ],
+  [
+   "cat-pick",
+   "category"
+  ],
+  [
+   "recap-write",
+   "recap"
+  ],
+  [
+   "payee-clean",
+   "payee"
+  ]
+ ],
+ "previews": [
+  [
+   "kira-ask",
+   {
+    "question": "how much?",
+    "summary": "s",
+    "history": []
+   },
+   "how much?"
+  ],
+  [
+   "cat-pick",
+   {
+    "items": [
+     {
+      "text": "grab"
+     },
+     {
+      "text": "mydin"
+     }
+    ]
+   },
+   "grab\nmydin"
+  ],
+  [
+   "receipt-read",
+   {
+    "image": "x",
+    "ocrText": "TOTAL 12.00"
+   },
+   "[downscaled image <=1280px]\nTOTAL 12.00"
+  ],
+  [
+   "payee-clean",
+   {},
+   "payee-clean"
+  ]
+ ],
+ "checks": [
+  {
+   "o": {
+    "reply": "  You spent   RM 1,644.00 last month. "
+   },
+   "r": {
+    "reply": "You spent RM 1,644.00 last month."
+   }
+  },
+  {
+   "o": {
+    "reply": ""
+   },
+   "r": null
+  },
+  {
+   "o": {
+    "reply": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "actions": [
+     {
+      "kind": "open_reports",
+      "label": " Open Reports "
+     },
+     {
+      "kind": "hack",
+      "label": "x"
+     },
+     {
+      "kind": "prefill_spend",
+      "label": "Log it",
+      "sentence": " RM 12 nasi "
+     },
+     {
+      "kind": "open_debts",
+      "label": "Debts"
+     }
+    ]
+   },
+   "r": {
+    "reply": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "actions": [
+     {
+      "kind": "open_reports",
+      "label": "Open Reports"
+     },
+     {
+      "kind": "prefill_spend",
+      "label": "Log it",
+      "sentence": "RM 12 nasi"
+     }
+    ]
+   }
+  },
+  {
+   "o": {
+    "reply": "ok",
+    "ask": {
+     "question": "Which month, 1,644.00 or 315?",
+     "options": [
+      "Last month",
+      "This month",
+      "last month"
+     ]
+    }
+   },
+   "r": {
+    "reply": "ok",
+    "ask": {
+     "question": "Which month, 1,644.00 or 315?",
+     "options": [
+      "Last month",
+      "This month"
+     ]
+    }
+   }
+  },
+  {
+   "o": {
+    "reply": "ok",
+    "ask": {
+     "question": "Which one?",
+     "options": [
+      "RM 999",
+      "This month"
+     ]
+    }
+   },
+   "r": {
+    "reply": "ok"
+   }
+  },
+  {
+   "o": {
+    "reply": "ok",
+    "ask": {
+     "question": "See https://x.y?",
+     "options": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "r": {
+    "reply": "ok"
+   }
+  },
+  {
+   "o": {
+    "reply": "ok",
+    "ask": {
+     "question": "Pick",
+     "options": [
+      "only one"
+     ]
+    }
+   },
+   "r": {
+    "reply": "ok"
+   }
+  },
+  {
+   "o": {
+    "reply": "ok",
+    "actions": [
+     {
+      "kind": "open_tax",
+      "label": ""
+     }
+    ]
+   },
+   "r": {
+    "reply": "ok"
+   }
+  }
+ ],
+ "input": {
+  "question": "how much on food?",
+  "summary": "Asked period: last month. Spent RM 1,644.00 (3 spends RM 315.00)",
+  "history": [
+   "You: hi",
+   "Kira: hello 2 options"
+  ]
+ }
+}

@@ -1,0 +1,1889 @@
+{
+ "cases": [
+  {
+   "name": "malay",
+   "points": [
+    [
+     {
+      "x": 400,
+      "y": 800,
+      "w": 80,
+      "s": "(C.P.8A - Pin. 2023)"
+     },
+     {
+      "x": 250,
+      "y": 786,
+      "w": 36,
+      "s": "BORANG EA"
+     },
+     {
+      "x": 90,
+      "y": 772,
+      "w": 284,
+      "s": "PENYATA SARAAN DARIPADA PENGGAJIAN BAGI TAHUN BERAKHIR 31 DISEMBER 2025"
+     },
+     {
+      "x": 40,
+      "y": 758,
+      "w": 148,
+      "s": "Nama majikan: SYARIKAT CONTOH SDN BHD"
+     },
+     {
+      "x": 40,
+      "y": 744,
+      "w": 72,
+      "s": "A  BUTIRAN PEKERJA"
+     },
+     {
+      "x": 40,
+      "y": 730,
+      "w": 296,
+      "s": "1. Nama penuh pekerja: SITI CONTOH BINTI ABU      No. K.P.: 000000-00-0000"
+     },
+     {
+      "x": 40,
+      "y": 710,
+      "w": 212,
+      "s": "B  PENDAPATAN PENGGAJIAN, MANFAAT DAN TEMPAT KEDIAMAN"
+     },
+     {
+      "x": 40,
+      "y": 696,
+      "w": 260,
+      "s": "1. (a) Gaji kasar, upah atau gaji cuti (termasuk gaji lebih masa)"
+     },
+     {
+      "x": 470,
+      "y": 696,
+      "w": 36,
+      "s": "54,000.00"
+     },
+     {
+      "x": 40,
+      "y": 682,
+      "w": 196,
+      "s": "(b) Fi (termasuk fi pengarah), komisen atau bonus"
+     },
+     {
+      "x": 470,
+      "y": 682,
+      "w": 32,
+      "s": "6,000.00"
+     },
+     {
+      "x": 40,
+      "y": 668,
+      "w": 272,
+      "s": "(c) Tip kasar, perkuisit, penerimaan sagu hati atau elaun-elaun lain"
+     },
+     {
+      "x": 470,
+      "y": 668,
+      "w": 32,
+      "s": "2,400.00"
+     },
+     {
+      "x": 40,
+      "y": 654,
+      "w": 260,
+      "s": "(d) Cukai Pendapatan yang dibayar oleh Majikan bagi pihak Pekerja"
+     },
+     {
+      "x": 470,
+      "y": 654,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 640,
+      "w": 176,
+      "s": "(e) Manfaat Skim Opsyen Saham Pekerja (ESOS)"
+     },
+     {
+      "x": 470,
+      "y": 640,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 626,
+      "w": 232,
+      "s": "(f) Ganjaran bagi tempoh dari 01/01/2025 hingga 31/12/2025"
+     },
+     {
+      "x": 470,
+      "y": 626,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 612,
+      "w": 184,
+      "s": "3. Manfaat berupa barangan (Nyatakan: Telefon)"
+     },
+     {
+      "x": 470,
+      "y": 612,
+      "w": 32,
+      "s": "1,200.00"
+     },
+     {
+      "x": 40,
+      "y": 598,
+      "w": 196,
+      "s": "4. Nilai tempat kediaman (Alamat: Jalan Contoh 1)"
+     },
+     {
+      "x": 470,
+      "y": 598,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 584,
+      "w": 308,
+      "s": "5. Bayaran balik daripada Kumpulan Wang Simpanan/Pencen yang tidak diluluskan"
+     },
+     {
+      "x": 470,
+      "y": 584,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 570,
+      "w": 156,
+      "s": "6. Pampasan kerana kehilangan pekerjaan"
+     },
+     {
+      "x": 470,
+      "y": 570,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 556,
+      "w": 92,
+      "s": "C  PENCEN DAN LAIN-LAIN"
+     },
+     {
+      "x": 40,
+      "y": 542,
+      "w": 36,
+      "s": "1. Pencen"
+     },
+     {
+      "x": 470,
+      "y": 542,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 528,
+      "w": 160,
+      "s": "2. Anuiti atau Bayaran Berkala yang lain"
+     },
+     {
+      "x": 470,
+      "y": 528,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 514,
+      "w": 24,
+      "s": "JUMLAH"
+     },
+     {
+      "x": 470,
+      "y": 514,
+      "w": 36,
+      "s": "63,600.00"
+     },
+     {
+      "x": 40,
+      "y": 494,
+      "w": 72,
+      "s": "D  JUMLAH POTONGAN"
+     },
+     {
+      "x": 40,
+      "y": 480,
+      "w": 228,
+      "s": "1. Potongan Cukai Bulanan (PCB) yang dibayar kepada LHDNM"
+     },
+     {
+      "x": 470,
+      "y": 480,
+      "w": 32,
+      "s": "3,180.00"
+     },
+     {
+      "x": 40,
+      "y": 466,
+      "w": 96,
+      "s": "2. Arahan Potongan CP 38"
+     },
+     {
+      "x": 470,
+      "y": 466,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 452,
+      "w": 172,
+      "s": "3. Zakat yang dibayar melalui potongan gaji"
+     },
+     {
+      "x": 470,
+      "y": 452,
+      "w": 24,
+      "s": "240.00"
+     },
+     {
+      "x": 40,
+      "y": 438,
+      "w": 280,
+      "s": "4. Jumlah tuntutan potongan oleh pekerja melalui Borang TP1 berkaitan:"
+     },
+     {
+      "x": 40,
+      "y": 424,
+      "w": 52,
+      "s": "(a) Pelepasan"
+     },
+     {
+      "x": 470,
+      "y": 424,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 410,
+      "w": 236,
+      "s": "(b) Zakat selain yang dibayar melalui potongan gaji bulanan"
+     },
+     {
+      "x": 470,
+      "y": 410,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 396,
+      "w": 160,
+      "s": "5. Jumlah pelepasan bagi anak yang layak"
+     },
+     {
+      "x": 470,
+      "y": 396,
+      "w": 4,
+      "s": "2"
+     },
+     {
+      "x": 40,
+      "y": 376,
+      "w": 412,
+      "s": "E  CARUMAN YANG DIBAYAR OLEH PEKERJA KEPADA KUMPULAN WANG SIMPANAN / PENCEN YANG DILULUSKAN DAN PERKESO"
+     },
+     {
+      "x": 40,
+      "y": 362,
+      "w": 108,
+      "s": "1. Nama Kumpulan Wang: KWSP"
+     },
+     {
+      "x": 40,
+      "y": 348,
+      "w": 268,
+      "s": "Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)"
+     },
+     {
+      "x": 470,
+      "y": 348,
+      "w": 32,
+      "s": "6,996.00"
+     },
+     {
+      "x": 40,
+      "y": 334,
+      "w": 316,
+      "s": "2. PERKESO: Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)"
+     },
+     {
+      "x": 470,
+      "y": 334,
+      "w": 24,
+      "s": "296.25"
+     },
+     {
+      "x": 40,
+      "y": 320,
+      "w": 292,
+      "s": "F  JUMLAH ELAUN / PERKUISIT / PEMBERIAN / MANFAAT YANG DIKECUALIKAN CUKAI"
+     },
+     {
+      "x": 470,
+      "y": 320,
+      "w": 16,
+      "s": "0.00"
+     }
+    ]
+   ],
+   "lines": [
+    "                                                                                                                                     (C.P.8A - Pin. 2023)",
+    "                                                                                   BORANG EA",
+    "                              PENYATA SARAAN DARIPADA PENGGAJIAN BAGI TAHUN BERAKHIR 31 DISEMBER 2025",
+    "             Nama majikan: SYARIKAT CONTOH SDN BHD",
+    "             A  BUTIRAN PEKERJA",
+    "             1. Nama penuh pekerja: SITI CONTOH BINTI ABU      No. K.P.: 000000-00-0000",
+    "             B  PENDAPATAN PENGGAJIAN, MANFAAT DAN TEMPAT KEDIAMAN",
+    "             1. (a) Gaji kasar, upah atau gaji cuti (termasuk gaji lebih masa)                                                                               54,000.00",
+    "             (b) Fi (termasuk fi pengarah), komisen atau bonus                                                                                               6,000.00",
+    "             (c) Tip kasar, perkuisit, penerimaan sagu hati atau elaun-elaun lain                                                                            2,400.00",
+    "             (d) Cukai Pendapatan yang dibayar oleh Majikan bagi pihak Pekerja                                                                               0.00",
+    "             (e) Manfaat Skim Opsyen Saham Pekerja (ESOS)                                                                                                    0.00",
+    "             (f) Ganjaran bagi tempoh dari 01/01/2025 hingga 31/12/2025                                                                                      0.00",
+    "             3. Manfaat berupa barangan (Nyatakan: Telefon)                                                                                                  1,200.00",
+    "             4. Nilai tempat kediaman (Alamat: Jalan Contoh 1)                                                                                               0.00",
+    "             5. Bayaran balik daripada Kumpulan Wang Simpanan/Pencen yang tidak diluluskan                                                                   0.00",
+    "             6. Pampasan kerana kehilangan pekerjaan                                                                                                         0.00",
+    "             C  PENCEN DAN LAIN-LAIN",
+    "             1. Pencen                                                                                                                                       0.00",
+    "             2. Anuiti atau Bayaran Berkala yang lain                                                                                                        0.00",
+    "             JUMLAH                                                                                                                                          63,600.00",
+    "             D  JUMLAH POTONGAN",
+    "             1. Potongan Cukai Bulanan (PCB) yang dibayar kepada LHDNM                                                                                       3,180.00",
+    "             2. Arahan Potongan CP 38                                                                                                                        0.00",
+    "             3. Zakat yang dibayar melalui potongan gaji                                                                                                     240.00",
+    "             4. Jumlah tuntutan potongan oleh pekerja melalui Borang TP1 berkaitan:",
+    "             (a) Pelepasan                                                                                                                                   0.00",
+    "             (b) Zakat selain yang dibayar melalui potongan gaji bulanan                                                                                     0.00",
+    "             5. Jumlah pelepasan bagi anak yang layak                                                                                                        2",
+    "             E  CARUMAN YANG DIBAYAR OLEH PEKERJA KEPADA KUMPULAN WANG SIMPANAN / PENCEN YANG DILULUSKAN DAN PERKESO",
+    "             1. Nama Kumpulan Wang: KWSP",
+    "             Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                             6,996.00",
+    "             2. PERKESO: Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                 296.25",
+    "             F  JUMLAH ELAUN / PERKUISIT / PEMBERIAN / MANFAAT YANG DIKECUALIKAN CUKAI                                                                       0.00"
+   ],
+   "res": {
+    "year": 2025,
+    "fields": {
+     "b1a": {
+      "value": 54000,
+      "line": "1. (a) Gaji kasar, upah atau gaji cuti (termasuk gaji lebih masa)                                                                               54,000.00"
+     },
+     "b1b": {
+      "value": 6000,
+      "line": "(b) Fi (termasuk fi pengarah), komisen atau bonus                                                                                               6,000.00"
+     },
+     "b1c": {
+      "value": 2400,
+      "line": "(c) Tip kasar, perkuisit, penerimaan sagu hati atau elaun-elaun lain                                                                            2,400.00"
+     },
+     "b1d": {
+      "value": 0,
+      "line": "(d) Cukai Pendapatan yang dibayar oleh Majikan bagi pihak Pekerja                                                                               0.00"
+     },
+     "b1e": {
+      "value": 0,
+      "line": "(e) Manfaat Skim Opsyen Saham Pekerja (ESOS)                                                                                                    0.00"
+     },
+     "b1f": {
+      "value": 0,
+      "line": "(f) Ganjaran bagi tempoh dari 01/01/2025 hingga 31/12/2025                                                                                      0.00"
+     },
+     "b2": {
+      "value": 1200,
+      "line": "3. Manfaat berupa barangan (Nyatakan: Telefon)                                                                                                  1,200.00"
+     },
+     "b3": {
+      "value": 0,
+      "line": "4. Nilai tempat kediaman (Alamat: Jalan Contoh 1)                                                                                               0.00"
+     },
+     "b4": {
+      "value": 0,
+      "line": "5. Bayaran balik daripada Kumpulan Wang Simpanan/Pencen yang tidak diluluskan                                                                   0.00"
+     },
+     "b5": {
+      "value": 0,
+      "line": "6. Pampasan kerana kehilangan pekerjaan                                                                                                         0.00"
+     },
+     "c1": {
+      "value": 0,
+      "line": "1. Pencen                                                                                                                                       0.00"
+     },
+     "c2": {
+      "value": 0,
+      "line": "2. Anuiti atau Bayaran Berkala yang lain                                                                                                        0.00"
+     },
+     "bTotal": {
+      "value": 63600,
+      "line": "JUMLAH                                                                                                                                          63,600.00"
+     },
+     "d1": {
+      "value": 3180,
+      "line": "1. Potongan Cukai Bulanan (PCB) yang dibayar kepada LHDNM                                                                                       3,180.00"
+     },
+     "d2": {
+      "value": 0,
+      "line": "2. Arahan Potongan CP 38                                                                                                                        0.00"
+     },
+     "d3": {
+      "value": 240,
+      "line": "3. Zakat yang dibayar melalui potongan gaji                                                                                                     240.00"
+     },
+     "d4": {
+      "value": 0,
+      "line": "(a) Pelepasan                                                                                                                                   0.00"
+     },
+     "e1": {
+      "value": 6996,
+      "line": "Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                             6,996.00"
+     },
+     "e2": {
+      "value": 296.25,
+      "line": "2. PERKESO: Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                 296.25"
+     }
+    },
+    "sumB": 63600,
+    "parts": [
+     "b1a",
+     "b1b",
+     "b1c",
+     "b1d",
+     "b1e",
+     "b1f",
+     "b2",
+     "b3",
+     "b4",
+     "b5",
+     "c1",
+     "c2"
+    ],
+    "totalCheck": "ok"
+   }
+  },
+  {
+   "name": "malay-photo",
+   "words": [
+    {
+     "text": "(C.P.8A - Pin. 2023)",
+     "x0": 800,
+     "y0": 76,
+     "x1": 980,
+     "y1": 92
+    },
+    {
+     "text": "BORANG EA",
+     "x0": 500,
+     "y0": 104,
+     "x1": 581,
+     "y1": 120
+    },
+    {
+     "text": "PENYATA SARAAN DARIPADA PENGGAJIAN BAGI TAHUN BERAKHIR 31 DISEMBER 2025",
+     "x0": 180,
+     "y0": 132,
+     "x1": 819,
+     "y1": 148
+    },
+    {
+     "text": "Nama majikan: SYARIKAT CONTOH SDN BHD",
+     "x0": 80,
+     "y0": 160,
+     "x1": 413,
+     "y1": 176
+    },
+    {
+     "text": "A  BUTIRAN PEKERJA",
+     "x0": 80,
+     "y0": 188,
+     "x1": 242,
+     "y1": 204
+    },
+    {
+     "text": "1. Nama penuh pekerja: SITI CONTOH BINTI ABU      No. K.P.: 000000-00-0000",
+     "x0": 80,
+     "y0": 216,
+     "x1": 746,
+     "y1": 232
+    },
+    {
+     "text": "B  PENDAPATAN PENGGAJIAN, MANFAAT DAN TEMPAT KEDIAMAN",
+     "x0": 80,
+     "y0": 256,
+     "x1": 557,
+     "y1": 272
+    },
+    {
+     "text": "1. (a) Gaji kasar, upah atau gaji cuti (termasuk gaji lebih masa)",
+     "x0": 80,
+     "y0": 284,
+     "x1": 665,
+     "y1": 300
+    },
+    {
+     "text": "54,000.00",
+     "x0": 940,
+     "y0": 284,
+     "x1": 1021,
+     "y1": 300
+    },
+    {
+     "text": "(b) Fi (termasuk fi pengarah), komisen atau bonus",
+     "x0": 80,
+     "y0": 312,
+     "x1": 521,
+     "y1": 328
+    },
+    {
+     "text": "6,000.00",
+     "x0": 940,
+     "y0": 312,
+     "x1": 1012,
+     "y1": 328
+    },
+    {
+     "text": "(c) Tip kasar, perkuisit, penerimaan sagu hati atau elaun-elaun lain",
+     "x0": 80,
+     "y0": 340,
+     "x1": 692,
+     "y1": 356
+    },
+    {
+     "text": "2,400.00",
+     "x0": 940,
+     "y0": 340,
+     "x1": 1012,
+     "y1": 356
+    },
+    {
+     "text": "(d) Cukai Pendapatan yang dibayar oleh Majikan bagi pihak Pekerja",
+     "x0": 80,
+     "y0": 368,
+     "x1": 665,
+     "y1": 384
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 368,
+     "x1": 976,
+     "y1": 384
+    },
+    {
+     "text": "(e) Manfaat Skim Opsyen Saham Pekerja (ESOS)",
+     "x0": 80,
+     "y0": 396,
+     "x1": 476,
+     "y1": 412
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 396,
+     "x1": 976,
+     "y1": 412
+    },
+    {
+     "text": "(f) Ganjaran bagi tempoh dari 01/01/2025 hingga 31/12/2025",
+     "x0": 80,
+     "y0": 424,
+     "x1": 602,
+     "y1": 440
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 424,
+     "x1": 976,
+     "y1": 440
+    },
+    {
+     "text": "3. Manfaat berupa barangan (Nyatakan: Telefon)",
+     "x0": 80,
+     "y0": 452,
+     "x1": 494,
+     "y1": 468
+    },
+    {
+     "text": "1,200.00",
+     "x0": 940,
+     "y0": 452,
+     "x1": 1012,
+     "y1": 468
+    },
+    {
+     "text": "4. Nilai tempat kediaman (Alamat: Jalan Contoh 1)",
+     "x0": 80,
+     "y0": 480,
+     "x1": 521,
+     "y1": 496
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 480,
+     "x1": 976,
+     "y1": 496
+    },
+    {
+     "text": "5. Bayaran balik daripada Kumpulan Wang Simpanan/Pencen yang tidak diluluskan",
+     "x0": 80,
+     "y0": 508,
+     "x1": 773,
+     "y1": 524
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 508,
+     "x1": 976,
+     "y1": 524
+    },
+    {
+     "text": "6. Pampasan kerana kehilangan pekerjaan",
+     "x0": 80,
+     "y0": 536,
+     "x1": 431,
+     "y1": 552
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 536,
+     "x1": 976,
+     "y1": 552
+    },
+    {
+     "text": "C  PENCEN DAN LAIN-LAIN",
+     "x0": 80,
+     "y0": 564,
+     "x1": 287,
+     "y1": 580
+    },
+    {
+     "text": "1. Pencen",
+     "x0": 80,
+     "y0": 592,
+     "x1": 161,
+     "y1": 608
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 592,
+     "x1": 976,
+     "y1": 608
+    },
+    {
+     "text": "2. Anuiti atau Bayaran Berkala yang lain",
+     "x0": 80,
+     "y0": 620,
+     "x1": 440,
+     "y1": 636
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 620,
+     "x1": 976,
+     "y1": 636
+    },
+    {
+     "text": "JUMLAH",
+     "x0": 80,
+     "y0": 648,
+     "x1": 134,
+     "y1": 664
+    },
+    {
+     "text": "63,600.00",
+     "x0": 940,
+     "y0": 648,
+     "x1": 1021,
+     "y1": 664
+    },
+    {
+     "text": "D  JUMLAH POTONGAN",
+     "x0": 80,
+     "y0": 688,
+     "x1": 242,
+     "y1": 704
+    },
+    {
+     "text": "1. Potongan Cukai Bulanan (PCB) yang dibayar kepada LHDNM",
+     "x0": 80,
+     "y0": 716,
+     "x1": 593,
+     "y1": 732
+    },
+    {
+     "text": "3,180.00",
+     "x0": 940,
+     "y0": 716,
+     "x1": 1012,
+     "y1": 732
+    },
+    {
+     "text": "2. Arahan Potongan CP 38",
+     "x0": 80,
+     "y0": 744,
+     "x1": 296,
+     "y1": 760
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 744,
+     "x1": 976,
+     "y1": 760
+    },
+    {
+     "text": "3. Zakat yang dibayar melalui potongan gaji",
+     "x0": 80,
+     "y0": 772,
+     "x1": 467,
+     "y1": 788
+    },
+    {
+     "text": "240.00",
+     "x0": 940,
+     "y0": 772,
+     "x1": 994,
+     "y1": 788
+    },
+    {
+     "text": "4. Jumlah tuntutan potongan oleh pekerja melalui Borang TP1 berkaitan:",
+     "x0": 80,
+     "y0": 800,
+     "x1": 710,
+     "y1": 816
+    },
+    {
+     "text": "(a) Pelepasan",
+     "x0": 80,
+     "y0": 828,
+     "x1": 197,
+     "y1": 844
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 828,
+     "x1": 976,
+     "y1": 844
+    },
+    {
+     "text": "(b) Zakat selain yang dibayar melalui potongan gaji bulanan",
+     "x0": 80,
+     "y0": 856,
+     "x1": 611,
+     "y1": 872
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 856,
+     "x1": 976,
+     "y1": 872
+    },
+    {
+     "text": "5. Jumlah pelepasan bagi anak yang layak",
+     "x0": 80,
+     "y0": 884,
+     "x1": 440,
+     "y1": 900
+    },
+    {
+     "text": "2",
+     "x0": 940,
+     "y0": 884,
+     "x1": 949,
+     "y1": 900
+    },
+    {
+     "text": "E  CARUMAN YANG DIBAYAR OLEH PEKERJA KEPADA KUMPULAN WANG SIMPANAN / PENCEN YANG DILULUSKAN DAN PERKESO",
+     "x0": 80,
+     "y0": 924,
+     "x1": 1007,
+     "y1": 940
+    },
+    {
+     "text": "1. Nama Kumpulan Wang: KWSP",
+     "x0": 80,
+     "y0": 952,
+     "x1": 323,
+     "y1": 968
+    },
+    {
+     "text": "Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)",
+     "x0": 80,
+     "y0": 980,
+     "x1": 683,
+     "y1": 996
+    },
+    {
+     "text": "6,996.00",
+     "x0": 940,
+     "y0": 980,
+     "x1": 1012,
+     "y1": 996
+    },
+    {
+     "text": "2. PERKESO: Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)",
+     "x0": 80,
+     "y0": 1008,
+     "x1": 791,
+     "y1": 1024
+    },
+    {
+     "text": "296.25",
+     "x0": 940,
+     "y0": 1008,
+     "x1": 994,
+     "y1": 1024
+    },
+    {
+     "text": "F  JUMLAH ELAUN / PERKUISIT / PEMBERIAN / MANFAAT YANG DIKECUALIKAN CUKAI",
+     "x0": 80,
+     "y0": 1036,
+     "x1": 737,
+     "y1": 1052
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 1036,
+     "x1": 976,
+     "y1": 1052
+    }
+   ],
+   "lines": [
+    "                                                                                                                                     (C.P.8A - Pin. 2023)",
+    "                                                                                   BORANG EA",
+    "                              PENYATA SARAAN DARIPADA PENGGAJIAN BAGI TAHUN BERAKHIR 31 DISEMBER 2025",
+    "             Nama majikan: SYARIKAT CONTOH SDN BHD",
+    "             A  BUTIRAN PEKERJA",
+    "             1. Nama penuh pekerja: SITI CONTOH BINTI ABU      No. K.P.: 000000-00-0000",
+    "             B  PENDAPATAN PENGGAJIAN, MANFAAT DAN TEMPAT KEDIAMAN",
+    "             1. (a) Gaji kasar, upah atau gaji cuti (termasuk gaji lebih masa)                                                                               54,000.00",
+    "             (b) Fi (termasuk fi pengarah), komisen atau bonus                                                                                               6,000.00",
+    "             (c) Tip kasar, perkuisit, penerimaan sagu hati atau elaun-elaun lain                                                                            2,400.00",
+    "             (d) Cukai Pendapatan yang dibayar oleh Majikan bagi pihak Pekerja                                                                               0.00",
+    "             (e) Manfaat Skim Opsyen Saham Pekerja (ESOS)                                                                                                    0.00",
+    "             (f) Ganjaran bagi tempoh dari 01/01/2025 hingga 31/12/2025                                                                                      0.00",
+    "             3. Manfaat berupa barangan (Nyatakan: Telefon)                                                                                                  1,200.00",
+    "             4. Nilai tempat kediaman (Alamat: Jalan Contoh 1)                                                                                               0.00",
+    "             5. Bayaran balik daripada Kumpulan Wang Simpanan/Pencen yang tidak diluluskan                                                                   0.00",
+    "             6. Pampasan kerana kehilangan pekerjaan                                                                                                         0.00",
+    "             C  PENCEN DAN LAIN-LAIN",
+    "             1. Pencen                                                                                                                                       0.00",
+    "             2. Anuiti atau Bayaran Berkala yang lain                                                                                                        0.00",
+    "             JUMLAH                                                                                                                                          63,600.00",
+    "             D  JUMLAH POTONGAN",
+    "             1. Potongan Cukai Bulanan (PCB) yang dibayar kepada LHDNM                                                                                       3,180.00",
+    "             2. Arahan Potongan CP 38                                                                                                                        0.00",
+    "             3. Zakat yang dibayar melalui potongan gaji                                                                                                     240.00",
+    "             4. Jumlah tuntutan potongan oleh pekerja melalui Borang TP1 berkaitan:",
+    "             (a) Pelepasan                                                                                                                                   0.00",
+    "             (b) Zakat selain yang dibayar melalui potongan gaji bulanan                                                                                     0.00",
+    "             5. Jumlah pelepasan bagi anak yang layak                                                                                                        2",
+    "             E  CARUMAN YANG DIBAYAR OLEH PEKERJA KEPADA KUMPULAN WANG SIMPANAN / PENCEN YANG DILULUSKAN DAN PERKESO",
+    "             1. Nama Kumpulan Wang: KWSP",
+    "             Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                             6,996.00",
+    "             2. PERKESO: Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                 296.25",
+    "             F  JUMLAH ELAUN / PERKUISIT / PEMBERIAN / MANFAAT YANG DIKECUALIKAN CUKAI                                                                       0.00"
+   ],
+   "res": {
+    "year": 2025,
+    "fields": {
+     "b1a": {
+      "value": 54000,
+      "line": "1. (a) Gaji kasar, upah atau gaji cuti (termasuk gaji lebih masa)                                                                               54,000.00"
+     },
+     "b1b": {
+      "value": 6000,
+      "line": "(b) Fi (termasuk fi pengarah), komisen atau bonus                                                                                               6,000.00"
+     },
+     "b1c": {
+      "value": 2400,
+      "line": "(c) Tip kasar, perkuisit, penerimaan sagu hati atau elaun-elaun lain                                                                            2,400.00"
+     },
+     "b1d": {
+      "value": 0,
+      "line": "(d) Cukai Pendapatan yang dibayar oleh Majikan bagi pihak Pekerja                                                                               0.00"
+     },
+     "b1e": {
+      "value": 0,
+      "line": "(e) Manfaat Skim Opsyen Saham Pekerja (ESOS)                                                                                                    0.00"
+     },
+     "b1f": {
+      "value": 0,
+      "line": "(f) Ganjaran bagi tempoh dari 01/01/2025 hingga 31/12/2025                                                                                      0.00"
+     },
+     "b2": {
+      "value": 1200,
+      "line": "3. Manfaat berupa barangan (Nyatakan: Telefon)                                                                                                  1,200.00"
+     },
+     "b3": {
+      "value": 0,
+      "line": "4. Nilai tempat kediaman (Alamat: Jalan Contoh 1)                                                                                               0.00"
+     },
+     "b4": {
+      "value": 0,
+      "line": "5. Bayaran balik daripada Kumpulan Wang Simpanan/Pencen yang tidak diluluskan                                                                   0.00"
+     },
+     "b5": {
+      "value": 0,
+      "line": "6. Pampasan kerana kehilangan pekerjaan                                                                                                         0.00"
+     },
+     "c1": {
+      "value": 0,
+      "line": "1. Pencen                                                                                                                                       0.00"
+     },
+     "c2": {
+      "value": 0,
+      "line": "2. Anuiti atau Bayaran Berkala yang lain                                                                                                        0.00"
+     },
+     "bTotal": {
+      "value": 63600,
+      "line": "JUMLAH                                                                                                                                          63,600.00"
+     },
+     "d1": {
+      "value": 3180,
+      "line": "1. Potongan Cukai Bulanan (PCB) yang dibayar kepada LHDNM                                                                                       3,180.00"
+     },
+     "d2": {
+      "value": 0,
+      "line": "2. Arahan Potongan CP 38                                                                                                                        0.00"
+     },
+     "d3": {
+      "value": 240,
+      "line": "3. Zakat yang dibayar melalui potongan gaji                                                                                                     240.00"
+     },
+     "d4": {
+      "value": 0,
+      "line": "(a) Pelepasan                                                                                                                                   0.00"
+     },
+     "e1": {
+      "value": 6996,
+      "line": "Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                             6,996.00"
+     },
+     "e2": {
+      "value": 296.25,
+      "line": "2. PERKESO: Amaun caruman yang wajib dibayar (nyatakan bahagian pekerja sahaja)                                                                 296.25"
+     }
+    },
+    "sumB": 63600,
+    "parts": [
+     "b1a",
+     "b1b",
+     "b1c",
+     "b1d",
+     "b1e",
+     "b1f",
+     "b2",
+     "b3",
+     "b4",
+     "b5",
+     "c1",
+     "c2"
+    ],
+    "totalCheck": "ok"
+   }
+  },
+  {
+   "name": "english",
+   "points": [
+    [
+     {
+      "x": 250,
+      "y": 800,
+      "w": 28,
+      "s": "EA FORM"
+     },
+     {
+      "x": 70,
+      "y": 786,
+      "w": 308,
+      "s": "STATEMENT OF REMUNERATION FROM EMPLOYMENT FOR THE YEAR ENDED 31 DECEMBER 2026"
+     },
+     {
+      "x": 40,
+      "y": 772,
+      "w": 128,
+      "s": "Employer: CONTOH TRADING SDN BHD"
+     },
+     {
+      "x": 40,
+      "y": 758,
+      "w": 104,
+      "s": "A  PARTICULARS OF EMPLOYEE"
+     },
+     {
+      "x": 40,
+      "y": 744,
+      "w": 296,
+      "s": "1. Full name of employee: ALI CONTOH BIN ABU      I.C. No.: 000000-00-0000"
+     },
+     {
+      "x": 40,
+      "y": 724,
+      "w": 220,
+      "s": "B  EMPLOYMENT INCOME, BENEFITS AND LIVING ACCOMMODATION"
+     },
+     {
+      "x": 40,
+      "y": 710,
+      "w": 256,
+      "s": "1. (a) Gross salary, wages or leave pay (including overtime pay)"
+     },
+     {
+      "x": 470,
+      "y": 710,
+      "w": 36,
+      "s": "45,000.00"
+     },
+     {
+      "x": 40,
+      "y": 696,
+      "w": 220,
+      "s": "(b) Fees (including director fees), commission or bonus"
+     },
+     {
+      "x": 470,
+      "y": 696,
+      "w": 32,
+      "s": "3,000.00"
+     },
+     {
+      "x": 40,
+      "y": 682,
+      "w": 252,
+      "s": "(c) Gross tips, perquisites, awards/rewards or other allowances"
+     },
+     {
+      "x": 470,
+      "y": 682,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 668,
+      "w": 228,
+      "s": "(f) Gratuity for the period from 01/01/2026 to 31/12/2026"
+     },
+     {
+      "x": 470,
+      "y": 668,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 654,
+      "w": 128,
+      "s": "3. Benefits in kind (Specify: -)"
+     },
+     {
+      "x": 470,
+      "y": 654,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 640,
+      "w": 216,
+      "s": "4. Value of living accommodation provided (Address: -)"
+     },
+     {
+      "x": 470,
+      "y": 640,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 626,
+      "w": 152,
+      "s": "6. Compensation for loss of employment"
+     },
+     {
+      "x": 470,
+      "y": 626,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 612,
+      "w": 84,
+      "s": "C  PENSION AND OTHERS"
+     },
+     {
+      "x": 40,
+      "y": 598,
+      "w": 40,
+      "s": "1. Pension"
+     },
+     {
+      "x": 470,
+      "y": 598,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 584,
+      "w": 20,
+      "s": "TOTAL"
+     },
+     {
+      "x": 470,
+      "y": 584,
+      "w": 36,
+      "s": "48,500.00"
+     },
+     {
+      "x": 40,
+      "y": 564,
+      "w": 72,
+      "s": "D  TOTAL DEDUCTION"
+     },
+     {
+      "x": 40,
+      "y": 550,
+      "w": 76,
+      "s": "2. CP 38 deductions"
+     },
+     {
+      "x": 470,
+      "y": 550,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 536,
+      "w": 136,
+      "s": "3. Zakat paid via salary deduction"
+     },
+     {
+      "x": 470,
+      "y": 536,
+      "w": 16,
+      "s": "0.00"
+     },
+     {
+      "x": 40,
+      "y": 516,
+      "w": 320,
+      "s": "E  CONTRIBUTIONS PAID BY EMPLOYEE TO APPROVED PROVIDENT / PENSION FUND AND SOCSO"
+     },
+     {
+      "x": 40,
+      "y": 502,
+      "w": 120,
+      "s": "1. Name of Provident Fund: EPF"
+     },
+     {
+      "x": 40,
+      "y": 488,
+      "w": 288,
+      "s": "Amount of compulsory contribution paid (state the employee's share only)"
+     },
+     {
+      "x": 470,
+      "y": 488,
+      "w": 32,
+      "s": "5,280.00"
+     },
+     {
+      "x": 40,
+      "y": 474,
+      "w": 328,
+      "s": "2. SOCSO: Amount of compulsory contribution paid (state the employee's share only)"
+     },
+     {
+      "x": 470,
+      "y": 474,
+      "w": 24,
+      "s": "237.50"
+     }
+    ]
+   ],
+   "lines": [
+    "                                                                                   EA FORM",
+    "                       STATEMENT OF REMUNERATION FROM EMPLOYMENT FOR THE YEAR ENDED 31 DECEMBER 2026",
+    "             Employer: CONTOH TRADING SDN BHD",
+    "             A  PARTICULARS OF EMPLOYEE",
+    "             1. Full name of employee: ALI CONTOH BIN ABU      I.C. No.: 000000-00-0000",
+    "             B  EMPLOYMENT INCOME, BENEFITS AND LIVING ACCOMMODATION",
+    "             1. (a) Gross salary, wages or leave pay (including overtime pay)                                                                                45,000.00",
+    "             (b) Fees (including director fees), commission or bonus                                                                                         3,000.00",
+    "             (c) Gross tips, perquisites, awards/rewards or other allowances                                                                                 0.00",
+    "             (f) Gratuity for the period from 01/01/2026 to 31/12/2026                                                                                       0.00",
+    "             3. Benefits in kind (Specify: -)                                                                                                                0.00",
+    "             4. Value of living accommodation provided (Address: -)                                                                                          0.00",
+    "             6. Compensation for loss of employment                                                                                                          0.00",
+    "             C  PENSION AND OTHERS",
+    "             1. Pension                                                                                                                                      0.00",
+    "             TOTAL                                                                                                                                           48,500.00",
+    "             D  TOTAL DEDUCTION",
+    "             2. CP 38 deductions                                                                                                                             0.00",
+    "             3. Zakat paid via salary deduction                                                                                                              0.00",
+    "             E  CONTRIBUTIONS PAID BY EMPLOYEE TO APPROVED PROVIDENT / PENSION FUND AND SOCSO",
+    "             1. Name of Provident Fund: EPF",
+    "             Amount of compulsory contribution paid (state the employee's share only)                                                                        5,280.00",
+    "             2. SOCSO: Amount of compulsory contribution paid (state the employee's share only)                                                              237.50"
+   ],
+   "res": {
+    "year": 2026,
+    "fields": {
+     "b1a": {
+      "value": 45000,
+      "line": "1. (a) Gross salary, wages or leave pay (including overtime pay)                                                                                45,000.00"
+     },
+     "b1b": {
+      "value": 3000,
+      "line": "(b) Fees (including director fees), commission or bonus                                                                                         3,000.00"
+     },
+     "b1c": {
+      "value": 0,
+      "line": "(c) Gross tips, perquisites, awards/rewards or other allowances                                                                                 0.00"
+     },
+     "b1f": {
+      "value": 0,
+      "line": "(f) Gratuity for the period from 01/01/2026 to 31/12/2026                                                                                       0.00"
+     },
+     "b2": {
+      "value": 0,
+      "line": "3. Benefits in kind (Specify: -)                                                                                                                0.00"
+     },
+     "b3": {
+      "value": 0,
+      "line": "4. Value of living accommodation provided (Address: -)                                                                                          0.00"
+     },
+     "b5": {
+      "value": 0,
+      "line": "6. Compensation for loss of employment                                                                                                          0.00"
+     },
+     "c1": {
+      "value": 0,
+      "line": "1. Pension                                                                                                                                      0.00"
+     },
+     "bTotal": {
+      "value": 48500,
+      "line": "TOTAL                                                                                                                                           48,500.00"
+     },
+     "d2": {
+      "value": 0,
+      "line": "2. CP 38 deductions                                                                                                                             0.00"
+     },
+     "d3": {
+      "value": 0,
+      "line": "3. Zakat paid via salary deduction                                                                                                              0.00"
+     },
+     "e1": {
+      "value": 5280,
+      "line": "Amount of compulsory contribution paid (state the employee's share only)                                                                        5,280.00"
+     },
+     "e2": {
+      "value": 237.5,
+      "line": "2. SOCSO: Amount of compulsory contribution paid (state the employee's share only)                                                              237.50"
+     }
+    },
+    "sumB": 48000,
+    "parts": [
+     "b1a",
+     "b1b",
+     "b1c",
+     "b1f",
+     "b2",
+     "b3",
+     "b5",
+     "c1"
+    ],
+    "totalCheck": "mismatch"
+   }
+  },
+  {
+   "name": "english-photo",
+   "words": [
+    {
+     "text": "EA FORM",
+     "x0": 500,
+     "y0": 76,
+     "x1": 563,
+     "y1": 92
+    },
+    {
+     "text": "STATEMENT OF REMUNERATION FROM EMPLOYMENT FOR THE YEAR ENDED 31 DECEMBER 2026",
+     "x0": 140,
+     "y0": 104,
+     "x1": 833,
+     "y1": 120
+    },
+    {
+     "text": "Employer: CONTOH TRADING SDN BHD",
+     "x0": 80,
+     "y0": 132,
+     "x1": 368,
+     "y1": 148
+    },
+    {
+     "text": "A  PARTICULARS OF EMPLOYEE",
+     "x0": 80,
+     "y0": 160,
+     "x1": 314,
+     "y1": 176
+    },
+    {
+     "text": "1. Full name of employee: ALI CONTOH BIN ABU      I.C. No.: 000000-00-0000",
+     "x0": 80,
+     "y0": 188,
+     "x1": 746,
+     "y1": 204
+    },
+    {
+     "text": "B  EMPLOYMENT INCOME, BENEFITS AND LIVING ACCOMMODATION",
+     "x0": 80,
+     "y0": 228,
+     "x1": 575,
+     "y1": 244
+    },
+    {
+     "text": "1. (a) Gross salary, wages or leave pay (including overtime pay)",
+     "x0": 80,
+     "y0": 256,
+     "x1": 656,
+     "y1": 272
+    },
+    {
+     "text": "45,000.00",
+     "x0": 940,
+     "y0": 256,
+     "x1": 1021,
+     "y1": 272
+    },
+    {
+     "text": "(b) Fees (including director fees), commission or bonus",
+     "x0": 80,
+     "y0": 284,
+     "x1": 575,
+     "y1": 300
+    },
+    {
+     "text": "3,000.00",
+     "x0": 940,
+     "y0": 284,
+     "x1": 1012,
+     "y1": 300
+    },
+    {
+     "text": "(c) Gross tips, perquisites, awards/rewards or other allowances",
+     "x0": 80,
+     "y0": 312,
+     "x1": 647,
+     "y1": 328
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 312,
+     "x1": 976,
+     "y1": 328
+    },
+    {
+     "text": "(f) Gratuity for the period from 01/01/2026 to 31/12/2026",
+     "x0": 80,
+     "y0": 340,
+     "x1": 593,
+     "y1": 356
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 340,
+     "x1": 976,
+     "y1": 356
+    },
+    {
+     "text": "3. Benefits in kind (Specify: -)",
+     "x0": 80,
+     "y0": 368,
+     "x1": 368,
+     "y1": 384
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 368,
+     "x1": 976,
+     "y1": 384
+    },
+    {
+     "text": "4. Value of living accommodation provided (Address: -)",
+     "x0": 80,
+     "y0": 396,
+     "x1": 566,
+     "y1": 412
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 396,
+     "x1": 976,
+     "y1": 412
+    },
+    {
+     "text": "6. Compensation for loss of employment",
+     "x0": 80,
+     "y0": 424,
+     "x1": 422,
+     "y1": 440
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 424,
+     "x1": 976,
+     "y1": 440
+    },
+    {
+     "text": "C  PENSION AND OTHERS",
+     "x0": 80,
+     "y0": 452,
+     "x1": 269,
+     "y1": 468
+    },
+    {
+     "text": "1. Pension",
+     "x0": 80,
+     "y0": 480,
+     "x1": 170,
+     "y1": 496
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 480,
+     "x1": 976,
+     "y1": 496
+    },
+    {
+     "text": "TOTAL",
+     "x0": 80,
+     "y0": 508,
+     "x1": 125,
+     "y1": 524
+    },
+    {
+     "text": "48,500.00",
+     "x0": 940,
+     "y0": 508,
+     "x1": 1021,
+     "y1": 524
+    },
+    {
+     "text": "D  TOTAL DEDUCTION",
+     "x0": 80,
+     "y0": 548,
+     "x1": 242,
+     "y1": 564
+    },
+    {
+     "text": "2. CP 38 deductions",
+     "x0": 80,
+     "y0": 576,
+     "x1": 251,
+     "y1": 592
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 576,
+     "x1": 976,
+     "y1": 592
+    },
+    {
+     "text": "3. Zakat paid via salary deduction",
+     "x0": 80,
+     "y0": 604,
+     "x1": 386,
+     "y1": 620
+    },
+    {
+     "text": "0.00",
+     "x0": 940,
+     "y0": 604,
+     "x1": 976,
+     "y1": 620
+    },
+    {
+     "text": "E  CONTRIBUTIONS PAID BY EMPLOYEE TO APPROVED PROVIDENT / PENSION FUND AND SOCSO",
+     "x0": 80,
+     "y0": 644,
+     "x1": 800,
+     "y1": 660
+    },
+    {
+     "text": "1. Name of Provident Fund: EPF",
+     "x0": 80,
+     "y0": 672,
+     "x1": 350,
+     "y1": 688
+    },
+    {
+     "text": "Amount of compulsory contribution paid (state the employee's share only)",
+     "x0": 80,
+     "y0": 700,
+     "x1": 728,
+     "y1": 716
+    },
+    {
+     "text": "5,280.00",
+     "x0": 940,
+     "y0": 700,
+     "x1": 1012,
+     "y1": 716
+    },
+    {
+     "text": "2. SOCSO: Amount of compulsory contribution paid (state the employee's share only)",
+     "x0": 80,
+     "y0": 728,
+     "x1": 818,
+     "y1": 744
+    },
+    {
+     "text": "237.50",
+     "x0": 940,
+     "y0": 728,
+     "x1": 994,
+     "y1": 744
+    }
+   ],
+   "lines": [
+    "                                                                                   EA FORM",
+    "                       STATEMENT OF REMUNERATION FROM EMPLOYMENT FOR THE YEAR ENDED 31 DECEMBER 2026",
+    "             Employer: CONTOH TRADING SDN BHD",
+    "             A  PARTICULARS OF EMPLOYEE",
+    "             1. Full name of employee: ALI CONTOH BIN ABU      I.C. No.: 000000-00-0000",
+    "             B  EMPLOYMENT INCOME, BENEFITS AND LIVING ACCOMMODATION",
+    "             1. (a) Gross salary, wages or leave pay (including overtime pay)                                                                                45,000.00",
+    "             (b) Fees (including director fees), commission or bonus                                                                                         3,000.00",
+    "             (c) Gross tips, perquisites, awards/rewards or other allowances                                                                                 0.00",
+    "             (f) Gratuity for the period from 01/01/2026 to 31/12/2026                                                                                       0.00",
+    "             3. Benefits in kind (Specify: -)                                                                                                                0.00",
+    "             4. Value of living accommodation provided (Address: -)                                                                                          0.00",
+    "             6. Compensation for loss of employment                                                                                                          0.00",
+    "             C  PENSION AND OTHERS",
+    "             1. Pension                                                                                                                                      0.00",
+    "             TOTAL                                                                                                                                           48,500.00",
+    "             D  TOTAL DEDUCTION",
+    "             2. CP 38 deductions                                                                                                                             0.00",
+    "             3. Zakat paid via salary deduction                                                                                                              0.00",
+    "             E  CONTRIBUTIONS PAID BY EMPLOYEE TO APPROVED PROVIDENT / PENSION FUND AND SOCSO",
+    "             1. Name of Provident Fund: EPF",
+    "             Amount of compulsory contribution paid (state the employee's share only)                                                                        5,280.00",
+    "             2. SOCSO: Amount of compulsory contribution paid (state the employee's share only)                                                              237.50"
+   ],
+   "res": {
+    "year": 2026,
+    "fields": {
+     "b1a": {
+      "value": 45000,
+      "line": "1. (a) Gross salary, wages or leave pay (including overtime pay)                                                                                45,000.00"
+     },
+     "b1b": {
+      "value": 3000,
+      "line": "(b) Fees (including director fees), commission or bonus                                                                                         3,000.00"
+     },
+     "b1c": {
+      "value": 0,
+      "line": "(c) Gross tips, perquisites, awards/rewards or other allowances                                                                                 0.00"
+     },
+     "b1f": {
+      "value": 0,
+      "line": "(f) Gratuity for the period from 01/01/2026 to 31/12/2026                                                                                       0.00"
+     },
+     "b2": {
+      "value": 0,
+      "line": "3. Benefits in kind (Specify: -)                                                                                                                0.00"
+     },
+     "b3": {
+      "value": 0,
+      "line": "4. Value of living accommodation provided (Address: -)                                                                                          0.00"
+     },
+     "b5": {
+      "value": 0,
+      "line": "6. Compensation for loss of employment                                                                                                          0.00"
+     },
+     "c1": {
+      "value": 0,
+      "line": "1. Pension                                                                                                                                      0.00"
+     },
+     "bTotal": {
+      "value": 48500,
+      "line": "TOTAL                                                                                                                                           48,500.00"
+     },
+     "d2": {
+      "value": 0,
+      "line": "2. CP 38 deductions                                                                                                                             0.00"
+     },
+     "d3": {
+      "value": 0,
+      "line": "3. Zakat paid via salary deduction                                                                                                              0.00"
+     },
+     "e1": {
+      "value": 5280,
+      "line": "Amount of compulsory contribution paid (state the employee's share only)                                                                        5,280.00"
+     },
+     "e2": {
+      "value": 237.5,
+      "line": "2. SOCSO: Amount of compulsory contribution paid (state the employee's share only)                                                              237.50"
+     }
+    },
+    "sumB": 48000,
+    "parts": [
+     "b1a",
+     "b1b",
+     "b1c",
+     "b1f",
+     "b2",
+     "b3",
+     "b5",
+     "c1"
+    ],
+    "totalCheck": "mismatch"
+   }
+  }
+ ],
+ "texts": [
+  [
+   [
+    "Kedai Contoh",
+    "Jumlah 12.50",
+    "Tunai 20.00"
+   ],
+   {
+    "year": 0,
+    "fields": {
+     "bTotal": {
+      "value": 12.5,
+      "line": "Jumlah 12.50"
+     }
+    },
+    "sumB": 0,
+    "parts": [],
+    "totalCheck": "none"
+   }
+  ],
+  [
+   [
+    "B PENDAPATAN PENGGAJIAN",
+    "Gaji kasar, upah",
+    "RM 3,000.00",
+    "Fees, commission or bonus",
+    "500.00",
+    "JUMLAH RM3,500.00",
+    "D POTONGAN",
+    "PCB 120.00",
+    "Zakat potongan gaji 50.00",
+    "zakat selain potongan gaji 70.00",
+    "E CARUMAN KWSP",
+    "Amaun caruman",
+    "330.00",
+    "PERKESO 19.75",
+    "SIP 7.90",
+    "TP1 0.00",
+    "TP3 1,000.00"
+   ],
+   {
+    "year": 0,
+    "fields": {
+     "b1a": {
+      "value": 3000,
+      "line": "RM 3,000.00"
+     },
+     "b1b": {
+      "value": 500,
+      "line": "500.00"
+     },
+     "bTotal": {
+      "value": 3500,
+      "line": "JUMLAH RM3,500.00"
+     },
+     "d1": {
+      "value": 120,
+      "line": "PCB 120.00"
+     },
+     "d3": {
+      "value": 50,
+      "line": "Zakat potongan gaji 50.00"
+     },
+     "e2": {
+      "value": 19.75,
+      "line": "PERKESO 19.75"
+     },
+     "eis": {
+      "value": 7.9,
+      "line": "SIP 7.90"
+     }
+    },
+    "sumB": 3500,
+    "parts": [
+     "b1a",
+     "b1b"
+    ],
+    "totalCheck": "ok"
+   }
+  ],
+  [
+   [
+    "YEAR OF REMUNERATION: 2024",
+    "Gross salary 12,000.00 13,000.00",
+    "Gratuity 1,000",
+    "Arrears 31/12/2024",
+    "TOTAL 13,000.00",
+    "Monthly tax deduction",
+    "Gross tips 1.234.56"
+   ],
+   {
+    "year": 2024,
+    "fields": {
+     "b1a": {
+      "value": 13000,
+      "line": "Gross salary 12,000.00 13,000.00"
+     },
+     "bTotal": {
+      "value": 13000,
+      "line": "TOTAL 13,000.00"
+     }
+    },
+    "sumB": 13000,
+    "parts": [
+     "b1a"
+    ],
+    "totalCheck": "ok"
+   }
+  ],
+  [
+   [
+    "B EMPLOYMENT INCOME",
+    "4. Living accommodation 0.00",
+    "B3 Living accommodation (address) 600.00",
+    "C PENSION",
+    "1. Pension 2,000.00",
+    "Annuities 100.00",
+    "Total income 2,700.00"
+   ],
+   {
+    "year": 0,
+    "fields": {
+     "b3": {
+      "value": 0,
+      "line": "4. Living accommodation 0.00"
+     },
+     "c1": {
+      "value": 2000,
+      "line": "1. Pension 2,000.00"
+     },
+     "c2": {
+      "value": 100,
+      "line": "Annuities 100.00"
+     },
+     "bTotal": {
+      "value": 2700,
+      "line": "Total income 2,700.00"
+     }
+    },
+    "sumB": 2100,
+    "parts": [
+     "b3",
+     "c1",
+     "c2"
+    ],
+    "totalCheck": "mismatch"
+   }
+  ],
+  [
+   [],
+   {
+    "year": 0,
+    "fields": {},
+    "sumB": 0,
+    "parts": [],
+    "totalCheck": "none"
+   }
+  ]
+ ],
+ "money": [
+  [
+   "RM1,234.56 and 7.89",
+   [
+    1234.56,
+    7.89
+   ]
+  ],
+  [
+   "31/12/2025",
+   []
+  ],
+  [
+   "000000-00-0000",
+   []
+  ],
+  [
+   "1,234.5",
+   []
+  ],
+  [
+   "12.345",
+   []
+  ],
+  [
+   "x1.23",
+   [
+    1.23
+   ]
+  ],
+  [
+   "1,234,567.00",
+   [
+    1234567
+   ]
+  ]
+ ],
+ "incomeParts": [
+  "b1a",
+  "b1b",
+  "b1c",
+  "b1d",
+  "b1e",
+  "b1f",
+  "arrears",
+  "b2",
+  "b3",
+  "b4",
+  "b5",
+  "c1",
+  "c2"
+ ]
+}

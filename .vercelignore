@@ -21,3 +21,5 @@ capacitor.config.json
 /.claude/
 /.impeccable/
 /PRODUCT.md
+# The Flutter app's source (built and shipped by storeduo.yml, never served).
+/app_flutter/
