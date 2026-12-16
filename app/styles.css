@@ -12437,6 +12437,10 @@ html[data-theme="pastel"] {
   line-height: 1.18;
   text-align: center;
   overflow-wrap: anywhere;
+  /* The desktop rule ".quick-add .pill { nowrap }" kept "Bayar hutang" and
+     "Ke simpanan" on one line, wider than the tab at 360px: here a label may
+     wrap between words under its icon. */
+  white-space: normal;
 }
 @media (max-width: 420px) {
   .add-dialog .quick-add .pill { gap: 0.18rem; padding: 0.48rem 0.18rem; font-size: 0.75rem; line-height: 1.14; }
