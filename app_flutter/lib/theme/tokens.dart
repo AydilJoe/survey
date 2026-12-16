@@ -318,6 +318,43 @@ class DuitfulColors extends ThemeExtension<DuitfulColors> {
   }
 }
 
+/// 2.0 spacing scale (docs/flutter-uiux-2.0.md, "Spacing"): 4, 8, 12, 16,
+/// 20, 24, 32, 40, 48. The web's rem gaps (9.6, 8.8, 7.2 …) round to the
+/// nearest step; a gap inside a group stays smaller than between groups.
+abstract final class DuitfulSpace {
+  static const double s4 = 4;
+  static const double s8 = 8;
+  static const double s12 = 12;
+  static const double s16 = 16;
+  static const double s20 = 20;
+  static const double s24 = 24;
+  static const double s32 = 32;
+  static const double s40 = 40;
+  static const double s48 = 48;
+
+  static const all = [s4, s8, s12, s16, s20, s24, s32, s40, s48];
+}
+
+/// 2.0 motion (docs/flutter-uiux-2.0.md, "Motion"): one ease-out curve for
+/// arrivals; 120–180 ms press and toggles, 160–220 ms menus, 300–420 ms
+/// sheets. Under reduced motion a sheet shows its end state at once.
+abstract final class DuitfulMotion {
+  static const Curve arrive = Curves.easeOutCubic;
+  static const Duration press = Duration(milliseconds: 150);
+  static const Duration menu = Duration(milliseconds: 200);
+  static const Duration sheetIn = Duration(milliseconds: 340);
+  static const Duration sheetOut = Duration(milliseconds: 300);
+
+  static AnimationStyle sheet(BuildContext context) =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false
+      ? AnimationStyle.noAnimation
+      : const AnimationStyle(
+          curve: arrive,
+          duration: sheetIn,
+          reverseDuration: sheetOut,
+        );
+}
+
 /// The four radii (DESIGN.md, "The Four Radii Rule"). A literal radius
 /// anywhere else is a bug.
 abstract final class DuitfulRadii {

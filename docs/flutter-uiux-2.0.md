@@ -80,6 +80,15 @@ labels.
 | All sheets | Sheet entrance and close timing not yet tied to one curve | One curve, 300–420 ms, reduced-motion fade |
 | Reports, Home | Charts use six pool colours at once | Neutral steps with the accent on the one figure that matters (needs a yes: it changes the web's pie) |
 
+**Status at 2.0.0:** all fixed. The hero label is sentence case 13px
+untracked; the radial and bubble use one hard offset shadow with no colour;
+the lock screen's tracked label and the glossy bubble survive only in the
+old Classic look, which no theme uses any more (Teh ais / Kopi ais are
+colour only, `DuitfulLook.soft`); every weight is 600 at most; the web's
+rem gaps (9.6, 8.8, 7.2, 10.4, 13.6 …) round to `DuitfulSpace` (4px scale,
+`lib/theme/tokens.dart`); every sheet opens on `DuitfulMotion.sheet` (ease-out, 340 / 300 ms, no animation under reduced motion); Reports is the ranked bar
+list with one accent.
+
 The full screen-by-screen audit runs at the 80 % build, with screenshots of
 every screen in all four themes.
 

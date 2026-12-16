@@ -20,6 +20,7 @@ Future<T?> showDuitfulSheet<T>(BuildContext context, WidgetBuilder child) =>
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: DuitfulColors.tint(const Color(0xFF181411), 0.42),
+      sheetAnimationStyle: DuitfulMotion.sheet(context),
       builder: child,
     );
 
@@ -144,7 +145,7 @@ class FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4.8),
+      padding: const EdgeInsets.only(bottom: DuitfulSpace.s4),
       child: Text(
         text,
         style: DuitfulType.label(
@@ -174,7 +175,7 @@ class LabelledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 9.6),
+    padding: const EdgeInsets.only(bottom: DuitfulSpace.s8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -273,7 +273,7 @@ class AppHeader extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8.8),
+            padding: const EdgeInsets.all(DuitfulSpace.s8),
             decoration: BoxDecoration(
               color: c.card,
               borderRadius: DuitfulRadii.mdAll,

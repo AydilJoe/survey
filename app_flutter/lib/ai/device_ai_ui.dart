@@ -240,7 +240,7 @@ class AiBadge extends StatelessWidget {
                           'AI',
                           style: DuitfulType.label(c, size: 11.5).copyWith(
                             color: c.brandInk,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -285,7 +285,7 @@ class _AiInfoSheet extends StatelessWidget {
         style: DuitfulType.body(
           c,
           size: 15,
-        ).copyWith(fontWeight: FontWeight.w700),
+        ).copyWith(fontWeight: FontWeight.w600),
       ),
     );
     Widget item(String key, String title, String body) => Padding(

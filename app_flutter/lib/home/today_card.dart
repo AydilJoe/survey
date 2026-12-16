@@ -107,7 +107,7 @@ class TodayCard extends StatelessWidget {
               ),
             if (glance.todayMore > 0)
               Padding(
-                padding: const EdgeInsets.only(top: 7.2),
+                padding: const EdgeInsets.only(top: DuitfulSpace.s8),
                 child: Text(
                   tr('+{n} more today', {'n': glance.todayMore}),
                   style: DuitfulType.label(c),
@@ -201,7 +201,7 @@ class _TodayRow extends StatelessWidget {
 
   Widget _classic(DuitfulColors c) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.8),
+      padding: const EdgeInsets.symmetric(vertical: DuitfulSpace.s8),
       decoration: BoxDecoration(
         border: last
             ? null

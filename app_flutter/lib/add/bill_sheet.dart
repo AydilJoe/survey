@@ -152,7 +152,7 @@ class _BillSheetState extends State<BillSheet> {
           onSubmitted: () => _dayFocus.requestFocus(),
           onChanged: () => _clear('amount'),
         ),
-        const SizedBox(height: 9.6),
+        const SizedBox(height: DuitfulSpace.s8),
         LabelledField(
           label: tr('Due day (1–31)'),
           child: DayField(

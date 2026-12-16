@@ -131,7 +131,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
           onSubmitted: () => _sourceFocus.requestFocus(),
           onChanged: () => _clear('amount'),
         ),
-        const SizedBox(height: 9.6),
+        const SizedBox(height: DuitfulSpace.s8),
         LabelledField(
           label: tr('Source'),
           child: TextField(
@@ -174,7 +174,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
                   ),
                 ),
               ),
-              const SizedBox(width: 9.6),
+              const SizedBox(width: DuitfulSpace.s8),
               Expanded(
                 child: LabelledField(
                   label: tr('Pay day'),

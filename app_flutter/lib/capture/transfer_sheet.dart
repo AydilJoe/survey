@@ -316,7 +316,7 @@ class _TransferSheetState extends State<TransferSheet> {
         ),
       ),
       PickerField(label: tr('Date'), text: _date, onTap: _pickDate),
-      const SizedBox(height: 9.6),
+      const SizedBox(height: DuitfulSpace.s8),
       if (wallets)
         LabelledField(
           label: tr('Wallet'),

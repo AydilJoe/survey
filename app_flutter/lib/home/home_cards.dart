@@ -348,7 +348,7 @@ class HomeDashCard extends StatelessWidget {
                       text: v.figure,
                       style: DuitfulType.figure(
                         c,
-                        weight: FontWeight.w700,
+                        weight: FontWeight.w600,
                         size: 22,
                         color: v.figureNeg ? c.danger : null,
                       ),

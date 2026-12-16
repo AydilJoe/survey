@@ -140,7 +140,7 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
               style: DuitfulType.label(c),
             ),
           ),
-        const SizedBox(height: 9.6),
+        const SizedBox(height: DuitfulSpace.s8),
         LabelledField(
           label: tr('Date'),
           child: PickerField(

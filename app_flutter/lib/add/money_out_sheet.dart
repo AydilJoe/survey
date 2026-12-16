@@ -307,7 +307,7 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
                   color: on ? (accent ?? c.brandInk) : c.ink2,
                   stroke: 1.8,
                 ),
-                const SizedBox(width: 5.6),
+                const SizedBox(width: DuitfulSpace.s4),
                 Flexible(
                   child: Text(
                     label,

@@ -343,8 +343,11 @@ class _DebtGlance extends StatelessWidget {
       );
     }
     return Container(
-      margin: const EdgeInsets.only(top: 9.6),
-      padding: const EdgeInsets.only(top: 11.2, bottom: 3.2),
+      margin: const EdgeInsets.only(top: DuitfulSpace.s8),
+      padding: const EdgeInsets.only(
+        top: DuitfulSpace.s12,
+        bottom: DuitfulSpace.s4,
+      ),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: c.line, width: hairline),

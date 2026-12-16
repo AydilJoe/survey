@@ -152,7 +152,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
               style: DuitfulType.label(c),
             ),
           ),
-        const SizedBox(height: 9.6),
+        const SizedBox(height: DuitfulSpace.s8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -170,7 +170,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
                 ),
               ),
             ),
-            const SizedBox(width: 9.6),
+            const SizedBox(width: DuitfulSpace.s8),
             Expanded(
               child: LabelledField(
                 label: _bill ? tr('Due day (1–31)') : tr('Pay day (1–31)'),

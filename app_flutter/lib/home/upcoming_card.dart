@@ -35,12 +35,12 @@ class UpcomingCard extends StatelessWidget {
             ),
           ),
           for (final (i, item) in shown.indexed) ...[
-            if (i > 0) const SizedBox(height: 7.2),
+            if (i > 0) const SizedBox(height: DuitfulSpace.s8),
             _UpcomingTile(item: item),
           ],
           if (glance.upcomingMore > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 7.2),
+              padding: const EdgeInsets.only(top: DuitfulSpace.s8),
               child: Text(
                 tr('+{n} more coming up', {'n': glance.upcomingMore}),
                 style: DuitfulType.label(c),
@@ -62,7 +62,10 @@ class _UpcomingTile extends StatelessWidget {
     final c = DuitfulColors.of(context);
     return Container(
       padding: c.classic
-          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8.8)
+          ? const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: DuitfulSpace.s8,
+            )
           : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: c.classic
           ? BoxDecoration(
@@ -75,7 +78,7 @@ class _UpcomingTile extends StatelessWidget {
       child: Row(
         children: [
           DayChip(item: item),
-          const SizedBox(width: 10.4),
+          const SizedBox(width: DuitfulSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +94,7 @@ class _UpcomingTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10.4),
+          const SizedBox(width: DuitfulSpace.s12),
           // Money in is green; a bill or a payment is plain ink.
           Text(
             formatRm(item.sen),
@@ -140,7 +143,7 @@ class DayChip extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(minWidth: c.classic ? 38.4 : 46),
       padding: c.classic
-          ? const EdgeInsets.symmetric(horizontal: 6.4, vertical: 4)
+          ? const EdgeInsets.symmetric(horizontal: DuitfulSpace.s8, vertical: 4)
           : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: bg,

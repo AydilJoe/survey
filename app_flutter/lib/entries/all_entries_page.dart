@@ -475,7 +475,10 @@ class _Pill extends StatelessWidget {
         label: '$what: ${pill.text.replaceFirst(RegExp(r'^[↓↑◈] '), '')}',
         excludeSemantics: true,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8.8, vertical: 3.2),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DuitfulSpace.s8,
+            vertical: DuitfulSpace.s4,
+          ),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: DuitfulRadii.pillAll,

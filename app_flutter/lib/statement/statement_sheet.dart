@@ -1160,7 +1160,7 @@ class _Row extends StatelessWidget {
                             style: DuitfulType.label(
                               c,
                               size: 11,
-                              weight: FontWeight.w700,
+                              weight: FontWeight.w600,
                               color: c.ink2,
                             ),
                           ),
@@ -1174,7 +1174,7 @@ class _Row extends StatelessWidget {
                             style: DuitfulType.label(
                               c,
                               size: 11,
-                              weight: FontWeight.w700,
+                              weight: FontWeight.w600,
                               color: c.ink2,
                             ),
                           ),

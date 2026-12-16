@@ -1577,7 +1577,7 @@ class _SetupScreenState extends State<SetupScreen> {
       planFree: h.free(),
       device: h.device,
     );
-    final big = DuitfulType.figure(c, size: 34, weight: FontWeight.w700);
+    final big = DuitfulType.figure(c, size: 34, weight: FontWeight.w600);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1688,7 +1688,7 @@ class _SetupScreenState extends State<SetupScreen> {
                       style: DuitfulType.figure(
                         c,
                         size: 16,
-                        weight: FontWeight.w700,
+                        weight: FontWeight.w600,
                       ),
                     ),
                     if (p.perDay.isNotEmpty)
@@ -1719,7 +1719,7 @@ class _SetupScreenState extends State<SetupScreen> {
             style: DuitfulType.body(
               c,
               size: 15,
-            ).copyWith(fontWeight: FontWeight.w700),
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         const SizedBox(height: 6),

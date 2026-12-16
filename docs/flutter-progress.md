@@ -25,6 +25,7 @@ TestFlight 1.126.0 (ready-made category chips in every category box) went out at
 TestFlight 1.128.0 (Kira's purchase moments: the wait card, the dance, bow and thank you) went out at 100 %.
 TestFlight 1.130.0 (hold to talk keeps listening on Android, the real scanner on Android, and on iPhone Scan asks camera or photo) went out at 100 %.
 TestFlight 1.132.0 (Talk with Kira: live voice calls on Kira AI+, 15 minutes a month; the phone's own voice otherwise) went out at 100 %.
+**2.0.0** is the final Flutter release: the 1.132.0 build plus the last polish items (the `DuitfulSpace` 4px scale for the web's rem gaps, no weight above 600, every sheet on one `DuitfulMotion` curve: 340 ms in, 300 ms out, none under reduced motion), `flutter analyze` clean and every test passing.
 
 Versions: Flutter test builds use an **even** minor (1.110.0, then 1.112.0 …),
 the Capacitor app an odd one (1.109.x, 1.111.x …), so the two never clash

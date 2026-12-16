@@ -931,7 +931,7 @@ class _SplitSheetState extends State<SplitSheet> {
           Text(
             formatRm((calc.total * 100).round()),
             key: const Key('split-item-total'),
-            style: DuitfulType.label(c, size: 14.4, weight: FontWeight.w700),
+            style: DuitfulType.label(c, size: 14.4, weight: FontWeight.w600),
           ),
         ],
       ),

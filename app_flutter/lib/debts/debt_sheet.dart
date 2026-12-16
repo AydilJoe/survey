@@ -392,6 +392,7 @@ class _DebtSheetState extends State<DebtSheet> {
       context: context,
       showDragHandle: true,
       backgroundColor: c.card,
+      sheetAnimationStyle: DuitfulMotion.sheet(context),
       builder: (ctx) => SafeArea(
         child: ListView(
           key: const Key('apr-presets'),
@@ -658,7 +659,7 @@ class _DebtSheetState extends State<DebtSheet> {
 
   Widget _aiBadge(DuitfulColors c, String k) => Container(
     key: Key('debt-ai-$k'),
-    margin: const EdgeInsetsDirectional.only(start: 6, bottom: 4.8),
+    margin: const EdgeInsetsDirectional.only(start: 6, bottom: DuitfulSpace.s4),
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
     decoration: BoxDecoration(
       color: c.accent3.withValues(alpha: 0.25),

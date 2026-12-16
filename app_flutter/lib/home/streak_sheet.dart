@@ -147,7 +147,7 @@ class _StreakPillState extends State<StreakPill>
                     stroke: lit ? c.brandInk : c.muted,
                     fill: lit ? c.brand : null,
                   ),
-                  const SizedBox(width: 4.5),
+                  const SizedBox(width: DuitfulSpace.s4),
                   Text(
                     tr('{n}d', {'n': info.current}),
                     key: const Key('streak-pill-count'),
@@ -265,7 +265,7 @@ class _StreakSheetState extends State<StreakSheet> {
           trn(info.current, '{n} day', '{n} days'),
           key: const Key('streak-sheet-count'),
           textAlign: TextAlign.center,
-          style: DuitfulType.figure(c, weight: FontWeight.w700, size: 30),
+          style: DuitfulType.figure(c, weight: FontWeight.w600, size: 30),
         ),
         const SizedBox(height: 4),
         Text(
@@ -448,7 +448,7 @@ class _WeekDay extends StatelessWidget {
             Text(
               tr(day.label),
               style: DuitfulType.label(c, size: 12).copyWith(
-                fontWeight: day.isToday ? FontWeight.w700 : null,
+                fontWeight: day.isToday ? FontWeight.w600 : null,
                 color: day.isToday ? c.text : null,
               ),
             ),

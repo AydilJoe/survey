@@ -1560,7 +1560,7 @@ class _PaidPromptState extends State<_PaidPrompt> {
             Expanded(child: Text(k.from, style: DuitfulType.body(c, size: 16))),
             Text(
               _rm(k.amount),
-              style: DuitfulType.label(c, size: 16, weight: FontWeight.w700),
+              style: DuitfulType.label(c, size: 16, weight: FontWeight.w600),
             ),
           ],
         ),

@@ -36,7 +36,7 @@ class LedgerCard extends StatelessWidget {
       );
     }
     return Container(
-      margin: const EdgeInsets.only(bottom: 13.6),
+      margin: const EdgeInsets.only(bottom: DuitfulSpace.s12),
       padding: padding,
       decoration: BoxDecoration(
         color: color ?? c.card,

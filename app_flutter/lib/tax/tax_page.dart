@@ -658,7 +658,7 @@ class _TaxPageState extends State<TaxPage> {
                           c,
                           size: 13.5,
                           weight: step.look == 'total'
-                              ? FontWeight.w700
+                              ? FontWeight.w600
                               : FontWeight.w500,
                         ),
                       ),

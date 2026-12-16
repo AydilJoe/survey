@@ -1427,7 +1427,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
                   on ? tr('End') : tr('Talk'),
                   style: DuitfulType.body(c, size: 14).copyWith(
                     color: on ? c.card : c.primary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -1741,7 +1741,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
                       TextSpan(
                         text: '${income ? '+' : ''}${_money(it['amount'])}',
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: income ? c.gain : null,
                         ),
                       ),
@@ -1780,7 +1780,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
                               style: DuitfulType.label(
                                 c,
                                 size: 12,
-                                weight: FontWeight.w700,
+                                weight: FontWeight.w600,
                                 color: c.brandInk,
                               ),
                             ),

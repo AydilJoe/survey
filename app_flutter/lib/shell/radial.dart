@@ -570,7 +570,7 @@ class _RadialItem extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 5.6),
+                        const SizedBox(height: DuitfulSpace.s4),
                         Opacity(
                           opacity: label,
                           child: Container(

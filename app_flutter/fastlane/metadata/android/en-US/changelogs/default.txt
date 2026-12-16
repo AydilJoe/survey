@@ -1,1 +1,6 @@
-Bug fixes and improvements.
+Duitful 2.0: a new look and a faster app.
+• Tap the bubble for Scan, Money out, Income and Kira; hold it to talk.
+• Talk with Kira: a live voice chat on Kira AI+.
+• Glance Home you can rearrange, with your balance, today and what's coming up.
+• New themes: Kuih lapis, Ais kacang, Riso, Teh ais and Kopi ais.
+• Everything else is in ☰. Your data comes over by itself, still locked with your passcode.
