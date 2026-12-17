@@ -1,16 +1,15 @@
 # Landing page screenshots & hero video
 
-The landing's hero phone frame uses a `<video>` element with fallbacks. Drop any of these exact filenames here and the page picks them up automatically.
+The landing's hero iPad frame uses a `<video>` element with fallbacks. Drop any of these exact filenames here and the page picks them up automatically.
 
 | Filename | Type | Purpose |
 |---|---|---|
-| `hero-home.mp4` | MP4 (H.264) | Autoplays muted + loops in the hero phone frame |
+| `hero-home.mp4` | MP4 (H.264) | Autoplays muted + loops in the hero iPad frame |
 | `hero-home.PNG` | PNG | Poster frame while the video loads **and** the fallback if a browser blocks video |
-| `hero-tablet.png` | JPEG (despite the name) | The laptop behind the phone — the app's desktop layout |
 
 The PNG doubles as the poster so slow connections see something useful instantly. Keep it under 150 KB (`npm run test:e2e` checks); `node scripts/render-site-images.mjs` compresses it.
 
-**Current clip (December 2026, Duitful 2.0):** 11.5 s, 600×1216, ~290 KB, from the real Flutter app (`app_flutter`, branch `flutter-release`) with its built-in sample data in the Teh ais theme, plus made-up past debt payments so Kira's ring sits at half (no personal figures): Home → scroll to Upcoming and back → tap the bubble (Money out, Income, Scan, Kira) → **Debts** (Kira's ring, "Halfway hero") → Home. Drawn frame by frame in a Flutter widget test at 375×760 logical pixels (ratio 1.6) and encoded with ffmpeg (`libx264 -crf 26 -movflags +faststart`). `hero-tablet.png` is now three of those 2.0 screens side by side, since 2.0 is a phone app.
+**Current clip (December 2026, Duitful 2.0 on iPad):** 11.5 s, 640×920, ~210 KB, from the real Flutter app (`app_flutter`, branch `flutter-release`) run at iPad Air portrait size (820×1180 logical) with its built-in sample data in the Teh ais theme, plus made-up past debt payments so Kira's ring sits at half (no personal figures): Home → scroll to Upcoming and back → tap the bubble (Money out, Income, Scan, Kira) → **Debts** (Kira's ring, "Halfway hero") → Home. Drawn frame by frame in a Flutter widget test and encoded with ffmpeg (`scale=640:920`, `libx264 -crf 27 -movflags +faststart`). The poster is the first frame at 640×920, cut to 128 colours. 2.0 has no separate tablet layout yet, so this is the phone layout at iPad width. The old laptop image (`hero-tablet.png`) is gone.
 
 ## Record the demo on iPhone
 
