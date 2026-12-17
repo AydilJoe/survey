@@ -16,7 +16,7 @@ import '../add/income_sheet.dart';
 import '../add/sheet_parts.dart' show monthLabel;
 import '../data/monthly.dart';
 import '../data/state.dart';
-import '../home/home_screen.dart' show PageColumn;
+import '../home/home_screen.dart' show GridSpan, PageColumn;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -175,68 +175,72 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
           title: tr('Monthly'),
           subtitle: tr('Money in and out, month by month'),
         ),
-        LedgerCard(
-          // Soft: the month switcher is the tab's coloured card.
-          color: c.classic ? null : c.cardStrong,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  _NavButton(
-                    key: const Key('month-prev'),
-                    label: tr('Previous month'),
-                    text: '‹',
-                    onTap: () => widget.onMonth(shiftMonth(_m, -1)),
-                  ),
-                  Expanded(
-                    child: Text(
-                      monthLabel(_m),
-                      key: const Key('month-label'),
-                      textAlign: TextAlign.center,
-                      style: DuitfulType.title(c).copyWith(fontSize: 17),
+        GridSpan(
+          child: LedgerCard(
+            // Soft: the month switcher is the tab's coloured card.
+            color: c.classic ? null : c.cardStrong,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    _NavButton(
+                      key: const Key('month-prev'),
+                      label: tr('Previous month'),
+                      text: '‹',
+                      onTap: () => widget.onMonth(shiftMonth(_m, -1)),
                     ),
+                    Expanded(
+                      child: Text(
+                        monthLabel(_m),
+                        key: const Key('month-label'),
+                        textAlign: TextAlign.center,
+                        style: DuitfulType.title(c).copyWith(fontSize: 17),
+                      ),
+                    ),
+                    _NavButton(
+                      key: const Key('month-next'),
+                      label: tr('Next month'),
+                      text: '›',
+                      onTap: () => widget.onMonth(shiftMonth(_m, 1)),
+                    ),
+                  ],
+                ),
+                if (toCopy > 0) ...[
+                  const SizedBox(height: 10),
+                  DuitfulButton(
+                    key: const Key('copy-prev'),
+                    label: tr('Copy from previous month'),
+                    onPressed: _copy,
                   ),
-                  _NavButton(
-                    key: const Key('month-next'),
-                    label: tr('Next month'),
-                    text: '›',
-                    onTap: () => widget.onMonth(shiftMonth(_m, 1)),
+                  const SizedBox(height: 6),
+                  Text(
+                    copyPrevHint(_m),
+                    key: const Key('copy-prev-hint'),
+                    style: DuitfulType.label(c),
+                  ),
+                ] else if (canCopy) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    copyPrevNothing(_m),
+                    key: const Key('copy-prev-hint'),
+                    textAlign: TextAlign.center,
+                    style: DuitfulType.label(c),
                   ),
                 ],
-              ),
-              if (toCopy > 0) ...[
-                const SizedBox(height: 10),
-                DuitfulButton(
-                  key: const Key('copy-prev'),
-                  label: tr('Copy from previous month'),
-                  onPressed: _copy,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  copyPrevHint(_m),
-                  key: const Key('copy-prev-hint'),
-                  style: DuitfulType.label(c),
-                ),
-              ] else if (canCopy) ...[
-                const SizedBox(height: 8),
-                Text(
-                  copyPrevNothing(_m),
-                  key: const Key('copy-prev-hint'),
-                  textAlign: TextAlign.center,
-                  style: DuitfulType.label(c),
-                ),
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
-        _CalendarCard(
-          st: _st,
-          month: _m,
-          now: widget.now,
-          picked: _calDay,
-          onPick: (d) => setState(() => _calDay = _calDay == d ? null : d),
+        GridSpan(
+          child: _CalendarCard(
+            st: _st,
+            month: _m,
+            now: widget.now,
+            picked: _calDay,
+            onPick: (d) => setState(() => _calDay = _calDay == d ? null : d),
+          ),
         ),
         const SizedBox(height: 12),
         for (final k in FlowKind.values) ...[

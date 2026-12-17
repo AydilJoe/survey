@@ -20,7 +20,7 @@ import '../data/js.dart';
 import '../data/money_out.dart' show MoneyOutType, kMaxAmount;
 import '../data/state.dart';
 import '../data/tier.dart' show isPro;
-import '../home/home_screen.dart' show PageColumn;
+import '../home/home_screen.dart' show GridSpan, PageColumn;
 import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -202,51 +202,53 @@ class _DebtsScreenState extends State<DebtsScreen> {
             sub: debtGlanceMeta(widget.state, widget.now),
           ),
         ?_pet(),
-        LedgerCard(
-          key: const Key('debt-list-card'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        tr('Outstanding debts'),
-                        style: DuitfulType.title(c).copyWith(fontSize: 17),
+        GridSpan(
+          child: LedgerCard(
+            key: const Key('debt-list-card'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          tr('Outstanding debts'),
+                          style: DuitfulType.title(c).copyWith(fontSize: 17),
+                        ),
                       ),
                     ),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: tr('Add a debt'),
-                    excludeSemantics: true,
-                    child: AddButton(
-                      key: const Key('add-debt'),
-                      onPressed: _add,
+                    Semantics(
+                      button: true,
+                      label: tr('Add a debt'),
+                      excludeSemantics: true,
+                      child: AddButton(
+                        key: const Key('add-debt'),
+                        onPressed: _add,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              if (free != null && rows.isNotEmpty)
-                Text(
-                  free,
-                  key: const Key('debt-free-count'),
-                  style: DuitfulType.label(c, size: 12.5),
+                  ],
                 ),
-              const SizedBox(height: 4),
-              if (rows.isEmpty)
-                _Empty(onAdd: _add)
-              else
-                for (final r in rows)
-                  _DebtRowTile(
-                    row: r,
-                    onPay: () => _pay(r.id),
-                    onEdit: () => _edit(r.id),
-                    onDelete: () => _delete(r.id),
+                if (free != null && rows.isNotEmpty)
+                  Text(
+                    free,
+                    key: const Key('debt-free-count'),
+                    style: DuitfulType.label(c, size: 12.5),
                   ),
-            ],
+                const SizedBox(height: 4),
+                if (rows.isEmpty)
+                  _Empty(onAdd: _add)
+                else
+                  for (final r in rows)
+                    _DebtRowTile(
+                      row: r,
+                      onPay: () => _pay(r.id),
+                      onEdit: () => _edit(r.id),
+                      onDelete: () => _delete(r.id),
+                    ),
+              ],
+            ),
           ),
         ),
         if (summary.count > 0) ...[

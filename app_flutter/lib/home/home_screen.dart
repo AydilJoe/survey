@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../haptics.dart';
@@ -13,6 +15,8 @@ import 'balance_hero.dart';
 import 'today_card.dart';
 import 'upcoming_card.dart';
 import '../i18n.dart';
+import '../shell/side_nav.dart' show NavMode, navModeOf;
+import '../widgets/tab_bits.dart' show TabTitle;
 
 /// The glance Home: no forms, just where you stand. Balance, Today,
 /// Upcoming, in the web app's order.
@@ -97,7 +101,11 @@ class HomeScreen extends StatelessWidget {
         onNoSpend: onNoSpend,
         kira: todayKira,
       ),
-      'upcoming' => UpcomingCard(glance: glance),
+      // Takes the row in two columns, like the web's .upcoming-card.
+      'upcoming' => GridSpan(
+        below: kGridThreeColW,
+        child: UpcomingCard(glance: glance),
+      ),
       'cats' => cats,
       _ => dashCard?.call(c),
     };
@@ -121,11 +129,11 @@ class HomeScreen extends StatelessWidget {
     return PageColumn(
       children: [
         AppHeader(now: now, onMenu: onMenu, name: glance.name, badge: badge),
-        ?greeting,
+        if (greeting case final g?) GridSpan(child: g),
         if (cards.isNotEmpty) ?cards.first,
-        ?pending,
+        if (pending case final p?) GridSpan(child: p),
         for (final w in cards.skip(1)) ?w,
-        ...notices,
+        for (final n in notices) GridSpan(child: n),
         if (onEditHome != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -148,28 +156,129 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// One phone column: capped at 640px with a 0.75rem gutter, scrolling under
-/// the frosted bottom bar.
+/// Below this screen width a page is one phone column.
+const double kGridMinW = 640;
+
+/// From this width the content area may hold three columns; between
+/// 1000 and 1280 (iPad on its side) it holds two (web v1.63).
+const double kGridThreeColW = 1280;
+
+/// A card that takes the whole row when the page shows columns, like the
+/// web's `grid-column: 1 / -1`. [below]: only while the screen is narrower
+/// than this.
+class GridSpan extends StatelessWidget {
+  const GridSpan({super.key, required this.child, this.below});
+
+  final Widget child;
+  final double? below;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// How many card columns a page shows: the web app's
+/// `repeat(auto-fill, minmax(280px, 1fr))` with a 1.2rem gap, from 640px,
+/// capped at two between 1000 and 1280px. [content] is the width beside
+/// the rail or sidebar, [screen] the whole screen's.
+int pageColumns(double screen, double content) {
+  if (screen < kGridMinW) return 1;
+  final inner =
+      math.min(content, pageMaxWidth(screen)) - 2 * pageGutter(screen);
+  var n = ((inner + kGridGap) / (280 + kGridGap)).floor();
+  if (screen >= 1000 && screen < kGridThreeColW) n = math.min(n, 2);
+  return math.max(1, n);
+}
+
+/// The space between card columns (1.2rem).
+const double kGridGap = 19.2;
+
+/// The page's width cap: a phone column, then the web's tablet and
+/// desktop frames.
+double pageMaxWidth(double screen) => screen < kGridMinW
+    ? 640
+    : screen < 1000
+    ? 920
+    : screen < 1400
+    ? 1080
+    : 1320;
+
+/// 0.75rem on phones and tablets, 1.5rem beside the sidebar.
+double pageGutter(double screen) => screen < 1000 ? 12 : 24;
+
+/// One page: a phone column (capped at 640px, 0.75rem gutter, scrolling
+/// under the frosted bottom bar), or on a tablet or wider screen the cards
+/// in two or three columns, rows top-aligned like the web's card grid.
+/// Titles and [GridSpan] cards take the whole row.
 class PageColumn extends StatelessWidget {
   const PageColumn({super.key, required this.children});
 
   final List<Widget> children;
 
+  static bool _spans(Widget w, double screen) => switch (w) {
+    GridSpan(:final below) => below == null || screen < below,
+    AppHeader() || TabTitle() || Padding() || Center() => true,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final mq = MediaQuery.of(context);
+    final bottom = mq.padding.bottom;
+    final screen = mq.size.width;
+    // Beside a rail or sidebar there's no bar to scroll under.
+    final tail = navModeOf(context) == NavMode.bottom ? 120.0 : 32.0;
     return SafeArea(
       bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(12, 8, 12, 120 + bottom),
-            children: children,
-          ),
-        ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final cols = pageColumns(screen, box.maxWidth);
+          final gutter = pageGutter(screen);
+          final pad = EdgeInsets.fromLTRB(gutter, 8, gutter, tail + bottom);
+          final body = cols < 2 ? children : _rows(cols, screen);
+          return Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: pageMaxWidth(screen)),
+              child: ListView(padding: pad, children: body),
+            ),
+          );
+        },
       ),
     );
+  }
+
+  /// The cards in rows of [cols]; a spanning card closes the row.
+  List<Widget> _rows(int cols, double screen) {
+    final out = <Widget>[];
+    var row = <Widget>[];
+    void flush() {
+      if (row.isEmpty) return;
+      out.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < cols; i++) ...[
+              if (i > 0) const SizedBox(width: kGridGap),
+              Expanded(child: i < row.length ? row[i] : const SizedBox()),
+            ],
+          ],
+        ),
+      );
+      row = [];
+    }
+
+    for (final w in children) {
+      // The phone column's spacers: the cards' own margins space the rows.
+      if (w is SizedBox && w.child == null && w.width == null) continue;
+      if (_spans(w, screen)) {
+        flush();
+        out.add(w);
+        continue;
+      }
+      row.add(w);
+      if (row.length == cols) flush();
+    }
+    flush();
+    return out;
   }
 }
 
