@@ -10,6 +10,18 @@
 > cloud. The source is open under GPL-3.0, and the privacy claims are
 > verifiable rather than asserted.
 
+## Duitful 2.0 (iPhone and Android apps)
+
+- A new look (default theme Kuih lapis) and a faster app.
+- One bubble on every screen for Scan, Money out, Income and Kira.
+- Kira, a debt pet whose ring fills as you clear debt, from "Just starting"
+  to "Debt-free legend".
+- A Home you can rearrange, with your balance, today and what's coming up.
+- Five themes: Kuih lapis, Ais kacang, Riso, Teh ais and Kopi ais.
+- Existing app users update as usual; their data comes over by itself,
+  still locked with their passcode. Free and Pro limits and prices are
+  unchanged.
+
 ## What Duitful is
 
 - A personal-finance tracker focused on **monthly income, expenses, debts,
