@@ -830,6 +830,12 @@ class _DebtRowTile extends StatelessWidget {
       'past' => c.danger,
       _ => c.muted,
     };
+    // The meta line ends "· due 7th" for the web's one-line layout; the
+    // due words get their own chip here, so they show once.
+    final tail = due == null ? null : ' · ${due.text}';
+    final meta = row.meta != null && tail != null && row.meta!.endsWith(tail)
+        ? row.meta!.substring(0, row.meta!.length - tail.length)
+        : row.meta;
     return Container(
       key: Key('debt-${row.id}'),
       margin: c.classic ? null : const EdgeInsets.symmetric(vertical: 4),
@@ -932,14 +938,26 @@ class _DebtRowTile extends StatelessWidget {
                 button: true,
                 label: row.payLabel,
                 excludeSemantics: true,
-                child: TextButton(
-                  key: Key('debt-pay-${row.id}'),
-                  onPressed: onPay,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                // A real button: a filled pill in the brand colour.
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: FilledButton(
+                    key: Key('debt-pay-${row.id}'),
+                    onPressed: onPay,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: c.classic ? c.brandInk : c.primary,
+                      foregroundColor: c.classic ? c.card : c.bg,
+                      minimumSize: const Size(56, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: const StadiumBorder(),
+                      textStyle: TextStyle(
+                        fontFamily: c.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: Text(tr('Pay')),
                   ),
-                  child: Text(tr('Pay')),
                 ),
               ),
               PopupMenuButton<String>(
@@ -992,19 +1010,29 @@ class _DebtRowTile extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (row.meta != null)
-                Text(row.meta!, style: DuitfulType.label(c, size: 12.5)),
+              if (meta != null && meta.isNotEmpty)
+                Text(meta, style: DuitfulType.label(c, size: 12.5)),
               if (row.metaRight != null)
                 Text(row.metaRight!, style: DuitfulType.label(c, size: 12.5)),
               if (due != null)
-                Text(
-                  due.text,
-                  key: Key('debt-due-${row.id}'),
-                  style: DuitfulType.label(
-                    c,
-                    size: 12.5,
-                    weight: FontWeight.w600,
-                    color: dueColor,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: DuitfulColors.tint(dueColor, 0.12),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    due.text,
+                    key: Key('debt-due-${row.id}'),
+                    style: DuitfulType.label(
+                      c,
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: dueColor,
+                    ),
                   ),
                 ),
             ],

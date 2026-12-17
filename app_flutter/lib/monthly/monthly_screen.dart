@@ -208,15 +208,20 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                 ),
                 if (toCopy > 0) ...[
                   const SizedBox(height: 10),
-                  DuitfulButton(
-                    key: const Key('copy-prev'),
-                    label: tr('Copy from previous month'),
-                    onPressed: _copy,
+                  // A quiet button, so the month stays the card's headline.
+                  Center(
+                    child: DuitfulButton(
+                      key: const Key('copy-prev'),
+                      label: tr('Copy from previous month'),
+                      look: ButtonLook.ghost,
+                      onPressed: _copy,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     copyPrevHint(_m),
                     key: const Key('copy-prev-hint'),
+                    textAlign: TextAlign.center,
                     style: DuitfulType.label(c),
                   ),
                 ] else if (canCopy) ...[
@@ -419,12 +424,15 @@ class _DayCell extends StatelessWidget {
   final bool picked;
   final VoidCallback onTap;
 
-  static const _heat = [0.0, 0.10, 0.22, 0.38, 0.55];
+  /// Spend shading, light to strong, in the brand's warm colour (the navy
+  /// primary went grey on the cream card). Capped so ink stays readable.
+  static const _heat = [0.0, 0.10, 0.20, 0.32, 0.45];
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final strong = day.heat >= 3;
+    final strong = day.heat >= 2;
+    final wash = c.brand;
     final compact = day.compact;
     return Semantics(
       button: true,
@@ -440,7 +448,7 @@ class _DayCell extends StatelessWidget {
           decoration: BoxDecoration(
             color: day.heat == 0
                 ? null
-                : DuitfulColors.tint(c.primary, _heat[day.heat]),
+                : DuitfulColors.tint(wash, _heat[day.heat]),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: picked
@@ -468,14 +476,31 @@ class _DayCell extends StatelessWidget {
                 ),
               ),
               if (compact != null)
-                Text(
-                  compact,
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
-                  style: DuitfulType.figure(
-                    c,
-                    size: 10.5,
-                    color: strong ? c.ink2 : c.muted,
+                // "RM 218": a small RM so the figure reads as money.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'RM ',
+                          style: DuitfulType.label(
+                            c,
+                            size: 8.5,
+                            weight: FontWeight.w600,
+                            color: strong ? c.ink2 : c.muted,
+                          ),
+                        ),
+                        TextSpan(text: compact),
+                      ],
+                    ),
+                    key: Key('cal-amt-${day.date}'),
+                    maxLines: 1,
+                    style: DuitfulType.figure(
+                      c,
+                      size: 10.5,
+                      color: strong ? c.text : c.ink2,
+                    ),
                   ),
                 ),
             ],
