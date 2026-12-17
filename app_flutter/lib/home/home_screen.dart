@@ -15,7 +15,8 @@ import 'balance_hero.dart';
 import 'today_card.dart';
 import 'upcoming_card.dart';
 import '../i18n.dart';
-import '../shell/side_nav.dart' show NavMode, navModeOf;
+import '../shell/side_nav.dart' show NavMode, navModeOf, sideNavWidth;
+import '../widgets/bento.dart';
 import '../widgets/tab_bits.dart' show TabTitle;
 
 /// The glance Home: no forms, just where you stand. Balance, Today,
@@ -101,11 +102,7 @@ class HomeScreen extends StatelessWidget {
         onNoSpend: onNoSpend,
         kira: todayKira,
       ),
-      // Takes the row in two columns, like the web's .upcoming-card.
-      'upcoming' => GridSpan(
-        below: kGridThreeColW,
-        child: UpcomingCard(glance: glance),
-      ),
+      'upcoming' => UpcomingCard(glance: glance),
       'cats' => cats,
       _ => dashCard?.call(c),
     };
@@ -126,12 +123,19 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = [for (final c in layout) _card(c)];
+    // In columns the bank-alert card goes above the balance, so the
+    // balance stays one tile of the bento with the cards after it.
+    final w = MediaQuery.sizeOf(context).width;
+    final grid = pageColumns(w, w - sideNavWidth(navModeOf(context), w)) > 1;
     return PageColumn(
       children: [
         AppHeader(now: now, onMenu: onMenu, name: glance.name, badge: badge),
         if (greeting case final g?) GridSpan(child: g),
+        if (grid)
+          if (pending case final p?) GridSpan(child: p),
         if (cards.isNotEmpty) ?cards.first,
-        if (pending case final p?) GridSpan(child: p),
+        if (!grid)
+          if (pending case final p?) GridSpan(child: p),
         for (final w in cards.skip(1)) ?w,
         for (final n in notices) GridSpan(child: n),
         if (onEditHome != null)
@@ -207,7 +211,7 @@ double pageGutter(double screen) => screen < 1000 ? 12 : 24;
 
 /// One page: a phone column (capped at 640px, 0.75rem gutter, scrolling
 /// under the frosted bottom bar), or on a tablet or wider screen the cards
-/// in two or three columns, rows top-aligned like the web's card grid.
+/// as a bento box in two or three columns (see [BentoGroup]).
 /// Titles and [GridSpan] cards take the whole row.
 class PageColumn extends StatelessWidget {
   const PageColumn({super.key, required this.children});
@@ -246,24 +250,24 @@ class PageColumn extends StatelessWidget {
     );
   }
 
-  /// The cards in rows of [cols]; a spanning card closes the row.
+  /// The cards as bento groups of [cols] columns; a spanning card closes
+  /// one group and the next card starts another.
   List<Widget> _rows(int cols, double screen) {
     final out = <Widget>[];
-    var row = <Widget>[];
+    var tiles = <Widget>[];
     void flush() {
-      if (row.isEmpty) return;
+      if (tiles.isEmpty) return;
       out.add(
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < cols; i++) ...[
-              if (i > 0) const SizedBox(width: kGridGap),
-              Expanded(child: i < row.length ? row[i] : const SizedBox()),
-            ],
-          ],
+        BentoGroup(
+          columns: cols,
+          gap: kGridGap,
+          // The cards keep their own 12px bottom margin; this tops it up
+          // so rows and columns sit the same distance apart.
+          rowGap: kGridGap - 12,
+          children: tiles,
         ),
       );
-      row = [];
+      tiles = [];
     }
 
     for (final w in children) {
@@ -274,8 +278,7 @@ class PageColumn extends StatelessWidget {
         out.add(w);
         continue;
       }
-      row.add(w);
-      if (row.length == cols) flush();
+      tiles.add(w);
     }
     flush();
     return out;
