@@ -17,6 +17,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
 import 'bottom_bar.dart';
+import 'side_nav.dart';
 import '../i18n.dart';
 
 enum RadialAction { scan, outflow, income, kira }
@@ -63,6 +64,31 @@ List<Offset> radialPositions(int n, Offset bubble, Size screen) {
   );
   final ry = math.max(126.0, math.min(156.0, cy - 84));
   return [for (final p in radialArc(n, rx, ry)) Offset(cx + p.dx, cy - p.dy)];
+}
+
+/// The side layout of radialLayout (rail and sidebar): the items run down
+/// a column under the bubble, bulging out a little in the middle, a second
+/// column when the screen is too short. Dot centres.
+List<Offset> radialSidePositions(int n, Rect bubble, Size screen) {
+  const step = 64.0;
+  final cx = bubble.center.dx;
+  final top = bubble.center.dy + bubble.height / 2 + 44;
+  final perCol = math.max(
+    3,
+    math.min(n, ((screen.height - top - 24) / step).floor() + 1),
+  );
+  return [
+    for (var i = 0; i < n; i++)
+      () {
+        final col = i ~/ perCol;
+        final row = i % perCol;
+        final inCol = math.min(perCol, n - col * perCol);
+        final bulge = inCol > 1
+            ? math.sin(math.pi * row / (inCol - 1)) * 26
+            : 0.0;
+        return Offset(cx + 34 + col * 200 + bulge, top + row * step);
+      }(),
+  ];
 }
 
 /// Opens the radial over everything. Resolves with the item chosen, or
@@ -189,7 +215,11 @@ class _RadialMenuState extends State<RadialMenu>
     final still = MediaQuery.disableAnimationsOf(context);
     final screen = MediaQuery.sizeOf(context);
     final center = widget.bubble.center;
-    final spots = radialPositions(_items.length, center, screen);
+    // Beside a rail or sidebar the items run down from the bubble.
+    final side = navModeOf(context) != NavMode.bottom;
+    final spots = side
+        ? radialSidePositions(_items.length, widget.bubble, screen)
+        : radialPositions(_items.length, center, screen);
     final n = _items.length;
     final scrim = dark
         ? const Color(0xA8060504) // rgba(6, 5, 4, 0.66)
@@ -235,29 +265,31 @@ class _RadialMenuState extends State<RadialMenu>
     final q = widget.quota;
     if (q != null) {
       final topY = spots.map((p) => p.dy).reduce(math.min);
-      children.add(
-        Positioned(
-          top: math.max(12, topY - 80),
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Container(
-              key: const Key('radial-meter'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 4.8,
-              ),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: DuitfulRadii.pillAll,
-              ),
-              child: Text(
-                q.meterText,
-                style: DuitfulType.label(c, size: 12.48, color: c.muted),
-              ),
-            ),
-          ),
+      final meter = Container(
+        key: const Key('radial-meter'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.8),
+        decoration: BoxDecoration(
+          color: c.card,
+          borderRadius: DuitfulRadii.pillAll,
         ),
+        child: Text(
+          q.meterText,
+          style: DuitfulType.label(c, size: 12.48, color: c.muted),
+        ),
+      );
+      children.add(
+        side
+            ? Positioned(
+                top: math.max(12, widget.bubble.top),
+                left: center.dx + 44,
+                child: meter,
+              )
+            : Positioned(
+                top: math.max(12, topY - 80),
+                left: 0,
+                right: 0,
+                child: Center(child: meter),
+              ),
       );
     }
 
@@ -266,18 +298,18 @@ class _RadialMenuState extends State<RadialMenu>
       final w = itemWidth(it.label);
       final spot = spots[i];
       // Keep the whole item (dot and label) on screen.
-      final x = math.min(
-        screen.width - w / 2 - 6,
-        math.max(w / 2 + 6, spot.dx),
-      );
+      final x = side
+          ? spot.dx
+          : math.min(screen.width - w / 2 - 6, math.max(w / 2 + 6, spot.dx));
       final y = spot.dy;
-      final stagger = (i - (n - 1) / 2).abs();
+      final stagger = side ? i.toDouble() : (i - (n - 1) / 2).abs();
       children.add(
         Positioned(
-          left: x - w / 2,
+          left: side ? x - 28 : x - w / 2,
           top: y - 28,
-          width: w,
+          width: side ? null : w,
           child: _RadialItem(
+            side: side,
             anim: _anim,
             item: it,
             from: Offset(center.dx - x, center.dy - y),
@@ -461,7 +493,11 @@ class _RadialItem extends StatelessWidget {
     required this.labelStyle,
     required this.focusNode,
     required this.onTap,
+    this.side = false,
   });
+
+  /// Rail and sidebar: the dot with its name to the right.
+  final bool side;
 
   final AnimationController anim;
   final _Item item;
@@ -546,8 +582,11 @@ class _RadialItem extends StatelessWidget {
                   offset: from * (1 - travel),
                   child: Transform.scale(
                     scale: scale,
-                    alignment: Alignment.topCenter,
-                    child: Column(
+                    alignment: side
+                        ? Alignment.centerLeft
+                        : Alignment.topCenter,
+                    child: Flex(
+                      direction: side ? Axis.horizontal : Axis.vertical,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Transform(
@@ -570,14 +609,21 @@ class _RadialItem extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: DuitfulSpace.s4),
+                        side
+                            ? const SizedBox(width: 8.8)
+                            : const SizedBox(height: DuitfulSpace.s4),
                         Opacity(
                           opacity: label,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8.8,
-                              vertical: 2.24,
-                            ),
+                            padding: side
+                                ? const EdgeInsets.symmetric(
+                                    horizontal: 10.4,
+                                    vertical: 3.2,
+                                  )
+                                : const EdgeInsets.symmetric(
+                                    horizontal: 8.8,
+                                    vertical: 2.24,
+                                  ),
                             decoration: BoxDecoration(
                               color: c.card,
                               borderRadius: DuitfulRadii.pillAll,
@@ -593,8 +639,11 @@ class _RadialItem extends StatelessWidget {
                             child: Text(
                               item.label,
                               textAlign: TextAlign.center,
-                              maxLines: 2,
-                              style: labelStyle,
+                              maxLines: side ? 1 : 2,
+                              softWrap: !side,
+                              style: side
+                                  ? labelStyle.copyWith(fontSize: 12.8)
+                                  : labelStyle,
                             ),
                           ),
                         ),
