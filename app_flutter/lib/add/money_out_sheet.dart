@@ -236,6 +236,12 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
         ),
         const SizedBox(height: 8),
         _quickAmounts(c),
+        // A spend's category in one tap, without opening More details
+        // (which has the full box, with the same picks, once open).
+        if (_type == MoneyOutType.expense && !_more) ...[
+          const SizedBox(height: 10),
+          _quickCategories(c),
+        ],
         if (chips.isNotEmpty) ...[
           const SizedBox(height: 10),
           _recent(c, chips),
@@ -423,6 +429,76 @@ class _MoneyOutSheetState extends State<MoneyOutSheet> {
         ),
     ],
   );
+
+  /// How many ready-made categories the sheet shows before "More".
+  static const _quickShown = 6;
+
+  Widget _quickCategories(DuitfulColors c) {
+    final picks = categoryPicks(_st).take(_quickShown).toList();
+    final cur = _category.text.trim().toLowerCase();
+    Widget chip(Key key, String text, bool on, VoidCallback tap) => Semantics(
+      button: true,
+      selected: on,
+      label: text,
+      excludeSemantics: true,
+      child: Pressable(
+        key: key,
+        onTap: tap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: on
+                ? DuitfulColors.tint(c.brand, 0.14)
+                : DuitfulColors.tint(c.cardSoft, 0.6),
+            borderRadius: DuitfulRadii.pillAll,
+            border: Border.all(
+              color: on ? c.brand : DuitfulColors.tint(c.border, 0.6),
+              width: hairline,
+            ),
+          ),
+          child: Text(
+            text,
+            style: DuitfulType.label(
+              c,
+              size: 13.1,
+              weight: FontWeight.w500,
+              color: on ? c.brandInk : c.ink2,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FieldLabel(tr('Category')),
+        Wrap(
+          spacing: 6.4,
+          runSpacing: 6.4,
+          children: [
+            for (final (i, p) in picks.indexed)
+              chip(
+                Key('quick-cat-$i'),
+                p,
+                p.toLowerCase() == cur,
+                () => setState(() {
+                  Haptics.selection();
+                  final on = p.toLowerCase() == cur;
+                  _category.text = on ? '' : p;
+                }),
+              ),
+            chip(
+              const Key('quick-cat-more'),
+              tr('More'),
+              false,
+              () => setState(() => _more = true),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
   Widget _recent(DuitfulColors c, List<RecentChip> chips) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
