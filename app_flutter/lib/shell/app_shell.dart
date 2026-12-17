@@ -94,6 +94,7 @@ import '../data/reports.dart' show ReportsFilter;
 import 'bottom_bar.dart';
 import 'menu_sheet.dart';
 import 'radial.dart';
+import 'side_nav.dart';
 import '../voice/kira_answer.dart' show KiraAction;
 import '../voice/kira_hub_sheet.dart';
 import '../voice/voice_book.dart' show voiceSavedText, voiceUndoBooked;
@@ -1632,149 +1633,191 @@ class _AppShellState extends State<AppShell> {
     final glance = HomeGlance.fromState(widget.state, now);
     final greet = _greeting(now);
     final bubbleKira = widget.state.tier(now).paid;
-    return Scaffold(
-      extendBody: true,
-      body: IndexedStack(
-        index: _tab.index,
-        children:
-            [
-                  HomeScreen(
-                    glance: glance,
+    final pages = IndexedStack(
+      index: _tab.index,
+      children:
+          [
+                HomeScreen(
+                  glance: glance,
+                  now: now,
+                  onAllEntries: _openAllEntries,
+                  onMenu: _openMenu,
+                  greeting: greet,
+                  // One Kira on Home: the bubble's or the greeting's, else Today's.
+                  todayKira: !bubbleKira && greet == null && !glance.kiraOver,
+                  streak: computeStreak(widget.state.raw, streakIso(now)),
+                  onStreak: _openStreak,
+                  onNoSpend: _noSpendToday,
+                  layout: homeLayoutCards(widget.state.raw),
+                  cats: switch (topSpendingView(widget.state, now)) {
+                    final v? => HomeDashCard(
+                      key: const Key('home-cats'),
+                      view: v,
+                      linkLabel: homeCardLinkLabel('cats'),
+                      onOpen: _openReports,
+                    ),
+                    null => null,
+                  },
+                  dashCard: (card) => HomeDashCard(
+                    key: Key('home-dash-${homeCardKey(card)}'),
+                    view: homeCardView(widget.state, card, now),
+                    linkLabel: homeCardLinkLabel('${card['id']}'),
+                    onOpen: () => _openHomeCard('${card['id']}'),
+                  ),
+                  onEditHome: _editHome,
+                  onHoldCard: (_) => _editHome(),
+                  badge: AiBadge(
+                    st: widget.state.raw,
+                    onSettings: _openSettings,
+                  ),
+                  pending: PendingCard(
+                    state: widget.state,
                     now: now,
-                    onAllEntries: _openAllEntries,
-                    onMenu: _openMenu,
-                    greeting: greet,
-                    // One Kira on Home: the bubble's or the greeting's, else Today's.
-                    todayKira: !bubbleKira && greet == null && !glance.kiraOver,
-                    streak: computeStreak(widget.state.raw, streakIso(now)),
-                    onStreak: _openStreak,
-                    onNoSpend: _noSpendToday,
-                    layout: homeLayoutCards(widget.state.raw),
-                    cats: switch (topSpendingView(widget.state, now)) {
-                      final v? => HomeDashCard(
-                        key: const Key('home-cats'),
-                        view: v,
-                        linkLabel: homeCardLinkLabel('cats'),
-                        onOpen: _openReports,
-                      ),
-                      null => null,
-                    },
-                    dashCard: (card) => HomeDashCard(
-                      key: Key('home-dash-${homeCardKey(card)}'),
-                      view: homeCardView(widget.state, card, now),
-                      linkLabel: homeCardLinkLabel('${card['id']}'),
-                      onOpen: () => _openHomeCard('${card['id']}'),
-                    ),
-                    onEditHome: _editHome,
-                    onHoldCard: (_) => _editHome(),
-                    badge: AiBadge(
-                      st: widget.state.raw,
-                      onSettings: _openSettings,
-                    ),
-                    pending: PendingCard(
+                    onChanged: _changed,
+                    say: _say,
+                    sayHop: _sayHop,
+                    onMoneyOut: _onMoneyOut,
+                  ),
+                  notices: [
+                    if (usage case final u?)
+                      UsageNoticeCard(usage: u, say: _say),
+                    SetupFinishCard(
                       state: widget.state,
                       now: now,
                       onChanged: _changed,
                       say: _say,
-                      sayHop: _sayHop,
-                      onMoneyOut: _onMoneyOut,
                     ),
-                    notices: [
-                      if (usage case final u?)
-                        UsageNoticeCard(usage: u, say: _say),
-                      SetupFinishCard(
+                    RsHomeCard(
+                      state: widget.state,
+                      now: now,
+                      onChanged: _changed,
+                      say: _say,
+                    ),
+                    StmtNudgeCard(
+                      state: widget.state,
+                      now: now,
+                      onChanged: _changed,
+                      onImport: _importStatement,
+                    ),
+                    if (widget.vault?.reminders case final r?)
+                      ReminderAskCard(
                         state: widget.state,
                         now: now,
+                        reminders: r,
                         onChanged: _changed,
                         say: _say,
                       ),
-                      RsHomeCard(
-                        state: widget.state,
-                        now: now,
-                        onChanged: _changed,
-                        say: _say,
-                      ),
-                      StmtNudgeCard(
-                        state: widget.state,
-                        now: now,
-                        onChanged: _changed,
-                        onImport: _importStatement,
-                      ),
-                      if (widget.vault?.reminders case final r?)
-                        ReminderAskCard(
-                          state: widget.state,
-                          now: now,
-                          reminders: r,
-                          onChanged: _changed,
-                          say: _say,
-                        ),
-                      TaxHomeCard(
-                        state: widget.state,
-                        now: now,
-                        onChanged: _changed,
-                        onOpen: _openTax,
-                        region: _region,
+                    TaxHomeCard(
+                      state: widget.state,
+                      now: now,
+                      onChanged: _changed,
+                      onOpen: _openTax,
+                      region: _region,
+                      waiting:
+                          widget.vault?.reminders != null &&
+                          reminderAskDue(widget.state, now),
+                    ),
+                    if (widget.vault?.store case final store?)
+                      CaptureIntroCard(
+                        store: store,
+                        access: _captureAccess,
+                        loggedSpend: _loggedSpend,
                         waiting:
                             widget.vault?.reminders != null &&
                             reminderAskDue(widget.state, now),
                       ),
-                      if (widget.vault?.store case final store?)
-                        CaptureIntroCard(
-                          store: store,
-                          access: _captureAccess,
-                          loggedSpend: _loggedSpend,
-                          waiting:
-                              widget.vault?.reminders != null &&
-                              reminderAskDue(widget.state, now),
-                        ),
-                      AiIntroCard(
-                        st: widget.state.raw,
-                        today: dayIso(now),
-                        save: _changed,
-                      ),
-                    ],
-                  ),
-                  MonthlyScreen(
-                    state: widget.state,
-                    now: now,
-                    month: _month,
-                    onMonth: (m) => setState(() => _month = m),
-                    onChanged: _changed,
-                    say: _say,
-                  ),
-                  DebtsScreen(
-                    state: widget.state,
-                    now: now,
-                    onChanged: _changed,
-                    say: _say,
-                    onPaid: _onMoneyOut,
-                  ),
-                  SavingsScreen(
-                    key: _savingsKey,
-                    state: widget.state,
-                    now: now,
-                    onChanged: _changed,
-                    say: _say,
-                    onSaved: _onMoneyOut,
-                  ),
-                  // Tabs out of sight keep their state but never animate.
-                ].indexed
-                .map(
-                  (e) => TickerMode(enabled: e.$1 == _tab.index, child: e.$2),
-                )
-                .toList(),
-      ),
-      bottomNavigationBar: DuitfulBottomBar(
-        current: _tab,
-        onTab: (t) => setState(() => _tab = t),
-        onBubble: _openRadial,
-        onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
-        hint: _barHint(),
-        bubbleKey: _bubbleKey,
-        bubbleKira: widget.state.tier(now).paid,
-        bubbleLabel: widget.state.tier(now).paid
-            ? tr('Kira: add or ask')
-            : tr('Add'),
+                    AiIntroCard(
+                      st: widget.state.raw,
+                      today: dayIso(now),
+                      save: _changed,
+                    ),
+                  ],
+                ),
+                MonthlyScreen(
+                  state: widget.state,
+                  now: now,
+                  month: _month,
+                  onMonth: (m) => setState(() => _month = m),
+                  onChanged: _changed,
+                  say: _say,
+                ),
+                DebtsScreen(
+                  state: widget.state,
+                  now: now,
+                  onChanged: _changed,
+                  say: _say,
+                  onPaid: _onMoneyOut,
+                ),
+                SavingsScreen(
+                  key: _savingsKey,
+                  state: widget.state,
+                  now: now,
+                  onChanged: _changed,
+                  say: _say,
+                  onSaved: _onMoneyOut,
+                ),
+                // Tabs out of sight keep their state but never animate.
+              ].indexed
+              .map((e) => TickerMode(enabled: e.$1 == _tab.index, child: e.$2))
+              .toList(),
+    );
+    final paid = widget.state.tier(now).paid;
+    final bubbleLabel = paid ? tr('Kira: add or ask') : tr('Add');
+    // The web app's rule (FoldLab.navFor): a bottom bar on a tall phone, a
+    // side rail on mid-width or short screens (a tablet upright, an unfolded
+    // Fold, the iPhone Duo's outer screen, a phone on its side), a sidebar
+    // from 1000px.
+    final mode = navModeOf(context);
+    if (mode == NavMode.bottom) {
+      return Scaffold(
+        extendBody: true,
+        body: pages,
+        bottomNavigationBar: DuitfulBottomBar(
+          current: _tab,
+          onTab: (t) => setState(() => _tab = t),
+          onBubble: _openRadial,
+          onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
+          hint: _barHint(),
+          bubbleKey: _bubbleKey,
+          bubbleKira: paid,
+          bubbleLabel: bubbleLabel,
+        ),
+      );
+    }
+    final navW =
+        sideNavWidth(mode, MediaQuery.sizeOf(context).width) +
+        MediaQuery.paddingOf(context).left;
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned(
+            left: navW,
+            top: 0,
+            right: 0,
+            bottom: 0,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: true,
+              child: pages,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: DuitfulSideNav(
+              mode: mode,
+              current: _tab,
+              onTab: (t) => setState(() => _tab = t),
+              onBubble: _openRadial,
+              onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
+              hint: _barHint(),
+              bubbleKey: _bubbleKey,
+              bubbleKira: paid,
+              bubbleLabel: bubbleLabel,
+            ),
+          ),
+        ],
       ),
     );
   }

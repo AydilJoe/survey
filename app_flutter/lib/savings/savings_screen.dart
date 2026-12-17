@@ -18,7 +18,7 @@ import '../data/goals.dart';
 import '../data/money_out.dart' show MoneyOutType;
 import '../data/state.dart';
 import '../data/tier.dart' show isPro;
-import '../home/home_screen.dart' show PageColumn;
+import '../home/home_screen.dart' show GridSpan, PageColumn;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -154,51 +154,53 @@ class SavingsScreenState extends State<SavingsScreen> {
           say: widget.say,
         ),
         const SizedBox(height: 12),
-        LedgerCard(
-          key: const Key('goals-card'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        tr('Goals'),
-                        style: DuitfulType.title(c).copyWith(fontSize: 17),
+        GridSpan(
+          child: LedgerCard(
+            key: const Key('goals-card'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          tr('Goals'),
+                          style: DuitfulType.title(c).copyWith(fontSize: 17),
+                        ),
                       ),
                     ),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: tr('Add a savings goal'),
-                    excludeSemantics: true,
-                    child: AddButton(
-                      key: const Key('add-goal'),
-                      onPressed: addGoal,
+                    Semantics(
+                      button: true,
+                      label: tr('Add a savings goal'),
+                      excludeSemantics: true,
+                      child: AddButton(
+                        key: const Key('add-goal'),
+                        onPressed: addGoal,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              if (free != null && cards.isNotEmpty)
-                Text(
-                  free,
-                  key: const Key('goal-free-count'),
-                  style: DuitfulType.label(c, size: 12.5),
+                  ],
                 ),
-              const SizedBox(height: 4),
-              if (cards.isEmpty)
-                _Empty(onAdd: addGoal)
-              else
-                for (final g in cards)
-                  _GoalTile(
-                    goal: g,
-                    onAdd: () => _addMoney(g.id),
-                    onEdit: () => _edit(g.id),
-                    onDelete: () => _delete(g.id),
+                if (free != null && cards.isNotEmpty)
+                  Text(
+                    free,
+                    key: const Key('goal-free-count'),
+                    style: DuitfulType.label(c, size: 12.5),
                   ),
-            ],
+                const SizedBox(height: 4),
+                if (cards.isEmpty)
+                  _Empty(onAdd: addGoal)
+                else
+                  for (final g in cards)
+                    _GoalTile(
+                      goal: g,
+                      onAdd: () => _addMoney(g.id),
+                      onEdit: () => _edit(g.id),
+                      onDelete: () => _delete(g.id),
+                    ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),

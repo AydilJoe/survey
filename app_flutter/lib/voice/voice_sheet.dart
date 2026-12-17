@@ -24,6 +24,7 @@ import '../pro/ai_plus_sheet.dart' show aiHub;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../shell/bottom_bar.dart' show Pressable;
+import '../shell/side_nav.dart' show NavMode, navModeOf;
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import 'kira_answer.dart';
@@ -316,6 +317,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
         voiceHoldLayout(
           h.bubble.shift(-(box?.localToGlobal(Offset.zero) ?? Offset.zero)),
           size,
+          side: navModeOf(context) != NavMode.bottom,
         ),
         armed: voiceHoldArmed(_items),
       );
@@ -1073,6 +1075,7 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
                   armed: armed,
                   level: _level,
                   hint: widget.slideHint,
+                  side: navModeOf(context) != NavMode.bottom,
                 ),
               ),
           ],
@@ -1084,6 +1087,9 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
   /// --voice-hold-zone: keep the rows above the targets (and the hint).
   double _holdZone(MediaQueryData mq) {
     final h = widget.hold!;
+    // Beside a rail or sidebar the targets sit next to the bubble, clear
+    // of the rows, so nothing needs lifting.
+    if (navModeOf(context) != NavMode.bottom) return 0;
     final pts = voiceHoldLayout(h.bubble, mq.size);
     final top = math.min(pts.cancel.dy, pts.save.dy) - 32;
     final hint = widget.slideHint ? 40 : 0;
