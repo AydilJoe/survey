@@ -42,6 +42,7 @@ import '../widgets/sub_page.dart';
 import 'passcode_sheet.dart';
 import '../i18n.dart';
 import '../statement/statement_sheet.dart' show openStatementImport;
+import '../usage/usage.dart' show usage, UsageChoice;
 
 /// Hands a finished export to the phone (the share sheet: Files, Drive,
 /// mail …). Tests put their own in its place.
@@ -586,6 +587,31 @@ class _SettingsPageState extends State<SettingsPage> {
                       onChanged: (on) => _v.setHaptics(on),
                     ),
                   ),
+                  if (usage case final u?)
+                    ListenableBuilder(
+                      listenable: u,
+                      builder: (context, _) => Material(
+                        type: MaterialType.transparency,
+                        child: SwitchListTile(
+                          key: const Key('pref-usage'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            tr('Share usage counts'),
+                            style: DuitfulType.body(c, size: 15),
+                          ),
+                          subtitle: Text(
+                            tr(
+                              'Which screens and steps you use. Never amounts or what you type.',
+                            ),
+                            style: DuitfulType.label(c),
+                          ),
+                          value: u.choice == UsageChoice.on,
+                          onChanged: (on) => u.setChoice(
+                            on ? UsageChoice.on : UsageChoice.off,
+                          ),
+                        ),
+                      ),
+                    ),
                   Material(
                     type: MaterialType.transparency,
                     child: SwitchListTile(

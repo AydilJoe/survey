@@ -16,6 +16,7 @@ import '../widgets/ledger_card.dart';
 import 'license.dart';
 import 'pro.dart';
 import 'pro_store.dart';
+import '../usage/usage.dart' show track, usageSnake;
 
 /// The app's Pro, set in main; null in tests that don't need it.
 ProController? proHub;
@@ -34,6 +35,7 @@ Future<void> openPaywall(
 }) async {
   final p = pro ?? proHub;
   if (p == null) return;
+  track('paywall_open', {'feature': usageSnake(feature.name)});
   if (p.storePrices.isEmpty) p.loadPrices();
   await showDuitfulSheet<void>(
     context,
@@ -76,11 +78,17 @@ class _PaywallSheetState extends State<PaywallSheet> {
       _status = null;
     });
     final wait = KiraWait.show(context);
+    track('purchase_start', {'product': 'pro'});
     final BuyResult r;
     try {
       r = await _p.buy(promo: _promo);
     } finally {
       wait.close();
+    }
+    if (r.ok) {
+      track('purchase_done', {'product': 'pro'});
+    } else if (!r.cancelled) {
+      track('purchase_fail', {'product': 'pro'});
     }
     if (!mounted) return;
     setState(() => _busy = false);
@@ -112,6 +120,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
   void _trial() {
     final v = _p.vault;
     if (!startTrial(v.state.raw, DateTime.now())) return;
+    track('trial_start', {'product': 'pro'});
     v.save();
     Navigator.of(context).pop();
     _say(

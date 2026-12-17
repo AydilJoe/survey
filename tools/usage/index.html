@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Duitful — App usage</title>
+<style>
+  :root { --bg:#efe6d6; --ink:#2a2420; --muted:#6b5e52; --primary:#c8704b; --card:#fffaf2; --line:rgba(42,36,32,0.08); --gain:#5c986e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); padding:1.2rem; }
+  .wrap { max-width:960px; margin:0 auto; }
+  h1 { font:500 1.6rem/1.2 "Fraunces","Georgia",serif; margin:0.4rem 0 0.2rem; }
+  h2 { margin:0 0 0.6rem; font:500 1rem/1.25 "Fraunces",serif; }
+  .hint { color:var(--muted); font-size:0.92rem; margin:0 0 0.8rem; }
+  .card { background:var(--card); border:0.5px solid var(--line); border-radius:16px; padding:1rem 1.1rem; margin:1rem 0; }
+  .row { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:end; }
+  label span { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.2rem; }
+  input, select { font:14px/1.45 inherit; border:0.5px solid var(--line); border-radius:10px; padding:0.55rem 0.7rem; background:#fbf5ea; color:var(--ink); }
+  button { font:500 0.95rem/1 inherit; padding:0.7rem 1.1rem; border-radius:12px; border:0.5px solid var(--primary); background:var(--primary); color:#fffaf2; cursor:pointer; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:0.6rem; }
+  .tile { background:var(--card); border:0.5px solid var(--line); border-radius:12px; padding:0.6rem 0.8rem; }
+  .tile .lbl { font:500 0.7rem/1 ui-monospace, monospace; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); }
+  .tile .val { font:500 1.4rem/1.2 "Fraunces",serif; margin-top:0.2rem; }
+  table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  th, td { padding:0.45rem 0.5rem; text-align:left; border-bottom:0.5px solid var(--line); }
+  th { font:500 0.7rem/1 ui-monospace, monospace; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); }
+  td.n { font-variant-numeric:tabular-nums; text-align:right; }
+  .bar { height:8px; background:var(--primary); border-radius:4px; opacity:0.75; }
+  .err { color:#8a3f1c; font-size:0.88rem; }
+  .scroll-x { overflow-x:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>App usage</h1>
+  <p class="hint">Counts from the Android and iOS apps, only from people who left counting on. No amounts, names or typed text are ever sent. Days are Malaysia time.</p>
+
+  <div class="card">
+    <div class="row">
+      <label style="flex:1;min-width:220px"><span>Admin key</span><input id="key" type="password" autocomplete="off" style="width:100%"></label>
+      <label><span>Days</span><select id="days"><option>7</option><option selected>30</option><option>60</option><option>120</option></select></label>
+      <button id="load">Load</button>
+    </div>
+    <p id="err" class="err" hidden></p>
+  </div>
+
+  <div id="out" hidden>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="card">
+      <h2>Setup funnel</h2>
+      <p class="hint">Installs that ever reached each step, in order. The drop between two rows is where people leave.</p>
+      <div class="scroll-x"><table id="funnel"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Stopped coming back</h2>
+      <p class="hint" id="gone-hint"></p>
+      <div class="scroll-x"><table id="gone"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Do new installs come back?</h2>
+      <div class="scroll-x"><table id="cohorts"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Per day</h2>
+      <div class="scroll-x"><table id="days-table"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_KEY_STORAGE = "duitful.admin-key";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+$("key").value = sessionStorage.getItem(ADMIN_KEY_STORAGE) || "";
+$("key").addEventListener("input", () => { const v = $("key").value.trim(); if (v) sessionStorage.setItem(ADMIN_KEY_STORAGE, v); });
+
+const LABELS = {
+  "first_open": "Opened for the first time",
+  "start_choice|choice=start": "Tapped Get started",
+  "start_choice|choice=restore_cloud": "Restored from Drive or iCloud",
+  "start_choice|choice=restore_csv": "Restored from a CSV",
+  "setup_done": "Finished setup",
+  "day_active": "Came back on any day",
+  "debt_added": "Added a debt",
+  "entry_logged": "Logged an entry",
+  "paywall_open": "Saw a Pro or AI+ offer",
+  "trial_start": "Started a trial",
+  "purchase_start": "Tapped buy",
+  "purchase_done": "Bought",
+};
+const label = (k) => LABELS[k] || k.replace(/^setup_step_view\|step=/, "Setup: saw ").replace(/^setup_step_done\|step=/, "Setup: finished ");
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
+
+$("load").addEventListener("click", load);
+async function load() {
+  $("err").hidden = true;
+  const key = $("key").value.trim();
+  try {
+    const r = await fetch(`/api/admin/ops/?op=usage-stats&days=${encodeURIComponent($("days").value)}`, { headers: { "x-admin-key": key } });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.status);
+    render(data);
+  } catch (e) {
+    $("err").textContent = "Could not load: " + e.message;
+    $("err").hidden = false;
+  }
+}
+
+function render(d) {
+  $("out").hidden = false;
+  const last7 = d.days.slice(-7);
+  const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
+  const sum = (f) => d.days.reduce((a, x) => a + (x.counts[f] || 0), 0);
+  $("tiles").innerHTML = [
+    ["Active today", d.days[d.days.length - 1].active],
+    ["Avg active, last 7 days", avg(last7.map((x) => x.active))],
+    ["New installs", d.days.reduce((a, x) => a + x.new, 0)],
+    ["Stopped coming back", d.gone.total],
+    ["Offers seen", sum("paywall_open")],
+    ["Bought", sum("purchase_done")],
+  ].map(([l, v]) => `<div class="tile"><div class="lbl">${esc(l)}</div><div class="val">${esc(v)}</div></div>`).join("");
+
+  const top = Math.max(1, ...d.funnel.map((f) => f.installs));
+  const first = d.funnel[0].installs;
+  $("funnel").innerHTML = "<tr><th>Step</th><th>Installs</th><th>Of first open</th><th></th></tr>" +
+    d.funnel.map((f) => `<tr><td>${esc(label(f.key))}</td><td class="n">${f.installs}</td><td class="n">${pct(f.installs, first)}</td>` +
+      `<td style="width:30%"><div class="bar" style="width:${(f.installs / top) * 100}%"></div></td></tr>`).join("");
+
+  $("gone-hint").textContent = `Not seen for ${d.goneAfterDays} days or more, out of ${d.gone.installs} installs counted, by the last setup step they finished.`;
+  const g = Object.entries(d.gone.byLastStep).sort((a, b) => b[1] - a[1]);
+  $("gone").innerHTML = "<tr><th>Last step finished</th><th>Installs</th></tr>" +
+    (g.length ? g.map(([s, n]) => `<tr><td>${esc(s === "before_setup" ? "None (left before setup)" : s)}</td><td class="n">${n}</td></tr>`).join("")
+      : `<tr><td colspan="2">Nobody yet.</td></tr>`);
+
+  $("cohorts").innerHTML = "<tr><th>First opened</th><th>New</th><th>Back next day</th><th>Back after 7 days</th></tr>" +
+    d.cohorts.slice().reverse().map((c) => `<tr><td>${esc(c.day)}</td><td class="n">${c.new}</td>` +
+      `<td class="n">${c.day1 == null ? "–" : `${c.day1} (${pct(c.day1, c.new)})`}</td>` +
+      `<td class="n">${c.day7 == null ? "–" : `${c.day7} (${pct(c.day7, c.new)})`}</td></tr>`).join("");
+
+  const cols = [["active", "Active"], ["new", "New"], ["entry_logged", "Entries"], ["debt_added", "Debts"], ["kira_ask", "Kira"],
+    ["scan_done", "Scans"], ["paywall_open", "Offers"], ["trial_start", "Trials"], ["purchase_done", "Bought"], ["platform=android", "Android"], ["platform=ios", "iOS"]];
+  $("days-table").innerHTML = "<tr><th>Day</th>" + cols.map(([, l]) => `<th>${l}</th>`).join("") + "</tr>" +
+    d.days.slice().reverse().map((x) => `<tr><td>${esc(x.day)}</td>` + cols.map(([k]) =>
+      `<td class="n">${k === "active" || k === "new" ? x[k] : (x.counts[k] || 0)}</td>`).join("") + "</tr>").join("");
+}
+</script>
+</body>
+</html>

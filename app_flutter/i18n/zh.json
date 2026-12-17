@@ -297,5 +297,13 @@
   "{name} is due in {n} days. Kira's keeping an eye on it.": "{name} 还有 {n} 天到期。Kira 帮你盯着。",
   "{name} is due today. Kira's keeping an eye on it.": "{name} 今天到期。Kira 帮你盯着。",
   "{name} is due tomorrow. Kira's keeping an eye on it.": "{name} 明天到期。Kira 帮你盯着。",
-  "{n} of {total} earned": "已获得 {n} / {total}"
+  "{n} of {total} earned": "已获得 {n} / {total}",
+  "Help make Duitful better": "帮助改进 Duitful",
+  "Duitful can count which screens and steps you use, like opening Debts or finishing setup, so we can see where it is hard to use. Never amounts, names or anything you type.": "Duitful 可以统计你使用了哪些页面和步骤，例如打开“债务”或完成设置，让我们了解哪里不好用。绝不包括金额、名字或你输入的任何内容。",
+  "Nothing is sent until you choose. You can change it any time in Settings.": "在你选择之前不会发送任何内容。你可以随时在设置中更改。",
+  "Keep on": "保持开启",
+  "Thanks. Usage counts are on.": "谢谢。使用统计已开启。",
+  "Usage counts are off. Nothing is sent.": "使用统计已关闭，不会发送任何内容。",
+  "Share usage counts": "分享使用统计",
+  "Which screens and steps you use. Never amounts or what you type.": "你使用了哪些页面和步骤。绝不包括金额或你输入的内容。"
 }

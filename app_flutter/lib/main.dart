@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'backup/cloud_backup.dart';
@@ -28,6 +29,7 @@ import 'lock/vault_gate.dart';
 import 'reminders/reminder_sync.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
+import 'usage/usage.dart' show Usage, usage;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,10 +86,27 @@ Future<void> main() async {
       ios: ios,
       account: pro.account,
     );
+    // Usage counts: queued here, sent only after "Keep on" (usage/usage.dart).
+    final counts = usage = Usage(
+      store: store,
+      platform: ios ? 'ios' : 'android',
+      version: '',
+    );
+    unawaited(_usageVersion(counts));
+    unawaited(counts.start());
   }
   SplitLinks.instance.start();
   unawaited(vault.boot().then((_) => moveReceipts(mover)));
   runApp(DuitfulApp(vault: vault));
+}
+
+/// The app version for the usage counts, once the platform answers.
+Future<void> _usageVersion(Usage counts) async {
+  try {
+    counts.version = (await PackageInfo.fromPlatform()).version;
+  } catch (_) {
+    // Sent as "unknown".
+  }
 }
 
 /// The receipt photos come after the vault, while the lock screen shows.

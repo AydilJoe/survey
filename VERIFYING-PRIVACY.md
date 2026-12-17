@@ -147,6 +147,14 @@ nothing when running in a browser tab, nothing at all inside the Android and
 iOS builds, exactly once per launch, and it carries no page path, no tap, and
 no figure from your data.
 
+The Android and iPhone apps (2.0) have their own usage counts, sent only after
+you tap *Keep on*. Read the phone side in `app_flutter/lib/usage/usage.dart`
+and the fixed list of event names the server accepts in
+`api/_lib/usage/events.js`: every value is one of a few words, so there is no
+field that could carry an amount, a name or anything you typed. The server
+drops anything not on that list (`api/_lib/admin/usage-ingest.js`). Details in
+[section 4.10 of the privacy policy](https://duitful.app/privacy/#usage-counts).
+
 Opt out for a browser entirely by visiting any Duitful page once with
 `?noanalytics=1` on the end of the URL.
 

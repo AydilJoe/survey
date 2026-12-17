@@ -18,6 +18,7 @@ import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../i18n.dart';
+import '../usage/usage.dart' show track;
 
 enum _Phase { checking, offer, dates, blocked, closed }
 
@@ -86,6 +87,11 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
   Future<void> _yes() async {
     setState(() => _busy = true);
     final ok = await widget.reminders.sync(widget.state, ask: true);
+    track('permission', {
+      'kind': 'reminders',
+      'result': ok ? 'on' : 'blocked',
+      'where': 'home_card',
+    });
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
@@ -110,6 +116,11 @@ class _ReminderAskCardState extends State<ReminderAskCard> {
   }
 
   void _no() {
+    track('permission', {
+      'kind': 'reminders',
+      'result': 'later',
+      'where': 'home_card',
+    });
     _finish();
     widget.say(
       tr('No reminders. You can turn them on in Settings → Reminders.'),

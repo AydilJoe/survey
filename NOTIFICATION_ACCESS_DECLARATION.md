@@ -81,8 +81,9 @@ All processing is on-device. The flow is:
 
 ## Question: Is notification data shared with third parties?
 
-**Answer:** No. The app has no analytics SDK, no third-party telemetry,
-and no server-side transaction storage. Notification text is parsed
+**Answer:** No. The app has no third-party analytics SDK or telemetry,
+and no server-side transaction storage. Its own optional usage counts carry
+only event names such as "opened Debts", never notification content. Notification text is parsed
 on-device, presented to the user for review, stored on-device in
 encrypted form, and never leaves the device.
 
