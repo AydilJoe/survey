@@ -12,12 +12,18 @@
 
 ## Duitful 2.0 (iPhone and Android apps)
 
-- A new look (default theme Kuih lapis) and a faster app.
-- One bubble on every screen for Scan, Money out, Income and Kira.
+- Duitful 1 was the web app inside the store apps; Duitful 2.0 is rebuilt
+  as a native iPhone and Android app (Flutter), so it is faster. Same app,
+  same store listings.
 - Kira, a debt pet whose ring fills as you clear debt, from "Just starting"
   to "Debt-free legend".
+- One bubble on every screen for Scan, Money out, Income and Kira.
 - A Home you can rearrange, with your balance, today and what's coming up.
-- Five themes: Kuih lapis, Ais kacang, Riso, Teh ais and Kopi ais.
+- Five themes: Teh ais and Kopi ais (the Duitful 1 look), plus Kuih lapis,
+  Ais kacang and Riso.
+- Kira AI+ (the in-app name for Duitful AI+, optional subscription,
+  described below): ask Kira about your own money in a short chat that is
+  forgotten when closed.
 - Existing app users update as usual; their data comes over by itself,
   still locked with their passcode. Free and Pro limits and prices are
   unchanged.
