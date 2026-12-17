@@ -109,12 +109,17 @@ void main() {
     await tester.tap(find.byKey(const Key('voice-drop-1')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('voice-item-2')), findsNothing);
-    final kind = find.byKey(const Key('voice-kind-1'));
-    final on = tester.widget<FilterChip>(kind).selected;
-    if (!on) {
-      await tester.tap(kind);
-      await tester.pumpAndSettle();
-    }
+    // One switch, both sides shown; the row starts on its own type, Spend.
+    Set<bool> sel(int i) => tester
+        .widget<SegmentedButton<bool>>(find.byKey(Key('voice-kind-$i')))
+        .selected;
+    expect(sel(0), {false});
+    expect(sel(1), {false});
+    expect(find.byKey(const Key('voice-kind-1-out')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('voice-kind-1-in')));
+    await tester.pumpAndSettle();
+    expect(sel(1), {true});
+    expect(sel(0), {false});
     await tester.tap(find.byKey(const Key('voice-save')));
     await tester.pumpAndSettle();
     expect(daily(st).length, before + 1);

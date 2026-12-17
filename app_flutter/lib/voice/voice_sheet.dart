@@ -1785,15 +1785,36 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
                               ),
                             ),
                           ),
+                        // One switch with both sides shown and the current
+                        // one filled, so a spend never reads as money in.
                         if (people.isEmpty)
-                          FilterChip(
+                          SegmentedButton<bool>(
                             key: Key('voice-kind-$i'),
-                            label: Text(tr('Money in')),
-                            selected: income,
-                            onSelected: (on) => setState(
+                            segments: [
+                              ButtonSegment(
+                                value: false,
+                                label: Text(
+                                  tr('Spend'),
+                                  key: Key('voice-kind-$i-out'),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: Text(
+                                  tr('Money in'),
+                                  key: Key('voice-kind-$i-in'),
+                                ),
+                              ),
+                            ],
+                            selected: {income},
+                            showSelectedIcon: false,
+                            style: const ButtonStyle(
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onSelectionChanged: (s) => setState(
                               () => voiceSetKind(
                                 it,
-                                on ? 'income' : 'expense',
+                                s.first ? 'income' : 'expense',
                                 learner: _learner,
                               ),
                             ),
