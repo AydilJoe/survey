@@ -18,6 +18,7 @@ import 'ai_cloud.dart';
 import 'ai_cloud_ui.dart';
 import 'ai_plus.dart';
 import 'paywall_sheet.dart' show noPurchaseText;
+import '../usage/usage.dart' show track;
 
 /// The app's AI+, set in main; null in tests that don't need it.
 AiPlusController? aiHub;
@@ -32,6 +33,7 @@ void _say(BuildContext context, String text) {
 Future<void> openAiPaywall(BuildContext context, {AiPlusController? ai}) async {
   final a = ai ?? aiHub;
   if (a == null) return;
+  track('paywall_open', {'feature': 'ai_plus'});
   if (a.offers.isEmpty) a.loadOffers();
   await showDuitfulSheet<void>(context, (_) => AiPlusSheet(ai: a));
 }
@@ -55,11 +57,17 @@ class _AiPlusSheetState extends State<AiPlusSheet> {
       _error = null;
     });
     final wait = KiraWait.show(context);
+    track('purchase_start', {'product': 'aiplus'});
     final BuyResult r;
     try {
       r = await _a.buy(plan);
     } finally {
       wait.close();
+    }
+    if (r.ok) {
+      track('purchase_done', {'product': 'aiplus'});
+    } else if (!r.cancelled) {
+      track('purchase_fail', {'product': 'aiplus'});
     }
     if (!mounted) return;
     setState(() => _busy = false);

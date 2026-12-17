@@ -21,6 +21,7 @@ import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
 import 'restore.dart';
 import '../i18n.dart';
+import '../usage/usage.dart' show track;
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key, required this.vault});
@@ -317,7 +318,10 @@ class _LockScreenState extends State<LockScreen> {
                       look: _choosing ? ButtonLook.primary : ButtonLook.ghost,
                       big: _choosing,
                       busy: _skipBusy,
-                      onPressed: _startOpen,
+                      onPressed: () {
+                        track('start_choice', {'choice': 'start'});
+                        _startOpen();
+                      },
                     ),
                     if (_choosing) ...[
                       const SizedBox(height: 8),
@@ -327,6 +331,7 @@ class _LockScreenState extends State<LockScreen> {
                         look: ButtonLook.ghost,
                         big: true,
                         onPressed: () {
+                          track('start_choice', {'choice': 'passcode'});
                           v.chooseSetPasscode();
                           _passFocus.requestFocus();
                         },
@@ -344,7 +349,10 @@ class _LockScreenState extends State<LockScreen> {
                         look: ButtonLook.ghost,
                         icon: const Icon(Icons.cloud_download_outlined),
                         busy: _cloudBusy,
-                        onPressed: _restoreCloud,
+                        onPressed: () {
+                          track('start_choice', {'choice': 'restore_cloud'});
+                          _restoreCloud();
+                        },
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -354,7 +362,10 @@ class _LockScreenState extends State<LockScreen> {
                       look: ButtonLook.ghost,
                       icon: const Icon(Icons.description_outlined),
                       busy: _restoreBusy,
-                      onPressed: _restoreCsv,
+                      onPressed: () {
+                        track('start_choice', {'choice': 'restore_csv'});
+                        _restoreCsv();
+                      },
                     ),
                   ],
                   if ((v.error ?? _pickError) != null) ...[

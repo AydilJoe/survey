@@ -305,8 +305,19 @@ Functionality** only; **not linked** to the user's identity (there is no
 account, and the id is random); **not used for tracking**. The signed
 transaction itself is the same Purchase History item above.
 
-Everything else is "No": there is no account, no analytics SDK in the native
-app, and iCloud / Drive backups go to the user's own account already
+**Usage counts (2.0 Flutter app, branch claude/usage-counts): declare two more
+before it ships.** Only after the person taps *Keep on* on the Home notice (or
+turns on Settings → Share usage counts), the app sends event names from a fixed
+list (`api/_lib/usage/events.js`) with the day, the platform, the app version
+and a random install ID made on the phone (`duitful.usage.id`, kept outside
+the vault, not the purchase id) to `/api/admin/ops/?op=usage-ingest`. Declare
+**Usage Data → Product Interaction** and **Identifiers → Device ID** (Apple
+lists a random app-made install ID here), each: used for **Analytics**; **not
+linked** to the user's identity; **not used for tracking**. No IP is stored;
+everything expires after 120 days.
+
+Everything else is "No": there is no account, no third-party analytics SDK in
+the native app, and iCloud / Drive backups go to the user's own account already
 encrypted, which Apple does not count as collection by the developer.
 
 **Talk to Kira (1.80.0 / 1.88.0) adds nothing to the label.** The mic uses Apple's

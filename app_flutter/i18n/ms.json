@@ -297,5 +297,13 @@
   "{name} is due in {n} days. Kira's keeping an eye on it.": "{name} perlu dibayar dalam {n} hari. Kira sedang perhatikan.",
   "{name} is due today. Kira's keeping an eye on it.": "{name} perlu dibayar hari ini. Kira sedang perhatikan.",
   "{name} is due tomorrow. Kira's keeping an eye on it.": "{name} perlu dibayar esok. Kira sedang perhatikan.",
-  "{n} of {total} earned": "{n} daripada {total} dicapai"
+  "{n} of {total} earned": "{n} daripada {total} dicapai",
+  "Help make Duitful better": "Bantu jadikan Duitful lebih baik",
+  "Duitful can count which screens and steps you use, like opening Debts or finishing setup, so we can see where it is hard to use. Never amounts, names or anything you type.": "Duitful boleh mengira skrin dan langkah yang anda guna, seperti membuka Hutang atau menamatkan persediaan, supaya kami nampak bahagian yang sukar digunakan. Tidak sekali-kali jumlah wang, nama atau apa-apa yang anda taip.",
+  "Nothing is sent until you choose. You can change it any time in Settings.": "Tiada apa dihantar sehingga anda memilih. Anda boleh mengubahnya bila-bila masa di Tetapan.",
+  "Keep on": "Kekalkan",
+  "Thanks. Usage counts are on.": "Terima kasih. Kiraan penggunaan dihidupkan.",
+  "Usage counts are off. Nothing is sent.": "Kiraan penggunaan dimatikan. Tiada apa dihantar.",
+  "Share usage counts": "Kongsi kiraan penggunaan",
+  "Which screens and steps you use. Never amounts or what you type.": "Skrin dan langkah yang anda guna. Tidak sekali-kali jumlah wang atau apa yang anda taip."
 }

@@ -20,6 +20,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
+import '../usage/usage.dart' show track, trackDaily;
 import 'setup_core.dart';
 
 /// What the setup needs from the app around it.
@@ -173,6 +174,7 @@ class _SetupScreenState extends State<SetupScreen> {
   void _show(String page, {bool save = true}) {
     _page = page;
     _error = null;
+    trackDaily('setup_step_view', {'step': page});
     if (_hydrated.add(page)) _hydrate(page);
     if (_o['step'] != page) {
       _o['step'] = page;
@@ -366,6 +368,7 @@ class _SetupScreenState extends State<SetupScreen> {
         setupConfirmKira(st, free: h.free());
       case 'plan':
         setupFinish(st);
+        _countDone(none);
         h.save();
         Haptics.light();
         h.onDone();
@@ -375,8 +378,18 @@ class _SetupScreenState extends State<SetupScreen> {
       setState(() => _error = err);
       return;
     }
+    _countDone(none);
     h.save();
     _next();
+  }
+
+  /// Usage counts: the step and its one-word answer, never what was typed.
+  void _countDone(bool none) {
+    final a = (_o['a'] as Map?)?[_page];
+    track('setup_step_done', {
+      'step': _page,
+      if (a is String) 'a': a else if (none) 'a': 'none',
+    });
   }
 
   // ------------------------------------------------------------ chrome

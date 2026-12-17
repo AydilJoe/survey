@@ -203,7 +203,7 @@
 
   <h1>Privacy <em>policy</em></h1>
   <p class="lede">Written in plain English, not legalese. The short version lives right below — the rest is the full detail you'll want if you care, or if a regulator asks.</p>
-  <p class="meta">Effective 23 April 2026 · Last updated 27 November 2026</p>
+  <p class="meta">Effective 23 April 2026 · Last updated 17 December 2026</p>
 
   <div class="tldr">
     <h2>The short version</h2>
@@ -215,6 +215,7 @@
       <li>On Android, bank and e-wallet notifications are parsed <strong>on the device itself</strong>. Nothing from a notification is transmitted anywhere.</li>
       <li>Split bills can keep an <strong>encrypted mailbox</strong> on our server so "I've paid" comes back to you. It is locked with a key that only travels inside your links; we cannot read it, and it is deleted after 60 days. See <a href="#split-relay">4.7</a>.</li>
       <li>No advertising trackers, no error-reporting SDKs, no tracking cookies. The only measurement anywhere is a cookieless page count — and inside the app it fires <strong>once per launch, only if you installed the app to your home screen</strong>, and carries nothing about you or your money. See <a href="#counting">section 4.9</a>.</li>
+      <li>The Android and iPhone apps can send <strong>usage counts</strong> (which screens and steps are used, never amounts or anything you type), and only after you tap <em>Keep on</em>. You can turn them off any time in Settings. See <a href="#usage-counts">section 4.10</a>.</li>
       <li>When you buy Pro, your name and email go through Billplz (our payment processor) so we can send you a licence. That is the only time we knowingly receive personal data.</li>
       <li>The Pro licence itself is a cryptographically signed token. It does not contain device identifiers and cannot be used to track you.</li>
     </ul>
@@ -229,7 +230,7 @@
   <ul>
     <li>We do not have a user account system. There is no sign-up, no login, no password stored anywhere.</li>
     <li>We do not run a sync server, and we do not store your transactions in any database we operate. Pro's optional Google Drive sync writes an already-encrypted file directly from your device to your own Google Drive — the bytes never pass through any Duitful infrastructure.</li>
-    <li>We do not use product telemetry, crash reporting SDKs, or advertising identifiers. Not Google Analytics, Firebase, Sentry, Mixpanel, PostHog, Amplitude, Crashlytics, or anything similar. The one exception is a cookieless page count, described in full in <a href="#counting">section 4.9</a> — it never records what you do inside the app, and none of your financial data is involved in it.</li>
+    <li>We do not use product telemetry, crash reporting SDKs, or advertising identifiers. Not Google Analytics, Firebase, Sentry, Mixpanel, PostHog, Amplitude, Crashlytics, or anything similar. We do not use any third-party analytics service. Two things count usage, both described in full below: a cookieless page count on the website (<a href="#counting">section 4.9</a>), and usage counts in the Android and iPhone apps that are sent only if you choose <em>Keep on</em> (<a href="#usage-counts">section 4.10</a>). Neither involves any of your financial data.</li>
     <li>We do not set tracking cookies on this website.</li>
     <li>We do not sell, rent, share, or monetise personal data. There is no ad network involved anywhere in the product.</li>
     <li>We do not read, scan, or upload your receipt images. OCR runs on the device and the image never leaves it.</li>
@@ -349,9 +350,18 @@
     <li><strong>It only runs if you installed Duitful</strong> to your home screen or desktop. Open <code>/app</code> in an ordinary browser tab and nothing is reported at all.</li>
     <li><strong>One hit per launch.</strong> Moving between tabs inside the app — Home, Debts, Savings, Settings — reports nothing. We count launches, so we know roughly how many people actually use the thing; we do not watch how you use it.</li>
     <li><strong>Nothing about your money is attached.</strong> No amounts, no debt names, no categories, no counts of anything you entered. Your vault stays encrypted on your device and is never read for this or any other purpose.</li>
-    <li><strong>Nothing runs in the native apps.</strong> The Android and iOS builds do not include this at all.</li>
+    <li><strong>This page count does not run in the native apps.</strong> The Android and iOS builds have their own usage counts instead, which you choose to keep on or turn off (<a href="#usage-counts">4.10</a>).</li>
   </ul>
   <p>If you would rather not be counted anywhere, visit any Duitful page once with <code>?noanalytics=1</code> on the end of the URL — for example <a href="/privacy/?noanalytics=1">duitful.app/privacy/?noanalytics=1</a>. That sets a flag in your browser's local storage which switches the counting off for that browser, on the website and in the installed app alike. <code>?noanalytics=0</code> reverses it. The flag lives on your device; we never see whether you set it. Browser "do not track" and global privacy-control signals are honoured by Vercel's script independently of this.</p>
+
+  <h3 id="usage-counts">4.10 Usage counts in the Android and iPhone apps</h3>
+  <p>The phone apps can count which parts of Duitful get used, so we can see where people get stuck, for example how many people finish setup or open the Debts tab. We built this ourselves; no third-party analytics service is involved.</p>
+  <ul>
+    <li><strong>You choose.</strong> A card on Home asks once. Nothing is sent until you tap <em>Keep on</em>. <em>Turn off</em>, there or later in Settings, stops it, clears anything waiting on your phone, and asks our server to remove your install's random ID from every count list.</li>
+    <li><strong>What is sent:</strong> a random install ID made on your phone the first time Duitful opens (it is not your Pro purchase ID and is not linked to a name, email or account), whether the phone is Android or iPhone, the app version, and short event names with the day, such as "opened Debts", "finished the income step of setup", "saw the Pro offer" or "started a trial".</li>
+    <li><strong>What is never sent:</strong> amounts, balances, debt or goal names, categories, notes, anything you type, receipt photos, or anything else from your encrypted records. Our server only accepts event names and values from a fixed list and drops everything else.</li>
+    <li><strong>Where it goes:</strong> to <code>duitful.app</code>, stored in our Upstash database as daily totals and lists of install IDs. We do not store your IP address with them. Everything expires 120 days after it was last updated.</li>
+  </ul>
 
   <h2 class="section">5. Third parties we use</h2>
   <p>Running a finance app on the modern internet involves a small number of service providers. Here is the complete list, what they see, and why we use them.</p>
@@ -398,8 +408,8 @@
       </tr>
       <tr>
         <td>Upstash (via Vercel)</td>
-        <td>Stores the split relay's mailboxes (4.7).</td>
-        <td>Encrypted data it cannot read, a random mailbox identifier and timestamps. Deleted after 60 days.</td>
+        <td>Stores the split relay's mailboxes (4.7) and the phone apps' usage counts (4.10).</td>
+        <td>For the relay: encrypted data it cannot read, a random mailbox identifier and timestamps, deleted after 60 days. For usage counts: daily totals and random install IDs, kept up to 120 days.</td>
       </tr>
       <tr>
         <td>GitHub Pages</td>
@@ -484,6 +494,7 @@
       <tr><td>Storing payment audit logs on Vercel</td><td>Legitimate interest — Art. 6(1)(f): fraud prevention and dispute resolution</td></tr>
       <tr><td>Responding to your support email</td><td>Legitimate interest at your request — Art. 6(1)(f)</td></tr>
       <tr><td>Pro's optional Google Drive backup</td><td>Your explicit consent — Art. 6(1)(a) (you turn it on; withdraw any time)</td></tr>
+      <tr><td>Usage counts in the phone apps (4.10)</td><td>Your consent — Art. 6(1)(a) (sent only after you tap Keep on; turn off any time in Settings)</td></tr>
     </tbody>
   </table>
   <p>We do not rely on the "legitimate interest" basis for any processing other than the rows above, and we do not perform any direct-marketing processing.</p>

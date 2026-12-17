@@ -41,6 +41,8 @@ import '../capture/pending_card.dart';
 import 'dart:async';
 
 import '../haptics.dart';
+import '../usage/usage.dart';
+import '../usage/usage_card.dart';
 import '../kira/kira_greet.dart' show KiraGreetCard;
 import '../kira/kira_moments.dart';
 import '../share/shared_in.dart';
@@ -173,6 +175,36 @@ class _AppShellState extends State<AppShell> {
   );
   AppLifecycleListener? _relayLife;
   AppLifecycleListener? _aiLife;
+  AppLifecycleListener? _usageLife;
+
+  /// Usage counts: what was counted last, so a change counts once.
+  AppTab? _tabCounted;
+  int _debtCount = 0;
+  int _outCount = 0;
+  int _inCount = 0;
+
+  int _rows(String key) {
+    final v = widget.state.raw[key];
+    return v is List ? v.length : 0;
+  }
+
+  void _countBaseline() {
+    _debtCount = _rows('debts');
+    _outCount = _rows('dailyExpenses');
+    _inCount = _rows('income');
+  }
+
+  /// Counts what this change added (usage/usage.dart; no amounts).
+  void _countChange() {
+    if (_rows('debts') > _debtCount) track('debt_added');
+    if (_rows('dailyExpenses') > _outCount) {
+      track('entry_logged', {'kind': 'out'});
+    }
+    if (_rows('income') > _inCount) track('entry_logged', {'kind': 'in'});
+    _countBaseline();
+  }
+
+  String get _tierName => usageTier(kiraTier(widget.state.raw, _now).name);
 
   /// Leaving the app is when the background check takes over.
   void _relaySync() {
@@ -202,6 +234,18 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _debtSeen = debtBalances(widget.state.raw);
     _goalSeen = goalsReachedMap(widget.state.raw);
+    _countBaseline();
+    if (!setupShouldResume(widget.state.raw)) {
+      trackDaily('day_active', {'tier': _tierName});
+    }
+    _usageLife = AppLifecycleListener(
+      onHide: () => usage?.flush(),
+      onResume: () {
+        if (!setupShouldResume(widget.state.raw)) {
+          trackDaily('day_active', {'tier': _tierName});
+        }
+      },
+    );
     // Split links wait for the open vault, then come here.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) SplitLinks.instance.attach(_onLink);
@@ -275,6 +319,7 @@ class _AppShellState extends State<AppShell> {
     sharedInSource.onShared = null;
     _relayLife?.dispose();
     _aiLife?.dispose();
+    _usageLife?.dispose();
     // Locked: the widget keeps only the month ring.
     final v = widget.vault;
     if (v != null) {
@@ -382,15 +427,23 @@ class _AppShellState extends State<AppShell> {
     final toast = recur.toast;
     if (toast != null) _say(toast);
     final raw = widget.state.raw;
+    _countChange();
     final cleared = debtsClearedSince(_debtSeen, raw);
     _debtSeen = debtBalances(raw);
+    for (var i = 0; i < cleared.length; i++) {
+      track('debt_paid_off');
+    }
     if (cleared.isNotEmpty) {
       final view = paidOffView(raw, cleared);
       Future.delayed(const Duration(milliseconds: 350), () {
         if (mounted) showPaidOffSheet(context, view);
       });
     }
-    final reached = goalsReachedToast(goalsReachedSince(_goalSeen, raw));
+    final reachedNow = goalsReachedSince(_goalSeen, raw);
+    for (var i = 0; i < reachedNow.length; i++) {
+      track('goal_reached');
+    }
+    final reached = goalsReachedToast(reachedNow);
     _goalSeen = goalsReachedMap(raw);
     // The very first goal gets the milestone sheet instead of a toast.
     if (reached != null &&
@@ -687,6 +740,7 @@ class _AppShellState extends State<AppShell> {
   void _noSpendToday() {
     Haptics.light();
     streakNoSpendToday(widget.state.raw, streakIso(_now));
+    trackDaily('no_spend_today');
     _changed();
     _say(tr('Checked in — no spend today.'));
   }
@@ -1177,6 +1231,7 @@ class _AppShellState extends State<AppShell> {
       walletId: walletId,
     );
     if (!mounted || toast == null) return;
+    track('statement_import');
     _changed();
     _say(toast);
   }
@@ -1218,6 +1273,7 @@ class _AppShellState extends State<AppShell> {
   Future<void> _openMenu() async {
     final pick = await showMenuSheet(context);
     if (!mounted || pick == null) return;
+    trackDaily('screen_open', {'screen': usageSnake(pick.name)});
     switch (pick) {
       case MenuPick.search:
         await _openSearch();
@@ -1430,11 +1486,13 @@ class _AppShellState extends State<AppShell> {
       backup: _setupDevice.backup.isNotEmpty,
       onTrial: () {
         final ok = startTrial(raw, _now);
+        if (ok) track('trial_start', {'product': 'pro'});
         if (ok) _changed();
         return ok;
       },
       onAiPlus: aiHub == null ? null : (ctx) => openAiPaywall(ctx),
     );
+    track('welcome2_done');
   }
 
   /// The phone's helpers the setup can offer (setupPermKinds).
@@ -1454,6 +1512,20 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<String> _setupAllow(String kind) async {
+    final result = await _setupAllowRun(kind);
+    track('permission', {
+      'kind': switch (kind) {
+        'reminders' => 'reminders',
+        'alerts' => 'alerts',
+        _ => 'backup',
+      },
+      'result': result,
+      'where': 'setup',
+    });
+    return result;
+  }
+
+  Future<String> _setupAllowRun(String kind) async {
     final raw = widget.state.raw;
     switch (kind) {
       case 'reminders':
@@ -1535,6 +1607,9 @@ class _AppShellState extends State<AppShell> {
         onDone: () {
           _debtSeen = debtBalances(raw);
           _goalSeen = goalsReachedMap(raw);
+          _countBaseline();
+          track('setup_done', {'tier': _tierName});
+          trackDaily('day_active', {'tier': _tierName});
           _changed();
           // Files shared while the setup was open come after it.
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1549,6 +1624,10 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     if (setupShouldResume(widget.state.raw)) return _setup();
+    if (_tabCounted != _tab) {
+      _tabCounted = _tab;
+      trackDaily('screen_open', {'screen': _tab.name});
+    }
     final now = _now;
     final glance = HomeGlance.fromState(widget.state, now);
     final greet = _greeting(now);
@@ -1601,6 +1680,8 @@ class _AppShellState extends State<AppShell> {
                       onMoneyOut: _onMoneyOut,
                     ),
                     notices: [
+                      if (usage case final u?)
+                        UsageNoticeCard(usage: u, say: _say),
                       SetupFinishCard(
                         state: widget.state,
                         now: now,
