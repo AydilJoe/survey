@@ -704,27 +704,26 @@
     .cta-final .cta-fallback { text-align: center; }
 
 
-    /* --------------- Phone mockup --------------- */
+    /* --------------- iPad mockup (class names kept from the old phone) --------------- */
     .phone-wrap {
       position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px 20px 20px 120px;
-      min-height: 640px;
+      padding: 20px;
+      min-height: 600px;
       perspective: 1200px;
     }
     .phone {
-      width: 260px;
-      height: 530px;
+      width: 380px;
+      aspect-ratio: 380 / 534;
       background: var(--bg);
-      border-radius: 40px;
+      border-radius: 34px;
       border: 0.5px solid var(--border);
       box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 250, 242, 0.5);
-      padding: 12px;
+      padding: 14px;
       position: relative;
       z-index: 3;
-      transform: translateX(60px);
       transform-style: preserve-3d;
       will-change: transform;
     }
@@ -739,60 +738,17 @@
       .phone-screen { animation: none; }
     }
 
-    /* Laptop mockup behind the phone — communicates cross-device above the fold */
-    .hero-laptop {
-      position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%) translateX(-40px);
-      width: 460px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .hero-laptop-screen {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: var(--bg);
-      border: 0.5px solid var(--border);
-      border-radius: 14px 14px 0 0;
-      box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 250, 242, 0.5);
-      overflow: hidden;
-      position: relative;
-    }
-    .hero-laptop-screen img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
-    }
-    .hero-laptop-base {
-      width: 108%;
-      height: 10px;
-      background: linear-gradient(180deg, var(--card), var(--card-soft));
-      border: 0.5px solid var(--border);
-      border-top: none;
-      border-radius: 0 0 10px 10px;
-      box-shadow: 0 12px 30px rgba(42, 36, 32, 0.1);
-    }
-    @media (max-width: 1100px) {
-      .phone-wrap { padding-left: 20px; }
-      .phone { transform: none; }
-      .hero-laptop { display: none; }
-    }
+    /* Front camera in the top bezel */
     .phone::before {
       content: "";
       position: absolute;
-      top: 12px;
+      top: 5px;
       left: 50%;
       transform: translateX(-50%);
-      width: 96px;
-      height: 22px;
+      width: 5px;
+      height: 5px;
       background: var(--ink);
+      opacity: 0.55;
       border-radius: 999px;
       z-index: 3;
     }
@@ -800,10 +756,9 @@
       width: 100%;
       height: 100%;
       background: linear-gradient(180deg, var(--bg), var(--stage));
-      border-radius: 34px;
+      border-radius: 21px;
       overflow: hidden;
       position: relative;
-      padding: 44px 16px 16px;
     }
     .phone-screen img.screenshot,
     .phone-screen video.screenshot {
@@ -813,7 +768,7 @@
       height: 100%;
       object-fit: cover;
       object-position: top center;
-      border-radius: 34px;
+      border-radius: 21px;
       padding: 0;
       background: var(--bg);
     }
@@ -921,7 +876,8 @@
       .hero { padding: 48px 0 64px; }
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 56px; }
       .phone-wrap { order: 2; padding: 20px; min-height: 0; }
-      .phone { width: 260px; height: 530px; }
+      .phone { width: min(300px, 82vw); padding: 10px; border-radius: 26px; }
+      .phone-screen, .phone-screen img.screenshot, .phone-screen video.screenshot { border-radius: 17px; }
       .phone-label { display: none; }
     }
 
@@ -2044,26 +2000,18 @@
           </div>
         </div>
 
-        <!-- Phone mockup -->
+        <!-- iPad mockup: Duitful 2.0 running at iPad size -->
         <div class="phone-wrap hero-media">
           <span class="phone-label top" aria-hidden="true">On-device · encrypted</span>
 
-          <!-- Laptop in the back so visitors see this works on desktop/iPad too -->
-          <div class="hero-laptop" aria-hidden="true">
-            <div class="hero-laptop-screen">
-              <img src="screenshots/hero-tablet.png" alt="">
-            </div>
-            <div class="hero-laptop-base"></div>
-          </div>
-
-          <!-- Phone layered in front -->
-          <div class="phone">
+          <!-- iPad -->
+          <div class="phone tablet">
             <!-- Kira, the receipt friend (decorative; dressed for the season by the script at the end of the page). -->
             <span class="hero-kira" aria-hidden="true"><svg viewBox="0 -8 64 90" aria-hidden="true" focusable="false"><g class="kira-float"><path class="kira-body" d="M12 5h40a5 5 0 0 1 5 5v55l-5.6-3.6-5.6 3.6-5.6-3.6-5.6 3.6-5.6-3.6-5.6 3.6-5.6-3.6L7 65V10a5 5 0 0 1 5-5z"/><path class="kira-line" d="M17 16h22M17 23h14"/><circle class="kira-cheek" cx="19" cy="45" r="3"/><circle class="kira-cheek" cx="45" cy="45" r="3"/><g class="kira-blink"><g class="kira-eyes"><circle cx="24" cy="38" r="2.8"/><circle cx="40" cy="38" r="2.8"/></g></g><path class="kira-stroke" d="M27 45q5 5 10 0"/></g></svg></span>
             <div class="phone-screen">
-              <video class="screenshot" autoplay muted loop playsinline preload="metadata" poster="screenshots/hero-home.PNG" width="300" height="608" aria-label="Duitful 2.0 demo: Home, the bubble with Kira, and Kira’s ring filling as debt is cleared">
+              <video class="screenshot" autoplay muted loop playsinline preload="metadata" poster="screenshots/hero-home.PNG" width="640" height="920" aria-label="Duitful 2.0 on iPad: Home, the bubble with Kira, and Kira’s ring filling as debt is cleared">
                 <source src="screenshots/hero-home.mp4" type="video/mp4">
-                <img class="screenshot" src="screenshots/hero-home.PNG" alt="Duitful 2.0 home screen: RM 2,716.55 balance left this month, total debt and a debt-free date" loading="eager" width="300" height="608">
+                <img class="screenshot" src="screenshots/hero-home.PNG" alt="Duitful 2.0 home screen on iPad: RM 2,716.55 balance left this month, total debt and a debt-free date" loading="eager" width="640" height="920">
               </video>
             </div>
           </div>
@@ -2512,21 +2460,17 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     // Hero: the phone follows the cursor with spring-smoothed 3D rotation;
-    // the laptop counter-drifts behind it for parallax depth.
+    // (the old laptop behind it is gone; the iPad is the whole hero).
     const wrap = document.querySelector('.phone-wrap');
     const phone = document.querySelector('.phone');
-    const laptop = document.querySelector('.hero-laptop');
     if (wrap && phone) {
-      const desktop = window.matchMedia('(min-width: 981px)');
       let tx = 0, ty = 0;   // current, lerped toward goal each frame
       let gx = 0, gy = 0;   // goal set by mousemove
       let raf = null;
       function frame() {
         tx += (gx - tx) * 0.08;
         ty += (gy - ty) * 0.08;
-        const base = desktop.matches ? 'translateX(60px) ' : '';
-        phone.style.transform = base + 'rotateY(' + tx.toFixed(2) + 'deg) rotateX(' + (-ty).toFixed(2) + 'deg)';
-        if (laptop) laptop.style.transform = 'translateY(-50%) translateX(' + (-40 - tx * 1.4).toFixed(1) + 'px)';
+        phone.style.transform = 'rotateY(' + tx.toFixed(2) + 'deg) rotateX(' + (-ty).toFixed(2) + 'deg)';
         if (Math.abs(gx - tx) > 0.01 || Math.abs(gy - ty) > 0.01) raf = requestAnimationFrame(frame);
         else raf = null;
       }

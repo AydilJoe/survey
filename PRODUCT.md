@@ -53,7 +53,7 @@ A privacy-first personal finance tracker for Malaysia: monthly income and expens
 
 - OCR accuracy measured on 361 real Malaysian receipts (ICDAR 2019 SROIE): total 94.5%, merchant 96.4%, date 99.6%.
 - Privacy proof: `VERIFYING-PRIVACY.md`, `SECURITY.md`, `SECURITY_AUDIT.md`.
-- Screenshots: `screenshots/` (hero-home, hero-tablet, pwa-home-narrow).
+- Screenshots: `screenshots/` (hero-home video and poster, pwa-home-narrow).
 - Maker photo: `assets/aydil.jpg` (a real person; reserved).
 - Live Google Play listing; `PLAY_LISTING.md`.
 - No testimonials, user counts, reviews, or press are recorded in the repo. Do not invent them.
