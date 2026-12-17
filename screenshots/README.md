@@ -10,7 +10,7 @@ The landing's hero phone frame uses a `<video>` element with fallbacks. Drop any
 
 The PNG doubles as the poster so slow connections see something useful instantly. Keep it under 150 KB (`npm run test:e2e` checks); `node scripts/render-site-images.mjs` compresses it.
 
-**Current clip (October 2026, v1.38):** 13 s, 600×1216, ~640 KB, recorded from the real app with sample data (no personal figures): the balance → type 18.50 and **Add entry** (the amount flies into the balance) → **Debts** (debt-free date, where extra money goes) → **search "grab"** (the total) → Home. Recorded headless with Playwright at 390×790 and encoded with ffmpeg (`libx264 -crf 24 -movflags +faststart`). Re-record whenever the Home screen changes noticeably — the iPhone method below works just as well.
+**Current clip (December 2026, Duitful 2.0):** 11.5 s, 600×1216, ~290 KB, from the real Flutter app (`app_flutter`, branch `flutter-release`) with its built-in sample data in the Teh ais theme, plus made-up past debt payments so Kira's ring sits at half (no personal figures): Home → scroll to Upcoming and back → tap the bubble (Money out, Income, Scan, Kira) → **Debts** (Kira's ring, "Halfway hero") → Home. Drawn frame by frame in a Flutter widget test at 375×760 logical pixels (ratio 1.6) and encoded with ffmpeg (`libx264 -crf 26 -movflags +faststart`). `hero-tablet.png` is now three of those 2.0 screens side by side, since 2.0 is a phone app.
 
 ## Record the demo on iPhone
 
