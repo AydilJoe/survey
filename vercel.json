@@ -37,5 +37,15 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/admin/ops/?op=usage-weekly",
+      "schedule": "0 23 * * 0"
+    },
+    {
+      "path": "/api/admin/ops/?op=usage-weekly",
+      "schedule": "0 4 * * *"
+    }
   ]
 }

@@ -119,5 +119,28 @@ check("the worst news comes first", sum.lines[0].tone === "bad", JSON.stringify(
 check("no number without a person behind it", !/NaN|undefined|Infinity/.test(all), all);
 console.log("  summary: " + all);
 
+// The weekly email (Vercel cron). No RESEND_API_KEY here, so nothing is sent.
+process.env.CRON_SECRET = "test-cron-secret";
+delete process.env.RESEND_API_KEY;
+const cronAuth = { authorization: "Bearer test-cron-secret" };
+r = await call("usage-weekly", { method: "GET" });
+check("weekly: no key, no cron secret, refused", r.code === 401, JSON.stringify(r));
+r = await call("usage-weekly", { method: "GET", headers: { authorization: "Bearer wrong" } });
+check("weekly: a wrong cron secret is refused", r.code === 401, JSON.stringify(r));
+delete process.env.OWNER_NOTIFY_EMAIL;
+r = await call("usage-weekly", { method: "GET", headers: cronAuth });
+check("weekly: with no owner address it sends nothing", r.code === 200 && r.body.sent === false && /OWNER_NOTIFY_EMAIL/.test(r.body.reason), JSON.stringify(r));
+process.env.OWNER_NOTIFY_EMAIL = "owner@example.com";
+r = await call("usage-weekly", { method: "GET", headers: cronAuth });
+check("weekly: the cron gets as far as sending", r.code === 200 && /RESEND_API_KEY/.test(r.body.reason), JSON.stringify(r));
+r = await call("usage-weekly", { method: "GET", headers: cronAuth });
+check("weekly: a second call the same week sends nothing", r.body.reason === "already sent this week", JSON.stringify(r));
+r = await call("usage-weekly", { method: "GET", headers: { "x-admin-key": "test-admin-key" }, query: { force: "1" } });
+check("weekly: the admin key with force sends again", /RESEND_API_KEY/.test(r.body.reason), JSON.stringify(r));
+const { weeklyText } = require("../api/_lib/admin/usage-weekly.js");
+const wt = weeklyText(s);
+check("weekly: the text leads with what it means", /WHAT IT MEANS\n- Only 2 installs/.test(wt.text) && /^Duitful weekly usage/.test(wt.subject), wt.text);
+check("weekly: the text has the week's numbers", /New installs: \d+/.test(wt.text) && /Finished setup: \d+/.test(wt.text), wt.text);
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nall usage checks pass");
