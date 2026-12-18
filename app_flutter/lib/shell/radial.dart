@@ -326,13 +326,14 @@ class _RadialMenuState extends State<RadialMenu>
       );
     }
 
-    // The X sits where the bubble is.
+    // The X sits where the bubble is, the size of its disc.
+    final disc = math.min(kBubbleSize, widget.bubble.shortestSide - 8);
     children.add(
       Positioned(
-        left: center.dx - kBubbleSize / 2,
-        top: center.dy - kBubbleSize / 2,
-        width: kBubbleSize,
-        height: kBubbleSize,
+        left: center.dx - disc / 2,
+        top: center.dy - disc / 2,
+        width: disc,
+        height: disc,
         child: Semantics(
           button: true,
           label: tr('Close'),

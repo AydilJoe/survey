@@ -104,6 +104,7 @@ class DuitfulSideNav extends StatelessWidget {
         onHoldStart: onBubbleHold,
         label: bubbleLabel,
         kira: bubbleKira,
+        size: kSideBubbleSize,
       ),
     );
 
@@ -133,7 +134,8 @@ class DuitfulSideNav extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
-                padding: const EdgeInsets.only(left: 2),
+                // The disc's left edge lines up with the wordmark.
+                padding: const EdgeInsets.only(left: 9.6),
                 child: bubble,
               ),
             ),
