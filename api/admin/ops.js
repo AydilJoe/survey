@@ -1,4 +1,4 @@
-// Twelve admin endpoints behind one Vercel Function, addressed as
+// The admin endpoints sit behind one Vercel Function, addressed as
 // /api/admin/ops?op=<name>.
 //
 // Two constraints meet here. Vercel's Hobby plan builds at most 12 functions
@@ -25,6 +25,10 @@ const ROUTES = {
   "payout-collection": require("../_lib/admin/payout-collection.js"),
   refund: require("../_lib/admin/refund.js"),
   "test-redirect": require("../_lib/admin/test-redirect.js"),
+  // Native usage counts. usage-ingest is public (the apps send to it after
+  // the person leaves counting on); usage-stats needs x-admin-key.
+  "usage-ingest": require("../_lib/admin/usage-ingest.js"),
+  "usage-stats": require("../_lib/admin/usage-stats.js"),
   verify: require("../_lib/admin/verify.js"),
 };
 
