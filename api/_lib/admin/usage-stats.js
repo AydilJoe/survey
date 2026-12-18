@@ -41,6 +41,12 @@ function funnelKeys() {
   return rows;
 }
 
+// Things a person can do once that the summary asks "how many ever did":
+// installs, not taps, like the funnel.
+const REACH_KEYS = ["kira_ask", "scan_done", "backup_made", "statement_import", "split_sent",
+  "debt_paid_off", "goal_reached", "purchase_done|product=pro", "purchase_done|product=aiplus",
+  "trial_start|product=pro", "trial_start|product=aiplus"];
+
 async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!requireAdmin(req, res)) return;
@@ -62,6 +68,7 @@ async function handler(req, res) {
   }
   const fk = funnelKeys();
   for (const k of fk) p.scard(keys.ever(k));
+  for (const k of REACH_KEYS) p.scard(keys.ever(k));
   p.hgetall(keys.last);
   p.hgetall(keys.step);
   const out = await p.exec();
@@ -80,6 +87,8 @@ async function handler(req, res) {
   });
   let at = dayList.length * 3;
   const funnel = fk.map((k) => ({ key: k, installs: Number(out[at++]) || 0 }));
+  const reach = {};
+  for (const k of REACH_KEYS) reach[k] = Number(out[at++]) || 0;
   const last = out[at++] || {};
   const step = out[at++] || {};
 
@@ -108,7 +117,7 @@ async function handler(req, res) {
     }
   }
 
-  res.status(200).json({ today, days, funnel, cohorts, gone, goneAfterDays: GONE_AFTER_DAYS });
+  res.status(200).json({ today, days, funnel, reach, cohorts, gone, goneAfterDays: GONE_AFTER_DAYS });
 }
 
 module.exports = handler;

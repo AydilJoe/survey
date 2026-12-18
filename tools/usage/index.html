@@ -29,6 +29,12 @@
   .bar { height:8px; background:var(--primary); border-radius:4px; opacity:0.75; }
   .err { color:#8a3f1c; font-size:0.88rem; }
   .scroll-x { overflow-x:auto; }
+  .summary ul { list-style:none; margin:0 0 0.6rem; padding:0; }
+  .summary li { position:relative; padding:0.35rem 0 0.35rem 1.1rem; }
+  .summary li::before { content:""; position:absolute; left:0; top:0.85rem; width:8px; height:8px; border-radius:50%; background:var(--muted); }
+  .summary li.bad::before { background:#b8432a; }
+  .summary li.watch::before { background:#d39b2a; }
+  .summary li.good::before { background:var(--gain); }
 </style>
 </head>
 <body>
@@ -46,6 +52,12 @@
   </div>
 
   <div id="out" hidden>
+    <div class="card summary">
+      <h2>What it means</h2>
+      <ul id="summary"></ul>
+      <p class="hint" id="summary-caveat"></p>
+    </div>
+
     <div class="tiles" id="tiles"></div>
 
     <div class="card">
@@ -72,6 +84,7 @@
   </div>
 </div>
 
+<script src="/tools/usage/summary.js"></script>
 <script>
 const ADMIN_KEY_STORAGE = "duitful.admin-key";
 const $ = (id) => document.getElementById(id);
@@ -113,6 +126,9 @@ async function load() {
 
 function render(d) {
   $("out").hidden = false;
+  const sum0 = window.DuitfulUsageSummary.summarize(d);
+  $("summary").innerHTML = sum0.lines.map((l) => `<li class="${esc(l.tone)}">${esc(l.text)}</li>`).join("");
+  $("summary-caveat").textContent = sum0.caveat;
   const last7 = d.days.slice(-7);
   const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
   const sum = (f) => d.days.reduce((a, x) => a + (x.counts[f] || 0), 0);

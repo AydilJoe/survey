@@ -87,5 +87,37 @@ check("after forget, A is gone from every list", f2["first_open"] === 1 && r.bod
 r = await call("usage-ingest", { body: { id: B, p: "ios", v: "2.0.0", e: new Array(51).fill({ n: "kira_ask" }) } });
 check("more than 50 events in one send is refused", r.code === 400);
 
+// The plain-words summary on the usage page.
+const { summarize } = require("../tools/usage/summary.js");
+check("stats carry what people ever did", s.reach && typeof s.reach.kira_ask === "number", JSON.stringify(s.reach));
+let sum = summarize(s);
+check("two installs: the summary waits", sum.ready === false && /Only 2 installs/.test(sum.lines[0].text), JSON.stringify(sum));
+sum = summarize({ funnel: [], days: [], cohorts: [], gone: { total: 0, installs: 0, byLastStep: {} } });
+check("no installs: the summary says so", sum.ready === false && /No installs/.test(sum.lines[0].text));
+const big = {
+  goneAfterDays: 7,
+  funnel: [
+    { key: "first_open", installs: 200 }, { key: "start_choice|choice=start", installs: 180 },
+    { key: "setup_step_view|step=name", installs: 180 }, { key: "setup_step_done|step=name", installs: 170 },
+    { key: "setup_step_view|step=income", installs: 170 }, { key: "setup_step_done|step=income", installs: 90 },
+    { key: "setup_done", installs: 80 }, { key: "debt_added", installs: 30 }, { key: "entry_logged", installs: 60 },
+    { key: "paywall_open", installs: 50 }, { key: "purchase_start", installs: 6 }, { key: "purchase_done", installs: 1 },
+  ],
+  reach: { kira_ask: 8, scan_done: 20, backup_made: 40, "purchase_done|product=pro": 1 },
+  cohorts: [{ day: "2026-12-01", new: 100, day1: 20, day7: 5 }],
+  gone: { total: 120, installs: 200, byLastStep: { name: 70, before_setup: 20, income: 30 } },
+  days: [{ day: "2026-12-01", active: 50, new: 100, counts: { "paywall_open|feature=debts": 30, "paywall_open|feature=ocr": 5, "platform=android": 40, "platform=ios": 10 } }],
+};
+sum = summarize(big);
+const all = sum.lines.map((l) => l.text).join(" | ");
+check("enough installs: the summary speaks", sum.ready === true && sum.lines.length >= 5, all);
+check("names the step people are lost at", /lost at the income step: 47%/.test(all), all);
+check("says where the leavers stopped", /stopped right after the name step, so on the passcode step/.test(all), all);
+check("comebacks in words", /20% of new installs open the app again the next day, and 5%/.test(all), all);
+check("offers and the one hit most", /2% of those bought \(1 of 50\)/.test(all) && /more debts/.test(all), all);
+check("the worst news comes first", sum.lines[0].tone === "bad", JSON.stringify(sum.lines[0]));
+check("no number without a person behind it", !/NaN|undefined|Infinity/.test(all), all);
+console.log("  summary: " + all);
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nall usage checks pass");
