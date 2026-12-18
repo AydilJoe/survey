@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8dfd0">
+<meta name="color-scheme" content="light only">
+
+<title>Delete your data — Duitful</title>
+<meta name="description" content="How to delete your Duitful data: wipe it in the app, uninstall, remove your own backups, and ask us to delete the few records our server keeps.">
+<link rel="canonical" href="https://duitful.app/delete-data/">
+<meta name="robots" content="index, follow">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Duitful">
+<meta property="og:url" content="https://duitful.app/delete-data/">
+<meta property="og:title" content="Delete your data — Duitful">
+<meta property="og:description" content="How to delete your Duitful data: wipe it in the app, uninstall, remove your own backups, and ask us to delete the few records our server keeps.">
+<meta property="og:image" content="https://duitful.app/og-image.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Duitful", "item": "https://duitful.app/" },
+    { "@type": "ListItem", "position": 2, "name": "Delete your data", "item": "https://duitful.app/delete-data/" }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Delete your Duitful data",
+  "url": "https://duitful.app/delete-data/",
+  "description": "How to delete your Duitful data: wipe it in the app, uninstall, remove your own backups, and ask us to delete the few records our server keeps.",
+  "inLanguage": "en",
+  "dateModified": "2026-12-18",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Duitful",
+    "url": "https://duitful.app/"
+  }
+}
+</script>
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #efe6d6; --stage: #f3ece0; --card: #fffaf2;
+    --ink: #2a2420; --ink2: #4a4038; --muted: #6b5e52;
+    --primary: #c8704b; --primary-ink: #a8542e;
+    --line: rgba(42,36,32,0.08);
+    --font-serif: "Fraunces", Georgia, serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 16px/1.65 var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 48px 24px 96px; }
+  .nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 13px/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 24px;
+  }
+  .nav-back:hover { color: var(--primary); }
+  h1 {
+    font: 500 clamp(40px, 6vw, 56px)/1.1 var(--font-serif);
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  h1 em { font-style: italic; color: var(--primary); }
+  .lede { color: var(--ink2); font-size: 18px; line-height: 1.6; margin: 0 0 24px; max-width: 58ch; }
+  .meta {
+    font: 500 12px/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 40px;
+  }
+
+  .tldr {
+    background: var(--stage);
+    border: 0.5px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin: 0 0 48px;
+  }
+  .tldr h2 {
+    font: 500 14px/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin: 0 0 14px;
+  }
+  .tldr ul { margin: 0; padding-left: 18px; }
+  .tldr li { margin: 0 0 8px; color: var(--ink2); font-size: 15.5px; line-height: 1.55; }
+  .tldr li:last-child { margin-bottom: 0; }
+  .tldr strong { color: var(--ink); font-weight: 600; }
+
+  h2.section {
+    font: 500 24px/1.25 var(--font-serif);
+    letter-spacing: -0.01em;
+    margin: 48px 0 6px;
+  }
+  h2.section:first-of-type { margin-top: 0; }
+  h3 {
+    font: 600 15.5px/1.35 var(--font-sans);
+    margin: 24px 0 6px;
+    color: var(--ink);
+  }
+  p, li { color: var(--ink2); }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 20px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; line-height: 1.6; }
+  a { color: var(--primary); }
+  a:hover { color: var(--primary-ink); }
+  code {
+    font: 500 13.5px/1.3 var(--font-mono);
+    background: var(--stage);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  table.vendors {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 20px;
+    font-size: 14.5px;
+  }
+  table.vendors th, table.vendors td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--line);
+    vertical-align: top;
+  }
+  table.vendors th {
+    font: 500 11px/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  table.vendors td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink); }
+  @media (max-width: 560px) {
+    table.vendors, table.vendors tbody, table.vendors tr, table.vendors td, table.vendors th { display: block; }
+    table.vendors thead { display: none; }
+    table.vendors tr { border-bottom: 0.5px solid var(--line); padding: 12px 0; }
+    table.vendors td { padding: 3px 0; border: 0; }
+    table.vendors td:first-child { font-weight: 600; margin-bottom: 4px; }
+  }
+
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 0.5px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .footer a { color: var(--primary); }
+</style>
+
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  /* Owner opt-out — see index.html for the full note. ?noanalytics=1 once per
+     device; beforeSend returning null drops the event before it is sent. */
+  (function () {
+    var KEY = "duitful-analytics-off";
+    try {
+      var q = new URLSearchParams(location.search).get("noanalytics");
+      if (q === "1") { localStorage.setItem(KEY, "1"); alert("Duitful: this device is now excluded from analytics."); }
+      else if (q === "0") { localStorage.removeItem(KEY); alert("Duitful: this device is counted in analytics again."); }
+      if (localStorage.getItem(KEY)) window.va("beforeSend", function () { return null; });
+    } catch (e) { /* storage blocked (private mode) — just count normally */ }
+  })();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="container">
+  <a href="/" class="nav-back">← back to Duitful</a>
+
+  <h1>Delete your <em>data</em></h1>
+  <p class="lede">Duitful keeps your money records on your own phone, so most of your data is yours to delete in a few taps. This page covers that, and the few small records that live anywhere else.</p>
+  <p class="meta">Last updated 18 December 2026</p>
+
+  <h2 class="section">1. Wipe everything in the app</h2>
+  <ul>
+    <li>Open <strong>Settings</strong>, go to <strong>Danger zone</strong> and tap <strong>Clear all data</strong>.</li>
+    <li>Type <strong>DELETE</strong> (or enter your passcode if you set one) and tap <strong>Erase everything</strong>.</li>
+    <li>This erases your transactions, debts, savings, receipts and notes on that device. It can't be undone.</li>
+    <li>Forgot your passcode? On the lock screen, the reset option lets you <strong>Delete everything</strong> and start fresh.</li>
+  </ul>
+
+  <h2 class="section">2. Uninstall the app</h2>
+  <p>Uninstalling Duitful removes everything it stored on that phone or tablet. On the web app, clearing the site's data in your browser does the same.</p>
+
+  <h2 class="section">3. Copies outside your phone</h2>
+  <ul>
+    <li><strong>Google Drive or iCloud backup (Pro).</strong> If you turned on backup, an encrypted copy sits in a hidden app folder in <em>your own</em> Google Drive or iCloud account. We can't see it or delete it. Remove it from your Google Drive or iCloud storage settings, under Duitful.</li>
+    <li><strong>Usage counts (Duitful 2.0, only if you said yes).</strong> These are counts of app events tied to a random install ID, never your name or your money data. Turning the switch off in Settings asks our server to forget that ID. Otherwise the counts expire 120 days after they were last updated.</li>
+    <li><strong>Talk with Kira (live voice, Kira AI+).</strong> The audio goes from your phone straight to Google's Gemini API for the call. It never passes through our server, and we keep no audio or transcript, only how many minutes you used.</li>
+    <li><strong>Subscriptions and purchases.</strong> If you subscribed to Kira AI+ or bought Pro, our server keeps a small record so your purchase works (plan, expiry date and the store's purchase ID, or your name and email if you paid on the web). Email us to have it deleted.</li>
+  </ul>
+
+  <h2 class="section">4. Ask us</h2>
+  <p>To delete anything we hold, or if you have a question, email <a href="mailto:hello@duitful.app">hello@duitful.app</a> from the address you want us to reply to. Tell us what to delete, and include your store purchase ID or receipt if it's about a purchase.</p>
+  <p>The full detail of what Duitful handles is in the <a href="/privacy/">privacy policy</a>.</p>
+
+  <div class="footer">
+    You may also want the <a href="/">main page</a>, the <a href="/privacy/">privacy policy</a>, the <a href="/terms/">terms of service</a>, or the <a href="/contact/">contact page</a>.
+  </div>
+</div>
+</body>
+</html>
