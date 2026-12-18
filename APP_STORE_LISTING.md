@@ -285,6 +285,16 @@ schema deployed to Production (IOS_BUILD.md, "iCloud backup on iOS").
 
 ## App Privacy
 
+### Duitful 2.0 additions (18 Dec 2026)
+
+Add these three, each **Not Linked to You**, **not used for tracking**:
+
+- **Audio Data:** App Functionality. Kira AI+ live voice calls stream audio from the phone to Google's Gemini Live API; Duitful's server never sees or keeps it.
+- **Usage Data → Product Interaction:** Analytics. Opt-in usage counts (event names from a fixed list), kept 120 days.
+- **Identifiers → Device ID:** Analytics. The random install ID made on the phone for usage counts (not the purchase ID).
+
+Nothing under **Diagnostics** (no crash or performance data is sent).
+
 One data type is collected: **Purchases → Purchase History**.
 
 - After an in-app purchase the app sends the product ID, the store

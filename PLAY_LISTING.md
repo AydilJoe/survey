@@ -186,6 +186,15 @@ Apa baru dalam 1.46
 
 ## Play Data safety (update when Duitful AI+ launches)
 
+### Duitful 2.0 additions (as Dil entered them, 18 Dec 2026)
+
+- **Audio → Voice or sound recordings:** collected, not shared, optional, **processed ephemerally: No**, purpose App functionality. Kira AI+ live voice calls stream audio from the phone to Google's Gemini Live API (Google acts as service provider). Duitful's server never sees or keeps it, but Google may keep misuse logs, so ephemeral is not claimed.
+- **Device or other IDs:** collected, not shared, optional (only after "Keep on" for usage counts), purpose Analytics. A random install ID made on the phone.
+- **App activity → App interactions:** collected, not shared, optional, purpose Analytics. Event names from the fixed list in `api/_lib/usage/events.js`; kept 120 days; turning counts off asks the server to forget the install ID.
+- **App info and performance:** not collected. No crash reporting or diagnostics SDK; usage counts carry no errors or timings.
+- **Encrypted in transit:** Yes. **Account creation:** the app doesn't allow accounts. **Login with external account:** No (Google sign-in is only for Drive backup). **Deletion request URL:** https://duitful.app/delete-data/
+- The 1.80.0 microphone note below ("Audio not collected") is replaced by the live voice line above for 2.0.
+
 - **Default (Free & Lifetime Pro):** No financial vault data is collected or shared. On-device OCR, statement parsing, and Gemini Nano run locally on the phone.
 - **Microphone / Talk to Kira (1.80.0 / 1.88.0, `RECORD_AUDIO`, asked at first use):** Android's `SpeechRecognizer` turns a spoken spend into text; on-device recogniser first (Android 12+), else the phone's speech service with "prefer offline". Only a numeric RMS level (`0..1` from `onRmsChanged`) is read on the device to draw the voice waves. Duitful never records, stores or uploads the audio, and nothing reaches Duitful's servers, so **Audio → Voice or sound recordings: not collected** by the developer. The speech service's own processing (when the phone has no offline model) is the system provider's, described in the privacy policy.
 - **Optional Duitful AI+ (`duitful_ai` subscription, off by default):** Only when the user subscribes and explicitly enables Duitful AI+ in Settings, Duitful sends a single redacted receipt/document/payment-screenshot image or short text snippet (including the text of pay-later / instalment and EPF / ASB / Tabung Haji statements) (including optional Kira Q&A with redacted summary figures, cleared when the voice sheet closes) over HTTPS to `/api/ai?op=run` (Google Paid Gemini API, no model training).
