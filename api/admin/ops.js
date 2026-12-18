@@ -29,6 +29,8 @@ const ROUTES = {
   // the person leaves counting on); usage-stats needs x-admin-key.
   "usage-ingest": require("../_lib/admin/usage-ingest.js"),
   "usage-stats": require("../_lib/admin/usage-stats.js"),
+  // Weekly email of the usage summary to OWNER_NOTIFY_EMAIL (Vercel cron).
+  "usage-weekly": require("../_lib/admin/usage-weekly.js"),
   verify: require("../_lib/admin/verify.js"),
 };
 

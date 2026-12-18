@@ -55,6 +55,11 @@ async function handler(req, res) {
   if (!kv) { res.status(503).json({ error: "KV not configured" }); return; }
 
   const n = Math.max(1, Math.min(120, Number((req.query && req.query.days) || 30) || 30));
+  res.status(200).json(await computeStats(kv, n));
+}
+
+// The stats for the last n days, as the usage page and the weekly email read them.
+async function computeStats(kv, n) {
   const today = dayOf(Date.now());
   const dayList = [];
   for (let i = n - 1; i >= 0; i--) dayList.push(dayShift(today, -i));
@@ -117,8 +122,10 @@ async function handler(req, res) {
     }
   }
 
-  res.status(200).json({ today, days, funnel, reach, cohorts, gone, goneAfterDays: GONE_AFTER_DAYS });
+  return { today, days, funnel, reach, cohorts, gone, goneAfterDays: GONE_AFTER_DAYS };
 }
 
 module.exports = handler;
 module.exports.funnelKeys = funnelKeys;
+module.exports.computeStats = computeStats;
+module.exports.requireAdmin = requireAdmin;
