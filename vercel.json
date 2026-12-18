@@ -45,7 +45,7 @@
     },
     {
       "path": "/api/admin/ops/?op=usage-weekly",
-      "schedule": "0 4 * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
