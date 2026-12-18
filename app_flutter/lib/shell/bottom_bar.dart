@@ -32,6 +32,10 @@ const double kBarHeight = 66;
 const double kBubbleLift = 22.4;
 const double kBubbleSize = 64;
 
+/// The bubble in the side rail and sidebar: about a rail tab's width, so
+/// the 80dp rail keeps even margins (and room for the hold's grow).
+const double kSideBubbleSize = 52;
+
 /// Where the bubble's centre sits, from the top of the bar's box.
 const double kBubbleCentreY = (kBubbleSize + 8) / 2;
 
@@ -309,10 +313,15 @@ class JellyBubble extends StatefulWidget {
     this.onHoldStart,
     this.label = 'Add',
     this.kira = false,
+    this.size = kBubbleSize,
   });
 
   /// Proud Kira (festive outfit included) instead of the +.
   final bool kira;
+
+  /// The disc's diameter: [kBubbleSize] in the bottom bar, smaller in the
+  /// side rail and sidebar ([kSideBubbleSize]). Kira and the + scale with it.
+  final double size;
 
   final VoidCallback onTap;
   final ValueChanged<VoiceHold?>? onHoldStart;
@@ -335,6 +344,9 @@ class _JellyBubbleState extends State<JellyBubble>
   bool _popped = false;
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  /// How much smaller than the bottom bar's bubble this one is.
+  double get _scale => widget.size / kBubbleSize;
 
   @override
   void dispose() {
@@ -401,7 +413,7 @@ class _JellyBubbleState extends State<JellyBubble>
     if (!mounted) return;
     final box = context.findRenderObject() as RenderBox?;
     final rect = box == null || !box.hasSize
-        ? Rect.fromCircle(center: _downAt, radius: kBubbleSize / 2)
+        ? Rect.fromCircle(center: _downAt, radius: widget.size / 2)
         : box.localToGlobal(Offset.zero) & box.size;
     Sounds.pop();
     Haptics.heavy();
@@ -461,8 +473,8 @@ class _JellyBubbleState extends State<JellyBubble>
     final glyph = Theme.of(context).colorScheme.onPrimary;
 
     final disc = Container(
-      width: kBubbleSize + 8,
-      height: kBubbleSize + 8,
+      width: widget.size + 8,
+      height: widget.size + 8,
       padding: const EdgeInsets.all(4),
       decoration: c.classic
           ? BoxDecoration(color: c.stage, shape: BoxShape.circle)
@@ -528,13 +540,13 @@ class _JellyBubbleState extends State<JellyBubble>
     ),
     child: Center(
       child: widget.kira
-          ? const Kira(
-              key: Key('bubble-kira'),
+          ? Kira(
+              key: const Key('bubble-kira'),
               mood: 'proud',
-              width: 30,
+              width: 30 * _scale,
               moment: true,
             )
-          : GlyphIcon(Glyph.plus, size: 28, color: glyph, stroke: 2),
+          : GlyphIcon(Glyph.plus, size: 28 * _scale, color: glyph, stroke: 2),
     ),
   );
 
@@ -587,14 +599,19 @@ class _JellyBubbleState extends State<JellyBubble>
             ),
           ),
           if (widget.kira)
-            const Kira(
-              key: Key('bubble-kira'),
+            Kira(
+              key: const Key('bubble-kira'),
               mood: 'proud',
-              width: 31,
+              width: 31 * _scale,
               moment: true,
             )
           else
-            GlyphIcon(Glyph.plus, size: 30.4, color: glyph, stroke: 2.2),
+            GlyphIcon(
+              Glyph.plus,
+              size: 30.4 * _scale,
+              color: glyph,
+              stroke: 2.2,
+            ),
         ],
       ),
     );
