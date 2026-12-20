@@ -29,6 +29,7 @@ class HomeScreen extends StatelessWidget {
     this.onAllEntries,
     this.onMenu,
     this.notices = const [],
+    this.topNotices = const [],
     this.pending,
     this.greeting,
     this.todayKira = true,
@@ -84,6 +85,10 @@ class HomeScreen extends StatelessWidget {
   /// Cards after Upcoming that come and go (the reminders ask).
   final List<Widget> notices;
 
+  /// One-time asks that need an answer, right under the greeting so they
+  /// are seen without scrolling (the usage counts notice).
+  final List<Widget> topNotices;
+
   final HomeGlance glance;
   final DateTime now;
   final VoidCallback? onAllEntries;
@@ -131,6 +136,7 @@ class HomeScreen extends StatelessWidget {
       children: [
         AppHeader(now: now, onMenu: onMenu, name: glance.name, badge: badge),
         if (greeting case final g?) GridSpan(child: g),
+        for (final n in topNotices) GridSpan(child: n),
         if (grid)
           if (pending case final p?) GridSpan(child: p),
         if (cards.isNotEmpty) ?cards.first,
