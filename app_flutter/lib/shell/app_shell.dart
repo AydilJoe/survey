@@ -1678,9 +1678,11 @@ class _AppShellState extends State<AppShell> {
                     sayHop: _sayHop,
                     onMoneyOut: _onMoneyOut,
                   ),
-                  notices: [
+                  topNotices: [
                     if (usage case final u?)
                       UsageNoticeCard(usage: u, say: _say),
+                  ],
+                  notices: [
                     SetupFinishCard(
                       state: widget.state,
                       now: now,
