@@ -1,6 +1,8 @@
 package com.aydiljoe.duitful
 
 import android.content.Intent
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import com.aydiljoe.duitful.plugins.NotificationListenerPlugin
@@ -11,6 +13,15 @@ class MainActivity : FlutterFragmentActivity() {
     private var capture: NotificationListenerPlugin? = null
     private var shared: SharedIn? = null
     private var live: DuitfulLive? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Android 15+ draws apps edge to edge for SDK 35 targets. Turning it on
+        // here too gives older Android the same layout (transparent status and
+        // navigation bars, the Flutter UI padding itself), which is what Play
+        // Console's "Edge-to-edge may not display for all users" asks for.
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

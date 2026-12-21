@@ -69,6 +69,8 @@ flutter {
 }
 
 dependencies {
+    // enableEdgeToEdge() in MainActivity.
+    implementation("androidx.activity:activity-ktx:1.9.3")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Receipt scan (DuitfulKit.kt): the same Play services builds as the
     // Capacitor app (scripts/install-duitful-kit.mjs), models from Play.
