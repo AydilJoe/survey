@@ -35,6 +35,24 @@
   .summary li.bad::before { background:#b8432a; }
   .summary li.watch::before { background:#d39b2a; }
   .summary li.good::before { background:var(--gain); }
+  .chips { display:flex; gap:0.4rem; flex-wrap:wrap; }
+  .chip { font:500 0.85rem/1 inherit; padding:0.5rem 0.85rem; border-radius:999px; border:0.5px solid var(--line); background:#fbf5ea; color:var(--ink); cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--ink); color:#fffaf2; border-color:var(--ink); }
+  .filters { position:sticky; top:0; z-index:2; box-shadow:0 2px 10px rgba(42,36,32,0.06); }
+  .filters .row + .row { margin-top:0.7rem; }
+  .now { font-size:0.85rem; color:var(--muted); margin:0.6rem 0 0; }
+  .chart { display:flex; align-items:flex-end; gap:2px; height:120px; padding-top:0.4rem; }
+  .chart .col { flex:1; display:flex; flex-direction:column-reverse; min-width:3px; height:100%; justify-content:flex-start; }
+  .chart .col:hover { opacity:0.7; }
+  .seg-android { background:#5c986e; }
+  .seg-ios { background:#4b6fc8; }
+  .seg-unknown { background:#b9aa98; }
+  .legend { display:flex; gap:1rem; font-size:0.8rem; color:var(--muted); margin-top:0.4rem; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:0.3rem; vertical-align:-1px; }
+  .axis { display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); margin-top:0.2rem; }
+  tr.pick { cursor:pointer; }
+  tr.pick:hover td { background:#fbf5ea; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -45,13 +63,36 @@
   <div class="card">
     <div class="row">
       <label style="flex:1;min-width:220px"><span>Admin key</span><input id="key" type="password" autocomplete="off" style="width:100%"></label>
-      <label><span>Days</span><select id="days"><option>7</option><option selected>30</option><option>60</option><option>120</option></select></label>
       <button id="load">Load</button>
     </div>
     <p id="err" class="err" hidden></p>
   </div>
 
   <div id="out" hidden>
+    <div class="card filters">
+      <div class="row">
+        <div><span class="hint" style="display:block;margin:0 0 0.2rem;font-size:0.8rem">Phones</span>
+          <div class="chips" id="f-platform">
+            <button class="chip" data-v="" aria-pressed="true">All</button>
+            <button class="chip" data-v="android" aria-pressed="false">Android</button>
+            <button class="chip" data-v="ios" aria-pressed="false">iPhone and iPad</button>
+          </div></div>
+        <label><span>App version</span><select id="f-version"><option value="">All versions</option></select></label>
+      </div>
+      <div class="row">
+        <div><span class="hint" style="display:block;margin:0 0 0.2rem;font-size:0.8rem">Days</span>
+          <div class="chips" id="f-range">
+            <button class="chip" data-v="7" aria-pressed="false">7</button>
+            <button class="chip" data-v="30" aria-pressed="true">30</button>
+            <button class="chip" data-v="60" aria-pressed="false">60</button>
+            <button class="chip" data-v="120" aria-pressed="false">120</button>
+            <button class="chip" data-v="custom" aria-pressed="false">Pick dates</button>
+          </div></div>
+        <label id="f-dates" hidden><span>From and to</span><input id="f-from" type="date"> <input id="f-to" type="date"></label>
+      </div>
+      <p class="now" id="now"></p>
+    </div>
+
     <div class="card summary">
       <h2>What it means</h2>
       <ul id="summary"></ul>
@@ -61,8 +102,21 @@
     <div class="tiles" id="tiles"></div>
 
     <div class="card">
+      <h2>Android beside iPhone</h2>
+      <p class="hint">Installs on each platform for the same version filter. Tap a column name to show only that platform.</p>
+      <div class="scroll-x"><table id="split"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Active each day</h2>
+      <div class="chart" id="chart"></div>
+      <div class="axis"><span id="axis-from"></span><span id="axis-to"></span></div>
+      <div class="legend"><span><i class="seg-android"></i>Android</span><span><i class="seg-ios"></i>iPhone and iPad</span><span><i class="seg-unknown"></i>Not known yet</span></div>
+    </div>
+
+    <div class="card">
       <h2>Setup funnel</h2>
-      <p class="hint">Installs that ever reached each step, in order. The drop between two rows is where people leave.</p>
+      <p class="hint">Installs that ever reached each step, in order, for the phones you picked. The drop between two rows is where people leave.</p>
       <div class="scroll-x"><table id="funnel"></table></div>
     </div>
 
@@ -106,18 +160,63 @@ const LABELS = {
   "purchase_start": "Tapped buy",
   "purchase_done": "Bought",
 };
+const PLATFORM = { "": "All phones", android: "Android", ios: "iPhone and iPad" };
 const label = (k) => LABELS[k] || k.replace(/^setup_step_view\|step=/, "Setup: saw ").replace(/^setup_step_done\|step=/, "Setup: finished ");
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
 
+// The filters live in the address, so a view can be bookmarked.
+const state = { platform: "", version: "", range: "30", from: "", to: "" };
+(function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  for (const k of Object.keys(state)) if (h.has(k)) state[k] = h.get(k);
+})();
+function writeHash() {
+  const h = new URLSearchParams();
+  for (const [k, v] of Object.entries(state)) if (v && !(k === "range" && v === "30")) h.set(k, v);
+  history.replaceState(null, "", h.toString() ? "#" + h : location.pathname);
+}
+function syncControls() {
+  for (const b of $("f-platform").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.platform));
+  for (const b of $("f-range").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.range));
+  $("f-dates").hidden = state.range !== "custom";
+  $("f-from").value = state.from; $("f-to").value = state.to;
+}
+function pick(group, key) {
+  $(group).addEventListener("click", (e) => {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    state[key] = b.dataset.v;
+    syncControls();
+    if (key === "range" && state.range === "custom" && !(state.from && state.to)) return;
+    load();
+  });
+}
+pick("f-platform", "platform");
+pick("f-range", "range");
+$("f-version").addEventListener("change", () => { state.version = $("f-version").value; load(); });
+for (const id of ["f-from", "f-to"]) $(id).addEventListener("change", () => {
+  state.from = $("f-from").value; state.to = $("f-to").value;
+  if (state.from && state.to) load();
+});
+syncControls();
+
 $("load").addEventListener("click", load);
+let loading = 0;
 async function load() {
   $("err").hidden = true;
+  writeHash();
   const key = $("key").value.trim();
+  const q = new URLSearchParams({ op: "usage-stats" });
+  if (state.range === "custom" && state.from && state.to) { q.set("from", state.from); q.set("to", state.to); }
+  else q.set("days", state.range === "custom" ? "30" : state.range);
+  if (state.platform) q.set("platform", state.platform);
+  if (state.version) q.set("version", state.version);
+  const mine = ++loading;
   try {
-    const r = await fetch(`/api/admin/ops/?op=usage-stats&days=${encodeURIComponent($("days").value)}`, { headers: { "x-admin-key": key } });
+    const r = await fetch(`/api/admin/ops/?${q}`, { headers: { "x-admin-key": key } });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || r.status);
-    render(data);
+    if (mine === loading) render(data);
   } catch (e) {
     $("err").textContent = "Could not load: " + e.message;
     $("err").hidden = false;
@@ -126,14 +225,25 @@ async function load() {
 
 function render(d) {
   $("out").hidden = false;
+
+  // Version choices from what the apps have sent, newest first.
+  const vs = Object.entries(d.segments.versions).sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true }));
+  $("f-version").innerHTML = `<option value="">All versions</option>` +
+    vs.map(([v, n]) => `<option value="${esc(v)}">${esc(v === "unknown" ? "Not known yet" : v)} (${n})</option>`).join("");
+  $("f-version").value = state.version;
+  const counted = d.gone.installs;
+  $("now").textContent = `Showing ${PLATFORM[state.platform]}${state.version ? ", version " + state.version : ""}, ${d.from} to ${d.to}. ` +
+    `${counted} install${counted === 1 ? "" : "s"} counted.`;
+
   const sum0 = window.DuitfulUsageSummary.summarize(d);
   $("summary").innerHTML = sum0.lines.map((l) => `<li class="${esc(l.tone)}">${esc(l.text)}</li>`).join("");
   $("summary-caveat").textContent = sum0.caveat;
+
   const last7 = d.days.slice(-7);
   const avg = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
   const sum = (f) => d.days.reduce((a, x) => a + (x.counts[f] || 0), 0);
   $("tiles").innerHTML = [
-    ["Active today", d.days[d.days.length - 1].active],
+    ["Active on the last day", d.days[d.days.length - 1].active],
     ["Avg active, last 7 days", avg(last7.map((x) => x.active))],
     ["New installs", d.days.reduce((a, x) => a + x.new, 0)],
     ["Stopped coming back", d.gone.total],
@@ -141,29 +251,61 @@ function render(d) {
     ["Bought", sum("purchase_done")],
   ].map(([l, v]) => `<div class="tile"><div class="lbl">${esc(l)}</div><div class="val">${esc(v)}</div></div>`).join("");
 
+  // Android beside iPhone.
+  const rows = [
+    ["installs", "Installs counted"], ["active", "Active in these days"], ["new", "New in these days"],
+    ["setupDone", "Finished setup"], ["entryLogged", "Logged an entry"], ["debtAdded", "Added a debt"],
+    ["kira", "Asked Kira"], ["offers", "Saw an offer"], ["bought", "Bought"], ["gone", "Stopped coming back"],
+  ];
+  const [a, i] = d.split;
+  const cell = (row, k) => (k === "installs" ? row[k] : `${row[k]} <span class="hint">${pct(row[k], row.installs)}</span>`);
+  $("split").innerHTML = `<tr><th></th><th class="n"><a href="#" data-p="android">Android</a></th><th class="n"><a href="#" data-p="ios">iPhone and iPad</a></th></tr>` +
+    rows.map(([k, l]) => `<tr><td>${esc(l)}</td><td class="n">${cell(a, k)}</td><td class="n">${cell(i, k)}</td></tr>`).join("");
+  $("split").querySelectorAll("a[data-p]").forEach((el) => el.addEventListener("click", (e) => {
+    e.preventDefault(); state.platform = el.dataset.p; syncControls(); load();
+  }));
+
+  // Active each day, stacked by platform.
+  const peak = Math.max(1, ...d.days.map((x) => x.active));
+  $("chart").innerHTML = d.days.map((x) => {
+    const b = x.activeBy || {};
+    const seg = (k) => (b[k] ? `<div class="seg-${k}" style="height:${(b[k] / peak) * 100}%"></div>` : "");
+    const tip = `${x.day}: ${x.active} active (Android ${b.android || 0}, iPhone ${b.ios || 0}), ${x.new} new`;
+    return `<div class="col" title="${esc(tip)}">${seg("android")}${seg("ios")}${seg("unknown")}</div>`;
+  }).join("");
+  $("axis-from").textContent = d.from;
+  $("axis-to").textContent = d.to;
+
   const top = Math.max(1, ...d.funnel.map((f) => f.installs));
   const first = d.funnel[0].installs;
-  $("funnel").innerHTML = "<tr><th>Step</th><th>Installs</th><th>Of first open</th><th></th></tr>" +
-    d.funnel.map((f) => `<tr><td>${esc(label(f.key))}</td><td class="n">${f.installs}</td><td class="n">${pct(f.installs, first)}</td>` +
-      `<td style="width:30%"><div class="bar" style="width:${(f.installs / top) * 100}%"></div></td></tr>`).join("");
+  $("funnel").innerHTML = "<tr><th>Step</th><th>Installs</th><th>Of first open</th><th>Lost from the row above</th><th></th></tr>" +
+    d.funnel.map((f, n) => {
+      const prev = n ? d.funnel[n - 1].installs : 0;
+      const lost = n && prev > f.installs ? `${prev - f.installs} (${pct(prev - f.installs, prev)})` : "";
+      return `<tr><td>${esc(label(f.key))}</td><td class="n">${f.installs}</td><td class="n">${pct(f.installs, first)}</td><td class="n">${lost}</td>` +
+        `<td style="width:25%"><div class="bar" style="width:${(f.installs / top) * 100}%"></div></td></tr>`;
+    }).join("");
 
   $("gone-hint").textContent = `Not seen for ${d.goneAfterDays} days or more, out of ${d.gone.installs} installs counted, by the last setup step they finished.`;
-  const g = Object.entries(d.gone.byLastStep).sort((a, b) => b[1] - a[1]);
+  const g = Object.entries(d.gone.byLastStep).sort((x, y) => y[1] - x[1]);
   $("gone").innerHTML = "<tr><th>Last step finished</th><th>Installs</th></tr>" +
     (g.length ? g.map(([s, n]) => `<tr><td>${esc(s === "before_setup" ? "None (left before setup)" : s)}</td><td class="n">${n}</td></tr>`).join("")
       : `<tr><td colspan="2">Nobody yet.</td></tr>`);
 
   $("cohorts").innerHTML = "<tr><th>First opened</th><th>New</th><th>Back next day</th><th>Back after 7 days</th></tr>" +
-    d.cohorts.slice().reverse().map((c) => `<tr><td>${esc(c.day)}</td><td class="n">${c.new}</td>` +
+    (d.cohorts.length ? d.cohorts.slice().reverse().map((c) => `<tr><td>${esc(c.day)}</td><td class="n">${c.new}</td>` +
       `<td class="n">${c.day1 == null ? "–" : `${c.day1} (${pct(c.day1, c.new)})`}</td>` +
-      `<td class="n">${c.day7 == null ? "–" : `${c.day7} (${pct(c.day7, c.new)})`}</td></tr>`).join("");
+      `<td class="n">${c.day7 == null ? "–" : `${c.day7} (${pct(c.day7, c.new)})`}</td></tr>`).join("")
+      : `<tr><td colspan="4">No new installs in these days.</td></tr>`);
 
-  const cols = [["active", "Active"], ["new", "New"], ["entry_logged", "Entries"], ["debt_added", "Debts"], ["kira_ask", "Kira"],
-    ["scan_done", "Scans"], ["paywall_open", "Offers"], ["trial_start", "Trials"], ["purchase_done", "Bought"], ["platform=android", "Android"], ["platform=ios", "iOS"]];
+  const cols = [["active", "Active"], ["android", "Android"], ["ios", "iPhone"], ["new", "New"], ["entry_logged", "Entries"],
+    ["debt_added", "Debts"], ["kira_ask", "Kira"], ["scan_done", "Scans"], ["paywall_open", "Offers"], ["trial_start", "Trials"], ["purchase_done", "Bought"]];
+  const val = (x, k) => (k === "active" || k === "new" ? x[k] : k === "android" || k === "ios" ? (x.activeBy || {})[k] || 0 : x.counts[k] || 0);
   $("days-table").innerHTML = "<tr><th>Day</th>" + cols.map(([, l]) => `<th>${l}</th>`).join("") + "</tr>" +
-    d.days.slice().reverse().map((x) => `<tr><td>${esc(x.day)}</td>` + cols.map(([k]) =>
-      `<td class="n">${k === "active" || k === "new" ? x[k] : (x.counts[k] || 0)}</td>`).join("") + "</tr>").join("");
+    d.days.slice().reverse().map((x) => `<tr><td>${esc(x.day)}</td>` + cols.map(([k]) => `<td class="n">${val(x, k)}</td>`).join("") + "</tr>").join("");
 }
+
+if ($("key").value) load();
 </script>
 </body>
 </html>

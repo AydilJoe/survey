@@ -17,6 +17,9 @@
 //   usage:last           hash  install ID -> last day seen
 //   usage:step           hash  install ID -> last setup step finished
 //   usage:rl:<day>:<id>  events accepted from one ID that day (2 days)
+//   usage:meta           hash  install ID -> "platform|version" it last sent
+//   usage:s:<day>        set   "platform|version" segments that sent that day
+//   usage:ds:<day>:<seg> hash  like usage:d:<day>, for one segment only
 
 let kvModule = null;
 try { kvModule = require("@vercel/kv"); } catch (_) { /* not installed */ }
@@ -32,6 +35,9 @@ const keys = {
   last: "usage:last",
   step: "usage:step",
   rate: (d, id) => `usage:rl:${d}:${id}`,
+  meta: "usage:meta",
+  segs: (d) => `usage:s:${d}`,
+  segDay: (d, seg) => `usage:ds:${d}:${seg}`,
 };
 
 function memoryStore() {

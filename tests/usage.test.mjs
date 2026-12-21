@@ -77,6 +77,36 @@ const cB = s.cohorts.find((c) => c.day === dayShift(today, -1));
 check("comebacks: A did not come back, B came back the next day", cA.day1 === 0 && cA.day7 === 0 && cB.day1 === 1, JSON.stringify(s.cohorts));
 check("A counts as gone, last at the name step", s.gone.total === 1 && s.gone.byLastStep.name === 1, JSON.stringify(s.gone));
 
+// Filters: A is Android 2.0.0, B is iPhone 2.0.0.
+{
+  const H = { "x-admin-key": "test-admin-key" };
+  let s = await call("usage-stats", { method: "GET", headers: H, query: { days: "30", platform: "ios" } });
+  const fi = Object.fromEntries(s.body.funnel.map((x) => [x.key, x.installs]));
+  check("platform=ios counts only the iPhone install", s.code === 200 && fi.first_open === 1 && fi.setup_done === 1
+    && s.body.filter.platform === "ios", JSON.stringify(fi));
+  const yi = s.body.days.find((x) => x.day === dayShift(today, -1));
+  check("filtered day counts come from that platform", yi && yi.counts.setup_done === 1 && yi.new === 1, JSON.stringify(yi));
+  const ti = s.body.days.find((x) => x.day === today);
+  check("filtered entries are the iPhone's", ti && ti.counts.entry_logged === 2, JSON.stringify(ti));
+  s = await call("usage-stats", { method: "GET", headers: H, query: { days: "30", platform: "android" } });
+  const fa = Object.fromEntries(s.body.funnel.map((x) => [x.key, x.installs]));
+  check("platform=android leaves the iPhone out", fa.first_open === 1 && fa.setup_done === 0, JSON.stringify(fa));
+  check("android day counts leave iPhone entries out", (s.body.days.find((x) => x.day === today)?.counts.entry_logged || 0) === 0);
+  s = await call("usage-stats", { method: "GET", headers: H, query: { days: "30", version: "9.9.9" } });
+  check("an unknown version matches nobody", s.body.funnel[0].installs === 0 && s.body.gone.installs === 0);
+  s = await call("usage-stats", { method: "GET", headers: H, query: { days: "30" } });
+  const sp = Object.fromEntries(s.body.split.map((x) => [x.platform, x]));
+  check("the split shows one install on each platform", sp.android.installs === 1 && sp.ios.installs === 1
+    && sp.ios.setupDone === 1 && sp.android.setupDone === 0, JSON.stringify(s.body.split));
+  check("segments list both platforms and the version", s.body.segments.platforms.android === 1
+    && s.body.segments.platforms.ios === 1 && s.body.segments.versions["2.0.0"] === 2, JSON.stringify(s.body.segments));
+  const tday = s.body.days.find((x) => x.day === today);
+  check("active per day is split by platform", tday.activeBy.ios === 1, JSON.stringify(tday));
+  s = await call("usage-stats", { method: "GET", headers: H, query: { from: dayShift(today, -2), to: dayShift(today, -1) } });
+  check("from and to pick those days only", s.body.days.length === 2 && s.body.from === dayShift(today, -2)
+    && s.body.to === dayShift(today, -1), JSON.stringify([s.body.from, s.body.to, s.body.days.length]));
+}
+
 r = await call("usage-ingest", { body: { id: A, forget: true } });
 check("forget answers", r.code === 200 && r.body.forgotten === true);
 r = await call("usage-stats", { method: "GET", headers: { "x-admin-key": "test-admin-key" } });

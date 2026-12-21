@@ -70,6 +70,7 @@ async function forget(kv, id, today) {
   }
   p.hdel(keys.last, id);
   p.hdel(keys.step, id);
+  p.hdel(keys.meta, id);
   await p.exec();
 }
 
@@ -129,13 +130,20 @@ async function handler(req, res) {
     bump(day, `version=${version}`);
   }
 
+  // The same counts again for this platform and version, so the usage page
+  // can filter by them.
+  const seg = `${body.p}|${version}`;
   const p = kv.pipeline();
   for (const [k, n] of counts) {
     const [day, field] = k.split("\0");
     p.hincrby(keys.day(day), field, n);
+    p.hincrby(keys.segDay(day, seg), field, n);
   }
   for (const day of days) {
     p.expire(keys.day(day), USAGE_TTL_S);
+    p.expire(keys.segDay(day, seg), USAGE_TTL_S);
+    p.sadd(keys.segs(day), seg);
+    p.expire(keys.segs(day), USAGE_TTL_S);
     p.sadd(keys.active(day), id);
     p.expire(keys.active(day), USAGE_TTL_S);
   }
@@ -147,6 +155,8 @@ async function handler(req, res) {
     p.sadd(keys.ever(k), id);
     p.expire(keys.ever(k), USAGE_TTL_S);
   }
+  p.hset(keys.meta, { [id]: seg });
+  p.expire(keys.meta, USAGE_TTL_S);
   p.hset(keys.last, { [id]: lastDay });
   p.expire(keys.last, USAGE_TTL_S);
   if (lastStep) {
