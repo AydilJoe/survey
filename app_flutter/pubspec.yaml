@@ -87,6 +87,7 @@ flutter:
     - assets/i18n/
     - assets/sound/
     - assets/weather/
+    - assets/sound/story/
     - assets/fonts/OFL-InstrumentSans.txt
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-Fraunces.txt

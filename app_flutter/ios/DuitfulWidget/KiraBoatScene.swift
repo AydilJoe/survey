@@ -197,7 +197,8 @@ private struct Scene {
         // These lie on the water, so they stop where the sand starts.
         let afloat: Set<String> = ["ripple", "neonA", "neonB", "goldA", "goldB"]
         for m in list ?? [] where m.alpha > 0 {
-            if afloat.contains(m.bit), bed(CGFloat(m.x) * width + 24) <= water + 14 { continue }
+            let low = Swift.min(bed(CGFloat(m.x) * width + 24), 242)
+            if afloat.contains(m.bit), low <= water + CGFloat(m.y) + 4 { continue }
             at(CGFloat(m.x) * width, m.sky ? CGFloat(m.y) : water + CGFloat(m.y)) {
                 c.rotate(by: CGFloat(m.turn))
                 c.scaleBy(x: CGFloat(m.scale), y: CGFloat(m.scale))

@@ -952,7 +952,7 @@ class _Front extends CustomPainter {
         width: g.width,
         water: g.w,
         // A neon line is wide: its far end has to be wet too.
-        wet: (x) => g.bed(x + 24) > g.w + 14,
+        wet: (x, y) => math.min(g.bed(x + 24), 242) > y + 4,
       );
     }
     canvas.restore();
