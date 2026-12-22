@@ -1,8 +1,12 @@
 package com.aydiljoe.duitful
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
+import android.media.MediaDataSource
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +27,72 @@ object DuitfulSound {
     fun play(wav: ByteArray?) {
         if (wav == null || wav.size <= 44 || Build.VERSION.SDK_INT < 23) return
         worker.execute { playNow(wav) }
+    }
+
+    /** Kira's sound, one at a time; touched on [worker] only. */
+    private var tune: MediaPlayer? = null
+
+    /**
+     * Kira's sound (assets/sound) at media volume. It never asks for audio
+     * focus, so music carries on under it, and it stays quiet when the
+     * ringer is on silent or vibrate.
+     */
+    fun playTune(context: Context, mp3: ByteArray?, volume: Float) {
+        if (mp3 == null || mp3.isEmpty() || Build.VERSION.SDK_INT < 23) return
+        worker.execute {
+            endTune()
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (audio != null && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return@execute
+            val player = MediaPlayer()
+            tune = player
+            try {
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+                player.setDataSource(Bytes(mp3))
+                player.setVolume(volume, volume)
+                player.setOnCompletionListener { done -> worker.execute { if (tune === done) endTune() } }
+                player.prepare()
+                player.start()
+            } catch (_: Throwable) {
+                endTune()
+            }
+        }
+    }
+
+    fun stopTune() {
+        worker.execute { endTune() }
+    }
+
+    private fun endTune() {
+        val player = tune ?: return
+        tune = null
+        // Down to nothing first, so muting never clicks.
+        runCatching {
+            if (player.isPlaying) {
+                player.setVolume(0f, 0f)
+                Thread.sleep(40)
+                player.stop()
+            }
+        }
+        runCatching { player.release() }
+    }
+
+    /** A sound already in memory, for [MediaPlayer]. */
+    private class Bytes(private val data: ByteArray) : MediaDataSource() {
+        override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+            if (position >= data.size) return -1
+            val n = minOf(size, data.size - position.toInt())
+            System.arraycopy(data, position.toInt(), buffer, offset, n)
+            return n
+        }
+
+        override fun getSize(): Long = data.size.toLong()
+
+        override fun close() {}
     }
 
     private fun playNow(wav: ByteArray) {

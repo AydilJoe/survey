@@ -518,13 +518,14 @@ class VaultController extends ChangeNotifier {
     await store.set(kVoiceNudgeKey, '1');
   }
 
-  /// Settings → Bubble & save sounds (device-only, the web's
-  /// `duitful.soundOff`).
+  /// Settings → Sounds: the bubble, saves and Kira's story (device-only,
+  /// the web's `duitful.soundOff`).
   bool sounds = true;
 
   Future<void> setSounds(bool on) async {
     sounds = on;
     soundOn = on;
+    if (!on) unawaited(Sounds.stopSurface());
     notifyListeners();
     await store.set(kSoundOffKey, on ? '' : '1');
   }
