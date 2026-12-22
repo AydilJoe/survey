@@ -1,28 +1,36 @@
 // Kira's story: full-screen slides for a month or a year
-// (story_facts.dart). Each slide is one bold colour from the theme with
-// shapes drifting behind, a kicker that slides in, a big figure that counts
-// up, a line that pops, and Kira reacting. Tap the right side for the next
-// slide, the left for the one before, hold to pause; ✕ closes. Share sends
-// the slide on screen as a story-sized picture with a small duitful.app tag.
-// Never an amount: only days and whole percentages.
+// (story_facts.dart). Each slide is one bold colour from the theme with its
+// words at the top and a 3D scene of its own below (story_scenes.dart) that
+// shows what the figure means, with Kira acting in it; the figure counts in
+// step with the scene. One slide turns to the next like the sides of a cube.
+// Tap the right side for the next slide, the left for the one before, hold
+// to pause; ✕ closes. Share sends the slide on screen, settled, as a
+// story-sized picture with a small duitful.app tag. Never an amount: only
+// days and whole percentages.
 //
-// Reduced motion: no drift, no count-up, no auto-advance; each slide shows
-// its end state at once.
+// Reduced motion: no scene motion, no count-up, no turn, no auto-advance;
+// each slide shows its end state at once.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../haptics.dart';
 import '../i18n.dart';
 import '../kira/kira.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
+import 'story_3d.dart' show mix, seg;
 import 'story_facts.dart';
+import 'story_scene.dart';
+import 'story_scenes.dart';
 
 /// Sends a picture through the phone's share sheet; tests swap it.
 typedef StorySharer = Future<void> Function(String path, String text);
@@ -40,7 +48,10 @@ StorySharer storySharer = (path, text) async {
 Future<Directory> Function() storyTempDir = getTemporaryDirectory;
 
 /// How long a slide stays before the next one.
-const kStorySlideTime = Duration(milliseconds: 5600);
+const kStorySlideTime = Duration(milliseconds: 6400);
+
+/// How long one slide takes to turn to the next.
+const kStoryTurnTime = Duration(milliseconds: 620);
 
 Future<void> openStory(BuildContext context, StoryFacts facts) =>
     openStorySlides(
@@ -91,6 +102,11 @@ class StorySlide {
     this.big,
     required this.line,
     required this.mood,
+    this.scene,
+    this.total,
+    this.marks,
+    this.start,
+    this.persona,
   });
   final StorySlideKind kind;
   final String kicker;
@@ -103,6 +119,28 @@ class StorySlide {
   final String? big;
   final String line;
   final String mood;
+
+  /// What the scene shows, where it isn't [count]: a whole percentage.
+  final int? scene;
+
+  /// Days in the period, and which of them had a check-in.
+  final int? total;
+  final List<bool>? marks;
+
+  /// The period's first day (ISO).
+  final String? start;
+
+  /// The money personality's id.
+  final String? persona;
+
+  SceneData get sceneData => SceneData(
+    kind: kind,
+    count: scene ?? count ?? 0,
+    total: total,
+    marks: marks,
+    start: start,
+    persona: persona,
+  );
 }
 
 /// The words of every slide, in order.
@@ -126,6 +164,9 @@ StorySlide _slide(StoryFacts f, StorySlideKind k) => switch (k) {
       'total': f.daysInRange,
     }),
     mood: 'happy',
+    total: f.daysInRange,
+    marks: f.dayMarks,
+    start: f.start,
   ),
   StorySlideKind.streak => StorySlide(
     kind: k,
@@ -155,6 +196,7 @@ StorySlide _slide(StoryFacts f, StorySlideKind k) => switch (k) {
     big: f.topCategory,
     line: tr('{pct}% of everything you spent', {'pct': f.topPct}),
     mood: 'happy',
+    scene: f.topPct,
   ),
   StorySlideKind.kept => StorySlide(
     kind: k,
@@ -170,6 +212,7 @@ StorySlide _slide(StoryFacts f, StorySlideKind k) => switch (k) {
     big: tr(f.persona.title),
     line: tr(f.persona.line),
     mood: 'party',
+    persona: f.persona.id,
   ),
   // Played on their own (milestone_ui.dart, debt_pet_card.dart).
   StorySlideKind.milestone ||
@@ -248,50 +291,116 @@ class StoryPage extends StatefulWidget {
 
 class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   List<StorySlide> get _slides => widget.slides;
-  late final _clock =
-      AnimationController(vsync: this, duration: kStorySlideTime)
-        ..addStatusListener((s) {
-          if (s == AnimationStatus.completed) _next();
-        });
-  late final _drift = AnimationController(
+
+  /// Seconds into the slide on screen: the scene, the figure and the bar all
+  /// read this one clock.
+  var _time = ValueNotifier<double>(0);
+  late final Ticker _ticker = createTicker(_tick);
+  Duration _last = Duration.zero;
+
+  /// 0 as a slide starts to turn in, 1 once it is square on.
+  late final _turn = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 14),
+    duration: kStoryTurnTime,
+    value: 1,
   );
-  final _shot = GlobalKey();
+
+  /// The slide turning away, stopped where it was.
+  int? _from;
+  ValueNotifier<double>? _fromTime;
+  bool _forward = true;
+
+  /// One picture frame per slide.
+  late final _shots = [for (final _ in _slides) GlobalKey()];
   int _i = 0;
-  bool _sharing = false;
+  bool _sharing = false, _held = false;
 
   bool get _still => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  static final _slideSeconds = kStorySlideTime.inMilliseconds / 1000;
+
+  @override
+  void initState() {
+    super.initState();
+    _turn.addStatusListener((s) {
+      if (s == AnimationStatus.completed) _landed();
+    });
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_still) {
-      _drift.stop();
-      _clock.stop();
-    } else {
-      if (!_drift.isAnimating) _drift.repeat();
-      if (!_clock.isAnimating && !_sharing) _clock.forward();
+      _ticker.stop();
+      _turn.value = 1;
+      _time.value = kStoryPose;
+    } else if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
     }
   }
 
   @override
   void dispose() {
-    _clock.dispose();
-    _drift.dispose();
+    _ticker.dispose();
+    _turn.dispose();
+    _time.dispose();
+    _fromTime?.dispose();
     super.dispose();
   }
 
+  void _tick(Duration now) {
+    final dt = (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    if (_held || _sharing) return;
+    final was = _time.value, is_ = was + dt;
+    _time.value = is_;
+    final kind = _slides[_i].kind;
+    for (final b in sceneBeats(kind)) {
+      if (was < b && is_ >= b) Haptics.selection();
+    }
+    final big = sceneLanding(kind);
+    if (was < big && is_ >= big) _landing(kind);
+    // The last slide stays, its scene still going.
+    if (is_ >= _slideSeconds && _i < _slides.length - 1) _next();
+  }
+
+  /// The slide's big moment, once each time it plays, as Kira lands or the
+  /// block bursts ([sceneLanding]). Never under reduced motion, on hold or
+  /// while sharing. Anything that marks the moment goes here.
+  void _landing(StorySlideKind kind) => Haptics.light();
+
+  /// The turn is over: the old slide goes.
+  void _landed() {
+    if (_from == null) return;
+    setState(() => _from = null);
+    _fromTime?.dispose();
+    _fromTime = null;
+  }
+
   void _go(int i) {
-    if (i < 0) i = 0;
-    if (i >= _slides.length) {
-      _clock.stop();
-      setState(() => _i = _slides.length - 1);
+    i = i.clamp(0, _slides.length - 1);
+    // Nowhere further on: the last slide stays as it is.
+    if (i == _i && i > 0) return;
+    if (_still) {
+      setState(() => _i = i);
       return;
     }
-    setState(() => _i = i);
-    _clock.value = 0;
-    if (!_still && !_sharing) _clock.forward();
+    if (i == _i) {
+      _time.value = 0;
+      return;
+    }
+    // A tap mid-turn finishes that turn first.
+    _landed();
+    setState(() {
+      _forward = i > _i;
+      _from = _i;
+      _fromTime = _time;
+      _i = i;
+      // The scene starts as the slide comes round.
+      _time = ValueNotifier(-kStoryTurnTime.inMilliseconds / 1000 * 0.55);
+    });
+    _turn.forward(from: 0);
   }
 
   void _next() => _go(_i + 1);
@@ -299,9 +408,15 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   Future<void> _share() async {
     if (_sharing) return;
     setState(() => _sharing = true);
-    _clock.stop();
+    // The picture is always the settled slide, square on, whenever Share is
+    // tapped.
+    _turn.value = 1;
+    _landed();
+    _time.value = math.max(_time.value, kStoryPose);
     try {
-      final box = _shot.currentContext?.findRenderObject();
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      final box = _shots[_i].currentContext?.findRenderObject();
       if (box is! RenderRepaintBoundary) return;
       // Story size: 1080 wide.
       final ratio = 1080 / box.size.width;
@@ -316,11 +431,22 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     } catch (_) {
       // Nothing to say: the share sheet simply didn't open.
     } finally {
-      if (mounted) {
-        setState(() => _sharing = false);
-        if (!_still && _i < _slides.length - 1) _clock.forward();
-      }
+      if (mounted) setState(() => _sharing = false);
     }
+  }
+
+  Widget _face(DuitfulColors c, int i, ValueListenable<double> time) {
+    final bg = storyColor(c, i + widget.first);
+    return RepaintBoundary(
+      key: _shots[i],
+      child: _SlideView(
+        key: ValueKey('story-slide-$i'),
+        slide: _slides[i],
+        bg: bg,
+        ink: storyInk(c, bg),
+        time: time,
+      ),
+    );
   }
 
   @override
@@ -328,33 +454,38 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     final c = DuitfulColors.of(context);
     final bg = storyColor(c, _i + widget.first);
     final ink = storyInk(c, bg);
-    final s = _slides[_i];
+    final from = _from;
     return Scaffold(
       key: const Key('story-page'),
-      backgroundColor: bg,
+      backgroundColor: Color.lerp(bg, const Color(0xFF000000), 0.72),
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapUp: (d) {
           final w = MediaQuery.sizeOf(context).width;
           d.localPosition.dx < w / 3 ? _go(_i - 1) : _next();
         },
-        onLongPressStart: (_) => _clock.stop(),
-        onLongPressEnd: (_) {
-          if (!_still) _clock.forward();
-        },
+        onLongPressStart: (_) => _held = true,
+        onLongPressEnd: (_) => _held = false,
+        onLongPressCancel: () => _held = false,
         child: Stack(
           children: [
-            Positioned.fill(
-              child: RepaintBoundary(
-                key: _shot,
-                child: _SlideView(
-                  key: ValueKey('story-slide-$_i'),
-                  slide: s,
-                  bg: bg,
-                  ink: ink,
-                  drift: _drift,
-                  still: _still,
+            if (from != null)
+              Positioned.fill(
+                key: ValueKey('story-face-$from'),
+                child: _Side(
+                  turn: _turn,
+                  forward: _forward,
+                  leaving: true,
+                  child: _face(c, from, _fromTime!),
                 ),
+              ),
+            Positioned.fill(
+              key: ValueKey('story-face-$_i'),
+              child: _Side(
+                turn: _turn,
+                forward: _forward,
+                leaving: false,
+                child: _face(c, _i, _time),
               ),
             ),
             SafeArea(
@@ -375,17 +506,20 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 2,
                               ),
-                              child: _Bar(
-                                key: Key('story-bar-$k'),
-                                value: k < _i
-                                    ? const AlwaysStoppedAnimation(1.0)
-                                    : k == _i
-                                    ? (_still
-                                          ? const AlwaysStoppedAnimation(1.0)
-                                          : _clock)
-                                    : const AlwaysStoppedAnimation(0.0),
-                                ink: ink,
-                              ),
+                              child: k == _i && !_still
+                                  ? ValueListenableBuilder<double>(
+                                      valueListenable: _time,
+                                      builder: (_, t, _) => _Bar(
+                                        key: Key('story-bar-$k'),
+                                        value: (t / _slideSeconds).clamp(0, 1),
+                                        ink: ink,
+                                      ),
+                                    )
+                                  : _Bar(
+                                      key: Key('story-bar-$k'),
+                                      value: k <= _i ? 1 : 0,
+                                      ink: ink,
+                                    ),
                             ),
                           ),
                         Semantics(
@@ -420,24 +554,83 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   }
 }
 
+/// One side of the turning cube: [leaving] turns away as the other comes
+/// round. [forward] turns to the left, back turns to the right.
+class _Side extends StatelessWidget {
+  const _Side({
+    required this.turn,
+    required this.forward,
+    required this.leaving,
+    required this.child,
+  });
+  final Animation<double> turn;
+  final bool forward, leaving;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => AnimatedBuilder(
+      animation: turn,
+      child: child,
+      builder: (context, child) {
+        final v = Curves.easeInOutCubic.transform(turn.value);
+        final way = forward ? 1.0 : -1.0;
+        final angle = (leaving ? -v : 1 - v) * way * math.pi / 2;
+        final half = box.maxWidth / 2;
+        // The cube steps back a little while it turns.
+        final away = math.sin(v * math.pi) * half * 0.5;
+        final m = Matrix4.identity()
+          ..setEntry(3, 2, 0.9 / box.maxWidth)
+          ..multiply(Matrix4.translationValues(0, 0, half + away))
+          ..multiply(Matrix4.rotationY(-angle))
+          ..multiply(Matrix4.translationValues(0, 0, -half));
+        // Turned past where this side can be seen.
+        double edge(double x) => MatrixUtils.transformPoint(m, Offset(x, 0)).dx;
+        final gone = edge(-half) >= edge(half) - 0.5;
+        return Visibility.maintain(
+          visible: !gone,
+          child: Transform(
+            alignment: Alignment.center,
+            transform: angle == 0 ? Matrix4.identity() : m,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                child!,
+                // The side turning away from the light goes dark.
+                IgnorePointer(
+                  child: ColoredBox(
+                    color: Color.fromRGBO(
+                      0,
+                      0,
+                      0,
+                      0.45 * math.sin(angle.abs()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
 class _Bar extends StatelessWidget {
   const _Bar({super.key, required this.value, required this.ink});
-  final Animation<double> value;
+  final double value;
   final Color ink;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 3,
-    child: AnimatedBuilder(
-      animation: value,
-      builder: (_, _) => ClipRRect(
-        borderRadius: DuitfulRadii.pillAll,
-        child: LinearProgressIndicator(
-          value: value.value,
-          minHeight: 3,
-          backgroundColor: ink.withValues(alpha: 0.28),
-          valueColor: AlwaysStoppedAnimation(ink),
-        ),
+    child: ClipRRect(
+      borderRadius: DuitfulRadii.pillAll,
+      child: LinearProgressIndicator(
+        value: value,
+        minHeight: 3,
+        backgroundColor: ink.withValues(alpha: 0.28),
+        valueColor: AlwaysStoppedAnimation(ink),
       ),
     ),
   );
@@ -495,186 +688,114 @@ class _ShareButton extends StatelessWidget {
   }
 }
 
-/// One slide: the drifting shapes, the words, Kira and the tag. This is
-/// what a share captures.
-class _SlideView extends StatefulWidget {
+/// One slide: its scene, the words over it and the tag. This is what a
+/// share captures.
+class _SlideView extends StatelessWidget {
   const _SlideView({
     super.key,
     required this.slide,
     required this.bg,
     required this.ink,
-    required this.drift,
-    required this.still,
+    required this.time,
   });
   final StorySlide slide;
   final Color bg, ink;
-  final Animation<double> drift;
-  final bool still;
 
-  @override
-  State<_SlideView> createState() => _SlideViewState();
-}
-
-class _SlideViewState extends State<_SlideView>
-    with SingleTickerProviderStateMixin {
-  late final _in = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.still) {
-      _in.value = 1;
-    } else {
-      _in.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _in.dispose();
-    super.dispose();
-  }
-
-  /// [a]..[b] of the entrance, eased.
-  Animation<double> _part(
-    double a,
-    double b, [
-    Curve curve = Curves.easeOutCubic,
-  ]) => CurvedAnimation(
-    parent: _in,
-    curve: Interval(a, b, curve: curve),
-  );
+  /// Seconds into the slide.
+  final ValueListenable<double> time;
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final s = widget.slide;
-    final ink = widget.ink;
-    final kicker = _part(0, 0.35);
-    final figure = _part(0.12, 0.75);
-    final line = _part(0.45, 0.85, Curves.easeOutBack);
-    final kira = _part(0.55, 1, Curves.easeOutBack);
-
-    final bigStyle = DuitfulType.figure(
+    final safe = MediaQuery.paddingOf(context);
+    final inks = SceneInks.of(
       c,
-      size: s.count != null ? 120 : 56,
-      weight: FontWeight.w600,
-      color: ink,
-    ).copyWith(height: 1.05, letterSpacing: s.count != null ? -4 : -1.2);
-
-    return ColoredBox(
-      color: widget.bg,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: widget.still
-                ? CustomPaint(painter: _Shapes(0, ink, s.kind.index))
-                : AnimatedBuilder(
-                    animation: widget.drift,
-                    builder: (_, _) => CustomPaint(
-                      painter: _Shapes(widget.drift.value, ink, s.kind.index),
-                    ),
-                  ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DuitfulSpace.s32,
-                DuitfulSpace.s48,
-                DuitfulSpace.s32,
-                DuitfulSpace.s24,
+      storyPalette(c),
+      bg,
+      ink,
+      calm: KiraScope.seasonOf(context)?.calm ?? false,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth, h = box.maxHeight;
+        final top = safe.top + DuitfulSpace.s48 + DuitfulSpace.s16;
+        // The Share button's row, which isn't in the picture.
+        final foot = safe.bottom + 80;
+        final sideways = w > h * 0.95;
+        final words = sideways
+            ? Rect.fromLTRB(safe.left, top, w * 0.46, h - foot)
+            : Rect.fromLTWH(
+                0,
+                top,
+                w,
+                (h * (slide.count != null ? 0.28 : 0.24)).clamp(140.0, 320.0),
+              );
+        final stage = sideways
+            ? Rect.fromLTRB(w * 0.46, top, w - safe.right, h - foot * 0.6)
+            : Rect.fromLTRB(0, words.bottom, w, h - foot);
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              StoryStage(
+                key: const Key('story-kira'),
+                time: time,
+                data: slide.sceneData,
+                inks: inks,
+                stage: stage,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Spacer(flex: 2),
-                  _Rise(
-                    t: kicker,
-                    dy: 24,
-                    child: Text(
-                      s.kicker,
-                      key: const Key('story-kicker'),
-                      style: DuitfulType.label(
-                        c,
-                        size: 20,
-                        weight: FontWeight.w500,
-                        color: ink,
-                      ),
-                    ),
+              Positioned.fromRect(
+                rect: words,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DuitfulSpace.s32,
                   ),
-                  const SizedBox(height: DuitfulSpace.s8),
-                  _Rise(
-                    t: figure,
-                    dy: 40,
+                  child: Align(
+                    alignment: sideways
+                        ? Alignment.centerLeft
+                        : Alignment.topLeft,
+                    // Big text shrinks to its place, never over the scene.
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: s.count != null
-                          ? AnimatedBuilder(
-                              animation: figure,
-                              builder: (_, _) => Text(
-                                '${(s.count! * figure.value).round()}${s.suffix}',
-                                key: const Key('story-figure'),
-                                style: bigStyle,
-                              ),
-                            )
-                          : ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 320),
-                              child: Text(
-                                s.big ?? '',
-                                key: const Key('story-figure'),
-                                style: bigStyle,
-                              ),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: DuitfulSpace.s12),
-                  AnimatedBuilder(
-                    animation: line,
-                    builder: (_, child) => Opacity(
-                      opacity: line.value.clamp(0.0, 1.0),
-                      child: Transform.scale(
-                        scale: 0.85 + 0.15 * line.value,
-                        alignment: Alignment.centerLeft,
-                        child: child,
-                      ),
-                    ),
-                    child: Text(
-                      s.line,
-                      key: const Key('story-line'),
-                      style: DuitfulType.body(
-                        c,
-                        size: 20,
-                      ).copyWith(color: ink, height: 1.35),
-                    ),
-                  ),
-                  const Spacer(flex: 2),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      AnimatedBuilder(
-                        animation: kira,
-                        builder: (_, child) => Transform.translate(
-                          offset: Offset(0, 60 * (1 - kira.value)),
-                          child: Opacity(
-                            opacity: kira.value.clamp(0.0, 1.0),
-                            child: child,
-                          ),
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(0, words.width - 64),
                         ),
-                        child: Kira(
-                          key: const Key('story-kira'),
-                          mood: s.mood,
-                          width: 128,
-                          idle: !widget.still,
-                          moment: !widget.still,
-                          wave: s.kind == StorySlideKind.intro,
+                        child: _Words(
+                          slide: slide,
+                          ink: ink,
+                          depth: inks.raised,
+                          zoom: (math.min(w, h) / 480).clamp(1.0, 1.7),
+                          time: time,
                         ),
                       ),
-                      const Spacer(),
-                      Text(
+                    ),
+                  ),
+                ),
+              ),
+              // Beside the Share button.
+              Positioned(
+                right: safe.right + DuitfulSpace.s16,
+                bottom: safe.bottom + DuitfulSpace.s16,
+                width: math.max(0, w / 2 - 70 - DuitfulSpace.s24),
+                height: 48,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: DecoratedBox(
+                    // Its own patch of the slide's colour, so it reads
+                    // whatever the scene puts behind it.
+                    decoration: BoxDecoration(
+                      color: bg.withValues(alpha: 0.86),
+                      borderRadius: DuitfulRadii.pillAll,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DuitfulSpace.s8,
+                        vertical: DuitfulSpace.s4,
+                      ),
+                      child: Text(
                         'duitful.app',
                         key: const Key('story-tag'),
                         style: DuitfulType.label(
@@ -684,92 +805,213 @@ class _SlideViewState extends State<_SlideView>
                           color: ink,
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                  // Room for the Share button, which isn't in the picture.
-                  const SizedBox(height: 64),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
-/// Slides [child] up by [dy] and fades it in as [t] runs.
-class _Rise extends StatelessWidget {
-  const _Rise({required this.t, required this.dy, required this.child});
-  final Animation<double> t;
-  final double dy;
-  final Widget child;
+/// The kicker, the figure and the line. Each tips up into place, and the
+/// figure stands off the page on its own thickness.
+class _Words extends StatelessWidget {
+  const _Words({
+    required this.slide,
+    required this.ink,
+    required this.depth,
+    required this.zoom,
+    required this.time,
+  });
+  final StorySlide slide;
+  final Color ink, depth;
+
+  /// Larger on a tablet.
+  final double zoom;
+  final ValueListenable<double> time;
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: t,
-    builder: (_, child) => Transform.translate(
-      offset: Offset(0, dy * (1 - t.value)),
-      child: Opacity(opacity: t.value.clamp(0.0, 1.0), child: child),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final c = DuitfulColors.of(context);
+    final s = slide;
+    final counts = s.count != null;
+    final size = (counts ? 120.0 : 56.0) * zoom;
+    final style =
+        DuitfulType.figure(
+          c,
+          size: size,
+          weight: FontWeight.w600,
+          color: ink,
+        ).copyWith(
+          height: 1.05,
+          letterSpacing: (counts ? -4 : -1.2) * zoom,
+          shadows: [
+            for (var k = 1; k <= (counts ? 6 : 4); k++)
+              Shadow(color: depth, offset: Offset(k * 0.55, k * 0.9) * zoom),
+          ],
+        );
+    final data = s.sceneData;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Tip(
+          time: time,
+          from: 0.05,
+          to: 0.5,
+          child: Text(
+            s.kicker,
+            key: const Key('story-kicker'),
+            style: DuitfulType.label(
+              c,
+              size: 20 * zoom,
+              weight: FontWeight.w500,
+              color: ink,
+            ),
+          ),
+        ),
+        const SizedBox(height: DuitfulSpace.s4),
+        _Tip(
+          time: time,
+          from: 0.15,
+          to: 0.75,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: counts
+                ? _Count(time: time, slide: s, data: data, style: style)
+                : ConstrainedBox(
+                    // Room for the longest word at the phone's own text size;
+                    // the box around it shrinks the lot to fit.
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.textScalerOf(context)
+                          .scale(326 * zoom),
+                    ),
+                    child: Text(
+                      s.big ?? '',
+                      key: const Key('story-figure'),
+                      style: style,
+                    ),
+                  ),
+          ),
+        ),
+        const SizedBox(height: DuitfulSpace.s8),
+        _Tip(
+          time: time,
+          from: 0.45,
+          to: 0.95,
+          child: Text(
+            s.line,
+            key: const Key('story-line'),
+            style: DuitfulType.body(
+              c,
+              size: 20 * zoom,
+            ).copyWith(color: ink, height: 1.35),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-/// Soft shapes drifting behind the words: discs, rings and a pill, in the
-/// ink at low strength. [t] runs 0..1 and loops; [seed] varies the layout.
-class _Shapes extends CustomPainter {
-  _Shapes(this.t, this.ink, this.seed);
-  final double t;
-  final Color ink;
-  final int seed;
+/// The figure, up as far as the scene has shown it. Rebuilt only when the
+/// number changes.
+class _Count extends StatefulWidget {
+  const _Count({
+    required this.time,
+    required this.slide,
+    required this.data,
+    required this.style,
+  });
+  final ValueListenable<double> time;
+  final StorySlide slide;
+  final SceneData data;
+  final TextStyle style;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final r = math.Random(seed * 7919 + 17);
-    final fill = Paint()..color = ink.withValues(alpha: 0.10);
-    final ring = Paint()
-      ..color = ink.withValues(alpha: 0.16)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10;
-    for (var i = 0; i < 6; i++) {
-      final bx = r.nextDouble() * size.width;
-      final by = r.nextDouble() * size.height;
-      final rad = size.width * (0.12 + r.nextDouble() * 0.22);
-      final phase = r.nextDouble() * math.pi * 2;
-      final a = t * math.pi * 2 + phase;
-      final o = Offset(
-        bx + math.sin(a) * 28,
-        by + math.cos(a * (i.isEven ? 1 : -1)) * 36,
-      );
-      switch (i % 3) {
-        case 0:
-          canvas.drawCircle(o, rad, fill);
-        case 1:
-          canvas.drawCircle(o, rad * 0.7, ring);
-        default:
-          canvas.save();
-          canvas.translate(o.dx, o.dy);
-          canvas.rotate(a * 0.25);
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromCenter(
-                center: Offset.zero,
-                width: rad * 2.2,
-                height: rad * 0.8,
-              ),
-              Radius.circular(rad * 0.4),
-            ),
-            fill,
-          );
-          canvas.restore();
-      }
-    }
+  State<_Count> createState() => _CountState();
+}
+
+class _CountState extends State<_Count> {
+  late int _n = _now;
+
+  int get _now =>
+      (widget.slide.count! * sceneProgress(widget.data, widget.time.value))
+          .round();
+
+  void _look() {
+    final n = _now;
+    if (n != _n) setState(() => _n = n);
   }
 
   @override
-  bool shouldRepaint(_Shapes old) =>
-      old.t != t || old.ink != ink || old.seed != seed;
+  void initState() {
+    super.initState();
+    widget.time.addListener(_look);
+  }
+
+  @override
+  void didUpdateWidget(_Count old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.time, widget.time)) {
+      old.time.removeListener(_look);
+      widget.time.addListener(_look);
+    }
+    _n = _now;
+  }
+
+  @override
+  void dispose() {
+    widget.time.removeListener(_look);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(
+    '$_n${widget.slide.suffix}',
+    key: const Key('story-figure'),
+    style: widget.style,
+  );
+}
+
+/// [child] lies back, then tips up to face you as the time runs from [from]
+/// to [to].
+class _Tip extends StatelessWidget {
+  const _Tip({
+    required this.time,
+    required this.from,
+    required this.to,
+    required this.child,
+  });
+  final ValueListenable<double> time;
+  final double from, to;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<double>(
+    valueListenable: time,
+    child: child,
+    builder: (_, t, child) {
+      final v = seg(t, from, to, Curves.easeOutBack);
+      return Opacity(
+        opacity: seg(t, from, mix(from, to, 0.5)),
+        child: Transform(
+          alignment: Alignment.bottomLeft,
+          transform: v == 1
+              ? Matrix4.identity()
+              : (Matrix4.identity()
+                  ..setEntry(3, 2, 0.002)
+                  ..multiply(Matrix4.translationValues(0, 26 * (1 - v), 0))
+                  ..multiply(Matrix4.rotationX(-1.15 * (1 - v)))),
+          child: child,
+        ),
+      );
+    },
+  );
 }
 
 /// Timer-free helper for tests: the slides of [facts] as text.
