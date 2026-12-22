@@ -98,10 +98,11 @@ void paintKiraMarks(
   List<KiraMark> marks, {
   required double width,
   required double water,
-  bool Function(double x)? wet,
+  bool Function(double x, double y)? wet,
 }) {
   for (final m in marks) {
-    if (kKiraAfloat.contains(m.bit) && !(wet?.call(m.x * width) ?? true)) {
+    if (kKiraAfloat.contains(m.bit) &&
+        !(wet?.call(m.x * width, water + m.y) ?? true)) {
       continue;
     }
     canvas
@@ -290,11 +291,12 @@ KiraAir kiraAir(
     case 'fx-hearts':
       for (var i = 0; i < 9; i++) {
         final t = _part(_rnd(i, 1) + clock * 0.13);
-        front.add(
+        // Behind Kira, so none crosses its face.
+        behind.add(
           KiraMark(
             i.isOdd ? 'heartA' : 'heartB',
             0.05 + (i + _rnd(i, 31) * 0.7) / 10,
-            22 - t * 96,
+            -34 - t * 84,
             scale: 0.8 + _rnd(i, 71) * 0.8,
             turn: math.sin(clock * 1.3 + i) * 0.25,
             alpha: _inOut(t),

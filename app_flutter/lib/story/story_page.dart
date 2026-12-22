@@ -8,7 +8,8 @@
 // story-sized picture with a small duitful.app tag. Never an amount: only
 // days and whole percentages. Kira's sound opens the story, its hit on the
 // first slide's big moment, and comes back when every debt is gone; the
-// speaker by the ✕ is the Settings switch for sounds.
+// scenes have small sounds of their own, timed to what moves
+// (story_sounds.dart). The speaker by the ✕ is the Settings switch for both.
 //
 // Reduced motion: no scene motion, no count-up, no turn, no auto-advance;
 // each slide shows its end state at once.
@@ -35,6 +36,7 @@ import 'story_3d.dart' show mix, seg;
 import 'story_facts.dart';
 import 'story_scene.dart';
 import 'story_scenes.dart';
+import 'story_sounds.dart';
 
 /// Sends a picture through the phone's share sheet; tests swap it.
 typedef StorySharer = Future<void> Function(String path, String text);
@@ -319,8 +321,16 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   int _i = 0;
   bool _sharing = false, _held = false;
 
-  /// Kira's sound never outlives the app going to the back.
+  /// No sound outlives the app going to the back.
   late final AppLifecycleListener _life;
+  bool _away = false;
+
+  /// Each slide's sounds, once mixed.
+  final _tracks = <int, SceneTrack>{};
+  final _mixing = <int>{};
+
+  /// Whether this slide's sounds have been set going.
+  bool _rattling = false;
 
   bool get _still => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
@@ -332,8 +342,16 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     _turn.addStatusListener((s) {
       if (s == AnimationStatus.completed) _landed();
     });
-    _life = AppLifecycleListener(onHide: _quiet);
+    _life = AppLifecycleListener(
+      onHide: () {
+        _away = true;
+        _quiet();
+      },
+      onShow: () => _away = false,
+    );
     unawaited(Sounds.warmSurface());
+    _mix(0);
+    _mix(1);
   }
 
   @override
@@ -372,6 +390,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     }
     final sound = _soundAt(_i);
     if (sound != null && was <= sound && is_ > sound) _sing();
+    _rattle(is_);
     final big = sceneLanding(kind);
     if (was < big && is_ >= big) _landing(kind);
     // The last slide stays, its scene still going.
@@ -400,22 +419,55 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     unawaited(Sounds.surface());
   }
 
-  /// Held, moved on, shared, muted or closed: the sound goes with it.
+  /// Gets slide [i]'s sounds ready.
+  void _mix(int i) {
+    if (!soundOn || i >= _slides.length || !_mixing.add(i)) return;
+    StorySounds.track(
+      sceneCues(_slides[i].sceneData),
+      // Under Kira's own sound they step back.
+      volume: _soundAt(i) == null ? 1 : 0.6,
+    ).then((track) {
+      if (track != null) _tracks[i] = track;
+    });
+  }
+
+  /// A phone takes about this long to start a sound.
+  static const _lead = 0.06;
+
+  /// The scene's sounds from [t] seconds in: at the start of a slide, and
+  /// again after a hold, from where it stopped.
+  void _rattle(double t) {
+    if (_rattling || _away || !soundOn || t + _lead < 0) return;
+    final wav = _tracks[_i]?.from(t + _lead);
+    if (wav == null) return;
+    _rattling = true;
+    unawaited(Sounds.scene(wav));
+  }
+
+  /// Held, moved on, shared, muted or closed: every sound goes with it.
   void _quiet() {
+    if (_rattling) {
+      _rattling = false;
+      unawaited(Sounds.stopScene());
+    }
     if (!_singing) return;
     _singing = false;
     unawaited(Sounds.stopSurface());
   }
 
-  /// The speaker: the same switch as Settings. Turning it on plays the
-  /// sound, so the person hears what they turned on.
+  /// The speaker: the same switch as Settings. Turning it on picks up the
+  /// scene's sounds, or plays Kira's where none are left, so the person
+  /// hears what they turned on.
   Future<void> _toggleSound() async {
     final on = !soundOn;
     if (!on) _quiet();
     await setSoundOn(on);
     if (!mounted) return;
     setState(() {});
-    if (on && !_still) _sing();
+    if (!on) return;
+    _mix(_i);
+    _mix(_i + 1);
+    if (!_still && _time.value > (_tracks[_i]?.last ?? 0) - 1) _sing();
   }
 
   /// The turn is over: the old slide goes.
@@ -439,6 +491,8 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
       _time.value = 0;
       return;
     }
+    _mix(i);
+    _mix(i + 1);
     // A tap mid-turn finishes that turn first.
     _landed();
     setState(() {

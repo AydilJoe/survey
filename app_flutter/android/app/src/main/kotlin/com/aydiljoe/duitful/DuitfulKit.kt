@@ -48,7 +48,8 @@ import org.json.JSONObject
  *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
  *    listen; refused → error DENIED.
  *  - `playSound {wav}`: one short bubble / save tone (DuitfulSound.kt).
- *  - `playTune {mp3, volume}`: Kira's sound, over any music, quiet when the
+ *  - `playTune {mp3, volume, slot}`: Kira's sound, or in slot "scene" the
+ *    story scene's (a WAV), over any music, quiet when the
  *    ringer is on silent or vibrate; `stopTune` ends it.
  *  - `aiStatus` → `{available, reason}`; `aiReadReceipt {text}`,
  *    `aiReadAlert {text, categories}`, `aiReadVoice {text, categories}`,
@@ -130,11 +131,12 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                         activity.applicationContext,
                         call.argument<ByteArray>("mp3"),
                         (call.argument<Double>("volume") ?: 1.0).toFloat(),
+                        call.argument<String>("slot") ?: "kira",
                     )
                     result.success(null)
                 }
                 "stopTune" -> {
-                    DuitfulSound.stopTune()
+                    DuitfulSound.stopTune(call.argument<String>("slot") ?: "kira")
                     result.success(null)
                 }
                 "aiStatus" -> if (Build.VERSION.SDK_INT < 26) {

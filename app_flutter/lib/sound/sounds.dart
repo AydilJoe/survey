@@ -8,6 +8,9 @@
 /// longer sound: a made-from-scratch MP3 in assets/sound, no recordings in
 /// it. It follows the same setting, the phone's silent switch or ringer
 /// mode, and plays over music without stopping it.
+///
+/// The story's scenes ([Sounds.scene], story_sounds.dart) play the same way,
+/// beside Kira's sound rather than in its place.
 library;
 
 import 'dart:math' as math;
@@ -114,6 +117,37 @@ abstract final class Sounds {
     _turn++;
     return tuneStopper();
   }
+
+  /// Where a scene's track goes, and how it ends; tests swap both.
+  static Future<void> Function(Uint8List wav) scenePlayer = nativeScenePlayer;
+  static Future<void> Function() sceneStopper = nativeSceneStopper;
+
+  static Future<void> nativeScenePlayer(Uint8List wav) async {
+    try {
+      await _channel.invokeMethod<void>('playTune', {
+        'mp3': wav,
+        'volume': 1.0,
+        'slot': 'scene',
+      });
+    } on Object {
+      // No player on this phone (or in tests): stay quiet.
+    }
+  }
+
+  static Future<void> nativeSceneStopper() async {
+    try {
+      await _channel.invokeMethod<void>('stopTune', {'slot': 'scene'});
+    } on Object {
+      // Nothing was playing.
+    }
+  }
+
+  /// A scene's sounds. Nothing when sounds are off.
+  static Future<void> scene(Uint8List wav) async {
+    if (soundOn) await scenePlayer(wav);
+  }
+
+  static Future<void> stopScene() => sceneStopper();
 
   static void _play(String name, Uint8List Function() make) {
     if (!soundOn) return;

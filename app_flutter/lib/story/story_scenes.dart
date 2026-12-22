@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'story_3d.dart';
 import 'story_facts.dart';
 import 'story_scene.dart';
+import 'story_sounds.dart';
 
 const _out = Curves.easeOutCubic;
 const _inOut = Curves.easeInOutCubic;
@@ -90,6 +91,214 @@ List<double> sceneBeats(StorySlideKind k) => switch (k) {
   StorySlideKind.pet => _hits.sublist(0, _hits.length - 1),
   _ => const [],
 };
+
+/// What can be heard in a scene, and when: the coins as they land, the cubes
+/// as they crack off, each hop on the stair. Worked out from the numbers
+/// that move the scene, so what is heard is what is seen. The book and the
+/// burst have only Kira's own sound (sounds.dart).
+List<SceneCue> sceneCues(SceneData d) => switch (d.kind) {
+  StorySlideKind.intro || StorySlideKind.debtFree => const [],
+  StorySlideKind.logged => _daysCues(d),
+  StorySlideKind.streak => _stairCues(d),
+  StorySlideKind.debt || StorySlideKind.pet => _chipCues(d),
+  // The ring sweeps round, the slice pops out, Kira lands on it.
+  StorySlideKind.top => const [
+    SceneCue(0.12, 'whoosh', gain: 0.5),
+    SceneCue(1.5, 'pop', gain: 0.6),
+    SceneCue(2.25, 'pat', gain: 0.8),
+    SceneCue(3.4, 'pat', gain: 0.35, pitch: 1.1),
+  ],
+  StorySlideKind.kept => _jarCues(d),
+  StorySlideKind.persona => _cardCues(),
+  StorySlideKind.outro => _roadCues(),
+  StorySlideKind.milestone => _medalCues(),
+};
+
+/// Five notes to the octave, so any run of them is in tune.
+double _note(int k) =>
+    math.pow(2, (k ~/ 5) + const [0, 2, 4, 7, 9][k % 5] / 12).toDouble();
+
+/// Keeps the cues at least [gap] apart, for when many things move at once.
+List<SceneCue> _thin(List<SceneCue> cues, double gap) {
+  cues.sort((a, b) => a.at.compareTo(b.at));
+  final out = <SceneCue>[];
+  for (final c in cues) {
+    if (out.isEmpty || c.at - out.last.at >= gap) out.add(c);
+  }
+  return out;
+}
+
+/// A note for every day that rises, climbing with them; then Kira lands.
+List<SceneCue> _daysCues(SceneData d) {
+  final marks = _marks(d), n = marks.length;
+  return [
+    ..._thin([
+      for (var k = 0; k < n; k++)
+        if (marks[k])
+          SceneCue(
+            _dayUp(k, n) + 0.06,
+            'tok',
+            gain: 0.42 + rnd(k, 11) * 0.12,
+            pitch: _note(k * 11 ~/ n),
+            pan: (k / n - 0.5) * 0.7,
+          ),
+    ], 0.052),
+    const SceneCue(2.6, 'pat', gain: 0.8),
+    const SceneCue(3.45, 'pat', gain: 0.35, pitch: 1.1),
+  ];
+}
+
+/// Each landing on the stair a note higher than the last, then the flame.
+List<SceneCue> _stairCues(SceneData d) {
+  final steps = math.min(d.count, 13) - 1;
+  return [
+    for (var k = 0; k < steps; k++)
+      SceneCue(
+        // [_climb]: a hop is four fifths of a step.
+        0.45 + 2.3 * _undo(Curves.easeOutSine, (k + 0.8) / steps),
+        'tok',
+        gain: 0.62,
+        pitch: _note(k),
+        pan: k.isEven ? -0.2 : 0.2,
+      ),
+    const SceneCue(2.72, 'flame', gain: 0.42, pan: 0.2),
+    const SceneCue(3.4, 'pat', gain: 0.5),
+  ];
+}
+
+/// The block drops in, three knocks, and every cube that cracks off, some
+/// heard again as they bounce on the floor.
+List<SceneCue> _chipCues(SceneData d) {
+  final n = d.count.clamp(0, 100);
+  // Many together are each a little softer.
+  final soft = 1 / math.sqrt(math.max(1, n / 24));
+  SceneCue clack(int j, double at, double gain) {
+    final k = _order[j];
+    return SceneCue(
+      at,
+      'clack${1 + (rnd(k, 12) * 2.99).floor()}',
+      gain: gain * (0.7 + rnd(k, 13) * 0.6),
+      pitch: 0.86 + rnd(k, 14) * 0.42,
+      pan: rnd(k, 15) * 1.2 - 0.5,
+    );
+  }
+
+  return [
+    const SceneCue(0.36, 'thud', gain: 0.6),
+    for (final (k, h) in _hits.indexed)
+      SceneCue(h, 'knock', gain: 0.7 + k * 0.08, pitch: 1 - k * 0.05),
+    ..._thin([
+      for (var j = 0; j < n; j++) clack(j, _flies(j, n) + 0.03, 0.5 * soft),
+    ], 0.018),
+    ..._thin([
+      for (var j = 0; j < n; j++)
+        // The numbers in [_fly].
+        clack(
+          j,
+          _flies(j, n) +
+              _floorHit(2.6 + rnd(_order[j], 4) * 3.4, _cubeAt(_order[j]).y),
+          0.24 * soft,
+        ),
+    ], 0.03),
+    const SceneCue(3.0, 'pat', gain: 0.55),
+  ];
+}
+
+/// A clink for every coin, never the same one twice running and each a
+/// little different, climbing as the jar fills. The first ones ring on the
+/// glass.
+List<SceneCue> _jarCues(SceneData d) {
+  final n = _coins(d);
+  final soft = 1 / math.sqrt(math.max(1, n / 16));
+  var last = -1;
+  final out = <SceneCue>[const SceneCue(0.32, 'glass', gain: 0.35, pan: 0.2)];
+  for (var k = 0; k < n; k++) {
+    var one = (rnd(k, 16) * 4.99).floor();
+    if (one == last) one = (one + 1 + (rnd(k, 17) * 3.99).floor()) % 5;
+    last = one;
+    final end = k == n - 1;
+    final at = _coinLands(k, n);
+    final pan = 0.2 + (rnd(k, 6) - 0.5) * 0.7;
+    out.add(
+      SceneCue(
+        at,
+        'coin${one + 1}',
+        gain: end ? 0.8 : (0.55 + rnd(k, 18) * 0.3) * soft,
+        pitch: 0.9 + 0.22 * k / n + (rnd(k, 19) - 0.5) * 0.07,
+        pan: pan,
+      ),
+    );
+    if (k < _jarPer) {
+      out.add(
+        SceneCue(at, 'glass', gain: 0.28, pitch: 1.1 + k * 0.06, pan: pan),
+      );
+    }
+    // Its little bounce.
+    if (k.isEven && !end) {
+      out.add(
+        SceneCue(
+          at + 0.26,
+          'coin${last + 1}',
+          gain: 0.14 * soft,
+          pitch: 1.15,
+          pan: pan,
+        ),
+      );
+    }
+  }
+  return out..add(const SceneCue(3.25, 'pat', gain: 0.55, pan: -0.3));
+}
+
+/// A flick each time the card's edge goes by, slowing, and a shimmer as it
+/// faces you.
+List<SceneCue> _cardCues() => [
+  for (var k = 0; k < 5; k++)
+    SceneCue(
+      // Its middle is a tenth of a second in.
+      math.max(0, 0.05 + 1.7 * _undo(_out, (k + 0.5) / 5) - 0.1),
+      'fwip',
+      gain: 0.36 - k * 0.03,
+      pitch: 1.15 - k * 0.07,
+      pan: k.isEven ? 0.35 : -0.35,
+    ),
+  const SceneCue(1.66, 'shimmer', gain: 0.55),
+  const SceneCue(2.45, 'pat', gain: 0.55),
+];
+
+/// Kira's steps along the road, nearer and nearer, to a walking tune.
+List<SceneCue> _roadCues() => [
+  for (var k = 0; k < 9; k++) ...[
+    SceneCue(
+      (k + 0.72) / 1.75,
+      'pat',
+      gain: 0.65 * mix(0.3, 1, seg(k / 1.75, 0, 1.2)) * seg(k.toDouble(), 9, 5),
+      pitch: k.isEven ? 1 : 1.12,
+      pan: k.isEven ? 0.15 : -0.15,
+    ),
+    SceneCue(
+      (k + 0.72) / 1.75,
+      'tok',
+      gain: 0.5 * mix(0.3, 1, seg(k / 1.75, 0, 1.2)) * seg(k.toDouble(), 9, 5),
+      pitch: _note(const [0, 2, 3, 2, 4, 3, 5, 5, 5][k]),
+    ),
+  ],
+];
+
+/// The medal flutters down and rings as it lands.
+List<SceneCue> _medalCues() => [
+  for (var k = 0; k < 5; k++)
+    SceneCue(
+      // Every other half turn; it turns seven times, slowing.
+      math.max(0, 0.1 + 1.9 * _undo(_out, (k + 0.5) / 7) - 0.1),
+      'fwip',
+      gain: 0.3,
+      pitch: 1.2 - k * 0.06,
+      pan: 0.25,
+    ),
+  const SceneCue(1.3, 'ring', gain: 0.6, pan: 0.15),
+  const SceneCue(1.3, 'coin1', gain: 0.4, pitch: 0.8, pan: 0.15),
+  const SceneCue(2.0, 'pat', gain: 0.6, pan: -0.25),
+];
 
 /// Up and down again over [a]..[b], [h] high.
 double _hop(double t, double a, double b, double h) {
@@ -412,9 +621,7 @@ void _book(SceneFrame f) {
 
 void _days(SceneFrame f) {
   final t = f.t, i = f.inks, d = f.data;
-  final marks =
-      d.marks ??
-      [for (var k = 0; k < math.max(d.total ?? d.count, 1); k++) k < d.count];
+  final marks = _marks(d);
   final n = marks.length;
   // A month in weeks; a year three weeks to a row, so it stays a slab.
   final first = DateTime.tryParse('${d.start ?? ''}T00:00:00Z');
@@ -450,7 +657,7 @@ void _days(SceneFrame f) {
   final low = Color.lerp(i.bg, i.shade, 0.42)!;
   // The days go up in order, the way the figure counts.
   double up(int k) {
-    final at = 0.5 + 1.8 * _undoInOut((k + 1) / n);
+    final at = _dayUp(k, n);
     return seg(t, at - 0.05, at + 0.5, _back);
   }
 
@@ -505,12 +712,20 @@ void _days(SceneFrame f) {
   }
 }
 
-/// Where an ease-in-out curve reaches [v].
-double _undoInOut(double v) {
+/// Each day of the period: checked in or not.
+List<bool> _marks(SceneData d) =>
+    d.marks ??
+    [for (var k = 0; k < math.max(d.total ?? d.count, 1); k++) k < d.count];
+
+/// When the [k]th day of [n] starts to rise.
+double _dayUp(int k, int n) => 0.5 + 1.8 * _undo(_inOut, (k + 1) / n);
+
+/// Where a rising [curve] reaches [v].
+double _undo(Curve curve, double v) {
   var a = 0.0, b = 1.0;
   for (var k = 0; k < 14; k++) {
     final m = (a + b) / 2;
-    if (_inOut.transform(m) < v) {
+    if (curve.transform(m) < v) {
       a = m;
     } else {
       b = m;
@@ -834,6 +1049,10 @@ void _wire(SceneFrame f, V3 at, double strength) {
   );
 }
 
+/// How long a cube thrown up at [up] from height [y] takes to the floor.
+double _floorHit(double up, double y) =>
+    (up + math.sqrt(up * up + 4 * 6.2 * math.max(0, y - _cube / 2))) / 12.4;
+
 /// Cubes in the air: up and out to the right and the front, a bounce, then
 /// away to nothing.
 void _fly(
@@ -861,8 +1080,7 @@ void _fly(
       const r = _cube / 2;
       if (y < r) {
         // One bounce on the floor.
-        final hit =
-            (up + math.sqrt(up * up + 4 * 6.2 * math.max(0, p.y - r))) / 12.4;
+        final hit = _floorHit(up, p.y);
         final v = u - hit;
         y = r + math.max(0, 2.2 * v - 6.2 * v * v);
       }
@@ -1084,9 +1302,19 @@ void _pie(SceneFrame f) {
 
 // Share kept ---------------------------------------------------------------
 
+const _jarLayers = 12, _jarPer = 4;
+
+/// How many of the jar's forty-eight coins drop in.
+int _coins(SceneData d) => math.max(
+  1,
+  ((d.count / 100).clamp(0.0, 1.0) * _jarLayers * _jarPer).round(),
+);
+
+/// When the [k]th of [n] coins lands in the jar.
+double _coinLands(int k, int n) => 0.75 + 1.85 * (k + 1) / n;
+
 void _jar(SceneFrame f) {
   final t = f.t, i = f.inks;
-  final share = (f.data.count / 100).clamp(0.0, 1.0);
   f.look(
     const V3(-0.1, 1.95, 0),
     wide: 7.9,
@@ -1095,12 +1323,13 @@ void _jar(SceneFrame f) {
     turn: math.sin(t * 0.6) * 0.06,
   );
   // Forty-eight coins fill it, four to a layer.
-  const layers = 12, per = 4, deep = 0.325, r = 1.62, at = V3(0.95, 0, 0);
+  const layers = _jarLayers, per = _jarPer;
+  const deep = 0.325, r = 1.62, at = V3(0.95, 0, 0);
   const tall = layers * deep + 0.55;
-  final n = math.max(1, (share * layers * per).round());
+  final n = _coins(f.data);
   final pop = seg(t, 0.05, 0.5, _back);
   f.shadow(V3(at.x, 0, at.z), 2.5 * pop, strength: 0.5);
-  double lands(int k) => 0.75 + 1.85 * (k + 1) / n;
+  double lands(int k) => _coinLands(k, n);
   const fall = 0.42;
 
   final glass = i.paper;
