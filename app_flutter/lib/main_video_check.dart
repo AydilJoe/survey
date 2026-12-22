@@ -26,7 +26,7 @@ class Loud implements VideoMaker {
   }
   static const p = PhoneVideoMaker();
   @override Future<void> begin(String path, int w, int h, Uint8List? s) { n = 0; say('begin $w $h ${s?.length}'); return _t('begin', () => p.begin(path, w, h, s)); }
-  @override Future<void> frame(Uint8List b, int s, int o) { n++; return _t('frame', () => p.frame(b, s, o)); }
+  @override Future<void> frame(Uint8List b, int s, int o) { n++; if (n < 6 || n % 20 == 0) say('frame $n'); return _t('frame', () => p.frame(b, s, o)); }
   @override Future<void> finish() => _t('finish', p.finish);
   @override Future<void> cancel() => p.cancel();
 }
