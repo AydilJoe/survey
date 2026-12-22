@@ -1,4 +1,5 @@
 import Flutter
+import Accelerate
 import AVFoundation
 import AppIntents
 import BackgroundTasks
@@ -22,6 +23,7 @@ import VisionKit
   private var icloud: DuitfulICloud?
   private var kit: DuitfulKit?
   private var live: DuitfulLive?
+  private var video: DuitfulVideo?
 
   override func application(
     _ application: UIApplication,
@@ -46,6 +48,8 @@ import VisionKit
     kit = DuitfulKit(messenger: engineBridge.applicationRegistrar.messenger())
     // Talk with Kira's live voice: mic + speaker at once (DuitfulLive below).
     live = DuitfulLive(messenger: engineBridge.applicationRegistrar.messenger())
+    // Kira's story shared as a short video (DuitfulVideo below).
+    video = DuitfulVideo(messenger: engineBridge.applicationRegistrar.messenger())
     // Share / Open in: statement PDFs and photos (DuitfulSharedIn below).
     DuitfulSharedIn.shared.attach(messenger: engineBridge.applicationRegistrar.messenger())
     // Home Screen quick actions and Siri / Shortcuts (DuitfulQuickLinks below).
@@ -2398,5 +2402,250 @@ final class DuitfulLive: NSObject, FlutterStreamHandler {
       }
     }
     return min(1, (sum / Double(n)).squareRoot() * 4)
+  }
+}
+
+// MARK: - Kira's story as a video
+
+/// One slide of Kira's story as an mp4 (H.264 and AAC), made by the phone's
+/// own encoder from the frames Flutter draws (lib/story/story_video.dart). It
+/// only writes the file it is told to; nothing leaves the phone here.
+///
+/// Channel `duitful/video`: `begin {path, width, height, fps, bitRate, sound,
+/// soundRate}` (sound: 16-bit stereo, or null), `frame {rgba, stride, offset}`
+/// in order, answered once it is taken, `finish`, `cancel` (removes the file).
+final class DuitfulVideo {
+  private let channel: FlutterMethodChannel
+  private let queue = DispatchQueue(label: "app.duitful.video", qos: .userInitiated)
+  /// The video being made; `queue` only.
+  private var film: DuitfulFilm?
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "duitful/video", binaryMessenger: messenger)
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else { return result(FlutterMethodNotImplemented) }
+      let args = call.arguments as? [String: Any] ?? [:]
+      switch call.method {
+      case "begin":
+        self.run(result) {
+          self.film?.drop()
+          self.film = nil
+          guard let path = args["path"] as? String,
+            let width = args["width"] as? Int, let height = args["height"] as? Int,
+            let fps = args["fps"] as? Int, let bitRate = args["bitRate"] as? Int
+          else { throw DuitfulFilm.Trouble.badInput }
+          self.film = try DuitfulFilm(
+            url: URL(fileURLWithPath: path), width: width, height: height,
+            fps: fps, bitRate: bitRate,
+            sound: (args["sound"] as? FlutterStandardTypedData)?.data,
+            soundRate: args["soundRate"] as? Int ?? 44100)
+        }
+      case "frame":
+        self.run(result) {
+          guard let film = self.film,
+            let rgba = (args["rgba"] as? FlutterStandardTypedData)?.data,
+            let stride = args["stride"] as? Int, let offset = args["offset"] as? Int
+          else { throw DuitfulFilm.Trouble.badInput }
+          try film.frame(rgba, stride: stride, offset: offset)
+        }
+      case "finish":
+        self.run(result) {
+          guard let film = self.film else { throw DuitfulFilm.Trouble.badInput }
+          try film.finish()
+          self.film = nil
+        }
+      case "cancel":
+        self.run(result) {
+          self.film?.drop()
+          self.film = nil
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func run(_ result: @escaping FlutterResult, _ job: @escaping () throws -> Void) {
+    queue.async {
+      var answer: Any?
+      do {
+        try autoreleasepool { try job() }
+      } catch {
+        answer = FlutterError(code: "VIDEO", message: error.localizedDescription, details: nil)
+      }
+      DispatchQueue.main.async { result(answer) }
+    }
+  }
+}
+
+final class DuitfulFilm {
+  enum Trouble: Error { case badInput, stopped, noBuffer }
+
+  private let url: URL
+  private let width: Int, height: Int, fps: Int
+  private let writer: AVAssetWriter
+  private let picture: AVAssetWriterInput
+  private let frames: AVAssetWriterInputPixelBufferAdaptor
+  private var tune: AVAssetWriterInput?
+  private var tuneFormat: CMAudioFormatDescription?
+  private let sound: Data
+  private let soundRate: Int
+  /// Stereo samples already handed over, and frames.
+  private var soundAt = 0
+  private var count = 0
+
+  init(
+    url: URL, width: Int, height: Int, fps: Int, bitRate: Int, sound: Data?, soundRate: Int
+  ) throws {
+    self.url = url
+    self.width = width
+    self.height = height
+    self.fps = fps
+    self.sound = sound ?? Data()
+    self.soundRate = soundRate
+    try? FileManager.default.removeItem(at: url)
+    writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+    writer.shouldOptimizeForNetworkUse = true
+    picture = AVAssetWriterInput(mediaType: .video, outputSettings: [
+      AVVideoCodecKey: AVVideoCodecType.h264,
+      AVVideoWidthKey: width,
+      AVVideoHeightKey: height,
+      AVVideoColorPropertiesKey: [
+        AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+        AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+        AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2,
+      ],
+      AVVideoCompressionPropertiesKey: [
+        AVVideoAverageBitRateKey: bitRate,
+        AVVideoExpectedSourceFrameRateKey: fps,
+        AVVideoMaxKeyFrameIntervalKey: fps,
+        AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+      ],
+    ])
+    picture.expectsMediaDataInRealTime = false
+    frames = AVAssetWriterInputPixelBufferAdaptor(
+      assetWriterInput: picture,
+      sourcePixelBufferAttributes: [
+        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+        kCVPixelBufferWidthKey as String: width,
+        kCVPixelBufferHeightKey as String: height,
+        kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+      ])
+    guard writer.canAdd(picture) else { throw Trouble.badInput }
+    writer.add(picture)
+    if !self.sound.isEmpty {
+      let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVSampleRateKey: soundRate,
+        AVNumberOfChannelsKey: 2,
+        AVEncoderBitRateKey: 160_000,
+      ])
+      input.expectsMediaDataInRealTime = false
+      guard writer.canAdd(input) else { throw Trouble.badInput }
+      writer.add(input)
+      tune = input
+      var kind = AudioStreamBasicDescription(
+        mSampleRate: Double(soundRate), mFormatID: kAudioFormatLinearPCM,
+        mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
+        mBytesPerPacket: 4, mFramesPerPacket: 1, mBytesPerFrame: 4,
+        mChannelsPerFrame: 2, mBitsPerChannel: 16, mReserved: 0)
+      CMAudioFormatDescriptionCreate(
+        allocator: nil, asbd: &kind, layoutSize: 0, layout: nil, magicCookieSize: 0,
+        magicCookie: nil, extensions: nil, formatDescriptionOut: &tuneFormat)
+      guard tuneFormat != nil else { throw Trouble.badInput }
+    }
+    guard writer.startWriting() else { throw writer.error ?? Trouble.stopped }
+    writer.startSession(atSourceTime: .zero)
+  }
+
+  func frame(_ rgba: Data, stride: Int, offset: Int) throws {
+    guard offset >= 0, stride >= width * 4,
+      offset + stride * (height - 1) + width * 4 <= rgba.count
+    else { throw Trouble.badInput }
+    try wait { self.picture.isReadyForMoreMediaData }
+    guard let pool = frames.pixelBufferPool else { throw Trouble.noBuffer }
+    var made: CVPixelBuffer?
+    CVPixelBufferPoolCreatePixelBuffer(nil, pool, &made)
+    guard let buffer = made else { throw Trouble.noBuffer }
+    CVPixelBufferLockBaseAddress(buffer, [])
+    guard let base = CVPixelBufferGetBaseAddress(buffer) else {
+      CVPixelBufferUnlockBaseAddress(buffer, [])
+      throw Trouble.noBuffer
+    }
+    // Flutter draws RGBA, the encoder takes BGRA.
+    rgba.withUnsafeBytes { raw in
+      var from = vImage_Buffer(
+        data: UnsafeMutableRawPointer(mutating: raw.baseAddress! + offset),
+        height: vImagePixelCount(height), width: vImagePixelCount(width), rowBytes: stride)
+      var to = vImage_Buffer(
+        data: base, height: vImagePixelCount(height), width: vImagePixelCount(width),
+        rowBytes: CVPixelBufferGetBytesPerRow(buffer))
+      vImagePermuteChannels_ARGB8888(&from, &to, [2, 1, 0, 3], vImage_Flags(kvImageNoFlags))
+    }
+    CVPixelBufferUnlockBaseAddress(buffer, [])
+    guard frames.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(count), timescale: CMTimeScale(fps)))
+    else { throw writer.error ?? Trouble.stopped }
+    count += 1
+    try hum()
+  }
+
+  func finish() throws {
+    picture.markAsFinished()
+    try wait { self.soundAt * 4 >= self.sound.count }
+    tune?.markAsFinished()
+    let done = DispatchSemaphore(value: 0)
+    writer.finishWriting { done.signal() }
+    guard done.wait(timeout: .now() + 10) == .success, writer.status == .completed
+    else { throw writer.error ?? Trouble.stopped }
+  }
+
+  /// Stops and removes what was written.
+  func drop() {
+    if writer.status == .writing { writer.cancelWriting() }
+    try? FileManager.default.removeItem(at: url)
+  }
+
+  /// Hands the sound over as fast as the writer takes it: it holds the picture
+  /// back until the sound has caught up, and the other way round.
+  private func hum() throws {
+    guard let tune = tune, let format = tuneFormat else { return }
+    let all = sound.count / 4
+    while soundAt < all, tune.isReadyForMoreMediaData {
+      let n = min(soundRate / 10, all - soundAt)
+      var block: CMBlockBuffer?
+      CMBlockBufferCreateWithMemoryBlock(
+        allocator: nil, memoryBlock: nil, blockLength: n * 4, blockAllocator: nil,
+        customBlockSource: nil, offsetToData: 0, dataLength: n * 4,
+        flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+      guard let bytes = block else { throw Trouble.noBuffer }
+      let start = soundAt * 4
+      sound.withUnsafeBytes { raw in
+        _ = CMBlockBufferReplaceDataBytes(
+          with: raw.baseAddress! + start, blockBuffer: bytes, offsetIntoDestination: 0,
+          dataLength: n * 4)
+      }
+      var sample: CMSampleBuffer?
+      CMAudioSampleBufferCreateReadyWithPacketDescriptions(
+        allocator: nil, dataBuffer: bytes, formatDescription: format, sampleCount: n,
+        presentationTimeStamp: CMTime(
+          value: CMTimeValue(soundAt), timescale: CMTimeScale(soundRate)),
+        packetDescriptions: nil, sampleBufferOut: &sample)
+      guard let ready = sample, tune.append(ready) else {
+        throw writer.error ?? Trouble.stopped
+      }
+      soundAt += n
+    }
+  }
+
+  private func wait(_ ready: () -> Bool) throws {
+    let until = Date().addingTimeInterval(8)
+    try hum()
+    while !ready() {
+      guard writer.status == .writing, Date() < until else {
+        throw writer.error ?? Trouble.stopped
+      }
+      Thread.sleep(forTimeInterval: 0.002)
+      try hum()
+    }
   }
 }
