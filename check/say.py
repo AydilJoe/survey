@@ -6,3 +6,4 @@ for f in sorted(os.listdir(d)):
     print(f'@@BEGIN {f} {len(b)}')
     for i in range(0, len(b), 3000): print('@@' + b[i:i+3000])
     print(f'@@END {f}')
+# suite 2
