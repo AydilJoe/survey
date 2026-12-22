@@ -133,6 +133,11 @@ Future<void> makeStoryVideo({
       final turn = before;
       Future<void> go() async {
         var img = await shot;
+        // The phone was turned halfway.
+        if (img.width != last.width || img.height != last.height) {
+          img.dispose();
+          throw StateError('The slide changed size');
+        }
         if (coverOpacity > 0) img = await _dissolve(img, last, coverOpacity);
         final bytes = await img.toByteData();
         if (!identical(img, last)) img.dispose();

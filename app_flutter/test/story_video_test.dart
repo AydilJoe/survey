@@ -183,6 +183,26 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the phone turned halfway: the picture goes instead', (
+    tester,
+  ) async {
+    final maker = _Maker();
+    storyVideoMaker = maker;
+    await open(tester);
+    await share(
+      tester,
+      () => sent.isNotEmpty,
+      each: () {
+        if (maker.frames == 12) {
+          tester.view.physicalSize = const Size(844, 390);
+        }
+      },
+    );
+    expect(maker.log.last, 'cancel');
+    expect(sent.single, endsWith('.png'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a phone too slow for a video sends the picture', (tester) async {
     final maker = _Maker();
     storyVideoMaker = maker;
