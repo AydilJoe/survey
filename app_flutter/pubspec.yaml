@@ -86,6 +86,7 @@ flutter:
     - assets/legacy_move.js
     - assets/i18n/
     - assets/sound/
+    - assets/sound/story/
     - assets/fonts/OFL-InstrumentSans.txt
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-Fraunces.txt

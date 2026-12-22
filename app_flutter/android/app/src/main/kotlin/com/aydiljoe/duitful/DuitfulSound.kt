@@ -29,22 +29,22 @@ object DuitfulSound {
         worker.execute { playNow(wav) }
     }
 
-    /** Kira's sound, one at a time; touched on [worker] only. */
-    private var tune: MediaPlayer? = null
+    /** Kira's sound and the story scene's, one of each; [worker] only. */
+    private val tunes = HashMap<String, MediaPlayer>()
 
     /**
      * Kira's sound (assets/sound) at media volume. It never asks for audio
      * focus, so music carries on under it, and it stays quiet when the
      * ringer is on silent or vibrate.
      */
-    fun playTune(context: Context, mp3: ByteArray?, volume: Float) {
+    fun playTune(context: Context, mp3: ByteArray?, volume: Float, slot: String) {
         if (mp3 == null || mp3.isEmpty() || Build.VERSION.SDK_INT < 23) return
         worker.execute {
-            endTune()
+            endTune(slot)
             val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (audio != null && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return@execute
             val player = MediaPlayer()
-            tune = player
+            tunes[slot] = player
             try {
                 player.setAudioAttributes(
                     AudioAttributes.Builder()
@@ -54,22 +54,21 @@ object DuitfulSound {
                 )
                 player.setDataSource(Bytes(mp3))
                 player.setVolume(volume, volume)
-                player.setOnCompletionListener { done -> worker.execute { if (tune === done) endTune() } }
+                player.setOnCompletionListener { done -> worker.execute { if (tunes[slot] === done) endTune(slot) } }
                 player.prepare()
                 player.start()
             } catch (_: Throwable) {
-                endTune()
+                endTune(slot)
             }
         }
     }
 
-    fun stopTune() {
-        worker.execute { endTune() }
+    fun stopTune(slot: String) {
+        worker.execute { endTune(slot) }
     }
 
-    private fun endTune() {
-        val player = tune ?: return
-        tune = null
+    private fun endTune(slot: String) {
+        val player = tunes.remove(slot) ?: return
         // Down to nothing first, so muting never clicks.
         runCatching {
             if (player.isPlaying) {

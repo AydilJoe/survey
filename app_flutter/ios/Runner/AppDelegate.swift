@@ -598,11 +598,13 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
         result(nil)
       case "playTune":
         if let mp3 = args["mp3"] as? FlutterStandardTypedData {
-          DuitfulSound.playTune(mp3.data, volume: Float(args["volume"] as? Double ?? 1))
+          DuitfulSound.playTune(
+            mp3.data, volume: Float(args["volume"] as? Double ?? 1),
+            slot: args["slot"] as? String ?? "kira")
         }
         result(nil)
       case "stopTune":
-        DuitfulSound.stopTune()
+        DuitfulSound.stopTune(slot: args["slot"] as? String ?? "kira")
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
@@ -1933,26 +1935,26 @@ enum DuitfulSound {
     }
   }
 
-  /// Kira's sound (assets/sound), one at a time.
-  private static var tune: AVAudioPlayer?
+  /// Kira's sound (assets/sound) and the story scene's, one of each at a time.
+  private static var tunes: [String: AVAudioPlayer] = [:]
 
-  static func playTune(_ data: Data, volume: Float) {
+  static func playTune(_ data: Data, volume: Float, slot: String) {
     if micBusy { return }
     queue.async {
       if micBusy { return }
       ambient()
-      tune?.stop()
-      tune = try? AVAudioPlayer(data: data)
-      tune?.volume = max(0, min(1, volume))
-      tune?.play()
+      tunes[slot]?.stop()
+      let player = try? AVAudioPlayer(data: data)
+      tunes[slot] = player
+      player?.volume = max(0, min(1, volume))
+      player?.play()
     }
   }
 
   /// A short fade, so muting never clicks.
-  static func stopTune() {
+  static func stopTune(slot: String) {
     queue.async {
-      guard let player = tune else { return }
-      tune = nil
+      guard let player = tunes.removeValue(forKey: slot) else { return }
       player.setVolume(0, fadeDuration: 0.12)
       queue.asyncAfter(deadline: .now() + .milliseconds(160)) { player.stop() }
     }
