@@ -24,8 +24,8 @@ jobs:
   android:
     if: ${{ !contains(github.event.head_commit.message, '[no-android]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {api: [34]}}
+    timeout-minutes: 25
+    strategy: {fail-fast: false, matrix: {api: [34, 35]}}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -44,6 +44,8 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: false
+          ram-size: 4096M
+          cores: 3
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash check/vandroid.sh
       - if: always()

@@ -1,16 +1,19 @@
 set -u
 PKG=com.aydiljoe.duitful
-adb install -r app_flutter/build/app/outputs/flutter-apk/app-debug.apk
-adb shell wm size
+A="timeout 20 adb"
+timeout 90 adb install -r app_flutter/build/app/outputs/flutter-apk/app-debug.apk
 mkdir -p vout
 go() { # name, extra
-adb shell am force-stop $PKG; adb logcat -c
-adb shell am start -n $PKG/com.aydiljoe.duitful.MainActivity $2
-for i in $(seq 1 80); do adb logcat -d -s flutter | grep -q "VCHECK DONE" && break; sleep 3; done
+$A shell am force-stop $PKG; $A logcat -c
+$A shell am start -n $PKG/com.aydiljoe.duitful.MainActivity $2
+for i in $(seq 1 60); do $A get-state >/dev/null 2>&1 || { echo "EMULATOR GONE after $((i*3)) s"; break; }; $A logcat -d -s flutter > now.txt; grep -q "VCHECK DONE" now.txt && break; sleep 3; done
 echo "=== $1"
-adb logcat -d | grep -a "VCHECK\|mpeller\|FATAL\|ANR in\|lowmemory.*duitful\|CCodec.*rror" | cut -c1-200 | head -90
-for f in 0 1 2; do timeout 20 adb exec-out run-as $PKG cat app_flutter/vcheck/$f.mp4 > vout/$1$f.mp4; done
+grep -a "VCHECK\|mpeller" now.txt | cut -c1-200 | head -90
+$A logcat -d | grep -a "FATAL\|ANR in\|CCodec.*rror" | cut -c1-200 | head -20
+for f in 0 1 2; do $A exec-out run-as $PKG cat app_flutter/vcheck/$f.mp4 > vout/$1$f.mp4; done
 ls -la vout
 }
-go n ""
 go s "--ez enable-impeller false"
+go n ""
+ps aux | grep -c "[q]emu-system"; sudo dmesg | grep -i "oom\|segfault\|killed" | tail -5
+true
