@@ -30,6 +30,7 @@ class HomeScreen extends StatelessWidget {
     this.onMenu,
     this.notices = const [],
     this.topNotices = const [],
+    this.story,
     this.pending,
     this.monthDue,
     this.water = false,
@@ -38,6 +39,7 @@ class HomeScreen extends StatelessWidget {
     this.streak,
     this.onStreak,
     this.onNoSpend,
+    this.onUpcoming,
     this.layout = const [
       {'id': 'hero'},
       {'id': 'today'},
@@ -88,6 +90,9 @@ class HomeScreen extends StatelessWidget {
   /// [monthDue] shows Kira in the water, so the balance keeps to words.
   final bool water;
 
+  /// A tap on an Upcoming debt or bill.
+  final ValueChanged<Upcoming>? onUpcoming;
+
   /// What bank alerts found, right under the balance (#pending-card).
   final Widget? pending;
 
@@ -97,6 +102,9 @@ class HomeScreen extends StatelessWidget {
   /// One-time asks that need an answer, right under the greeting so they
   /// are seen without scrolling (the usage counts notice).
   final List<Widget> topNotices;
+
+  /// Kira's story (story/story_home_card.dart), after the asks.
+  final Widget? story;
 
   final HomeGlance glance;
   final DateTime now;
@@ -126,7 +134,7 @@ class HomeScreen extends StatelessWidget {
         onNoSpend: onNoSpend,
         kira: todayKira,
       ),
-      'upcoming' => UpcomingCard(glance: glance),
+      'upcoming' => UpcomingCard(glance: glance, onOpen: onUpcoming),
       'cats' => cats,
       _ => dashCard?.call(c),
     };
@@ -156,6 +164,7 @@ class HomeScreen extends StatelessWidget {
         AppHeader(now: now, onMenu: onMenu, name: glance.name, badge: badge),
         if (greeting case final g?) GridSpan(child: g),
         for (final n in topNotices) GridSpan(child: n),
+        if (story case final s?) GridSpan(child: s),
         if (grid)
           if (pending case final p?) GridSpan(child: p),
         if (cards.isNotEmpty) ?cards.first,

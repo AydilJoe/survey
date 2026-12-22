@@ -10,6 +10,7 @@ import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 import '../widgets/sub_page.dart' show LinkButton;
 import '../i18n.dart';
 
@@ -65,8 +66,9 @@ class TodayCard extends StatelessWidget {
                 : null,
             trailing: entries.isEmpty
                 ? null
-                : Text(
-                    formatRm(glance.todaySen),
+                : RollingMoney(
+                    sen: glance.todaySen,
+                    wait: true,
                     style: DuitfulType.figure(
                       c,
                       weight: FontWeight.w600,
@@ -98,22 +100,32 @@ class TodayCard extends StatelessWidget {
                   ),
                 ),
               ],
-            )
-          else ...[
-            for (final (i, e) in entries.indexed)
-              _TodayRow(
-                entry: e,
-                last: i == entries.length - 1 && glance.todayMore == 0,
-              ),
-            if (glance.todayMore > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: DuitfulSpace.s8),
-                child: Text(
-                  tr('+{n} more today', {'n': glance.todayMore}),
-                  style: DuitfulType.label(c),
+            ),
+          // Always here, so the day's first entry lands like the rest. A new
+          // day starts afresh.
+          LandingRows(
+            key: const Key('today-rows'),
+            scope: glance.today,
+            wait: true,
+            rows: [
+              for (final (i, e) in entries.indexed)
+                (
+                  e.id,
+                  _TodayRow(
+                    entry: e,
+                    last: i == entries.length - 1 && glance.todayMore == 0,
+                  ),
                 ),
+            ],
+          ),
+          if (glance.todayMore > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: DuitfulSpace.s8),
+              child: Text(
+                tr('+{n} more today', {'n': glance.todayMore}),
+                style: DuitfulType.label(c),
               ),
-          ],
+            ),
           if (askNoSpend)
             Align(
               alignment: Alignment.centerLeft,

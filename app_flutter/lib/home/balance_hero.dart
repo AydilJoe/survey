@@ -6,6 +6,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/glyphs.dart';
+import '../widgets/motion.dart';
 import '../i18n.dart';
 import '../kira/kira_moments.dart';
 
@@ -135,7 +136,12 @@ class BalanceHero extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                BalanceFigure(sen: g.balanceSen),
+                RollingSen(
+                  sen: g.balanceSen,
+                  wait: true,
+                  builder: (_, shown) =>
+                      BalanceFigure(sen: g.balanceSen, shown: shown),
+                ),
                 const SizedBox(height: 16),
                 _SpendBar(share: g.spentShare, over: over, income: g.hasIncome),
                 const SizedBox(height: 8),
@@ -194,15 +200,19 @@ class BalanceHero extends StatelessWidget {
 /// RM | 1,234 | .56: currency at half size and raised, cents at 0.38 in a
 /// dimmed tone of the same colour.
 class BalanceFigure extends StatelessWidget {
-  const BalanceFigure({super.key, required this.sen});
+  const BalanceFigure({super.key, required this.sen, this.shown});
 
   final int sen;
+
+  /// The figure on screen while it rolls to [sen]. The size, the colour and
+  /// what a screen reader says are [sen]'s from the start.
+  final int? shown;
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final parts = MoneyParts.of(sen);
-    final digits = parts.whole.replaceAll(',', '').length;
+    final parts = MoneyParts.of(shown ?? sen);
+    final digits = MoneyParts.of(sen).whole.replaceAll(',', '').length;
     // Steps down for 7 and 10 digit figures (2.15rem, 1.6rem).
     final size = digits >= 10 ? 25.6 : (digits >= 7 ? 34.4 : 44.0);
     final colour = sen > 0 ? c.gain : (sen < 0 ? c.danger : c.text);
@@ -283,20 +293,24 @@ class _SpendBar extends StatelessWidget {
           borderRadius: DuitfulRadii.pillAll,
         ),
         alignment: Alignment.centerLeft,
-        child: FractionallySizedBox(
-          widthFactor: share.clamp(0.0, 1.0),
-          heightFactor: 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: DuitfulRadii.pillAll,
-              color: c.classic ? null : (over ? c.danger : c.primary),
-              gradient: c.classic
-                  ? LinearGradient(
-                      colors: over
-                          ? [c.accent3, c.danger]
-                          : [c.accent, c.primary],
-                    )
-                  : null,
+        child: Glide(
+          value: share,
+          wait: true,
+          builder: (context, shown) => FractionallySizedBox(
+            widthFactor: shown,
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: DuitfulRadii.pillAll,
+                color: c.classic ? null : (over ? c.danger : c.primary),
+                gradient: c.classic
+                    ? LinearGradient(
+                        colors: over
+                            ? [c.accent3, c.danger]
+                            : [c.accent, c.primary],
+                      )
+                    : null,
+              ),
             ),
           ),
         ),
@@ -338,8 +352,9 @@ class _DebtGlance extends StatelessWidget {
                       ).copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
-                  Text(
-                    formatRm(g.debtSen),
+                  RollingMoney(
+                    sen: g.debtSen,
+                    wait: true,
                     style: DuitfulType.figure(
                       c,
                       size: 16.5,
@@ -381,8 +396,9 @@ class _DebtGlance extends StatelessWidget {
                   ).copyWith(color: c.ink2, fontWeight: FontWeight.w500),
                 ),
               ),
-              Text(
-                formatRm(g.debtSen),
+              RollingMoney(
+                sen: g.debtSen,
+                wait: true,
                 style: DuitfulType.figure(
                   c,
                   size: 16.8,

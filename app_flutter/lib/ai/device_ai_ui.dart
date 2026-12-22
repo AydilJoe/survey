@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
 import '../add/sheet_parts.dart' show SheetFrame, showDuitfulSheet;
 import '../data/state.dart' show Json;
 import '../i18n.dart';
@@ -463,11 +464,11 @@ class AiSettingsCard extends StatelessWidget {
                   style: DuitfulType.body(c, size: 15),
                 ),
                 value: aiAllowed(st),
-                onChanged: (on) async {
+                onChanged: Haptics.ticked((on) async {
                   st['aiEnabled'] = on;
                   aiStatus.poke();
                   await save();
-                },
+                }),
               ),
             ),
             Text(

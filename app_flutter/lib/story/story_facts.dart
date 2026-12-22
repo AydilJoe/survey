@@ -185,6 +185,36 @@ StoryFacts storyForYear(Json st, int year, String today) =>
 /// Whether a period has enough to tell (anything logged in it).
 bool storyHasData(StoryFacts f) => f.daysLogged > 0;
 
+/// Fewer logged days than this make a thin story: Home waits.
+const kStoryHomeMinDays = 3;
+
+/// How many days into a month Home offers the month before.
+const kStoryHomeDays = 7;
+
+/// The story Home offers on [today], with the key that marks it seen: the
+/// year so far in December, the finished year in January, else last month's
+/// in a month's first week. Null once opened or put away, or with too
+/// little logged.
+({String key, StoryFacts facts})? storyForHome(Json st, String today) {
+  final month = int.parse(today.substring(5, 7));
+  final year = storyYearOnOffer(today);
+  final String key;
+  if (year != null) {
+    key = month == 12 ? '$year-so-far' : '$year';
+  } else {
+    if (int.parse(today.substring(8, 10)) > kStoryHomeDays) return null;
+    key = storyLastMonth(today);
+  }
+  if (st[kStorySeenKey] == key) return null;
+  final facts = year != null
+      ? storyForYear(st, year, today)
+      : storyForMonth(st, key, today);
+  return facts.daysLogged < kStoryHomeMinDays ? null : (key: key, facts: facts);
+}
+
+/// The last story opened or put away on Home.
+const kStorySeenKey = 'storySeen';
+
 StoryFacts _story(
   Json st,
   String start,

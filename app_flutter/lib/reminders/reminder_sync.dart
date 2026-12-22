@@ -48,10 +48,39 @@ class MemoryReminderScheduler implements ReminderScheduler {
 
 /// Android and iPhone: monthly at 9am on the day, in the phone's time zone.
 class LocalReminderScheduler implements ReminderScheduler {
+  LocalReminderScheduler({this.onTap});
+
+  /// A tapped reminder's [Reminder.open].
+  final void Function(String open)? onTap;
+
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
+  Future<void>? _started;
+  Future<void>? _listening;
 
+  /// Hears taps from launch on, the one that opened the app included. Asks
+  /// for nothing and schedules nothing.
+  Future<void> listen() => _listening ??= () async {
+    try {
+      await _start();
+      final from = await _plugin.getNotificationAppLaunchDetails();
+      if (from?.didNotificationLaunchApp ?? false) {
+        _tapped(from?.notificationResponse);
+      }
+    } catch (e) {
+      debugPrint('Reminder taps not heard: $e');
+    }
+  }();
+
+  void _tapped(NotificationResponse? r) {
+    final open = r?.payload ?? '';
+    if (open.isNotEmpty) onTap?.call(open);
+  }
+
+  /// Time zones are only for scheduling: loading them waits until then, so
+  /// a launch isn't slowed by them.
   Future<void> _init() => _ready ??= () async {
+    await _start();
     tzdata.initializeTimeZones();
     try {
       final zone = await FlutterTimezone.getLocalTimezone();
@@ -59,6 +88,9 @@ class LocalReminderScheduler implements ReminderScheduler {
     } catch (_) {
       tz.setLocalLocation(tz.getLocation('Asia/Kuala_Lumpur'));
     }
+  }();
+
+  Future<void> _start() => _started ??= () async {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -68,6 +100,7 @@ class LocalReminderScheduler implements ReminderScheduler {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: _tapped,
     );
   }();
 
@@ -137,6 +170,7 @@ class LocalReminderScheduler implements ReminderScheduler {
           scheduledDate: when,
           notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          payload: r.open,
         );
         continue;
       }
@@ -148,6 +182,7 @@ class LocalReminderScheduler implements ReminderScheduler {
         notificationDetails: _details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.dayOfMonthAndTime,
+        payload: r.open,
       );
     }
   }
@@ -201,7 +236,7 @@ class ReminderSync {
       if (!ok) return false;
       final list = remindersEnabled(s) ? buildReminders(s) : const <Reminder>[];
       final sig = list
-          .map((r) => '${r.at ?? r.day}|${r.title}|${r.body}')
+          .map((r) => '${r.at ?? r.day}|${r.title}|${r.body}|${r.open}')
           .join('\n');
       if (!ask && sig == _last) return true;
       await scheduler.replace(list);

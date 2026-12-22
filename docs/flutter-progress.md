@@ -101,6 +101,30 @@ The web app is the reference, but where it has a bug, a dead end or an odd
 flow, the Flutter app does better on purpose. Each one is listed here, with
 a test that names it, so it isn't mistaken for a porting slip:
 
+- **Reminders follow what was paid, and keep coming back a little longer.**
+  The web reminds on every due day, paid or not, and checks in for two
+  evenings. The app skips a debt or bill already paid this month and a debt
+  with nothing left (Home's Upcoming too), and checks in on nights 1, 2, 4,
+  7 and 14 after the last open, then goes quiet (`reminders_test.dart`,
+  `streak_test.dart`, "evenings 1, 2, 4, 7 and 14, then quiet"). A tap on a
+  reminder or an Upcoming row opens that payment with its amount filled in;
+  a bill gets "Mark bill paid", which only sets its paid date
+  (`pay_due_test.dart`).
+- **The first-run setup is shorter.** The web asks eleven things and shows
+  the plan last. The app shows the debt-free date right after the debts, then
+  the helpers and the Pro offer; a goal, wallets and how friends pay you back
+  wait on Home's "Finish setting up" card, which now also shows after the
+  setup (`setup_test.dart`, `setup_core_test.dart`).
+- **More of it moves.** `lib/widgets/motion.dart`: figures roll, bars glide,
+  a new row lands under a green wash in every list, a deleted one folds and
+  Undo brings it back, months and setup pages slide by direction, a tab pops,
+  a wrong passcode shakes, and Kira bounces at a new level. Everything stops
+  under Reduce Motion except the wash's colour, and screen readers get only
+  the final figure (`motion_test.dart`).
+- **Kira's story waits on Home.** The web has it in Reports only. The app
+  offers the year's on Home through January, then last month's in a month's
+  first week, until it is opened or put away (`pay_due_test.dart`, "Kira's
+  story on Home").
 - **A pay-later plan goes straight into Add debt.** The web reads the plan
   into its own sheet of five boxes, then "Continue to Add debt" copies them
   into the debt form, which is the same review twice (`bnplShow` /

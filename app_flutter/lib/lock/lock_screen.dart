@@ -14,11 +14,13 @@ import '../add/sheet_parts.dart' show showDuitfulSheet, SheetFrame;
 import '../backup/cloud_backup.dart' show CloudTransport;
 import '../data/vault.dart';
 import '../data/vault_crypto.dart' show VaultRecord;
+import '../haptics.dart';
 import '../settings/passcode_sheet.dart' show askPasscode;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
+import '../widgets/motion.dart';
 import 'restore.dart';
 import '../i18n.dart';
 import '../usage/usage.dart' show track;
@@ -43,6 +45,9 @@ class _LockScreenState extends State<LockScreen> {
   String? _pickError;
   bool _bioTried = false;
   LockMode? _lastMode;
+
+  /// Refused passcodes: each one shakes the field.
+  int _refused = 0;
 
   VaultController get v => widget.vault;
 
@@ -112,6 +117,10 @@ class _LockScreenState extends State<LockScreen> {
     await _work(() async {
       if (v.mode == LockMode.unlock) {
         await v.unlock(pass);
+        if (mounted && v.mode == LockMode.unlock && v.error != null) {
+          Haptics.medium();
+          setState(() => _refused++);
+        }
       } else {
         await v.setup(pass, _confirm.text);
       }
@@ -407,14 +416,17 @@ class _LockScreenState extends State<LockScreen> {
       style: DuitfulType.label(c, size: 12.5).copyWith(letterSpacing: 0.25),
     ),
     const SizedBox(height: 10),
-    PasscodeField(
-      key: const Key('lock-input'),
-      controller: _pass,
-      focusNode: _passFocus,
-      label: tr('Passcode'),
-      hint: setup ? tr('New passcode (min 4 digits)') : 'Passcode',
-      autofocus: v.mode == LockMode.unlock,
-      onSubmitted: setup ? null : (_) => _submit(),
+    Shake(
+      count: _refused,
+      child: PasscodeField(
+        key: const Key('lock-input'),
+        controller: _pass,
+        focusNode: _passFocus,
+        label: tr('Passcode'),
+        hint: setup ? tr('New passcode (min 4 digits)') : 'Passcode',
+        autofocus: v.mode == LockMode.unlock,
+        onSubmitted: setup ? null : (_) => _submit(),
+      ),
     ),
     if (setup) ...[
       const SizedBox(height: 9),

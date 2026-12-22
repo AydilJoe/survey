@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
 import '../i18n.dart';
 import '../pro/paywall_sheet.dart' show openPaywall, proHub;
 import '../pro/pro.dart' show PaywallFeature;
@@ -219,13 +220,13 @@ class _CloudBackupCardState extends State<CloudBackupCard> {
           contentPadding: EdgeInsets.zero,
           title: Text(label, style: DuitfulType.body(c, size: 15.2)),
           value: pro && _cb.switchOn(id),
-          onChanged: _busy
+          onChanged: Haptics.ticked(_busy
               ? null
               : !pro
               ? (proHub == null
                     ? null
                     : (_) => openPaywall(context, PaywallFeature.cloudBackup))
-              : (on) => _cb.setAuto(id, on),
+              : (on) => _cb.setAuto(id, on)),
         );
         final ic = _cb.byId('icloud');
         final dr = _cb.byId('drive');

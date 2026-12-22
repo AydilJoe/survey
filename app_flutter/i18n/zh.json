@@ -379,5 +379,9 @@
   "Interest": "利息",
   "No beach date yet": "还没有上岸日期",
   "Beach by {m}": "{m} 前上岸",
-  "Water: money left each month. Current: your payments against {what}. Beach: debt cleared.": "水：每月剩下的钱。水流：你的还款对比{what}。沙滩：已还清的债务。"
+  "Water: money left each month. Current: your payments against {what}. Beach: debt cleared.": "水：每月剩下的钱。水流：你的还款对比{what}。沙滩：已还清的债务。",
+  "Kira's story is still in Reports.": "Kira 的故事仍在报告里。",
+  "Mark as not paid": "标记为未付",
+  "{name} marked as not paid": "{name} 已标记为未付",
+  "{name} marked as paid": "{name} 已标记为已付"
 }

@@ -10,16 +10,15 @@ import '../add/sheet_parts.dart'
 import '../data/money_out.dart' show Choice;
 import '../data/state.dart';
 import '../data/vault.dart' show ThemeChoice;
-import '../data/wallets.dart' show kBrands;
 import '../haptics.dart';
 import '../i18n.dart';
 import '../kira/kira.dart';
 import '../kira/kira_moments.dart';
-import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glyphs.dart';
+import '../widgets/motion.dart';
 import '../usage/usage.dart' show track, trackDaily;
 import 'setup_core.dart';
 
@@ -109,6 +108,9 @@ class _SetupScreenState extends State<SetupScreen> {
   late List<String> _pages;
   late String _page;
   String? _error;
+
+  /// The last step was Back: the page slides in from the left.
+  bool _backward = false;
   bool _busy = false;
   final _hydrated = <String>{};
 
@@ -119,15 +121,6 @@ class _SetupScreenState extends State<SetupScreen> {
   String _payday = '';
   final _bills = <_BillRow>[];
   final _debts = <_BillRow>[];
-  String _goal = '';
-  final _goalName = TextEditingController();
-  final _goalTarget = TextEditingController();
-  final _wallets = <(String, TextEditingController)>[];
-  bool _duitnow = true;
-  final _duitnowId = TextEditingController();
-  String _bank = '';
-  final _acct = TextEditingController();
-  final _holder = TextEditingController();
   final _scroll = ScrollController();
 
   @override
@@ -139,24 +132,11 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   void dispose() {
-    for (final c in [
-      _name,
-      _pass,
-      _pass2,
-      _income,
-      _goalName,
-      _goalTarget,
-      _duitnowId,
-      _acct,
-      _holder,
-    ]) {
+    for (final c in [_name, _pass, _pass2, _income]) {
       c.dispose();
     }
     for (final r in [..._bills, ..._debts]) {
       r.dispose();
-    }
-    for (final w in _wallets) {
-      w.$2.dispose();
     }
     _scroll.dispose();
     super.dispose();
@@ -212,42 +192,24 @@ class _SetupScreenState extends State<SetupScreen> {
               _BillRow(r.type, name: r.name, amount: r.balance, day: r.day)
                 ..monthly.text = r.monthly,
           ]);
-      case 'goal':
-        final g = setupGoalOf(st);
-        _goal = g.key;
-        _goalName.text = g.name;
-        _goalTarget.text = g.target;
-      case 'wallets':
-        _wallets
-          ..clear()
-          ..addAll([
-            for (final w in setupWalletsOf(st))
-              (w.key, TextEditingController(text: w.opening)),
-          ]);
-      case 'payback':
-        final p = setupPaybackOf(st);
-        _duitnow = p.duitnow;
-        _duitnowId.text = p.id;
-        _acct.text = p.account;
-        _holder.text = p.holder;
-        final match = kBrands.where((b) => b.name == p.bank).firstOrNull;
-        _bank = !p.duitnow
-            ? (match?.id ?? 'other')
-            : setupFirstBank(st).isNotEmpty
-            ? setupFirstBank(st)
-            : '';
     }
   }
 
   void _back() {
     final i = _pages.indexOf(_page);
-    if (i > 0) setState(() => _show(_pages[i - 1]));
+    if (i > 0) {
+      _backward = true;
+      setState(() => _show(_pages[i - 1]));
+    }
   }
 
   void _next() {
     _pages = _list();
     final i = _pages.indexOf(_page);
-    if (i >= 0 && i < _pages.length - 1) setState(() => _show(_pages[i + 1]));
+    if (i >= 0 && i < _pages.length - 1) {
+      _backward = false;
+      setState(() => _show(_pages[i + 1]));
+    }
   }
 
   String Function() get _newId =>
@@ -257,11 +219,6 @@ class _SetupScreenState extends State<SetupScreen> {
     'income' => _income.text.trim().isNotEmpty,
     'bills' => _bills.isNotEmpty,
     'debts' => _debts.isNotEmpty,
-    'goal' => _goal.isNotEmpty,
-    'payback' =>
-      _duitnowId.text.trim().isNotEmpty ||
-          _acct.text.trim().isNotEmpty ||
-          _holder.text.trim().isNotEmpty,
     _ => false,
   };
 
@@ -331,56 +288,31 @@ class _SetupScreenState extends State<SetupScreen> {
           newId: _newId,
         ).error;
         if (none) setState(_debts.clear);
-      case 'goal':
-        err = setupConfirmGoal(
-          st,
-          none: none,
-          key: _goal,
-          name: _goalName.text,
-          target: _goalTarget.text,
-          now: now,
-          newId: _newId,
-        );
-        if (none) _goal = '';
-      case 'wallets':
-        err = setupConfirmWallets(
-          st,
-          [for (final w in _wallets) (key: w.$1, opening: w.$2.text)],
-          pro: h.pro(),
-          now: now,
-          newId: _newId,
-        );
-      case 'payback':
-        err = setupConfirmPayback(
-          st,
-          none: none,
-          duitnow: _duitnow,
-          duitnowId: _duitnowId.text,
-          bankLabel: _bank == 'other' || _bank.isEmpty
-              ? tr('Bank')
-              : (kBrands.where((b) => b.id == _bank).firstOrNull?.name ?? ''),
-          account: _acct.text,
-          holder: _holder.text,
-        );
       case 'perms':
         setupConfirmPerms(st, h.device);
       case 'kira':
         setupConfirmKira(st, free: h.free());
-      case 'plan':
-        setupFinish(st);
-        _countDone(none);
-        h.save();
-        Haptics.light();
-        h.onDone();
-        return;
     }
     if (err != null) {
       setState(() => _error = err);
       return;
     }
     _countDone(none);
+    _advance();
+  }
+
+  /// The next page, or into the app after the last one.
+  void _advance() {
+    _pages = _list();
+    if (_page != _pages.last) {
+      h.save();
+      _next();
+      return;
+    }
+    setupFinish(st);
     h.save();
-    _next();
+    Haptics.light();
+    h.onDone();
   }
 
   /// Usage counts: the step and its one-word answer, never what was typed.
@@ -448,17 +380,10 @@ class _SetupScreenState extends State<SetupScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: DuitfulRadii.pillAll,
-                                child: LinearProgressIndicator(
-                                  value: x / n,
-                                  minHeight: 6,
-                                  color: c.primary,
-                                  backgroundColor: DuitfulColors.tint(
-                                    c.primary,
-                                    0.12,
-                                  ),
-                                ),
+                              GlideBar(
+                                value: x / n,
+                                color: c.primary,
+                                background: DuitfulColors.tint(c.primary, 0.12),
                               ),
                             ],
                           ),
@@ -470,7 +395,13 @@ class _SetupScreenState extends State<SetupScreen> {
                     child: ListView(
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                      children: [_body(c)],
+                      children: [
+                        SlideOnChange(
+                          value: _page,
+                          from: Offset(_backward ? -28 : 28, 0),
+                          child: _body(c),
+                        ),
+                      ],
                     ),
                   ),
                   Padding(
@@ -497,10 +428,10 @@ class _SetupScreenState extends State<SetupScreen> {
                           key: const Key('setup-next'),
                           big: true,
                           busy: _busy,
-                          label: _page == 'plan'
-                              ? tr('Start using Duitful')
-                              : _page == 'kira' && h.free()
+                          label: _page == 'kira' && h.free()
                               ? tr('Continue with Free')
+                              : i == _pages.length - 1
+                              ? tr('Start using Duitful')
                               : tr('Continue'),
                           onPressed: () => _confirm(),
                         ),
@@ -704,9 +635,6 @@ class _SetupScreenState extends State<SetupScreen> {
     'income' => _incomePage(c),
     'bills' => _billsPage(c),
     'debts' => _debtsPage(c),
-    'goal' => _goalPage(c),
-    'wallets' => _walletsPage(c),
-    'payback' => _paybackPage(c),
     'perms' => _permsPage(c),
     'kira' => _kiraPage(c),
     _ => _planPage(c),
@@ -1057,280 +985,6 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  void _pickGoal(String key) {
-    setState(() {
-      // Tapping the picked goal again un-picks it, so "Not now" comes back.
-      if (key == _goal) {
-        _goal = '';
-        return;
-      }
-      final prevAuto = kSetupGoals[_goal]?.isNotEmpty == true
-          ? tr(kSetupGoals[_goal]!)
-          : '';
-      final prevSuggest = _goal == 'emergency'
-          ? '${setupEmergencySuggestion(st).round()}'
-          : '';
-      final typedName =
-          _goalName.text.trim().isNotEmpty && _goalName.text != prevAuto
-          ? _goalName.text
-          : '';
-      final typedTarget =
-          _goalTarget.text.isNotEmpty && _goalTarget.text != prevSuggest
-          ? _goalTarget.text
-          : '';
-      _goal = key;
-      final auto = kSetupGoals[key]!;
-      _goalName.text = typedName.isNotEmpty
-          ? typedName
-          : (auto.isEmpty ? '' : tr(auto));
-      final suggest = key == 'emergency' ? setupEmergencySuggestion(st) : 0;
-      _goalTarget.text = typedTarget.isNotEmpty
-          ? typedTarget
-          : (suggest > 0 ? '${suggest.round()}' : '');
-      _error = null;
-    });
-  }
-
-  Widget _goalPage(DuitfulColors c) {
-    final suggest = _goal == 'emergency' ? setupEmergencySuggestion(st) : 0.0;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _head(
-          c,
-          tr('Saving for something?'),
-          tr('Pick one goal to start. You can add more later.'),
-        ),
-        _chips([
-          for (final e in kSetupGoals.entries)
-            _chip(
-              c,
-              'setup-goal-${e.key}',
-              e.value.isEmpty ? tr('Own goal') : tr(e.value),
-              pressed: _goal == e.key,
-              onTap: () => _pickGoal(e.key),
-            ),
-        ]),
-        if (_goal.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          LabelledField(
-            label: tr('Goal name'),
-            child: _text(c, const Key('setup-goal-name'), _goalName, max: 60),
-          ),
-          LabelledField(
-            label: tr('Target'),
-            child: _money(c, const Key('setup-goal-target'), _goalTarget),
-          ),
-          if (suggest > 0)
-            Text(
-              tr('Three months of your bills: {a}.', {
-                'a': formatRm((suggest * 100).round()),
-              }),
-              key: const Key('setup-goal-hint'),
-              style: DuitfulType.label(c, size: 13.6),
-            ),
-        ],
-      ],
-    );
-  }
-
-  Widget _walletsPage(DuitfulColors c) {
-    final pro = h.pro();
-    final full = !pro && _wallets.length >= 3;
-    final picked = {for (final w in _wallets) w.$1};
-    void toggle(String key) => setState(() {
-      final i = _wallets.indexWhere((w) => w.$1 == key);
-      if (i >= 0) {
-        _wallets.removeAt(i).$2.dispose();
-      } else if (!full) {
-        _wallets.add((key, TextEditingController()));
-      }
-      _error = null;
-    });
-    Widget group(String type, String label) {
-      final list = kBrands.where((b) => b.type == type).toList();
-      if (list.isEmpty) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FieldLabel(tr(label)),
-            _chips([
-              for (final b in list)
-                _chip(
-                  c,
-                  'setup-wallet-${b.id}',
-                  b.name,
-                  pressed: picked.contains(b.id),
-                  enabled: picked.contains(b.id) || !full,
-                  onTap: () => toggle(b.id),
-                ),
-            ]),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _head(
-          c,
-          tr('Where does your money sit?'),
-          tr(
-            'Pick your cash, bank and e-wallets. Add a balance if you know it.',
-          ),
-        ),
-        if (!pro)
-          Text(
-            tr('{u} of {l} free wallets used', {'u': _wallets.length, 'l': 3}),
-            key: const Key('setup-wallet-count'),
-            style: DuitfulType.label(c, size: 13.6),
-          ),
-        for (final (key, ctrl) in _wallets)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    setupWalletInfo(key)?.name ?? key,
-                    style: DuitfulType.body(c, size: 15),
-                  ),
-                ),
-                SizedBox(
-                  width: 150,
-                  child: Semantics(
-                    label: tr('{name} balance (optional)', {
-                      'name': setupWalletInfo(key)?.name ?? key,
-                    }),
-                    child: TextField(
-                      key: Key('setup-wallet-open-$key'),
-                      controller: ctrl,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d{0,9}(\.\d{0,2})?'),
-                        ),
-                      ],
-                      style: DuitfulType.figure(c, size: 15),
-                      decoration: fieldBox(
-                        c,
-                        hint: tr('Balance'),
-                      ).copyWith(prefixText: '${_cur()} '),
-                    ),
-                  ),
-                ),
-                _remove(
-                  c,
-                  Key('setup-wallet-remove-$key'),
-                  setupWalletInfo(key)?.name ?? key,
-                  () => toggle(key),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 12),
-        _chips([
-          _chip(
-            c,
-            'setup-wallet-cash',
-            tr('Cash'),
-            pressed: picked.contains('cash'),
-            enabled: picked.contains('cash') || !full,
-            onTap: () => toggle('cash'),
-          ),
-        ]),
-        group('bank', 'Banks'),
-        group('ewallet', 'E-wallets'),
-      ],
-    );
-  }
-
-  Widget _paybackPage(DuitfulColors c) {
-    final banks = kBrands.where((b) => b.type == 'bank').toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _head(
-          c,
-          tr('How do friends pay you back?'),
-          tr(
-            'Goes on split requests, so friends can transfer in their own banking app.',
-          ),
-        ),
-        _chips([
-          _chip(
-            c,
-            'setup-pay-duitnow',
-            tr('DuitNow'),
-            pressed: _duitnow,
-            onTap: () => setState(() => _duitnow = true),
-          ),
-          _chip(
-            c,
-            'setup-pay-bank',
-            tr('Bank account'),
-            pressed: !_duitnow,
-            onTap: () => setState(() => _duitnow = false),
-          ),
-        ]),
-        const SizedBox(height: 14),
-        if (_duitnow) ...[
-          LabelledField(
-            label: tr('DuitNow ID'),
-            child: _text(
-              c,
-              const Key('setup-duitnow'),
-              _duitnowId,
-              type: TextInputType.phone,
-            ),
-          ),
-          Text(
-            tr('Phone number, IC or business number.'),
-            style: DuitfulType.label(c, size: 13.6),
-          ),
-        ] else ...[
-          LabelledField(
-            label: tr('Bank'),
-            child: ChoiceField(
-              key: const Key('setup-bank'),
-              value: _bank.isEmpty ? (banks.firstOrNull?.id ?? 'other') : _bank,
-              options: [
-                for (final b in banks) Choice(b.id, b.name),
-                Choice('other', tr('Other bank')),
-              ],
-              onChanged: (v) => setState(() => _bank = v),
-            ),
-          ),
-          LabelledField(
-            label: tr('Account number'),
-            child: _text(
-              c,
-              const Key('setup-acct'),
-              _acct,
-              type: TextInputType.number,
-            ),
-          ),
-          LabelledField(
-            label: tr('Account name'),
-            child: _text(c, const Key('setup-acct-name'), _holder),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Text(
-          tr(
-            'Stays on this phone. Only sent when you share a split with your transfer details on.',
-          ),
-          style: DuitfulType.label(c, size: 13.6),
-        ),
-      ],
-    );
-  }
-
   String _permStatus(String kind) {
     final a = (_o['a'] as Map)[kind];
     return switch ((kind, a)) {
@@ -1571,8 +1225,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 await h.onAiPlus!(context);
                 if (!mounted || _page != 'kira') return;
                 setupConfirmKira(st, free: h.free(), viaAi: true);
-                h.save();
-                _next();
+                _advance();
               },
             ),
           ),
@@ -1622,10 +1275,17 @@ class _SetupScreenState extends State<SetupScreen> {
             tr("You'll be debt-free by"),
             style: DuitfulType.label(c, size: 14.4),
           ),
-          Text(
-            p.date,
-            key: const Key('setup-free-date'),
-            style: big.copyWith(color: p.stuck ? c.danger : null),
+          // The page's point, so it lands last.
+          SlideOnChange(
+            value: p.date,
+            play: true,
+            delay: const Duration(milliseconds: 420),
+            from: const Offset(0, 14),
+            child: Text(
+              p.date,
+              key: const Key('setup-free-date'),
+              style: big.copyWith(color: p.stuck ? c.danger : null),
+            ),
           ),
           Text(p.meta, style: DuitfulType.label(c, size: 14)),
           if (p.lever case final lever?)

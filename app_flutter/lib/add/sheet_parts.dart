@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../dates.dart';
 import '../data/money_out.dart' show Choice;
+import '../haptics.dart';
 import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -531,14 +532,19 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
+    void tick(bool on) {
+      Haptics.selection();
+      onChanged(on);
+    }
+
     return Semantics(
       toggled: value,
       label: label,
       excludeSemantics: true,
-      onTap: () => onChanged(!value),
+      onTap: () => tick(!value),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(!value),
+        onTap: () => tick(!value),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Row(
@@ -549,7 +555,7 @@ class SwitchRow extends StatelessWidget {
               Switch.adaptive(
                 value: value,
                 activeTrackColor: activeColor ?? c.primary,
-                onChanged: onChanged,
+                onChanged: tick,
               ),
             ],
           ),

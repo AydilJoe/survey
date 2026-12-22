@@ -321,6 +321,58 @@ FlowDeleted? deleteFlowRow(Json st, FlowKind k, String id) {
   return FlowDeleted(k, i, row);
 }
 
+// ------------------------------------------------------------------- paid
+
+/// A bill just marked paid, or put back to unpaid, with its row as it was.
+class BillMarked {
+  const BillMarked(this.id, this.before, this.toast);
+  final String id;
+  final Json before;
+  final String toast;
+
+  void undo(Json st) {
+    final it = flowRow(st, FlowKind.bill, id);
+    if (it == null) return;
+    it
+      ..clear()
+      ..addAll(before);
+  }
+}
+
+/// Marks this month's bill paid on [date] (ISO). A different figure becomes
+/// the month's amount and the planned one is kept for the next copy, as a
+/// statement import does. Nothing is added to daily spending: the bill is
+/// already in the month's total.
+BillMarked? markBillPaid(Json st, String id, double amount, String date) {
+  final it = flowRow(st, FlowKind.bill, id);
+  if (it == null || !amount.isFinite || amount <= 0) return null;
+  final before = Json.from(it);
+  final planned = jsNumber(it['plannedAmount'] ?? it['amount']);
+  if (planned.isFinite && (planned - amount).abs() >= 0.01) {
+    it['plannedAmount'] = planned;
+  }
+  it['amount'] = amount;
+  it['paidDate'] = date;
+  return BillMarked(
+    id,
+    before,
+    tr('{name} marked as paid', {'name': it['name'] ?? ''}),
+  );
+}
+
+/// Takes the paid mark off again; the amount stays.
+BillMarked? markBillUnpaid(Json st, String id) {
+  final it = flowRow(st, FlowKind.bill, id);
+  if (it == null || !it.containsKey('paidDate')) return null;
+  final before = Json.from(it);
+  it.remove('paidDate');
+  return BillMarked(
+    id,
+    before,
+    tr('{name} marked as not paid', {'name': it['name'] ?? ''}),
+  );
+}
+
 // ---------------------------------------------------------------- copying
 
 /// The rows "Copy from previous month" would add to [month]: every income

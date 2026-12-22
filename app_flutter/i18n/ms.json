@@ -379,5 +379,9 @@
   "Interest": "Faedah",
   "No beach date yet": "Tarikh ke pantai belum ada",
   "Beach by {m}": "Ke pantai menjelang {m}",
-  "Water: money left each month. Current: your payments against {what}. Beach: debt cleared.": "Air: baki wang setiap bulan. Arus: bayaran anda berbanding {what}. Pantai: hutang yang dilangsaikan."
+  "Water: money left each month. Current: your payments against {what}. Beach: debt cleared.": "Air: baki wang setiap bulan. Arus: bayaran anda berbanding {what}. Pantai: hutang yang dilangsaikan.",
+  "Kira's story is still in Reports.": "Cerita Kira masih ada dalam Laporan.",
+  "Mark as not paid": "Tanda belum dibayar",
+  "{name} marked as not paid": "{name} ditanda belum dibayar",
+  "{name} marked as paid": "{name} ditanda sudah dibayar"
 }

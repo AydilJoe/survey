@@ -74,6 +74,27 @@ Future<MoneyOutOutcome?> showMoneyOutSheet(
   );
 }
 
+/// Pay debt with [id] picked and its minimum filled in: a debt row's Pay,
+/// its reminder and its Upcoming row. Null when the debt is gone.
+Future<MoneyOutOutcome?> showPayDebtSheet(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime now,
+  required String id,
+}) async {
+  final d = state.debts.where((x) => '${x['id']}' == id).firstOrNull;
+  if (d == null) return null;
+  final min = numOf(d['minPayment']);
+  return showMoneyOutSheet(
+    context,
+    state: state,
+    now: now,
+    type: MoneyOutType.debt,
+    target: 'debt:$id',
+    amount: min > 0 ? min.toStringAsFixed(2) : null,
+  );
+}
+
 class MoneyOutSheet extends StatefulWidget {
   const MoneyOutSheet({
     super.key,
