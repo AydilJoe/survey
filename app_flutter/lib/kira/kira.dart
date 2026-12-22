@@ -229,6 +229,7 @@ String kiraSvgString(
   KiraSeason? season,
   bool trim = false,
   bool shut = false,
+  bool hat = true,
 }) {
   var m = kKiraMoodNames.contains(mood) ? mood : 'happy';
   if (m == 'counting' && !ai) m = 'happy';
@@ -246,7 +247,7 @@ String kiraSvgString(
   }
   final key = m == 'happy' && wave
       ? 'happy+wave'
-      : m == 'party' && head && inner.isNotEmpty
+      : m == 'party' && (!hat || (head && inner.isNotEmpty))
       ? 'party+nohat'
       : m;
   final (vb0, body0) = kKiraMoods[key]!;
@@ -286,9 +287,10 @@ String kiraSvgString(
 }
 
 /// Kira's drawing alone, still, for a scene that moves Kira itself (Kira's
-/// story): no arms and no loose confetti, dressed for the season like
-/// everywhere else. [shut] closes the eyes for a blink. Fills its box from
-/// the top of the tallest mood down, so every mood stands on the same line.
+/// story): no arms, no loose confetti and nothing on Kira's head, neither a
+/// season's outfit nor the party hat, which look flat beside the 3D scenes.
+/// [shut] closes the eyes for a blink. Fills its box from the top of the
+/// tallest mood down, so every mood stands on the same line.
 class KiraFace extends StatelessWidget {
   const KiraFace({super.key, required this.mood, this.shut = false});
 
@@ -306,9 +308,9 @@ class KiraFace extends StatelessWidget {
       mood,
       c: DuitfulColors.of(context),
       dark: Theme.of(context).brightness == Brightness.dark,
-      season: KiraScope.seasonOf(context),
       trim: true,
       shut: shut,
+      hat: false,
     );
     return SvgPicture.string(svg);
   }
