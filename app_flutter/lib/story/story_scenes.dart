@@ -97,10 +97,12 @@ double _hop(double t, double a, double b, double h) {
   return u <= 0 || u >= 1 ? 0 : 4 * h * u * (1 - u);
 }
 
-/// A squash that rings out after a landing at [at]: under 1 is flat.
+/// A squash that rings out after a landing at [at]: under 1 is flat. It
+/// takes two or three frames to go down, so it never snaps.
 double _land(double t, double at, [double by = 0.2]) {
   final u = t - at;
-  return u < 0 || u > 0.7 ? 1 : 1 - by * math.exp(-6 * u) * math.cos(u * 22);
+  if (u < 0 || u > 0.7) return 1;
+  return 1 - by * seg(u, 0, 0.045) * math.exp(-6 * u) * math.cos(u * 22);
 }
 
 /// Kira standing at [at] (the paper's lower edge), squashed by [sq].
