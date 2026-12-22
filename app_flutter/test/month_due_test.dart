@@ -16,7 +16,7 @@ final now = DateTime(2026, 12, 10, 9);
 DuitfulState withDebts(List<Json> debts, [List<Json> paid = const []]) {
   final st = DuitfulState.empty();
   (st.raw['debts'] as List).addAll(debts);
-  (st.raw['dailyExpenses'] as List).addAll([
+  (st.raw['dailyExpenses'] as List).addAll(<Json>[
     for (final (i, p) in paid.indexed)
       {'id': 'pay$i', 'kind': 'debt', 'date': '2026-12-05', ...p},
   ]);

@@ -129,7 +129,8 @@ class _WaterSceneState extends State<WaterScene>
         !waterMotion ||
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     final was = _onScreen;
-    _onScreen = TickerMode.of(context) && Visibility.of(context);
+    _onScreen =
+        TickerMode.valuesOf(context).enabled && Visibility.of(context);
     if (_still) {
       _splashDue = false;
       for (final c in [_play, _glide, _splash]) {
@@ -292,7 +293,7 @@ class _Ink {
       foam: dark ? mix(sea, 0.3, c.text) : c.card,
       leaf: mix(c.accent, 0.8, c.card),
       wood: mix(c.accent3, 0.6, c.muted),
-      ringTrack: mix(c.gain, 0.18, c.card),
+      ringTrack: mix(c.gain, dark ? 0.5 : 0.36, c.card),
       ringFill: c.gain,
       ringEdge: mix(c.text, 0.18, c.card),
       body: c.brand,
@@ -341,7 +342,11 @@ class _Geo {
   late final double amp = still ? 1.6 : 1.8 + sea.level * 2.4;
 
   /// Where the sand starts to rise, and its top.
-  late final double shore = _mix(245 - sea.cleared * 95 + _wide, 20, sea.ashore);
+  late final double shore = _mix(
+    245 - sea.cleared * 95 + _wide * 0.88,
+    20,
+    sea.ashore,
+  );
   late final double beach = 240 - sea.level * 128 - 24;
 
   double bed(double x) {
@@ -755,7 +760,7 @@ class _Front extends CustomPainter {
     for (var i = 0; i < 8; i++) {
       final x = (i * span / 8 + g.clock * drift * 34) % span;
       final y = g.w + 18 + (i * 29 % 4) * 15;
-      if (y >= g.bed(x) - 8 || y >= 252) continue;
+      if (x < 12 || y >= g.bed(x) - 8 || y >= 252) continue;
       canvas.drawPath(
         Path()
           ..moveTo(x - 4 * d, y - 4)

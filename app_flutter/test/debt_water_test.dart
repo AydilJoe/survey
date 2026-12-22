@@ -266,7 +266,8 @@ void main() {
     testWidgets('off in Settings: the ring and the small Kira are back', (
       tester,
     ) async {
-      final v = await open(tester, vault(), water: false);
+      // Enough left that the balance has no worried Kira of its own.
+      final v = await open(tester, vault(income: 20000), water: false);
       expect(find.byKey(const Key('home-water')), findsNothing);
       expect(find.byKey(const Key('month-due-kira')), findsOneWidget);
       await v.setKiraWater(true);

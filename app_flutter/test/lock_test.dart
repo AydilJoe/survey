@@ -196,6 +196,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('lock-input')), '2580');
     await tapAndWait(tester, find.byKey(const Key('lock-submit')));
     expect(find.byKey(const Key('home-hero')), findsOneWidget);
+    // The month card opens Home, so the bills start below a phone's fold.
+    tester.view.physicalSize = const Size(360 * 3, 2400 * 3);
+    await tester.pumpAndSettle();
     expect(find.text('Unifi'), findsWidgets); // the sample's bill, decrypted
   });
 
