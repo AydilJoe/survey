@@ -29,6 +29,9 @@ const _ahead = 3;
 /// A phone that would take longer than this sends the picture instead.
 Duration storyVideoPatience = const Duration(seconds: 40);
 
+/// An encoder that doesn't answer for this long has stopped for good.
+Duration storyVideoStall = const Duration(seconds: 15);
+
 /// The person left (closed the story, or the app went to the back): nothing
 /// is sent at all.
 class VideoLeft implements Exception {
@@ -127,7 +130,7 @@ Future<void> makeStoryVideo({
     final w = last.width ~/ 16 * 16, h = last.height ~/ 16 * 16;
     final stride = last.width * 4;
     final offset = (last.height - h) ~/ 2 * stride + (last.width - w) ~/ 2 * 4;
-    await maker.begin(path, w, h, sound);
+    await maker.begin(path, w, h, sound).timeout(storyVideoStall);
 
     Future<void> send(Future<ui.Image> shot, double coverOpacity) {
       final turn = before;
@@ -142,7 +145,9 @@ Future<void> makeStoryVideo({
         final bytes = await img.toByteData();
         if (!identical(img, last)) img.dispose();
         await turn;
-        await maker.frame(bytes!.buffer.asUint8List(), stride, offset);
+        await maker
+            .frame(bytes!.buffer.asUint8List(), stride, offset)
+            .timeout(storyVideoStall);
       }
 
       // Awaited later; a failure in between is not an uncaught one.
@@ -175,11 +180,11 @@ Future<void> makeStoryVideo({
       waiting.removeFirst();
     }
     stay();
-    await maker.finish();
+    await maker.finish().timeout(storyVideoStall);
   } catch (_) {
     // Let the frames already on their way land first.
     await before.then<void>((_) {}, onError: (_) {});
-    await maker.cancel();
+    await maker.cancel().timeout(storyVideoStall, onTimeout: () {});
     rethrow;
   } finally {
     cover?.dispose();
