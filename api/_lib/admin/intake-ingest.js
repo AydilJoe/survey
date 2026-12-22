@@ -10,7 +10,7 @@
 //       { id, forget: true }        take this ID off every crash it sent
 //   id  random intake ID made on the phone, 32 hex. Not the usage-count ID and
 //       not the purchase ID. It is only used to count how many people a crash
-//       hits; it is never kept beside feedback text.
+//       hits. Feedback comes with a one-time ID, which is not kept with it.
 //
 // No IP address is stored.
 
@@ -97,8 +97,9 @@ module.exports = async function handler(req, res) {
     const text = scrubText(body.text, MAX_TEXT);
     if (text.length < 3) return send(res, 400, { error: "text" });
     item = {
-      // The same text from a double tap or a retry lands on the same item.
-      id: `fb-${crypto.createHash("sha256").update(`${day}\n${id}\n${text}`).digest("hex").slice(0, 12)}`,
+      // The same text from a double tap or a retry lands on the same item. The
+      // app sends feedback under a one-time ID, so the ID can't tell.
+      id: `fb-${crypto.createHash("sha256").update(`${day}\n${text}`).digest("hex").slice(0, 12)}`,
       record: { source: "app", kind: "feedback", topic, text, title: scrubText(text.split("\n")[0], 80), first: day },
       user: "",
     };

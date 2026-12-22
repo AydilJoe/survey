@@ -80,7 +80,7 @@ items = await list();
 const fb = items.find((x) => x.kind === "feedback");
 check("no figure or address survives in it", !/1,200|6789|example|900101/.test(JSON.stringify(fb)), fb);
 check("the sender's ID is not kept beside the text", !JSON.stringify(fb).includes(A), fb);
-await call("intake-ingest", { body: { id: A, p: "ios", v: "2.0.1", k: "feedback", topic: "bug", text: dirty } });
+await call("intake-ingest", { body: { id: B, p: "ios", v: "2.0.1", k: "feedback", topic: "bug", text: dirty } });
 check("a double send is one item", (await list()).filter((x) => x.kind === "feedback").length === 1);
 r = await call("intake-ingest", { body: { id: A, p: "ios", v: "2.0.1", k: "feedback", topic: "bug", text: " " } });
 check("empty feedback is refused", r.code === 400);
