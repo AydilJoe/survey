@@ -22,7 +22,7 @@ import 'payoff.dart';
 import 'state.dart';
 
 abstract final class WaterRule {
-  /// Feet touch the ground once this share of the income is left over.
+  /// The shallows start once this share of the income is left over.
   static const room = 0.10;
 
   /// Shallowest at this share left over.
@@ -106,7 +106,7 @@ class DebtWaterView {
   final int payments;
   final bool paidToday;
 
-  /// Paying extra: Kira kicks harder.
+  /// Paying extra: Kira bobs along faster.
   final bool kicking;
   final String title;
   final String line;
@@ -427,7 +427,7 @@ DebtWaterView debtWaterView(DuitfulState s, DateTime now) {
     state = WaterState.shallow;
     mood = 'happy';
     title = tr('In the shallows');
-    line = tr('Feet on the ground, with room to spare each month.');
+    line = tr('Shallow water, with room to spare each month.');
   }
   return view(
     state,

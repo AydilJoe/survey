@@ -69,7 +69,7 @@ DebtWaterView see(DuitfulState s) => debtWaterView(s, now);
 
 void main() {
   group('the depth is money left each month', () {
-    test('room to spare: feet on the ground', () {
+    test('room to spare: the shallows', () {
       final v = see(vault());
       expect(v.state, WaterState.shallow);
       expect(v.level, closeTo(0.2015, 0.001));
