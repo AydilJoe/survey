@@ -71,7 +71,7 @@ class DuitfulVideo(messenger: BinaryMessenger) {
             main.post {
                 done.fold(
                     { result.success(null) },
-                    { result.error("VIDEO", it.message ?: it.javaClass.simpleName, null) },
+                    { result.error("VIDEO", "$it", null) },
                 )
             }
         }

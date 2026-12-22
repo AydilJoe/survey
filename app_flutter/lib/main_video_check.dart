@@ -18,8 +18,22 @@ const slides = [
 final nav = GlobalKey<NavigatorState>();
 void say(String s) => debugPrint('VCHECK $s');
 
+/// Says out loud what the app swallows.
+class Loud implements VideoMaker {
+  int n = 0;
+  Future<void> _t(String what, Future<void> Function() f) async {
+    try { await f(); } catch (e) { say('ERR $what $n $e'); rethrow; }
+  }
+  static const p = PhoneVideoMaker();
+  @override Future<void> begin(String path, int w, int h, Uint8List? s) { n = 0; say('begin $w $h ${s?.length}'); return _t('begin', () => p.begin(path, w, h, s)); }
+  @override Future<void> frame(Uint8List b, int s, int o) { n++; return _t('frame', () => p.frame(b, s, o)); }
+  @override Future<void> finish() => _t('finish', p.finish);
+  @override Future<void> cancel() => p.cancel();
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  storyVideoMaker = Loud();
   storyVideoPatience = const Duration(minutes: 10);
   runApp(MaterialApp(navigatorKey: nav, debugShowCheckedModeBanner: false,
       theme: buildDuitfulTheme(Brightness.light, colors: DuitfulColors.light), home: const Scaffold()));
