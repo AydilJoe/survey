@@ -15,5 +15,9 @@ go --es do stop; sleep 1; want "stops when asked" "$(state)" 0
 go --es do vibrate; sleep 1; adb shell dumpsys audio | grep -A2 "^Ringer mode"
 go; want "quiet on vibrate" "$(soon)" 0
 go --es do ring; sleep 1; go; want "plays once the ringer is back" "$(soon)" 1
+sleep 6; go --es do scene; want "a scene plays" "$(soon)" 1
+go; sleep 2; want "Kira's sound beside it" "$(state)" 2
+go --es do stopscene; sleep 1; want "only the scene stops" "$(state)" 1
+go --es do vibrate; sleep 5; go --es do scene; want "the scene is quiet on vibrate" "$(soon)" 0
 adb logcat -d | grep -iE "FATAL|AndroidRuntime.*duitful" | tail -10
 exit $bad
