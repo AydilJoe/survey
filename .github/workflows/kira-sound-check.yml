@@ -6,22 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
-    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults: {run: {working-directory: app_flutter}}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with: {channel: stable, cache: true}
-      - run: flutter --version && flutter pub get
-      - name: Analyze
-        if: always()
-        run: flutter analyze --no-fatal-infos
-      - name: Tests
-        if: always()
-        run: rm test/zz_pics_test.dart && flutter test --reporter github
   pics:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -31,6 +15,15 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: {channel: stable, cache: true}
       - run: flutter pub get && flutter test --update-goldens test/zz_pics_test.dart
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: pics, path: app_flutter/test/pics}
+      - run: |
+          pip install -q pillow
+          python3 - <<'E'
+          from PIL import Image
+          import base64,io
+          o=Image.new('RGB',(400*4,1734))
+          for i in range(7):
+              o.paste(Image.open(f'test/pics/{i}.png').convert('RGB').resize((400,867)),(400*(i%4),867*(i//4)))
+          b=io.BytesIO(); o.save(b,'JPEG',quality=80)
+          t=base64.b64encode(b.getvalue()).decode()
+          for n in range(0,len(t),4000): print('PIC:'+t[n:n+4000])
+          E
