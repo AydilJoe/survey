@@ -216,6 +216,7 @@
       <li>Split bills can keep an <strong>encrypted mailbox</strong> on our server so "I've paid" comes back to you. It is locked with a key that only travels inside your links; we cannot read it, and it is deleted after 60 days. See <a href="#split-relay">4.7</a>.</li>
       <li>No advertising trackers, no error-reporting SDKs, no tracking cookies. The only measurement anywhere is a cookieless page count — and inside the app it fires <strong>once per launch, only if you installed the app to your home screen</strong>, and carries nothing about you or your money. See <a href="#counting">section 4.9</a>.</li>
       <li>The Android and iPhone apps can send <strong>usage counts</strong> (which screens and steps are used, never amounts or anything you type), and only after you tap <em>Keep on</em>. You can turn them off any time in Settings. See <a href="#usage-counts">section 4.10</a>.</li>
+      <li>If the Android or iPhone app runs into an error, it can send a <strong>crash report</strong>, and you can write to us with <strong>Send feedback</strong>. Neither goes unless you send it, and amounts and names are taken out on your phone first. See <a href="#crash-feedback">section 4.11</a>.</li>
       <li>If you have Kira AI+ and start a <strong>live voice call with Kira</strong>, your voice goes from your phone straight to Google's Gemini API for the length of the call. It never passes through our server, and we never record or keep it. See <a href="#live-voice">Talk with Kira</a>.</li>
       <li>When you buy Pro, your name and email go through Billplz (our payment processor) so we can send you a licence. That is the only time we knowingly receive personal data.</li>
       <li>The Pro licence itself is a cryptographically signed token. It does not contain device identifiers and cannot be used to track you.</li>
@@ -231,7 +232,7 @@
   <ul>
     <li>We do not have a user account system. There is no sign-up, no login, no password stored anywhere.</li>
     <li>We do not run a sync server, and we do not store your transactions in any database we operate. Pro's optional Google Drive sync writes an already-encrypted file directly from your device to your own Google Drive — the bytes never pass through any Duitful infrastructure.</li>
-    <li>We do not use product telemetry, crash reporting SDKs, or advertising identifiers. Not Google Analytics, Firebase, Sentry, Mixpanel, PostHog, Amplitude, Crashlytics, or anything similar. We do not use any third-party analytics service. Two things count usage, both described in full below: a cookieless page count on the website (<a href="#counting">section 4.9</a>), and usage counts in the Android and iPhone apps that are sent only if you choose <em>Keep on</em> (<a href="#usage-counts">section 4.10</a>). Neither involves any of your financial data.</li>
+    <li>We do not use product telemetry, crash reporting SDKs, or advertising identifiers. Not Google Analytics, Firebase, Sentry, Mixpanel, PostHog, Amplitude, Crashlytics, or anything similar. We do not use any third-party analytics service. Two things count usage, both described in full below: a cookieless page count on the website (<a href="#counting">section 4.9</a>), and usage counts in the Android and iPhone apps that are sent only if you choose <em>Keep on</em> (<a href="#usage-counts">section 4.10</a>). Neither involves any of your financial data. The phone apps can also send a crash report, built by us and only when you agree (<a href="#crash-feedback">section 4.11</a>).</li>
     <li>We do not set tracking cookies on this website.</li>
     <li>We do not sell, rent, share, or monetise personal data. There is no ad network involved anywhere in the product.</li>
     <li>We do not read, scan, or upload your receipt images. OCR runs on the device and the image never leaves it.</li>
@@ -365,6 +366,16 @@
     <li><strong>Where it goes:</strong> to <code>duitful.app</code>, stored in our Upstash database as daily totals and lists of install IDs. We do not store your IP address with them. Everything expires 120 days after it was last updated.</li>
   </ul>
 
+  <h3 id="crash-feedback">4.11 Crash reports and feedback from the Android and iPhone apps</h3>
+  <p>These help us find and fix what is broken. We built both ourselves; no crash-reporting service is involved.</p>
+  <ul>
+    <li><strong>You choose, crash reports.</strong> After an error, a card on Home asks. Nothing is sent until you tap <em>Send report</em> or <em>Always send</em>, and <em>See what's sent</em> shows the report first. You can turn <em>Always send crash reports</em> off in Settings. That also asks our server to remove your random ID from the reports.</li>
+    <li><strong>What a crash report holds:</strong> the kind of error, the places in Duitful's code where it happened, which screen was open, Android or iPhone, the app version (and the iOS version on iPhone), and a random ID made for this only. We use the ID to count how many people an error affects. It is not your usage-count ID or your Pro purchase ID.</li>
+    <li><strong>What it never holds:</strong> amounts, names, notes, anything you typed, or the error's own message, because a message can repeat what was typed.</li>
+    <li><strong>Send feedback</strong> (Settings) sends what you write. Before it goes, your phone takes out amounts, long numbers, email addresses, links, and the names and entry text it knows from your records, and shows you exactly what is left. It goes with the app version and Android or iPhone, and with no name, email or lasting ID, so we can't write back. Please don't add personal details. For a reply, use email or WhatsApp.</li>
+    <li><strong>Where it goes:</strong> to <code>duitful.app</code>, stored in our Upstash database without your IP address, and deleted 120 days after it was last seen. Once a day, what is new is emailed to Duitful's developer, together with public store reviews and TestFlight notes, and sorted into a list of things to fix with the help of an AI assistant (Anthropic's Claude).</li>
+  </ul>
+
   <h2 class="section">5. Third parties we use</h2>
   <p>Running a finance app on the modern internet involves a small number of service providers. Here is the complete list, what they see, and why we use them.</p>
 
@@ -395,7 +406,7 @@
       </tr>
       <tr>
         <td>Resend</td>
-        <td>Sends transactional email — your Pro licence receipt and internal sale notifications.</td>
+        <td>Sends transactional email — your Pro licence receipt, internal sale notifications, and the daily list of crash reports and feedback (4.11) to the developer.</td>
         <td>The email address we send to, and the contents of those transactional emails.</td>
       </tr>
       <tr>
@@ -414,9 +425,14 @@
         <td>Request metadata (IP, user-agent, referrer) for endpoints under <code>/api/</code>; for the page count, the page path, referrer and coarse device/country information — never any of your financial data.</td>
       </tr>
       <tr>
+        <td>Anthropic (Claude)</td>
+        <td>Helps the developer sort crash reports, feedback, public store reviews and TestFlight notes (4.11).</td>
+        <td>What section 4.11 lists, after amounts, numbers and names are taken out. Never your records.</td>
+      </tr>
+      <tr>
         <td>Upstash (via Vercel)</td>
-        <td>Stores the split relay's mailboxes (4.7) and the phone apps' usage counts (4.10).</td>
-        <td>For the relay: encrypted data it cannot read, a random mailbox identifier and timestamps, deleted after 60 days. For usage counts: daily totals and random install IDs, kept up to 120 days.</td>
+        <td>Stores the split relay's mailboxes (4.7) and the phone apps' usage counts (4.10), crash reports and feedback (4.11).</td>
+        <td>For the relay: encrypted data it cannot read, a random mailbox identifier and timestamps, deleted after 60 days. For usage counts: daily totals and random install IDs, kept up to 120 days. For crash reports and feedback: what section 4.11 lists, kept up to 120 days.</td>
       </tr>
       <tr>
         <td>GitHub Pages</td>
@@ -466,6 +482,7 @@
     <li><strong>Encrypted iCloud backup (Pro, iPhone app):</strong> retained in your own iCloud until you delete it under Settings &gt; [your name] &gt; iCloud &gt; Manage Account Storage. Switching iCloud backup off inside Duitful stops further uploads but leaves the existing file in place.</li>
     <li><strong>Encrypted Google Drive backup (Pro, optional):</strong> retained inside your own Google Drive until you delete it. Disconnecting Drive sync inside Duitful stops further uploads but leaves the existing file in place — remove it via Google's <em>Drive &gt; Settings &gt; Manage apps</em> screen.</li>
     <li><strong>Split relay mailboxes:</strong> deleted 60 days after the bill was last changed on your phone.</li>
+    <li><strong>Crash reports and feedback:</strong> deleted from our database 120 days after they were last seen. The daily email stays in the developer's mailbox until the matter is closed.</li>
     <li><strong>Billplz payment records:</strong> retained by Billplz under its own policy.</li>
     <li><strong>Resend email logs:</strong> retained by Resend under its own policy (typically a rolling window measured in days to weeks for transactional mail).</li>
     <li><strong>Our Vercel function logs:</strong> retained by Vercel for up to roughly 30 days, then discarded.</li>
@@ -502,6 +519,7 @@
       <tr><td>Responding to your support email</td><td>Legitimate interest at your request — Art. 6(1)(f)</td></tr>
       <tr><td>Pro's optional Google Drive backup</td><td>Your explicit consent — Art. 6(1)(a) (you turn it on; withdraw any time)</td></tr>
       <tr><td>Usage counts in the phone apps (4.10)</td><td>Your consent — Art. 6(1)(a) (sent only after you tap Keep on; turn off any time in Settings)</td></tr>
+      <tr><td>Crash reports and feedback from the phone apps (4.11)</td><td>Your consent — Art. 6(1)(a) (sent only when you send them; turn Always send off any time in Settings)</td></tr>
     </tbody>
   </table>
   <p>We do not rely on the "legitimate interest" basis for any processing other than the rows above, and we do not perform any direct-marketing processing.</p>
