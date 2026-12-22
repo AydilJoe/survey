@@ -1,6 +1,10 @@
-// The picture of Kira in the water (debt_water.dart decides what it shows).
-// Drawn in code, no image files. Drawing units are the 360 x 236 frame of
-// the design; a wider card gets more sea, never a bigger Kira.
+// The picture of Kira in a paper boat (debt_water.dart decides what it
+// shows). Drawn in code, no image files. Drawing units are the 360 x 236
+// frame of the design; a wider card gets more sea, never a bigger Kira.
+//
+// One palette, sunset over a blue-green sea, in light, dark and every
+// theme: the picture is Kira's own, like a mascot's. The card and the words
+// around it follow the theme.
 //
 // Motion: it plays for a few seconds when it comes on screen, when a number
 // moves it and when it is tapped, then rests, so an open tab costs no
@@ -179,9 +183,6 @@ class _WaterSceneState extends State<WaterScene>
 
   @override
   Widget build(BuildContext context) {
-    final c = DuitfulColors.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final ink = _Ink.of(c, dark);
     final v = widget.view;
     return ExcludeSemantics(
       child: LayoutBuilder(
@@ -205,11 +206,14 @@ class _WaterSceneState extends State<WaterScene>
                 height: h,
                 child: AnimatedBuilder(
                   animation: Listenable.merge([_play, _glide, _splash]),
-                  child: Kira(
-                    key: Key('debt-water-kira-${v.mood}'),
-                    mood: v.mood,
-                    width: 64 * k * unit,
-                    moment: true,
+                  child: Theme(
+                    data: _kiraTheme,
+                    child: Kira(
+                      key: Key('debt-water-kira-${v.mood}'),
+                      mood: v.mood,
+                      width: 64 * k * unit,
+                      moment: true,
+                    ),
                   ),
                   builder: (context, kira) {
                     final g = _Geo(
@@ -227,18 +231,23 @@ class _WaterSceneState extends State<WaterScene>
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(painter: _Back(g, ink, unit)),
+                          child: CustomPaint(painter: _Back(g, unit)),
                         ),
                         // Every mood's drawing ends at the same foot line, 16
                         // units under Kira's anchor.
                         Positioned(
                           left: (g.kx - 32 * k) * unit,
                           bottom: h - (g.ky + 16 * k - _top) * unit,
-                          child: kira!,
+                          child: Transform.rotate(
+                            angle: g.tilt,
+                            alignment: Alignment.bottomCenter,
+                            origin: Offset(0, -16 * k * unit),
+                            child: kira,
+                          ),
                         ),
                         Positioned.fill(
                           child: IgnorePointer(
-                            child: CustomPaint(painter: _Front(g, ink, unit)),
+                            child: CustomPaint(painter: _Front(g, unit)),
                           ),
                         ),
                       ],
@@ -254,55 +263,34 @@ class _WaterSceneState extends State<WaterScene>
   }
 }
 
-/// The scene's colours, all from the theme's tokens but the sea, which is
-/// the blue of Kira's own water drop (kira.dart).
-class _Ink {
-  _Ink._({
-    required this.skyTop,
-    required this.skyLow,
-    required this.sun,
-    required this.cloud,
-    required this.far,
-    required this.back,
-    required this.front,
-    required this.sand,
-    required this.sandDeep,
-    required this.foam,
-    required this.leaf,
-    required this.wood,
-    required this.ringTrack,
-    required this.ringFill,
-    required this.ringEdge,
-    required this.body,
-    required this.mark,
-  });
+/// Kira's own colours in the picture, whatever the app's theme.
+final _kiraTheme = ThemeData(
+  brightness: Brightness.light,
+  extensions: const [DuitfulColors.light],
+);
 
-  factory _Ink.of(DuitfulColors c, bool dark) {
-    final sea = Color(dark ? 0xFF86A8C6 : 0xFF5B7F9E);
-    Color mix(Color a, double p, Color b) => DuitfulColors.mix(a, p, b);
-    return _Ink._(
-      skyTop: mix(sea, 0.16, c.card),
-      skyLow: mix(c.accent3, 0.08, c.cardSoft),
-      sun: mix(c.accent3, 0.75, c.card),
-      cloud: mix(c.card, 0.86, sea),
-      far: mix(sea, dark ? 0.24 : 0.38, c.card),
-      back: mix(sea, dark ? 0.36 : 0.62, c.card),
-      front: sea,
-      sand: mix(c.accent3, dark ? 0.5 : 0.42, c.card),
-      sandDeep: mix(c.accent3, dark ? 0.38 : 0.62, c.card),
-      foam: dark ? mix(sea, 0.3, c.text) : c.card,
-      leaf: mix(c.accent, 0.8, c.card),
-      wood: mix(c.accent3, 0.6, c.muted),
-      ringTrack: mix(c.gain, dark ? 0.5 : 0.36, c.card),
-      ringFill: c.gain,
-      ringEdge: mix(c.text, 0.18, c.card),
-      body: c.brand,
-      mark: c.card,
-    );
-  }
+/// The picture's colours. Fixed on purpose: see the top of the file.
+abstract final class _Ink {
+  static const skyTop = Color(0xFFFDC3B1);
+  static const skyLow = Color(0xFFFFE6C4);
+  static const sun = Color(0xFFFF9A66);
+  static const cloud = Color(0xFFFFF7EE);
+  static const far = Color(0xFF8FD0CF);
+  static const back = Color(0xFF55B5BC);
+  static const front = Color(0xFF1C8A9F);
+  static const foam = Color(0xFFFFFFFF);
+  static const sand = Color(0xFFF7DDA4);
+  static const sandDeep = Color(0xFFDDB06A);
+  static const leaf = Color(0xFF3E9B6B);
+  static const wood = Color(0xFF9C6B4A);
 
-  final Color skyTop, skyLow, sun, cloud, far, back, front, sand, sandDeep;
-  final Color foam, leaf, wood, ringTrack, ringFill, ringEdge, body, mark;
+  /// Kira's outline, and the boat's, the flag's and the buoys'.
+  static const line = Color(0xFFE0567A);
+  static const mark = Color(0xFFFFFFFF);
+  static const hull = Color(0xFFFFFDF6);
+  static const fold = Color(0xFFF6D58C);
+  static const track = Color(0xFFCDE3D2);
+  static const cleared = Color(0xFF1B7F54);
 }
 
 /// Where everything is, in drawing units.
@@ -359,29 +347,35 @@ class _Geo {
 
   double wave(double x) => w + amp * math.sin(x / 28 - phase);
 
-  late final double kx = _mix(112, 165, sea.ashore) + _wide * 0.35;
+  /// A wide card has its middle further right.
+  late final double mid = _wide * 0.35;
+  late final double kx = _mix(112, 158, sea.ashore) + mid;
 
-  late final double _stand = bed(kx) - 32 * k;
+  /// The boat's bottom, in the sand.
+  late final double _ground = bed(kx) + 2 - 15.4 * k;
+
+  /// Afloat, lower in the water the deeper it gets.
   late final double _float =
       w +
-      9 +
-      ((sea.level - 0.6) * 22).clamp(0.0, 6.0) +
-      (still ? 0 : math.sin(clock * 1.6) * (1 + sea.level * 2.6));
+      k * (3 - _mix(12, 3, ((sea.level - 0.55) / 0.3).clamp(0.0, 1.0))) +
+      (still ? 0 : math.sin(clock * _pace) * (1 + sea.level * 2.6));
 
-  bool get floating => _float < _stand;
+  /// Paying extra: the boat bobs along faster.
+  double get _pace => kicking ? 2.6 : 1.6;
 
-  /// Kira's anchor: the paper's lower edge.
+  /// Kira's anchor: the paper's lower edge, inside the boat.
   late final double ky =
-      math.min(_stand, _float) -
-      splash * 14 * math.sin(clock * 9).abs();
+      math.min(_ground, _float) -
+      splash * 9 * math.sin(clock * 9).abs();
 
-  /// How far a leg swings, in radians.
-  double get swing => still || !floating
-      ? 0
-      : math.sin(clock * (kicking ? 7.7 : 2.4)) *
-            (kicking ? 20 : 11) *
-            math.pi /
-            180;
+  /// The boat's lean, in radians: it rocks afloat, and tips back when the
+  /// debt grows.
+  late final double tilt =
+      ((_ground - _float) / 6).clamp(0.0, 1.0) *
+      (-9 * (-sea.drift / 0.35).clamp(0.0, 1.0) +
+          (still ? 0 : math.sin(clock * _pace + 0.8) * (1 + sea.level * 2))) *
+      math.pi /
+      180;
 }
 
 Paint _fill(Color c) => Paint()..color = c;
@@ -399,19 +393,65 @@ Color _fade(Color c, double a) => c.withValues(alpha: c.a * a);
 void _inKira(Canvas canvas, _Geo g, void Function() draw) {
   canvas
     ..save()
-    ..translate(g.kx - 32 * g.k, g.ky - 66 * g.k)
-    ..scale(g.k);
+    ..translate(g.kx, g.ky)
+    ..rotate(g.tilt)
+    ..scale(g.k)
+    ..translate(-32, -66);
   draw();
   canvas.restore();
 }
 
-const _ringBox = Rect.fromLTWH(-5, 48, 74, 18);
+/// The folded paper boat, in Kira's frame. Kira sits behind the near side,
+/// which covers the paper's zigzag edge.
+abstract final class _Boat {
+  static const _y = 63.0, _s = 0.92;
+  static double _px(double x) => 32 + x * _s;
+  static double _py(double y) => _y + y * _s;
 
-/// Sky, sea and beach behind Kira, with the legs and the ring's far side.
+  static final hull = Path()
+    ..moveTo(_px(-62), _py(-17))
+    ..lineTo(_px(-24), _py(-8))
+    ..quadraticBezierTo(_px(0), _py(-4), _px(24), _py(-8))
+    ..lineTo(_px(62), _py(-17))
+    ..lineTo(_px(38), _py(17))
+    ..quadraticBezierTo(_px(36), _py(20), _px(32), _py(20))
+    ..lineTo(_px(-32), _py(20))
+    ..quadraticBezierTo(_px(-36), _py(20), _px(-38), _py(17))
+    ..close();
+
+  /// The far side, seen over the near one.
+  static final inside = Path()
+    ..moveTo(_px(-62), _py(-17))
+    ..quadraticBezierTo(_px(0), _py(-32), _px(62), _py(-17))
+    ..quadraticBezierTo(_px(0), _py(-2), _px(-62), _py(-17))
+    ..close();
+
+  static final creases = Path()
+    ..moveTo(_px(-62), _py(-17))
+    ..lineTo(_px(-30), _py(20))
+    ..moveTo(_px(62), _py(-17))
+    ..lineTo(_px(30), _py(20));
+
+  /// The debt cleared fills this, left to right.
+  static final band = Rect.fromLTRB(_px(-52), _py(-4), _px(52), _py(5));
+
+  static final _paper = RRect.fromLTRBR(7, 5, 57, 60, const Radius.circular(5));
+
+  /// The soft light outline round Kira and the boat.
+  static void glow(Canvas canvas) {
+    final p = _stroke(_fade(_Ink.foam, 0.85), 7)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6);
+    canvas
+      ..drawRRect(_paper, p)
+      ..drawPath(hull, p)
+      ..drawPath(inside, p);
+  }
+}
+
+/// Sky, sea and beach behind Kira, with the boat's far side.
 class _Back extends CustomPainter {
-  _Back(this.g, this.ink, this.unit);
+  _Back(this.g, this.unit);
   final _Geo g;
-  final _Ink ink;
   final double unit;
 
   @override
@@ -428,22 +468,22 @@ class _Back extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [ink.skyTop, ink.skyLow],
+          colors: [_Ink.skyTop, _Ink.skyLow],
         ).createShader(frame),
     );
-    canvas.drawCircle(const Offset(44, 58), 17, _fill(ink.sun));
+    canvas.drawCircle(const Offset(44, 58), 17, _fill(_Ink.sun));
     final cloudX = wide * 0.42 + math.sin(g.clock / 9) * 26;
     for (final (dx, y, rx, ry) in const [
       (0.0, 54.0, 26.0, 8.0),
       (-10.0, 48.0, 13.0, 10.0),
       (8.0, 47.0, 11.0, 8.0),
     ]) {
-      _oval(canvas, cloudX + dx, y, rx, ry, _fill(ink.cloud));
+      _oval(canvas, cloudX + dx, y, rx, ry, _fill(_Ink.cloud));
     }
 
     canvas.drawRect(
       Rect.fromLTRB(0, g.w - 30, wide, 270),
-      _fill(ink.far),
+      _fill(_Ink.far),
     );
     final sea = Path()..moveTo(0, 270);
     for (var x = 0.0; x < wide + 12; x += 12) {
@@ -452,7 +492,7 @@ class _Back extends CustomPainter {
     sea
       ..lineTo(wide + 12, 270)
       ..close();
-    canvas.drawPath(sea, _fill(ink.back));
+    canvas.drawPath(sea, _fill(_Ink.back));
 
     final edge = Path()..moveTo(0, g.bed(0));
     for (var x = 9.0; x < wide + 9; x += 9) {
@@ -463,41 +503,23 @@ class _Back extends CustomPainter {
       ..lineTo(0, 270)
       ..close();
     canvas
-      ..drawPath(sand, _fill(ink.sand))
-      ..drawPath(edge, _stroke(ink.sandDeep, 3));
+      ..drawPath(sand, _fill(_Ink.sand))
+      ..drawPath(edge, _stroke(_Ink.sandDeep, 3));
 
     final free = g.sea.ashore;
-    _palm(canvas, g.shore + 100 + free * 180, g.beach + 1);
-    if (g.debts) _flag(canvas, g.shore + 80, g.bed(g.shore + 80));
-    _castle(canvas, g.shore + 122 + free * 110, g.beach + 1);
+    _palm(canvas, g.shore + 100 + free * (180 + g.mid), g.beach + 1);
+    final flag = g.shore + 80 + free * (g.mid - 35);
+    if (g.debts) _flag(canvas, flag, g.bed(flag));
+    _castle(canvas, g.shore + 122 + free * (120 + g.mid), g.beach + 1);
     _post(canvas);
     _buoys(canvas);
     _mist(canvas);
 
     _inKira(canvas, g, () {
-      for (final (x, side) in const [(23.0, -1.0), (41.0, 1.0)]) {
-        canvas
-          ..save()
-          ..translate(x, 62)
-          ..rotate(-side * g.swing)
-          ..drawPath(
-            Path()
-              ..moveTo(0, 0)
-              ..lineTo(0, 35)
-              ..lineTo(5 * side, 35),
-            _stroke(ink.body, 2.6),
-          )
-          ..restore();
-      }
-      if (g.debts) {
-        canvas.drawArc(
-          _ringBox,
-          math.pi,
-          math.pi,
-          false,
-          _stroke(ink.ringTrack, 10),
-        );
-      }
+      _Boat.glow(canvas);
+      canvas
+        ..drawPath(_Boat.inside, _fill(_Ink.fold))
+        ..drawPath(_Boat.inside, _stroke(_Ink.line, 2.4));
     });
     canvas.restore();
   }
@@ -516,7 +538,7 @@ class _Back extends CustomPainter {
         Path()
           ..moveTo(0, 2)
           ..cubicTo(-2, -18, 2, -34, 10, -46),
-        _stroke(ink.wood, 5),
+        _stroke(_Ink.wood, 5),
       );
     final leaves = Path();
     for (final (a, b, c, d, e, f) in const [
@@ -530,7 +552,7 @@ class _Back extends CustomPainter {
         ..relativeCubicTo(a, b, c, d, e, f);
     }
     canvas
-      ..drawPath(leaves, _stroke(ink.leaf, 6))
+      ..drawPath(leaves, _stroke(_Ink.leaf, 6))
       ..restore();
   }
 
@@ -542,7 +564,7 @@ class _Back extends CustomPainter {
       ..drawLine(
         const Offset(0, 2),
         const Offset(0, -36),
-        _stroke(ink.wood, 3),
+        _stroke(_Ink.wood, 3),
       )
       ..drawPath(
         Path()
@@ -551,7 +573,7 @@ class _Back extends CustomPainter {
           ..lineTo(22, -23 + f)
           ..cubicTo(14, -20 - f, 8, -26 + f, 1, -23)
           ..close(),
-        _fill(ink.body),
+        _fill(_Ink.line),
       )
       ..restore();
   }
@@ -580,7 +602,7 @@ class _Back extends CustomPainter {
           Offset(13, -14),
           Offset(13, 2),
         ], true),
-        _fill(ink.sandDeep),
+        _fill(_Ink.sandDeep),
       );
     if (goals >= 0.5) {
       canvas.drawPath(
@@ -594,7 +616,7 @@ class _Back extends CustomPainter {
           Offset(5, -24),
           Offset(5, -13),
         ], true),
-        _fill(ink.sandDeep),
+        _fill(_Ink.sandDeep),
       );
     }
     if (goals >= 0.99) {
@@ -602,7 +624,7 @@ class _Back extends CustomPainter {
         ..drawLine(
           const Offset(0, -24),
           const Offset(0, -34),
-          _stroke(ink.ringFill, 1),
+          _stroke(_Ink.cleared, 1),
         )
         ..drawPath(
           Path()..addPolygon(const [
@@ -610,7 +632,7 @@ class _Back extends CustomPainter {
             Offset(8, -31),
             Offset(0, -28),
           ], true),
-          _fill(ink.ringFill),
+          _fill(_Ink.cleared),
         );
     }
     canvas.restore();
@@ -623,15 +645,15 @@ class _Back extends CustomPainter {
         const Rect.fromLTWH(16, 98, 8, 150),
         const Radius.circular(DuitfulRadii.xs),
       ),
-      _fill(ink.wood),
+      _fill(_Ink.wood),
     );
     for (final y in const [140.0, 170.0, 195.0, 214.0]) {
-      canvas.drawLine(Offset(16, y), Offset(24, y), _stroke(ink.mark, 2));
+      canvas.drawLine(Offset(16, y), Offset(24, y), _stroke(_Ink.mark, 2));
     }
   }
 
   void _buoys(Canvas canvas) {
-    final first = g.kx + 70, last = g.shore + 58;
+    final first = g.kx + 76, last = g.shore + 58;
     final fit = last < first ? 0 : ((last - first) / 26).floor() + 1;
     for (var i = 0; i < math.min(g.buoys, fit); i++) {
       final x = first + i * 26;
@@ -648,21 +670,21 @@ class _Back extends CustomPainter {
             Offset(4, -9),
             Offset(7, 3),
           ], true),
-          _fill(ink.body),
+          _fill(_Ink.line),
         )
         ..drawLine(
           const Offset(-5.2, -3),
           const Offset(5.2, -3),
-          _stroke(ink.mark, 3)..strokeCap = StrokeCap.butt,
+          _stroke(_Ink.mark, 3)..strokeCap = StrokeCap.butt,
         )
-        ..drawCircle(const Offset(0, -12), 3, _fill(ink.sun))
+        ..drawCircle(const Offset(0, -12), 3, _fill(_Ink.sun))
         ..restore();
     }
   }
 
   void _mist(Canvas canvas) {
     if (g.sea.mist <= 0.01) return;
-    final p = _fill(_fade(ink.cloud, g.sea.mist * 0.8));
+    final p = _fill(_fade(_Ink.cloud, g.sea.mist * 0.8));
     final s = g.width / 360, drift = math.sin(g.clock / 2.6) * 12;
     for (final (x, y, rx, ry) in const [
       (60.0, 150.0, 120.0, 20.0),
@@ -678,12 +700,11 @@ class _Back extends CustomPainter {
   bool shouldRepaint(_Back o) => true; // built once a frame, only in motion
 }
 
-/// The ring's near side (filled by the debt cleared), then the water, the
-/// current's arrows and the splash over Kira.
+/// The boat's near side with its stripe (filled by the debt cleared), then
+/// the water, the current's arrows and the splash over Kira.
 class _Front extends CustomPainter {
-  _Front(this.g, this.ink, this.unit);
+  _Front(this.g, this.unit);
   final _Geo g;
-  final _Ink ink;
   final double unit;
 
   @override
@@ -692,26 +713,24 @@ class _Front extends CustomPainter {
       ..save()
       ..scale(unit)
       ..translate(0, -_top);
-    if (g.debts) {
-      _inKira(canvas, g, () {
-        // Left to right along the front.
-        final near = Path()..addArc(_ringBox, math.pi, -math.pi);
+    _inKira(canvas, g, () {
+      canvas.drawPath(_Boat.hull, _fill(_Ink.hull));
+      if (g.debts) {
+        final b = _Boat.band;
         canvas
-          ..drawPath(near, _stroke(ink.ringEdge, 12))
-          ..drawPath(near, _stroke(ink.ringTrack, 10));
-        if (g.sea.cleared > 0) {
-          for (final m in near.computeMetrics()) {
-            canvas.drawPath(
-              m.extractPath(0, m.length * g.sea.cleared),
-              _stroke(ink.ringFill, 10)
-                ..strokeCap = g.sea.cleared < 0.03
-                    ? StrokeCap.butt
-                    : StrokeCap.round,
-            );
-          }
-        }
-      });
-    }
+          ..save()
+          ..clipPath(_Boat.hull)
+          ..drawRect(b, _fill(_Ink.track))
+          ..drawRect(
+            Rect.fromLTWH(b.left, b.top, b.width * g.sea.cleared, b.height),
+            _fill(_Ink.cleared),
+          )
+          ..restore();
+      }
+      canvas
+        ..drawPath(_Boat.creases, _stroke(_fade(_Ink.line, 0.35), 1.8))
+        ..drawPath(_Boat.hull, _stroke(_Ink.line, 2.4));
+    });
 
     // The water stops where the sand rises out of it.
     final crest = Path();
@@ -740,10 +759,10 @@ class _Front extends CustomPainter {
             ..shader = LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [_fade(ink.front, 0.42), _fade(ink.front, 0.78)],
+              colors: [_fade(_Ink.front, 0.42), _fade(_Ink.front, 0.78)],
             ).createShader(box),
         )
-        ..drawPath(crest, _stroke(_fade(ink.foam, 0.75), 2));
+        ..drawPath(crest, _stroke(_fade(_Ink.foam, 0.75), 2));
     }
     _current(canvas);
     _drops(canvas);
@@ -756,7 +775,7 @@ class _Front extends CustomPainter {
     if (drift.abs() <= 0.05) return;
     final d = drift > 0 ? 1.0 : -1.0;
     final span = math.max(60.0, g.shore + 40);
-    final p = _stroke(_fade(ink.foam, 0.7), 2.4);
+    final p = _stroke(_fade(_Ink.foam, 0.7), 2.4);
     for (var i = 0; i < 8; i++) {
       final x = (i * span / 8 + g.clock * drift * 34) % span;
       final y = g.w + 18 + (i * 29 % 4) * 15;
@@ -779,11 +798,11 @@ class _Front extends CustomPainter {
     for (var i = 0; i < 7; i++) {
       canvas.drawCircle(
         Offset(
-          g.kx + (i < 3 ? -1 : 1) * (46 + (i % 4) * 9 * p + i * 2),
+          g.kx + (i < 3 ? -1 : 1) * (56 + (i % 4) * 9 * p + i * 2),
           g.w - math.sin(p * math.pi) * (26 + i * 7 % 19),
         ),
         2.0 + i % 3,
-        _fill(_fade(ink.foam, g.splash)),
+        _fill(_fade(_Ink.foam, g.splash)),
       );
     }
   }

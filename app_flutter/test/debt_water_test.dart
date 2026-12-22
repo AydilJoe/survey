@@ -5,9 +5,11 @@ import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/debts/debt_water_card.dart';
 import 'package:duitful/debts/water_scene.dart';
+import 'package:duitful/kira/kira.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/money.dart';
 import 'package:duitful/theme/theme.dart';
+import 'package:duitful/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +71,7 @@ DebtWaterView see(DuitfulState s) => debtWaterView(s, now);
 
 void main() {
   group('the depth is money left each month', () {
-    test('room to spare: feet on the ground', () {
+    test('room to spare: the shallows', () {
       final v = see(vault());
       expect(v.state, WaterState.shallow);
       expect(v.level, closeTo(0.2015, 0.001));
@@ -312,6 +314,28 @@ void main() {
           await tester.pump();
           expect(tester.takeException(), isNull);
         }
+      }
+    });
+
+    testWidgets('the picture keeps its colours in dark and other themes', (
+      tester,
+    ) async {
+      for (final (b, c) in [
+        (Brightness.light, DuitfulColors.light),
+        (Brightness.dark, DuitfulColors.dark),
+        (Brightness.light, DuitfulColors.riso),
+      ]) {
+        final theme = buildDuitfulTheme(b);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme.copyWith(extensions: [c]),
+            home: Material(child: WaterScene(view: see(vault()))),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final kira = tester.element(find.byType(Kira));
+        expect(DuitfulColors.of(kira), same(DuitfulColors.light));
+        expect(Theme.of(kira).brightness, Brightness.light);
       }
     });
 

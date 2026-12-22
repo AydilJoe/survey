@@ -10,7 +10,7 @@
 // Computed from the vault each time, so nothing new is stored. When a
 // number is missing the picture says so (mist, or "Add your income …")
 // instead of guessing. Only trouble the numbers show raises the water,
-// never silence. The thresholds in [WaterRule] are proposals.
+// never silence. The thresholds are in [WaterRule].
 import 'dart:convert';
 
 import '../i18n.dart';
@@ -22,7 +22,7 @@ import 'payoff.dart';
 import 'state.dart';
 
 abstract final class WaterRule {
-  /// Feet touch the ground once this share of the income is left over.
+  /// The shallows start once this share of the income is left over.
   static const room = 0.10;
 
   /// Shallowest at this share left over.
@@ -93,7 +93,7 @@ class DebtWaterView {
   /// -1 (carried out to sea) .. 1 (carried to the beach).
   final double drift;
 
-  /// Whole percent of the debt cleared; it fills Kira's ring.
+  /// Whole percent of the debt cleared; it fills the boat's stripe.
   final int cleared;
 
   /// 0..1, how full the savings goals are together.
@@ -106,7 +106,7 @@ class DebtWaterView {
   final int payments;
   final bool paidToday;
 
-  /// Paying extra: Kira kicks harder.
+  /// Paying extra: the boat bobs along faster.
   final bool kicking;
   final String title;
   final String line;
@@ -382,7 +382,7 @@ DebtWaterView debtWaterView(DuitfulState s, DateTime now) {
       drift: drift,
       kicking: extra > 0,
       mood: 'worried',
-      title: tr("Kira's ring is holding"),
+      title: tr("Kira's boat is holding"),
       line: withIncome(
         turn > 0
             ? '$why ${tr('{a} more a month turns the current.', {'a': _rm(turn)})}'
@@ -401,12 +401,12 @@ DebtWaterView debtWaterView(DuitfulState s, DateTime now) {
   } else if (rp == null) {
     state = WaterState.swim;
     mood = 'happy';
-    title = tr('Swimming steady');
+    title = tr('Sailing steady');
     line = tr('Your debt is shrinking.');
   } else if (rp < 0) {
     state = WaterState.tread;
     mood = 'happy';
-    title = tr('Treading water');
+    title = tr('Staying afloat');
     line = tr(
       'Your debt is shrinking, and this month is {a} short. It happens.',
       {'a': _rm(-room!)},
@@ -414,7 +414,7 @@ DebtWaterView debtWaterView(DuitfulState s, DateTime now) {
   } else if (rp < WaterRule.room) {
     state = WaterState.swim;
     mood = 'happy';
-    title = tr('Swimming steady');
+    title = tr('Sailing steady');
     line = tr('Your debt is shrinking and the month is covered.');
   } else if (extra > 0) {
     state = WaterState.killing;
@@ -427,7 +427,7 @@ DebtWaterView debtWaterView(DuitfulState s, DateTime now) {
     state = WaterState.shallow;
     mood = 'happy';
     title = tr('In the shallows');
-    line = tr('Feet on the ground, with room to spare each month.');
+    line = tr('Shallow water, with room to spare each month.');
   }
   return view(
     state,
