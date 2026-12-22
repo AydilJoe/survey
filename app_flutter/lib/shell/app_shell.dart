@@ -19,9 +19,10 @@ import '../home/home_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
-import '../split/split_compose.dart' show SplitMethod;
+import '../split/split_compose.dart' show SplitMethod, SplitMode;
 import '../split/split_sheet.dart';
-import '../split/split_cards.dart' show splitHandleDeepLink, splitPickSend;
+import '../split/split_cards.dart'
+    show splitComposeFlow, splitHandleDeepLink, splitPickSend;
 import '../split/split_links.dart';
 import '../split/rs_home_card.dart';
 
@@ -65,13 +66,17 @@ import '../data/search.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../data/upkeep.dart';
+import '../debts/debt_quick_sheet.dart' show addDebtFlow;
 import '../debts/debt_sheet.dart';
+import '../debts/debt_side.dart' show DebtSide;
 import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
 import '../entries/entry_edit_sheet.dart';
 import '../data/reminders.dart' show ensureFirstRun, reminderAskDue;
+import '../data/month_due.dart';
 import '../home/home_screen.dart';
+import '../home/month_due_card.dart';
 import '../home/reminder_ask_card.dart';
 import '../monthly/flow_edit_sheet.dart';
 import '../monthly/monthly_screen.dart';
@@ -135,6 +140,9 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   AppTab _tab = AppTab.home;
+
+  /// The half of Debts that shows: "I owe" or "I lent".
+  final _debtSide = ValueNotifier(DebtSide.owe);
   final _bubbleKey = GlobalKey();
 
   DateTime get _now => widget.now ?? DateTime.now();
@@ -313,6 +321,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _debtSide.dispose();
     _nudges?.cancel();
     _nudgeTimer?.cancel();
     _life?.dispose();
@@ -759,6 +768,7 @@ class _AppShellState extends State<AppShell> {
       case 'streak':
         await _openStreak();
       case 'debts' || 'owed':
+        _debtSide.value = id == 'owed' ? DebtSide.lent : DebtSide.owe;
         setState(() => _tab = AppTab.debts);
       case 'pools':
         setState(() => _tab = AppTab.monthly);
@@ -865,6 +875,18 @@ class _AppShellState extends State<AppShell> {
     bool readPlan = false,
     List<StmtPicked>? planFiles,
   }) async {
+    _debtSide.value = DebtSide.owe;
+    if (!readLetter && !readPlan) {
+      return addDebtFlow(
+        context,
+        state: widget.state,
+        now: _now,
+        onChanged: _changed,
+        say: _say,
+        save: () => widget.onChanged?.call(),
+        onLent: _lend,
+      );
+    }
     final saved = await showDebtSheet(
       context,
       state: widget.state,
@@ -877,6 +899,23 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || saved == null) return;
     _changed();
     if (saved.toast != null) _say(saved.toast!);
+  }
+
+  /// "I lent someone money", from Add a debt.
+  void _lend() {
+    _debtSide.value = DebtSide.lent;
+    setState(() => _tab = AppTab.debts);
+    unawaited(
+      splitComposeFlow(
+        context,
+        state: widget.state,
+        now: _now,
+        mode: SplitMode.loan,
+        save: () => widget.onChanged?.call(),
+        onChanged: _changed,
+        say: _say,
+      ),
+    );
   }
 
   Future<void> _openIncome() async {
@@ -1088,6 +1127,7 @@ class _AppShellState extends State<AppShell> {
       case 'open_scan':
         await _scanReceipt();
       case 'open_debts':
+        _debtSide.value = DebtSide.owe;
         setState(() => _tab = AppTab.debts);
       case 'open_savings':
         setState(() => _tab = AppTab.savings);
@@ -1432,6 +1472,7 @@ class _AppShellState extends State<AppShell> {
           SearchTarget.bills:
         setState(() => _tab = AppTab.monthly);
       case SearchTarget.debts || SearchTarget.payoff:
+        _debtSide.value = DebtSide.owe;
         setState(() => _tab = AppTab.debts);
       case SearchTarget.wallets ||
           SearchTarget.moveMoney ||
@@ -1633,6 +1674,10 @@ class _AppShellState extends State<AppShell> {
     final glance = HomeGlance.fromState(widget.state, now);
     final greet = _greeting(now);
     final bubbleKira = widget.state.tier(now).paid;
+    // One Kira on Home: the bubble's, the greeting's or the balance's, else
+    // the month card's, else Today's.
+    final homeKira = !bubbleKira && greet == null && !glance.kiraOver;
+    final due = MonthDue.of(widget.state, now);
     final pages = IndexedStack(
       index: _tab.index,
       children:
@@ -1643,8 +1688,15 @@ class _AppShellState extends State<AppShell> {
                   onAllEntries: _openAllEntries,
                   onMenu: _openMenu,
                   greeting: greet,
-                  // One Kira on Home: the bubble's or the greeting's, else Today's.
-                  todayKira: !bubbleKira && greet == null && !glance.kiraOver,
+                  todayKira: homeKira && due == null,
+                  monthDue: due == null
+                      ? null
+                      : MonthDueCard(
+                          due: due,
+                          debtMeta: glance.debtMeta,
+                          kira: homeKira,
+                          onAdd: _addDebt,
+                        ),
                   streak: computeStreak(widget.state.raw, streakIso(now)),
                   onStreak: _openStreak,
                   onNoSpend: _noSpendToday,
@@ -1749,6 +1801,7 @@ class _AppShellState extends State<AppShell> {
                   onChanged: _changed,
                   say: _say,
                   onPaid: _onMoneyOut,
+                  side: _debtSide,
                 ),
                 SavingsScreen(
                   key: _savingsKey,

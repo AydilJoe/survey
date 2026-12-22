@@ -31,6 +31,7 @@ class HomeScreen extends StatelessWidget {
     this.notices = const [],
     this.topNotices = const [],
     this.pending,
+    this.monthDue,
     this.greeting,
     this.todayKira = true,
     this.streak,
@@ -79,6 +80,10 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onStreak;
   final VoidCallback? onNoSpend;
 
+  /// "Left to pay in December" (month_due_card.dart), above the balance;
+  /// null when nothing has a payment this month.
+  final Widget? monthDue;
+
   /// What bank alerts found, right under the balance (#pending-card).
   final Widget? pending;
 
@@ -98,7 +103,14 @@ class HomeScreen extends StatelessWidget {
 
   Widget? _card(Map<String, dynamic> c) {
     final Widget? w = switch (c['id']) {
-      'hero' => BalanceHero(glance: glance),
+      'hero' => switch (monthDue) {
+        final m? => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [m, BalanceHero(glance: glance, debts: false)],
+        ),
+        null => BalanceHero(glance: glance),
+      },
       'today' => TodayCard(
         glance: glance,
         onAllEntries: onAllEntries,

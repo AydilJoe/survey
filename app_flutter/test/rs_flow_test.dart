@@ -87,6 +87,7 @@ void main() {
   ) async {
     final st = await pump(tester);
     await tab(tester, 'debts');
+    await tapKey(tester, 'debts-side-lent');
     await tapKey(tester, 'rs-new');
     expect(find.byKey(const Key('rs-sheet')), findsOneWidget);
     expect(find.text('0 of 1 free recurring split used'), findsOneWidget);
@@ -123,6 +124,7 @@ void main() {
       },
     );
     await tab(tester, 'debts');
+    await tapKey(tester, 'debts-side-lent');
     await tapKey(tester, 'rs-new');
     expect(find.byKey(const Key('rs-sheet')), findsNothing);
     // The paywall needs the store (absent in tests); the sheet stays shut.
@@ -153,6 +155,7 @@ void main() {
     final rec = (st.raw['split']['out'] as List).last as Map;
     expect(rec['title'], 'Rent · Dec');
     await tab(tester, 'debts');
+    await tapKey(tester, 'debts-side-lent');
     expect(find.byKey(const Key('rs-grid-rs1')), findsOneWidget);
     expect(find.text('Waiting'), findsNWidgets(2));
   });

@@ -53,6 +53,12 @@ Future<void> type(WidgetTester tester, String key, String text) async {
   await tester.pump();
 }
 
+/// Add a debt opens on the quick picks; the full form is one tap further.
+Future<void> openFullForm(WidgetTester tester) async {
+  await tapKey(tester, 'add-debt');
+  await tapKey(tester, 'debt-quick-full');
+}
+
 List<Json> debts(DuitfulState st) => (st.raw['debts'] as List).cast<Json>();
 
 void main() {
@@ -113,7 +119,7 @@ void main() {
 
   testWidgets('add a card: the sheet saves it and says so', (tester) async {
     final st = await pumpDebts(tester);
-    await tapKey(tester, 'add-debt');
+    await openFullForm(tester);
     expect(find.byKey(const Key('debt-sheet')), findsOneWidget);
     await type(tester, 'debt-name', 'CIMB card');
     await type(tester, 'debt-balance', '1200');
@@ -137,7 +143,7 @@ void main() {
   ) async {
     final st = await pumpDebts(tester);
     final n = debts(st).length;
-    await tapKey(tester, 'add-debt');
+    await openFullForm(tester);
     await type(tester, 'debt-name', '   ');
     await tapKey(tester, 'debt-save');
     expect(find.text('Enter a name.'), findsOneWidget);
@@ -147,7 +153,7 @@ void main() {
 
   testWidgets('Islamic: the preview follows the figures', (tester) async {
     final st = await pumpDebts(tester);
-    await tapKey(tester, 'add-debt');
+    await openFullForm(tester);
     await tapKey(tester, 'debt-kind-islamic');
     await type(tester, 'debt-name', 'Personal financing');
     await type(tester, 'debt-principal', '20000');
@@ -180,7 +186,7 @@ void main() {
         'apr': 0,
       }),
     );
-    await tapKey(tester, 'add-debt');
+    await openFullForm(tester);
     await tapKey(tester, 'debt-kind-installment');
     expect(find.byKey(const Key('debt-gate')), findsOneWidget);
   });

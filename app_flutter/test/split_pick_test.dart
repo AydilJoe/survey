@@ -193,6 +193,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tab-debts')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('debts-side-lent')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('split-pick-bill1')), findsOneWidget);
     expect(find.textContaining('Waiting for ticks'), findsOneWidget);
 
@@ -259,6 +261,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tab-debts')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('debts-side-lent')));
     await tester.pumpAndSettle();
     await tapKey(tester, 'split-compose');
     await tapKey(tester, 'split-method-item');

@@ -27,8 +27,12 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../split/split_cards.dart';
+import '../split/split_compose.dart' show SplitMode;
+import '../split/split_core.dart' show SplitBook;
 import 'bulk_pay_sheet.dart';
+import 'debt_quick_sheet.dart' show addDebtFlow;
 import 'debt_sheet.dart';
+import 'debt_side.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/summary_card.dart';
@@ -44,7 +48,11 @@ class DebtsScreen extends StatefulWidget {
     required this.onChanged,
     required this.say,
     required this.onPaid,
+    this.side,
   });
+
+  /// "I owe" or "I lent"; the shell holds it so a Home card can open either.
+  final ValueNotifier<DebtSide>? side;
 
   final DuitfulState state;
   final DateTime now;
@@ -66,6 +74,18 @@ class _DebtsScreenState extends State<DebtsScreen> {
   final _extraFocus = FocusNode();
   final _lump = TextEditingController();
   bool _windfallOpen = false;
+  late final _ownSide = ValueNotifier(DebtSide.owe);
+  ValueNotifier<DebtSide> get _side => widget.side ?? _ownSide;
+
+  void _sideChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _side.addListener(_sideChanged);
+  }
 
   String _extraText() {
     final v = numOf(_st['extraMonthly']);
@@ -83,21 +103,37 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
   @override
   void dispose() {
+    _side.removeListener(_sideChanged);
+    _ownSide.dispose();
     _extra.dispose();
     _extraFocus.dispose();
     _lump.dispose();
     super.dispose();
   }
 
-  Future<void> _add() async {
-    final r = await showDebtSheet(
+  Future<void> _add({bool friend = false}) => addDebtFlow(
+    context,
+    state: widget.state,
+    now: widget.now,
+    friend: friend,
+    onChanged: widget.onChanged,
+    say: widget.say,
+    save: widget.onChanged,
+    onLent: _lend,
+  );
+
+  /// "I lent someone money": the loan form, then the other half of the tab.
+  void _lend() {
+    _side.value = DebtSide.lent;
+    splitComposeFlow(
       context,
       state: widget.state,
       now: widget.now,
+      mode: SplitMode.loan,
+      save: widget.onChanged,
+      onChanged: widget.onChanged,
+      say: widget.say,
     );
-    if (r == null || !mounted) return;
-    widget.onChanged();
-    if (r.toast != null) widget.say(r.toast!);
   }
 
   Future<void> _edit(String id) async {
@@ -186,6 +222,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
       _st,
       pro: isPro(_st, widget.now.millisecondsSinceEpoch),
     );
+    if (_side.value == DebtSide.lent) return _lentPage();
     return PageColumn(
       key: const Key('debts-screen'),
       children: [
@@ -193,6 +230,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
           title: tr('Debts'),
           subtitle: tr('What you owe, and the way out'),
         ),
+        _switch(),
         if (summary.count > 0)
           SummaryCard(
             key: const Key('debts-summary'),
@@ -238,7 +276,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
                   ),
                 const SizedBox(height: 4),
                 if (rows.isEmpty)
-                  _Empty(onAdd: _add)
+                  _Empty(onAdd: _add, friends: _owesFriends)
                 else
                   for (final r in rows)
                     _DebtRowTile(
@@ -263,11 +301,40 @@ class _DebtsScreenState extends State<DebtsScreen> {
           now: widget.now,
           onChanged: widget.onChanged,
           say: widget.say,
+          side: DebtSide.owe,
+          onOweByHand: () => _add(friend: true),
         ),
         const SizedBox(height: 12),
       ],
     );
   }
+
+  Widget _switch() => GridSpan(
+    child: DebtSideSwitch(
+      side: _side.value,
+      onChanged: (s) => _side.value = s,
+    ),
+  );
+
+  bool get _owesFriends =>
+      SplitBook(widget.state, now: widget.now).openIncoming().isNotEmpty;
+
+  /// The other half: who owes you, and a kind way to ask.
+  Widget _lentPage() => PageColumn(
+    key: const Key('debts-screen'),
+    children: [
+      TabTitle(title: tr('Debts'), subtitle: tr('What people owe you')),
+      _switch(),
+      SplitSection(
+        state: widget.state,
+        now: widget.now,
+        onChanged: widget.onChanged,
+        say: widget.say,
+        side: DebtSide.lent,
+      ),
+      const SizedBox(height: 12),
+    ],
+  );
 
   /// Kira, the debt pet (debt_pet.dart).
   Widget? _pet() {
@@ -650,8 +717,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
 String jsToFixed2(double x) => x.toStringAsFixed(2);
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.onAdd});
+  const _Empty({required this.onAdd, this.friends = false});
   final VoidCallback onAdd;
+
+  /// Money owed to a friend shows below, so "No debts yet" would be wrong.
+  final bool friends;
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +733,11 @@ class _Empty extends StatelessWidget {
         children: [
           const Kira(key: Key('debts-empty-kira'), width: 48, idle: true),
           const SizedBox(height: 8),
-          Text(kDebtsEmpty.title, style: DuitfulType.title(c)),
+          Text(
+            friends ? tr('No cards or loans') : kDebtsEmpty.title,
+            textAlign: TextAlign.center,
+            style: DuitfulType.title(c),
+          ),
           const SizedBox(height: 4),
           Text(
             kDebtsEmpty.body,
