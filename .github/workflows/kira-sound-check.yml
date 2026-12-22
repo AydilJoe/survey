@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
+    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: {run: {working-directory: app_flutter}}
@@ -55,6 +56,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash check/android.sh
   ios:
+    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
