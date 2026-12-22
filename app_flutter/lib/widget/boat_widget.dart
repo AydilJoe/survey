@@ -167,6 +167,8 @@ class BoatSync {
       now,
       look: boatKit.wantsLayers ? KiraLook.plain : look,
     );
+    // The words stand on sand the phone colours itself.
+    if (boatKit.wantsLayers && kiraAir(look).night) picture['night'] = 'yes';
     final key = jsonEncode([picture, look.toJson()]);
     if (key == _sent && home == BoatHome.shown) return false;
     final layers = <String, Uint8List>{};

@@ -9,6 +9,7 @@ import 'package:duitful/data/debt_water.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/debts/water_scene.dart';
+import 'package:duitful/kira/kira_look.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/shell/quick_actions.dart';
 import 'package:duitful/split/split_links.dart';
@@ -194,6 +195,22 @@ void main() {
         }
         expect(drawn, greaterThan(w * h ~/ 50), reason: name);
       }
+    });
+  });
+
+  testWidgets('a night sky darkens the sand under the words', (tester) async {
+    await tester.runAsync(() async {
+      final kit = FakeBoatKit(wantsLayers: true);
+      boatKit = kit;
+      final sync = BoatSync();
+      await sync.sync(vault(), now, on: true);
+      await sync.sync(
+        vault(),
+        now,
+        on: true,
+        look: const KiraLook(wear: {'fx': 'fx-fireworks'}),
+      );
+      expect(kit.sent.map((p) => p['night']), [null, 'yes']);
     });
   });
 

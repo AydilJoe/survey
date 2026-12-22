@@ -62,6 +62,9 @@ struct KiraBoatView: View {
 
     private static let sand = Color(red: 0.969, green: 0.867, blue: 0.643) // #f7dda4
     private static let ink = Color(red: 0.290, green: 0.204, blue: 0.149) // #4a3426
+    /// The sand as the drawing's night shade leaves it, and words for it.
+    private static let nightSand = Color(red: 0.667, green: 0.608, blue: 0.522) // #aa9b85
+    private static let nightInk = Color(red: 0.165, green: 0.110, blue: 0.078) // #2a1c14
 
     private var picture: KiraBoatPicture {
         redaction.contains(.privacy) ? .resting("") : entry.picture
@@ -71,6 +74,9 @@ struct KiraBoatView: View {
     /// on the sand: only the picture there.
     private var titled: Bool { mode == .fullColor && !picture.title.isEmpty }
 
+    private var night: Bool { picture.dress?.night ?? false }
+    private var ground: Color { night ? Self.nightSand : Self.sand }
+
     var body: some View {
         GeometryReader { box in
             VStack(spacing: 0) {
@@ -79,17 +85,17 @@ struct KiraBoatView: View {
                 if titled {
                     Text(picture.title)
                         .font(.system(size: box.size.height > 250 ? 16 : 13, weight: .bold, design: .rounded))
-                        .foregroundColor(Self.ink)
+                        .foregroundColor(night ? Self.nightInk : Self.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.horizontal, 14)
                         .padding(.bottom, 7)
                         .frame(width: box.size.width, height: foot)
-                        .background(Self.sand)
+                        .background(ground)
                 }
             }
         }
-        .kiraBoatBackground(Self.sand)
+        .kiraBoatBackground(ground)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(picture.title.isEmpty ? "Kira's boat" : "Kira's boat. \(picture.title)")
     }
@@ -101,7 +107,7 @@ struct KiraBoatView: View {
                 .kiraBoatFullColor()
                 .frame(width: size.width, height: size.height)
         } else {
-            Self.sand
+            ground
         }
     }
 }
