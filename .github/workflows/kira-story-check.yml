@@ -1,0 +1,48 @@
+# Temporary: runs the app's own tests on this throwaway branch.
+name: Kira story check
+on:
+  push:
+    branches: ["claude/kira-story-check"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    defaults: {run: {working-directory: app_flutter}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: flutter --version && flutter pub get
+      - run: flutter test --reporter github --total-shards 4 --shard-index ${{ matrix.shard }} $(ls test/*_test.dart | grep -v story_pictures)
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: {run: {working-directory: app_flutter}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Pictures
+        if: always()
+        run: |
+          mkdir -p build/story
+          flutter test --reporter expanded test/story_pictures_test.dart
+          python3 -m pip install -q pillow
+          python3 - <<'P'
+          import glob
+          from PIL import Image
+          fs=sorted(glob.glob('build/story/*.png')); w,h=234,506
+          s=Image.new('RGB',(9*(w+4),-(-len(fs)//9)*(h+4)),'white')
+          for i,f in enumerate(fs): s.paste(Image.open(f).convert('RGB').resize((w,h),Image.LANCZOS),((i%9)*(w+4),(i//9)*(h+4)))
+          s.save('build/s.jpg',quality=72)
+          P
+          echo PICSTART; base64 -w 3000 build/s.jpg; echo PICEND
