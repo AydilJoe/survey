@@ -50,8 +50,9 @@ object KiraBoat {
     private const val TITLE_FROM_DP = 128f
     private const val TITLE_DP = 28f
 
-    /** Wider than this for its height: the wide drawing (kBoatShapes). */
+    /** Wider than this for its height: the next drawing (kBoatShapes). */
     private const val WIDE = 1.3f
+    private const val WIDER = 2.3f
 
     private class Shown(val title: String, val file: (String) -> File?)
 
@@ -77,7 +78,7 @@ object KiraBoat {
         next.deleteRecursively()
         next.mkdirs()
         for ((name, png) in layers) {
-            if (name is String && png is ByteArray && name.matches(Regex("[ab]_[a-z]+"))) {
+            if (name is String && png is ByteArray && name.matches(Regex("[abc]_[a-z]+"))) {
                 File(next, "$name.png").writeBytes(png)
             }
         }
@@ -130,7 +131,7 @@ object KiraBoat {
             val shapes = sizes.map { shape(it) }.distinct()
             val one: (SizeF) -> RemoteViews = { size ->
                 val shape = shape(size)
-                // Two shapes in one update share the room (see [scaleFor]).
+                // Two shapes in one update share the room (see [fit]).
                 val layers = decoded.getOrPut("$shape${shapes.size}") {
                     layers(context, shown, shape, shapes.size)
                 }
@@ -171,20 +172,24 @@ object KiraBoat {
 
     private fun shape(size: SizeF): String {
         val height = size.height - if (titled(size)) TITLE_DP else 0f
-        return if (size.width / height > WIDE) "b" else "a"
+        val wide = size.width / height
+        return if (wide > WIDER) "c" else if (wide > WIDE) "b" else "a"
     }
 
     private fun layers(context: Context, shown: Shown, shape: String, shapes: Int): Layers {
-        val rest = if (shape == "a") {
-            intArrayOf(
+        val rest = when (shape) {
+            "a" -> intArrayOf(
                 R.drawable.kira_boat_rest_a_back,
                 R.drawable.kira_boat_rest_a_boat,
                 R.drawable.kira_boat_rest_a_water)
-        } else {
-            intArrayOf(
+            "b" -> intArrayOf(
                 R.drawable.kira_boat_rest_b_back,
                 R.drawable.kira_boat_rest_b_boat,
                 R.drawable.kira_boat_rest_b_water)
+            else -> intArrayOf(
+                R.drawable.kira_boat_rest_c_back,
+                R.drawable.kira_boat_rest_c_boat,
+                R.drawable.kira_boat_rest_c_water)
         }
         val names = listOf("back", "boat", "water")
         val kept = names.map { name ->

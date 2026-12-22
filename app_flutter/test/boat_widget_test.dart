@@ -171,7 +171,7 @@ void main() {
     });
   });
 
-  testWidgets('Android gets three layers in two shapes', (tester) async {
+  testWidgets('Android gets three layers in every shape', (tester) async {
     await tester.runAsync(() async {
       final kit = FakeBoatKit(wantsLayers: true);
       boatKit = kit;

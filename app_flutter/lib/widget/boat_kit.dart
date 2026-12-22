@@ -3,8 +3,6 @@
 // kit and ios/Shared/KiraBoatShare.swift.
 library;
 
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 

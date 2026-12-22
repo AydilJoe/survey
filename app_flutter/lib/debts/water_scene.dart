@@ -304,6 +304,7 @@ Future<Uint8List> waterLayerPng(
     buoys: v.buoys,
     debts: v.state != WaterState.dry,
     k: k,
+    centred: true,
   );
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
@@ -314,7 +315,13 @@ Future<Uint8List> waterLayerPng(
     case WaterLayer.water:
       _Front(g, unit, boat: false).paint(canvas, size);
     case WaterLayer.boat:
-      final svg = kiraSvgString(v.mood, c: DuitfulColors.light, dark: false);
+      // The sleepy "z z" is text, so it would depend on the phone's font:
+      // drawn below instead.
+      final svg = kiraSvgString(
+        v.mood,
+        c: DuitfulColors.light,
+        dark: false,
+      ).replaceAll(RegExp('<text.*?</text>'), '');
       final box = RegExp(r'viewBox="([^"]+)"').firstMatch(svg)![1]!.split(' ');
       final kira = await vg.loadPicture(SvgStringLoader(svg), null);
       _Back(g, unit, scenery: false).paint(canvas, size);
@@ -324,8 +331,25 @@ Future<Uint8List> waterLayerPng(
         ..translate(0, -_top);
       _inKira(canvas, g, () {
         canvas
+          ..save()
           ..translate(double.parse(box[0]), double.parse(box[1]))
-          ..drawPicture(kira.picture);
+          ..drawPicture(kira.picture)
+          ..restore();
+        if (v.mood == 'sleepy') {
+          for (final (x, y, w, h) in const [
+            (52.6, 5.2, 3.8, 4.6),
+            (58.5, -1.8, 2.9, 3.6),
+          ]) {
+            canvas.drawPath(
+              Path()
+                ..moveTo(x, y)
+                ..relativeLineTo(w, 0)
+                ..relativeLineTo(-w, h)
+                ..relativeLineTo(w, 0),
+              _stroke(DuitfulColors.light.muted, 1.3),
+            );
+          }
+        }
       });
       canvas.restore();
       _Front(g, unit, sea: false).paint(canvas, size);
@@ -381,7 +405,12 @@ class _Geo {
     required this.buoys,
     required this.debts,
     required this.k,
+    this.centred = false,
   });
+
+  /// A widget's picture is trimmed at the sides, so Kira sits near its
+  /// middle.
+  final bool centred;
 
   final double width;
   final _Sea sea;
@@ -424,7 +453,9 @@ class _Geo {
   double wave(double x) => w + amp * math.sin(x / 28 - phase);
 
   /// A wide card has its middle further right.
-  late final double mid = _wide * 0.35;
+  late final double mid = centred
+      ? _mix(width * 0.46 - 112, width * 0.5 - 158, sea.ashore)
+      : _wide * 0.35;
   late final double kx = _mix(112, 158, sea.ashore) + mid;
 
   /// The boat's bottom, in the sand.
