@@ -27,7 +27,7 @@ import 'boat_kit.dart';
 
 /// The shapes drawn for Android: the widget takes the first one at least as
 /// wide as itself and trims the sides, so Kira's head is never cut.
-const kBoatShapes = {'a': (832, 640), 'b': (1104, 480)};
+const kBoatShapes = {'a': (832, 640), 'b': (1104, 480), 'c': (1204, 344)};
 
 double _round(double x) => (x * 100).round() / 100;
 

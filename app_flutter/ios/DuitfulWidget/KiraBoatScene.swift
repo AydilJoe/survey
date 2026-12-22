@@ -72,7 +72,8 @@ private struct Scene {
         free = p.owes ? 0 : 1
         k = 1.22 + CGFloat(p.step) * 0.02
         wide = Swift.max(0, width - 360)
-        mid = wide * 0.35
+        // A widget's: Kira near the middle.
+        mid = mix(width * 0.46 - 112, width * 0.5 - 158, free)
         water = 240 - level * 128
         amp = 1.8 + level * 2.4
         shore = mix(245 - cleared * 95 + wide * 0.88, 20, free)

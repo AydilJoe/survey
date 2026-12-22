@@ -1,5 +1,5 @@
 // Draws the pictures the Android boat widget carries in the app: the misty
-// one it shows with nothing sent yet or old numbers (three layers in two
+// one it shows with nothing sent yet or old numbers (three layers in three
 // shapes) and the widget list's preview. Run after changing
 // lib/debts/water_scene.dart:
 //   flutter test tool/kira/boat_rest_pictures.dart
