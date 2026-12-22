@@ -435,6 +435,7 @@ class VaultController extends ChangeNotifier {
     slideHintShown = await store.get(kHoldSlideHintKey) == '1';
     voiceNudgeShown = await store.get(kVoiceNudgeKey) == '1';
     soundOn = sounds;
+    setSoundOn = setSounds;
     festiveKira = await store.get(kFestiveKiraKey) != 'off';
     kiraWater = await store.get(kKiraWaterKey) != 'off';
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
@@ -521,13 +522,14 @@ class VaultController extends ChangeNotifier {
     await store.set(kVoiceNudgeKey, '1');
   }
 
-  /// Settings → Bubble & save sounds (device-only, the web's
-  /// `duitful.soundOff`).
+  /// Settings → Sounds: the bubble, saves and Kira's story (device-only,
+  /// the web's `duitful.soundOff`).
   bool sounds = true;
 
   Future<void> setSounds(bool on) async {
     sounds = on;
     soundOn = on;
+    if (!on) unawaited(Sounds.stopSurface());
     notifyListeners();
     await store.set(kSoundOffKey, on ? '' : '1');
   }
