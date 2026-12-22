@@ -24,5 +24,7 @@ final class BoatKeychainTests: XCTestCase {
         KiraBoatShare.clear()
         if case .picture = KiraBoatShare.load() { XCTFail("kept") }
         XCTAssertNotNil(group("vault.key"))
+        var left = KiraBoatPicture.sample; left.title = "From the app"
+        XCTAssertEqual(KiraBoatShare.save(left), errSecSuccess)
     }
 }
