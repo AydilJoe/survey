@@ -125,6 +125,20 @@ a test that names it, so it isn't mistaken for a porting slip:
   offers the year's on Home through January, then last month's in a month's
   first week, until it is opened or put away (`pay_due_test.dart`, "Kira's
   story on Home").
+- **Kira's boat floats on the home screen.** A second widget beside the
+  Duitful one, on Android and iPhone: Kira in the paper boat on the person's
+  own water (`lib/data/debt_water.dart`), with its short title and never an
+  amount, a name or the picture's line (`boat_widget_test.dart`). On Android
+  the app draws three layers and the widget bobs them (`KiraBoatWidget.kt`);
+  an iPhone widget can't keep moving, so `KiraBoatScene.swift` draws a still
+  one from rounded numbers handed over in a shared Keychain group
+  (`KiraBoatShare.swift`; the app's own group stays first in
+  `Runner.entitlements`, so the vault's key never lands in the widget's). It
+  stays after the app locks (the vault locks ten seconds after closing), is
+  sent only while a boat is on the home screen, and turns to mist when Kira in
+  the water is off, the vault is reset or the numbers are too old. Change
+  `water_scene.dart` and `KiraBoatScene.swift` together, then run
+  `flutter test tool/kira/boat_rest_pictures.dart`.
 - **A pay-later plan goes straight into Add debt.** The web reads the plan
   into its own sheet of five boxes, then "Continue to Add debt" copies them
   into the debt form, which is the same review twice (`bnplShow` /
