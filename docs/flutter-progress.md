@@ -108,6 +108,17 @@ a test that names it, so it isn't mistaken for a porting slip:
   reminder or an Upcoming row opens that payment with its amount filled in;
   a bill gets "Mark bill paid", which only sets its paid date
   (`pay_due_test.dart`).
+- **The first-run setup is shorter.** The web asks eleven things and shows
+  the plan last. The app shows the debt-free date right after the debts, then
+  the helpers and the Pro offer; a goal, wallets and how friends pay you back
+  wait on Home's "Finish setting up" card, which now also shows after the
+  setup (`setup_test.dart`, `setup_core_test.dart`).
+- **More of it moves.** `lib/widgets/motion.dart`: figures roll, bars glide,
+  a new row lands under a green wash in every list, a deleted one folds and
+  Undo brings it back, months and setup pages slide by direction, a tab pops,
+  a wrong passcode shakes, and Kira bounces at a new level. Everything stops
+  under Reduce Motion except the wash's colour, and screen readers get only
+  the final figure (`motion_test.dart`).
 - **Kira's story waits on Home.** The web has it in Reports only. The app
   offers the year's on Home through January, then last month's in a month's
   first week, until it is opened or put away (`pay_due_test.dart`, "Kira's
