@@ -4,7 +4,6 @@
 // draws them itself, so there is one list for all of them.
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'kira_look.dart';
@@ -91,13 +90,20 @@ class KiraMark {
   static double _r(double v) => (v * 1000).round() / 1000;
 }
 
+/// Bits that lie on the water, so they stop where the sand starts.
+const kKiraAfloat = {'ripple', 'neonA', 'neonB', 'goldA', 'goldB'};
+
 void paintKiraMarks(
   Canvas canvas,
   List<KiraMark> marks, {
   required double width,
   required double water,
+  bool Function(double x)? wet,
 }) {
   for (final m in marks) {
+    if (kKiraAfloat.contains(m.bit) && !(wet?.call(m.x * width) ?? true)) {
+      continue;
+    }
     canvas
       ..save()
       ..translate(m.x * width, m.sky ? m.y : water + m.y)
@@ -124,8 +130,8 @@ class KiraWeather {
   bool get isFine => sky == KiraSky.clear && !night;
 
   @override
-  bool operator ==(Object o) =>
-      o is KiraWeather && o.sky == sky && o.night == night;
+  bool operator ==(Object other) =>
+      other is KiraWeather && other.sky == sky && other.night == night;
   @override
   int get hashCode => Object.hash(sky, night);
 }
@@ -224,7 +230,7 @@ KiraAir kiraAir(
     case KiraSky.snow:
       if (!night) tint = 0x668FA9BA;
       clouds('greycloud', 3, 36);
-      for (var i = 0; i < 24; i++) {
+      for (var i = 0; i < 34; i++) {
         final t = _part(_rnd(i, 3) + clock * 0.09);
         front.add(
           KiraMark(
@@ -232,7 +238,7 @@ KiraAir kiraAir(
             _rnd(i, 31) + math.sin(clock + i) * 0.012,
             24 + t * 200,
             sky: true,
-            scale: 0.6 + _rnd(i, 71) * 0.8,
+            scale: 0.9 + _rnd(i, 71) * 0.8,
             alpha: _inOut(t),
           ),
         );
@@ -334,9 +340,9 @@ KiraAir kiraAir(
       }
     case 'fx-fireworks':
       for (final (i, bit, x, y) in const [
-        (0, 'burstA', 0.18, 58.0),
-        (1, 'burstB', 0.78, 62.0),
-        (2, 'burstC', 0.5, 40.0),
+        (0, 'burstA', 0.18, 66.0),
+        (1, 'burstB', 0.78, 70.0),
+        (2, 'burstC', 0.5, 52.0),
       ]) {
         final t = clock == 0 ? 0.7 : _part(clock * 0.4 + i * 0.33);
         behind.add(

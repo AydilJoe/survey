@@ -230,8 +230,6 @@ Json emptyStateJson() => {
   'firstRunAt': 0,
   'proNudgeUntil': 0,
   'milestones': null,
-  // Kira's closet (data/kira_pet.dart); null until the first look.
-  'kiraPet': null,
   'reminderAskDone': false,
   'nativeReferrer': '',
   'proEmail': '',

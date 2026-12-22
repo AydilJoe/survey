@@ -57,7 +57,7 @@ bool nightAt(double lat, double lon, DateTime t) {
   final up =
       math.sin(r(lat)) * math.sin(r(tilt)) +
       math.cos(r(lat)) * math.cos(r(tilt)) * math.cos(r(hour * 15));
-  return math.asin(up) * 180 / math.pi < -3;
+  return math.asin(up) * 180 / math.pi < -5;
 }
 
 class KiraSkyWatch {

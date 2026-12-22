@@ -946,7 +946,14 @@ class _Front extends CustomPainter {
     if (boat) _near(canvas);
     if (sea) {
       _water(canvas);
-      paintKiraMarks(canvas, g.air.front, width: g.width, water: g.w);
+      paintKiraMarks(
+        canvas,
+        g.air.front,
+        width: g.width,
+        water: g.w,
+        // A neon line is wide: its far end has to be wet too.
+        wet: (x) => g.bed(x + 24) > g.w + 14,
+      );
     }
     canvas.restore();
   }

@@ -14,6 +14,8 @@ import '../kira/kira_wear.g.dart';
 
 /// Kira on its own, with a clear background: [size] pixels square.
 Future<Uint8List> kiraNoticePng(KiraLook look, {int size = 256}) async {
+  // A thing in one hand would be cut off at the edge.
+  if (!look.twoHands) look = look.put('hand', null);
   // No boat here, so what both hands hold goes on in front.
   final shapes = [
     ...kiraInBoat('happy', look),
