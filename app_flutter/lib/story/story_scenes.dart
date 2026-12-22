@@ -161,7 +161,7 @@ List<SceneCue> _stairCues(SceneData d) {
         pitch: _note(k),
         pan: k.isEven ? -0.2 : 0.2,
       ),
-    const SceneCue(2.72, 'flame', gain: 0.6, pan: 0.2),
+    const SceneCue(2.72, 'flame', gain: 0.42, pan: 0.2),
     const SceneCue(3.4, 'pat', gain: 0.5),
   ];
 }
@@ -257,7 +257,7 @@ List<SceneCue> _cardCues() => [
       // Its middle is a tenth of a second in.
       math.max(0, 0.05 + 1.7 * _undo(_out, (k + 0.5) / 5) - 0.1),
       'fwip',
-      gain: 0.5 - k * 0.04,
+      gain: 0.36 - k * 0.03,
       pitch: 1.15 - k * 0.07,
       pan: k.isEven ? 0.35 : -0.35,
     ),
@@ -271,14 +271,14 @@ List<SceneCue> _roadCues() => [
     SceneCue(
       (k + 0.72) / 1.75,
       'pat',
-      gain: 0.5 * mix(0.3, 1, seg(k / 1.75, 0, 1.2)) * seg(k.toDouble(), 9, 5),
+      gain: 0.65 * mix(0.3, 1, seg(k / 1.75, 0, 1.2)) * seg(k.toDouble(), 9, 5),
       pitch: k.isEven ? 1 : 1.12,
       pan: k.isEven ? 0.15 : -0.15,
     ),
     SceneCue(
       (k + 0.72) / 1.75,
       'tok',
-      gain: 0.34 * mix(0.3, 1, seg(k / 1.75, 0, 1.2)) * seg(k.toDouble(), 9, 5),
+      gain: 0.5 * mix(0.3, 1, seg(k / 1.75, 0, 1.2)) * seg(k.toDouble(), 9, 5),
       pitch: _note(const [0, 2, 3, 2, 4, 3, 5, 5, 5][k]),
     ),
   ],

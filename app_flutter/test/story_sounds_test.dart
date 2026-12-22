@@ -228,10 +228,12 @@ void main() {
       await run(tester, 1200);
       await tester.tap(find.byKey(const Key('story-sound')));
       await run(tester, 300);
-      expect(log, ['scene', 'scene off']);
+      expect(soundOn, isFalse);
+      expect(log, ['scene', 'scene off', 'kira off']);
+      log.clear();
       await tester.tap(find.byKey(const Key('story-sound')));
       await run(tester, 100);
-      expect(log, ['scene', 'scene off', 'scene']);
+      expect(log, ['scene']);
       await tester.pumpWidget(const SizedBox());
     });
 
