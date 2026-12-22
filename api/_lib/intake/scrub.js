@@ -7,7 +7,7 @@
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const LINK = /\b(?:https?:\/\/|www\.)\S+/gi;
-const MONEY = /(?:\bRM|\bMYR|S\$|\bSGD|\bUSD|\$|\bRp|\bIDR|฿|\bTHB|₱|\bPHP)\s?\d[\d,.]*\s?(?:k|m|ribu|juta)?\b|\b\d[\d,.]*\s?(?:ringgit|sen|myr|rm)\b/gi;
+const MONEY = /(?:\bRM|\bMYR|S\$|\bSGD|\bUSD|\$|\bRp|\bIDR|฿|\bTHB|₱|\bPHP)\s?\d(?:[\d,.]*\d)?(?:\s?(?:k|m|ribu|juta)\b)?|\b\d(?:[\d,.]*\d)?\s?(?:ringgit|sen|myr|rm)\b/gi;
 // Any run of five or more digits, spaced or not: phone, account, card, NRIC,
 // postcode, order number. Version and build numbers are sent in fields of
 // their own, so nothing useful is lost.

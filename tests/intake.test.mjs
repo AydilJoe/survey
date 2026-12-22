@@ -41,6 +41,7 @@ const dirty = "Ali owes RM1,200.50, 45 ringgit and 3,400. Call 012-345 6789 or a
 const clean = scrubText(dirty, 2000);
 check("amounts, phones, emails, ICs, accounts and links are taken out",
   !/1,200|50|45|3,400|012|6789|example|900101|5678|9012/.test(clean), clean);
+check("the words around an amount stay whole", scrubText("Paid RM 88.50, then RM5k more") === "Paid [amount], then [amount] more", scrubText("Paid RM 88.50, then RM5k more"));
 check("ordinary words and small numbers stay", scrubText("Crashes on page 3 since 2.0.1, iPhone 16") === "Crashes on page 3 since 2.0.1, iPhone 16", scrubText("Crashes on page 3 since 2.0.1, iPhone 16"));
 check("hidden direction marks are removed", scrubText("a\u202eb\u200bc") === "a b c");
 
