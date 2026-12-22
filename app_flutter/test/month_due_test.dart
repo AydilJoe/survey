@@ -94,12 +94,12 @@ void main() {
       b.addOwed(from: 'Mei', amount: 60, dueDate: '2027-01-05');
       expect(MonthDue.of(st, now), isNull);
       b.addOwed(from: 'Raj', amount: 25, dueDate: '2026-12-20');
-      final late = b.addOwed(from: 'Siti', amount: 10, dueDate: '2026-11-30');
+      final past = b.addOwed(from: 'Siti', amount: 10, dueDate: '2026-11-30');
       final m = MonthDue.of(st, now)!;
       expect(m.count, 2);
       expect(m.leftSen, 3500);
       expect(m.friendsSen, 13500);
-      b.settleIncoming('${late['id']}');
+      b.settleIncoming('${past['id']}');
       final after = MonthDue.of(st, now)!;
       expect(after.done, 1);
       expect(after.leftSen, 2500);

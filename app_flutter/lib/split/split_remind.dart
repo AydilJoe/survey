@@ -24,18 +24,18 @@ String? remindHead(SplitBook b, Json rec, Json person, RemindTone tone) {
   final title = '${rec['title'] ?? ''}';
   // A loan with no title of its own is "the RM 200 I lent you".
   final plain = title.isEmpty || SplitBook.forPhrase(rec) != title;
-  final late =
+  final overdue =
       isIsoDay(rec['dueDate']) && (b.daysUntil(rec['dueDate']) ?? 0) < 0;
   if (tone == RemindTone.other) {
     return appLang == 'ms'
-        ? _english(name, a, plain ? null : title, late)
-        : _malay(name, a, plain ? null : title, late);
+        ? _english(name, a, plain ? null : title, overdue)
+        : _malay(name, a, plain ? null : title, overdue);
   }
   final about = plain
       ? tr('the {a} I lent you', {'a': a})
       : tr('the {a} for {what}', {'a': a, 'what': title});
   final vars = {'name': name, 'about': about};
-  return late
+  return overdue
       ? tr(
           "Hi {name}, hope you're doing well. Just a small reminder about {about}. Whenever you can this week is great. Thank you!",
           vars,
@@ -49,19 +49,19 @@ String? remindHead(SplitBook b, Json rec, Json person, RemindTone tone) {
 /* These two stay in their own language whatever the app's is: they are
    written to the friend, not to the person using the app. */
 
-String _malay(String name, String a, String? what, bool late) {
+String _malay(String name, String a, String? what, bool overdue) {
   final about = what == null
       ? '$a yang saya pinjamkan tu'
       : '$a untuk $what tu';
   return 'Hi $name, nak ingatkan sikit pasal $about. '
-      '${late ? 'Kalau boleh minggu ni ya.' : 'Bila senang nanti boleh bayar ya.'} '
+      '${overdue ? 'Kalau boleh minggu ni ya.' : 'Bila senang nanti boleh bayar ya.'} '
       'Terima kasih!';
 }
 
-String _english(String name, String a, String? what, bool late) {
+String _english(String name, String a, String? what, bool overdue) {
   final about = what == null ? 'the $a I lent you' : 'the $a for $what';
   return "Hi $name, hope you're doing well. Just a small reminder about "
       '$about. '
-      '${late ? 'Whenever you can this week is great.' : 'No rush, whenever is easy for you.'} '
+      '${overdue ? 'Whenever you can this week is great.' : 'No rush, whenever is easy for you.'} '
       'Thank you!';
 }

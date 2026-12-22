@@ -448,12 +448,12 @@ class _SplitSectionState extends State<SplitSection> {
   ) {
     if (!b.overdueEnabled) return null;
     int days(({Json rec, Json person}) x) => b.daysUntil(x.rec['dueDate']) ?? 0;
-    final late = [
+    final overdue = [
       for (final x in open)
         if (days(x) < 0) x,
     ]..sort((x, y) => days(x).compareTo(days(y)));
-    if (late.isEmpty) return null;
-    final first = late.first;
+    if (overdue.isEmpty) return null;
+    final first = overdue.first;
     return LedgerCard(
       key: const Key('split-late-card'),
       child: Column(
@@ -477,9 +477,9 @@ class _SplitSectionState extends State<SplitSection> {
           Text(
             [
               '${first.rec['title']}',
-              if (late.length > 1)
+              if (overdue.length > 1)
                 trn(
-                  late.length - 1,
+                  overdue.length - 1,
                   '{n} more is late',
                   '{n} more are late',
                 ),
