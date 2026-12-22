@@ -21,6 +21,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import 'bill_paid_sheet.dart';
 import 'flow_edit_sheet.dart';
 import 'pools_card.dart';
 import '../widgets/tab_bits.dart';
@@ -122,6 +123,27 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
           id: id,
         );
         if (saved && mounted) widget.onChanged();
+      case 'paid' || 'unpaid':
+        final done = action == 'paid'
+            ? await showBillPaidSheet(
+                context,
+                state: widget.state,
+                now: widget.now,
+                id: id,
+              )
+            : markBillUnpaid(_st, id);
+        if (done == null || !mounted) return;
+        widget.onChanged();
+        widget.say(
+          done.toast,
+          action: SnackBarAction(
+            label: tr('Undo'),
+            onPressed: () {
+              done.undo(_st);
+              widget.onChanged();
+            },
+          ),
+        );
       case 'split':
         final bill = widget.state.expenses.firstWhere(
           (e) => e['id'] == id,
@@ -764,6 +786,16 @@ class _FlowRowTile extends StatelessWidget {
                 value: 'edit',
                 child: Text(tr('Edit')),
               ),
+              if (!income)
+                PopupMenuItem(
+                  key: const Key('row-paid'),
+                  value: row.paidOn == null ? 'paid' : 'unpaid',
+                  child: Text(
+                    row.paidOn == null
+                        ? tr('Mark paid')
+                        : tr('Mark as not paid'),
+                  ),
+                ),
               if (!income)
                 PopupMenuItem(
                   key: Key('row-split'),

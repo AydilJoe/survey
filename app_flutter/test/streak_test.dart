@@ -57,10 +57,12 @@ void main() {
 
   test('evening reminders match streak.js', () {
     for (final c in g['evenings'] as List) {
-      final out = streakNativeReminders(
-        v(c['vault']),
-        DateTime.parse(c['now']),
-      );
+      final now = DateTime.parse(c['now']);
+      final all = streakNativeReminders(v(c['vault']), now);
+      // Tonight and tomorrow are the web's; the later nights are ours.
+      final web = DateTime(now.year, now.month, now.day + 2);
+      final out = all.where((o) => o.at.isBefore(web));
+      expect(all.length - out.length, out.isEmpty ? 0 : 3);
       expect(
         [
           for (final o in out)
@@ -70,6 +72,38 @@ void main() {
         reason: '${c['vault']} ${c['now']}',
       );
     }
+  });
+
+  test('evenings 1, 2, 4, 7 and 14, then quiet', () {
+    final st = <String, Object?>{
+      'dailyExpenses': [
+        {'id': 'e', 'date': '2026-12-13', 'kind': 'expense', 'amount': 5},
+      ],
+    };
+    streakSet(st, enabled: true, reminder: true);
+    final out = streakNativeReminders(st, DateTime(2026, 12, 14, 9));
+    expect(
+      [for (final o in out) _at(o.at)],
+      [
+        '2026-12-14 20:30',
+        '2026-12-15 20:30',
+        '2026-12-17 20:30',
+        '2026-12-20 20:30',
+        '2026-12-27 20:30',
+      ],
+    );
+    // By the later nights the streak is over: the gentle lines, each new.
+    expect(out[2].title, contains('Have you given up'));
+    expect({for (final o in out.skip(2)) o.title}.length, 3);
+    for (final o in out) {
+      expect('${o.title}${o.body}', isNot(contains('RM')));
+    }
+    // Checked in tonight: the other four stay.
+    streakNoSpendToday(st, '2026-12-14');
+    expect(
+      streakNativeReminders(st, DateTime(2026, 12, 14, 9)).first.at.day,
+      15,
+    );
   });
 
   test('no-spend check-in and settings', () {

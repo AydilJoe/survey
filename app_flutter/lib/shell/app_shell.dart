@@ -60,6 +60,7 @@ import '../data/goals.dart'
     show goalsReachedMap, goalsReachedSince, goalsReachedToast;
 import '../data/entries.dart' show deleteEntry;
 import '../data/money_out.dart';
+import '../data/ledger.dart' show debtStillDue;
 import '../data/monthly.dart' show FlowKind;
 import '../data/search.dart';
 import '../data/state.dart';
@@ -70,9 +71,16 @@ import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
 import '../entries/entry_edit_sheet.dart';
-import '../data/reminders.dart' show ensureFirstRun, reminderAskDue;
+import '../data/reminders.dart'
+    show
+        ReminderOpen,
+        billToPay,
+        ensureFirstRun,
+        reminderAskDue,
+        reminderTarget;
 import '../home/home_screen.dart';
 import '../home/reminder_ask_card.dart';
+import '../monthly/bill_paid_sheet.dart';
 import '../monthly/flow_edit_sheet.dart';
 import '../monthly/monthly_screen.dart';
 import '../monthly/pool_sheet.dart';
@@ -87,7 +95,9 @@ import '../tax/ea_sheet.dart' show openEaSheet;
 import '../tax/tax_ai.dart' show taxAiAnyOn;
 import '../tax/tax_checks.dart';
 import '../tax/tax_sheets.dart' show showTaxReviewSheet;
+import '../reminders/reminder_taps.dart';
 import '../reports/reports_page.dart';
+import '../story/story_home_card.dart';
 import '../settings/settings_page.dart';
 import '../data/vault.dart' show VaultController, ThemeChoice;
 import '../data/reports.dart' show ReportsFilter;
@@ -250,6 +260,7 @@ class _AppShellState extends State<AppShell> {
     // Split links wait for the open vault, then come here.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) SplitLinks.instance.attach(_onLink);
+      if (mounted) ReminderTaps.instance.attach(_onReminder);
       if (mounted) _captureStart();
       if (mounted) _welcome2Maybe();
       if (mounted) _sharedStart();
@@ -257,7 +268,11 @@ class _AppShellState extends State<AppShell> {
       if (mounted) refreshAiStatus();
     });
     _aiLife = AppLifecycleListener(onResume: refreshAiStatus);
-    _relayLife = AppLifecycleListener(onHide: _relaySync);
+    _relayLife = AppLifecycleListener(
+      onHide: _relaySync,
+      // Opening the app counts as a visit: the evening check-ins move on.
+      onResume: () => widget.vault?.reminders?.request(widget.state),
+    );
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -317,6 +332,7 @@ class _AppShellState extends State<AppShell> {
     _nudgeTimer?.cancel();
     _life?.dispose();
     SplitLinks.instance.detach(_onLink);
+    ReminderTaps.instance.detach(_onReminder);
     sharedInSource.onShared = null;
     _relayLife?.dispose();
     _aiLife?.dispose();
@@ -349,6 +365,86 @@ class _AppShellState extends State<AppShell> {
       say: _say,
       onChanged: _changed,
     );
+  }
+
+  /// A tapped reminder (Reminder.open), waiting for setup like a link.
+  String? _reminderWaiting;
+
+  void _onReminder(String open) {
+    _reminderWaiting = open;
+    _flushReminder();
+  }
+
+  void _flushReminder() {
+    final target = reminderTarget(_reminderWaiting);
+    if (!mounted || setupShouldResume(widget.state.raw)) return;
+    _reminderWaiting = null;
+    if (target == null) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _tab = AppTab.home);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _payDue(target.$1, target.$2);
+    });
+  }
+
+  /// The payment behind a reminder or an Upcoming row, its amount filled in.
+  /// One that is already paid or gone shows its list instead, so a late tap
+  /// never books it twice.
+  Future<void> _payDue(ReminderOpen kind, String id) async {
+    if (kind == ReminderOpen.debt) {
+      final d = widget.state.debts.where((x) => '${x['id']}' == id).firstOrNull;
+      if (d == null || !debtStillDue(widget.state.raw, d, monthIso(_now))) {
+        setState(() => _tab = AppTab.debts);
+        return;
+      }
+      final out = await showPayDebtSheet(
+        context,
+        state: widget.state,
+        now: _now,
+        id: id,
+      );
+      if (mounted && out != null) _onMoneyOut(out);
+      return;
+    }
+    final bill = billToPay(widget.state, id, _now);
+    if (bill == null || '${bill['paidDate'] ?? ''}'.isNotEmpty) {
+      setState(() {
+        _month = monthIso(_now);
+        _tab = AppTab.monthly;
+      });
+      return;
+    }
+    final done = await showBillPaidSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      id: '${bill['id']}',
+    );
+    if (!mounted || done == null) return;
+    _savedByHand();
+    _changed();
+    _say(
+      done.toast,
+      hop: KiraHop.proud,
+      action: SnackBarAction(
+        label: tr('Undo'),
+        onPressed: () {
+          done.undo(widget.state.raw);
+          _changed();
+        },
+      ),
+    );
+  }
+
+  void _openUpcoming(Upcoming u) {
+    switch (u.kind) {
+      case UpcomingKind.debt:
+        _payDue(ReminderOpen.debt, u.id);
+      case UpcomingKind.bill:
+        _payDue(ReminderOpen.bill, u.id);
+      case UpcomingKind.income || UpcomingKind.split:
+        break; // money coming in: nothing to pay
+    }
   }
 
   /// flushQuickAction: after setup, once per tap.
@@ -1616,6 +1712,7 @@ class _AppShellState extends State<AppShell> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _drainShared();
             if (mounted) _flushQuick();
+            if (mounted) _flushReminder();
           });
         },
       ),
@@ -1648,6 +1745,13 @@ class _AppShellState extends State<AppShell> {
                   streak: computeStreak(widget.state.raw, streakIso(now)),
                   onStreak: _openStreak,
                   onNoSpend: _noSpendToday,
+                  onUpcoming: _openUpcoming,
+                  story: StoryHomeCard(
+                    state: widget.state,
+                    now: now,
+                    onChanged: _changed,
+                    say: _say,
+                  ),
                   layout: homeLayoutCards(widget.state.raw),
                   cats: switch (topSpendingView(widget.state, now)) {
                     final v? => HomeDashCard(

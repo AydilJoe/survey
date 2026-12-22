@@ -17,7 +17,7 @@ import '../data/brands.dart';
 import '../data/debt_form.dart';
 import '../data/debts_view.dart';
 import '../data/js.dart';
-import '../data/money_out.dart' show MoneyOutType, kMaxAmount;
+import '../data/money_out.dart' show kMaxAmount;
 import '../data/state.dart';
 import '../data/tier.dart' show isPro;
 import '../home/home_screen.dart' show GridSpan, PageColumn;
@@ -128,17 +128,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
   /// Pay opens Money out on Pay debt with this debt and its minimum.
   Future<void> _pay(String id) async {
-    final d = (_st['debts'] as List).cast<Map>().firstWhere(
-      (x) => x['id'] == id,
-    );
-    final min = numOf(d['minPayment']);
-    final r = await showMoneyOutSheet(
+    final r = await showPayDebtSheet(
       context,
       state: widget.state,
       now: widget.now,
-      type: MoneyOutType.debt,
-      target: 'debt:$id',
-      amount: min > 0 ? jsToFixed2(min) : null,
+      id: id,
     );
     if (r != null && mounted) widget.onPaid(r);
   }
@@ -646,8 +640,6 @@ class _DebtsScreenState extends State<DebtsScreen> {
     );
   }
 }
-
-String jsToFixed2(double x) => x.toStringAsFixed(2);
 
 class _Empty extends StatelessWidget {
   const _Empty({required this.onAdd});

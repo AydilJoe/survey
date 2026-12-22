@@ -83,12 +83,21 @@ void main() {
               'delta': u.delta,
             },
         ];
+        // Better than the web app: a debt paid this month, or with nothing
+        // left on it, is not coming up.
+        bool shown(Map u) =>
+            u['kind'] != 'debt' ||
+            debtStillDue(
+              s.raw,
+              s.debts.firstWhere((d) => d['id'] == u['id']),
+              monthIso(now),
+            );
         expect(mine(days), [
-          for (final u in web['upcoming'] as List)
+          for (final u in (web['upcoming'] as List).cast<Map>().where(shown))
             {'kind': u['kind'], 'id': u['id'], 'delta': u['delta']},
         ]);
         expect(mine(31), [
-          for (final u in web['upcoming31'] as List)
+          for (final u in (web['upcoming31'] as List).cast<Map>().where(shown))
             {'kind': u['kind'], 'id': u['id'], 'delta': u['delta']},
         ]);
       });

@@ -24,6 +24,8 @@ import 'payoff.dart';
 import 'state.dart';
 import '../money.dart';
 export '../dates.dart' show dayOrdinal;
+import 'ledger.dart' show paidThisMonth;
+export 'ledger.dart' show paidThisMonth;
 import '../i18n.dart';
 
 String _money(double x) => formatRm(toSen(x));
@@ -104,19 +106,6 @@ double _installment(Json d) {
   final term = t.round();
   if (term < left || term < 1) return null;
   return (term - left, term);
-}
-
-/// What was paid towards [debtId] in [month] (paidThisMonth).
-double paidThisMonth(Json st, String debtId, String month) {
-  var sum = 0.0;
-  final list = st['dailyExpenses'];
-  if (list is! List) return 0;
-  for (final e in list) {
-    if (e is! Map || e['kind'] != 'debt' || e['debtId'] != debtId) continue;
-    final date = e['date'];
-    if (date is String && date.startsWith('$month-')) sum += numOf(e['amount']);
-  }
-  return sum;
 }
 
 class DueWords {

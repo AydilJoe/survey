@@ -305,5 +305,9 @@
   "Thanks. Usage counts are on.": "谢谢。使用统计已开启。",
   "Usage counts are off. Nothing is sent.": "使用统计已关闭，不会发送任何内容。",
   "Share usage counts": "分享使用统计",
-  "Which screens and steps you use. Never amounts or what you type.": "你使用了哪些页面和步骤。绝不包括金额或你输入的内容。"
+  "Which screens and steps you use. Never amounts or what you type.": "你使用了哪些页面和步骤。绝不包括金额或你输入的内容。",
+  "Kira's story is still in Reports.": "Kira 的故事仍在报告里。",
+  "Mark as not paid": "标记为未付",
+  "{name} marked as not paid": "{name} 已标记为未付",
+  "{name} marked as paid": "{name} 已标记为已付"
 }

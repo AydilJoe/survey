@@ -1,17 +1,25 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/glance.dart';
 import '../money.dart';
+import '../shell/bottom_bar.dart' show Pressable;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
 import '../i18n.dart';
 
 /// Upcoming (`#upcoming-card`): three at most, then "+{n} more coming up".
 class UpcomingCard extends StatelessWidget {
-  const UpcomingCard({super.key, required this.glance});
+  const UpcomingCard({super.key, required this.glance, this.onOpen});
 
   final HomeGlance glance;
+
+  /// A tap on a debt or a bill opens its payment. Money coming in has
+  /// nothing to pay, so its row stays still.
+  final ValueChanged<Upcoming>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +44,12 @@ class UpcomingCard extends StatelessWidget {
           ),
           for (final (i, item) in shown.indexed) ...[
             if (i > 0) const SizedBox(height: DuitfulSpace.s8),
-            _UpcomingTile(item: item),
+            _UpcomingTile(
+              item: item,
+              onTap: onOpen == null || item.incoming
+                  ? null
+                  : () => onOpen!(item),
+            ),
           ],
           if (glance.upcomingMore > 0)
             Padding(
@@ -53,14 +66,16 @@ class UpcomingCard extends StatelessWidget {
 }
 
 class _UpcomingTile extends StatelessWidget {
-  const _UpcomingTile({required this.item});
+  const _UpcomingTile({required this.item, this.onTap});
 
   final Upcoming item;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    return Container(
+    final tap = onTap;
+    final tile = Container(
       padding: c.classic
           ? const EdgeInsets.symmetric(
               horizontal: 12,
@@ -103,7 +118,27 @@ class _UpcomingTile extends StatelessWidget {
               color: item.incoming ? c.gain : c.text,
             ),
           ),
+          if (tap != null) ...[
+            const SizedBox(width: 6),
+            ExcludeSemantics(
+              child: Transform.rotate(
+                angle: -math.pi / 2,
+                child: GlyphIcon(Glyph.chevronDown, size: 16, color: c.muted),
+              ),
+            ),
+          ],
         ],
+      ),
+    );
+    if (tap == null) return tile;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Pressable(
+          key: Key('upcoming-${item.kind.name}-${item.id}'),
+          onTap: tap,
+          child: tile,
+        ),
       ),
     );
   }

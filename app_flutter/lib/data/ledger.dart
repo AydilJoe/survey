@@ -170,8 +170,31 @@ class Upcoming {
       kind == UpcomingKind.income || kind == UpcomingKind.split;
 }
 
+/// What was paid towards [debtId] in [month] (paidThisMonth).
+double paidThisMonth(Json st, String debtId, String month) {
+  var sum = 0.0;
+  final list = st['dailyExpenses'];
+  if (list is! List) return 0;
+  for (final e in list) {
+    if (e is! Map || e['kind'] != 'debt' || e['debtId'] != debtId) continue;
+    final date = e['date'];
+    if (date is String && date.startsWith('$month-')) sum += numOf(e['amount']);
+  }
+  return sum;
+}
+
+/// A debt with nothing left on it (a balance never filled in is still owed).
+bool debtCleared(Json d) => d['balance'] != null && numOf(d['balance']) <= 0;
+
+/// Whether [d] still asks for a payment in [month]: something is owed and
+/// nothing was logged towards it yet.
+bool debtStillDue(Json st, Json d, String month) =>
+    !debtCleared(d) && paidThisMonth(st, '${d['id']}', month) <= 0;
+
 /// upcomingReminders: debt due days, this month's unpaid bills and expected
-/// pay, from today to [daysAhead] days on, soonest first.
+/// pay, from today to [daysAhead] days on, soonest first. Better than the
+/// web app: a debt already paid this month, or with nothing left on it, is
+/// not coming up.
 List<Upcoming> upcomingReminders(
   DuitfulState s,
   DateTime now, {
@@ -202,7 +225,7 @@ List<Upcoming> upcomingReminders(
   }
 
   for (final d in s.debts) {
-    if (!_truthy(d['dueDay'])) continue;
+    if (!_truthy(d['dueDay']) || !debtStillDue(s.raw, d, month)) continue;
     pushIf(d['dueDay'], UpcomingKind.debt, d, d['minPayment']);
   }
   for (final ex in s.expenses) {

@@ -305,5 +305,9 @@
   "Thanks. Usage counts are on.": "Terima kasih. Kiraan penggunaan dihidupkan.",
   "Usage counts are off. Nothing is sent.": "Kiraan penggunaan dimatikan. Tiada apa dihantar.",
   "Share usage counts": "Kongsi kiraan penggunaan",
-  "Which screens and steps you use. Never amounts or what you type.": "Skrin dan langkah yang anda guna. Tidak sekali-kali jumlah wang atau apa yang anda taip."
+  "Which screens and steps you use. Never amounts or what you type.": "Skrin dan langkah yang anda guna. Tidak sekali-kali jumlah wang atau apa yang anda taip.",
+  "Kira's story is still in Reports.": "Cerita Kira masih ada dalam Laporan.",
+  "Mark as not paid": "Tanda belum dibayar",
+  "{name} marked as not paid": "{name} ditanda belum dibayar",
+  "{name} marked as paid": "{name} ditanda sudah dibayar"
 }

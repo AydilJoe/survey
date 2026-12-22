@@ -27,6 +27,7 @@ import 'data/vault.dart';
 import 'i18n.dart';
 import 'lock/vault_gate.dart';
 import 'reminders/reminder_sync.dart';
+import 'reminders/reminder_taps.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
 import 'usage/usage.dart' show Usage, usage;
@@ -62,7 +63,9 @@ Future<void> main() async {
   }
   if (defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS) {
-    vault.reminders = ReminderSync(LocalReminderScheduler());
+    final phone = LocalReminderScheduler(onTap: ReminderTaps.instance.add);
+    vault.reminders = ReminderSync(phone);
+    unawaited(phone.listen());
     final cloud = CloudBackup(
       vault: vault,
       transports: [

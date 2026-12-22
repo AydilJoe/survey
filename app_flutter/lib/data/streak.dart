@@ -516,33 +516,36 @@ int streakLapseIndex(Json src, String day) {
   );
 }
 
+/// The evenings that remind after the app was last open: nights 1, 2, 4, 7
+/// and 14, as days from that day. Then it goes quiet until the next open.
+const kStreakReminderEvenings = [0, 1, 3, 6, 13];
+
 /// streakNativeReminders: tonight at 8:30pm unless already checked in (and
-/// not within a minute), and tomorrow's.
+/// not within a minute), and tomorrow's, as the web; then the fourth,
+/// seventh and fourteenth night, worded for how long it has been by then.
+/// Every open of the app moves them all on.
 List<({String title, String body, DateTime at})> streakNativeReminders(
   Json src,
   DateTime now,
 ) {
   final info = computeStreak(src, streakIso(now));
   if (!info.enabled || !info.reminder) return const [];
-  DateTime evening(int d) => DateTime(now.year, now.month, now.day + d, 20, 30);
   final out = <({String title, String body, DateTime at})>[];
-  if (!info.checkedInToday) {
-    final tonight = evening(0);
-    if (tonight.isAfter(now.add(const Duration(minutes: 1)))) {
-      final m = streakReminderFor(
-        tonight,
-        info.current,
-        streakLapseIndex(src, streakIso(tonight)),
-      );
-      out.add((title: m.title, body: m.body, at: tonight));
+  for (final d in kStreakReminderEvenings) {
+    final at = DateTime(now.year, now.month, now.day + d, 20, 30);
+    if (d == 0 &&
+        (info.checkedInToday ||
+            !at.isAfter(now.add(const Duration(minutes: 1))))) {
+      continue;
     }
+    final day = streakIso(at);
+    final m = streakReminderFor(
+      at,
+      // By a later night the streak counts only what still holds then.
+      d < 2 ? info.current : computeStreak(src, day).current,
+      streakLapseIndex(src, day),
+    );
+    out.add((title: m.title, body: m.body, at: at));
   }
-  final tomorrow = evening(1);
-  final m = streakReminderFor(
-    tomorrow,
-    info.current,
-    streakLapseIndex(src, streakIso(tomorrow)),
-  );
-  out.add((title: m.title, body: m.body, at: tomorrow));
   return out;
 }
