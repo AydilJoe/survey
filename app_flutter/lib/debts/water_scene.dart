@@ -361,20 +361,27 @@ class _Geo {
 
   late final double kx = _mix(112, 165, sea.ashore) + _wide * 0.35;
 
-  /// Sitting on the sand: the paper's edge just in it. No legs.
-  late final double _sit = bed(kx) + 1;
+  late final double _stand = bed(kx) - 32 * k;
   late final double _float =
       w +
       9 +
       ((sea.level - 0.6) * 22).clamp(0.0, 6.0) +
-      (still
-          ? 0
-          : math.sin(clock * (kicking ? 2.6 : 1.6)) * (1 + sea.level * 2.6));
+      (still ? 0 : math.sin(clock * 1.6) * (1 + sea.level * 2.6));
+
+  bool get floating => _float < _stand;
 
   /// Kira's anchor: the paper's lower edge.
   late final double ky =
-      math.min(_sit, _float) -
+      math.min(_stand, _float) -
       splash * 14 * math.sin(clock * 9).abs();
+
+  /// How far a leg swings, in radians.
+  double get swing => still || !floating
+      ? 0
+      : math.sin(clock * (kicking ? 7.7 : 2.4)) *
+            (kicking ? 20 : 11) *
+            math.pi /
+            180;
 }
 
 Paint _fill(Color c) => Paint()..color = c;
@@ -400,7 +407,7 @@ void _inKira(Canvas canvas, _Geo g, void Function() draw) {
 
 const _ringBox = Rect.fromLTWH(-5, 48, 74, 18);
 
-/// Sky, sea and beach behind Kira, with the ring's far side.
+/// Sky, sea and beach behind Kira, with the legs and the ring's far side.
 class _Back extends CustomPainter {
   _Back(this.g, this.ink, this.unit);
   final _Geo g;
@@ -468,6 +475,20 @@ class _Back extends CustomPainter {
     _mist(canvas);
 
     _inKira(canvas, g, () {
+      for (final (x, side) in const [(23.0, -1.0), (41.0, 1.0)]) {
+        canvas
+          ..save()
+          ..translate(x, 62)
+          ..rotate(-side * g.swing)
+          ..drawPath(
+            Path()
+              ..moveTo(0, 0)
+              ..lineTo(0, 35)
+              ..lineTo(5 * side, 35),
+            _stroke(ink.body, 2.6),
+          )
+          ..restore();
+      }
       if (g.debts) {
         canvas.drawArc(
           _ringBox,
