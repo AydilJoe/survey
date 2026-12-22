@@ -112,3 +112,11 @@ jobs:
       - name: Hand-over
         timeout-minutes: 22
         run: bash check/ios_app.sh
+  hand:
+    if: ${{ contains(github.event.head_commit.message, '[hand]') }}
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash check/ios_hand.sh
+        timeout-minutes: 12
