@@ -25,6 +25,7 @@ import 'data/legacy.dart';
 import 'data/local_store.dart';
 import 'data/vault.dart';
 import 'i18n.dart';
+import 'intake/intake.dart';
 import 'lock/vault_gate.dart';
 import 'reminders/reminder_sync.dart';
 import 'theme/theme.dart';
@@ -92,18 +93,30 @@ Future<void> main() async {
       platform: ios ? 'ios' : 'android',
       version: '',
     );
-    unawaited(_usageVersion(counts));
+    // Crash reports: kept here, sent only when the person says so
+    // (intake/intake.dart).
+    final reports = intake = Intake(
+      store: store,
+      platform: ios ? 'ios' : 'android',
+      os: ios ? iosVersion(Platform.operatingSystemVersion) : '',
+    );
+    watchCrashes(reports);
+    unawaited(_appVersion(counts, reports));
     unawaited(counts.start());
+    unawaited(reports.start());
   }
   SplitLinks.instance.start();
   unawaited(vault.boot().then((_) => moveReceipts(mover)));
   runApp(DuitfulApp(vault: vault));
 }
 
-/// The app version for the usage counts, once the platform answers.
-Future<void> _usageVersion(Usage counts) async {
+/// The app version for the usage counts and crash reports, once the platform
+/// answers.
+Future<void> _appVersion(Usage counts, Intake reports) async {
   try {
-    counts.version = (await PackageInfo.fromPlatform()).version;
+    final version = (await PackageInfo.fromPlatform()).version;
+    counts.version = version;
+    reports.version = version;
   } catch (_) {
     // Sent as "unknown".
   }

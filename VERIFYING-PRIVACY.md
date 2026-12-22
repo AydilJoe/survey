@@ -155,6 +155,12 @@ field that could carry an amount, a name or anything you typed. The server
 drops anything not on that list (`api/_lib/admin/usage-ingest.js`). Details in
 [section 4.10 of the privacy policy](https://duitful.app/privacy/#usage-counts).
 
+Crash reports and Send feedback go only when you press send. Read what a crash
+report may hold in `app_flutter/lib/intake/crash_shape.dart` (the error's own
+message is never sent), what is taken out of feedback in
+`app_flutter/lib/intake/scrub.dart`, and the tests that try to smuggle names
+and amounts through in `app_flutter/test/intake_test.dart`.
+
 Opt out for a browser entirely by visiting any Duitful page once with
 `?noanalytics=1` on the end of the URL.
 

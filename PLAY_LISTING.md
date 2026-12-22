@@ -200,6 +200,12 @@ Apa baru dalam 1.46
 - **What:** only after the person taps *Keep on* on the Home notice (or turns on Settings → Share usage counts), the app sends event names from a fixed list (`api/_lib/usage/events.js`) with the day, platform, app version and a random install ID made on the phone (not the purchase id) to `/api/admin/ops/?op=usage-ingest`. No amounts, names or typed text; no IP stored; expires after 120 days.
 - **Declare:** **App activity → App interactions** and **Device or other IDs**, each *collected*, *not shared*, purpose **Analytics**, *processed ephemerally: No*, *optional* (the user can turn it off), *encrypted in transit*.
 
+## Play Data safety: crash reports and Send feedback (2.x, before it ships)
+
+- **What:** only when the person presses send, or has turned on Settings → Always send crash reports. A crash report is the error's type, one reason from a fixed list, stack lines (code names), the screen, the app version and a random ID made for this (not the usage-count ID, not the purchase id); never the error's own message. Feedback is what the person writes, after amounts, numbers, contacts, names and entry text are taken out on the phone. Both go to `/api/admin/ops/?op=intake-ingest`; no IP stored; expires after 120 days.
+- **Declare:** **App info and performance → Crash logs**, purposes **App functionality** and **Analytics**; **App activity → Other user-generated content**, purpose **App functionality**; add **App functionality** to **Device or other IDs**. Each *collected*, *not shared*, *processed ephemerally: No*, *optional*, *encrypted in transit*.
+- Crash data Google collects itself for Android vitals is not declared by the developer.
+
 ## What this does NOT fix
 
 The look. A person who reads the words will trust it more; a person who only
