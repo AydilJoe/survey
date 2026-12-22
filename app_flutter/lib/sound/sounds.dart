@@ -19,6 +19,16 @@ import 'tones.dart';
 /// Kept in step by the vault; on by default.
 bool soundOn = true;
 
+/// Turns sounds on or off from outside Settings (the story's mute button).
+/// The vault points this at its own setting, so there is only the one.
+Future<void> Function(bool on) setSoundOn = setSoundOnHere;
+
+/// Without a vault: this session only.
+Future<void> setSoundOnHere(bool on) async {
+  soundOn = on;
+  if (!on) await Sounds.stopSurface();
+}
+
 abstract final class Sounds {
   static const _channel = MethodChannel('duitful/kit');
   static final _rnd = math.Random();

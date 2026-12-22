@@ -6,10 +6,13 @@
 // Tap the right side for the next slide, the left for the one before, hold
 // to pause; ✕ closes. Share sends the slide on screen, settled, as a
 // story-sized picture with a small duitful.app tag. Never an amount: only
-// days and whole percentages.
+// days and whole percentages. Kira's sound opens the story, its hit on the
+// first slide's big moment, and comes back when every debt is gone; the
+// speaker by the ✕ is the Settings switch for sounds.
 //
 // Reduced motion: no scene motion, no count-up, no turn, no auto-advance;
 // each slide shows its end state at once.
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -24,6 +27,7 @@ import 'package:share_plus/share_plus.dart';
 import '../haptics.dart';
 import '../i18n.dart';
 import '../kira/kira.dart';
+import '../sound/sounds.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
@@ -315,6 +319,9 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   int _i = 0;
   bool _sharing = false, _held = false;
 
+  /// Kira's sound never outlives the app going to the back.
+  late final AppLifecycleListener _life;
+
   bool get _still => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   static final _slideSeconds = kStorySlideTime.inMilliseconds / 1000;
@@ -325,6 +332,8 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     _turn.addStatusListener((s) {
       if (s == AnimationStatus.completed) _landed();
     });
+    _life = AppLifecycleListener(onHide: _quiet);
+    unawaited(Sounds.warmSurface());
   }
 
   @override
@@ -342,6 +351,8 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _quiet();
+    _life.dispose();
     _ticker.dispose();
     _turn.dispose();
     _time.dispose();
@@ -359,6 +370,8 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     for (final b in sceneBeats(kind)) {
       if (was < b && is_ >= b) Haptics.selection();
     }
+    final sound = _soundAt(_i);
+    if (sound != null && was <= sound && is_ > sound) _sing();
     final big = sceneLanding(kind);
     if (was < big && is_ >= big) _landing(kind);
     // The last slide stays, its scene still going.
@@ -369,6 +382,41 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   /// block bursts ([sceneLanding]). Never under reduced motion, on hold or
   /// while sharing. Anything that marks the moment goes here.
   void _landing(StorySlideKind kind) => Haptics.light();
+
+  /// When Kira's sound starts on slide [i], in its seconds, so that the hit
+  /// falls on the landing: the slide that opens the story, and debt-free.
+  double? _soundAt(int i) {
+    final kind = _slides[i].kind;
+    if (i > 0 && kind != StorySlideKind.debtFree) return null;
+    return sceneLanding(kind) - Sounds.surfaceHit.inMicroseconds / 1e6;
+  }
+
+  /// Whether Kira's sound may still be ringing.
+  bool _singing = false;
+
+  void _sing() {
+    if (!soundOn) return;
+    _singing = true;
+    unawaited(Sounds.surface());
+  }
+
+  /// Held, moved on, shared, muted or closed: the sound goes with it.
+  void _quiet() {
+    if (!_singing) return;
+    _singing = false;
+    unawaited(Sounds.stopSurface());
+  }
+
+  /// The speaker: the same switch as Settings. Turning it on plays the
+  /// sound, so the person hears what they turned on.
+  Future<void> _toggleSound() async {
+    final on = !soundOn;
+    if (!on) _quiet();
+    await setSoundOn(on);
+    if (!mounted) return;
+    setState(() {});
+    if (on && !_still) _sing();
+  }
 
   /// The turn is over: the old slide goes.
   void _landed() {
@@ -382,6 +430,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     i = i.clamp(0, _slides.length - 1);
     // Nowhere further on: the last slide stays as it is.
     if (i == _i && i > 0) return;
+    _quiet();
     if (_still) {
       setState(() => _i = i);
       return;
@@ -407,6 +456,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
 
   Future<void> _share() async {
     if (_sharing) return;
+    _quiet();
     setState(() => _sharing = true);
     // The picture is always the settled slide, square on, whenever Share is
     // tapped.
@@ -464,7 +514,10 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
           final w = MediaQuery.sizeOf(context).width;
           d.localPosition.dx < w / 3 ? _go(_i - 1) : _next();
         },
-        onLongPressStart: (_) => _held = true,
+        onLongPressStart: (_) {
+          _held = true;
+          _quiet();
+        },
         onLongPressEnd: (_) => _held = false,
         onLongPressCancel: () => _held = false,
         child: Stack(
@@ -522,6 +575,21 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
                                     ),
                             ),
                           ),
+                        Semantics(
+                          button: true,
+                          label: soundOn
+                              ? tr('Turn sounds off')
+                              : tr('Turn sounds on'),
+                          child: IconButton(
+                            key: const Key('story-sound'),
+                            onPressed: _toggleSound,
+                            icon: GlyphIcon(
+                              soundOn ? Glyph.sound : Glyph.soundOff,
+                              size: 22,
+                              color: ink,
+                            ),
+                          ),
+                        ),
                         Semantics(
                           button: true,
                           label: tr('Close'),
