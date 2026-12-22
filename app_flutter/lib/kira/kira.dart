@@ -227,6 +227,8 @@ String kiraSvgString(
   bool wave = false,
   bool ai = false,
   KiraSeason? season,
+  bool trim = false,
+  bool shut = false,
 }) {
   var m = kKiraMoodNames.contains(mood) ? mood : 'happy';
   if (m == 'counting' && !ai) m = 'happy';
@@ -247,8 +249,20 @@ String kiraSvgString(
       : m == 'party' && head && inner.isNotEmpty
       ? 'party+nohat'
       : m;
-  final (vb, body0) = kKiraMoods[key]!;
+  final (vb0, body0) = kKiraMoods[key]!;
+  // KiraFace: one frame for every mood, and only what sits on the paper.
+  final vb = trim ? '0 -14 64 96' : vb0;
   var body = body0;
+  if (trim) {
+    body = body.replaceAll(KiraFace._loose, '').replaceAll(KiraFace._arm, '');
+  }
+  if (shut) {
+    body = body.replaceAll(
+      '<circle cx="24" cy="38" r="2.8"/><circle cx="40" cy="38" r="2.8"/>',
+      '<rect x="20.8" y="37.6" width="6.4" height="1.6" rx=".8"/>'
+          '<rect x="36.8" y="37.6" width="6.4" height="1.6" rx=".8"/>',
+    );
+  }
   if (inner.isNotEmpty || under.isNotEmpty || front.isNotEmpty) {
     body = under + body.replaceFirst(kKiraBody, kKiraBody + inner) + front;
   }
@@ -269,6 +283,35 @@ String kiraSvgString(
     return 'style="${style.entries.map((e) => '${e.key}:${e.value}').join(';')}"';
   });
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="$vb">$body</svg>';
+}
+
+/// Kira's drawing alone, still, for a scene that moves Kira itself (Kira's
+/// story): no arms and no loose confetti, dressed for the season like
+/// everywhere else. [shut] closes the eyes for a blink. Fills its box from
+/// the top of the tallest mood down, so every mood stands on the same line.
+class KiraFace extends StatelessWidget {
+  const KiraFace({super.key, required this.mood, this.shut = false});
+
+  final String mood;
+  final bool shut;
+
+  static final _arm = RegExp(r'<path[^>]*d="M(?:57 3|7 3)\d[^"]*"[^>]*/>');
+  static final _loose = RegExp(
+    r'<g class="kira-confetti">.*?</g>|<path class="kira-spark[^>]*/>',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final svg = kiraSvgString(
+      mood,
+      c: DuitfulColors.of(context),
+      dark: Theme.of(context).brightness == Brightness.dark,
+      season: KiraScope.seasonOf(context),
+      trim: true,
+      shut: shut,
+    );
+    return SvgPicture.string(svg);
+  }
 }
 
 /// Festive Kira on this device (Settings → Appearance; the web's

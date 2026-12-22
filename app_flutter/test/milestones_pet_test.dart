@@ -213,7 +213,7 @@ void main() {
       await tester.tap(find.byKey(const Key('debt-pet-share')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pump(const Duration(milliseconds: 4000));
       expect(find.byKey(const Key('story-page')), findsOneWidget);
       expect(
         (tester.widget(find.byKey(const Key('story-figure'))) as Text).data,
