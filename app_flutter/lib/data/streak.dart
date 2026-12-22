@@ -522,8 +522,9 @@ const kStreakReminderEvenings = [0, 1, 3, 6, 13];
 
 /// streakNativeReminders: tonight at 8:30pm unless already checked in (and
 /// not within a minute), and tomorrow's, as the web; then the fourth,
-/// seventh and fourteenth night, worded for how long it has been by then.
-/// Every open of the app moves them all on.
+/// seventh and fourteenth night, worded for the streak as it stands by then.
+/// The gentle lines go one by one over the nights sent, so the skipped nights
+/// skip none of them. Every open of the app moves them all on.
 List<({String title, String body, DateTime at})> streakNativeReminders(
   Json src,
   DateTime now,
@@ -531,6 +532,7 @@ List<({String title, String body, DateTime at})> streakNativeReminders(
   final info = computeStreak(src, streakIso(now));
   if (!info.enabled || !info.reminder) return const [];
   final out = <({String title, String body, DateTime at})>[];
+  var gentle = -1; // the last gentle line used, -1 before the first
   for (final d in kStreakReminderEvenings) {
     final at = DateTime(now.year, now.month, now.day + d, 20, 30);
     if (d == 0 &&
@@ -539,11 +541,16 @@ List<({String title, String body, DateTime at})> streakNativeReminders(
       continue;
     }
     final day = streakIso(at);
+    var lapse = streakLapseIndex(src, day);
+    if (lapse >= 0) {
+      if (d >= 2) lapse = gentle + 1;
+      gentle = lapse;
+    }
     final m = streakReminderFor(
       at,
       // By a later night the streak counts only what still holds then.
       d < 2 ? info.current : computeStreak(src, day).current,
-      streakLapseIndex(src, day),
+      lapse,
     );
     out.add((title: m.title, body: m.body, at: at));
   }

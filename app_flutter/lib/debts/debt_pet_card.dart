@@ -67,7 +67,7 @@ class _DebtPetCardState extends State<DebtPetCard> {
 
   void _cheer() {
     // Out of sight, the tab's ticker is off (app_shell.dart).
-    if (!TickerMode.of(context) || !_waiting) return;
+    if (!TickerMode.valuesOf(context).enabled || !_waiting) return;
     _waiting = false;
     _cheers++;
     Haptics.medium();

@@ -2,7 +2,6 @@
 /// silenced by `duitful.hapticsOff`).
 library;
 
-import 'package:flutter/foundation.dart' show ValueChanged;
 import 'package:flutter/services.dart';
 
 /// Kept in step by the vault; on by default.

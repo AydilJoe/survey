@@ -92,12 +92,16 @@ void main() {
         '2026-12-27 20:30',
       ],
     );
-    // By the later nights the streak is over: the gentle lines, each new.
+    // By the later nights the streak is over: the gentle lines from the
+    // first, one each, though the nights between them are skipped.
     expect(out[2].title, contains('Have you given up'));
     expect({for (final o in out.skip(2)) o.title}.length, 3);
     for (final o in out) {
       expect('${o.title}${o.body}', isNot(contains('RM')));
     }
+    // Opened again a week into the lapse: no line comes twice.
+    final late = streakNativeReminders(st, DateTime(2026, 12, 20, 9));
+    expect({for (final o in late) o.title}.length, 5);
     // Checked in tonight: the other four stay.
     streakNoSpendToday(st, '2026-12-14');
     expect(
