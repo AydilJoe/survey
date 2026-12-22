@@ -15,5 +15,10 @@
 	<array>
 		<string>CloudKit</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.aydiljoe.duitful</string>
+		<string>$(AppIdentifierPrefix)com.aydiljoe.duitful.kira-boat</string>
+	</array>
 </dict>
 </plist>

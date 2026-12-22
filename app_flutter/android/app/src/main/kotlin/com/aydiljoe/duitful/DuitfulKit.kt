@@ -148,6 +148,19 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     syncWidget(call.arguments as? Map<*, *>)
                     result.success(true)
                 }
+                // Kira's boat, the other widget (KiraBoatWidget.kt).
+                "boatHome" -> result.success(KiraBoat.home(activity))
+                "boatShow" -> {
+                    KiraBoat.show(
+                        activity,
+                        call.argument<Map<*, *>>("picture") ?: emptyMap<Any, Any>(),
+                        call.argument<Map<*, *>>("layers") ?: emptyMap<Any, Any>())
+                    result.success(true)
+                }
+                "boatClear" -> {
+                    KiraBoat.clear(activity)
+                    result.success(true)
+                }
                 else -> result.notImplemented()
             }
         }
