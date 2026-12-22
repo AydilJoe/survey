@@ -432,6 +432,7 @@ class VaultController extends ChangeNotifier {
     slideHintShown = await store.get(kHoldSlideHintKey) == '1';
     voiceNudgeShown = await store.get(kVoiceNudgeKey) == '1';
     soundOn = sounds;
+    setSoundOn = setSounds;
     festiveKira = await store.get(kFestiveKiraKey) != 'off';
     kiraWater = await store.get(kKiraWaterKey) != 'off';
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));

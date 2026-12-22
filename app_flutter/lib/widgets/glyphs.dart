@@ -30,6 +30,8 @@ enum Glyph {
   lock,
   mic,
   send,
+  sound,
+  soundOff,
 }
 
 class GlyphIcon extends StatelessWidget {
@@ -247,6 +249,33 @@ class _GlyphPainter extends CustomPainter {
         );
         canvas.drawLine(const Offset(12, 17), const Offset(12, 22), line);
         canvas.drawLine(const Offset(8, 22), const Offset(16, 22), line);
+      case Glyph.sound || Glyph.soundOff:
+        // A speaker, with two waves or a cross.
+        canvas.drawPath(
+          Path()
+            ..moveTo(3, 9.5)
+            ..lineTo(3, 14.5)
+            ..lineTo(7, 14.5)
+            ..lineTo(12, 19)
+            ..lineTo(12, 5)
+            ..lineTo(7, 9.5)
+            ..close(),
+          line,
+        );
+        if (glyph == Glyph.sound) {
+          for (final r in const [4.2, 8.0]) {
+            canvas.drawArc(
+              Rect.fromCircle(center: const Offset(12, 12), radius: r),
+              -0.85,
+              1.7,
+              false,
+              line,
+            );
+          }
+        } else {
+          canvas.drawLine(const Offset(16, 9.5), const Offset(21, 14.5), line);
+          canvas.drawLine(const Offset(21, 9.5), const Offset(16, 14.5), line);
+        }
       case Glyph.send:
         // An arrow up: M12 19V5 M5 12l7-7 7 7
         canvas.drawLine(const Offset(12, 19), const Offset(12, 5), line);

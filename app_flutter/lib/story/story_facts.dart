@@ -71,6 +71,7 @@ class StoryFacts {
     required this.keptPct,
     required this.weekendPct,
     required this.persona,
+    this.dayMarks,
   });
 
   /// A year's story (else a month's).
@@ -95,6 +96,9 @@ class StoryFacts {
   final int? keptPct;
   final int? weekendPct;
   final StoryPersona persona;
+
+  /// Each day from [start] to [end]: checked in or not.
+  final List<bool>? dayMarks;
 
   /// "November 2026" or "2026", for titles.
   String get label => year
@@ -147,6 +151,15 @@ int _days(String a, String b) =>
         )
         .inDays +
     1;
+
+String _dayAfter(String iso, int n) {
+  final d = DateTime.utc(
+    int.parse(iso.substring(0, 4)),
+    int.parse(iso.substring(5, 7)),
+    int.parse(iso.substring(8, 10)) + n,
+  );
+  return '${d.year}-${_pad(d.month)}-${_pad(d.day)}';
+}
 
 int _pct(double part, double whole) =>
     whole <= 0 ? 0 : (part / whole * 100).round().clamp(0, 100);
@@ -348,5 +361,9 @@ StoryFacts _story(
     keptPct: keptPct,
     weekendPct: weekendPct,
     persona: persona,
+    dayMarks: [
+      for (var i = 0; i < daysInRange; i++)
+        logged.contains(_dayAfter(start, i)),
+    ],
   );
 }
