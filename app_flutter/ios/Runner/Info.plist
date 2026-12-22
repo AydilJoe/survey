@@ -148,6 +148,8 @@
 	<string>Duitful listens only while you hold the mic, to fill in a spend. Speech is turned into text on this iPhone.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan receipts and split-bill QR codes — images never leave your device</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the video of Kira's story you share, when you pick Save Video</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick a receipt photo to scan — images never leave your device</string>
 	<key>GIDClientID</key>

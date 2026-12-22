@@ -1,7 +1,8 @@
 // Kira's story (lib/story): the facts are percentages and days only, the
 // slides count up in step with their 3D scenes, tap goes on, hold freezes,
 // reduced motion shows the end state, and Share sends the settled slide as a
-// story-sized picture. Made-up entries only.
+// story-sized picture where the phone can't make a video (there is no encoder
+// here; story_video_test.dart has one). Made-up entries only.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -257,7 +258,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1500));
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('story-share')));
-        for (var i = 0; i < 50 && sent == null; i++) {
+        for (var i = 0; i < 200 && sent == null; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 20));
           await tester.pump();
         }

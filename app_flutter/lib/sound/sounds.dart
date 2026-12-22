@@ -48,7 +48,7 @@ abstract final class Sounds {
   static const surfaceLength = Duration(milliseconds: 4400);
 
   /// The file is mastered loud; this keeps it from jumping out of a phone.
-  static const _surfaceVolume = 0.8;
+  static const surfaceVolume = 0.8;
 
   static Uint8List? _surface;
 
@@ -96,7 +96,10 @@ abstract final class Sounds {
     if (_surface != null) return;
     try {
       final data = await rootBundle.load(surfaceAsset);
-      _surface = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      _surface = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
     } on Object {
       // Missing file: the story plays without it.
     }
@@ -109,7 +112,7 @@ abstract final class Sounds {
     await warmSurface();
     final mp3 = _surface;
     if (mp3 == null || turn != _turn || !soundOn) return;
-    await tunePlayer(mp3, _surfaceVolume);
+    await tunePlayer(mp3, surfaceVolume);
   }
 
   /// Fades Kira's sound out: muted, or the page it plays on closed.

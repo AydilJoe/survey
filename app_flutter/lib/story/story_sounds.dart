@@ -23,7 +23,8 @@ const kSceneSounds = [
   'shimmer', 'thud', 'tok', 'whoosh',
 ];
 
-const _rate = 44100;
+const kSceneRate = 44100;
+const _rate = kSceneRate;
 
 /// One small sound in a scene.
 @immutable
@@ -111,21 +112,30 @@ abstract final class StorySounds {
   static Future<Map<String, Int16List>> _load() async {
     final out = <String, Int16List>{};
     for (final name in kSceneSounds) {
-      try {
-        final f = await rootBundle.load('assets/sound/story/$name.wav');
-        // Past the 44-byte header: 16-bit mono at [_rate].
-        final n = (f.lengthInBytes - 44) ~/ 2;
-        final pcm = Int16List(n);
-        for (var k = 0; k < n; k++) {
-          pcm[k] = f.getInt16(44 + k * 2, Endian.little);
-        }
-        out[name] = pcm;
-      } on Object {
-        // A missing file: that one sound is left out.
-      }
+      final pcm = await _read(name);
+      if (pcm != null) out[name] = pcm;
     }
     return _files = out;
   }
+
+  static Future<Int16List?> _read(String name) async {
+    try {
+      final f = await rootBundle.load('assets/sound/story/$name.wav');
+      // Past the 44-byte header: 16-bit mono at [_rate].
+      final n = (f.lengthInBytes - 44) ~/ 2;
+      final pcm = Int16List(n);
+      for (var k = 0; k < n; k++) {
+        pcm[k] = f.getInt16(44 + k * 2, Endian.little);
+      }
+      return pcm;
+    } on Object {
+      return null; // A missing file: that one sound is left out.
+    }
+  }
+
+  /// Kira's sound for a video, which is mixed here rather than played by the
+  /// phone: the same sound as assets/sound/kira_surface.mp3.
+  static Future<Int16List?> surface() => _read('surface');
 
   /// Reads the files ahead of time.
   static Future<Map<String, Int16List>> warm() async =>
@@ -143,9 +153,7 @@ abstract final class StorySounds {
     if (cues.isEmpty) return null;
     try {
       final files = await warm();
-      final used = {
-        for (final c in cues) c.sound: ?files[c.sound],
-      };
+      final used = {for (final c in cues) c.sound: ?files[c.sound]};
       if (used.isEmpty) return null;
       final pcm = await mixer((cues: cues, sounds: used, volume: volume));
       return SceneTrack(pcm, cues.map((c) => c.at).reduce(math.max));
@@ -195,4 +203,41 @@ Int16List mixCues(MixJob job) {
     out[k] = (x * (27 + q) / (27 + 9 * q) * 32000).round();
   }
   return out;
+}
+
+/// The sound of a shared video, [seconds] long: a scene's [track] from
+/// [trackAt] in, and Kira's [surface] from [surfaceAt], fading out at the
+/// end. 16-bit stereo, or null when there is nothing to hear.
+Uint8List? videoSound({
+  required double seconds,
+  SceneTrack? track,
+  double trackAt = 0,
+  Int16List? surface,
+  double surfaceAt = 0,
+  double surfaceVolume = 1,
+}) {
+  if (track == null && surface == null) return null;
+  final frames = (seconds * _rate).round();
+  final out = Int16List(frames * 2);
+  final shift = (trackAt * _rate).round(), from = (surfaceAt * _rate).round();
+  final pcm = track?._pcm;
+  const fade = _rate * 3 ~/ 10;
+  for (var k = 0; k < frames; k++) {
+    var l = 0.0, r = 0.0;
+    final a = (k - shift) * 2;
+    if (pcm != null && a >= 0 && a + 1 < pcm.length) {
+      l = pcm[a] / 32768;
+      r = pcm[a + 1] / 32768;
+    }
+    final b = k - from;
+    if (surface != null && b >= 0 && b < surface.length) {
+      final v = surface[b] / 32768 * surfaceVolume;
+      l += v;
+      r += v;
+    }
+    final end = math.min(1.0, (frames - k) / fade) * 32767;
+    out[k * 2] = (l.clamp(-1.0, 1.0) * end).round();
+    out[k * 2 + 1] = (r.clamp(-1.0, 1.0) * end).round();
+  }
+  return out.buffer.asUint8List();
 }
