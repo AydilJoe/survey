@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:duitful/data/kira_pet.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
-import 'package:duitful/debts/debt_water_card.dart';
 import 'package:duitful/debts/water_scene.dart';
 import 'package:duitful/kira/closet_page.dart';
 import 'package:duitful/kira/kira.dart';

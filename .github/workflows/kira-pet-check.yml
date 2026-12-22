@@ -80,7 +80,8 @@ jobs:
         run: python3 check/sheet.py shots && python3 check/say.py shots-sheets
   ios:
     if: ${{ !contains(github.event.head_commit.message, '[no-ios]') }}
-    runs-on: xcode-27
+    runs-on: ${{ matrix.mac }}
+    strategy: {fail-fast: false, matrix: {mac: [xcode-27, macos-26]}}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
