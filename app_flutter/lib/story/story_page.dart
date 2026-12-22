@@ -7,10 +7,11 @@
 // to pause; ✕ closes. Share plays the slide on screen through once and sends
 // it as a short video with its sounds and a small duitful.app tag, made on
 // the phone (story_video.dart); a phone that can't make one sends the settled
-// slide as a picture. Never an amount: only days and whole percentages. Kira's sound opens the story, its hit on the
-// first slide's big moment, and comes back when every debt is gone; the
-// scenes have small sounds of their own, timed to what moves
-// (story_sounds.dart). The speaker by the ✕ is the Settings switch for both.
+// slide as a picture. Never an amount: only days and whole percentages.
+// Kira's sound opens the story, its hit on the first slide's big moment, and
+// comes back when every debt is gone; the scenes have small sounds of their
+// own, timed to what moves (story_sounds.dart). The speaker by the ✕ is the
+// Settings switch for both.
 //
 // Reduced motion: no scene motion, no count-up, no turn, no auto-advance;
 // each slide shows its end state at once, and Share sends that picture.
@@ -477,7 +478,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   /// scene's sounds, or plays Kira's where none are left, so the person
   /// hears what they turned on.
   Future<void> _toggleSound() async {
-    if (_sharing) return;
+    if (_made.value != null) return;
     final on = !soundOn;
     if (!on) _quiet();
     await setSoundOn(on);
@@ -498,7 +499,8 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   }
 
   void _go(int i) {
-    if (_sharing) return;
+    // The slide on screen is the one being filmed.
+    if (_made.value != null) return;
     i = i.clamp(0, _slides.length - 1);
     // Nowhere further on: the last slide stays as it is.
     if (i == _i && i > 0) return;
@@ -535,6 +537,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     // Always the whole slide, square on, whenever Share is tapped.
     _turn.value = 1;
     _landed();
+    if (!_still) _made.value = 0;
     try {
       final name = '${(await storyTempDir()).path}/duitful-story-${_i + 1}';
       final file = await _film('$name.mp4') ?? await _picture('$name.png');
@@ -565,7 +568,6 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   Future<String?> _film(String path) async {
     if (_still) return null;
     _leftIt = false;
-    _made.value = 0;
     final settled = math.max(_time.value, kStoryPose);
     try {
       final seconds = _slideSeconds;
