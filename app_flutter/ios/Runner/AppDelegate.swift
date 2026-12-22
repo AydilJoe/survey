@@ -596,6 +596,14 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
           DuitfulSound.play(wav.data)
         }
         result(nil)
+      case "playTune":
+        if let mp3 = args["mp3"] as? FlutterStandardTypedData {
+          DuitfulSound.playTune(mp3.data, volume: Float(args["volume"] as? Double ?? 1))
+        }
+        result(nil)
+      case "stopTune":
+        DuitfulSound.stopTune()
+        result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -1915,16 +1923,46 @@ enum DuitfulSound {
   private static var busy = false
   private static let lock = NSLock()
 
+  /// Mixes with music and stays silent under the silent switch.
+  private static func ambient() {
+    let session = AVAudioSession.sharedInstance()
+    if !ready || session.category != .ambient {
+      try? session.setCategory(.ambient, options: [.mixWithOthers])
+      try? session.setActive(true, options: [])
+      ready = true
+    }
+  }
+
+  /// Kira's sound (assets/sound), one at a time.
+  private static var tune: AVAudioPlayer?
+
+  static func playTune(_ data: Data, volume: Float) {
+    if micBusy { return }
+    queue.async {
+      if micBusy { return }
+      ambient()
+      tune?.stop()
+      tune = try? AVAudioPlayer(data: data)
+      tune?.volume = max(0, min(1, volume))
+      tune?.play()
+    }
+  }
+
+  /// A short fade, so muting never clicks.
+  static func stopTune() {
+    queue.async {
+      guard let player = tune else { return }
+      tune = nil
+      player.setVolume(0, fadeDuration: 0.12)
+      queue.asyncAfter(deadline: .now() + .milliseconds(160)) { player.stop() }
+    }
+  }
+
   static func play(_ data: Data) {
     if micBusy { return }
     queue.async {
       if micBusy { return }
-      let session = AVAudioSession.sharedInstance()
-      if !ready || session.category != .ambient {
-        try? session.setCategory(.ambient, options: [.mixWithOthers])
-        try? session.setActive(true, options: [])
-        ready = true
-      }
+      ambient()
       guard let player = try? AVAudioPlayer(data: data) else { return }
       playing.append(player)
       player.play()

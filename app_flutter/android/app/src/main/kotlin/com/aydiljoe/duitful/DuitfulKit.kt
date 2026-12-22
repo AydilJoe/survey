@@ -48,6 +48,8 @@ import org.json.JSONObject
  *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
  *    listen; refused → error DENIED.
  *  - `playSound {wav}`: one short bubble / save tone (DuitfulSound.kt).
+ *  - `playTune {mp3, volume}`: Kira's sound, over any music, quiet when the
+ *    ringer is on silent or vibrate; `stopTune` ends it.
  *  - `aiStatus` → `{available, reason}`; `aiReadReceipt {text}`,
  *    `aiReadAlert {text, categories}`, `aiReadVoice {text, categories}`,
  *    `aiWriteRecap {facts}` → `{json}`: Gemini Nano through ML Kit's Prompt
@@ -121,6 +123,18 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                 )
                 "playSound" -> {
                     DuitfulSound.play(call.argument<ByteArray>("wav"))
+                    result.success(null)
+                }
+                "playTune" -> {
+                    DuitfulSound.playTune(
+                        activity.applicationContext,
+                        call.argument<ByteArray>("mp3"),
+                        (call.argument<Double>("volume") ?: 1.0).toFloat(),
+                    )
+                    result.success(null)
+                }
+                "stopTune" -> {
+                    DuitfulSound.stopTune()
                     result.success(null)
                 }
                 "aiStatus" -> if (Build.VERSION.SDK_INT < 26) {

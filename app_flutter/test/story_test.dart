@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:duitful/data/state.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/sound/sounds.dart';
 import 'package:duitful/story/story_facts.dart';
 import 'package:duitful/story/story_page.dart';
 import 'package:duitful/story/story_scene.dart';
@@ -456,6 +457,152 @@ void main() {
       // Settles: only the close button's own colour change was left.
       await tester.pumpAndSettle();
       expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
+  group("Kira's sound", () {
+    final log = <String>[];
+    setUp(() {
+      log.clear();
+      soundOn = true;
+      setSoundOn = setSoundOnHere;
+      Sounds.tunePlayer = (_, _) async => log.add('play');
+      Sounds.tuneStopper = () async => log.add('stop');
+    });
+    tearDown(() {
+      soundOn = true;
+      Sounds.tunePlayer = Sounds.nativeTunePlayer;
+      Sounds.tuneStopper = Sounds.nativeTuneStopper;
+    });
+
+    StorySlide one(StorySlideKind k) =>
+        StorySlide(kind: k, kicker: 'k', big: 'b', line: 'l', mood: 'happy');
+
+    Future<void> play(
+      WidgetTester tester,
+      List<StorySlideKind> kinds, {
+      bool still = false,
+    }) async {
+      await tester.runAsync(Sounds.warmSurface);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDuitfulTheme(Brightness.light),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: still),
+            child: child!,
+          ),
+          home: StoryPage(slides: [for (final k in kinds) one(k)], shareText: ''),
+        ),
+      );
+      await tester.pump();
+    }
+
+    /// In small steps, as frames come on a phone.
+    Future<void> run(WidgetTester tester, int ms) async {
+      for (var t = 0; t < ms; t += 20) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    }
+
+    testWidgets('opens the story once, its hit on the landing', (tester) async {
+      await play(tester, [StorySlideKind.intro, StorySlideKind.logged]);
+      final start =
+          sceneLanding(StorySlideKind.intro) * 1000 -
+          Sounds.surfaceHit.inMilliseconds;
+      expect(start, greaterThan(0));
+      await run(tester, start.floor() - 40);
+      expect(log, isEmpty);
+      await run(tester, 100);
+      expect(log, ['play']);
+      // On to the next slide: it goes, and nothing plays there.
+      await tester.tapAt(const Offset(300, 300));
+      await run(tester, 5000);
+      expect(log, ['play', 'stop']);
+      await tester.pumpWidget(const SizedBox());
+      expect(log, ['play', 'stop']);
+    });
+
+    testWidgets('every slide that opens a story has room before its landing', (
+      tester,
+    ) async {
+      for (final k in [
+        StorySlideKind.intro,
+        StorySlideKind.pet,
+        StorySlideKind.milestone,
+      ]) {
+        expect(
+          sceneLanding(k),
+          greaterThan(Sounds.surfaceHit.inMilliseconds / 1000),
+          reason: '$k',
+        );
+      }
+    });
+
+    testWidgets('comes back when every debt is gone', (tester) async {
+      await play(tester, [StorySlideKind.intro, StorySlideKind.debtFree]);
+      await tester.tapAt(const Offset(300, 300));
+      await run(tester, 1500);
+      expect(log, ['play']);
+      await tester.pumpWidget(const SizedBox());
+      expect(log, ['play', 'stop']);
+    });
+
+    testWidgets('the speaker mutes, and turning it on plays', (tester) async {
+      await play(tester, [StorySlideKind.intro, StorySlideKind.outro]);
+      await run(tester, 600);
+      expect(log, ['play']);
+      final slide = find.byKey(const ValueKey('story-slide-0'));
+      await tester.tap(find.byKey(const Key('story-sound')));
+      await tester.pump();
+      expect(soundOn, isFalse);
+      expect(log.last, 'stop');
+      expect(find.bySemanticsLabel('Turn sounds on'), findsOneWidget);
+      // The tap was the button's, not the slide's.
+      expect(slide, findsOneWidget);
+      log.clear();
+      await tester.tap(find.byKey(const Key('story-sound')));
+      await tester.pump();
+      expect(soundOn, isTrue);
+      expect(log, ['play']);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('sounds off, or reduced motion: nothing plays', (tester) async {
+      soundOn = false;
+      await play(tester, [StorySlideKind.intro]);
+      await run(tester, 1500);
+      expect(log, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      soundOn = true;
+      await play(tester, [StorySlideKind.intro], still: true);
+      await run(tester, 1500);
+      expect(log, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('holding the slide or leaving the app ends it', (tester) async {
+      await play(tester, [StorySlideKind.intro, StorySlideKind.outro]);
+      await run(tester, 400);
+      expect(log, ['play']);
+      final g = await tester.startGesture(const Offset(300, 400));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(log, ['play', 'stop']);
+      await g.up();
+      await tester.pumpWidget(const SizedBox());
+      log.clear();
+      await play(tester, [StorySlideKind.intro, StorySlideKind.outro]);
+      await run(tester, 400);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      expect(log, ['play', 'stop']);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpWidget(const SizedBox());
     });
   });
 }
