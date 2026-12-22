@@ -1,0 +1,35 @@
+# Temporary: runs the app's own tests on this throwaway branch.
+name: Duitful check
+on:
+  push:
+    branches: ["claude/duitful-check"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version && flutter pub get
+      - name: Analyze
+        if: always()
+        run: flutter analyze --no-fatal-infos
+      - name: Tests
+        if: always()
+        run: flutter test --reporter github --exclude-tags pictures
+      - name: Pictures
+        if: always()
+        run: flutter test --reporter expanded test/kira_pictures_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kira-pictures
+          path: app_flutter/build/kira

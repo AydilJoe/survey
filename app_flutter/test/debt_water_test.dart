@@ -325,10 +325,9 @@ void main() {
         (Brightness.dark, DuitfulColors.dark),
         (Brightness.light, DuitfulColors.riso),
       ]) {
-        final theme = buildDuitfulTheme(b);
         await tester.pumpWidget(
           MaterialApp(
-            theme: theme.copyWith(extensions: [c]),
+            theme: buildDuitfulTheme(b, colors: c),
             home: Material(child: WaterScene(view: see(vault()))),
           ),
         );
