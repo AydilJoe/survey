@@ -530,5 +530,9 @@
   "No city by that name. Try a bigger one nearby.": "找不到这个城市，试试附近更大的城市。",
   "Turn the weather off": "关闭天气",
   "Duitful asks MET Norway for the city's forecast when you open the app. Only the city is sent: never where you are, and nothing about your money.": "打开应用时，Duitful 会向 MET Norway 查询该城市的预报。只发送城市：不发送你的位置，也不发送任何关于你的钱的内容。",
-  "Forecasts by MET Norway and city names by GeoNames, both under CC BY 4.0. Kira's sky is drawn from them.": "预报来自 MET Norway，城市名称来自 GeoNames，均采用 CC BY 4.0。Kira 的天空据此绘制。"
+  "Forecasts by MET Norway and city names by GeoNames, both under CC BY 4.0. Kira's sky is drawn from them.": "预报来自 MET Norway，城市名称来自 GeoNames，均采用 CC BY 4.0。Kira 的天空据此绘制。",
+  "Sounds": "音效",
+  "The bubble, saves and Kira's story": "气泡、保存和 Kira 的故事",
+  "Turn sounds off": "关闭音效",
+  "Turn sounds on": "打开音效"
 }

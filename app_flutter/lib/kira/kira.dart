@@ -314,12 +314,7 @@ String kiraSvgString(
     (x) => x[0]!.replaceAll('class="kf-gold"', 'class="kf-gold kf-hat-gold"'),
   );
   body = body.replaceAll('currentColor', _hex(c.brandInk));
-  final paper = kKiraPapers[look.paper];
-  final rules = _rules(
-    c,
-    dark,
-    paper: paper == null ? null : (paper.$1, paper.$2),
-  );
+  final rules = _rules(c, dark, paper: look.paperColours);
   body = body.replaceAllMapped(_tag, (x) {
     final cls = x[1]!.split(' ').toSet();
     final style = <String, String>{};

@@ -782,6 +782,7 @@ class _SlideView extends StatelessWidget {
       bg,
       ink,
       calm: KiraScope.seasonOf(context)?.calm ?? false,
+      kira: KiraScope.lookOf(context).paperColours,
     );
     return LayoutBuilder(
       builder: (context, box) {

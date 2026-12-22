@@ -121,6 +121,7 @@ class _CitySheetState extends State<CitySheet> {
             child: ListTile(
               key: Key('city-${x.name}-${x.country}'),
               contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
               title: Text(x.name, style: DuitfulType.body(c, size: 15.5)),
               subtitle: Text(
                 x.country,

@@ -140,6 +140,12 @@ class KiraLook {
 
   String get paper => kKiraCast[cast] ?? '';
 
+  /// The character's own (fill, outline); null for Kira's receipt.
+  (int, int)? get paperColours => switch (kKiraPapers[paper]) {
+    final p? => (p.$1, p.$2),
+    null => null,
+  };
+
   /// Kira as it always was, on its own boat.
   bool get isPlain => paper.isEmpty && wear.isEmpty;
 

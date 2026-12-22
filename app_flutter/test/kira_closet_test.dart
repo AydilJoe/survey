@@ -287,9 +287,9 @@ void main() {
     });
 
     test('something new is dated and told once', () {
-      final st = state({'dailyExpenses': spends(9)});
+      final st = state({'dailyExpenses': spends(9, step: 2)});
       checkKiraPet(st, today);
-      st['dailyExpenses'] = spends(10);
+      st['dailyExpenses'] = spends(10, step: 2);
       final r = checkKiraPet(st, today);
       expect(r.fresh, ['scarf']);
       expect(KiraPet.of(st).got['scarf'], today);

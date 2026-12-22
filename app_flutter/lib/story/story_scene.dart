@@ -78,13 +78,15 @@ class SceneInks {
     required this.calm,
   });
 
-  /// [palette] is the story's colours (story_page.dart), [bg] this slide's.
+  /// [palette] is the story's colours (story_page.dart), [bg] this slide's,
+  /// [kira] the paper and outline of the character picked, if not Kira's own.
   factory SceneInks.of(
     DuitfulColors c,
     List<Color> palette,
     Color bg,
     Color ink, {
     bool calm = false,
+    (int, int)? kira,
   }) {
     final light = c.bg.computeLuminance() > c.text.computeLuminance();
     final paper = light ? c.bg : c.text, night = light ? c.text : c.bg;
@@ -109,8 +111,8 @@ class SceneInks {
       gold: off(gold) < 24
           ? Color.lerp(gold, const Color(0xFFFFF0C2), 0.42)!
           : gold,
-      line: c.brand,
-      body: c.cardSoft,
+      line: kira == null ? c.brand : Color(kira.$2),
+      body: kira == null ? c.cardSoft : Color(kira.$1),
       calm: calm,
     );
   }

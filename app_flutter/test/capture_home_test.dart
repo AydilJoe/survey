@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:duitful/capture/capture_channel.dart';
 import 'package:duitful/capture/capture_queue.dart' show CaptureData;
 import 'package:duitful/data/state.dart';
