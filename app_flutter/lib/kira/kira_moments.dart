@@ -178,9 +178,12 @@ class KiraCelebrate extends StatelessWidget {
 
 /// Worried Kira beside one kind line, under the figures (kiraSyncNote).
 class KiraNote extends StatelessWidget {
-  const KiraNote({super.key, required this.text});
+  const KiraNote({super.key, required this.text, this.kira = true});
 
   final String text;
+
+  /// False while another Kira is on screen: the words stay.
+  final bool kira;
 
   @override
   Widget build(BuildContext context) {
@@ -189,8 +192,10 @@ class KiraNote extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: Row(
         children: [
-          const Kira(mood: 'worried', width: 22, moment: true),
-          const SizedBox(width: 8),
+          if (kira) ...[
+            const Kira(mood: 'worried', width: 22, moment: true),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: Text(
               text,

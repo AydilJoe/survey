@@ -5,6 +5,7 @@
 // comes from lib/data/debts_view.dart, checked against the web app.
 import '../data/debt_pet.dart';
 import 'debt_pet_card.dart';
+import 'debt_water_card.dart';
 import '../kira/kira.dart' show Kira;
 
 import 'package:flutter/services.dart';
@@ -49,10 +50,14 @@ class DebtsScreen extends StatefulWidget {
     required this.say,
     required this.onPaid,
     this.side,
+    this.water = true,
   });
 
   /// "I owe" or "I lent"; the shell holds it so a Home card can open either.
   final ValueNotifier<DebtSide>? side;
+
+  /// Kira in the water at the top; false = the ring (Settings).
+  final bool water;
 
   final DuitfulState state;
   final DateTime now;
@@ -316,6 +321,8 @@ class _DebtsScreenState extends State<DebtsScreen> {
     ),
   );
 
+  bool get _hasDebts => widget.state.debts.isNotEmpty;
+
   bool get _owesFriends =>
       SplitBook(widget.state, now: widget.now).openIncoming().isNotEmpty;
 
@@ -336,8 +343,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
     ],
   );
 
-  /// Kira, the debt pet (debt_pet.dart).
+  /// Kira: in the water (debt_water.dart), or the ring (debt_pet.dart).
   Widget? _pet() {
+    if (widget.water && _hasDebts) {
+      return DebtWaterCard(state: widget.state, now: widget.now);
+    }
     final v = debtPetView(_st, dayIso(widget.now));
     return v == null ? null : DebtPetCard(view: v);
   }

@@ -181,24 +181,28 @@ void main() {
   });
 
   group('on screen', () {
-    Future<void> open(WidgetTester tester, Json st) async {
+    Future<void> open(
+      WidgetTester tester,
+      Json st, {
+      bool water = true,
+    }) async {
       tester.view.devicePixelRatio = 3;
       tester.view.physicalSize = const Size(360 * 3, 1600 * 3);
       addTearDown(tester.view.reset);
       final s = DuitfulState.coerce(st, now: DateTime(2026, 12, 11, 12));
       await tester.pumpWidget(
         DuitfulApp(
-          vault: VaultController.unlocked(s),
+          vault: VaultController.unlocked(s)..kiraWater = water,
           now: DateTime(2026, 12, 11, 12),
         ),
       );
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Debts shows Kira the pet; Share plays the slide', (
+    testWidgets('the water off: Kira in the ring; Share plays the slide', (
       tester,
     ) async {
-      await open(tester, vault());
+      await open(tester, vault(), water: false);
       await tester.tap(find.byKey(const Key('tab-debts')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('debt-pet')), findsOneWidget);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:duitful/ai/device_ai.dart';
+import 'package:duitful/debts/water_scene.dart';
 import 'package:duitful/milestones/milestone_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   deviceAi = const NoDeviceAi();
   // No milestone sheets popping up mid-test unless a test asks for them.
   milestoneSheets = false;
+  // Kira's sea stays still, except in debt_water_test.dart.
+  waterMotion = false;
   await _load('Inter', ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold']);
   await _load('Fraunces', ['Fraunces-Medium', 'Fraunces-SemiBold']);
   await _load('Instrument Sans', [

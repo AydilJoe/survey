@@ -20,6 +20,7 @@ class MonthDueCard extends StatefulWidget {
     required this.debtMeta,
     required this.onAdd,
     this.kira = true,
+    this.water,
   });
 
   final MonthDue due;
@@ -30,6 +31,10 @@ class MonthDueCard extends StatefulWidget {
 
   /// False while another Kira is on Home.
   final bool kira;
+
+  /// Kira in the water (debt_water_card.dart), across the top of the card
+  /// in place of the small Kira.
+  final Widget? water;
 
   @override
   State<MonthDueCard> createState() => _MonthDueCardState();
@@ -49,6 +54,7 @@ class _MonthDueCardState extends State<MonthDueCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ?widget.water,
           Row(
             children: [
               Expanded(
@@ -85,7 +91,7 @@ class _MonthDueCardState extends State<MonthDueCard> {
                   ),
                 ),
               ),
-              if (widget.kira) ...[
+              if (widget.kira && widget.water == null) ...[
                 const SizedBox(width: 12),
                 Kira(
                   key: const Key('month-due-kira'),

@@ -28,6 +28,7 @@ class DebtPetView {
     required this.mood,
     required this.line,
     required this.debtFree,
+    this.news = true,
   });
 
   /// Whole percent of all debt ever tracked that has been paid.
@@ -38,6 +39,10 @@ class DebtPetView {
   final String mood;
   final String line;
   final bool debtFree;
+
+  /// [line] is about today (a payment, a due date, the month done), not one
+  /// of the quiet lines.
+  final bool news;
 
   String get stage => petStage(level);
 }
@@ -88,6 +93,7 @@ DebtPetView? debtPetView(Json st, String today) {
 
   String mood;
   String line;
+  var news = true;
   final month = today.substring(0, 7);
   final day = int.parse(today.substring(8, 10));
   final open = [
@@ -143,6 +149,7 @@ DebtPetView? debtPetView(Json st, String today) {
     final q = quiet[_dayOfYear(today) % quiet.length];
     mood = q.$1;
     line = q.$2;
+    news = false;
   }
   return DebtPetView(
     pct: pct,
@@ -150,5 +157,6 @@ DebtPetView? debtPetView(Json st, String today) {
     mood: mood,
     line: line,
     debtFree: debtFree,
+    news: news,
   );
 }

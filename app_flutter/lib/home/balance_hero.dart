@@ -13,12 +13,20 @@ import '../kira/kira_moments.dart';
 /// when positive, red when negative), the spend bar, the per-day figure and
 /// the debt glance, under the ledger's red margin rule.
 class BalanceHero extends StatelessWidget {
-  const BalanceHero({super.key, required this.glance, this.debts = true});
+  const BalanceHero({
+    super.key,
+    required this.glance,
+    this.debts = true,
+    this.kira = true,
+  });
 
   final HomeGlance glance;
 
   /// False while "Left to pay in December" above it holds the total.
   final bool debts;
+
+  /// False while Kira is in the water above it.
+  final bool kira;
 
   @override
   Widget build(BuildContext context) {
@@ -171,6 +179,7 @@ class BalanceHero extends StatelessWidget {
                   KiraNote(
                     key: const Key('hero-kira-note'),
                     text: tr('A bit over this month. It happens.'),
+                    kira: kira,
                   ),
                 if (debts) _DebtGlance(glance: g),
               ],

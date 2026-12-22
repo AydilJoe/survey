@@ -32,6 +32,7 @@ class HomeScreen extends StatelessWidget {
     this.topNotices = const [],
     this.pending,
     this.monthDue,
+    this.water = false,
     this.greeting,
     this.todayKira = true,
     this.streak,
@@ -84,6 +85,9 @@ class HomeScreen extends StatelessWidget {
   /// null when nothing has a payment this month.
   final Widget? monthDue;
 
+  /// [monthDue] shows Kira in the water, so the balance keeps to words.
+  final bool water;
+
   /// What bank alerts found, right under the balance (#pending-card).
   final Widget? pending;
 
@@ -107,7 +111,10 @@ class HomeScreen extends StatelessWidget {
         final m? => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          children: [m, BalanceHero(glance: glance, debts: false)],
+          children: [
+            m,
+            BalanceHero(glance: glance, debts: false, kira: !water),
+          ],
         ),
         null => BalanceHero(glance: glance),
       },

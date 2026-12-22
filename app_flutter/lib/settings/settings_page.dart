@@ -516,6 +516,23 @@ class _SettingsPageState extends State<SettingsPage> {
                       onChanged: (on) => _v.setFestiveKira(on),
                     ),
                   ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-kira-water'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Kira in the water'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      subtitle: Text(
+                        tr('Your debts as a picture, on Home and Debts.'),
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                      value: _v.kiraWater,
+                      onChanged: (on) => _v.setKiraWater(on),
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -66,6 +66,9 @@ const kSoundOffKey = 'duitful.soundOff';
 /// Festive Kira ("off" = plain Kira, no greetings), like the web's key.
 const kFestiveKiraKey = 'duitful.festiveKira';
 const kKiraGreetKey = 'duitful.kiraGreet';
+
+/// Kira in the water ("off" = the ring on Debts, no water on Home).
+const kKiraWaterKey = 'duitful.kiraWater';
 const kLangKey = 'duitful.lang';
 
 /// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
@@ -430,6 +433,7 @@ class VaultController extends ChangeNotifier {
     voiceNudgeShown = await store.get(kVoiceNudgeKey) == '1';
     soundOn = sounds;
     festiveKira = await store.get(kFestiveKiraKey) != 'off';
+    kiraWater = await store.get(kKiraWaterKey) != 'off';
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
     welcome2 = await store.get(kWelcome2Key) ?? '';
     language = await store.get(kLangKey) ?? 'auto';
@@ -454,6 +458,15 @@ class VaultController extends ChangeNotifier {
 
   /// Settings → Appearance → Festive Kira (device-only).
   bool festiveKira = true;
+
+  /// Settings → Appearance → Kira in the water (device-only).
+  bool kiraWater = true;
+
+  Future<void> setKiraWater(bool on) async {
+    kiraWater = on;
+    notifyListeners();
+    await store.set(kKiraWaterKey, on ? 'on' : 'off');
+  }
 
   /// The season greetings shown on this device.
   KiraGreetLog kiraGreet = KiraGreetLog();

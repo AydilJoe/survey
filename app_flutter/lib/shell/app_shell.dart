@@ -69,6 +69,7 @@ import '../data/upkeep.dart';
 import '../debts/debt_quick_sheet.dart' show addDebtFlow;
 import '../debts/debt_sheet.dart';
 import '../debts/debt_side.dart' show DebtSide;
+import '../debts/debt_water_card.dart' show HomeWater;
 import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
@@ -1678,6 +1679,11 @@ class _AppShellState extends State<AppShell> {
     // the month card's, else Today's.
     final homeKira = !bubbleKira && greet == null && !glance.kiraOver;
     final due = MonthDue.of(widget.state, now);
+    // Kira in the water takes the small Kira's place on the month card; only
+    // a season's greeting comes before it.
+    final water = widget.vault?.kiraWater ?? true;
+    final homeWater =
+        water && due != null && due.debtCount > 0 && greet == null;
     final pages = IndexedStack(
       index: _tab.index,
       children:
@@ -1689,12 +1695,16 @@ class _AppShellState extends State<AppShell> {
                   onMenu: _openMenu,
                   greeting: greet,
                   todayKira: homeKira && due == null,
+                  water: homeWater,
                   monthDue: due == null
                       ? null
                       : MonthDueCard(
                           due: due,
                           debtMeta: glance.debtMeta,
                           kira: homeKira,
+                          water: homeWater
+                              ? HomeWater(state: widget.state, now: now)
+                              : null,
                           onAdd: _addDebt,
                         ),
                   streak: computeStreak(widget.state.raw, streakIso(now)),
@@ -1802,6 +1812,7 @@ class _AppShellState extends State<AppShell> {
                   say: _say,
                   onPaid: _onMoneyOut,
                   side: _debtSide,
+                  water: water,
                 ),
                 SavingsScreen(
                   key: _savingsKey,
