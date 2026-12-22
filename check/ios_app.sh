@@ -4,7 +4,7 @@ flutter pub get
 cp ../check/BoatKeychainTests.swift ios/RunnerTests/RunnerTests.swift
 flutter build ios --simulator --debug
 cd ios
-xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination "id=$SIM" -only-testing:RunnerTests AppIdentifierPrefix=ABCDE12345. DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- 2>&1 | grep -vE '^\s*(cd|/Applications|builtin|export|Swift|Compile|Process|Ld|Copy)' | tail -120
+xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination "id=$SIM" -only-testing:RunnerTests AppIdentifierPrefix=ABCDE12345. DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=- 2>&1 | tee xcb.log | grep --line-buffered -E "CHECK|error|Test Case|TEST|BUILD|failed|passed|Testing" | tail -200
 cd ../..
 cat > w.plist <<'P'
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>application-identifier</key><string>ABCDE12345.com.aydiljoe.duitful.DuitfulWidget</string><key>keychain-access-groups</key><array><string>ABCDE12345.com.aydiljoe.duitful.kira-boat</string></array></dict></plist>

@@ -86,12 +86,29 @@ jobs:
           XCODE=$(printf '%s\n' /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
           sudo xcode-select -s "$XCODE/Contents/Developer"; xcodebuild -version
       - name: Draw the widget in a simulator
+        timeout-minutes: 10
         run: bash check/ios.sh
       - name: Pictures
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           python3 -m pip install pillow -q --break-system-packages || true
           python3 check/sheet.py ios-stage && python3 check/say.py ios-stage-sheets
-      - name: Build the app and test the Keychain hand-over
-        if: always()
+  keychain:
+    if: ${{ !contains(github.event.head_commit.message, '[no-ios]') }}
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: Xcode
+        run: |
+          XCODE=$(printf '%s\n' /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"; xcodebuild -version
+      - name: Boot
+        run: |
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if 'iPhone' in x['name']][-1])")
+          echo "SIM=$D" >> $GITHUB_ENV; xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b
+      - name: Hand-over
+        timeout-minutes: 22
         run: bash check/ios_app.sh
