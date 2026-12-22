@@ -27,6 +27,9 @@ struct KiraBoatPicture: Codable, Equatable {
     /// yyyy-MM-dd: from this day the numbers are too old to show.
     var restOn = ""
     var restTitle = ""
+    /// What Kira wears; nil for plain Kira, and in a picture saved by an
+    /// older version.
+    var dress: KiraBoatDress?
 
     /// Nothing to show: mist, and Kira asleep.
     static func resting(_ title: String) -> KiraBoatPicture {
@@ -36,6 +39,90 @@ struct KiraBoatPicture: Codable, Equatable {
     /// For the widget gallery: made up.
     static let sample = KiraBoatPicture(
         level: 0.3, drift: 0.6, cleared: 45, goals: 0.6, step: 2, buoys: 2, title: "Sailing steady")
+}
+
+/// A dressed Kira as shapes to draw, back to front (boatDress in
+/// lib/widget/boat_widget.dart): names, reasons and amounts are not in it.
+struct KiraBoatDress: Codable, Equatable {
+    /// [path, fill, line, line width]; colours are ARGB, 0 for none.
+    struct Shape: Codable, Equatable {
+        var path: String
+        var fill: UInt32
+        var line: UInt32
+        var width: Double
+
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()
+            path = try c.decode(String.self)
+            fill = try c.decode(UInt32.self)
+            line = try c.decode(UInt32.self)
+            width = try c.decode(Double.self)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.unkeyedContainer()
+            try c.encode(path)
+            try c.encode(fill)
+            try c.encode(line)
+            try c.encode(width)
+        }
+    }
+
+    /// [bit, x as a share of the width, y, 1 when y is from the top and not
+    /// from the water, scale, turn, alpha].
+    struct Mark: Codable, Equatable {
+        var bit: String
+        var x: Double
+        var y: Double
+        var sky: Bool
+        var scale: Double
+        var turn: Double
+        var alpha: Double
+
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()
+            bit = try c.decode(String.self)
+            x = try c.decode(Double.self)
+            y = try c.decode(Double.self)
+            sky = try c.decode(Int.self) == 1
+            scale = try c.decode(Double.self)
+            turn = try c.decode(Double.self)
+            alpha = try c.decode(Double.self)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.unkeyedContainer()
+            try c.encode(bit)
+            try c.encode(x)
+            try c.encode(y)
+            try c.encode(sky ? 1 : 0)
+            try c.encode(scale)
+            try c.encode(turn)
+            try c.encode(alpha)
+        }
+    }
+
+    /// Kira's size in the boat.
+    var scale: Double
+    /// Behind the boat, at its front, Kira, whoever came along, and what
+    /// goes over the near side.
+    var back: [Shape]
+    var bow: [Shape]
+    var kira: [Shape]
+    /// Kira asleep in the same clothes, for when the numbers are too old.
+    var rest: [Shape]
+    var mate: [Shape]
+    var mateLeft: Bool
+    var over: [Shape]
+    /// The boat's near side, inside and outline; nil for the white one.
+    var hull: [UInt32]?
+    var print: [Shape]?
+    var shore: [Shape]
+    var tint: UInt32
+    var night: Bool
+    var behind: [Mark]
+    var front: [Mark]
+    var bits: [String: [Shape]]
 }
 
 enum KiraBoatShare {

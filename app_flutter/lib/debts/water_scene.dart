@@ -6,6 +6,10 @@
 // theme: the picture is Kira's own, like a mascot's. The card and the words
 // around it follow the theme.
 //
+// What the person dressed Kira in (kira/kira_look.dart) comes along: the
+// boat, its sail, who sits in it, and what floats round it. With a city
+// picked, the sky is that city's forecast.
+//
 // Motion: it plays for a few seconds when it comes on screen, when a number
 // moves it and when it is tapped, then rests, so an open tab costs no
 // battery. Reduced motion shows the end state, still.
@@ -19,6 +23,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/debt_pet.dart' show kPetLevels;
 import '../data/debt_water.dart';
 import '../kira/kira.dart';
+import '../kira/kira_look.dart';
+import '../kira/kira_paint.dart';
+import '../kira/kira_wear.g.dart';
 import '../theme/tokens.dart';
 
 /// Tests hold the sea still (flutter_test_config.dart), so waiting for the
@@ -42,13 +49,13 @@ class _Sea {
     required this.ashore,
   });
 
-  factory _Sea.of(DebtWaterView v) => _Sea(
+  factory _Sea.of(DebtWaterView v, {bool afloat = false}) => _Sea(
     level: v.level,
     cleared: v.cleared / 100,
     drift: v.drift,
     goals: v.goals,
     mist: v.mist ? 0.92 : 0,
-    ashore: v.owes ? 0 : 1,
+    ashore: v.owes || afloat ? 0 : 1,
   );
 
   final double level, cleared, drift, goals, mist;
@@ -67,7 +74,23 @@ class _Sea {
 }
 
 class WaterScene extends StatefulWidget {
-  const WaterScene({super.key, required this.view, this.height = 196});
+  const WaterScene({
+    super.key,
+    required this.view,
+    this.height = 196,
+    this.look,
+    this.weather,
+    this.afloat = false,
+  });
+
+  /// On the water even when nothing is owed (the closet's card).
+  final bool afloat;
+
+  /// Kira's look here (else the person's, through [KiraScope]).
+  final KiraLook? look;
+
+  /// The sky here (else the picked city's, through [KiraScope]).
+  final KiraWeather? weather;
 
   final DebtWaterView view;
 
@@ -97,7 +120,7 @@ class _WaterSceneState extends State<WaterScene>
     duration: const Duration(milliseconds: 1100),
     value: 1,
   );
-  late _Sea _from = _Sea.of(widget.view);
+  late _Sea _from = _Sea.of(widget.view, afloat: widget.afloat);
   late _Sea _to = _from;
 
   /// Seconds of sea already played, so a replay goes on from there.
@@ -157,7 +180,7 @@ class _WaterSceneState extends State<WaterScene>
     super.didUpdateWidget(old);
     final v = widget.view, w = old.view;
     if (v.payments > w.payments && !_still) _splashDue = true;
-    final next = _Sea.of(v);
+    final next = _Sea.of(v, afloat: widget.afloat);
     final moved =
         v.level != w.level ||
         v.cleared != w.cleared ||
@@ -187,6 +210,8 @@ class _WaterSceneState extends State<WaterScene>
   @override
   Widget build(BuildContext context) {
     final v = widget.view;
+    final look = widget.look ?? KiraScope.lookOf(context);
+    final weather = widget.weather ?? KiraScope.weatherOf(context);
     return ExcludeSemantics(
       child: LayoutBuilder(
         builder: (context, box) {
@@ -194,7 +219,7 @@ class _WaterSceneState extends State<WaterScene>
           if (w <= 0) return const SizedBox.shrink();
           final h = math.min(widget.height, w * _unitH / 360);
           final unit = h / _unitH;
-          final k = waterKiraScale(v.cleared);
+          final k = waterKiraFit(v, look);
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _go,
@@ -212,6 +237,8 @@ class _WaterSceneState extends State<WaterScene>
                       mood: v.mood,
                       width: 64 * k * unit,
                       moment: true,
+                      look: look,
+                      boat: true,
                     ),
                   ),
                   builder: (context, kira) {
@@ -225,6 +252,8 @@ class _WaterSceneState extends State<WaterScene>
                       buoys: v.buoys,
                       debts: v.state != WaterState.dry,
                       k: k,
+                      look: look,
+                      weather: weather,
                     );
                     return Stack(
                       clipBehavior: Clip.none,
@@ -271,6 +300,15 @@ double waterKiraScale(int cleared) {
   return 1.22 + level * 0.02;
 }
 
+/// The same, but never so big that a hat or a sail leaves the picture when
+/// the water is high.
+double waterKiraFit(DebtWaterView v, KiraLook look) {
+  final k = waterKiraScale(v.cleared);
+  if (!look.dressed && look['sail'] == null) return k;
+  final room = 240 - v.level * 128 - _top - 6;
+  return math.min(k, math.max(0.8, room / (66 - kiraTop(look))));
+}
+
 /// The still picture in three layers, back to front, for the home-screen
 /// widget (lib/widget/boat_widget.dart), which moves the last two.
 enum WaterLayer {
@@ -284,16 +322,17 @@ enum WaterLayer {
   water,
 }
 
-/// One layer as a PNG. Plain Kira, no festive clothes: the picture can stay
-/// on a home screen for weeks.
+/// One layer as a PNG, with Kira in [look]. No festive clothes: the picture
+/// can stay on a home screen for weeks.
 Future<Uint8List> waterLayerPng(
   DebtWaterView v,
   WaterLayer layer, {
   required int width,
   required int height,
+  KiraLook look = KiraLook.plain,
 }) async {
   final unit = height / _unitH;
-  final k = waterKiraScale(v.cleared);
+  final k = waterKiraFit(v, look);
   final g = _Geo(
     width: width / unit,
     sea: _Sea.of(v),
@@ -305,6 +344,7 @@ Future<Uint8List> waterLayerPng(
     debts: v.state != WaterState.dry,
     k: k,
     centred: true,
+    look: look,
   );
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
@@ -321,9 +361,15 @@ Future<Uint8List> waterLayerPng(
         v.mood,
         c: DuitfulColors.light,
         dark: false,
+        look: look,
+        boat: true,
       ).replaceAll(RegExp('<text.*?</text>'), '');
       final box = RegExp(r'viewBox="([^"]+)"').firstMatch(svg)![1]!.split(' ');
-      final kira = await vg.loadPicture(SvgStringLoader(svg), null);
+      final kira = await vg.loadPicture(
+        SvgStringLoader(svg),
+        null,
+        clipViewbox: false,
+      );
       _Back(g, unit, scenery: false).paint(canvas, size);
       canvas
         ..save()
@@ -335,7 +381,7 @@ Future<Uint8List> waterLayerPng(
           ..translate(double.parse(box[0]), double.parse(box[1]))
           ..drawPicture(kira.picture)
           ..restore();
-        if (v.mood == 'sleepy') {
+        if (v.mood == 'sleepy' && !look.dressed) {
           for (final (x, y, w, h) in const [
             (52.6, 5.2, 3.8, 4.6),
             (58.5, -1.8, 2.9, 3.6),
@@ -406,7 +452,21 @@ class _Geo {
     required this.debts,
     required this.k,
     this.centred = false,
+    this.look = KiraLook.plain,
+    this.weather = KiraWeather.fine,
   });
+
+  final KiraLook look;
+  final KiraWeather weather;
+
+  /// The boat's colours: Kira's own paper boat, or the one picked.
+  late final (int, int, int, List<KiraShape>)? hull =
+      kKiraHulls[look['hull']?.replaceFirst('hull-', '')];
+  late final KiraAir air = kiraAir(
+    look,
+    clock: still ? 0 : clock,
+    weather: weather,
+  );
 
   /// A widget's picture is trimmed at the sides, so Kira sits near its
   /// middle.
@@ -555,6 +615,17 @@ abstract final class _Boat {
   }
 }
 
+/// One of Kira's boats on its own, for the closet.
+void paintKiraHull(Canvas canvas, (int, int, int, List<KiraShape>) hull) {
+  final line = _stroke(Color(hull.$3), 2.4);
+  canvas
+    ..drawPath(_Boat.inside, _fill(Color(hull.$2)))
+    ..drawPath(_Boat.inside, line)
+    ..drawPath(_Boat.hull, _fill(Color(hull.$1)));
+  paintKiraShapes(canvas, hull.$4);
+  canvas.drawPath(_Boat.hull, line);
+}
+
 /// Sky, sea and beach behind Kira, with the boat's far side.
 class _Back extends CustomPainter {
   _Back(this.g, this.unit, {this.scenery = true, this.boat = true});
@@ -574,9 +645,18 @@ class _Back extends CustomPainter {
     if (boat) {
       _inKira(canvas, g, () {
         _Boat.glow(canvas);
+        paintKiraShapes(canvas, kKiraWear[g.look['sail']]);
+        final h = g.hull;
         canvas
-          ..drawPath(_Boat.inside, _fill(_Ink.fold))
-          ..drawPath(_Boat.inside, _stroke(_Ink.line, 2.4));
+          ..drawPath(
+            _Boat.inside,
+            _fill(h == null ? _Ink.fold : Color(h.$2)),
+          )
+          ..drawPath(
+            _Boat.inside,
+            _stroke(h == null ? _Ink.line : Color(h.$3), 2.4),
+          );
+        paintKiraShapes(canvas, kKiraWear[g.look['bow']]);
       });
     }
     canvas.restore();
@@ -594,15 +674,23 @@ class _Back extends CustomPainter {
           colors: [_Ink.skyTop, _Ink.skyLow],
         ).createShader(frame),
     );
-    canvas.drawCircle(const Offset(44, 58), 17, _fill(_Ink.sun));
-    final cloudX = wide * 0.42 + math.sin(g.clock / 9) * 26;
-    for (final (dx, y, rx, ry) in const [
-      (0.0, 54.0, 26.0, 8.0),
-      (-10.0, 48.0, 13.0, 10.0),
-      (8.0, 47.0, 11.0, 8.0),
-    ]) {
-      _oval(canvas, cloudX + dx, y, rx, ry, _fill(_Ink.cloud));
+    final air = g.air;
+    final open = g.weather.sky == KiraSky.clear;
+    if (!air.night && open) {
+      canvas.drawCircle(const Offset(44, 58), 17, _fill(_Ink.sun));
     }
+    if (air.tint != 0) canvas.drawRect(frame, _fill(Color(air.tint)));
+    final cloudX = wide * 0.42 + math.sin(g.clock / 9) * 26;
+    if (open && !air.night) {
+      for (final (dx, y, rx, ry) in const [
+        (0.0, 54.0, 26.0, 8.0),
+        (-10.0, 48.0, 13.0, 10.0),
+        (8.0, 47.0, 11.0, 8.0),
+      ]) {
+        _oval(canvas, cloudX + dx, y, rx, ry, _fill(_Ink.cloud));
+      }
+    }
+    paintKiraMarks(canvas, air.behind, width: wide, water: g.w);
 
     canvas.drawRect(
       Rect.fromLTRB(0, g.w - 30, wide, 270),
@@ -634,9 +722,28 @@ class _Back extends CustomPainter {
     final flag = g.shore + 80 + free * (g.mid - 35);
     if (g.debts) _flag(canvas, flag, g.bed(flag));
     _castle(canvas, g.shore + 122 + free * (120 + g.mid), g.beach + 1);
+    _found(canvas);
     _post(canvas);
     _buoys(canvas);
+    if (air.night) {
+      canvas.drawRect(
+        Rect.fromLTRB(0, g.w - 30, wide, 270),
+        _fill(const Color(0x591B1F4B)),
+      );
+    }
     _mist(canvas);
+  }
+
+  /// The chest or the hut, at the water's edge.
+  void _found(Canvas canvas) {
+    final it = g.look['shore'];
+    if (it == null) return;
+    final x = g.shore + 50 + g.sea.ashore * (g.mid - 14);
+    canvas
+      ..save()
+      ..translate(x, g.bed(x) + 2);
+    paintKiraShapes(canvas, kKiraBits[it]);
+    canvas.restore();
   }
 
   void _oval(Canvas c, double x, double y, double rx, double ry, Paint p) =>
@@ -768,7 +875,8 @@ class _Back extends CustomPainter {
   }
 
   void _buoys(Canvas canvas) {
-    final first = g.kx + 76, last = g.shore + 58;
+    final first = g.kx + 76;
+    final last = g.shore + (g.look['shore'] == null ? 58 : 22);
     final fit = last < first ? 0 : ((last - first) / 26).floor() + 1;
     for (var i = 0; i < math.min(g.buoys, fit); i++) {
       final x = first + i * 26;
@@ -798,8 +906,12 @@ class _Back extends CustomPainter {
   }
 
   void _mist(Canvas canvas) {
-    if (g.sea.mist <= 0.01) return;
-    final p = _fill(_fade(_Ink.cloud, g.sea.mist * 0.8));
+    final mist = math.max(
+      g.sea.mist,
+      g.weather.sky == KiraSky.fog ? 0.7 : 0.0,
+    );
+    if (mist <= 0.01) return;
+    final p = _fill(_fade(_Ink.cloud, mist * 0.8));
     final s = g.width / 360, drift = math.sin(g.clock / 2.6) * 12;
     for (final (x, y, rx, ry) in const [
       (60.0, 150.0, 120.0, 20.0),
@@ -832,13 +944,22 @@ class _Front extends CustomPainter {
       ..scale(unit)
       ..translate(0, -_top);
     if (boat) _near(canvas);
-    if (sea) _water(canvas);
+    if (sea) {
+      _water(canvas);
+      paintKiraMarks(canvas, g.air.front, width: g.width, water: g.w);
+    }
     canvas.restore();
   }
 
   void _near(Canvas canvas) {
     _inKira(canvas, g, () {
-      canvas.drawPath(_Boat.hull, _fill(_Ink.hull));
+      final look = g.look, h = g.hull;
+      _mate(canvas, look);
+      canvas.drawPath(
+        _Boat.hull,
+        _fill(h == null ? _Ink.hull : Color(h.$1)),
+      );
+      paintKiraShapes(canvas, h?.$4);
       if (g.debts) {
         final b = _Boat.band;
         canvas
@@ -852,9 +973,37 @@ class _Front extends CustomPainter {
           ..restore();
       }
       canvas
-        ..drawPath(_Boat.creases, _stroke(_fade(_Ink.line, 0.35), 1.8))
-        ..drawPath(_Boat.hull, _stroke(_Ink.line, 2.4));
+        ..drawPath(
+          _Boat.creases,
+          _stroke(_fade(h == null ? _Ink.line : Color(h.$3), 0.35), 1.8),
+        )
+        ..drawPath(
+          _Boat.hull,
+          _stroke(h == null ? _Ink.line : Color(h.$3), 2.4),
+        );
+      paintKiraShapes(canvas, kKiraWear[look['side']]);
+      paintKiraShapes(
+        canvas,
+        kiraBothHands(look, (kKiraPapers[look.paper] ?? _own).$2),
+      );
     });
+  }
+
+  static const _own = (0, 0xFFE0567A, <KiraShape>[]);
+
+  /// Whoever came along, on the right rim; on the left when Kira's right
+  /// hand is full there.
+  void _mate(Canvas canvas, KiraLook look) {
+    final mate = kKiraWear[look['mate']];
+    if (mate == null) return;
+    canvas.save();
+    if (kiraMateLeft(look)) {
+      canvas
+        ..translate(62, 0)
+        ..scale(-1, 1);
+    }
+    paintKiraShapes(canvas, mate);
+    canvas.restore();
   }
 
   void _water(Canvas canvas) {

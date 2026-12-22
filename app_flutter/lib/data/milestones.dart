@@ -184,7 +184,8 @@ double debtPaidTotal(Json st) => _list(
   'dailyExpenses',
 ).where((e) => e['kind'] == 'debt').fold(0.0, (s, e) => s + _n(e['amount']));
 
-bool _monthWithinBudget(Json st, String month) {
+/// Every pool inside its limit that month, with something spent.
+bool monthWithinBudget(Json st, String month) {
   final pools = [
     for (final p in _list(st, 'budgetPools'))
       if (p['system'] != 'debt' && poolLimit(st, p, month) > 0) p,
@@ -202,7 +203,8 @@ bool _monthWithinBudget(Json st, String month) {
   );
 }
 
-int _loggedDays(Json st) {
+/// Every day with something logged or checked in (yyyy-mm-dd).
+Set<String> loggedDates(Json st) {
   final dates = <String>{
     for (final e in _list(st, 'dailyExpenses'))
       if (jsTruthy(e['date'])) jsString(e['date']),
@@ -218,8 +220,10 @@ int _loggedDays(Json st) {
       }
     }
   }
-  return dates.length;
+  return dates;
 }
+
+int _loggedDays(Json st) => loggedDates(st).length;
 
 bool _streakOff(Json st) =>
     st['streak'] is Map && (st['streak'] as Map)['enabled'] == false;
@@ -271,7 +275,7 @@ MilestoneProgress milestoneProgress(Json st, Milestone m, String today) {
     case 'budget-3':
       var run = 0;
       for (var i = 1; i <= 3; i++) {
-        if (_monthWithinBudget(st, shiftMonth(today.substring(0, 7), -i))) {
+        if (monthWithinBudget(st, shiftMonth(today.substring(0, 7), -i))) {
           run++;
         } else {
           break;

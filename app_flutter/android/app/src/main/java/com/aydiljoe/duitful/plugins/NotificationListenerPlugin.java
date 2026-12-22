@@ -34,7 +34,7 @@ import io.flutter.plugin.common.MethodChannel;
  *
  *   isEnabled → bool, openSettings, drainCaptured → [{p, ti, tx, t}],
  *   drainQuickAdd → [{a, c, t, …}], captureStatus → {…},
- *   setPendingCount {count}, setStrings {strings}, quickAddState,
+ *   setPendingCount {count}, setStrings {strings}, setKira {png}, quickAddState,
  *   enableQuickAddNotification, disableQuickAddNotification.
  * Dart is told "notification" {package, title, text, queued} as a nudge to
  * drain now.
@@ -89,6 +89,11 @@ public class NotificationListenerPlugin implements MethodChannel.MethodCallHandl
                 case "setPendingCount": {
                     Integer n = call.argument("count");
                     DuitfulQuickAddNotifier.setPendingCount(context, n == null ? 0 : n);
+                    result.success(null);
+                    return;
+                }
+                case "setKira": {
+                    DuitfulQuickAddNotifier.setKira(context, call.argument("png"));
                     result.success(null);
                     return;
                 }

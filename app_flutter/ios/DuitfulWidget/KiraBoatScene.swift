@@ -16,6 +16,11 @@ private func ink(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
         blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
 
+/// A colour as the app sends it: alpha first.
+private func tone(_ argb: UInt32, _ alpha: CGFloat = 1) -> CGColor {
+    ink(argb & 0xFFFFFF, CGFloat(argb >> 24) / 255 * alpha)
+}
+
 /// Fixed on purpose: the same in dark mode and every theme.
 private enum Ink {
     static let skyTop: UInt32 = 0xFDC3B1, skyLow: UInt32 = 0xFFE6C4
@@ -70,7 +75,7 @@ private struct Scene {
         cleared = CGFloat(Swift.min(Swift.max(p.cleared, 0), 100)) / 100
         goals = Swift.min(Swift.max(CGFloat(p.goals), 0), 1)
         free = p.owes ? 0 : 1
-        k = 1.22 + CGFloat(p.step) * 0.02
+        k = p.dress.map { CGFloat($0.scale) } ?? 1.22 + CGFloat(p.step) * 0.02
         wide = Swift.max(0, width - 360)
         // A widget's: Kira near the middle.
         mid = mix(width * 0.46 - 112, width * 0.5 - 158, free)
@@ -162,13 +167,52 @@ private struct Scene {
         land()
         inKira {
             glow()
-            fill(Boat.inside, ink(Ink.fold))
-            stroke(Boat.inside, ink(Ink.line), 2.4)
-            Kira(self).draw(p.mood)
+            let boat = p.dress?.hull
+            let edge = boat.map { tone($0[2]) } ?? ink(Ink.line)
+            shapes(p.dress?.back)
+            fill(Boat.inside, boat.map { tone($0[1]) } ?? ink(Ink.fold))
+            stroke(Boat.inside, edge, 2.4)
+            shapes(p.dress?.bow)
+            if let d = p.dress { shapes(d.kira) } else { Kira(self).draw(p.mood) }
+            mate()
             hull()
+            shapes(p.dress?.over)
         }
         sea()
         current()
+        marks(p.dress?.front)
+    }
+
+    // MARK: What Kira wears (KiraBoatDress)
+
+    func shapes(_ list: [KiraBoatDress.Shape]?, _ alpha: CGFloat = 1) {
+        for s in list ?? [] {
+            let path = SVG.path(s.path)
+            if s.fill != 0 { fill(path, tone(s.fill, alpha)) }
+            if s.line != 0 { stroke(path, tone(s.line, alpha), CGFloat(s.width)) }
+        }
+    }
+
+    func marks(_ list: [KiraBoatDress.Mark]?) {
+        for m in list ?? [] where m.alpha > 0 {
+            at(CGFloat(m.x) * width, m.sky ? CGFloat(m.y) : water + CGFloat(m.y)) {
+                c.rotate(by: CGFloat(m.turn))
+                c.scaleBy(x: CGFloat(m.scale), y: CGFloat(m.scale))
+                shapes(p.dress?.bits[m.bit], CGFloat(m.alpha))
+            }
+        }
+    }
+
+    /// Whoever came along, on the right rim, or the left.
+    func mate() {
+        guard let d = p.dress, !d.mate.isEmpty else { return }
+        c.saveGState()
+        if d.mateLeft {
+            c.translateBy(x: 62, y: 0)
+            c.scaleBy(x: -1, y: 1)
+        }
+        shapes(d.mate)
+        c.restoreGState()
     }
 
     func sky() {
@@ -176,11 +220,18 @@ private struct Scene {
         c.clip(to: CGRect(x: 0, y: 0, width: width, height: 270))
         fade(ink(Ink.skyTop), ink(Ink.skyLow), 0, 270)
         c.restoreGState()
-        oval(44, 58, 17, 17, ink(Ink.sun))
-        let x = width * 0.42
-        oval(x, 54, 26, 8, ink(Ink.cloud))
-        oval(x - 10, 48, 13, 10, ink(Ink.cloud))
-        oval(x + 8, 47, 11, 8, ink(Ink.cloud))
+        let night = p.dress?.night ?? false
+        if !night { oval(44, 58, 17, 17, ink(Ink.sun)) }
+        if let tint = p.dress?.tint, tint != 0 {
+            box(CGRect(x: 0, y: 0, width: width, height: 270), tone(tint))
+        }
+        if !night {
+            let x = width * 0.42
+            oval(x, 54, 26, 8, ink(Ink.cloud))
+            oval(x - 10, 48, 13, 10, ink(Ink.cloud))
+            oval(x + 8, 47, 11, 8, ink(Ink.cloud))
+        }
+        marks(p.dress?.behind)
     }
 
     func land() {
@@ -201,8 +252,15 @@ private struct Scene {
         let flagX = shore + 80 + free * (mid - 35)
         if p.debts { at(flagX, bed(flagX), flag) }
         if goals > 0.04 { at(shore + 122 + free * (120 + mid), beach + 1, castle) }
+        if let found = p.dress?.shore, !found.isEmpty {
+            let x = shore + 50 + free * (mid - 14)
+            at(x, bed(x) + 2) { shapes(found) }
+        }
         post()
         buoys()
+        if p.dress?.night ?? false {
+            box(CGRect(x: 0, y: water - 30, width: width, height: 300 - water), ink(0x1B1F4B, 0.35))
+        }
         if p.mist { mist() }
     }
 
@@ -248,7 +306,7 @@ private struct Scene {
     }
 
     func buoys() {
-        let first = kx + 76, last = shore + 58
+        let first = kx + 76, last = shore + (p.dress?.shore.isEmpty ?? true ? 58 : 22)
         let fit = last < first ? 0 : Int((last - first) / 26) + 1
         for i in 0..<Swift.max(0, Swift.min(p.buoys, fit)) {
             let x = first + CGFloat(i) * 26
@@ -282,7 +340,9 @@ private struct Scene {
 
     /// The boat's near side, its stripe filled by the debt cleared.
     func hull() {
-        fill(Boat.hull, ink(Ink.hull))
+        let boat = p.dress?.hull
+        fill(Boat.hull, boat.map { tone($0[0]) } ?? ink(Ink.hull))
+        shapes(p.dress?.print)
         if p.debts {
             c.saveGState()
             c.addPath(Boat.hull)
@@ -293,8 +353,8 @@ private struct Scene {
             box(done, ink(Ink.cleared))
             c.restoreGState()
         }
-        stroke(Boat.creases, ink(Ink.line, 0.35), 1.8)
-        stroke(Boat.hull, ink(Ink.line), 2.4)
+        stroke(Boat.creases, boat.map { tone($0[2], 0.35) } ?? ink(Ink.line, 0.35), 1.8)
+        stroke(Boat.hull, boat.map { tone($0[2]) } ?? ink(Ink.line), 2.4)
     }
 
     /// The water in front; it stops where the sand rises out of it.

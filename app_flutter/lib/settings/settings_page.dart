@@ -6,6 +6,8 @@ library;
 
 import '../ai/device_ai_ui.dart' show AiSettingsCard;
 import '../data/streak.dart' show computeStreak, streakIso, streakSet;
+import '../kira/closet_page.dart' show openKiraCloset;
+import '../weather/city_sheet.dart' show showCitySheet;
 
 import 'dart:io';
 
@@ -531,6 +533,49 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       value: _v.kiraWater,
                       onChanged: (on) => _v.setKiraWater(on),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      key: const Key('pref-kira-closet'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr("Kira's closet"),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      subtitle: Text(
+                        tr('Characters, clothes and a card to share.'),
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => openKiraCloset(
+                        context,
+                        vault: _v,
+                        now: () => widget.now,
+                        onChanged: () {
+                          _v.save();
+                          widget.onChanged?.call();
+                        },
+                      ),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      key: const Key('pref-kira-weather'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr("Kira's weather"),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      subtitle: Text(
+                        _v.sky.city?.label ??
+                            tr('Pick a city for real sun, rain and storms.'),
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => showCitySheet(context, _v.sky),
                     ),
                   ),
                 ],

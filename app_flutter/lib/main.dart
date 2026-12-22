@@ -3,6 +3,8 @@ import 'split/split_links.dart';
 import 'ai/device_ai_ui.dart' show AiThinkingLayer;
 import 'kira/kira.dart' show KiraScope;
 
+import 'weather/city_sheet.dart' show kiraWeatherNote;
+
 import 'dart:async';
 import 'dart:io';
 
@@ -164,6 +166,9 @@ class DuitfulApp extends StatelessWidget {
       builder: (context, home) => KiraScope(
         festive: vault.festiveKira,
         today: now ?? DateTime.now(),
+        look: vault.kiraLook,
+        weather: vault.sky.now,
+        weatherNote: kiraWeatherNote(vault.sky),
         child: MaterialApp(
           title: tr('Duitful'),
           debugShowCheckedModeBanner: false,

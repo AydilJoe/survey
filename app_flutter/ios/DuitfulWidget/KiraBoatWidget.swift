@@ -45,7 +45,9 @@ struct KiraBoatProvider: TimelineProvider {
         days.locale = Locale(identifier: "en_US_POSIX")
         days.dateFormat = "yyyy-MM-dd"
         guard let rest = days.date(from: p.restOn) else { return [KiraBoatEntry(date: now, picture: p)] }
-        let misty = KiraBoatPicture.resting(p.restTitle)
+        var misty = KiraBoatPicture.resting(p.restTitle)
+        misty.dress = p.dress
+        misty.dress?.kira = p.dress?.rest ?? []
         if rest <= now { return [KiraBoatEntry(date: now, picture: misty)] }
         return [KiraBoatEntry(date: now, picture: p), KiraBoatEntry(date: rest, picture: misty)]
     }

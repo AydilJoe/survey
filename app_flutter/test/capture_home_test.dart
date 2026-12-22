@@ -55,6 +55,8 @@ class FakeCaptureKit implements CaptureKit {
   @override
   Future<void> setStrings(Map<String, String> strings) async {}
   @override
+  Future<void> setKira(Uint8List? png) async {}
+  @override
   Future<bool> quickAddOn() async => quickOn;
   @override
   Future<bool> setQuickAdd(bool on) async {

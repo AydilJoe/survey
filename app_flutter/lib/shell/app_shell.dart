@@ -1,6 +1,9 @@
 import '../data/milestones.dart' show checkMilestones, milestoneById;
 import '../milestones/milestone_ui.dart'
     show milestoneSheets, showMilestoneSheet;
+import '../data/kira_pet.dart';
+import '../kira/closet_page.dart';
+import '../widget/notice_kira.dart';
 
 import 'dart:io' show Platform;
 
@@ -241,9 +244,18 @@ class _AppShellState extends State<AppShell> {
     if (v == null) return;
     _widget.sync(widget.state, _now, theme: v.theme).catchError((_) => false);
     _boat
-        .sync(widget.state, _now, on: v.kiraWater)
+        .sync(
+          widget.state,
+          _now,
+          on: v.kiraWater,
+          look: v.kiraLookOutside,
+        )
         .catchError((_) => false);
+    _notice.sync(v.kiraLookOutside).catchError((_) => false);
   }
+
+  /// Kira on Android's always-there notification (notice_kira.dart).
+  final _notice = NoticeKira();
 
   /// Kira's boat on the home screen (boat_widget.dart).
   final _boat = BoatSync();
@@ -287,8 +299,12 @@ class _AppShellState extends State<AppShell> {
     _relayLife = AppLifecycleListener(
       onHide: _relaySync,
       // Opening the app counts as a visit: the evening check-ins move on.
-      onResume: () => widget.vault?.reminders?.request(widget.state),
+      onResume: () {
+        widget.vault?.reminders?.request(widget.state);
+        _skyRefresh();
+      },
     );
+    _skyRefresh();
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -302,13 +318,71 @@ class _AppShellState extends State<AppShell> {
     // quietly; anything new since the last open is celebrated.
     final ms = checkMilestones(widget.state.raw, dayIso(_now));
     _milestoneQueue(ms.fresh);
-    if (moved || toast != null || ms.changed) {
+    final pet = _petCheck();
+    if (moved || toast != null || ms.changed || pet.changed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         widget.onChanged?.call();
         if (toast != null) _say(toast);
       });
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The outfit kept outside the vault follows the vault's own (a
+      // restore, another phone's backup).
+      widget.vault?.setKiraLook(KiraPet.of(widget.state.raw).look);
+      _petNews(pet.fresh, first: pet.first);
+    });
+  }
+
+  /// The forecast over the picked city, when the last one has run out.
+  /// Only as the app opens or comes back.
+  void _skyRefresh() => widget.vault?.sky.refresh();
+
+  /// What Kira has earned since the last look (data/kira_pet.dart).
+  ({List<String> fresh, bool first, bool changed}) _petCheck() => checkKiraPet(
+    widget.state.raw,
+    dayIso(_now),
+    backup: widget.vault?.cloud?.activeTransports.isNotEmpty ?? false,
+  );
+
+  /// One line for all of it, after the save's own toast has had its turn.
+  void _petNews(List<String> fresh, {bool first = false}) {
+    if (fresh.isEmpty || !kiraClosetNews || widget.vault == null) return;
+    // Someone still setting up hears about it another day.
+    if (first && (fresh.length < 2 || setupShouldResume(widget.state.raw))) {
+      return;
+    }
+    final one = fresh.length == 1 ? fresh.single : null;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        key: const Key('kira-news'),
+        content: Text(
+          first
+              ? tr('Kira has a closet now, and {n} things are yours already.', {
+                  'n': fresh.length,
+                })
+              : one == null
+              ? tr('{n} new things for Kira', {'n': fresh.length})
+              : one.startsWith('cast-')
+              ? tr('{name} just joined', {'name': kiraNameOf(one)})
+              : tr('New for Kira: {thing}', {'thing': kiraNameOf(one)}),
+        ),
+        action: SnackBarAction(label: tr('Have a look'), onPressed: _openCloset),
+      ),
+    );
+  }
+
+  Future<void> _openCloset() async {
+    final v = widget.vault;
+    if (v == null || !mounted) return;
+    await openKiraCloset(
+      context,
+      vault: v,
+      now: () => _now,
+      onChanged: _changed,
+    );
+    if (mounted) setState(() {});
   }
 
   void _captureStart() {
@@ -544,8 +618,15 @@ class _AppShellState extends State<AppShell> {
     final ms = checkMilestones(widget.state.raw, dayIso(_now));
     _milestoneQueue(ms.fresh);
     final recur = renderUpkeep(widget.state, _now);
+    final pet = _petCheck();
     widget.onChanged?.call();
     setState(() {});
+    widget.vault?.setKiraLook(KiraPet.of(widget.state.raw).look);
+    if (pet.fresh.isNotEmpty) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted) _petNews(pet.fresh, first: pet.first);
+      });
+    }
     _capture.syncCount();
     _relaySync();
     final toast = recur.toast;
@@ -1429,8 +1510,12 @@ class _AppShellState extends State<AppShell> {
   Future<void> _openMenu() async {
     final pick = await showMenuSheet(context);
     if (!mounted || pick == null) return;
-    trackDaily('screen_open', {'screen': usageSnake(pick.name)});
+    if (pick != MenuPick.closet) {
+      trackDaily('screen_open', {'screen': usageSnake(pick.name)});
+    }
     switch (pick) {
+      case MenuPick.closet:
+        await _openCloset();
       case MenuPick.search:
         await _openSearch();
       case MenuPick.kiraHub:

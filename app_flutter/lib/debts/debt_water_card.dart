@@ -11,6 +11,7 @@ import '../data/debt_water.dart';
 import '../data/state.dart';
 import '../dates.dart' show shortMonthYear;
 import '../i18n.dart';
+import '../kira/kira.dart' show KiraScope;
 import '../story/story_page.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -67,6 +68,7 @@ class DebtWaterCard extends StatelessWidget {
             ),
           const SizedBox(height: DuitfulSpace.s8),
           WaterScene(view: v),
+          const WeatherNote(),
           const SizedBox(height: DuitfulSpace.s12),
           Text(
             v.line,
@@ -117,6 +119,25 @@ class DebtWaterCard extends StatelessWidget {
   }
 }
 
+/// Which city's sky it is and whose forecast, while one is picked.
+class WeatherNote extends StatelessWidget {
+  const WeatherNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final note = KiraScope.weatherNoteOf(context);
+    if (note.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: DuitfulSpace.s4),
+      child: Text(
+        note,
+        key: const Key('kira-weather-note'),
+        style: DuitfulType.label(DuitfulColors.of(context), size: 12.5),
+      ),
+    );
+  }
+}
+
 /// Home's, compact: the picture and what it says, across the top of the
 /// "Left to pay" card (home/month_due_card.dart).
 class HomeWater extends StatelessWidget {
@@ -136,6 +157,7 @@ class HomeWater extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           WaterScene(view: v, height: 128),
+          const WeatherNote(),
           const SizedBox(height: DuitfulSpace.s8),
           Text(
             v.title,

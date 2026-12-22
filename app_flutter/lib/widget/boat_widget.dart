@@ -7,6 +7,9 @@
 // itself) and its short title. Never an amount, a balance or a name, and
 // never the picture's line, which can hold one ("RM 350 more a month").
 //
+// What Kira wears comes along as shapes and colours, with no word on what
+// earned it, unless the closet's "Wear it outside the app" is off.
+//
 // Unlike the Duitful widget it is not cleared on lock: the vault locks ten
 // seconds after the app closes, so it would never be seen. Putting the widget
 // on the home screen is the choice to show it; its description says so.
@@ -23,6 +26,9 @@ import '../data/debt_water.dart';
 import '../data/state.dart';
 import '../debts/water_scene.dart';
 import '../i18n.dart';
+import '../kira/kira_look.dart';
+import '../kira/kira_paint.dart';
+import '../kira/kira_wear.g.dart';
 import 'boat_kit.dart';
 
 /// The shapes drawn for Android: the widget takes the first one at least as
@@ -51,7 +57,15 @@ String boatRestOn(DuitfulState s, DebtWaterView v, DateTime now) {
 }
 
 /// Everything the widget is told: see the top of the file.
-Map<String, Object> boatPicture(DuitfulState s, DebtWaterView v, DateTime now) {
+///
+/// [look] is what Kira wears, as shapes to draw (kira_look.dart); the iPhone
+/// reads them, Android gets finished pictures.
+Map<String, Object> boatPicture(
+  DuitfulState s,
+  DebtWaterView v,
+  DateTime now, {
+  KiraLook look = KiraLook.plain,
+}) {
   var step = 0;
   for (var i = 0; i < kPetLevels.length; i++) {
     if (v.cleared >= kPetLevels[i]) step = i;
@@ -70,6 +84,42 @@ Map<String, Object> boatPicture(DuitfulState s, DebtWaterView v, DateTime now) {
     'title': v.title,
     'restOn': boatRestOn(s, v, now),
     'restTitle': tr("Can't see the water yet"),
+    if (!look.isPlain) 'dress': boatDress(v, look),
+  };
+}
+
+/// A dressed Kira for a widget that draws for itself: every shape in place,
+/// back to front. Colours are ARGB numbers.
+Map<String, Object> boatDress(DebtWaterView v, KiraLook look) {
+  List<Object> all(List<KiraShape>? shapes) => [
+    for (final (d, fill, line, w) in shapes ?? const <KiraShape>[])
+      [d, fill, line, w],
+  ];
+  final hull = kKiraHulls[look['hull']?.replaceFirst('hull-', '')];
+  final air = kiraAir(look);
+  final marks = [...air.behind, ...air.front];
+  final mate = kKiraWear[look['mate']];
+  final line = kKiraPapers[look.paper]?.$2 ?? kKiraReceipt.$2;
+  // A finished face for the day the numbers grow old, too.
+  return {
+    'scale': _round(waterKiraFit(v, look)),
+    'back': all([...?kKiraWear[look['sail']]]),
+    'bow': all(kKiraWear[look['bow']]),
+    'kira': all(kiraInBoat(v.mood, look)),
+    'rest': all(kiraInBoat('sleepy', look)),
+    'mate': all(mate),
+    'mateLeft': kiraMateLeft(look),
+    'over': all([...?kKiraWear[look['side']], ...kiraBothHands(look, line)]),
+    if (hull != null) ...{
+      'hull': [hull.$1, hull.$2, hull.$3],
+      'print': all(hull.$4),
+    },
+    'shore': all(kKiraBits[look['shore']]),
+    'tint': air.tint,
+    'night': air.night,
+    'behind': [for (final m in air.behind) m.toJson()],
+    'front': [for (final m in air.front) m.toJson()],
+    'bits': {for (final m in marks) m.bit: all(kKiraBits[m.bit])},
   };
 }
 
@@ -81,16 +131,26 @@ class BoatSync {
 
   /// True when the phone was told something new. [on] is Settings →
   /// Appearance → Kira in the water.
-  Future<bool> sync(DuitfulState s, DateTime now, {required bool on}) {
+  Future<bool> sync(
+    DuitfulState s,
+    DateTime now, {
+    required bool on,
+    KiraLook look = KiraLook.plain,
+  }) {
     final mine = ++_asked;
     // One at a time, and only the newest: drawing takes a moment.
     return _last = _last.then((_) async {
       if (mine != _asked) return false;
-      return _sync(s, now, on: on);
+      return _sync(s, now, on: on, look: look);
     }, onError: (_) => false);
   }
 
-  Future<bool> _sync(DuitfulState s, DateTime now, {required bool on}) async {
+  Future<bool> _sync(
+    DuitfulState s,
+    DateTime now, {
+    required bool on,
+    required KiraLook look,
+  }) async {
     final home = on ? await boatKit.home() : BoatHome.none;
     if (home == BoatHome.none) {
       if (_sent == '') return false;
@@ -99,8 +159,15 @@ class BoatSync {
       return true;
     }
     final v = debtWaterView(s, now);
-    final picture = boatPicture(s, v, now);
-    final key = jsonEncode(picture);
+    // Android gets drawn layers, so the shapes needn't go along; the look
+    // still says when to draw them again.
+    final picture = boatPicture(
+      s,
+      v,
+      now,
+      look: boatKit.wantsLayers ? KiraLook.plain : look,
+    );
+    final key = jsonEncode([picture, look.toJson()]);
     if (key == _sent && home == BoatHome.shown) return false;
     final layers = <String, Uint8List>{};
     if (boatKit.wantsLayers) {
@@ -111,6 +178,7 @@ class BoatSync {
             layer,
             width: w,
             height: h,
+            look: look,
           );
         }
       }
