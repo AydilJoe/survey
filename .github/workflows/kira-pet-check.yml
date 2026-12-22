@@ -1,0 +1,40 @@
+# Temporary: tests and pictures for Kira's closet, on this throwaway branch only.
+name: Kira pet check
+on:
+  push:
+    branches: ["claude/kira-pet-check"]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: ${{ !contains(github.event.head_commit.message, '[no-test]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: {run: {working-directory: app_flutter}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: flutter pub get
+      - name: Analyze
+        if: always()
+        run: flutter analyze --no-fatal-infos
+      - name: Tests
+        if: always()
+        run: flutter test --reporter github
+  pictures:
+    if: ${{ !contains(github.event.head_commit.message, '[no-pics]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: {run: {working-directory: app_flutter}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: flutter pub get && pip install pillow -q
+      - run: flutter test test/kira_pictures.dart
+      - name: Sheets
+        if: always()
+        run: |
+          python3 ../check/sheet.py build/pics; python3 ../check/sheet.py build/layers
+          python3 ../check/say.py build/pics-sheets; python3 ../check/say.py build/layers-sheets
