@@ -22,7 +22,7 @@ class BoatStage : Activity() {
         val px = resources.displayMetrics.density
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xFF35506B.toInt()); setPadding(20, 120, 20, 20) }
         val sizes = when (intent.getStringExtra("page")) {
-            "2" -> listOf(340 to 340, 170 to 110, 340 to 110)
+            "2" -> listOf(340 to 340, 170 to 110, 340 to 110, 110 to 210)
             else -> listOf(160 to 185, 340 to 185, 270 to 200)
         }
         for ((w, h) in sizes) {

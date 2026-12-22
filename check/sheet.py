@@ -6,7 +6,7 @@ pics = {}
 for dp, _, fs in os.walk(root):
     rel = os.path.relpath(dp, root)
     layered = {f[:-4] for f in fs if f.endswith('.png')}
-    for shape in 'ab':
+    for shape in "abc":
         if f'{shape}_back' in layered:
             im = None
             for l in ('back', 'boat', 'water'):
@@ -14,7 +14,7 @@ for dp, _, fs in os.walk(root):
                 im = p if im is None else Image.alpha_composite(im, p)
             pics.setdefault(shape, []).append((rel, im))
     for f in sorted(fs):
-        if f.endswith('.png') and f[:2] not in ('a_', 'b_'):
+        if f.endswith('.png') and f[:2] not in ("a_", "b_", "c_"):
             pics.setdefault(f.split('__')[0], []).append((f[:-4].split('__')[-1], Image.open(f'{dp}/{f}').convert('RGBA')))
 for name, items in pics.items():
     items.sort(key=lambda x: x[0])
