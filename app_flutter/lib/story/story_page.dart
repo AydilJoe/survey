@@ -4,18 +4,20 @@
 // shows what the figure means, with Kira acting in it; the figure counts in
 // step with the scene. One slide turns to the next like the sides of a cube.
 // Tap the right side for the next slide, the left for the one before, hold
-// to pause; ✕ closes. Share sends the slide on screen, settled, as a
-// story-sized picture with a small duitful.app tag. Never an amount: only
-// days and whole percentages. Kira's sound opens the story, its hit on the
+// to pause; ✕ closes. Share plays the slide on screen through once and sends
+// it as a short video with its sounds and a small duitful.app tag, made on
+// the phone (story_video.dart); a phone that can't make one sends the settled
+// slide as a picture. Never an amount: only days and whole percentages. Kira's sound opens the story, its hit on the
 // first slide's big moment, and comes back when every debt is gone; the
 // scenes have small sounds of their own, timed to what moves
 // (story_sounds.dart). The speaker by the ✕ is the Settings switch for both.
 //
 // Reduced motion: no scene motion, no count-up, no turn, no auto-advance;
-// each slide shows its end state at once.
+// each slide shows its end state at once, and Share sends that picture.
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -37,20 +39,26 @@ import 'story_facts.dart';
 import 'story_scene.dart';
 import 'story_scenes.dart';
 import 'story_sounds.dart';
+import 'story_video.dart';
 
-/// Sends a picture through the phone's share sheet; tests swap it.
+/// Sends a video or picture through the phone's share sheet; tests swap it.
 typedef StorySharer = Future<void> Function(String path, String text);
 
 StorySharer storySharer = (path, text) async {
   await SharePlus.instance.share(
     ShareParams(
-      files: [XFile(path, mimeType: 'image/png')],
+      files: [
+        XFile(
+          path,
+          mimeType: path.endsWith('.mp4') ? 'video/mp4' : 'image/png',
+        ),
+      ],
       text: text,
     ),
   );
 };
 
-/// Where the picture is written; tests swap it.
+/// Where the video or picture is written; tests swap it.
 Future<Directory> Function() storyTempDir = getTemporaryDirectory;
 
 /// How long a slide stays before the next one.
@@ -285,7 +293,7 @@ class StoryPage extends StatefulWidget {
   });
   final List<StorySlide> slides;
 
-  /// The words that go with a shared picture (never an amount).
+  /// The words that go with a shared slide (never an amount).
   final String shareText;
 
   /// The first slide's colour in the palette.
@@ -321,6 +329,12 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   int _i = 0;
   bool _sharing = false, _held = false;
 
+  /// How much of the video being shared is made, 0 to 1.
+  final _made = ValueNotifier<double?>(null);
+
+  /// The app went to the back while a video was being made.
+  bool _leftIt = false;
+
   /// No sound outlives the app going to the back.
   late final AppLifecycleListener _life;
   bool _away = false;
@@ -345,6 +359,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     _life = AppLifecycleListener(
       onHide: () {
         _away = true;
+        _leftIt = true;
         _quiet();
       },
       onShow: () => _away = false,
@@ -375,6 +390,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     _turn.dispose();
     _time.dispose();
     _fromTime?.dispose();
+    _made.dispose();
     super.dispose();
   }
 
@@ -422,14 +438,16 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   /// Gets slide [i]'s sounds ready.
   void _mix(int i) {
     if (!soundOn || i >= _slides.length || !_mixing.add(i)) return;
-    StorySounds.track(
-      sceneCues(_slides[i].sceneData),
-      // Under Kira's own sound they step back.
-      volume: _soundAt(i) == null ? 1 : 0.6,
-    ).then((track) {
+    _track(i).then((track) {
       if (track != null) _tracks[i] = track;
     });
   }
+
+  Future<SceneTrack?> _track(int i) => StorySounds.track(
+    sceneCues(_slides[i].sceneData),
+    // Under Kira's own sound they step back.
+    volume: _soundAt(i) == null ? 1 : 0.6,
+  );
 
   /// A phone takes about this long to start a sound.
   static const _lead = 0.06;
@@ -459,6 +477,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   /// scene's sounds, or plays Kira's where none are left, so the person
   /// hears what they turned on.
   Future<void> _toggleSound() async {
+    if (_sharing) return;
     final on = !soundOn;
     if (!on) _quiet();
     await setSoundOn(on);
@@ -479,6 +498,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
   }
 
   void _go(int i) {
+    if (_sharing) return;
     i = i.clamp(0, _slides.length - 1);
     // Nowhere further on: the last slide stays as it is.
     if (i == _i && i > 0) return;
@@ -512,31 +532,93 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     if (_sharing) return;
     _quiet();
     setState(() => _sharing = true);
-    // The picture is always the settled slide, square on, whenever Share is
-    // tapped.
+    // Always the whole slide, square on, whenever Share is tapped.
     _turn.value = 1;
     _landed();
-    _time.value = math.max(_time.value, kStoryPose);
     try {
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted) return;
-      final box = _shots[_i].currentContext?.findRenderObject();
-      if (box is! RenderRepaintBoundary) return;
-      // Story size: 1080 wide.
-      final ratio = 1080 / box.size.width;
-      final img = await box.toImage(pixelRatio: ratio);
-      final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-      img.dispose();
-      if (bytes == null) return;
-      final dir = await storyTempDir();
-      final f = File('${dir.path}/duitful-story-${_i + 1}.png');
-      await f.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      await storySharer(f.path, widget.shareText);
+      final name = '${(await storyTempDir()).path}/duitful-story-${_i + 1}';
+      final file = await _film('$name.mp4') ?? await _picture('$name.png');
+      if (file == null || !mounted) return;
+      await storySharer(file, widget.shareText);
     } catch (_) {
       // Nothing to say: the share sheet simply didn't open.
     } finally {
-      if (mounted) setState(() => _sharing = false);
+      if (mounted) {
+        _made.value = null;
+        setState(() => _sharing = false);
+      }
     }
+  }
+
+  /// Puts the slide at [t] seconds and waits until it is drawn.
+  Future<void> _show(double t) async {
+    _time.value = t;
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  RenderRepaintBoundary get _frame =>
+      _shots[_i].currentContext!.findRenderObject()! as RenderRepaintBoundary;
+
+  /// The slide on screen as a video, played through once as it is made. With
+  /// its sounds, unless the speaker is off. Null where the phone can't make
+  /// one, or the person asked for no motion.
+  Future<String?> _film(String path) async {
+    if (_still) return null;
+    _leftIt = false;
+    _made.value = 0;
+    final settled = math.max(_time.value, kStoryPose);
+    try {
+      final seconds = _slideSeconds;
+      await makeStoryVideo(
+        path: path,
+        seconds: seconds,
+        sound: await _filmSound(seconds),
+        show: _show,
+        shoot: () => _frame.toImage(pixelRatio: videoRatio(_frame.size)),
+        progress: (v) {
+          if (mounted) _made.value = v;
+        },
+        left: () => !mounted || _leftIt,
+      );
+      return path;
+    } on VideoLeft {
+      rethrow;
+    } catch (_) {
+      return null;
+    } finally {
+      if (mounted) {
+        _made.value = null;
+        _time.value = settled;
+      }
+    }
+  }
+
+  /// What the slide sounds like, as it does on screen.
+  Future<Uint8List?> _filmSound(double seconds) async {
+    if (!soundOn) return null;
+    final at = _soundAt(_i);
+    return videoSound(
+      seconds: videoAt(seconds),
+      track: _tracks[_i] ?? await _track(_i),
+      trackAt: videoAt(0),
+      surface: at == null ? null : await StorySounds.surface(),
+      surfaceAt: videoAt(at ?? 0),
+      surfaceVolume: Sounds.surfaceVolume,
+    );
+  }
+
+  /// The settled slide as a picture.
+  Future<String?> _picture(String path) async {
+    if (!mounted) return null;
+    await _show(math.max(_time.value, kStoryPose));
+    if (!mounted) return null;
+    // Story size: 1080 wide.
+    final img = await _frame.toImage(pixelRatio: 1080 / _frame.size.width);
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+    img.dispose();
+    if (bytes == null) return null;
+    await File(path).writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+    return path;
   }
 
   Widget _face(DuitfulColors c, int i, ValueListenable<double> time) {
@@ -663,6 +745,7 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
                       ink: ink,
                       bg: bg,
                       busy: _sharing,
+                      made: _made,
                       onTap: _share,
                     ),
                   ),
@@ -763,10 +846,14 @@ class _ShareButton extends StatelessWidget {
     required this.ink,
     required this.bg,
     required this.busy,
+    required this.made,
     required this.onTap,
   });
   final Color ink, bg;
   final bool busy;
+
+  /// How much of the video is made, while one is.
+  final ValueListenable<double?> made;
   final VoidCallback onTap;
 
   @override
@@ -793,13 +880,20 @@ class _ShareButton extends StatelessWidget {
             children: [
               GlyphIcon(Glyph.send, size: 18, color: bg),
               const SizedBox(width: DuitfulSpace.s8),
-              Text(
-                tr('Share'),
-                style: DuitfulType.label(
-                  c,
-                  size: 16,
-                  weight: FontWeight.w600,
-                  color: bg,
+              ValueListenableBuilder<double?>(
+                valueListenable: made,
+                builder: (_, v, _) => Text(
+                  v == null
+                      ? tr('Share')
+                      : tr('Video {pct}%', {'pct': (v * 100).floor()}),
+                  // Read out once, not at every step.
+                  semanticsLabel: v == null ? null : tr('Making your video'),
+                  style: DuitfulType.label(
+                    c,
+                    size: 16,
+                    weight: FontWeight.w600,
+                    color: bg,
+                  ),
                 ),
               ),
             ],
@@ -1010,8 +1104,9 @@ class _Words extends StatelessWidget {
                     // Room for the longest word at the phone's own text size;
                     // the box around it shrinks the lot to fit.
                     constraints: BoxConstraints(
-                      maxWidth: MediaQuery.textScalerOf(context)
-                          .scale(326 * zoom),
+                      maxWidth: MediaQuery.textScalerOf(
+                        context,
+                      ).scale(326 * zoom),
                     ),
                     child: Text(
                       s.big ?? '',
