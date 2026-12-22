@@ -1,6 +1,7 @@
 // Sharing a slide of Kira's story as a short video (lib/story/story_video.dart):
 // the frames and the sound the phone's encoder is given, what the person sees
 // while it is made, and the picture that goes instead when there is no video.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,8 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Maker implements VideoMaker {
-  _Maker({this.failAt});
-  final int? failAt;
+  _Maker({this.failAt, this.hangAt});
+  final int? failAt, hangAt;
   final log = <String>[];
   int width = 0, height = 0, frames = 0;
   Uint8List? sound;
@@ -35,6 +36,7 @@ class _Maker implements VideoMaker {
   @override
   Future<void> frame(Uint8List rgba, int stride, int offset) async {
     if (frames == failAt) throw StateError('the encoder stopped');
+    if (frames == hangAt) return Completer<void>().future;
     // The last row still fits.
     expect(
       offset + (height - 1) * stride + width * 4,
@@ -81,6 +83,7 @@ void main() {
   tearDown(() {
     storyVideoMaker = const PhoneVideoMaker();
     storyVideoPatience = const Duration(seconds: 40);
+    storyVideoStall = const Duration(seconds: 15);
     Sounds.scenePlayer = Sounds.nativeScenePlayer;
     Sounds.sceneStopper = Sounds.nativeSceneStopper;
     Sounds.tunePlayer = Sounds.nativeTunePlayer;
@@ -180,6 +183,19 @@ void main() {
     expect(maker.log.last, 'cancel');
     expect(sent.single, endsWith('duitful-story-1.png'));
     expect(File(sent.single).lengthSync(), greaterThan(1000));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an encoder that never answers: the picture, not a wait', (
+    tester,
+  ) async {
+    final maker = _Maker(hangAt: 6);
+    storyVideoMaker = maker;
+    await open(tester);
+    storyVideoStall = const Duration(milliseconds: 300);
+    await share(tester, () => sent.isNotEmpty);
+    expect(maker.log.last, 'cancel');
+    expect(sent.single, endsWith('.png'));
     await tester.pumpWidget(const SizedBox());
   });
 
