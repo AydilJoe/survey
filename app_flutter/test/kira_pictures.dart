@@ -156,7 +156,7 @@ void main() {
     await t.runAsync(() async {
       final s = vault(paidOn: '2026-12-01');
       Directory('build/dress').createSync(recursive: true);
-      Directory('build/notice').createSync(recursive: true);
+      Directory('build/pics').createSync(recursive: true);
       final all = {...looks, 'mixed': const KiraLook(wear: {'sail': 'rig', 'bow': 'pennant', 'side': 'wheel', 'mate': 'gull', 'shore': 'hut', 'head': 'crown', 'outfit': 'robe', 'hand': 'mug'}), 'night': const KiraLook(wear: {'back': 'cape', 'eyes': 'shades', 'fx': 'fx-fireworks', 'shore': 'chest', 'bow': 'lantern'})};
       for (final e in all.entries) {
         File('build/dress/${e.key}.json').writeAsStringSync(jsonEncode(boatPicture(s, see(s), now, look: e.value)));
