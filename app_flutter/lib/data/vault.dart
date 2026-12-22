@@ -22,6 +22,7 @@ import '../voice/voice_hold.dart'
 import '../i18n.dart';
 import '../money.dart';
 import '../reminders/reminder_sync.dart';
+import '../widget/boat_kit.dart';
 import 'biometric.dart';
 import 'coerce.dart';
 import 'csv.dart';
@@ -218,6 +219,8 @@ class VaultController extends ChangeNotifier {
     if (hasEnc && isOpenVault) {
       await _openWithoutPasscode();
     } else {
+      // An iPhone keeps the widget's item when the app is deleted.
+      if (!hasEnc) unawaited(boatKit.clear());
       _set(hasEnc ? LockMode.unlock : LockMode.setup);
     }
   }
@@ -700,6 +703,7 @@ class VaultController extends ChangeNotifier {
     await biometric.disable();
     _key = null;
     state = DuitfulState.empty();
+    await boatKit.clear(); // Kira's boat on the home screen goes misty
     isOpenVault = false;
     biometricOn = false;
     wantsPasscode = false;

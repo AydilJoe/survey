@@ -119,6 +119,7 @@ import '../voice/voice_sheet.dart';
 import '../i18n.dart';
 import '../sound/sounds.dart';
 import '../pro/ai_cloud.dart' show aiCloudAllowed;
+import '../widget/boat_widget.dart';
 import '../widget/home_widget.dart';
 import 'quick_actions.dart';
 
@@ -239,7 +240,13 @@ class _AppShellState extends State<AppShell> {
     final v = widget.vault;
     if (v == null) return;
     _widget.sync(widget.state, _now, theme: v.theme).catchError((_) => false);
+    _boat
+        .sync(widget.state, _now, on: v.kiraWater)
+        .catchError((_) => false);
   }
+
+  /// Kira's boat on the home screen (boat_widget.dart).
+  final _boat = BoatSync();
 
   /// A quick action waiting for the first-run setup to finish.
   QuickAction? _quickWaiting;
@@ -498,6 +505,9 @@ class _AppShellState extends State<AppShell> {
         _noSpendToday();
       case QuickAction.voice:
         await _openVoice(text: text);
+      case QuickAction.boat:
+        _debtSide.value = DebtSide.owe;
+        setState(() => _tab = AppTab.debts);
     }
   }
 

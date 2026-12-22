@@ -10,7 +10,10 @@
 // moves it and when it is tapped, then rests, so an open tab costs no
 // battery. Reduced motion shows the end state, still.
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/debt_pet.dart' show kPetLevels;
@@ -191,11 +194,7 @@ class _WaterSceneState extends State<WaterScene>
           if (w <= 0) return const SizedBox.shrink();
           final h = math.min(widget.height, w * _unitH / 360);
           final unit = h / _unitH;
-          var level = 0;
-          for (var i = 0; i < kPetLevels.length; i++) {
-            if (v.cleared >= kPetLevels[i]) level = i;
-          }
-          final k = 1.22 + level * 0.02;
+          final k = waterKiraScale(v.cleared);
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _go,
@@ -263,6 +262,107 @@ class _WaterSceneState extends State<WaterScene>
   }
 }
 
+/// Kira grows a little with each pet level.
+double waterKiraScale(int cleared) {
+  var level = 0;
+  for (var i = 0; i < kPetLevels.length; i++) {
+    if (cleared >= kPetLevels[i]) level = i;
+  }
+  return 1.22 + level * 0.02;
+}
+
+/// The still picture in three layers, back to front, for the home-screen
+/// widget (lib/widget/boat_widget.dart), which moves the last two.
+enum WaterLayer {
+  /// Sky, far sea, beach and mist.
+  back,
+
+  /// The paper boat with Kira in it.
+  boat,
+
+  /// The water in front.
+  water,
+}
+
+/// One layer as a PNG. Plain Kira, no festive clothes: the picture can stay
+/// on a home screen for weeks.
+Future<Uint8List> waterLayerPng(
+  DebtWaterView v,
+  WaterLayer layer, {
+  required int width,
+  required int height,
+}) async {
+  final unit = height / _unitH;
+  final k = waterKiraScale(v.cleared);
+  final g = _Geo(
+    width: width / unit,
+    sea: _Sea.of(v),
+    clock: 0,
+    splash: 0,
+    still: false,
+    kicking: v.kicking,
+    buoys: v.buoys,
+    debts: v.state != WaterState.dry,
+    k: k,
+    centred: true,
+  );
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final size = Size(width.toDouble(), height.toDouble());
+  switch (layer) {
+    case WaterLayer.back:
+      _Back(g, unit, boat: false).paint(canvas, size);
+    case WaterLayer.water:
+      _Front(g, unit, boat: false).paint(canvas, size);
+    case WaterLayer.boat:
+      // The sleepy "z z" is text, so it would depend on the phone's font:
+      // drawn below instead.
+      final svg = kiraSvgString(
+        v.mood,
+        c: DuitfulColors.light,
+        dark: false,
+      ).replaceAll(RegExp('<text.*?</text>'), '');
+      final box = RegExp(r'viewBox="([^"]+)"').firstMatch(svg)![1]!.split(' ');
+      final kira = await vg.loadPicture(SvgStringLoader(svg), null);
+      _Back(g, unit, scenery: false).paint(canvas, size);
+      canvas
+        ..save()
+        ..scale(unit)
+        ..translate(0, -_top);
+      _inKira(canvas, g, () {
+        canvas
+          ..save()
+          ..translate(double.parse(box[0]), double.parse(box[1]))
+          ..drawPicture(kira.picture)
+          ..restore();
+        if (v.mood == 'sleepy') {
+          for (final (x, y, w, h) in const [
+            (52.6, 5.2, 3.8, 4.6),
+            (58.5, -1.8, 2.9, 3.6),
+          ]) {
+            canvas.drawPath(
+              Path()
+                ..moveTo(x, y)
+                ..relativeLineTo(w, 0)
+                ..relativeLineTo(-w, h)
+                ..relativeLineTo(w, 0),
+              _stroke(DuitfulColors.light.muted, 1.3),
+            );
+          }
+        }
+      });
+      canvas.restore();
+      _Front(g, unit, sea: false).paint(canvas, size);
+      kira.picture.dispose();
+  }
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(width, height);
+  picture.dispose();
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return png!.buffer.asUint8List();
+}
+
 /// Kira's own colours in the picture, whatever the app's theme.
 final _kiraTheme = ThemeData(
   brightness: Brightness.light,
@@ -305,7 +405,12 @@ class _Geo {
     required this.buoys,
     required this.debts,
     required this.k,
+    this.centred = false,
   });
+
+  /// A widget's picture is trimmed at the sides, so Kira sits near its
+  /// middle.
+  final bool centred;
 
   final double width;
   final _Sea sea;
@@ -348,7 +453,9 @@ class _Geo {
   double wave(double x) => w + amp * math.sin(x / 28 - phase);
 
   /// A wide card has its middle further right.
-  late final double mid = _wide * 0.35;
+  late final double mid = centred
+      ? _mix(width * 0.46 - 112, width * 0.5 - 158, sea.ashore)
+      : _wide * 0.35;
   late final double kx = _mix(112, 158, sea.ashore) + mid;
 
   /// The boat's bottom, in the sand.
@@ -450,9 +557,12 @@ abstract final class _Boat {
 
 /// Sky, sea and beach behind Kira, with the boat's far side.
 class _Back extends CustomPainter {
-  _Back(this.g, this.unit);
+  _Back(this.g, this.unit, {this.scenery = true, this.boat = true});
   final _Geo g;
   final double unit;
+
+  /// Off for one layer of [waterLayerPng].
+  final bool scenery, boat;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -460,6 +570,19 @@ class _Back extends CustomPainter {
       ..save()
       ..scale(unit)
       ..translate(0, -_top);
+    if (scenery) _scenery(canvas);
+    if (boat) {
+      _inKira(canvas, g, () {
+        _Boat.glow(canvas);
+        canvas
+          ..drawPath(_Boat.inside, _fill(_Ink.fold))
+          ..drawPath(_Boat.inside, _stroke(_Ink.line, 2.4));
+      });
+    }
+    canvas.restore();
+  }
+
+  void _scenery(Canvas canvas) {
     final wide = g.width;
     final frame = Rect.fromLTRB(0, 0, wide, 270);
     canvas.drawRect(
@@ -514,14 +637,6 @@ class _Back extends CustomPainter {
     _post(canvas);
     _buoys(canvas);
     _mist(canvas);
-
-    _inKira(canvas, g, () {
-      _Boat.glow(canvas);
-      canvas
-        ..drawPath(_Boat.inside, _fill(_Ink.fold))
-        ..drawPath(_Boat.inside, _stroke(_Ink.line, 2.4));
-    });
-    canvas.restore();
   }
 
   void _oval(Canvas c, double x, double y, double rx, double ry, Paint p) =>
@@ -703,9 +818,12 @@ class _Back extends CustomPainter {
 /// The boat's near side with its stripe (filled by the debt cleared), then
 /// the water, the current's arrows and the splash over Kira.
 class _Front extends CustomPainter {
-  _Front(this.g, this.unit);
+  _Front(this.g, this.unit, {this.boat = true, this.sea = true});
   final _Geo g;
   final double unit;
+
+  /// Off for one layer of [waterLayerPng].
+  final bool boat, sea;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -713,6 +831,12 @@ class _Front extends CustomPainter {
       ..save()
       ..scale(unit)
       ..translate(0, -_top);
+    if (boat) _near(canvas);
+    if (sea) _water(canvas);
+    canvas.restore();
+  }
+
+  void _near(Canvas canvas) {
     _inKira(canvas, g, () {
       canvas.drawPath(_Boat.hull, _fill(_Ink.hull));
       if (g.debts) {
@@ -731,7 +855,9 @@ class _Front extends CustomPainter {
         ..drawPath(_Boat.creases, _stroke(_fade(_Ink.line, 0.35), 1.8))
         ..drawPath(_Boat.hull, _stroke(_Ink.line, 2.4));
     });
+  }
 
+  void _water(Canvas canvas) {
     // The water stops where the sand rises out of it.
     final crest = Path();
     var end = -1.0;
@@ -766,7 +892,6 @@ class _Front extends CustomPainter {
     }
     _current(canvas);
     _drops(canvas);
-    canvas.restore();
   }
 
   /// Arrows under the surface, the way the debt is going.

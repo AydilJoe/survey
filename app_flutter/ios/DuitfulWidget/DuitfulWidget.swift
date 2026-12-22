@@ -753,6 +753,7 @@ struct DuitfulNoSpendControl: ControlWidget {
 struct DuitfulWidgetBundle: WidgetBundle {
     var body: some Widget {
         DuitfulActionsWidget()
+        KiraBoatWidget()
         if #available(iOS 18.0, *) {
             DuitfulLogSpendControl()
             DuitfulScanReceiptControl()

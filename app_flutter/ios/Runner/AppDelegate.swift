@@ -8,6 +8,7 @@ import Speech
 import UIKit
 import UserNotifications
 import WebKit
+import WidgetKit
 import CloudKit
 #if canImport(FoundationModels)
 import FoundationModels
@@ -501,6 +502,33 @@ final class DuitfulKit: NSObject, VNDocumentCameraViewControllerDelegate {
           ($0 as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         }.filter { !$0.isEmpty }
         UserDefaults.standard.set(Array(names.prefix(12)), forKey: "duitful.assistant.wallets")
+        result(true)
+      case "boatHome":
+        // Kira's boat (ios/Shared/KiraBoatShare.swift): on a Home Screen?
+        WidgetCenter.shared.getCurrentConfigurations { found in
+          let placed = ((try? found.get()) ?? []).contains { $0.kind == KiraBoatShare.kind }
+          var home = "none"
+          if placed {
+            home = "empty"
+            if case .picture = KiraBoatShare.load() { home = "shown" }
+          }
+          DispatchQueue.main.async { result(home) }
+        }
+      case "boatShow":
+        do {
+          let data = try JSONSerialization.data(withJSONObject: args["picture"] as? [String: Any] ?? [:])
+          let status = KiraBoatShare.save(try JSONDecoder().decode(KiraBoatPicture.self, from: data))
+          guard status == errSecSuccess else {
+            return result(FlutterError(code: "FAILED", message: "keychain \(status)", details: nil))
+          }
+          WidgetCenter.shared.reloadTimelines(ofKind: KiraBoatShare.kind)
+          result(true)
+        } catch {
+          result(FlutterError(code: "FAILED", message: "\(error)", details: nil))
+        }
+      case "boatClear":
+        KiraBoatShare.clear()
+        WidgetCenter.shared.reloadTimelines(ofKind: KiraBoatShare.kind)
         result(true)
       case "relayWatch":
         // The split bills to watch while Duitful is closed (DuitfulRelayWatch).
