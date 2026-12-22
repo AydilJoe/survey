@@ -400,7 +400,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           style: DuitfulType.label(c, size: 12.5),
                         ),
                         value: _v.biometricOn,
-                        onChanged: _biometric,
+                        onChanged: Haptics.ticked(_biometric),
                       ),
                     ),
                   ],
@@ -513,7 +513,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.label(c, size: 13),
                       ),
                       value: _v.festiveKira,
-                      onChanged: (on) => _v.setFestiveKira(on),
+                      onChanged: Haptics.ticked((on) => _v.setFestiveKira(on)),
                     ),
                   ),
                 ],
@@ -571,7 +571,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _v.sounds,
-                      onChanged: (on) => _v.setSounds(on),
+                      onChanged: Haptics.ticked((on) => _v.setSounds(on)),
                     ),
                   ),
                   Material(
@@ -606,9 +606,9 @@ class _SettingsPageState extends State<SettingsPage> {
                             style: DuitfulType.label(c),
                           ),
                           value: u.choice == UsageChoice.on,
-                          onChanged: (on) => u.setChoice(
+                          onChanged: Haptics.ticked((on) => u.setChoice(
                             on ? UsageChoice.on : UsageChoice.off,
-                          ),
+                          )),
                         ),
                       ),
                     ),
@@ -622,11 +622,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _split.split['relayOff'] != true,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => _split.split['relayOff'] = !on);
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                   Material(
@@ -639,7 +639,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _split.split['relayNotifyOff'] != true,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => _split.split['relayNotifyOff'] = !on);
                         await _v.save();
                         widget.onChanged?.call();
@@ -657,7 +657,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             ),
                           );
-                      },
+                      }),
                     ),
                   ),
                   Material(
@@ -673,11 +673,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         _v.state.raw,
                         streakIso(DateTime.now()),
                       ).enabled,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => streakSet(_v.state.raw, enabled: on));
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                 ],
@@ -719,7 +719,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _split.overdueEnabled,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         final r = _v.state.raw['reminders'];
                         final map = r is Map
                             ? SplitBook.writable(r)
@@ -728,7 +728,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         setState(() => _v.state.raw['reminders'] = map);
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                   Material(
@@ -744,11 +744,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         _v.state.raw,
                         streakIso(DateTime.now()),
                       ).reminder,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => streakSet(_v.state.raw, reminder: on));
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                   if (_v.reminders != null) ...[

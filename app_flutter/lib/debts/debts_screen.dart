@@ -30,6 +30,7 @@ import '../split/split_cards.dart';
 import 'bulk_pay_sheet.dart';
 import 'debt_sheet.dart';
 import '../widgets/bubbles.dart';
+import '../widgets/motion.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/glyphs.dart';
@@ -113,6 +114,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
   void _delete(String id) {
     final d = deleteDebt(_st, id);
     if (d == null) return;
+    Haptics.medium();
     widget.onChanged();
     widget.say(
       d.toast,
@@ -192,7 +194,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
             key: const Key('debts-summary'),
             glyph: Glyph.debts,
             label: tr('Total debt'),
-            figure: summary.total,
+            sen: summary.totalSen,
             sub: debtGlanceMeta(widget.state, widget.now),
           ),
         ?_pet(),
@@ -231,16 +233,22 @@ class _DebtsScreenState extends State<DebtsScreen> {
                     style: DuitfulType.label(c, size: 12.5),
                   ),
                 const SizedBox(height: 4),
-                if (rows.isEmpty)
-                  _Empty(onAdd: _add)
-                else
-                  for (final r in rows)
-                    _DebtRowTile(
-                      row: r,
-                      onPay: () => _pay(r.id),
-                      onEdit: () => _edit(r.id),
-                      onDelete: () => _delete(r.id),
-                    ),
+                if (rows.isEmpty) _Empty(onAdd: _add),
+                LandingRows(
+                  wait: true,
+                  rows: [
+                    for (final r in rows)
+                      (
+                        r.id,
+                        _DebtRowTile(
+                          row: r,
+                          onPay: () => _pay(r.id),
+                          onEdit: () => _edit(r.id),
+                          onDelete: () => _delete(r.id),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -289,9 +297,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
                   ),
                 ),
               ),
-              Text(
-                s.total,
-                key: const Key('debt-banner'),
+              RollingMoney(
+                sen: s.totalSen,
+                wait: true,
+                textKey: const Key('debt-banner'),
                 style: DuitfulType.figure(c, weight: FontWeight.w600),
               ),
             ],
@@ -496,12 +505,15 @@ class _DebtsScreenState extends State<DebtsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    o.eta,
-                    style: DuitfulType.label(
-                      c,
-                      weight: FontWeight.w600,
-                      color: c.text,
+                  SlideOnChange(
+                    value: (o.name, o.eta),
+                    child: Text(
+                      o.eta,
+                      style: DuitfulType.label(
+                        c,
+                        weight: FontWeight.w600,
+                        color: c.text,
+                      ),
                     ),
                   ),
                 ],
@@ -687,10 +699,14 @@ class _Stat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: DuitfulType.label(c, size: 12.5)),
-        Text(
-          value,
-          key: valueKey,
-          style: DuitfulType.figure(c, size: 18, weight: FontWeight.w600),
+        // A new plan's figures rise into place.
+        SlideOnChange(
+          value: value,
+          child: Text(
+            value,
+            key: valueKey,
+            style: DuitfulType.figure(c, size: 18, weight: FontWeight.w600),
+          ),
         ),
       ],
     );
@@ -759,14 +775,11 @@ class _Progress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(99),
-      child: LinearProgressIndicator(
-        value: value.clamp(0, 1),
-        minHeight: 5,
-        color: c.gain,
-        backgroundColor: DuitfulColors.tint(c.line, 0.8),
-      ),
+    return GlideBar(
+      value: value,
+      height: 5,
+      color: c.gain,
+      background: DuitfulColors.tint(c.line, 0.8),
     );
   }
 }
@@ -875,9 +888,10 @@ class _DebtRowTile extends StatelessWidget {
                   triggerMode: row.balanceNote == null
                       ? TooltipTriggerMode.manual
                       : TooltipTriggerMode.tap,
-                  child: Text(
-                    row.balance,
-                    key: Key('debt-balance-${row.id}'),
+                  child: RollingMoney(
+                    sen: row.balanceSen,
+                    wait: true,
+                    textKey: Key('debt-balance-${row.id}'),
                     style: DuitfulType.figure(
                       c,
                       size: row.long ? 14 : 16,
@@ -912,9 +926,10 @@ class _DebtRowTile extends StatelessWidget {
                         triggerMode: row.balanceNote == null
                             ? TooltipTriggerMode.manual
                             : TooltipTriggerMode.tap,
-                        child: Text(
-                          row.balance,
-                          key: Key('debt-balance-${row.id}'),
+                        child: RollingMoney(
+                          sen: row.balanceSen,
+                          wait: true,
+                          textKey: Key('debt-balance-${row.id}'),
                           style: DuitfulType.figure(
                             c,
                             size: row.long ? 14 : 16,

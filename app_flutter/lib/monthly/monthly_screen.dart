@@ -16,11 +16,13 @@ import '../add/income_sheet.dart';
 import '../add/sheet_parts.dart' show monthLabel;
 import '../data/monthly.dart';
 import '../data/state.dart';
+import '../haptics.dart';
 import '../home/home_screen.dart' show GridSpan, PageColumn;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 import 'bill_paid_sheet.dart';
 import 'flow_edit_sheet.dart';
 import 'pools_card.dart';
@@ -64,10 +66,28 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
   /// The day the calendar panel shows, or null; cleared on a new month.
   String? _calDay;
 
+  /// The last switch went to an earlier month.
+  bool _back = false;
+
+  void _go(int by) {
+    Haptics.selection();
+    widget.onMonth(shiftMonth(_m, by));
+  }
+
+  /// A month's card slides in from the side it comes from.
+  Widget _slide(Widget child) => SlideOnChange(
+    value: _m,
+    from: Offset(_back ? -28 : 28, 0),
+    child: child,
+  );
+
   @override
   void didUpdateWidget(MonthlyScreen old) {
     super.didUpdateWidget(old);
-    if (old.month != widget.month) _calDay = null;
+    if (old.month != widget.month) {
+      _calDay = null;
+      _back = widget.month.compareTo(old.month) < 0;
+    }
   }
 
   /// The button shows only when there is something to copy, so a tap always
@@ -170,6 +190,7 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
       case 'delete':
         final d = deleteFlowRow(_st, k, id);
         if (d == null) return;
+        Haptics.medium();
         widget.onChanged();
         widget.say(
           d.toast,
@@ -210,21 +231,23 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
                       key: const Key('month-prev'),
                       label: tr('Previous month'),
                       text: '‹',
-                      onTap: () => widget.onMonth(shiftMonth(_m, -1)),
+                      onTap: () => _go(-1),
                     ),
                     Expanded(
-                      child: Text(
-                        monthLabel(_m),
-                        key: const Key('month-label'),
-                        textAlign: TextAlign.center,
-                        style: DuitfulType.title(c).copyWith(fontSize: 17),
+                      child: _slide(
+                        Text(
+                          monthLabel(_m),
+                          key: const Key('month-label'),
+                          textAlign: TextAlign.center,
+                          style: DuitfulType.title(c).copyWith(fontSize: 17),
+                        ),
                       ),
                     ),
                     _NavButton(
                       key: const Key('month-next'),
                       label: tr('Next month'),
                       text: '›',
-                      onTap: () => widget.onMonth(shiftMonth(_m, 1)),
+                      onTap: () => _go(1),
                     ),
                   ],
                 ),
@@ -261,32 +284,41 @@ class _MonthlyScreenState extends State<MonthlyScreen> {
         ),
         const SizedBox(height: 12),
         GridSpan(
-          child: _CalendarCard(
-            st: _st,
-            month: _m,
-            now: widget.now,
-            picked: _calDay,
-            onPick: (d) => setState(() => _calDay = _calDay == d ? null : d),
+          child: _slide(
+            _CalendarCard(
+              st: _st,
+              month: _m,
+              now: widget.now,
+              picked: _calDay,
+              onPick: (d) {
+                Haptics.selection();
+                setState(() => _calDay = _calDay == d ? null : d);
+              },
+            ),
           ),
         ),
         const SizedBox(height: 12),
         for (final k in FlowKind.values) ...[
-          _FlowCard(
-            st: _st,
-            kind: k,
-            month: _m,
-            now: widget.now,
-            onAdd: () => _add(k),
-            onRow: (id, action) => _rowAction(k, id, action),
+          _slide(
+            _FlowCard(
+              st: _st,
+              kind: k,
+              month: _m,
+              now: widget.now,
+              onAdd: () => _add(k),
+              onRow: (id, action) => _rowAction(k, id, action),
+            ),
           ),
           const SizedBox(height: 12),
           if (k == FlowKind.income) ...[
-            PoolsCard(
-              state: widget.state,
-              month: _m,
-              now: widget.now,
-              onChanged: widget.onChanged,
-              say: widget.say,
+            _slide(
+              PoolsCard(
+                state: widget.state,
+                month: _m,
+                now: widget.now,
+                onChanged: widget.onChanged,
+                say: widget.say,
+              ),
             ),
             const SizedBox(height: 12),
           ],
@@ -423,7 +455,8 @@ class _CalendarCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           ...weeks,
-          if (picked != null) _DayPanel(panel: calPanel(st, picked!, now)),
+          if (picked != null)
+            OpenDown(child: _DayPanel(panel: calPanel(st, picked!, now))),
           const SizedBox(height: 6),
           Text(
             tr('Tap a day to see what you spent.'),
@@ -465,12 +498,17 @@ class _DayCell extends StatelessWidget {
         key: Key('cal-${day.date}'),
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: stillMotion(context)
+              ? Duration.zero
+              : DuitfulMotion.press,
           height: 46,
           decoration: BoxDecoration(
-            color: day.heat == 0
-                ? null
-                : DuitfulColors.tint(wash, _heat[day.heat]),
+            // The picked day fills softly over its spend shading.
+            color: DuitfulColors.tint(
+              wash,
+              picked ? _heat[day.heat] + 0.12 : _heat[day.heat],
+            ),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: picked
@@ -648,12 +686,21 @@ class _FlowCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(flowEmpty(kind), style: DuitfulType.label(c)),
             ),
-          for (final r in rows)
-            _FlowRowTile(
-              row: r,
-              income: _income,
-              onAction: (a) => onRow(r.id, a),
-            ),
+          LandingRows(
+            scope: month,
+            wait: true,
+            rows: [
+              for (final r in rows)
+                (
+                  r.id,
+                  _FlowRowTile(
+                    row: r,
+                    income: _income,
+                    onAction: (a) => onRow(r.id, a),
+                  ),
+                ),
+            ],
+          ),
           Divider(color: c.line, height: 18),
           Row(
             children: [

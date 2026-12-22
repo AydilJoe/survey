@@ -5,6 +5,8 @@ import 'package:duitful/data/sample.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/data/vault_crypto.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/widgets/motion.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +79,40 @@ void main() {
     expect(find.textContaining('Step 2 of'), findsOneWidget);
     expect(store.data[kOpenFlag], '1');
     expect(store.data[kEncKey], isNotNull);
+  });
+
+  testWidgets('a wrong passcode shakes the field, with one medium tap', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          taps.add('${call.arguments}');
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await seedVault('2468');
+    await pumpApp(tester);
+    int shakes() => tester.widget<Shake>(find.byType(Shake)).count;
+    expect(shakes(), 0);
+    await tester.enterText(find.byKey(const Key('lock-input')), '1111');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('lock-error')), findsOneWidget);
+    expect(shakes(), 1);
+    expect(taps, ['HapticFeedbackType.mediumImpact']);
+    await tester.enterText(find.byKey(const Key('lock-input')), '2468');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+    expect(taps, hasLength(1));
   });
 
   testWidgets('an ordinary unlock has no moved line', (tester) async {

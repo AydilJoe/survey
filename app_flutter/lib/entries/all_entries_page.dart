@@ -23,6 +23,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 import '../widgets/sub_page.dart';
 import 'entry_edit_sheet.dart';
 import '../statement/statement_sheet.dart' show openStatementImport;
@@ -212,11 +213,23 @@ class _AllEntriesPageState extends State<AllEntriesPage> {
                       : () => setState(() => _filter.clear()),
                 )
               else ...[
-                for (final day in v.days) ...[
-                  _DayHead(day: day),
-                  for (final row in day.rows)
-                    _EntryTile(row: row, onAction: (a) => _act(row, a)),
-                ],
+                LandingRows(
+                  // Filtering and showing more are other lists, not arrivals.
+                  scope: (_filter.text, _wallet, _limit),
+                  rows: [
+                    for (final day in v.days) ...[
+                      ('day:${day.date}', _DayHead(day: day)),
+                      for (final row in day.rows)
+                        (
+                          row.id,
+                          _EntryTile(
+                            row: row,
+                            onAction: (a) => _act(row, a),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
                 if (v.more.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   DuitfulButton(

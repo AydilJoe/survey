@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glyphs.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 import '../i18n.dart';
 
 /// Upcoming (`#upcoming-card`): three at most, then "+{n} more coming up".
@@ -42,15 +43,24 @@ class UpcomingCard extends StatelessWidget {
               ).copyWith(fontFeatures: kTabular),
             ),
           ),
-          for (final (i, item) in shown.indexed) ...[
-            if (i > 0) const SizedBox(height: DuitfulSpace.s8),
-            _UpcomingTile(
-              item: item,
-              onTap: onOpen == null || item.incoming
-                  ? null
-                  : () => onOpen!(item),
-            ),
-          ],
+          LandingRows(
+            wait: true,
+            rows: [
+              for (final (i, item) in shown.indexed)
+                (
+                  '${item.kind.name}:${item.id}',
+                  Padding(
+                    padding: EdgeInsets.only(top: i > 0 ? DuitfulSpace.s8 : 0),
+                    child: _UpcomingTile(
+                      item: item,
+                      onTap: onOpen == null || item.incoming
+                          ? null
+                          : () => onOpen!(item),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           if (glance.upcomingMore > 0)
             Padding(
               padding: const EdgeInsets.only(top: DuitfulSpace.s8),

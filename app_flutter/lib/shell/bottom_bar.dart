@@ -13,6 +13,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../voice/voice_hold.dart';
 import '../widgets/glyphs.dart';
+import '../widgets/motion.dart';
 
 enum AppTab {
   home('Home', Glyph.home),
@@ -247,25 +248,30 @@ class _Tab extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                height: c.classic ? 28 : 32,
-                padding: EdgeInsets.symmetric(horizontal: c.classic ? 14 : 16),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? (c.classic
-                            ? DuitfulColors.tint(c.brand, 0.2)
-                            : c.cardStrong)
-                      : null,
-                  borderRadius: DuitfulRadii.pillAll,
-                ),
-                child: GlyphIcon(
-                  tab.glyph,
-                  size: c.classic ? 22 : 23,
-                  stroke: c.classic ? 1.8 : 2.1,
-                  color: selected
-                      ? (c.classic ? c.brandInk : c.primary)
-                      : c.muted,
+              PopOn(
+                on: selected,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  height: c.classic ? 28 : 32,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: c.classic ? 14 : 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? (c.classic
+                              ? DuitfulColors.tint(c.brand, 0.2)
+                              : c.cardStrong)
+                        : null,
+                    borderRadius: DuitfulRadii.pillAll,
+                  ),
+                  child: GlyphIcon(
+                    tab.glyph,
+                    size: c.classic ? 22 : 23,
+                    stroke: c.classic ? 1.8 : 2.1,
+                    color: selected
+                        ? (c.classic ? c.brandInk : c.primary)
+                        : c.muted,
+                  ),
                 ),
               ),
               // Every theme names its tabs under the icon, like the rail.

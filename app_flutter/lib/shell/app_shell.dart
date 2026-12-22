@@ -436,6 +436,12 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  /// A tab in the bar: the page swaps at once, with a tick.
+  void _pickTab(AppTab t) {
+    if (t != _tab) Haptics.selection();
+    setState(() => _tab = t);
+  }
+
   void _openUpcoming(Upcoming u) {
     switch (u.kind) {
       case UpcomingKind.debt:
@@ -545,6 +551,7 @@ class _AppShellState extends State<AppShell> {
     // The very first goal gets the milestone sheet instead of a toast.
     if (reached != null &&
         !(milestoneSheets && ms.fresh.contains('goal-first'))) {
+      Haptics.medium();
       // After the save's own toast, as the web's comes 400ms later.
       Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) _say(reached, hop: KiraHop.party);
@@ -1880,7 +1887,7 @@ class _AppShellState extends State<AppShell> {
         body: pages,
         bottomNavigationBar: DuitfulBottomBar(
           current: _tab,
-          onTab: (t) => setState(() => _tab = t),
+          onTab: _pickTab,
           onBubble: _openRadial,
           onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
           hint: _barHint(),
@@ -1914,7 +1921,7 @@ class _AppShellState extends State<AppShell> {
             child: DuitfulSideNav(
               mode: mode,
               current: _tab,
-              onTab: (t) => setState(() => _tab = t),
+              onTab: _pickTab,
               onBubble: _openRadial,
               onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
               hint: _barHint(),

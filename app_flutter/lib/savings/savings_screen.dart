@@ -9,7 +9,9 @@
 // showed in the entries, while Money out's "To savings" booked it. Here Add
 // money opens that same Money out sheet on this goal; Edit still sets the
 // figure outright for money saved before Duitful.
+import '../haptics.dart';
 import '../kira/kira.dart' show Kira;
+import '../kira/kira_moments.dart' show KiraBurst;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +25,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 import 'goal_sheet.dart';
 import 'investments_card.dart';
 import 'plan_card.dart';
@@ -88,6 +91,7 @@ class SavingsScreenState extends State<SavingsScreen> {
   void _delete(String id) {
     final d = deleteGoal(_st, id);
     if (d == null) return;
+    Haptics.medium();
     widget.onChanged();
     widget.say(
       d.toast,
@@ -122,7 +126,7 @@ class SavingsScreenState extends State<SavingsScreen> {
       key: const Key('savings-summary'),
       glyph: Glyph.savings,
       label: tr('Saved in your goals'),
-      figure: formatRm(toSen(t.current)),
+      sen: toSen(t.current),
       sub: [
         trn(n, '{n} goal', '{n} goals'),
         if (pct != null)
@@ -189,16 +193,22 @@ class SavingsScreenState extends State<SavingsScreen> {
                     style: DuitfulType.label(c, size: 12.5),
                   ),
                 const SizedBox(height: 4),
-                if (cards.isEmpty)
-                  _Empty(onAdd: addGoal)
-                else
-                  for (final g in cards)
-                    _GoalTile(
-                      goal: g,
-                      onAdd: () => _addMoney(g.id),
-                      onEdit: () => _edit(g.id),
-                      onDelete: () => _delete(g.id),
-                    ),
+                if (cards.isEmpty) _Empty(onAdd: addGoal),
+                LandingRows(
+                  wait: true,
+                  rows: [
+                    for (final g in cards)
+                      (
+                        g.id,
+                        _GoalTile(
+                          goal: g,
+                          onAdd: () => _addMoney(g.id),
+                          onEdit: () => _edit(g.id),
+                          onDelete: () => _delete(g.id),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -351,13 +361,14 @@ class _GoalTile extends StatelessWidget {
                 ? goal.saved
                 : '${goal.pct} saved, ${goal.saved}',
             excludeSemantics: true,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: goal.fill.clamp(0, 1),
-                minHeight: 6,
+            // Reaching the goal bursts over its full bar.
+            child: _GoalBurst(
+              reached: goal.reached,
+              child: GlideBar(
+                value: goal.fill,
+                grow: true,
                 color: c.gain,
-                backgroundColor: DuitfulColors.tint(c.line, 0.8),
+                background: DuitfulColors.tint(c.line, 0.8),
               ),
             ),
           ),
@@ -388,4 +399,40 @@ class _GoalTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small burst over the bar the moment its goal is reached.
+class _GoalBurst extends StatefulWidget {
+  const _GoalBurst({required this.reached, required this.child});
+  final bool reached;
+  final Widget child;
+
+  @override
+  State<_GoalBurst> createState() => _GoalBurstState();
+}
+
+class _GoalBurstState extends State<_GoalBurst> {
+  int _bursts = 0;
+
+  @override
+  void didUpdateWidget(_GoalBurst old) {
+    super.didUpdateWidget(old);
+    if (widget.reached && !old.reached) _bursts++;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      widget.child,
+      if (_bursts > 0)
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -48,
+          height: 96,
+          child: KiraBurst(key: ValueKey('goal-burst-$_bursts'), count: 14),
+        ),
+    ],
+  );
 }

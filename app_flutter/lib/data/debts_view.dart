@@ -142,6 +142,7 @@ class DebtRowView {
     required this.id,
     required this.name,
     required this.balance,
+    required this.balanceSen,
     required this.long,
     this.dup,
     this.brand,
@@ -164,6 +165,9 @@ class DebtRowView {
   /// The tile before an instalment plan's name.
   final BrandLook? brand;
   final String balance;
+
+  /// [balance] as a number, for the roll after a payment.
+  final int balanceSen;
 
   /// Seven figures or more: the balance gets its own line.
   final bool long;
@@ -247,6 +251,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
             name: name,
             dup: dup,
             balance: common.balance,
+            balanceSen: toSen(balance),
             long: common.long,
             due: due,
             setup: tr('Finish setup: principal, profit and tenure →'),
@@ -261,6 +266,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
           name: name,
           dup: dup,
           balance: common.balance,
+          balanceSen: toSen(balance),
           long: common.long,
           balanceNote: tr(
             'Outstanding principal. Bank statement shows {a} (sale price incl. unearned profit).',
@@ -296,6 +302,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
             dup: dup,
             brand: brand,
             balance: common.balance,
+            balanceSen: toSen(balance),
             long: common.long,
             due: due,
             setup: tr('Finish setup: monthly amount and months →'),
@@ -314,6 +321,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
           dup: dup,
           brand: brand,
           balance: common.balance,
+          balanceSen: toSen(balance),
           long: common.long,
           badge: tr('Installment'),
           due: due,
@@ -334,6 +342,7 @@ List<DebtRowView> debtRows(Json st, DateTime now) {
         name: name,
         dup: dup,
         balance: common.balance,
+        balanceSen: toSen(balance),
         long: common.long,
         due: due,
         meta: '${rowRateShort(d)} ${fmtPct(numOf(d['apr']))}$dueTail',
@@ -349,12 +358,14 @@ class DebtsSummary {
   const DebtsSummary({
     required this.count,
     required this.total,
+    required this.totalSen,
     required this.apr,
     required this.bannerSub,
     required this.totalInterestLabel,
   });
   final int count;
   final String total;
+  final int totalSen;
   final String apr;
 
   /// "4 debts · weighted APR 7.50%", or null with no debts.
@@ -371,6 +382,7 @@ DebtsSummary debtsSummary(Json st) {
   return DebtsSummary(
     count: n,
     total: _money(t.total),
+    totalSen: toSen(t.total),
     apr: fmtPct(t.weighted),
     bannerSub: n == 0
         ? null

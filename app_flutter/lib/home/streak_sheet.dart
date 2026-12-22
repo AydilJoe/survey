@@ -2,12 +2,14 @@
 // sheet (streak.js: renderStreak, renderStreakDialog, #streak-dialog).
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
 import '../add/sheet_parts.dart';
 import '../data/state.dart' show Json;
 import '../data/streak.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../widgets/motion.dart';
 import '../i18n.dart';
 import '../kira/kira.dart' show Kira;
 
@@ -334,10 +336,10 @@ class _StreakSheetState extends State<StreakSheet> {
               style: DuitfulType.body(c, size: 15),
             ),
             value: info.reminder,
-            onChanged: (on) async {
+            onChanged: Haptics.ticked((on) async {
               await widget.onReminder(on);
               if (mounted) setState(() {});
-            },
+            }),
           ),
         ),
       ],
@@ -429,20 +431,26 @@ class _WeekDay extends StatelessWidget {
         child: Column(
           key: Key('streak-day-${day.iso}'),
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: bg,
-                border: Border.all(color: edge, width: 1.5),
+            // A check-in from this sheet fills today's circle.
+            PopOn(
+              on: done,
+              low: 0.7,
+              child: AnimatedContainer(
+                duration: stillMotion(context) ? Duration.zero : kOpenDuration,
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: bg,
+                  border: Border.all(color: edge, width: 1.5),
+                ),
+                alignment: Alignment.center,
+                child: done
+                    ? Icon(Icons.check_rounded, size: 17, color: fg)
+                    : frozen
+                    ? Icon(Icons.ac_unit_rounded, size: 15, color: fg)
+                    : null,
               ),
-              alignment: Alignment.center,
-              child: done
-                  ? Icon(Icons.check_rounded, size: 17, color: fg)
-                  : frozen
-                  ? Icon(Icons.ac_unit_rounded, size: 15, color: fg)
-                  : null,
             ),
             const SizedBox(height: 5),
             Text(
