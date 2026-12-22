@@ -59,7 +59,7 @@ void main() {
   });
 
   test('turning Sounds off in Settings ends it', () async {
-    final v = Vault(MemoryLocalStore());
+    final v = VaultController(store: MemoryLocalStore());
     await v.setSounds(false);
     expect(soundOn, isFalse);
     expect(log, ['stop']);
