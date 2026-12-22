@@ -8,6 +8,9 @@
   "functions": {
     "api/ai.js": {
       "maxDuration": 60
+    },
+    "api/admin/ops.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
@@ -42,6 +45,10 @@
     {
       "path": "/api/admin/ops/?op=usage-weekly",
       "schedule": "0 23 * * 0"
+    },
+    {
+      "path": "/api/admin/ops/?op=intake-collect",
+      "schedule": "0 22 * * *"
     }
   ]
 }

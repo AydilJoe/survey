@@ -94,3 +94,4 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports.weeklyText = weeklyText;
+module.exports.fromCron = fromCron;

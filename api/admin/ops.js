@@ -31,6 +31,12 @@ const ROUTES = {
   "usage-stats": require("../_lib/admin/usage-stats.js"),
   // Weekly email of the usage summary to OWNER_NOTIFY_EMAIL (Vercel cron).
   "usage-weekly": require("../_lib/admin/usage-weekly.js"),
+  // The intake inbox: crashes, feedback, store reviews, tester notes.
+  // intake-ingest is public (the apps send to it); the other two need
+  // x-admin-key, and intake-collect also takes Vercel's cron.
+  "intake-ingest": require("../_lib/admin/intake-ingest.js"),
+  "intake-list": require("../_lib/admin/intake-list.js"),
+  "intake-collect": require("../_lib/admin/intake-collect.js"),
   verify: require("../_lib/admin/verify.js"),
 };
 

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Duitful — Crashes and feedback</title>
+<style>
+  :root { --bg:#efe6d6; --ink:#2a2420; --muted:#6b5e52; --primary:#a5522f; --card:#fffaf2; --line:rgba(42,36,32,0.12); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); padding:1.2rem; }
+  .wrap { max-width:820px; margin:0 auto; }
+  h1 { font:500 1.6rem/1.2 "Fraunces","Georgia",serif; margin:0.4rem 0 0.2rem; }
+  h2 { font:500 1.05rem/1.35 "Fraunces","Georgia",serif; margin:0; overflow-wrap:anywhere; }
+  .hint { color:var(--muted); font-size:0.92rem; margin:0 0 0.8rem; }
+  .card { background:var(--card); border:0.5px solid var(--line); border-radius:16px; padding:1rem 1.1rem; margin:1rem 0; }
+  .row { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:end; }
+  label span { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.2rem; }
+  input { font:14px/1.45 inherit; border:0.5px solid var(--line); border-radius:10px; padding:0.65rem 0.7rem; background:#fbf5ea; color:var(--ink); width:100%; }
+  button { font:500 0.95rem/1 inherit; padding:0.8rem 1.1rem; border-radius:12px; border:0.5px solid var(--primary); background:var(--primary); color:#fffaf2; cursor:pointer; }
+  .chips { display:flex; gap:0.4rem; flex-wrap:wrap; margin:0.5rem 0; }
+  .chip { font-size:0.85rem; padding:0.65rem 0.9rem; border-radius:999px; border:0.5px solid var(--line); background:#fbf5ea; color:var(--ink); }
+  .chip[aria-pressed="true"] { background:var(--ink); color:#fffaf2; }
+  .facts { color:var(--muted); font-size:0.88rem; margin:0.25rem 0 0; }
+  .said { white-space:pre-wrap; overflow-wrap:anywhere; border-left:3px solid var(--line); padding-left:0.8rem; margin:0.7rem 0 0; }
+  pre { font:12px/1.5 ui-monospace, Menlo, monospace; background:#fbf5ea; border-radius:10px; padding:0.7rem; overflow-x:auto; margin:0.7rem 0 0; }
+  .back { color:#8a2f1c; font-weight:600; }
+  .err { color:#8a3f1c; font-size:0.9rem; }
+  a { color:var(--primary); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Crashes and feedback</h1>
+  <p class="hint">Crash reports people agreed to send, feedback from the app, store reviews and TestFlight notes. Money amounts, emails, phone and account numbers are taken out before anything is kept, and nothing is kept past 120 days.</p>
+
+  <form class="card" id="login">
+    <div class="row">
+      <label style="flex:1;min-width:220px"><span>Admin key</span><input id="key" type="password" autocomplete="off"></label>
+      <button type="submit">Load</button>
+    </div>
+    <p id="err" class="err" role="alert" hidden></p>
+  </form>
+
+  <div id="out" hidden>
+    <div class="chips" id="f-state" role="group" aria-label="State"></div>
+    <div class="chips" id="f-source" role="group" aria-label="Where it came from"></div>
+    <p class="hint" id="count" aria-live="polite"></p>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+  // Everything people wrote is set with textContent, never as HTML.
+  const SOURCES = { "": "All", app: "Duitful app", play_vitals: "Play crashes", play_review: "Play reviews", appstore_review: "App Store reviews", testflight: "TestFlight" };
+  const STATES = { open: "Open", spec: "Spec written", done: "Done", ignored: "Ignored" };
+  const TOPICS = { bug: "Problem", idea: "Idea", question: "Question" };
+  const KEY = "duitful.admin-key"; // shared with the other tools
+  const $ = (id) => document.getElementById(id);
+  const pick = { state: "open", source: "" };
+  let items = [];
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  async function api(init) {
+    const r = await fetch("/api/admin/ops/?op=intake-list", {
+      ...init, headers: { "x-admin-key": $("key").value.trim(), "Content-Type": "application/json" },
+    });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error || `The server answered ${r.status}`);
+    return b;
+  }
+
+  function fail(e) {
+    $("err").textContent = e ? e.message : "";
+    $("err").hidden = !e;
+  }
+
+  const inState = (x, s) => (s === "open" ? x.state === "new" || x.state === "spec" || x.back : x.state === s);
+
+  function facts(x) {
+    const crash = x.kind === "crash" || x.kind === "hang";
+    return [
+      SOURCES[x.source], TOPICS[x.topic], x.stars ? `${x.stars} of 5 stars` : "",
+      crash && x.users ? `${x.users} ${x.users === 1 ? "person" : "people"}` : "",
+      crash ? `${x.count} ${x.count === 1 ? "time" : "times"}` : "",
+      x.platforms.map((p) => (p === "ios" ? "iPhone" : "Android")).join(" and "),
+      x.versions.length ? `version ${x.versions.slice(0, 3).join(", ")}` : "",
+      x.device, `last ${x.last}`,
+    ].filter(Boolean).join(" · ");
+  }
+
+  function card(x) {
+    const c = el("article", "card");
+    c.append(el("h2", "", x.title));
+    if (x.back) c.append(el("p", "facts back", "Back after it was marked done"));
+    c.append(el("p", "facts", facts(x)));
+    if (x.text && x.text !== x.title) c.append(el("p", "said", x.text));
+    if (x.frames && x.frames.length) c.append(el("pre", "", x.frames.join("\n")));
+    if (typeof x.link === "string" && x.link.startsWith("https://play.google.com/")) {
+      const a = el("a", "", "Open in Play Console");
+      a.href = x.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+      const p = el("p", "facts"); p.append(a); c.append(p);
+    }
+    const row = el("div", "chips");
+    for (const [s, name] of [["new", "New"], ["spec", "Spec written"], ["done", "Done"], ["ignored", "Ignore"]]) {
+      const b = el("button", "chip", name);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(x.state === s));
+      b.addEventListener("click", async () => {
+        try {
+          await api({ method: "POST", body: JSON.stringify({ item: x.id, state: s }) });
+          fail(null);
+          await load();
+        } catch (e) { fail(e); $("err").scrollIntoView({ block: "center" }); }
+      });
+      row.append(b);
+    }
+    c.append(row);
+    return c;
+  }
+
+  function chips(id, names, key) {
+    $(id).replaceChildren(...Object.entries(names).map(([v, name]) => {
+      const n = items.filter((x) => (key === "state" ? inState(x, v) : (!v || x.source === v) && inState(x, pick.state))).length;
+      const b = el("button", "chip", `${name} ${n}`);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(pick[key] === v));
+      b.addEventListener("click", () => { pick[key] = v; draw(); });
+      return b;
+    }));
+  }
+
+  function draw() {
+    chips("f-state", STATES, "state");
+    chips("f-source", SOURCES, "source");
+    const show = items.filter((x) => inState(x, pick.state) && (!pick.source || x.source === pick.source));
+    $("count").textContent = show.length ? "Worst first: crashes by how many people they hit, then problems and low stars." : "Nothing here.";
+    $("list").replaceChildren(...show.map(card));
+  }
+
+  async function load() {
+    items = (await api({ method: "GET" })).items;
+    $("out").hidden = false;
+    draw();
+  }
+
+  $("login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try { await load(); sessionStorage.setItem(KEY, $("key").value.trim()); fail(null); } catch (x) { fail(x); }
+  });
+  $("key").value = sessionStorage.getItem(KEY) || "";
+  if ($("key").value) load().catch(fail);
+</script>
+</body>
+</html>
