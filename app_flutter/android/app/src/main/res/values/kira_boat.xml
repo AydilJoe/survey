@@ -6,5 +6,7 @@
     <!-- The same in dark mode and every theme: the picture's own sand. -->
     <color name="kira_boat_sand">#F7DDA4</color>
     <color name="kira_boat_ink">#4A3426</color>
+    <color name="kira_boat_sand_night">#AA9B85</color>
+    <color name="kira_boat_ink_night">#2A1C14</color>
     <dimen name="kira_boat_radius">16dp</dimen>
 </resources>

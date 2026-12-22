@@ -54,7 +54,8 @@ object KiraBoat {
     private const val WIDE = 1.3f
     private const val WIDER = 2.3f
 
-    private class Shown(val title: String, val file: (String) -> File?)
+    private class Shown(
+        val title: String, val night: Boolean = false, val file: (String) -> File?)
 
     private class Layers(val back: Bitmap, val boat: Bitmap, val water: Bitmap)
 
@@ -83,7 +84,7 @@ object KiraBoat {
             }
         }
         val words = JSONObject()
-        for (key in listOf("title", "restOn", "restTitle")) {
+        for (key in listOf("title", "restOn", "restTitle", "night")) {
             words.put(key, picture[key] as? String ?: "")
         }
         File(next, "words.json").writeText(words.toString())
@@ -117,7 +118,9 @@ object KiraBoat {
         if (restOn.isNotEmpty() && today >= restOn) {
             return Shown(words.optString("restTitle").ifEmpty { MIST }) { null }
         }
-        return Shown(words.optString("title")) { File(kept, "$it.png") }
+        return Shown(words.optString("title"), words.optString("night").isNotEmpty()) {
+            File(kept, "$it.png")
+        }
     }
 
     /* ---- Drawing ---- */
@@ -230,6 +233,15 @@ object KiraBoat {
         views.setImageViewBitmap(R.id.kira_boat_boat, layers.boat)
         views.setImageViewBitmap(R.id.kira_boat_water, layers.water)
         views.setTextViewText(R.id.kira_boat_title, shown.title)
+        // The sand under the words goes dark with a night sky above it.
+        views.setInt(
+            R.id.kira_boat_title, "setBackgroundColor",
+            context.getColor(
+                if (shown.night) R.color.kira_boat_sand_night else R.color.kira_boat_sand))
+        views.setTextColor(
+            R.id.kira_boat_title,
+            context.getColor(
+                if (shown.night) R.color.kira_boat_ink_night else R.color.kira_boat_ink))
         views.setViewVisibility(
             R.id.kira_boat_title, if (titled(size)) View.VISIBLE else View.GONE)
         views.setContentDescription(
