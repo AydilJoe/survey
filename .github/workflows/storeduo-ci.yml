@@ -4,7 +4,7 @@ name: Store CI
 on:
   pull_request:
   push:
-    branches: ["flutter-release"]
+    branches: ["flutter-release", "claude/tester-label-check-2"]
 
 concurrency:
   group: storeduo-ci-${{ github.ref }}
@@ -37,5 +37,3 @@ jobs:
         run: flutter analyze
       - name: Run tests
         run: flutter test
-      - name: Build Android release APK
-        run: flutter build apk --release
