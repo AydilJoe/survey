@@ -4,7 +4,7 @@ name: Store CI
 on:
   pull_request:
   push:
-    branches: ["flutter-release"]
+    branches: ["flutter-release", "claude/tester-label-check"]
 
 concurrency:
   group: storeduo-ci-${{ github.ref }}
@@ -33,6 +33,11 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Formatting (shown, never fails)
+        run: |
+          dart format --show=changed --output=none lib test || true
+          dart format lib/usage lib/settings lib/main.dart test/usage_test.dart test/settings_page_test.dart >/dev/null; git diff -- lib test
+          git checkout -- lib test
       - name: Analyze
         run: flutter analyze
       - name: Run tests
