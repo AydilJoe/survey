@@ -21,6 +21,7 @@ import '../story/story_page.dart' show storySharer, storyTempDir;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../weather/city_sheet.dart';
+import '../weather/kira_sky.dart' show skyOffered;
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/pill_row.dart';
@@ -40,12 +41,8 @@ Future<void> openKiraCloset(
   ClosetTab tab = ClosetTab.cast,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => KiraClosetPage(
-      vault: vault,
-      now: now,
-      onChanged: onChanged,
-      tab: tab,
-    ),
+    builder: (_) =>
+        KiraClosetPage(vault: vault, now: now, onChanged: onChanged, tab: tab),
   ),
 );
 
@@ -288,7 +285,9 @@ class _KiraClosetPageState extends State<KiraClosetPage> {
     ),
     const SizedBox(height: DuitfulSpace.s12),
     Text(
-      tr('Everything is earned by looking after your money, and nothing is ever taken away.'),
+      tr(
+        'Everything is earned by looking after your money, and nothing is ever taken away.',
+      ),
       style: DuitfulType.label(c, size: 13),
     ),
   ];
@@ -378,26 +377,27 @@ class _KiraClosetPageState extends State<KiraClosetPage> {
       LedgerCard(
         child: Column(
           children: [
-            Material(
-              type: MaterialType.transparency,
-              child: ListTile(
-                key: const Key('closet-weather'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  tr("Kira's weather"),
-                  style: DuitfulType.body(c, size: 15),
+            if (skyOffered)
+              Material(
+                type: MaterialType.transparency,
+                child: ListTile(
+                  key: const Key('closet-weather'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    tr("Kira's weather"),
+                    style: DuitfulType.body(c, size: 15),
+                  ),
+                  subtitle: Text(
+                    v.sky.city?.label ??
+                        tr('Pick a city for real sun, rain and storms.'),
+                    style: DuitfulType.label(c, size: 13),
+                  ),
+                  onTap: () async {
+                    await showCitySheet(context, v.sky);
+                    if (mounted) setState(() {});
+                  },
                 ),
-                subtitle: Text(
-                  v.sky.city?.label ??
-                      tr('Pick a city for real sun, rain and storms.'),
-                  style: DuitfulType.label(c, size: 13),
-                ),
-                onTap: () async {
-                  await showCitySheet(context, v.sky);
-                  if (mounted) setState(() {});
-                },
               ),
-            ),
             Material(
               type: MaterialType.transparency,
               child: SwitchListTile(
@@ -496,10 +496,8 @@ class KiraCardPicture extends StatelessWidget {
         );
     return MediaQuery(
       // The same picture whatever the phone's text size.
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.noScaling,
-        disableAnimations: true,
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.noScaling, disableAnimations: true),
       child: Container(
         key: const Key('kira-card'),
         decoration: BoxDecoration(
@@ -782,9 +780,18 @@ class _ThingTile extends StatelessWidget {
             width: 76,
             child: id == null
                 ? Icon(Icons.block, color: c.muted, size: 24)
-                : Opacity(
-                    opacity: owned ? 1 : 0.35,
-                    child: CustomPaint(painter: KiraThingPainter(id!)),
+                : DecoratedBox(
+                    // The things keep their own fixed colours, some of them
+                    // dark: a light card behind keeps them clear in the
+                    // dark themes too.
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFFF7EC),
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                    ),
+                    child: Opacity(
+                      opacity: owned ? 1 : 0.35,
+                      child: CustomPaint(painter: KiraThingPainter(id!)),
+                    ),
                   ),
           ),
           const SizedBox(height: 6),

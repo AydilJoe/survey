@@ -49,7 +49,11 @@ String answer(List<String> codes, {DateTime? from}) => jsonEncode({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  tearDown(() => skyClient = http.Client.new);
+  setUp(() => skyOffered = true);
+  tearDown(() {
+    skyClient = http.Client.new;
+    skyOffered = false;
+  });
 
   group('cities', () {
     test('the list: Malaysia, its neighbours and the world', () async {
@@ -206,6 +210,32 @@ void main() {
       expect(asked, hasLength(3));
       expect(sky.now.sky, KiraSky.storm);
     });
+
+    test('a failed try waits ten minutes before the next', () async {
+      reply = (_) => throw Exception('offline');
+      await sky.pick(kl);
+      expect(asked, hasLength(1));
+      await sky.refresh();
+      expect(asked, hasLength(1));
+      clock = clock.add(const Duration(minutes: 11));
+      await sky.refresh();
+      expect(asked, hasLength(2));
+    });
+
+    test(
+      'while the weather is not offered, nothing is asked or shown',
+      () async {
+        await sky.pick(kl);
+        expect(sky.known, isTrue);
+        final n = asked.length;
+        skyOffered = false;
+        clock = clock.add(const Duration(days: 1));
+        await sky.refresh();
+        expect(asked, hasLength(n));
+        expect(sky.known, isFalse);
+        expect(sky.now, KiraWeather.fine);
+      },
+    );
 
     test('kept for the next start, and gone when turned off', () async {
       await sky.pick(kl);

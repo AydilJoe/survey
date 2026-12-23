@@ -32,6 +32,15 @@ const kSkyKey = 'duitful.kiraSky';
 /// Tests put a fake here.
 http.Client Function() skyClient = http.Client.new;
 
+/// Whether the weather is offered at all. Off for now: MET Norway's terms
+/// say phone apps should not call them directly but go through a server of
+/// the app's own, and Duitful has none yet. While it is off no city can be
+/// picked, a city picked in an earlier test build asks for nothing and
+/// shows nothing, and Kira's sea is its usual self. Turn it on in the same
+/// change that points [kSkyBase] at Duitful's own server (and adds the
+/// weather to the privacy page). Tests turn it on.
+bool skyOffered = false;
+
 /// MET's word for the hour, as Kira's sky.
 KiraSky skyOf(String symbol) {
   final s = symbol.split('_').first;
@@ -49,8 +58,7 @@ KiraSky skyOf(String symbol) {
 /// to a few minutes.
 bool nightAt(double lat, double lon, DateTime t) {
   final u = t.toUtc();
-  final day =
-      u.difference(DateTime.utc(u.year)).inMinutes / 1440.0; // from 0
+  final day = u.difference(DateTime.utc(u.year)).inMinutes / 1440.0; // from 0
   final tilt = -23.44 * math.cos(2 * math.pi * (day + 10) / 365.24);
   final hour = (u.hour + u.minute / 60) + lon / 15 - 12;
   double r(double d) => d * math.pi / 180;
@@ -82,11 +90,11 @@ class KiraSkyWatch {
   String? get _symbol => _hours[_hour(clock())];
 
   /// There is a forecast to show.
-  bool get known => _city != null && _symbol != null;
+  bool get known => skyOffered && _city != null && _symbol != null;
 
   KiraWeather get now {
     final c = _city, s = _symbol;
-    if (c == null || s == null) return KiraWeather.fine;
+    if (!skyOffered || c == null || s == null) return KiraWeather.fine;
     return KiraWeather(skyOf(s), night: nightAt(c.lat, c.lon, clock()));
   }
 
@@ -141,7 +149,7 @@ class KiraSkyWatch {
   /// app opens or comes back; never on a timer in the background.
   Future<void> refresh() async {
     final c = _city;
-    if (c == null || _busy) return;
+    if (!skyOffered || c == null || _busy) return;
     if (_expires case final e? when clock().isBefore(e)) return;
     _busy = true;
     final client = skyClient();
@@ -170,11 +178,15 @@ class KiraSkyWatch {
       await _keep();
       onChange();
     } catch (_) {
-      // No network, or an answer that makes no sense: what is there stays,
-      // and the next time the app opens it asks again.
+      // No network, or an answer that makes no sense: what is there stays.
+      // It asks again when the app next opens or comes back, but not within
+      // ten minutes (kept in memory only), so a bad line never hammers MET.
+      if (_city == c) _expires = clock().add(const Duration(minutes: 10));
     } finally {
       _busy = false;
       client.close();
+      // A city picked while this one was still loading asks for its own.
+      if (_city != null && _city != c) unawaited(refresh());
     }
   }
 

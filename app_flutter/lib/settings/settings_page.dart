@@ -8,6 +8,7 @@ import '../ai/device_ai_ui.dart' show AiSettingsCard;
 import '../data/streak.dart' show computeStreak, streakIso, streakSet;
 import '../kira/closet_page.dart' show openKiraCloset;
 import '../weather/city_sheet.dart' show showCitySheet;
+import '../weather/kira_sky.dart' show skyOffered;
 
 import 'dart:io';
 
@@ -560,24 +561,25 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                   ),
-                  Material(
-                    type: MaterialType.transparency,
-                    child: ListTile(
-                      key: const Key('pref-kira-weather'),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        tr("Kira's weather"),
-                        style: DuitfulType.body(c, size: 15),
+                  if (skyOffered)
+                    Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        key: const Key('pref-kira-weather'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          tr("Kira's weather"),
+                          style: DuitfulType.body(c, size: 15),
+                        ),
+                        subtitle: Text(
+                          _v.sky.city?.label ??
+                              tr('Pick a city for real sun, rain and storms.'),
+                          style: DuitfulType.label(c, size: 13),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => showCitySheet(context, _v.sky),
                       ),
-                      subtitle: Text(
-                        _v.sky.city?.label ??
-                            tr('Pick a city for real sun, rain and storms.'),
-                        style: DuitfulType.label(c, size: 13),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => showCitySheet(context, _v.sky),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -669,9 +671,11 @@ class _SettingsPageState extends State<SettingsPage> {
                             style: DuitfulType.label(c),
                           ),
                           value: u.choice == UsageChoice.on,
-                          onChanged: Haptics.ticked((on) => u.setChoice(
-                            on ? UsageChoice.on : UsageChoice.off,
-                          )),
+                          onChanged: Haptics.ticked(
+                            (on) => u.setChoice(
+                              on ? UsageChoice.on : UsageChoice.off,
+                            ),
+                          ),
                         ),
                       ),
                     ),
