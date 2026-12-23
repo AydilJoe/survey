@@ -308,7 +308,9 @@ transaction itself is the same Purchase History item above.
 **Usage counts (2.0 Flutter app, branch claude/usage-counts): declare two more
 before it ships.** Only after the person taps *Keep on* on the Home notice (or
 turns on Settings → Share usage counts), the app sends event names from a fixed
-list (`api/_lib/usage/events.js`) with the day, the platform, the app version
+list (`api/_lib/usage/events.js`) with the day, the platform, the app version,
+whether it is a TestFlight or App Store install (needs the matching words in
+privacy section 4.10 live first)
 and a random install ID made on the phone (`duitful.usage.id`, kept outside
 the vault, not the purchase id) to `/api/admin/ops/?op=usage-ingest`. Declare
 **Usage Data → Product Interaction** and **Identifiers → Device ID** (Apple

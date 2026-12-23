@@ -143,6 +143,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
   String? _importStatus;
   String _version = '';
+
+  /// Taps on the version line; [_testerTaps] of them show the hidden
+  /// "This is a test phone" switch (Android only).
+  int _versionTaps = 0;
+  static const int _testerTaps = 7;
   bool _canBio = false;
   final _exportKey = GlobalKey();
 
@@ -892,7 +897,43 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CardHead(title: tr('About'), glyph: Glyph.wallet),
-                  hint(_version, key: const Key('about-version')),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: () {
+                      if (++_versionTaps == _testerTaps) setState(() {});
+                    },
+                    child: hint(_version, key: const Key('about-version')),
+                  ),
+                  if (usage case final u?)
+                    ListenableBuilder(
+                      listenable: u,
+                      builder: (context, _) =>
+                          u.canMarkTester &&
+                              (u.tester || _versionTaps >= _testerTaps)
+                          ? Material(
+                              type: MaterialType.transparency,
+                              child: SwitchListTile(
+                                key: const Key('pref-tester'),
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  tr('This is a test phone'),
+                                  style: DuitfulType.body(c, size: 15),
+                                ),
+                                subtitle: Text(
+                                  tr(
+                                    "Marks your usage counts as a tester's. Works while Share usage counts is on.",
+                                  ),
+                                  style: DuitfulType.label(c),
+                                ),
+                                value: u.tester,
+                                onChanged: Haptics.ticked(
+                                  (on) => u.setTester(on),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   const SizedBox(height: 14),
                   CardHead(title: tr('Contact')),
                   hint(tr('Bugs, ideas, help — I read every one.')),
