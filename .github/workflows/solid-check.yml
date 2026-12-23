@@ -20,17 +20,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - uses: subosito/flutter-action@v2
         with: {channel: stable, cache: true}
+      - name: One made-up signing key for both builds (as one Play key signs both)
+        run: |
+          ks="$RUNNER_TEMP/check.keystore"
+          keytool -genkeypair -keystore "$ks" -storepass checkcheck -keypass checkcheck -alias check -keyalg RSA -keysize 2048 -validity 30 -dname "CN=check" -storetype PKCS12
+          for d in app_flutter old/app_flutter; do
+            printf 'storePassword=checkcheck\nkeyPassword=checkcheck\nkeyAlias=check\nstoreFile=%s\n' "$ks" > $d/android/key.properties
+          done
       - name: The live build's code, with a start that makes a vault
         run: |
           python3 check/make_seed.py old/app_flutter/test/golden/csv/rich.csv > old/app_flutter/lib/main_seed.dart
           cd old/app_flutter && flutter pub get
           flutter build apk --release --target-platform android-x64 --build-number 1 -t lib/main_seed.dart
           cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/old.apk"
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/old.apk" | grep -E "Owner|SHA256" | head -2
       - name: This build, as it is released
         run: |
           cd app_flutter && flutter pub get
           flutter build apk --release --target-platform android-x64 --build-number 2
           cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/new.apk"
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/new.apk" | grep -E "Owner|SHA256" | head -2
       - run: pip install pillow
       - name: KVM
         run: |
