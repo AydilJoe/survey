@@ -537,6 +537,7 @@
   "The bubble, saves and Kira's story": "气泡、保存和 Kira 的故事",
   "Turn sounds off": "关闭音效",
   "Turn sounds on": "打开音效",
+<<<<<<< HEAD
   "Report sent. Thank you.": "报告已发送，谢谢。",
   "Couldn't send now. It goes the next time you're online.": "现在发不出去。下次联网时会自动发送。",
   "Couldn't send. Check your connection and try again.": "发送失败。请检查网络后再试。",
@@ -557,4 +558,8 @@
   "Always send crash reports": "总是发送崩溃报告",
   "Where in the app it broke. Never amounts, names or what you type. When off, Duitful asks each time.": "应用在哪里出错。绝不包含金额、名字或你输入的内容。关闭时，Duitful 每次都会先问你。",
   "Feedback sent. Thank you.": "反馈已发送，谢谢。"
+=======
+  "Video {pct}%": "视频 {pct}%",
+  "Making your video": "正在制作你的视频"
+>>>>>>> claude/tester-label
 }
