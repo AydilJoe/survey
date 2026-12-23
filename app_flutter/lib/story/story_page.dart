@@ -208,7 +208,9 @@ StorySlide _slide(StoryFacts f, StorySlideKind k) => switch (k) {
   StorySlideKind.top => StorySlide(
     kind: k,
     kicker: tr('Your top spending'),
-    big: f.topCategory,
+    // The stored name is the English one; a category of their own has no
+    // translation and shows as typed.
+    big: f.topCategory == null ? null : tr(f.topCategory!),
     line: tr('{pct}% of everything you spent', {'pct': f.topPct}),
     mood: 'happy',
     scene: f.topPct,
@@ -363,7 +365,12 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
         _leftIt = true;
         _quiet();
       },
-      onShow: () => _away = false,
+      onShow: () {
+        _away = false;
+        // The time spent away is not story time: the next tick only sets
+        // the clock, so coming back never jumps to the next slide.
+        _back = true;
+      },
     );
     unawaited(Sounds.warmSurface());
     _mix(0);
@@ -395,8 +402,12 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  /// Just back from another app (or the share sheet).
+  bool _back = false;
+
   void _tick(Duration now) {
-    final dt = (now - _last).inMicroseconds / 1e6;
+    final dt = _back ? 0.0 : (now - _last).inMicroseconds / 1e6;
+    _back = false;
     _last = now;
     if (_held || _sharing) return;
     final was = _time.value, is_ = was + dt;
@@ -543,6 +554,11 @@ class _StoryPageState extends State<StoryPage> with TickerProviderStateMixin {
       final file = await _film('$name.mp4') ?? await _picture('$name.png');
       if (file == null || !mounted) return;
       await storySharer(file, widget.shareText);
+      // The app the story went to has its own copy by now; ours would
+      // only pile up in the cache.
+      try {
+        await File(file).delete();
+      } catch (_) {}
     } catch (_) {
       // Nothing to say: the share sheet simply didn't open.
     } finally {
@@ -1107,9 +1123,8 @@ class _Words extends StatelessWidget {
                     // Room for the longest word at the phone's own text size;
                     // the box around it shrinks the lot to fit.
                     constraints: BoxConstraints(
-                      maxWidth: MediaQuery.textScalerOf(
-                        context,
-                      ).scale(326 * zoom),
+                      maxWidth: MediaQuery.textScalerOf(context)
+                          .scale(326 * zoom),
                     ),
                     child: Text(
                       s.big ?? '',

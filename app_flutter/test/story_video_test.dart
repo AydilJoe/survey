@@ -67,12 +67,19 @@ void main() {
   );
   late Directory dir;
   late List<String> sent;
+  late List<int> sizes;
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('story');
     sent = [];
+    sizes = [];
     storyTempDir = () async => dir;
-    storySharer = (path, _) async => sent.add(path);
+    storySharer = (path, _) async {
+      // The made-up encoder here writes no file; the picture is real.
+      final f = File(path);
+      sizes.add(f.existsSync() ? f.lengthSync() : 0);
+      sent.add(path);
+    };
     StorySounds.mixer = (job) async => mixCues(job);
     Sounds.scenePlayer = (_) async {};
     Sounds.sceneStopper = () async {};
@@ -182,7 +189,7 @@ void main() {
     await share(tester, () => sent.isNotEmpty);
     expect(maker.log.last, 'cancel');
     expect(sent.single, endsWith('duitful-story-1.png'));
-    expect(File(sent.single).lengthSync(), greaterThan(1000));
+    expect(sizes.single, greaterThan(1000));
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -4,6 +4,7 @@
 // story-sized picture where the phone can't make a video (there is no encoder
 // here; story_video_test.dart has one). Made-up entries only.
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:duitful/data/state.dart';
@@ -250,7 +251,10 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
       storyTempDir = () async => dir;
       String? sent, said;
+      var size = 0;
       storySharer = (path, text) async {
+        // The file is there while the share is open, and cleared after.
+        size = File(path).lengthSync();
         sent = path;
         said = text;
       };
@@ -264,7 +268,11 @@ void main() {
         }
       });
       expect(sent, endsWith('.png'));
-      expect(File(sent!).lengthSync(), greaterThan(1000));
+      expect(size, greaterThan(1000));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      expect(File(sent!).existsSync(), isFalse);
       expect(said, 'My November 2026 with Kira on Duitful');
       expect(said, isNot(contains('RM')));
       await tester.tap(find.byKey(const Key('story-close')));
@@ -379,6 +387,27 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('time away from the app is not story time', (tester) async {
+      await play(tester, [one(StorySlideKind.debt), one(StorySlideKind.outro)]);
+      await tester.pump(const Duration(milliseconds: 1000));
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      // Back after a good while (a share to another app, a call): the
+      // first frame carries all that time. The slide is still the one left.
+      await tester.pump(kStorySlideTime * 3);
+      expect(find.byKey(const ValueKey('story-slide-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('story-slide-1')), findsNothing);
+      // And it plays on from where it was.
+      await tester.pump(kStorySlideTime);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey('story-slide-1')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('quick taps never leave a slide half turned', (tester) async {
       await play(tester, [
         for (final k in [
@@ -410,8 +439,10 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
       storyTempDir = () async => dir;
       String? sent, shown;
+      late final List<int> bytes;
       storySharer = (path, _) async {
         shown = figure(tester);
+        bytes = File(path).readAsBytesSync();
         sent = path;
       };
       await play(tester, [one(StorySlideKind.kept), one(StorySlideKind.debt)]);
@@ -425,7 +456,7 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 20));
         }
         expect(sent, endsWith('duitful-story-2.png'));
-        final image = await decodeImageFromList(File(sent!).readAsBytesSync());
+        final image = await decodeImageFromList(Uint8List.fromList(bytes));
         expect(image.width, 1080);
         // Square on: its corner is the slide's own colour, not the dark
         // behind a turning cube.
