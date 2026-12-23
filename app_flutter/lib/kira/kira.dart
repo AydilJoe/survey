@@ -278,7 +278,8 @@ String kiraSvgString(
   }
   final key = m == 'happy' && wave
       ? 'happy+wave'
-      : m == 'party' && (!hat || look['head'] != null || (head && inner.isNotEmpty))
+      : m == 'party' &&
+            (!hat || look['head'] != null || (head && inner.isNotEmpty))
       ? 'party+nohat'
       : m;
   final (vb0, body0) = kKiraMoods[key]!;
@@ -314,7 +315,16 @@ String kiraSvgString(
     (x) => x[0]!.replaceAll('class="kf-gold"', 'class="kf-gold kf-hat-gold"'),
   );
   body = body.replaceAll('currentColor', _hex(c.brandInk));
-  final rules = _rules(c, dark, paper: look.paperColours);
+  // Sunglasses are as dark as Kira's own paper in the dark themes, where
+  // they would swallow the face: there Kira keeps the light receipt, as on
+  // the boat.
+  final rules = _rules(
+    c,
+    dark,
+    paper:
+        look.paperColours ??
+        (dark && look.wear['eyes'] == 'shades' ? kKiraReceipt : null),
+  );
   body = body.replaceAllMapped(_tag, (x) {
     final cls = x[1]!.split(' ').toSet();
     final style = <String, String>{};

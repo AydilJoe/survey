@@ -10,6 +10,7 @@
 //   so years of good habits open one full closet, not fifty pop-ups.
 // - The copy kept outside the vault (VaultController.kiraLook) is only the
 //   outfit: no amounts, no dates, no reasons, no name.
+import 'dart:convert';
 import 'dart:math' as math;
 
 import '../i18n.dart';
@@ -317,11 +318,7 @@ List<KiraThing> kiraThings() {
       tr('Treasure chest'),
       tr('Fill your first savings goal'),
     ),
-    KiraThing(
-      'hut',
-      tr('Beach hut'),
-      tr('Get debt-free, or fill five goals'),
-    ),
+    KiraThing('hut', tr('Beach hut'), tr('Get debt-free, or fill five goals')),
     KiraThing('fx-neon', tr('Neon water'), gamer),
     KiraThing('fx-hearts', tr('Floating hearts'), influencer),
     KiraThing('fx-leaves', tr('Jungle leaves'), zoo),
@@ -433,20 +430,27 @@ class _Facts {
   bool debtFree = false, nearly = false;
 
   int get days => dates.length;
-  int get sundays => dates
-      .where((d) => DateTime.parse(d).weekday == DateTime.sunday)
-      .length;
+  int get sundays =>
+      dates.where((d) => DateTime.parse(d).weekday == DateTime.sunday).length;
 
-  /// Whole months inside every pool, the last three years of them.
+  /// Whole months inside every pool, the last three years of them. Asked
+  /// at every save and every tap in the closet, and slow on a long history
+  /// (each month walks its pools back to their first), so the answer is
+  /// kept until the pools, what was spent from them, the first check-in or
+  /// the month changes.
   late final int goodMonths = () {
     if (dates.isEmpty) return 0;
     final from = dates.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+    final key = _goodMonthsKey(st, today.substring(0, 7), from);
+    if (key == _goodKey) return _goodN;
     var n = 0;
     for (var i = 1; i <= 36 && n < 6; i++) {
       final month = shiftMonth(today.substring(0, 7), -i);
       if (month.compareTo(from.substring(0, 7)) < 0) break;
       if (monthWithinBudget(st, month)) n++;
     }
+    _goodKey = key;
+    _goodN = n;
     return n;
   }();
 
@@ -530,6 +534,23 @@ class _Facts {
 /// something that counts up.
 KiraCount? Function(String id) kiraCounts(Json st, String today) =>
     _Facts(st, today, backup: false, pet: KiraPet.of(st)).count;
+
+int? _goodKey;
+int _goodN = 0;
+
+/// Everything [_Facts.goodMonths] depends on, in one pass over the lists.
+int _goodMonthsKey(Json st, String month, String from) {
+  var h = Object.hash(month, from, jsonEncode(st['budgetPools']));
+  for (final k in const ['dailyExpenses', 'expenses']) {
+    final list = st[k];
+    if (list is! List) continue;
+    for (final e in list) {
+      if (e is! Map || e['budgetPoolId'] == null) continue;
+      h = Object.hash(h, e['budgetPoolId'], e['date'], e['month'], e['amount']);
+    }
+  }
+  return h;
+}
 
 /// Records what is newly earned in `st['kiraPet']`. [fresh] is what to tell
 /// the person about (a character stands for the things it brings); on the

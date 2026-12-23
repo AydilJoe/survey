@@ -705,6 +705,11 @@ class VaultController extends ChangeNotifier {
     await _saveChain;
     state = DuitfulState.coerce(plain, now: _clock());
     await _write();
+    // Kira's outfit kept outside the vault follows the restored one now,
+    // not at the next save.
+    try {
+      await setKiraLook(KiraLook.fromJson(state.raw['kiraPet']));
+    } catch (_) {}
     notifyListeners();
     return true;
   }
