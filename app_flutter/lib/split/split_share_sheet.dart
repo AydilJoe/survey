@@ -18,9 +18,11 @@ import '../data/js.dart' show isIsoDay;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
+import '../widgets/pill_row.dart';
 import 'split_core.dart';
 import 'split_payto_sheet.dart';
 import 'split_relay.dart';
+import 'split_remind.dart';
 import '../scan/receipt_scan.dart' show photoPicker;
 
 /// Sends text through the phone's share sheet; tests swap it.
@@ -95,6 +97,7 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
   bool _qr = false;
   bool _more = false;
   bool _photoBusy = false;
+  RemindTone _tone = RemindTone.gentle;
 
   @override
   void dispose() {
@@ -313,16 +316,7 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
         _nameBox(c),
         const SizedBox(height: 10),
         if (t.remind)
-          DuitfulButton(
-            key: const Key('split-share-link'),
-            label: tr('Send reminder'),
-            big: true,
-            onPressed: () => _send(
-              _b.shareText(r, person, code, dayLabel, remind: true),
-              tr('Request for {what}', {'what': r['title']}),
-              tr('Request copied — paste it to them'),
-            ),
-          )
+          ..._remind(c, r, person, code)
         else if (people.length > 1) ...[
           DuitfulButton(
             key: const Key('split-share-all'),
@@ -392,6 +386,57 @@ class _SplitShareSheetState extends State<SplitShareSheet> {
         ),
       ],
     );
+  }
+
+  /// A reminder: pick how it sounds, read it, send it.
+  List<Widget> _remind(DuitfulColors c, Json rec, Json person, String code) {
+    final head = remindHead(_b, rec, person, _tone);
+    String text() => _b.shareText(
+      rec,
+      person,
+      code,
+      dayLabel,
+      remind: true,
+      head: head,
+    );
+    return [
+      PillRow<RemindTone>(
+        options: [for (final t in RemindTone.values) (t, remindToneLabel(t))],
+        value: _tone,
+        onChanged: (t) => setState(() => _tone = t),
+        keyOf: (t) => 'remind-${t.name}',
+      ),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: c.bg,
+          borderRadius: DuitfulRadii.mdAll,
+        ),
+        child: Text(
+          // The first line only: the link under it is long and says nothing.
+          text().split('\n').first,
+          key: const Key('remind-preview'),
+          style: DuitfulType.body(c, size: 14.5),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        tr('The link to pay goes under it.'),
+        style: DuitfulType.label(c, size: 12.8, color: c.ink2),
+      ),
+      const SizedBox(height: 10),
+      DuitfulButton(
+        key: const Key('split-share-link'),
+        label: tr('Send reminder'),
+        big: true,
+        onPressed: () => _send(
+          text(),
+          tr('Request for {what}', {'what': rec['title']}),
+          tr('Request copied — paste it to them'),
+        ),
+      ),
+    ];
   }
 
   /// "More options" (1.82.0): transfer details, How to pay me, what leaves

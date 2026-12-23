@@ -71,6 +71,7 @@ class StoryFacts {
     required this.keptPct,
     required this.weekendPct,
     required this.persona,
+    this.dayMarks,
   });
 
   /// A year's story (else a month's).
@@ -95,6 +96,9 @@ class StoryFacts {
   final int? keptPct;
   final int? weekendPct;
   final StoryPersona persona;
+
+  /// Each day from [start] to [end]: checked in or not.
+  final List<bool>? dayMarks;
 
   /// "November 2026" or "2026", for titles.
   String get label => year
@@ -148,6 +152,15 @@ int _days(String a, String b) =>
         .inDays +
     1;
 
+String _dayAfter(String iso, int n) {
+  final d = DateTime.utc(
+    int.parse(iso.substring(0, 4)),
+    int.parse(iso.substring(5, 7)),
+    int.parse(iso.substring(8, 10)) + n,
+  );
+  return '${d.year}-${_pad(d.month)}-${_pad(d.day)}';
+}
+
 int _pct(double part, double whole) =>
     whole <= 0 ? 0 : (part / whole * 100).round().clamp(0, 100);
 
@@ -184,6 +197,36 @@ StoryFacts storyForYear(Json st, int year, String today) =>
 
 /// Whether a period has enough to tell (anything logged in it).
 bool storyHasData(StoryFacts f) => f.daysLogged > 0;
+
+/// Fewer logged days than this make a thin story: Home waits.
+const kStoryHomeMinDays = 3;
+
+/// How many days into a month Home offers the month before.
+const kStoryHomeDays = 7;
+
+/// The story Home offers on [today], with the key that marks it seen: the
+/// year so far in December, the finished year in January, else last month's
+/// in a month's first week. Null once opened or put away, or with too
+/// little logged.
+({String key, StoryFacts facts})? storyForHome(Json st, String today) {
+  final month = int.parse(today.substring(5, 7));
+  final year = storyYearOnOffer(today);
+  final String key;
+  if (year != null) {
+    key = month == 12 ? '$year-so-far' : '$year';
+  } else {
+    if (int.parse(today.substring(8, 10)) > kStoryHomeDays) return null;
+    key = storyLastMonth(today);
+  }
+  if (st[kStorySeenKey] == key) return null;
+  final facts = year != null
+      ? storyForYear(st, year, today)
+      : storyForMonth(st, key, today);
+  return facts.daysLogged < kStoryHomeMinDays ? null : (key: key, facts: facts);
+}
+
+/// The last story opened or put away on Home.
+const kStorySeenKey = 'storySeen';
 
 StoryFacts _story(
   Json st,
@@ -318,5 +361,9 @@ StoryFacts _story(
     keptPct: keptPct,
     weekendPct: weekendPct,
     persona: persona,
+    dayMarks: [
+      for (var i = 0; i < daysInRange; i++)
+        logged.contains(_dayAfter(start, i)),
+    ],
   );
 }

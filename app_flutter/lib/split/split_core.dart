@@ -634,27 +634,31 @@ class SplitBook {
     return '$line\n${tr('Receipt:')} ${splitShareLink(code)}';
   }
 
+  /// [head] replaces the opening line (a reminder in the person's own tone).
   String shareText(
     Json rec,
     Json person,
     String code,
     String Function(String) dayLabel, {
     bool remind = false,
+    String? head,
   }) {
     final a = _money(personRemaining(person));
     final what = forPhrase(rec);
     final due = isIsoDay(rec['dueDate'])
         ? tr(', due {date}', {'date': dayLabel(rec['dueDate'] as String)})
         : '';
-    final head = remind
-        ? tr('Friendly reminder: {a} still to go for {what}{due}.', {
-            'a': a,
-            'what': what,
-            'due': due,
-          })
-        : '${me.isNotEmpty ? '$me: ' : ''}${tr('{a} for {what}{due}.', {'a': a, 'what': what, 'due': due})}';
+    final first =
+        head ??
+        (remind
+            ? tr('Friendly reminder: {a} still to go for {what}{due}.', {
+                'a': a,
+                'what': what,
+                'due': due,
+              })
+            : '${me.isNotEmpty ? '$me: ' : ''}${tr('{a} for {what}{due}.', {'a': a, 'what': what, 'due': due})}');
     final pay = payLine();
-    return '$head${pay.isNotEmpty ? '\n$pay' : ''}\n${tr('Details:')} ${splitShareLink(code)}';
+    return '$first${pay.isNotEmpty ? '\n$pay' : ''}\n${tr('Details:')} ${splitShareLink(code)}';
   }
 
   /// splitRelayEnsure: the bill's mailbox, made the first time a link is
@@ -751,6 +755,33 @@ class SplitBook {
     rememberName(record['from']);
     return SplitIngestedRequest(record, duplicate: false);
   }
+
+  /// Money owed to someone, typed in by hand: an incoming request nobody
+  /// sent, so settling it, the web app and the CSV treat it like any other.
+  Json addOwed({
+    required String from,
+    required double amount,
+    String title = '',
+    String dueDate = '',
+  }) {
+    final record = _c.coerceSplitIn({
+      'id': '$_kByHand${_uid()}',
+      'from': from,
+      'title': title.trim().isEmpty ? tr('Money borrowed') : title,
+      'date': today,
+      'amount': round2(amount),
+      'dueDate': dueDate,
+      'status': 'open',
+    });
+    inList.add(record);
+    rememberName(record['from']);
+    return record;
+  }
+
+  static const _kByHand = 'hand-';
+
+  /// Typed in here, so there is nobody to send "I've paid" to.
+  static bool isByHand(Json rec) => '${rec['id']}'.startsWith(_kByHand);
 
   /// A receipt never settles anything by itself: it becomes a claim the
   /// person owed confirms with a tap.

@@ -19,6 +19,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../debts/debt_side.dart' show DebtSide;
 import 'split_compose.dart' show SplitMode, SplitSaved;
 import 'split_core.dart';
 import 'rs_sheet.dart';
@@ -37,11 +38,19 @@ class SplitSection extends StatefulWidget {
     required this.now,
     required this.onChanged,
     required this.say,
+    this.side,
+    this.onOweByHand,
   });
   final DuitfulState state;
   final DateTime now;
   final VoidCallback onChanged;
   final void Function(String text, {SnackBarAction? action}) say;
+
+  /// Which half to show; null shows both.
+  final DebtSide? side;
+
+  /// "Add by hand" under what you owe: a friend's name and an amount.
+  final VoidCallback? onOweByHand;
 
   @override
   State<SplitSection> createState() => _SplitSectionState();
@@ -144,36 +153,16 @@ class _SplitSectionState extends State<SplitSection> {
     _openSnapshot = now;
   }
 
-  Future<void> _compose() async {
-    final saved = await showSplitSheet(
-      context,
-      state: widget.state,
-      now: widget.now,
-      save: widget.onChanged,
-    );
-    if (saved == null || !mounted) return;
-    _changed();
-    if (saved.record['pick'] is Map) {
-      await splitPickSend(
+  Future<void> _compose({SplitMode mode = SplitMode.split}) =>
+      splitComposeFlow(
         context,
         state: widget.state,
         now: widget.now,
-        rec: saved.record,
+        mode: mode,
+        save: widget.onChanged,
+        onChanged: _changed,
         say: widget.say,
       );
-      return;
-    }
-    widget.say(saved.toast);
-    if (saved.record['kind'] == 'loan') return;
-    await showSplitShareSheet(
-      context,
-      state: widget.state,
-      now: widget.now,
-      target: ShareRequest('${saved.record['id']}'),
-      save: widget.onChanged,
-    );
-    _changed();
-  }
 
   Future<void> _ingest() async {
     final res = await showSplitIngestSheet(
@@ -304,13 +293,14 @@ class _SplitSectionState extends State<SplitSection> {
   }
 
   Future<void> _decline(Json rec) async {
+    final byHand = SplitBook.isByHand(rec);
+    final vars = {'name': rec['from'], 'a': _rm(numOf(rec['amount']))};
     final ok = await duitfulConfirm(
       context,
-      tr("Decline {name}'s request for {a}?", {
-        'name': rec['from'],
-        'a': _rm(numOf(rec['amount'])),
-      }),
-      ok: tr('Decline'),
+      byHand
+          ? tr('Remove the {a} you owe {name}?', vars)
+          : tr("Decline {name}'s request for {a}?", vars),
+      ok: byHand ? tr('Remove') : tr('Decline'),
     );
     if (!ok) return;
     _b.declineIncoming('${rec['id']}');
@@ -331,58 +321,179 @@ class _SplitSectionState extends State<SplitSection> {
     final incoming = b.openIncoming()
       ..sort((x, y) => '${y['date']}'.compareTo('${x['date']}'));
     final picking = splitPicking(b);
+    final owe = widget.side != DebtSide.lent;
+    final lent = widget.side != DebtSide.owe;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (open.isNotEmpty || done.isNotEmpty || picking.isNotEmpty) ...[
-          _owedCard(c, b, open, done, t, picking),
-          const SizedBox(height: 12),
+        if (lent) ...[
+          if (widget.side == DebtSide.lent) ?_lateCard(c, b, open),
+          if (open.isNotEmpty || done.isNotEmpty || picking.isNotEmpty) ...[
+            _owedCard(c, b, open, done, t, picking),
+            const SizedBox(height: 12),
+          ] else if (widget.side == DebtSide.lent) ...[
+            _nobodyOwes(c),
+            const SizedBox(height: 12),
+          ],
         ],
-        if (incoming.isNotEmpty) ...[
+        if (owe && incoming.isNotEmpty) ...[
           _oweCard(c, b, incoming, t),
           const SizedBox(height: 12),
         ],
-        if (RsBook(b).list.isNotEmpty) ...[
+        if (lent && RsBook(b).list.isNotEmpty) ...[
           _rsCard(c, RsBook(b)),
           const SizedBox(height: 12),
         ],
-        LedgerCard(
-          key: const Key('split-start-card'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                tr('Split a bill'),
-                style: DuitfulType.title(c).copyWith(fontSize: 17),
-              ),
-              Text(
-                tr('They get a link — no app needed.'),
-                style: DuitfulType.label(c, size: 13.2, color: c.ink2),
-              ),
-              const SizedBox(height: 10),
-              DuitfulButton(
-                key: const Key('split-compose'),
-                label: tr('Split or request money'),
-                onPressed: _compose,
-              ),
-              const SizedBox(height: 8),
-              DuitfulButton(
-                key: const Key('split-ingest'),
-                label: tr('Add a request I received'),
-                look: ButtonLook.ghost,
-                onPressed: _ingest,
-              ),
-              const SizedBox(height: 8),
-              DuitfulButton(
-                key: const Key('rs-new'),
-                label: tr('Every month (rent, bills)'),
-                look: ButtonLook.ghost,
-                onPressed: () => _rsOpen(''),
-              ),
-            ],
-          ),
+        if (widget.side == DebtSide.owe) _oweStart(c) else _lentStart(c),
+      ],
+    );
+  }
+
+  /// Ask for money, lend it, or set up a monthly split.
+  Widget _lentStart(DuitfulColors c) => LedgerCard(
+    key: const Key('split-start-card'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tr('Split a bill'),
+          style: DuitfulType.title(c).copyWith(fontSize: 17),
+        ),
+        Text(
+          tr('They get a link — no app needed.'),
+          style: DuitfulType.label(c, size: 13.2, color: c.ink2),
+        ),
+        const SizedBox(height: 10),
+        DuitfulButton(
+          key: const Key('split-compose'),
+          label: tr('Split or request money'),
+          onPressed: _compose,
+        ),
+        const SizedBox(height: 8),
+        if (widget.side == DebtSide.lent)
+          DuitfulButton(
+            key: const Key('split-lend'),
+            label: tr('I lent someone money'),
+            look: ButtonLook.ghost,
+            onPressed: () => _compose(mode: SplitMode.loan),
+          )
+        else
+          _ingestButton(),
+        const SizedBox(height: 8),
+        DuitfulButton(
+          key: const Key('rs-new'),
+          label: tr('Every month (rent, bills)'),
+          look: ButtonLook.ghost,
+          onPressed: () => _rsOpen(''),
         ),
       ],
+    ),
+  );
+
+  Widget _ingestButton() => DuitfulButton(
+    key: const Key('split-ingest'),
+    label: tr('Add a request I received'),
+    look: ButtonLook.ghost,
+    onPressed: _ingest,
+  );
+
+  /// Under what you owe: a friend, by hand or from the link they sent.
+  Widget _oweStart(DuitfulColors c) => LedgerCard(
+    key: const Key('split-owe-start'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tr('Owe a friend?'),
+          style: DuitfulType.title(c).copyWith(fontSize: 17),
+        ),
+        const SizedBox(height: 10),
+        if (widget.onOweByHand case final add?) ...[
+          DuitfulButton(
+            key: const Key('split-owe-add'),
+            label: tr('Add it by hand'),
+            look: ButtonLook.ghost,
+            onPressed: add,
+          ),
+          const SizedBox(height: 8),
+        ],
+        _ingestButton(),
+      ],
+    ),
+  );
+
+  Widget _nobodyOwes(DuitfulColors c) => LedgerCard(
+    key: const Key('split-owed-none'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tr('Nobody owes you right now'),
+          style: DuitfulType.title(c).copyWith(fontSize: 17),
+        ),
+        Text(
+          tr('Lent someone money or paid for the table? Add it below.'),
+          style: DuitfulType.label(c, size: 13.2, color: c.ink2),
+        ),
+      ],
+    ),
+  );
+
+  /// Whoever is furthest past their day, with the reminder one tap away.
+  /// Nothing while overdue reminders are off in Settings.
+  Widget? _lateCard(
+    DuitfulColors c,
+    SplitBook b,
+    List<({Json rec, Json person})> open,
+  ) {
+    if (!b.overdueEnabled) return null;
+    int days(({Json rec, Json person}) x) => b.daysUntil(x.rec['dueDate']) ?? 0;
+    final overdue = [
+      for (final x in open)
+        if (days(x) < 0) x,
+    ]..sort((x, y) => days(x).compareTo(days(y)));
+    if (overdue.isEmpty) return null;
+    final first = overdue.first;
+    return LedgerCard(
+      key: const Key('split-late-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            trn(
+              -days(first),
+              '{name} is {n} day late with {a}',
+              '{name} is {n} days late with {a}',
+              {
+                'name': first.person['name'],
+                'a': _rm(SplitBook.personRemaining(first.person)),
+              },
+            ),
+            style: DuitfulType.body(
+              c,
+              size: 15.2,
+            ).copyWith(fontWeight: FontWeight.w600),
+          ),
+          Text(
+            [
+              '${first.rec['title']}',
+              if (overdue.length > 1)
+                trn(
+                  overdue.length - 1,
+                  '{n} more is late',
+                  '{n} more are late',
+                ),
+            ].join(' · '),
+            style: DuitfulType.label(c, size: 12.8, color: c.ink2),
+          ),
+          const SizedBox(height: 10),
+          DuitfulButton(
+            key: const Key('split-late-remind'),
+            label: tr('Send a gentle reminder'),
+            onPressed: () => _remind(first.rec, first.person),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1162,6 +1273,7 @@ class _SplitSectionState extends State<SplitSection> {
       if ('${rec['note'] ?? ''}'.isNotEmpty) '${rec['note']}',
     ];
     final pay = rec['pay'] is List ? rec['pay'] as List : const [];
+    final byHand = SplitBook.isByHand(rec);
     return Padding(
       key: Key('split-in-$id'),
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1228,22 +1340,25 @@ class _SplitSectionState extends State<SplitSection> {
               }),
               child: Text(tr('Settle')),
             ),
-            TextButton(
-              key: Key('split-paid-share-$id'),
-              onPressed: () async {
-                await showSplitShareSheet(
-                  context,
-                  state: widget.state,
-                  now: widget.now,
-                  target: SharePaid(id),
-                );
-                _changed();
-              },
-              child: Text(tr("I've paid — tell them")),
-            ),
+            if (!byHand)
+              TextButton(
+                key: Key('split-paid-share-$id'),
+                onPressed: () async {
+                  await showSplitShareSheet(
+                    context,
+                    state: widget.state,
+                    now: widget.now,
+                    target: SharePaid(id),
+                  );
+                  _changed();
+                },
+                child: Text(tr("I've paid — tell them")),
+              ),
             IconButton(
               key: Key('split-decline-$id'),
-              tooltip: tr('Decline request from {name}', {'name': rec['from']}),
+              tooltip: byHand
+                  ? tr('Remove')
+                  : tr('Decline request from {name}', {'name': rec['from']}),
               onPressed: () => _decline(rec),
               icon: const Icon(Icons.close, size: 18),
             ),
@@ -1289,15 +1404,17 @@ class _SplitSectionState extends State<SplitSection> {
                     onPressed: () => _settle(rec, how: 'plain'),
                   ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: DuitfulButton(
-                    key: Key('split-settle-receipt-$id'),
-                    label: tr('Settle & send receipt'),
-                    look: ButtonLook.ghost,
-                    onPressed: () => _settle(rec, how: 'receipt'),
+                if (!byHand) ...[
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: DuitfulButton(
+                      key: Key('split-settle-receipt-$id'),
+                      label: tr('Settle & send receipt'),
+                      look: ButtonLook.ghost,
+                      onPressed: () => _settle(rec, how: 'receipt'),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
             _hint(
@@ -1642,6 +1759,49 @@ Future<SplitSaved?> openSplitCompose(
   total: total,
   title: title,
 );
+
+/// The composer and what follows a save: the group's link for a bill to
+/// tick, nothing for a loan, else the share sheet. [save] writes the vault;
+/// [onChanged] repaints too.
+Future<void> splitComposeFlow(
+  BuildContext context, {
+  required DuitfulState state,
+  required DateTime now,
+  required VoidCallback save,
+  required VoidCallback onChanged,
+  required void Function(String text, {SnackBarAction? action}) say,
+  SplitMode mode = SplitMode.split,
+}) async {
+  final saved = await showSplitSheet(
+    context,
+    state: state,
+    now: now,
+    mode: mode,
+    save: save,
+  );
+  if (saved == null || !context.mounted) return;
+  onChanged();
+  if (saved.record['pick'] is Map) {
+    await splitPickSend(
+      context,
+      state: state,
+      now: now,
+      rec: saved.record,
+      say: say,
+    );
+    return;
+  }
+  say(saved.toast);
+  if (saved.record['kind'] == 'loan') return;
+  await showSplitShareSheet(
+    context,
+    state: state,
+    now: now,
+    target: ShareRequest('${saved.record['id']}'),
+    save: save,
+  );
+  if (context.mounted) onChanged();
+}
 
 /// splitPickShare: one link for the group chat (the share sheet, else the
 /// clipboard). The box goes up first so the friend page finds the items.

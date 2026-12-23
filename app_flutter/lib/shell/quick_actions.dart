@@ -12,7 +12,10 @@ enum QuickAction {
   saving('saving'),
   review('review'),
   noSpend('no-spend'),
-  voice('voice');
+  voice('voice'),
+
+  /// Kira's boat, the widget: opens Debts, where the same water is.
+  boat('boat');
 
   const QuickAction(this.slug);
   final String slug;

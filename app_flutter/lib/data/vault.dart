@@ -7,6 +7,9 @@ import '../onboarding/welcome2_sheet.dart' show kWelcome2Key;
 import '../onboarding/setup_core.dart'
     show setupEnabled, emptyOnboard, setupMarkRestored;
 import '../kira/kira_greet_log.dart';
+import '../kira/kira_look.dart';
+import '../weather/kira_sky.dart';
+import '../capture/capture_channel.dart' show captureKit;
 
 import 'dart:async';
 import 'dart:io';
@@ -22,6 +25,7 @@ import '../voice/voice_hold.dart'
 import '../i18n.dart';
 import '../money.dart';
 import '../reminders/reminder_sync.dart';
+import '../widget/boat_kit.dart';
 import 'biometric.dart';
 import 'coerce.dart';
 import 'csv.dart';
@@ -66,6 +70,17 @@ const kSoundOffKey = 'duitful.soundOff';
 /// Festive Kira ("off" = plain Kira, no greetings), like the web's key.
 const kFestiveKiraKey = 'duitful.festiveKira';
 const kKiraGreetKey = 'duitful.kiraGreet';
+
+/// Kira in the water ("off" = the ring on Debts, no water on Home).
+const kKiraWaterKey = 'duitful.kiraWater';
+
+/// What Kira wears, kept outside the vault so the lock screen, the
+/// home-screen widget and the notification can show it: names of drawings
+/// only (kira/kira_look.dart), no amounts, dates or reasons.
+const kKiraLookKey = 'duitful.kiraLook';
+
+/// 'off' keeps the outfit inside the app.
+const kKiraOutsideKey = 'duitful.kiraOutside';
 const kLangKey = 'duitful.lang';
 
 /// Settings → Appearance. System, Light and Dark are Kuih lapis; Ais
@@ -215,6 +230,8 @@ class VaultController extends ChangeNotifier {
     if (hasEnc && isOpenVault) {
       await _openWithoutPasscode();
     } else {
+      // An iPhone keeps the widget's item when the app is deleted.
+      if (!hasEnc) unawaited(boatKit.clear());
       _set(hasEnc ? LockMode.unlock : LockMode.setup);
     }
   }
@@ -429,7 +446,12 @@ class VaultController extends ChangeNotifier {
     slideHintShown = await store.get(kHoldSlideHintKey) == '1';
     voiceNudgeShown = await store.get(kVoiceNudgeKey) == '1';
     soundOn = sounds;
+    setSoundOn = setSounds;
     festiveKira = await store.get(kFestiveKiraKey) != 'off';
+    kiraWater = await store.get(kKiraWaterKey) != 'off';
+    kiraLook = KiraLook.parse(await store.get(kKiraLookKey));
+    kiraOutside = await store.get(kKiraOutsideKey) != 'off';
+    await sky.load();
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
     welcome2 = await store.get(kWelcome2Key) ?? '';
     language = await store.get(kLangKey) ?? 'auto';
@@ -454,6 +476,47 @@ class VaultController extends ChangeNotifier {
 
   /// Settings → Appearance → Festive Kira (device-only).
   bool festiveKira = true;
+
+  /// Settings → Appearance → Kira in the water (device-only).
+  bool kiraWater = true;
+
+  Future<void> setKiraWater(bool on) async {
+    kiraWater = on;
+    notifyListeners();
+    await store.set(kKiraWaterKey, on ? 'on' : 'off');
+  }
+
+  /// What Kira wears, from the vault's own record (data/kira_pet.dart).
+  KiraLook kiraLook = KiraLook.plain;
+
+  /// Settings and the closet: show it on the home screen and in the
+  /// notification too (device-only).
+  bool kiraOutside = true;
+  KiraLook get kiraLookOutside => kiraOutside ? kiraLook : KiraLook.plain;
+
+  Future<void> setKiraLook(KiraLook look) async {
+    if (look == kiraLook) return;
+    kiraLook = look;
+    notifyListeners();
+    if (look.isPlain) {
+      await store.remove(kKiraLookKey);
+    } else {
+      await store.set(kKiraLookKey, look.encode());
+    }
+  }
+
+  Future<void> setKiraOutside(bool on) async {
+    kiraOutside = on;
+    notifyListeners();
+    await store.set(kKiraOutsideKey, on ? 'on' : 'off');
+  }
+
+  /// The sky over the city picked for Kira (weather/kira_sky.dart).
+  late final KiraSkyWatch sky = KiraSkyWatch(
+    store,
+    clock: _clock,
+    onChange: notifyListeners,
+  );
 
   /// The season greetings shown on this device.
   KiraGreetLog kiraGreet = KiraGreetLog();
@@ -505,13 +568,14 @@ class VaultController extends ChangeNotifier {
     await store.set(kVoiceNudgeKey, '1');
   }
 
-  /// Settings → Bubble & save sounds (device-only, the web's
-  /// `duitful.soundOff`).
+  /// Settings → Sounds: the bubble, saves and Kira's story (device-only,
+  /// the web's `duitful.soundOff`).
   bool sounds = true;
 
   Future<void> setSounds(bool on) async {
     sounds = on;
     soundOn = on;
+    if (!on) unawaited(Sounds.stopSurface());
     notifyListeners();
     await store.set(kSoundOffKey, on ? '' : '1');
   }
@@ -641,6 +705,11 @@ class VaultController extends ChangeNotifier {
     await _saveChain;
     state = DuitfulState.coerce(plain, now: _clock());
     await _write();
+    // Kira's outfit kept outside the vault follows the restored one now,
+    // not at the next save.
+    try {
+      await setKiraLook(KiraLook.fromJson(state.raw['kiraPet']));
+    } catch (_) {}
     notifyListeners();
     return true;
   }
@@ -685,6 +754,10 @@ class VaultController extends ChangeNotifier {
     await biometric.disable();
     _key = null;
     state = DuitfulState.empty();
+    await setKiraLook(KiraLook.plain);
+    await sky.pick(null);
+    await captureKit.setKira(null); // and the notification's own picture
+    await boatKit.clear(); // Kira's boat on the home screen goes misty
     isOpenVault = false;
     biometricOn = false;
     wantsPasscode = false;

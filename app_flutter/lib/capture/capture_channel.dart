@@ -58,6 +58,10 @@ abstract class CaptureKit {
   Future<void> setPendingCount(int count);
   Future<void> setStrings(Map<String, String> strings);
 
+  /// Kira's picture on the always-there notification (a PNG), or null for
+  /// the notification as it was.
+  Future<void> setKira(Uint8List? png);
+
   /// The always-there quick-add notification: whether it's on.
   Future<bool> quickAddOn();
 
@@ -87,6 +91,8 @@ class NoCaptureKit implements CaptureKit {
   Future<void> setPendingCount(int count) async {}
   @override
   Future<void> setStrings(Map<String, String> strings) async {}
+  @override
+  Future<void> setKira(Uint8List? png) async {}
   @override
   Future<bool> quickAddOn() async => false;
   @override
@@ -232,6 +238,13 @@ class ChannelCaptureKit implements CaptureKit {
   Future<void> setStrings(Map<String, String> strings) async {
     try {
       await _ch.invokeMethod<void>('setStrings', {'strings': strings});
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> setKira(Uint8List? png) async {
+    try {
+      await _ch.invokeMethod<void>('setKira', {'png': png});
     } catch (_) {}
   }
 

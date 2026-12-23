@@ -48,6 +48,9 @@ import org.json.JSONObject
  *    listens; `speechStop` ends it. RECORD_AUDIO is asked at the first
  *    listen; refused → error DENIED.
  *  - `playSound {wav}`: one short bubble / save tone (DuitfulSound.kt).
+ *  - `playTune {mp3, volume, slot}`: Kira's sound, or in slot "scene" the
+ *    story scene's (a WAV), over any music, quiet when the
+ *    ringer is on silent or vibrate; `stopTune` ends it.
  *  - `aiStatus` → `{available, reason}`; `aiReadReceipt {text}`,
  *    `aiReadAlert {text, categories}`, `aiReadVoice {text, categories}`,
  *    `aiWriteRecap {facts}` → `{json}`: Gemini Nano through ML Kit's Prompt
@@ -123,6 +126,19 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                     DuitfulSound.play(call.argument<ByteArray>("wav"))
                     result.success(null)
                 }
+                "playTune" -> {
+                    DuitfulSound.playTune(
+                        activity.applicationContext,
+                        call.argument<ByteArray>("mp3"),
+                        (call.argument<Double>("volume") ?: 1.0).toFloat(),
+                        call.argument<String>("slot") ?: "kira",
+                    )
+                    result.success(null)
+                }
+                "stopTune" -> {
+                    DuitfulSound.stopTune(call.argument<String>("slot") ?: "kira")
+                    result.success(null)
+                }
                 "aiStatus" -> if (Build.VERSION.SDK_INT < 26) {
                     result.success(mapOf("available" to false, "reason" to "unsupported"))
                 } else {
@@ -146,6 +162,19 @@ class DuitfulKit(private val activity: Activity, messenger: BinaryMessenger) {
                 }
                 "syncWidget" -> {
                     syncWidget(call.arguments as? Map<*, *>)
+                    result.success(true)
+                }
+                // Kira's boat, the other widget (KiraBoatWidget.kt).
+                "boatHome" -> result.success(KiraBoat.home(activity))
+                "boatShow" -> {
+                    KiraBoat.show(
+                        activity,
+                        call.argument<Map<*, *>>("picture") ?: emptyMap<Any, Any>(),
+                        call.argument<Map<*, *>>("layers") ?: emptyMap<Any, Any>())
+                    result.success(true)
+                }
+                "boatClear" -> {
+                    KiraBoat.clear(activity)
                     result.success(true)
                 }
                 else -> result.notImplemented()

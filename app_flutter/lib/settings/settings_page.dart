@@ -6,6 +6,9 @@ library;
 
 import '../ai/device_ai_ui.dart' show AiSettingsCard;
 import '../data/streak.dart' show computeStreak, streakIso, streakSet;
+import '../kira/closet_page.dart' show openKiraCloset;
+import '../weather/city_sheet.dart' show showCitySheet;
+import '../weather/kira_sky.dart' show skyOffered;
 
 import 'dart:io';
 
@@ -400,7 +403,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           style: DuitfulType.label(c, size: 12.5),
                         ),
                         value: _v.biometricOn,
-                        onChanged: _biometric,
+                        onChanged: Haptics.ticked(_biometric),
                       ),
                     ),
                   ],
@@ -513,9 +516,70 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.label(c, size: 13),
                       ),
                       value: _v.festiveKira,
-                      onChanged: (on) => _v.setFestiveKira(on),
+                      onChanged: Haptics.ticked((on) => _v.setFestiveKira(on)),
                     ),
                   ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      key: const Key('pref-kira-water'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr('Kira in the water'),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      subtitle: Text(
+                        tr('Your debts as a picture, on Home and Debts.'),
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                      value: _v.kiraWater,
+                      onChanged: (on) => _v.setKiraWater(on),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: ListTile(
+                      key: const Key('pref-kira-closet'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        tr("Kira's closet"),
+                        style: DuitfulType.body(c, size: 15),
+                      ),
+                      subtitle: Text(
+                        tr('Characters, clothes and a card to share.'),
+                        style: DuitfulType.label(c, size: 13),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => openKiraCloset(
+                        context,
+                        vault: _v,
+                        now: () => widget.now,
+                        onChanged: () {
+                          _v.save();
+                          widget.onChanged?.call();
+                        },
+                      ),
+                    ),
+                  ),
+                  if (skyOffered)
+                    Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        key: const Key('pref-kira-weather'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          tr("Kira's weather"),
+                          style: DuitfulType.body(c, size: 15),
+                        ),
+                        subtitle: Text(
+                          _v.sky.city?.label ??
+                              tr('Pick a city for real sun, rain and storms.'),
+                          style: DuitfulType.label(c, size: 13),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => showCitySheet(context, _v.sky),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -567,11 +631,12 @@ class _SettingsPageState extends State<SettingsPage> {
                       key: const Key('pref-bubble-sound'),
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        tr('Bubble & save sounds'),
+                        tr('Sounds'),
                         style: DuitfulType.body(c, size: 15),
                       ),
+                      subtitle: hint(tr("The bubble, saves and Kira's story")),
                       value: _v.sounds,
-                      onChanged: (on) => _v.setSounds(on),
+                      onChanged: Haptics.ticked((on) => _v.setSounds(on)),
                     ),
                   ),
                   Material(
@@ -606,8 +671,10 @@ class _SettingsPageState extends State<SettingsPage> {
                             style: DuitfulType.label(c),
                           ),
                           value: u.choice == UsageChoice.on,
-                          onChanged: (on) => u.setChoice(
-                            on ? UsageChoice.on : UsageChoice.off,
+                          onChanged: Haptics.ticked(
+                            (on) => u.setChoice(
+                              on ? UsageChoice.on : UsageChoice.off,
+                            ),
                           ),
                         ),
                       ),
@@ -622,11 +689,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _split.split['relayOff'] != true,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => _split.split['relayOff'] = !on);
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                   Material(
@@ -639,7 +706,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _split.split['relayNotifyOff'] != true,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => _split.split['relayNotifyOff'] = !on);
                         await _v.save();
                         widget.onChanged?.call();
@@ -657,7 +724,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             ),
                           );
-                      },
+                      }),
                     ),
                   ),
                   Material(
@@ -673,11 +740,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         _v.state.raw,
                         streakIso(DateTime.now()),
                       ).enabled,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => streakSet(_v.state.raw, enabled: on));
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                 ],
@@ -719,7 +786,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: DuitfulType.body(c, size: 15),
                       ),
                       value: _split.overdueEnabled,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         final r = _v.state.raw['reminders'];
                         final map = r is Map
                             ? SplitBook.writable(r)
@@ -728,7 +795,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         setState(() => _v.state.raw['reminders'] = map);
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                   Material(
@@ -744,11 +811,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         _v.state.raw,
                         streakIso(DateTime.now()),
                       ).reminder,
-                      onChanged: (on) async {
+                      onChanged: Haptics.ticked((on) async {
                         setState(() => streakSet(_v.state.raw, reminder: on));
                         await _v.save();
                         widget.onChanged?.call();
-                      },
+                      }),
                     ),
                   ),
                   if (_v.reminders != null) ...[

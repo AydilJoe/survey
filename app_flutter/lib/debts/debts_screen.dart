@@ -5,6 +5,7 @@
 // comes from lib/data/debts_view.dart, checked against the web app.
 import '../data/debt_pet.dart';
 import 'debt_pet_card.dart';
+import 'debt_water_card.dart';
 import '../kira/kira.dart' show Kira;
 
 import 'package:flutter/services.dart';
@@ -17,7 +18,7 @@ import '../data/brands.dart';
 import '../data/debt_form.dart';
 import '../data/debts_view.dart';
 import '../data/js.dart';
-import '../data/money_out.dart' show MoneyOutType, kMaxAmount;
+import '../data/money_out.dart' show kMaxAmount;
 import '../data/state.dart';
 import '../data/tier.dart' show isPro;
 import '../home/home_screen.dart' show GridSpan, PageColumn;
@@ -27,9 +28,14 @@ import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
 import '../split/split_cards.dart';
+import '../split/split_compose.dart' show SplitMode;
+import '../split/split_core.dart' show SplitBook;
 import 'bulk_pay_sheet.dart';
+import 'debt_quick_sheet.dart' show addDebtFlow;
 import 'debt_sheet.dart';
+import 'debt_side.dart';
 import '../widgets/bubbles.dart';
+import '../widgets/motion.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/glyphs.dart';
@@ -44,7 +50,15 @@ class DebtsScreen extends StatefulWidget {
     required this.onChanged,
     required this.say,
     required this.onPaid,
+    this.side,
+    this.water = true,
   });
+
+  /// "I owe" or "I lent"; the shell holds it so a Home card can open either.
+  final ValueNotifier<DebtSide>? side;
+
+  /// Kira in the water at the top; false = the ring (Settings).
+  final bool water;
 
   final DuitfulState state;
   final DateTime now;
@@ -66,6 +80,18 @@ class _DebtsScreenState extends State<DebtsScreen> {
   final _extraFocus = FocusNode();
   final _lump = TextEditingController();
   bool _windfallOpen = false;
+  late final _ownSide = ValueNotifier(DebtSide.owe);
+  ValueNotifier<DebtSide> get _side => widget.side ?? _ownSide;
+
+  void _sideChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _side.addListener(_sideChanged);
+  }
 
   String _extraText() {
     final v = numOf(_st['extraMonthly']);
@@ -83,21 +109,37 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
   @override
   void dispose() {
+    _side.removeListener(_sideChanged);
+    _ownSide.dispose();
     _extra.dispose();
     _extraFocus.dispose();
     _lump.dispose();
     super.dispose();
   }
 
-  Future<void> _add() async {
-    final r = await showDebtSheet(
+  Future<void> _add({bool friend = false}) => addDebtFlow(
+    context,
+    state: widget.state,
+    now: widget.now,
+    friend: friend,
+    onChanged: widget.onChanged,
+    say: widget.say,
+    save: widget.onChanged,
+    onLent: _lend,
+  );
+
+  /// "I lent someone money": the loan form, then the other half of the tab.
+  void _lend() {
+    _side.value = DebtSide.lent;
+    splitComposeFlow(
       context,
       state: widget.state,
       now: widget.now,
+      mode: SplitMode.loan,
+      save: widget.onChanged,
+      onChanged: widget.onChanged,
+      say: widget.say,
     );
-    if (r == null || !mounted) return;
-    widget.onChanged();
-    if (r.toast != null) widget.say(r.toast!);
   }
 
   Future<void> _edit(String id) async {
@@ -113,6 +155,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
   void _delete(String id) {
     final d = deleteDebt(_st, id);
     if (d == null) return;
+    Haptics.medium();
     widget.onChanged();
     widget.say(
       d.toast,
@@ -128,17 +171,11 @@ class _DebtsScreenState extends State<DebtsScreen> {
 
   /// Pay opens Money out on Pay debt with this debt and its minimum.
   Future<void> _pay(String id) async {
-    final d = (_st['debts'] as List).cast<Map>().firstWhere(
-      (x) => x['id'] == id,
-    );
-    final min = numOf(d['minPayment']);
-    final r = await showMoneyOutSheet(
+    final r = await showPayDebtSheet(
       context,
       state: widget.state,
       now: widget.now,
-      type: MoneyOutType.debt,
-      target: 'debt:$id',
-      amount: min > 0 ? jsToFixed2(min) : null,
+      id: id,
     );
     if (r != null && mounted) widget.onPaid(r);
   }
@@ -186,6 +223,7 @@ class _DebtsScreenState extends State<DebtsScreen> {
       _st,
       pro: isPro(_st, widget.now.millisecondsSinceEpoch),
     );
+    if (_side.value == DebtSide.lent) return _lentPage();
     return PageColumn(
       key: const Key('debts-screen'),
       children: [
@@ -193,12 +231,13 @@ class _DebtsScreenState extends State<DebtsScreen> {
           title: tr('Debts'),
           subtitle: tr('What you owe, and the way out'),
         ),
+        _switch(),
         if (summary.count > 0)
           SummaryCard(
             key: const Key('debts-summary'),
             glyph: Glyph.debts,
             label: tr('Total debt'),
-            figure: summary.total,
+            sen: summary.totalSen,
             sub: debtGlanceMeta(widget.state, widget.now),
           ),
         ?_pet(),
@@ -237,16 +276,22 @@ class _DebtsScreenState extends State<DebtsScreen> {
                     style: DuitfulType.label(c, size: 12.5),
                   ),
                 const SizedBox(height: 4),
-                if (rows.isEmpty)
-                  _Empty(onAdd: _add)
-                else
-                  for (final r in rows)
-                    _DebtRowTile(
-                      row: r,
-                      onPay: () => _pay(r.id),
-                      onEdit: () => _edit(r.id),
-                      onDelete: () => _delete(r.id),
-                    ),
+                if (rows.isEmpty) _Empty(onAdd: _add, friends: _owesFriends),
+                LandingRows(
+                  wait: true,
+                  rows: [
+                    for (final r in rows)
+                      (
+                        r.id,
+                        _DebtRowTile(
+                          row: r,
+                          onPay: () => _pay(r.id),
+                          onEdit: () => _edit(r.id),
+                          onDelete: () => _delete(r.id),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -263,14 +308,48 @@ class _DebtsScreenState extends State<DebtsScreen> {
           now: widget.now,
           onChanged: widget.onChanged,
           say: widget.say,
+          side: DebtSide.owe,
+          onOweByHand: () => _add(friend: true),
         ),
         const SizedBox(height: 12),
       ],
     );
   }
 
-  /// Kira, the debt pet (debt_pet.dart).
+  Widget _switch() => GridSpan(
+    child: DebtSideSwitch(
+      side: _side.value,
+      onChanged: (s) => _side.value = s,
+    ),
+  );
+
+  bool get _hasDebts => widget.state.debts.isNotEmpty;
+
+  bool get _owesFriends =>
+      SplitBook(widget.state, now: widget.now).openIncoming().isNotEmpty;
+
+  /// The other half: who owes you, and a kind way to ask.
+  Widget _lentPage() => PageColumn(
+    key: const Key('debts-screen'),
+    children: [
+      TabTitle(title: tr('Debts'), subtitle: tr('What people owe you')),
+      _switch(),
+      SplitSection(
+        state: widget.state,
+        now: widget.now,
+        onChanged: widget.onChanged,
+        say: widget.say,
+        side: DebtSide.lent,
+      ),
+      const SizedBox(height: 12),
+    ],
+  );
+
+  /// Kira: in the water (debt_water.dart), or the ring (debt_pet.dart).
   Widget? _pet() {
+    if (widget.water && _hasDebts) {
+      return DebtWaterCard(state: widget.state, now: widget.now);
+    }
     final v = debtPetView(_st, dayIso(widget.now));
     return v == null ? null : DebtPetCard(view: v);
   }
@@ -295,9 +374,10 @@ class _DebtsScreenState extends State<DebtsScreen> {
                   ),
                 ),
               ),
-              Text(
-                s.total,
-                key: const Key('debt-banner'),
+              RollingMoney(
+                sen: s.totalSen,
+                wait: true,
+                textKey: const Key('debt-banner'),
                 style: DuitfulType.figure(c, weight: FontWeight.w600),
               ),
             ],
@@ -502,12 +582,15 @@ class _DebtsScreenState extends State<DebtsScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    o.eta,
-                    style: DuitfulType.label(
-                      c,
-                      weight: FontWeight.w600,
-                      color: c.text,
+                  SlideOnChange(
+                    value: (o.name, o.eta),
+                    child: Text(
+                      o.eta,
+                      style: DuitfulType.label(
+                        c,
+                        weight: FontWeight.w600,
+                        color: c.text,
+                      ),
                     ),
                   ),
                 ],
@@ -647,11 +730,12 @@ class _DebtsScreenState extends State<DebtsScreen> {
   }
 }
 
-String jsToFixed2(double x) => x.toStringAsFixed(2);
-
 class _Empty extends StatelessWidget {
-  const _Empty({required this.onAdd});
+  const _Empty({required this.onAdd, this.friends = false});
   final VoidCallback onAdd;
+
+  /// Money owed to a friend shows below, so "No debts yet" would be wrong.
+  final bool friends;
 
   @override
   Widget build(BuildContext context) {
@@ -663,7 +747,11 @@ class _Empty extends StatelessWidget {
         children: [
           const Kira(key: Key('debts-empty-kira'), width: 48, idle: true),
           const SizedBox(height: 8),
-          Text(kDebtsEmpty.title, style: DuitfulType.title(c)),
+          Text(
+            friends ? tr('No cards or loans') : kDebtsEmpty.title,
+            textAlign: TextAlign.center,
+            style: DuitfulType.title(c),
+          ),
           const SizedBox(height: 4),
           Text(
             kDebtsEmpty.body,
@@ -695,10 +783,14 @@ class _Stat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: DuitfulType.label(c, size: 12.5)),
-        Text(
-          value,
-          key: valueKey,
-          style: DuitfulType.figure(c, size: 18, weight: FontWeight.w600),
+        // A new plan's figures rise into place.
+        SlideOnChange(
+          value: value,
+          child: Text(
+            value,
+            key: valueKey,
+            style: DuitfulType.figure(c, size: 18, weight: FontWeight.w600),
+          ),
         ),
       ],
     );
@@ -767,14 +859,11 @@ class _Progress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(99),
-      child: LinearProgressIndicator(
-        value: value.clamp(0, 1),
-        minHeight: 5,
-        color: c.gain,
-        backgroundColor: DuitfulColors.tint(c.line, 0.8),
-      ),
+    return GlideBar(
+      value: value,
+      height: 5,
+      color: c.gain,
+      background: DuitfulColors.tint(c.line, 0.8),
     );
   }
 }
@@ -883,9 +972,10 @@ class _DebtRowTile extends StatelessWidget {
                   triggerMode: row.balanceNote == null
                       ? TooltipTriggerMode.manual
                       : TooltipTriggerMode.tap,
-                  child: Text(
-                    row.balance,
-                    key: Key('debt-balance-${row.id}'),
+                  child: RollingMoney(
+                    sen: row.balanceSen,
+                    wait: true,
+                    textKey: Key('debt-balance-${row.id}'),
                     style: DuitfulType.figure(
                       c,
                       size: row.long ? 14 : 16,
@@ -920,9 +1010,10 @@ class _DebtRowTile extends StatelessWidget {
                         triggerMode: row.balanceNote == null
                             ? TooltipTriggerMode.manual
                             : TooltipTriggerMode.tap,
-                        child: Text(
-                          row.balance,
-                          key: Key('debt-balance-${row.id}'),
+                        child: RollingMoney(
+                          sen: row.balanceSen,
+                          wait: true,
+                          textKey: Key('debt-balance-${row.id}'),
                           style: DuitfulType.figure(
                             c,
                             size: row.long ? 14 : 16,

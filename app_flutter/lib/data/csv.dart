@@ -9,6 +9,7 @@ import 'dart:math';
 
 import 'coerce.dart';
 import 'js.dart';
+import 'kira_pet.dart' show KiraPet;
 import 'state.dart';
 
 const csvHeader = [
@@ -695,6 +696,8 @@ String toCsv(Json state, {Coercer? coercer}) {
   if (jsTruthy(cur) && cur != 'MYR') setting('currency', cur);
   final ms = state['milestones'];
   if (ms is Map && ms.isNotEmpty) setting('milestones', jsStringify(ms));
+  final kp = state['kiraPet'];
+  if (kp is Map && kp.isNotEmpty) setting('kiraPet', jsStringify(kp));
   setting('streak', jsStringify(coerceStreak(state['streak'])));
   for (final p in _list(state['budgetPools']).whereType<Map>()) {
     final limits = jsStringify(
@@ -1319,7 +1322,7 @@ CsvImport fromCsv(String text, {Coercer? coercer}) {
     } else if (type == 'setting' &&
         const {
           'currency', 'milestones', 'streak', 'splitmeta', 'taxyear', //
-          'taxpack', 'taxrules', 'taxskipped', 'taxaimatch',
+          'taxpack', 'taxrules', 'taxskipped', 'taxaimatch', 'kirapet',
         }.contains(lname)) {
       final raw = trimmed(row, iAmount);
       Object? json() => _jsonOrNull(raw);
@@ -1336,6 +1339,9 @@ CsvImport fromCsv(String text, {Coercer? coercer}) {
                 if (j[k] is String) k: j[k],
             };
           }
+        case 'kirapet':
+          final j = json();
+          if (j is Map) next['kiraPet'] = KiraPet.fromJson(j).toJson();
         case 'streak':
           final j = json();
           if (j is Map) next['streak'] = coerceStreak(j);

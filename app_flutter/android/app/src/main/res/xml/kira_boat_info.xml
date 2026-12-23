@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kira's boat (KiraBoatWidget.kt). It looks once an hour whether its picture
+     is too old to show; the app sends every other change. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:maxResizeWidth="600dp"
+    android:maxResizeHeight="500dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/kira_boat_still"
+    android:previewImage="@drawable/kira_boat_preview"
+    android:description="@string/kira_boat_description"
+    android:updatePeriodMillis="3600000" />

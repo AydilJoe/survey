@@ -39,6 +39,7 @@ Future<DebtSaved?> showDebtSheet(
   required DuitfulState state,
   required DateTime now,
   String? editId,
+  DebtDraft? draft,
   bool readLetter = false,
   bool readPlan = false,
   List<StmtPicked>? planFiles,
@@ -50,6 +51,7 @@ Future<DebtSaved?> showDebtSheet(
     state: state,
     now: now,
     editId: editId,
+    draft: draft,
     readLetter: readLetter,
     readPlan: readPlan,
     planFiles: planFiles,
@@ -64,6 +66,7 @@ class DebtSheet extends StatefulWidget {
     required this.state,
     required this.now,
     this.editId,
+    this.draft,
     this.readLetter = false,
     this.readPlan = false,
     this.planFiles,
@@ -91,6 +94,9 @@ class DebtSheet extends StatefulWidget {
   /// The debt being edited; null adds one.
   final String? editId;
 
+  /// What the quick picks already hold (debt_quick_sheet.dart).
+  final DebtDraft? draft;
+
   @override
   State<DebtSheet> createState() => _DebtSheetState();
 }
@@ -105,7 +111,9 @@ class _DebtSheetState extends State<DebtSheet> {
             .firstOrNull
             ?.cast<String, Object?>()
       : null;
-  late final DebtDraft _f = _debt == null ? DebtDraft() : DebtDraft.of(_debt);
+  late final DebtDraft _f = _debt == null
+      ? widget.draft ?? DebtDraft()
+      : DebtDraft.of(_debt);
   late final Map<String, TextEditingController> _c = {
     for (final k in _textKeys) k: TextEditingController(text: _get(k)),
   };

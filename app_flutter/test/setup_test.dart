@@ -99,46 +99,72 @@ void main() {
     await _tap(tester, 'setup-next');
     expect(raw['debts'], hasLength(1));
 
-    // Goal: Emergency fund suggests three months of the bills.
-    await _tap(tester, 'setup-goal-emergency');
-    expect(find.byKey(const Key('setup-goal-hint')), findsOneWidget);
-    expect(
-      tester
-          .widget<TextField>(find.byKey(const Key('setup-goal-target')))
-          .controller!
-          .text,
-      '3600',
-    );
-    // Tapping it again un-picks it, so Not now comes back.
-    await _tap(tester, 'setup-goal-emergency');
-    await _tap(tester, 'setup-none');
-    expect(raw['savings'], isEmpty);
-
-    // Wallets: Cash is picked to begin with.
-    expect(find.byKey(const Key('setup-wallet-open-cash')), findsOneWidget);
-    await _tap(tester, 'setup-next');
-    expect(raw['wallets'], hasLength(1));
-
-    await _tap(tester, 'setup-none'); // payback: Not now
-    // Free: Get more with Kira, Continue with Free.
-    expect(find.text('Continue with Free'), findsOneWidget);
-    await _tap(tester, 'setup-next');
-    expect((raw['onboard'] as Map)['a']['kira'], 'free');
-
-    // The plan: a debt-free month, party Kira, the checklist.
+    // The plan comes right after: a debt-free month, party Kira, the
+    // checklist of what was asked, and nothing that wasn't.
     expect(find.byKey(const Key('setup-title-plan')), findsOneWidget);
     expect(find.byKey(const Key('setup-kira-party')), findsOneWidget);
     expect(find.byKey(const Key('setup-free-date')), findsOneWidget);
     expect(find.text("What's set up"), findsOneWidget);
+    expect(find.text('Savings goal'), findsNothing);
+    expect(find.text('Wallets'), findsNothing);
     await _tap(tester, 'setup-lever');
     expect(raw['extraMonthly'], greaterThan(0));
+    await _tap(tester, 'setup-next');
 
+    // Last, for Free: Get more with Kira, Continue with Free, into Home.
+    expect(find.byKey(const Key('setup-title-kira')), findsOneWidget);
+    expect(find.text('Continue with Free'), findsOneWidget);
     await _tap(tester, 'setup-next');
     expect(find.byKey(const Key('setup')), findsNothing);
     expect(find.byKey(const Key('home-hero')), findsOneWidget);
     expect((raw['onboard'] as Map)['done'], isTrue);
     expect(raw['guideSeen'], isTrue);
+    expect((raw['onboard'] as Map)['a']['kira'], 'free');
+    expect(raw['savings'], isEmpty);
+    expect(raw['wallets'], isEmpty);
+    // What wasn't asked waits on Home, optional.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('setup-finish')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Finish setting up · 3 left'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the trial starts from the last page and goes into the app', (
+    tester,
+  ) async {
+    final v = await _pump(tester);
+    final raw = v.state.raw;
+    await _type(tester, find.byKey(const Key('setup-name')), 'Ali');
+    await _tap(tester, 'setup-next');
+    for (var i = 0; i < 3; i++) {
+      await _tap(tester, 'setup-none'); // income, bills, debts
+    }
+    expect(find.byKey(const Key('setup-left')), findsOneWidget);
+    await _tap(tester, 'setup-next');
+    await _tap(tester, 'setup-kira-trial');
+    expect(find.byKey(const Key('setup')), findsNothing);
+    expect((raw['onboard'] as Map)['done'], isTrue);
+    expect((raw['onboard'] as Map)['a']['kira'], 'trial');
+    expect(raw['proTrialStartedAt'], greaterThan(0));
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a vault left on a page that moved resumes on the plan', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(360 * 3, 780 * 3);
+    addTearDown(tester.view.reset);
+    final st = DuitfulState.empty()
+      ..raw['onboard'] = (emptyOnboard()..['step'] = 'wallets');
+    await tester.pumpWidget(
+      DuitfulApp(vault: VaultController.unlocked(st), now: _now),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('setup-title-plan')), findsOneWidget);
   });
 
   testWidgets('Android back goes one page back, never out', (tester) async {

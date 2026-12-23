@@ -6,6 +6,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 
@@ -15,6 +17,8 @@ import androidx.core.app.RemoteInput;
 
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Locale;
 
 /**
@@ -152,6 +156,44 @@ public final class DuitfulQuickAddNotifier {
         refresh(context);
     }
 
+    // --- Kira ---------------------------------------------------------------
+
+    /** Kira as the person dressed it: a small picture, and nothing else. Never in a backup. */
+    private static File kiraFile(Context app) {
+        return new File(app.getNoBackupFilesDir(), "kira_notice.png");
+    }
+
+    /** Keeps the app's picture of Kira (null: none) and repaints the notification with it. */
+    public static void setKira(Context context, byte[] png) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        File file = kiraFile(app);
+        try {
+            if (png == null || png.length == 0) {
+                if (!file.exists()) return;
+                file.delete();
+            } else {
+                File next = new File(app.getNoBackupFilesDir(), "kira_notice.tmp");
+                try (FileOutputStream out = new FileOutputStream(next)) {
+                    out.write(png);
+                }
+                if (!next.renameTo(file)) return;
+            }
+        } catch (Throwable ignored) {
+            return;
+        }
+        refresh(app);
+    }
+
+    private static Bitmap kira(Context app) {
+        try {
+            File file = kiraFile(app);
+            return file.exists() ? BitmapFactory.decodeFile(file.getPath()) : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     // --- The persistent notification --------------------------------------
 
     /**
@@ -189,6 +231,8 @@ public final class DuitfulQuickAddNotifier {
                     .setContentIntent(waiting > 0 ? reviewIntent(app) : openApp(app))
                     .addAction(addAction(app, icon))
                     .addAction(scanAction(app, icon));
+            Bitmap kira = kira(app);
+            if (kira != null) builder.setLargeIcon(kira);
             if (waiting > 0) {
                 builder.addAction(new NotificationCompat.Action.Builder(icon, s(app, "review", "Review"), reviewIntent(app)).build());
                 builder.setPublicVersion(new NotificationCompat.Builder(app, CHANNEL_QUICK_ADD)

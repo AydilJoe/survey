@@ -7,14 +7,17 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/debt_pet.dart';
+import '../haptics.dart';
 import '../i18n.dart';
 import '../kira/kira.dart';
+import '../kira/kira_moments.dart' show KiraBurst;
 import '../story/story_facts.dart';
 import '../story/story_page.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 
 /// Kira's progress as one story slide.
 StorySlide petSlide(DebtPetView v) => StorySlide(
@@ -29,14 +32,51 @@ StorySlide petSlide(DebtPetView v) => StorySlide(
 String petShareText(DebtPetView v) =>
     tr('Kira and I have cleared {pct}% of my debt on Duitful.', {'pct': v.pct});
 
-class DebtPetCard extends StatelessWidget {
+/// A new level (never the first look, and not debt-free, which has its own
+/// sheet) gives Kira a bounce, a burst and a tap, the moment the card is on
+/// screen.
+class DebtPetCard extends StatefulWidget {
   const DebtPetCard({super.key, required this.view});
   final DebtPetView view;
 
   @override
+  State<DebtPetCard> createState() => _DebtPetCardState();
+}
+
+class _DebtPetCardState extends State<DebtPetCard> {
+  /// A level reached while another tab was open waits for this one.
+  bool _waiting = false;
+  int _cheers = 0;
+
+  @override
+  void didUpdateWidget(DebtPetCard old) {
+    super.didUpdateWidget(old);
+    final v = widget.view;
+    // Only a payment earns it, not a debt deleted or edited down.
+    final paid = v.mood == 'proud';
+    if (v.level > old.view.level && paid) _waiting = true;
+    if (v.level < old.view.level) _waiting = false;
+    _cheer();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cheer();
+  }
+
+  void _cheer() {
+    // Out of sight, the tab's ticker is off (app_shell.dart).
+    if (!TickerMode.valuesOf(context).enabled || !_waiting) return;
+    _waiting = false;
+    _cheers++;
+    Haptics.medium();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
-    final v = view;
+    final v = widget.view;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final kiraW = 48.0 + v.level * 6;
     return LedgerCard(
@@ -62,14 +102,29 @@ class DebtPetCard extends StatelessWidget {
                     painter: _Ring(t, c.gain, DuitfulColors.tint(c.gain, 0.16)),
                     child: child,
                   ),
-                  child: Center(
-                    child: Kira(
-                      key: Key('debt-pet-kira-${v.mood}'),
-                      mood: v.mood,
-                      width: kiraW,
-                      idle: true,
-                      moment: true,
-                    ),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      _LevelBounce(
+                        cheers: _cheers,
+                        child: Kira(
+                          key: Key('debt-pet-kira-${v.mood}'),
+                          mood: v.mood,
+                          width: kiraW,
+                          idle: true,
+                          moment: true,
+                        ),
+                      ),
+                      if (_cheers > 0)
+                        Positioned(
+                          left: -40,
+                          right: -40,
+                          top: -30,
+                          bottom: -10,
+                          child: KiraBurst(key: ValueKey('pet-burst-$_cheers')),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -155,4 +210,52 @@ class _Ring extends CustomPainter {
 
   @override
   bool shouldRepaint(_Ring o) => o.t != t || o.fill != fill || o.track != track;
+}
+
+/// One bounce each time [cheers] goes up.
+class _LevelBounce extends StatefulWidget {
+  const _LevelBounce({required this.cheers, required this.child});
+  final int cheers;
+  final Widget child;
+
+  @override
+  State<_LevelBounce> createState() => _LevelBounceState();
+}
+
+class _LevelBounceState extends State<_LevelBounce>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_LevelBounce old) {
+    super.didUpdateWidget(old);
+    if (widget.cheers > old.cheers && !stillMotion(context)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (context, child) {
+      // Up, down, and a smaller second hop.
+      final t = _c.value;
+      final hop = math.sin(t * math.pi * 2).abs() * (t < 0.5 ? 14 : 5);
+      return Transform.translate(
+        offset: Offset(0, t >= 1 ? 0 : -hop),
+        child: child,
+      );
+    },
+    child: widget.child,
+  );
 }

@@ -23,4 +23,14 @@ abstract final class Haptics {
   static void heavy() {
     if (hapticsOn) HapticFeedback.heavyImpact();
   }
+
+  /// A switch's [onChanged] with a tick first; null stays null, so a
+  /// disabled switch stays disabled.
+  static ValueChanged<bool>? ticked(ValueChanged<bool>? onChanged) =>
+      onChanged == null
+      ? null
+      : (on) {
+          selection();
+          onChanged(on);
+        };
 }

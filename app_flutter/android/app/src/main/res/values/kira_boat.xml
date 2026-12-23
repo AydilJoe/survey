@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kira_boat_label">Kira\'s boat</string>
+    <string name="kira_boat_description">Kira afloat on your own debts: shallow and calm when they shrink, deep when they grow. Never shows amounts. Anyone who sees your home screen can see it.</string>
+    <string name="kira_boat_rest">Open Duitful to set sail</string>
+    <!-- The same in dark mode and every theme: the picture's own sand. -->
+    <color name="kira_boat_sand">#F7DDA4</color>
+    <color name="kira_boat_ink">#4A3426</color>
+    <color name="kira_boat_sand_night">#AA9B85</color>
+    <color name="kira_boat_ink_night">#2A1C14</color>
+    <dimen name="kira_boat_radius">16dp</dimen>
+</resources>

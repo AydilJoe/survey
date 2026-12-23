@@ -18,6 +18,10 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		789494F42A91958B230EB254 /* DuitfulWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4AC471C1D17F2AE7F8C33AC /* DuitfulWidget.swift */; };
 		E8812B341733308AB8C2C8A8 /* DuitfulWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E2444F0171A2D20DDBF5F945 /* DuitfulWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C1A0B0A7000000000000B001 /* KiraBoatShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0B0A7000000000000F001 /* KiraBoatShare.swift */; };
+		C1A0B0A7000000000000B002 /* KiraBoatShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0B0A7000000000000F001 /* KiraBoatShare.swift */; };
+		C1A0B0A7000000000000B003 /* KiraBoatScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0B0A7000000000000F002 /* KiraBoatScene.swift */; };
+		C1A0B0A7000000000000B004 /* KiraBoatWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0B0A7000000000000F003 /* KiraBoatWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -82,6 +86,10 @@
 		E2444F0171A2D20DDBF5F945 /* DuitfulWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DuitfulWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4AC471C1D17F2AE7F8C33AC /* DuitfulWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuitfulWidget.swift; sourceTree = "<group>"; };
 		BB1E0B5C11184C5B7187DCBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C1A0B0A7000000000000F001 /* KiraBoatShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiraBoatShare.swift; sourceTree = "<group>"; };
+		C1A0B0A7000000000000F002 /* KiraBoatScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiraBoatScene.swift; sourceTree = "<group>"; };
+		C1A0B0A7000000000000F003 /* KiraBoatWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiraBoatWidget.swift; sourceTree = "<group>"; };
+		C1A0B0A7000000000000F004 /* DuitfulWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DuitfulWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +139,7 @@
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				6461671EA3D839C7C7060005 /* DuitfulWidget */,
+				C1A0B0A7000000000000C001 /* Shared */,
 			);
 			sourceTree = "<group>";
 		};
@@ -164,9 +173,20 @@
 			isa = PBXGroup;
 			children = (
 				D4AC471C1D17F2AE7F8C33AC /* DuitfulWidget.swift */,
+				C1A0B0A7000000000000F002 /* KiraBoatScene.swift */,
+				C1A0B0A7000000000000F003 /* KiraBoatWidget.swift */,
 				BB1E0B5C11184C5B7187DCBE /* Info.plist */,
+				C1A0B0A7000000000000F004 /* DuitfulWidget.entitlements */,
 			);
 			path = DuitfulWidget;
+			sourceTree = "<group>";
+		};
+		C1A0B0A7000000000000C001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C1A0B0A7000000000000F001 /* KiraBoatShare.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -348,6 +368,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				C1A0B0A7000000000000B001 /* KiraBoatShare.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -356,6 +377,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				789494F42A91958B230EB254 /* DuitfulWidget.swift in Sources */,
+				C1A0B0A7000000000000B002 /* KiraBoatShare.swift in Sources */,
+				C1A0B0A7000000000000B003 /* KiraBoatScene.swift in Sources */,
+				C1A0B0A7000000000000B004 /* KiraBoatWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -680,6 +704,7 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = DuitfulWidget/DuitfulWidget.entitlements;
 				INFOPLIST_FILE = DuitfulWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
@@ -699,6 +724,7 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = DuitfulWidget/DuitfulWidget.entitlements;
 				INFOPLIST_FILE = DuitfulWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
@@ -718,6 +744,7 @@
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = DuitfulWidget/DuitfulWidget.entitlements;
 				INFOPLIST_FILE = DuitfulWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";

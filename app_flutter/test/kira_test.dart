@@ -3,7 +3,9 @@ import 'package:duitful/data/vault.dart';
 import 'package:duitful/kira/kira.dart';
 import 'package:duitful/kira/kira_seasons.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/theme/theme.dart';
 import 'package:duitful/theme/tokens.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,6 +55,30 @@ void main() {
       expect(xmas, contains('#c8322b')); // kf-red
       expect(xmas.length, greaterThan(svg('happy').length));
     });
+  });
+
+  testWidgets("Kira's story: no hat, not even at Christmas", (tester) async {
+    Future<BytesLoader> face(String mood, DateTime day) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDuitfulTheme(Brightness.light),
+          home: KiraScope(
+            festive: true,
+            today: day,
+            child: KiraFace(mood: mood),
+          ),
+        ),
+      );
+      await tester.pump();
+      return tester.widget<SvgPicture>(find.byType(SvgPicture)).bytesLoader;
+    }
+
+    String drawn(BytesLoader l) => (l as SvgStringLoader).provideSvg(null);
+    for (final m in ['happy', 'proud', 'worried', 'party']) {
+      final plain = drawn(await face(m, DateTime(2026, 7, 8)));
+      expect(drawn(await face(m, DateTime(2026, 12, 25))), plain, reason: m);
+      expect(plain, isNot(contains('M24 6l8-18 8 18z')), reason: m);
+    }
   });
 
   testWidgets('Christmas: the greeting shows once, ✕ puts it away', (

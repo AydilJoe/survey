@@ -4,11 +4,15 @@
 // state.onboard so Back replaces them instead of adding twins, and a closed
 // app resumes on the same page. Pure: the screen draws, this decides.
 //
+// Shorter than the web's on purpose: the debt-free date comes right after
+// the debts, the helpers and the Pro offer after it, and a goal, wallets and
+// how friends pay you back wait on Home's "Finish setting up" card.
+//
 // state.onboard (vault, never CSV):
 //   null             an older or restored vault: never sees the setup; may
 //                    get the "Finish setting up" card
 //   {done: false}    a fresh vault mid-setup: resumes after unlock
-//   {done: true}     finished
+//   {done: true}     finished; the card lists what wasn't asked
 import 'dart:math' as math;
 
 import '../data/coerce.dart' show brandGuess;
@@ -33,13 +37,14 @@ const kSetupPagesAll = [
   'income',
   'bills',
   'debts',
-  'goal',
-  'wallets',
-  'payback',
+  'plan',
   'perms',
   'kira',
-  'plan',
 ];
+
+/// Pages the setup had before it was shortened: a vault left on one resumes
+/// on the plan.
+const kSetupPagesMoved = ['goal', 'wallets', 'payback'];
 const kSetupAnswers = [
   'passcode',
   'income',
@@ -126,8 +131,6 @@ const Map<String, String> kSetupNone = {
   'income': 'No fixed income',
   'bills': 'No fixed bills',
   'debts': "I don't owe anything",
-  'goal': 'Not now',
-  'payback': 'Not now',
 };
 
 /// Kira's mood beside each question (SETUP_KIRA): never worried.
@@ -137,9 +140,6 @@ const Map<String, String> kSetupKira = {
   'income': 'happy',
   'bills': 'proud',
   'debts': 'happy',
-  'goal': 'proud',
-  'wallets': 'happy',
-  'payback': 'happy',
   'perms': 'proud',
   'kira': 'happy',
 };
@@ -181,7 +181,11 @@ Json? coerceOnboard(Object? raw) {
   }
   final step = raw['step'];
   return {
-    'step': kSetupPagesAll.contains(step) ? step : 'name',
+    'step': kSetupPagesAll.contains(step)
+        ? step
+        : kSetupPagesMoved.contains(step)
+        ? 'plan'
+        : 'name',
     'done': jsTruthy(raw['done']),
     'ids': {
       'income': one(ids['income']),
@@ -988,7 +992,7 @@ List<SetupCheckRow> setupChecklist(
   if (pages.contains('passcode')) {
     add(!openVault, tr('Passcode'), openVault ? tr('Later') : tr('On'));
   }
-  add(!planFree, tr('Plan'), planName);
+  if (!planFree) add(true, tr('Plan'), planName);
   final f = setupFigures(st);
   final bills = _idList(o, 'bills').length;
   add(
@@ -1014,44 +1018,43 @@ List<SetupCheckRow> setupChecklist(
   final goal = gid.isEmpty
       ? null
       : _list(st, 'savings').where((g) => g['id'] == gid).firstOrNull;
-  add(
-    goal != null,
-    tr('Savings goal'),
-    goal != null
-        ? '${goal['name']} · ${_rm(finiteOr0(goal['target']))}'
-        : later,
-  );
+  // Asked later, on Home: listed only when already there.
+  if (goal != null) {
+    add(
+      true,
+      tr('Savings goal'),
+      '${goal['name']} · ${_rm(finiteOr0(goal['target']))}',
+    );
+  }
   final wallets = _idList(o, 'wallets').length;
-  add(wallets > 0, tr('Wallets'), trn(wallets, '{n} wallet', '{n} wallets'));
+  if (wallets > 0) {
+    add(true, tr('Wallets'), trn(wallets, '{n} wallet', '{n} wallets'));
+  }
   final pay = [
     for (final r in (s['payTo'] is List ? s['payTo'] as List : const []))
       if (r is Map && jsString(r['value']).isNotEmpty) r,
   ];
-  add(
-    pay.isNotEmpty,
-    tr('Get paid back'),
-    pay.isNotEmpty
-        ? (jsString(pay[0]['label']).isEmpty
-              ? tr('On')
-              : jsString(pay[0]['label']))
-        : later,
-  );
+  if (pay.isNotEmpty) {
+    final label = jsString(pay[0]['label']);
+    add(true, tr('Get paid back'), label.isEmpty ? tr('On') : label);
+  }
+  // The helpers come after the plan: a row once each is answered.
   if (pages.contains('perms')) {
-    if (device.reminders) {
+    if (device.reminders && a['reminders'] != null) {
       add(
         a['reminders'] == 'on',
         tr('Reminders'),
         a['reminders'] == 'on' ? tr('On') : later,
       );
     }
-    if (device.alerts) {
+    if (device.alerts && a['alerts'] != null) {
       add(
         a['alerts'] == 'on',
         tr('Bank alerts'),
         a['alerts'] == 'on' ? tr('On') : later,
       );
     }
-    if (device.backup.isNotEmpty) {
+    if (device.backup.isNotEmpty && a['backup'] != null) {
       add(
         a['backup'] == 'on' || a['backup'] == 'found',
         tr('Backup'),
@@ -1091,27 +1094,29 @@ bool setupHasData(Json st) =>
         _list(st, 'savings').length >
     0;
 
-/// What an older vault is still missing: name, pay-back details, a wallet,
-/// a goal.
+/// What a vault is still missing: name, pay-back details, a wallet, a goal.
+/// One the longer setup already asked about isn't asked again.
 List<String> setupFinishMissing(Json st) {
   final s = st['split'] is Map ? st['split'] as Map : const {};
   final pay = [
     for (final r in (s['payTo'] is List ? s['payTo'] as List : const []))
       if (r is Map && jsString(r['value']).trim().isNotEmpty) r,
   ];
+  final o = setupOf(st);
+  bool asked(String page) => o != null && _a(o)[page] != null;
   return [
     if (setupText(s['me'], 40).isEmpty) 'name',
-    if (pay.isEmpty) 'payto',
-    if (activeWallets(st).isEmpty) 'wallet',
-    if (_list(st, 'savings').isEmpty) 'goal',
+    if (pay.isEmpty && !asked('payback')) 'payto',
+    if (activeWallets(st).isEmpty && !asked('wallets')) 'wallet',
+    if (_list(st, 'savings').isEmpty && !asked('goal')) 'goal',
   ];
 }
 
-/// The card's items, or none: only an older vault (onboard null) with data,
-/// not closed, with something missing. Nothing missing closes it for good.
+/// The card's items, or none: a vault past its setup, with data, not
+/// closed, with something missing. Nothing missing closes it for good.
 List<String> setupFinishItems(Json st) {
   if (!setupEnabled) return const [];
-  if (st['onboard'] != null || jsTruthy(st['setupCardOff'])) return const [];
+  if (setupShouldResume(st) || jsTruthy(st['setupCardOff'])) return const [];
   if (!setupHasData(st)) return const [];
   final missing = setupFinishMissing(st);
   if (missing.isEmpty) st['setupCardOff'] = true;

@@ -30,12 +30,16 @@ class HomeScreen extends StatelessWidget {
     this.onMenu,
     this.notices = const [],
     this.topNotices = const [],
+    this.story,
     this.pending,
+    this.monthDue,
+    this.water = false,
     this.greeting,
     this.todayKira = true,
     this.streak,
     this.onStreak,
     this.onNoSpend,
+    this.onUpcoming,
     this.layout = const [
       {'id': 'hero'},
       {'id': 'today'},
@@ -79,6 +83,16 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onStreak;
   final VoidCallback? onNoSpend;
 
+  /// "Left to pay in December" (month_due_card.dart), above the balance;
+  /// null when nothing has a payment this month.
+  final Widget? monthDue;
+
+  /// [monthDue] shows Kira in the water, so the balance keeps to words.
+  final bool water;
+
+  /// A tap on an Upcoming debt or bill.
+  final ValueChanged<Upcoming>? onUpcoming;
+
   /// What bank alerts found, right under the balance (#pending-card).
   final Widget? pending;
 
@@ -89,6 +103,9 @@ class HomeScreen extends StatelessWidget {
   /// are seen without scrolling (the usage counts notice).
   final List<Widget> topNotices;
 
+  /// Kira's story (story/story_home_card.dart), after the asks.
+  final Widget? story;
+
   final HomeGlance glance;
   final DateTime now;
   final VoidCallback? onAllEntries;
@@ -98,7 +115,17 @@ class HomeScreen extends StatelessWidget {
 
   Widget? _card(Map<String, dynamic> c) {
     final Widget? w = switch (c['id']) {
-      'hero' => BalanceHero(glance: glance),
+      'hero' => switch (monthDue) {
+        final m? => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            m,
+            BalanceHero(glance: glance, debts: false, kira: !water),
+          ],
+        ),
+        null => BalanceHero(glance: glance),
+      },
       'today' => TodayCard(
         glance: glance,
         onAllEntries: onAllEntries,
@@ -107,7 +134,7 @@ class HomeScreen extends StatelessWidget {
         onNoSpend: onNoSpend,
         kira: todayKira,
       ),
-      'upcoming' => UpcomingCard(glance: glance),
+      'upcoming' => UpcomingCard(glance: glance, onOpen: onUpcoming),
       'cats' => cats,
       _ => dashCard?.call(c),
     };
@@ -137,6 +164,7 @@ class HomeScreen extends StatelessWidget {
         AppHeader(now: now, onMenu: onMenu, name: glance.name, badge: badge),
         if (greeting case final g?) GridSpan(child: g),
         for (final n in topNotices) GridSpan(child: n),
+        if (story case final s?) GridSpan(child: s),
         if (grid)
           if (pending case final p?) GridSpan(child: p),
         if (cards.isNotEmpty) ?cards.first,

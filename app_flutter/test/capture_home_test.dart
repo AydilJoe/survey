@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:duitful/capture/capture_channel.dart';
 import 'package:duitful/capture/capture_queue.dart' show CaptureData;
 import 'package:duitful/data/state.dart';
@@ -54,6 +56,8 @@ class FakeCaptureKit implements CaptureKit {
   Future<void> setPendingCount(int count) async => counts.add(count);
   @override
   Future<void> setStrings(Map<String, String> strings) async {}
+  @override
+  Future<void> setKira(Uint8List? png) async {}
   @override
   Future<bool> quickAddOn() async => quickOn;
   @override

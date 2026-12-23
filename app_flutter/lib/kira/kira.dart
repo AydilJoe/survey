@@ -3,6 +3,9 @@
 // styles from the theme's tokens, so every theme colours Kira its own way.
 // Decorative only: excluded from semantics.
 //
+// What the person dressed Kira in (kira_look.dart) shows wherever Kira does.
+// Clothes they chose win over a season's.
+//
 // Rules carried over: the sempoa ("counting") means the phone's on-device
 // AI and nothing else, so it draws only with ai: true; calm seasons never
 // party; Kira never sits on a balance, a debt, a tax figure or a form.
@@ -13,6 +16,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'kira_art.g.dart';
+import 'kira_look.dart';
+import 'kira_paint.dart' show KiraWeather;
+import 'kira_wear.g.dart';
 import 'kira_seasons.dart';
 
 /// happy, proud, sleepy, worried, party, counting, listening.
@@ -70,7 +76,21 @@ Map<String, Color> _festive(bool dark) => {
 };
 
 /// The web's CSS rules for Kira, in source order (a later rule wins).
-List<(String, Map<String, String>)> _rules(DuitfulColors c, bool dark) {
+///
+/// [paper] is a character's own paper, (fill, outline): its face stays dark
+/// ink in every theme.
+List<(String, Map<String, String>)> _rules(
+  DuitfulColors c,
+  bool dark, {
+  (int, int)? paper,
+}) {
+  if (paper != null) {
+    c = c.copyWith(
+      cardSoft: Color(paper.$1),
+      brand: Color(paper.$2),
+      text: const Color(kKiraInk),
+    );
+  }
   final f = _festive(dark);
   final accent4 = Color(dark ? 0xFF86A8C6 : 0xFF5B7F9E);
   String h(Color x) => _hex(x);
@@ -220,6 +240,9 @@ List<(String, Map<String, String>)> _rules(DuitfulColors c, bool dark) {
 final _tag = RegExp(r'class="([^"]+)"');
 
 /// kiraSvg: the markup for [mood], dressed for [season], in [c]'s colours.
+///
+/// [look] is what the person dressed Kira in; [boat] draws it for the paper
+/// boat, where it stands higher and what both hands hold is left to the boat.
 String kiraSvgString(
   String mood, {
   required DuitfulColors c,
@@ -227,10 +250,21 @@ String kiraSvgString(
   bool wave = false,
   bool ai = false,
   KiraSeason? season,
+  bool trim = false,
+  bool shut = false,
+  bool hat = true,
+  KiraLook look = KiraLook.plain,
+  bool boat = false,
 }) {
   var m = kKiraMoodNames.contains(mood) ? mood : 'happy';
   if (m == 'counting' && !ai) m = 'happy';
   if (season != null && season.calm && m == 'party') m = 'proud';
+  if (look.dressed) season = null;
+  if (boat && look.dressed) {
+    final (x, y, w, h) = _frame(kKiraMoods[m]!.$1);
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="$x $y $w $h">'
+        '${kiraShapesSvg(kiraInBoat(m, look))}</svg>';
+  }
   final p = season == null ? null : kKiraProps[season.propsKey];
   String under = '', inner = '', front = '';
   var head = false;
@@ -244,13 +278,36 @@ String kiraSvgString(
   }
   final key = m == 'happy' && wave
       ? 'happy+wave'
-      : m == 'party' && head && inner.isNotEmpty
+      : m == 'party' &&
+            (!hat || look['head'] != null || (head && inner.isNotEmpty))
       ? 'party+nohat'
       : m;
-  final (vb, body0) = kKiraMoods[key]!;
+  final (vb0, body0) = kKiraMoods[key]!;
+  // KiraFace: one frame for every mood, and only what sits on the paper.
+  var vb = trim ? '0 -14 64 96' : vb0;
   var body = body0;
+  if (trim) {
+    body = body.replaceAll(KiraFace._loose, '').replaceAll(KiraFace._arm, '');
+  }
+  if (shut) {
+    body = body.replaceAll(
+      '<circle cx="24" cy="38" r="2.8"/><circle cx="40" cy="38" r="2.8"/>',
+      '<rect x="20.8" y="37.6" width="6.4" height="1.6" rx=".8"/>'
+          '<rect x="36.8" y="37.6" width="6.4" height="1.6" rx=".8"/>',
+    );
+  }
   if (inner.isNotEmpty || under.isNotEmpty || front.isNotEmpty) {
     body = under + body.replaceFirst(kKiraBody, kKiraBody + inner) + front;
+  }
+  if (look.onKira) {
+    // Counting and listening have their hands full already.
+    final busy = m == 'counting' || m == 'listening';
+    if (busy) look = look.put('hand', null).put('wrist', null);
+    body = _dress(body, m, look, wave: wave, arms: !trim && !busy);
+    if (!trim) {
+      final (x, y, w, h) = kiraFrame(look, _frame(vb));
+      vb = [x, y, w, h].map((v) => v.toStringAsFixed(2)).join(' ');
+    }
   }
   // .kf-hat .kf-gold has its own outline.
   body = body.replaceAllMapped(
@@ -258,7 +315,16 @@ String kiraSvgString(
     (x) => x[0]!.replaceAll('class="kf-gold"', 'class="kf-gold kf-hat-gold"'),
   );
   body = body.replaceAll('currentColor', _hex(c.brandInk));
-  final rules = _rules(c, dark);
+  // Sunglasses are as dark as Kira's own paper in the dark themes, where
+  // they would swallow the face: there Kira keeps the light receipt, as on
+  // the boat.
+  final rules = _rules(
+    c,
+    dark,
+    paper:
+        look.paperColours ??
+        (dark && look.wear['eyes'] == 'shades' ? kKiraReceipt : null),
+  );
   body = body.replaceAllMapped(_tag, (x) {
     final cls = x[1]!.split(' ').toSet();
     final style = <String, String>{};
@@ -271,6 +337,92 @@ String kiraSvgString(
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="$vb">$body</svg>';
 }
 
+(double, double, double, double) _frame(String viewBox) {
+  final v = viewBox.split(' ').map(double.parse).toList();
+  return (v[0], v[1], v[2], v[3]);
+}
+
+final _cheekMark = RegExp(r'<circle class="kira-cheek"[^>]*/>');
+const _lineMark = '<path class="kira-line" d="M17 16h22M17 23h14"/>';
+
+/// [body] with [look] on: what's behind goes first, the clothes over the
+/// paper and under the face, then glasses, hat and what's held.
+String _dress(
+  String body,
+  String mood,
+  KiraLook look, {
+  required bool wave,
+  required bool arms,
+}) {
+  String on(List<String> slots) => kiraShapesSvg(kiraWearing(look, slots));
+  final printed = kKiraPapers[look.paper];
+  // Kira's own arms take the theme's colour, so they are drawn by class.
+  String limb(List<KiraShape> l) =>
+      [for (final (d, _, _, _) in l) '<path class="kira-arm" d="$d"/>'].join();
+  if (look.dressed && arms) {
+    body = body.replaceAll(RegExp('<path class="kira-arm[^>]*/>'), '');
+  }
+  final cheeks = _cheekMark.allMatches(body).map((x) => x[0]).join();
+  body = body.replaceAll(_cheekMark, '');
+  if (printed != null) {
+    body = body.replaceFirst(_lineMark, kiraShapesSvg(printed.$3));
+  }
+  // The clothes go in right after the paper and what is printed on it.
+  final edge = RegExp('<path class="kira-body"[^>]*/>').firstMatch(body)!;
+  final line = printed == null
+      ? edge.end + (body.startsWith(_lineMark, edge.end) ? _lineMark.length : 0)
+      : edge.end + kiraShapesSvg(printed.$3).length;
+  final worn =
+      '${look.dressed && arms ? limb(kiraArms(look, mood, 0, wave: wave)) : ''}'
+      '${on(const ['wrist', 'outfit', 'neck'])}$cheeks';
+  final both = kiraBothHands(look, 0);
+  return on(const ['back']) +
+      body.substring(0, line) +
+      worn +
+      body.substring(line) +
+      on(const ['eyes', 'head']) +
+      (look.twoHands
+          ? kiraShapesSvg(kKiraWear[look['hand']!]!) +
+                limb(both.sublist(both.length - 2))
+          : on(const ['hand']));
+}
+
+/// Kira's drawing alone, still, for a scene that moves Kira itself (Kira's
+/// story): no arms, no loose confetti and nothing on Kira's head that the
+/// person didn't put there, neither a season's outfit nor the party hat,
+/// which look flat beside the 3D scenes.
+/// [shut] closes the eyes for a blink. Fills its box from the top of the
+/// tallest mood down, so every mood stands on the same line.
+class KiraFace extends StatelessWidget {
+  const KiraFace({super.key, required this.mood, this.shut = false});
+
+  final String mood;
+  final bool shut;
+
+  static final _arm = RegExp(r'<path[^>]*d="M(?:57 3|7 3)\d[^"]*"[^>]*/>');
+  static final _loose = RegExp(
+    r'<g class="kira-confetti">.*?</g>|<path class="kira-spark[^>]*/>',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final svg = kiraSvgString(
+      mood,
+      c: DuitfulColors.of(context),
+      dark: Theme.of(context).brightness == Brightness.dark,
+      trim: true,
+      shut: shut,
+      hat: false,
+      look: KiraScope.lookOf(context).at(KiraRoom.story),
+    );
+    return SvgPicture.string(
+      svg,
+      allowDrawingOutsideViewBox: true,
+      clipBehavior: Clip.none,
+    );
+  }
+}
+
 /// Festive Kira on this device (Settings → Appearance; the web's
 /// `duitful.festiveKira`) and the date the season is read for.
 class KiraScope extends InheritedWidget {
@@ -278,14 +430,34 @@ class KiraScope extends InheritedWidget {
     super.key,
     required this.festive,
     required this.today,
+    this.look = KiraLook.plain,
+    this.weather = KiraWeather.fine,
+    this.weatherNote = '',
     required super.child,
   });
 
+  /// The sky over the picked city; fine when none is picked.
+  final KiraWeather weather;
+
+  /// Which city, what it's doing and whose forecast it is; '' when none.
+  final String weatherNote;
+
+  /// What the person dressed Kira in.
+  final KiraLook look;
   final bool festive;
   final DateTime today;
 
   static KiraScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<KiraScope>();
+
+  static KiraWeather weatherOf(BuildContext context) =>
+      maybeOf(context)?.weather ?? KiraWeather.fine;
+
+  static String weatherNoteOf(BuildContext context) =>
+      maybeOf(context)?.weatherNote ?? '';
+
+  static KiraLook lookOf(BuildContext context) =>
+      maybeOf(context)?.look ?? KiraLook.plain;
 
   /// Today's season, or null (festive off, or an ordinary day).
   static KiraSeason? seasonOf(BuildContext context) {
@@ -297,7 +469,11 @@ class KiraScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(KiraScope old) =>
-      old.festive != festive || kiraIso(old.today) != kiraIso(today);
+      old.festive != festive ||
+      old.look != look ||
+      old.weather != weather ||
+      old.weatherNote != weatherNote ||
+      kiraIso(old.today) != kiraIso(today);
 }
 
 /// Kira on screen. [idle] floats gently (empty states, the welcome);
@@ -313,6 +489,8 @@ class Kira extends StatefulWidget {
     this.ai = false,
     this.plain = false,
     this.season,
+    this.look,
+    this.boat = false,
   });
 
   final String mood;
@@ -325,6 +503,12 @@ class Kira extends StatefulWidget {
 
   /// A season of the caller's own (else today's, through [KiraScope]).
   final KiraSeason? season;
+
+  /// A look of the caller's own (else the person's, through [KiraScope]).
+  final KiraLook? look;
+
+  /// Sitting in the paper boat (water_scene.dart), which draws the rest.
+  final bool boat;
 
   @override
   State<Kira> createState() => _KiraState();
@@ -392,6 +576,7 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
     final season = widget.plain
         ? null
         : (widget.season ?? KiraScope.seasonOf(context));
+    final look = widget.look ?? KiraScope.lookOf(context);
     final svg = kiraSvgString(
       widget.mood,
       c: c,
@@ -399,6 +584,8 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
       wave: widget.wave,
       ai: widget.ai,
       season: season,
+      look: widget.boat ? look : look.at(kiraRoomFor(widget.width)),
+      boat: widget.boat,
     );
     final vb = RegExp(r'viewBox="([^"]+)"').firstMatch(svg)![1]!.split(' ');
     final ratio = double.parse(vb[3]) / double.parse(vb[2]);
@@ -466,7 +653,13 @@ class _KiraState extends State<Kira> with TickerProviderStateMixin {
           child: SizedBox(
             width: widget.width,
             height: widget.width * ratio,
-            child: SvgPicture.string(svg, key: ValueKey(svg.hashCode)),
+            child: SvgPicture.string(
+              svg,
+              key: ValueKey(svg.hashCode),
+              // A cape or a telescope may reach a little past the box.
+              allowDrawingOutsideViewBox: look.onKira,
+              clipBehavior: look.onKira ? Clip.none : Clip.hardEdge,
+            ),
           ),
         ),
       ),

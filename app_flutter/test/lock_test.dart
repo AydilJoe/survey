@@ -5,6 +5,8 @@ import 'package:duitful/data/sample.dart';
 import 'package:duitful/data/vault.dart';
 import 'package:duitful/data/vault_crypto.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/widgets/motion.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +79,40 @@ void main() {
     expect(find.textContaining('Step 2 of'), findsOneWidget);
     expect(store.data[kOpenFlag], '1');
     expect(store.data[kEncKey], isNotNull);
+  });
+
+  testWidgets('a wrong passcode shakes the field, with one medium tap', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          taps.add('${call.arguments}');
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await seedVault('2468');
+    await pumpApp(tester);
+    int shakes() => tester.widget<Shake>(find.byType(Shake)).count;
+    expect(shakes(), 0);
+    await tester.enterText(find.byKey(const Key('lock-input')), '1111');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('lock-error')), findsOneWidget);
+    expect(shakes(), 1);
+    expect(taps, ['HapticFeedbackType.mediumImpact']);
+    await tester.enterText(find.byKey(const Key('lock-input')), '2468');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+    expect(taps, hasLength(1));
   });
 
   testWidgets('an ordinary unlock has no moved line', (tester) async {
@@ -160,6 +196,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('lock-input')), '2580');
     await tapAndWait(tester, find.byKey(const Key('lock-submit')));
     expect(find.byKey(const Key('home-hero')), findsOneWidget);
+    // The month card opens Home, so the bills start below a phone's fold.
+    tester.view.physicalSize = const Size(360 * 3, 2400 * 3);
+    await tester.pumpAndSettle();
     expect(find.text('Unifi'), findsWidgets); // the sample's bill, decrypted
   });
 
@@ -205,6 +244,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Enter your passcode'), findsOneWidget);
     expect(find.byKey(const Key('home-hero')), findsNothing);
+  });
+
+  testWidgets('a page left open closes when the app locks', (tester) async {
+    await tester.runAsync(() => seedVault('2580'));
+    await pumpApp(tester);
+    await tester.enterText(find.byKey(const Key('lock-input')), '2580');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+
+    // A page over the app, as All entries or Reports open, and a sheet
+    // over that.
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(key: Key('all-entries')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('all-entries')), findsOneWidget);
+    showDialog<void>(
+      context: nav.context,
+      builder: (_) => const AlertDialog(key: Key('left-open')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('left-open')), findsOneWidget);
+
+    final binding = tester.binding;
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      binding.handleAppLifecycleStateChanged(s);
+    }
+    now = now.add(const Duration(seconds: 11));
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your passcode'), findsOneWidget);
+    expect(find.byKey(const Key('all-entries')), findsNothing);
+    expect(find.byKey(const Key('left-open')), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // And the app opens again as usual.
+    await tester.enterText(find.byKey(const Key('lock-input')), '2580');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
   });
 
   for (final width in [320.0, 412.0]) {

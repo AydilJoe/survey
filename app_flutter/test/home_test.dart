@@ -42,8 +42,16 @@ void main() {
       ),
       findsOneWidget,
     );
+    // This month first; the whole total only when asked for.
+    expect(find.text('Left to pay in December'), findsOneWidget);
+    expect(find.text('Total debt'), findsNothing);
+    await tester.tap(find.byKey(const Key('month-due-total')));
+    await tester.pumpAndSettle();
     expect(find.text('Total debt'), findsOneWidget);
     expect(find.text(formatRm(glance.debtSen)), findsOneWidget);
+    await tester.tap(find.byKey(const Key('month-due-total')));
+    await tester.pumpAndSettle();
+    expect(find.text('Total debt'), findsNothing);
 
     expect(find.text('Today'), findsWidgets); // the card title and a day chip
     expect(find.text(formatRm(glance.todaySen)), findsOneWidget);

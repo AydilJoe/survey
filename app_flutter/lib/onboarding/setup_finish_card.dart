@@ -1,6 +1,7 @@
-// "Finish setting up · {n} left" (#setup-finish): for vaults that never saw
-// the first-run setup, one quiet card listing what's missing; each item opens
-// the sheet that adds it. ✕ closes it for good, and so does having it all.
+// "Finish setting up · {n} left" (#setup-finish): what the short first-run
+// setup leaves for later (and what an older vault never got asked), in one
+// quiet card; each item opens the sheet that adds it. ✕ closes it for good,
+// and so does having it all.
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart' show showDuitfulSheet;

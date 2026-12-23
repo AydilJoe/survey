@@ -1,6 +1,9 @@
 import '../data/milestones.dart' show checkMilestones, milestoneById;
 import '../milestones/milestone_ui.dart'
     show milestoneSheets, showMilestoneSheet;
+import '../data/kira_pet.dart';
+import '../kira/closet_page.dart';
+import '../widget/notice_kira.dart';
 
 import 'dart:io' show Platform;
 
@@ -19,9 +22,10 @@ import '../home/home_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../split/split_share_sheet.dart';
-import '../split/split_compose.dart' show SplitMethod;
+import '../split/split_compose.dart' show SplitMethod, SplitMode;
 import '../split/split_sheet.dart';
-import '../split/split_cards.dart' show splitHandleDeepLink, splitPickSend;
+import '../split/split_cards.dart'
+    show splitComposeFlow, splitHandleDeepLink, splitPickSend;
 import '../split/split_links.dart';
 import '../split/rs_home_card.dart';
 
@@ -60,19 +64,32 @@ import '../data/goals.dart'
     show goalsReachedMap, goalsReachedSince, goalsReachedToast;
 import '../data/entries.dart' show deleteEntry;
 import '../data/money_out.dart';
+import '../data/ledger.dart' show debtStillDue;
 import '../data/monthly.dart' show FlowKind;
 import '../data/search.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../data/upkeep.dart';
+import '../debts/debt_quick_sheet.dart' show addDebtFlow;
 import '../debts/debt_sheet.dart';
+import '../debts/debt_side.dart' show DebtSide;
+import '../debts/debt_water_card.dart' show HomeWater;
 import '../debts/debts_screen.dart';
 import '../debts/paid_off_sheet.dart';
 import '../entries/all_entries_page.dart';
 import '../entries/entry_edit_sheet.dart';
-import '../data/reminders.dart' show ensureFirstRun, reminderAskDue;
+import '../data/month_due.dart';
+import '../data/reminders.dart'
+    show
+        ReminderOpen,
+        billToPay,
+        ensureFirstRun,
+        reminderAskDue,
+        reminderTarget;
 import '../home/home_screen.dart';
+import '../home/month_due_card.dart';
 import '../home/reminder_ask_card.dart';
+import '../monthly/bill_paid_sheet.dart';
 import '../monthly/flow_edit_sheet.dart';
 import '../monthly/monthly_screen.dart';
 import '../monthly/pool_sheet.dart';
@@ -87,7 +104,9 @@ import '../tax/ea_sheet.dart' show openEaSheet;
 import '../tax/tax_ai.dart' show taxAiAnyOn;
 import '../tax/tax_checks.dart';
 import '../tax/tax_sheets.dart' show showTaxReviewSheet;
+import '../reminders/reminder_taps.dart';
 import '../reports/reports_page.dart';
+import '../story/story_home_card.dart';
 import '../settings/settings_page.dart';
 import '../data/vault.dart' show VaultController, ThemeChoice;
 import '../data/reports.dart' show ReportsFilter;
@@ -103,6 +122,7 @@ import '../voice/voice_sheet.dart';
 import '../i18n.dart';
 import '../sound/sounds.dart';
 import '../pro/ai_cloud.dart' show aiCloudAllowed;
+import '../widget/boat_widget.dart';
 import '../widget/home_widget.dart';
 import 'quick_actions.dart';
 
@@ -135,6 +155,9 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   AppTab _tab = AppTab.home;
+
+  /// The half of Debts that shows: "I owe" or "I lent".
+  final _debtSide = ValueNotifier(DebtSide.owe);
   final _bubbleKey = GlobalKey();
 
   DateTime get _now => widget.now ?? DateTime.now();
@@ -220,7 +243,17 @@ class _AppShellState extends State<AppShell> {
     final v = widget.vault;
     if (v == null) return;
     _widget.sync(widget.state, _now, theme: v.theme).catchError((_) => false);
+    _boat
+        .sync(widget.state, _now, on: v.kiraWater, look: v.kiraLookOutside)
+        .catchError((_) => false);
+    _notice.sync(v.kiraLookOutside).catchError((_) => false);
   }
+
+  /// Kira on Android's always-there notification (notice_kira.dart).
+  final _notice = NoticeKira();
+
+  /// Kira's boat on the home screen (boat_widget.dart).
+  final _boat = BoatSync();
 
   /// A quick action waiting for the first-run setup to finish.
   QuickAction? _quickWaiting;
@@ -250,6 +283,7 @@ class _AppShellState extends State<AppShell> {
     // Split links wait for the open vault, then come here.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) SplitLinks.instance.attach(_onLink);
+      if (mounted) ReminderTaps.instance.attach(_onReminder);
       if (mounted) _captureStart();
       if (mounted) _welcome2Maybe();
       if (mounted) _sharedStart();
@@ -257,7 +291,18 @@ class _AppShellState extends State<AppShell> {
       if (mounted) refreshAiStatus();
     });
     _aiLife = AppLifecycleListener(onResume: refreshAiStatus);
-    _relayLife = AppLifecycleListener(onHide: _relaySync);
+    _relayLife = AppLifecycleListener(
+      onHide: _relaySync,
+      // Opening the app counts as a visit: the evening check-ins move on.
+      onResume: () {
+        widget.vault?.reminders?.request(widget.state);
+        _skyRefresh();
+        // A widget placed while the app was in the back is filled as the
+        // app comes forward, not only when it is next left.
+        _widgetSync();
+      },
+    );
+    _skyRefresh();
     // renderAll's upkeep when the vault opens. A new month that copied last
     // month's repeating rows says so and saves at once, as the web does.
     // The save waits for the first frame: it notifies the vault's listeners,
@@ -271,13 +316,74 @@ class _AppShellState extends State<AppShell> {
     // quietly; anything new since the last open is celebrated.
     final ms = checkMilestones(widget.state.raw, dayIso(_now));
     _milestoneQueue(ms.fresh);
-    if (moved || toast != null || ms.changed) {
+    final pet = _petCheck();
+    if (moved || toast != null || ms.changed || pet.changed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         widget.onChanged?.call();
         if (toast != null) _say(toast);
       });
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The outfit kept outside the vault follows the vault's own (a
+      // restore, another phone's backup).
+      widget.vault?.setKiraLook(KiraPet.of(widget.state.raw).look);
+      _petNews(pet.fresh, first: pet.first);
+    });
+  }
+
+  /// The forecast over the picked city, when the last one has run out.
+  /// Only as the app opens or comes back.
+  void _skyRefresh() => widget.vault?.sky.refresh();
+
+  /// What Kira has earned since the last look (data/kira_pet.dart).
+  ({List<String> fresh, bool first, bool changed}) _petCheck() => checkKiraPet(
+    widget.state.raw,
+    dayIso(_now),
+    backup: widget.vault?.cloud?.activeTransports.isNotEmpty ?? false,
+  );
+
+  /// One line for all of it, after the save's own toast has had its turn.
+  void _petNews(List<String> fresh, {bool first = false}) {
+    if (fresh.isEmpty || !kiraClosetNews || widget.vault == null) return;
+    // Someone still setting up hears about it another day.
+    if (first && (fresh.length < 2 || setupShouldResume(widget.state.raw))) {
+      return;
+    }
+    final one = fresh.length == 1 ? fresh.single : null;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        key: const Key('kira-news'),
+        content: Text(
+          first
+              ? tr('Kira has a closet now, and {n} things are yours already.', {
+                  'n': fresh.length,
+                })
+              : one == null
+              ? tr('{n} new things for Kira', {'n': fresh.length})
+              : one.startsWith('cast-')
+              ? tr('{name} just joined', {'name': kiraNameOf(one)})
+              : tr('New for Kira: {thing}', {'thing': kiraNameOf(one)}),
+        ),
+        action: SnackBarAction(
+          label: tr('Have a look'),
+          onPressed: _openCloset,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCloset() async {
+    final v = widget.vault;
+    if (v == null || !mounted) return;
+    await openKiraCloset(
+      context,
+      vault: v,
+      now: () => _now,
+      onChanged: _changed,
+    );
+    if (mounted) setState(() {});
   }
 
   void _captureStart() {
@@ -313,10 +419,12 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _debtSide.dispose();
     _nudges?.cancel();
     _nudgeTimer?.cancel();
     _life?.dispose();
     SplitLinks.instance.detach(_onLink);
+    ReminderTaps.instance.detach(_onReminder);
     sharedInSource.onShared = null;
     _relayLife?.dispose();
     _aiLife?.dispose();
@@ -349,6 +457,93 @@ class _AppShellState extends State<AppShell> {
       say: _say,
       onChanged: _changed,
     );
+  }
+
+  /// A tapped reminder (Reminder.open), waiting for setup like a link.
+  String? _reminderWaiting;
+
+  void _onReminder(String open) {
+    _reminderWaiting = open;
+    _flushReminder();
+  }
+
+  void _flushReminder() {
+    final target = reminderTarget(_reminderWaiting);
+    if (!mounted || setupShouldResume(widget.state.raw)) return;
+    _reminderWaiting = null;
+    if (target == null) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _tab = AppTab.home);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _payDue(target.$1, target.$2);
+    });
+  }
+
+  /// The payment behind a reminder or an Upcoming row, its amount filled in.
+  /// One that is already paid or gone shows its list instead, so a late tap
+  /// never books it twice.
+  Future<void> _payDue(ReminderOpen kind, String id) async {
+    if (kind == ReminderOpen.debt) {
+      final d = widget.state.debts.where((x) => '${x['id']}' == id).firstOrNull;
+      if (d == null || !debtStillDue(widget.state.raw, d, monthIso(_now))) {
+        _debtSide.value = DebtSide.owe;
+        setState(() => _tab = AppTab.debts);
+        return;
+      }
+      final out = await showPayDebtSheet(
+        context,
+        state: widget.state,
+        now: _now,
+        id: id,
+      );
+      if (mounted && out != null) _onMoneyOut(out);
+      return;
+    }
+    final bill = billToPay(widget.state, id, _now);
+    if (bill == null || '${bill['paidDate'] ?? ''}'.isNotEmpty) {
+      setState(() {
+        _month = monthIso(_now);
+        _tab = AppTab.monthly;
+      });
+      return;
+    }
+    final done = await showBillPaidSheet(
+      context,
+      state: widget.state,
+      now: _now,
+      id: '${bill['id']}',
+    );
+    if (!mounted || done == null) return;
+    _savedByHand();
+    _changed();
+    _say(
+      done.toast,
+      hop: KiraHop.proud,
+      action: SnackBarAction(
+        label: tr('Undo'),
+        onPressed: () {
+          done.undo(widget.state.raw);
+          _changed();
+        },
+      ),
+    );
+  }
+
+  /// A tab in the bar: the page swaps at once, with a tick.
+  void _pickTab(AppTab t) {
+    if (t != _tab) Haptics.selection();
+    setState(() => _tab = t);
+  }
+
+  void _openUpcoming(Upcoming u) {
+    switch (u.kind) {
+      case UpcomingKind.debt:
+        _payDue(ReminderOpen.debt, u.id);
+      case UpcomingKind.bill:
+        _payDue(ReminderOpen.bill, u.id);
+      case UpcomingKind.income || UpcomingKind.split:
+        break; // money coming in: nothing to pay
+    }
   }
 
   /// flushQuickAction: after setup, once per tap.
@@ -385,6 +580,9 @@ class _AppShellState extends State<AppShell> {
         _noSpendToday();
       case QuickAction.voice:
         await _openVoice(text: text);
+      case QuickAction.boat:
+        _debtSide.value = DebtSide.owe;
+        setState(() => _tab = AppTab.debts);
     }
   }
 
@@ -421,8 +619,15 @@ class _AppShellState extends State<AppShell> {
     final ms = checkMilestones(widget.state.raw, dayIso(_now));
     _milestoneQueue(ms.fresh);
     final recur = renderUpkeep(widget.state, _now);
+    final pet = _petCheck();
     widget.onChanged?.call();
     setState(() {});
+    widget.vault?.setKiraLook(KiraPet.of(widget.state.raw).look);
+    if (pet.fresh.isNotEmpty) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted) _petNews(pet.fresh, first: pet.first);
+      });
+    }
     _capture.syncCount();
     _relaySync();
     final toast = recur.toast;
@@ -449,6 +654,7 @@ class _AppShellState extends State<AppShell> {
     // The very first goal gets the milestone sheet instead of a toast.
     if (reached != null &&
         !(milestoneSheets && ms.fresh.contains('goal-first'))) {
+      Haptics.medium();
       // After the save's own toast, as the web's comes 400ms later.
       Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) _say(reached, hop: KiraHop.party);
@@ -759,6 +965,7 @@ class _AppShellState extends State<AppShell> {
       case 'streak':
         await _openStreak();
       case 'debts' || 'owed':
+        _debtSide.value = id == 'owed' ? DebtSide.lent : DebtSide.owe;
         setState(() => _tab = AppTab.debts);
       case 'pools':
         setState(() => _tab = AppTab.monthly);
@@ -865,6 +1072,18 @@ class _AppShellState extends State<AppShell> {
     bool readPlan = false,
     List<StmtPicked>? planFiles,
   }) async {
+    _debtSide.value = DebtSide.owe;
+    if (!readLetter && !readPlan) {
+      return addDebtFlow(
+        context,
+        state: widget.state,
+        now: _now,
+        onChanged: _changed,
+        say: _say,
+        save: () => widget.onChanged?.call(),
+        onLent: _lend,
+      );
+    }
     final saved = await showDebtSheet(
       context,
       state: widget.state,
@@ -877,6 +1096,23 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || saved == null) return;
     _changed();
     if (saved.toast != null) _say(saved.toast!);
+  }
+
+  /// "I lent someone money", from Add a debt.
+  void _lend() {
+    _debtSide.value = DebtSide.lent;
+    setState(() => _tab = AppTab.debts);
+    unawaited(
+      splitComposeFlow(
+        context,
+        state: widget.state,
+        now: _now,
+        mode: SplitMode.loan,
+        save: () => widget.onChanged?.call(),
+        onChanged: _changed,
+        say: _say,
+      ),
+    );
   }
 
   Future<void> _openIncome() async {
@@ -1088,6 +1324,7 @@ class _AppShellState extends State<AppShell> {
       case 'open_scan':
         await _scanReceipt();
       case 'open_debts':
+        _debtSide.value = DebtSide.owe;
         setState(() => _tab = AppTab.debts);
       case 'open_savings':
         setState(() => _tab = AppTab.savings);
@@ -1274,8 +1511,12 @@ class _AppShellState extends State<AppShell> {
   Future<void> _openMenu() async {
     final pick = await showMenuSheet(context);
     if (!mounted || pick == null) return;
-    trackDaily('screen_open', {'screen': usageSnake(pick.name)});
+    if (pick != MenuPick.closet) {
+      trackDaily('screen_open', {'screen': usageSnake(pick.name)});
+    }
     switch (pick) {
+      case MenuPick.closet:
+        await _openCloset();
       case MenuPick.search:
         await _openSearch();
       case MenuPick.kiraHub:
@@ -1316,6 +1557,7 @@ class _AppShellState extends State<AppShell> {
         );
         if (mounted && saved) _changed();
       case SearchOpenDebt(:final id):
+        _debtSide.value = DebtSide.owe;
         setState(() => _tab = AppTab.debts);
         final r = await showDebtSheet(
           context,
@@ -1432,6 +1674,7 @@ class _AppShellState extends State<AppShell> {
           SearchTarget.bills:
         setState(() => _tab = AppTab.monthly);
       case SearchTarget.debts || SearchTarget.payoff:
+        _debtSide.value = DebtSide.owe;
         setState(() => _tab = AppTab.debts);
       case SearchTarget.wallets ||
           SearchTarget.moveMoney ||
@@ -1616,6 +1859,7 @@ class _AppShellState extends State<AppShell> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) _drainShared();
             if (mounted) _flushQuick();
+            if (mounted) _flushReminder();
           });
         },
       ),
@@ -1633,6 +1877,15 @@ class _AppShellState extends State<AppShell> {
     final glance = HomeGlance.fromState(widget.state, now);
     final greet = _greeting(now);
     final bubbleKira = widget.state.tier(now).paid;
+    // One Kira on Home: the bubble's, the greeting's or the balance's, else
+    // the month card's, else Today's.
+    final homeKira = !bubbleKira && greet == null && !glance.kiraOver;
+    final due = MonthDue.of(widget.state, now);
+    // Kira in the water takes the small Kira's place on the month card; only
+    // a season's greeting comes before it.
+    final water = widget.vault?.kiraWater ?? true;
+    final homeWater =
+        water && due != null && due.debtCount > 0 && greet == null;
     final pages = IndexedStack(
       index: _tab.index,
       children:
@@ -1643,11 +1896,29 @@ class _AppShellState extends State<AppShell> {
                   onAllEntries: _openAllEntries,
                   onMenu: _openMenu,
                   greeting: greet,
-                  // One Kira on Home: the bubble's or the greeting's, else Today's.
-                  todayKira: !bubbleKira && greet == null && !glance.kiraOver,
+                  todayKira: homeKira && due == null,
+                  water: homeWater,
+                  monthDue: due == null
+                      ? null
+                      : MonthDueCard(
+                          due: due,
+                          debtMeta: glance.debtMeta,
+                          kira: homeKira,
+                          water: homeWater
+                              ? HomeWater(state: widget.state, now: now)
+                              : null,
+                          onAdd: _addDebt,
+                        ),
                   streak: computeStreak(widget.state.raw, streakIso(now)),
                   onStreak: _openStreak,
                   onNoSpend: _noSpendToday,
+                  onUpcoming: _openUpcoming,
+                  story: StoryHomeCard(
+                    state: widget.state,
+                    now: now,
+                    onChanged: _changed,
+                    say: _say,
+                  ),
                   layout: homeLayoutCards(widget.state.raw),
                   cats: switch (topSpendingView(widget.state, now)) {
                     final v? => HomeDashCard(
@@ -1749,6 +2020,8 @@ class _AppShellState extends State<AppShell> {
                   onChanged: _changed,
                   say: _say,
                   onPaid: _onMoneyOut,
+                  side: _debtSide,
+                  water: water,
                 ),
                 SavingsScreen(
                   key: _savingsKey,
@@ -1776,7 +2049,7 @@ class _AppShellState extends State<AppShell> {
         body: pages,
         bottomNavigationBar: DuitfulBottomBar(
           current: _tab,
-          onTab: (t) => setState(() => _tab = t),
+          onTab: _pickTab,
           onBubble: _openRadial,
           onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
           hint: _barHint(),
@@ -1810,7 +2083,7 @@ class _AppShellState extends State<AppShell> {
             child: DuitfulSideNav(
               mode: mode,
               current: _tab,
-              onTab: (t) => setState(() => _tab = t),
+              onTab: _pickTab,
               onBubble: _openRadial,
               onBubbleHold: (hold) => _openVoice(listen: true, hold: hold),
               hint: _barHint(),

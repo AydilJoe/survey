@@ -13,6 +13,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var capture: NotificationListenerPlugin? = null
     private var shared: SharedIn? = null
     private var live: DuitfulLive? = null
+    private var video: DuitfulVideo? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15+ draws apps edge to edge for SDK 35 targets. Turning it on
@@ -36,6 +37,8 @@ class MainActivity : FlutterFragmentActivity() {
         shared = SharedIn(this, flutterEngine.dartExecutor.binaryMessenger)
         // Talk with Kira's live voice: mic + speaker at once (DuitfulLive.kt).
         live = DuitfulLive(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Kira's story shared as a short video (DuitfulVideo.kt).
+        video = DuitfulVideo(flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -70,6 +73,8 @@ class MainActivity : FlutterFragmentActivity() {
         shared = null
         live?.dispose()
         live = null
+        video?.dispose()
+        video = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

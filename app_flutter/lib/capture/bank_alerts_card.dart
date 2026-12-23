@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../haptics.dart';
 import '../data/state.dart';
 import '../i18n.dart';
 import '../theme/theme.dart';
@@ -158,7 +159,7 @@ class _BankAlertsCardState extends State<BankAlertsCard>
                   style: DuitfulType.label(c),
                 ),
                 value: _quick ?? false,
-                onChanged: _quick == null ? null : _setQuick,
+                onChanged: Haptics.ticked(_quick == null ? null : _setQuick),
               ),
             ),
             Wrap(

@@ -68,6 +68,7 @@ void main() {
   ) async {
     final st = await pumpDebts(tester);
     final spendsBefore = st.dailyExpenses.length;
+    await tapKey(tester, 'debts-side-lent');
     await tapKey(tester, 'split-compose');
     expect(find.byKey(const Key('split-sheet')), findsOneWidget);
     await type(tester, 'split-title', 'Dinner at Naz');
@@ -195,11 +196,13 @@ void main() {
     await tapKey(tester, 'split-ingest-add');
     await tapKey(tester, 'split-paid-confirm');
     expect(st.income.length, incomeBefore + 1);
+    await tapKey(tester, 'debts-side-lent');
     expect(find.byKey(const Key('split-owed-card')), findsNothing);
   });
 
   testWidgets('lent money logs the spend and needs no share', (tester) async {
     final st = await pumpDebts(tester);
+    await tapKey(tester, 'debts-side-lent');
     await tapKey(tester, 'split-compose');
     await tapKey(tester, 'split-mode-loan');
     await type(tester, 'split-who', 'Ah Kow');
@@ -263,6 +266,7 @@ void main() {
         ],
       },
     );
+    await tapKey(tester, 'debts-side-lent');
     expect(find.byKey(const Key('split-claim-p0')), findsOneWidget);
     expect(find.textContaining('Siti says they paid'), findsOneWidget);
     await tapKey(tester, 'split-claim-p0');
@@ -276,6 +280,7 @@ void main() {
     tester,
   ) async {
     final st = await pumpDebts(tester);
+    await tapKey(tester, 'debts-side-lent');
     await tapKey(tester, 'split-compose');
     await type(tester, 'split-title', 'Movie');
     await type(tester, 'split-total', '40');
@@ -355,6 +360,7 @@ void main() {
       photoPicker = oldPick;
     });
     final st = await pumpDebts(tester);
+    await tapKey(tester, 'debts-side-lent');
     await tapKey(tester, 'split-compose');
     await type(tester, 'split-title', 'Movie');
     await type(tester, 'split-total', '40');

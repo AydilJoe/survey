@@ -41,6 +41,8 @@ Future<DuitfulState> pumpDebts(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('tab-debts')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('debts-side-lent')));
+  await tester.pumpAndSettle();
   return st;
 }
 

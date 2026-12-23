@@ -3,6 +3,8 @@ import 'split/split_links.dart';
 import 'ai/device_ai_ui.dart' show AiThinkingLayer;
 import 'kira/kira.dart' show KiraScope;
 
+import 'weather/city_sheet.dart' show kiraWeatherNote;
+
 import 'dart:async';
 import 'dart:io';
 
@@ -27,6 +29,7 @@ import 'data/vault.dart';
 import 'i18n.dart';
 import 'lock/vault_gate.dart';
 import 'reminders/reminder_sync.dart';
+import 'reminders/reminder_taps.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
 import 'usage/usage.dart' show Usage, usage;
@@ -62,7 +65,9 @@ Future<void> main() async {
   }
   if (defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS) {
-    vault.reminders = ReminderSync(LocalReminderScheduler());
+    final phone = LocalReminderScheduler(onTap: ReminderTaps.instance.add);
+    vault.reminders = ReminderSync(phone);
+    unawaited(phone.listen());
     final cloud = CloudBackup(
       vault: vault,
       transports: [
@@ -161,6 +166,9 @@ class DuitfulApp extends StatelessWidget {
       builder: (context, home) => KiraScope(
         festive: vault.festiveKira,
         today: now ?? DateTime.now(),
+        look: vault.kiraLook,
+        weather: vault.sky.now,
+        weatherNote: kiraWeatherNote(vault.sky),
         child: MaterialApp(
           title: tr('Duitful'),
           debugShowCheckedModeBanner: false,

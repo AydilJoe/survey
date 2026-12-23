@@ -28,20 +28,16 @@ void main() {
         free: false,
         device: (reminders: false, alerts: false, backup: ''),
       ),
-      [
-        'name',
-        'income',
-        'bills',
-        'debts',
-        'goal',
-        'wallets',
-        'payback',
-        'plan',
-      ],
+      ['name', 'income', 'bills', 'debts', 'plan'],
     );
     // A saved page that dropped out resumes on the next one listed.
-    (st['onboard'] as Map)['step'] = 'kira';
-    expect(setupResumePage(st, ['name', 'income', 'plan']), 'plan');
+    (st['onboard'] as Map)['step'] = 'passcode';
+    expect(setupResumePage(st, ['name', 'income', 'plan']), 'income');
+    // One that moved to Home's card resumes on the plan.
+    for (final moved in kSetupPagesMoved) {
+      (st['onboard'] as Map)['step'] = moved;
+      expect(setupResumePage(st, ['name', 'debts', 'plan']), 'plan');
+    }
   });
 
   test('older and restored vaults never see it', () {
@@ -223,6 +219,17 @@ void main() {
       st['setupCardOff'] = true;
       expect(setupFinishItems(st), isEmpty);
       expect(setupFinishItems(_fresh()), isEmpty);
+
+      // After the short setup: what it left out. Never during it, and never
+      // what the longer one already asked.
+      final f = _fresh();
+      setupConfirmName(f, 'Aina');
+      (f['income'] as List).addAll(st['income'] as List);
+      expect(setupFinishItems(f), isEmpty);
+      setupFinish(f);
+      expect(setupFinishItems(f), ['payto', 'wallet', 'goal']);
+      (f['onboard'] as Map)['a'] = {'goal': 'none', 'payback': 'none'};
+      expect(setupFinishItems(f), ['wallet']);
     },
   );
 }

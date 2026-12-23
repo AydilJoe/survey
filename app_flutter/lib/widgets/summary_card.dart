@@ -4,6 +4,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'bubbles.dart';
 import 'glyphs.dart';
+import 'motion.dart';
 
 /// The coloured card that opens a tab in the soft themes: one big figure
 /// and a line under it. Nothing in Classic, which never had one.
@@ -12,13 +13,15 @@ class SummaryCard extends StatelessWidget {
     super.key,
     required this.glyph,
     required this.label,
-    required this.figure,
+    required this.sen,
     this.sub = '',
   });
 
   final Glyph glyph;
   final String label;
-  final String figure;
+
+  /// The figure, in sen; it rolls when it changes.
+  final int sen;
   final String sub;
 
   @override
@@ -56,8 +59,9 @@ class SummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  figure,
+                RollingMoney(
+                  sen: sen,
+                  wait: true,
                   style: DuitfulType.figure(
                     c,
                     size: 28,

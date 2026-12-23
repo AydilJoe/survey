@@ -8,10 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import '../data/pools.dart';
 import '../data/state.dart';
 import '../data/tier.dart' show isPro;
+import '../haptics.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion.dart';
 import 'pool_sheet.dart';
 import '../widgets/tab_bits.dart';
 import '../widgets/bubbles.dart';
@@ -54,6 +56,7 @@ class PoolsCard extends StatelessWidget {
   void _delete(String id) {
     final d = deletePool(_st, id);
     if (d == null) return;
+    Haptics.medium();
     onChanged();
     say(
       d.toast,
@@ -249,7 +252,7 @@ class _PoolRow extends StatelessWidget {
                         child: Switch.adaptive(
                           key: Key('pool-active-${row.id}'),
                           value: row.active!,
-                          onChanged: onActive,
+                          onChanged: Haptics.ticked(onActive),
                         ),
                       ),
                     ],
@@ -283,14 +286,11 @@ class _PoolRow extends StatelessWidget {
           Semantics(
             label: row.meta,
             excludeSemantics: true,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(
-                value: row.fill.clamp(0, 1),
-                minHeight: 6,
-                color: row.over ? c.danger : color,
-                backgroundColor: DuitfulColors.tint(c.line, 0.8),
-              ),
+            child: GlideBar(
+              value: row.fill,
+              grow: true,
+              color: row.over ? c.danger : color,
+              background: DuitfulColors.tint(c.line, 0.8),
             ),
           ),
           const SizedBox(height: 4),
