@@ -6,7 +6,8 @@
 /// (api/_lib/usage/events.js); anything else is dropped there too.
 ///
 /// What leaves the phone: a random install ID made here (not the purchase
-/// ID), the platform, the app version, and events like
+/// ID), the platform, the app version, whether this is a tester's install or
+/// one from the store ([Usage.source]), and events like
 /// {n: "screen_open", d: "2026-12-17", k: {screen: "debts"}}.
 ///
 /// Kept per phone, outside the vault, so a backup never carries it.
@@ -28,6 +29,7 @@ const String kUsageChoiceKey = 'duitful.usage.choice';
 const String kUsageQueueKey = 'duitful.usage.q';
 const String kUsageDayKey = 'duitful.usage.day';
 const String kUsageForgetKey = 'duitful.usage.forget';
+const String kUsageTesterKey = 'duitful.usage.tester';
 
 /// At most this many events wait on the phone; the oldest go first.
 const int kUsageQueueCap = 200;
@@ -56,6 +58,7 @@ class Usage extends ChangeNotifier {
     required this.store,
     required this.platform,
     required this.version,
+    this.installer = '',
     http.Client? client,
     DateTime Function()? clock,
     Random? random,
@@ -69,6 +72,10 @@ class Usage extends ChangeNotifier {
   /// 'android' or 'ios'.
   final String platform;
   String version;
+
+  /// What installed the app, as package_info_plus names it. Empty until the
+  /// platform answers, or when it doesn't say.
+  String installer;
   final String url;
   final http.Client _client;
   final DateTime Function() _clock;
@@ -80,12 +87,32 @@ class Usage extends ChangeNotifier {
   String _seenDay = '';
   final Set<String> _seen = {};
   bool _loaded = false;
+  bool _tester = false;
   bool _sending = false;
   Timer? _saveSoon;
 
   String get id => _id;
   UsageChoice get choice => _choice;
   bool get loaded => _loaded;
+
+  /// The "This is a test phone" switch in Settings, hidden until the version
+  /// line there is tapped seven times (Android only).
+  bool get tester => _tester;
+
+  /// Whether the switch above is offered: Google Play names itself for every
+  /// install and never says which track, so only the tester can tell us.
+  /// TestFlight says so by itself.
+  bool get canMarkTester => platform == 'android';
+
+  /// 'test' for a tester's install, 'store' for one from the App Store or
+  /// Google Play, and empty when the phone can't tell (nothing is sent then).
+  String get source => switch ((platform, installer)) {
+    ('android', _) when _tester => 'test',
+    ('android', 'com.android.vending') => 'store',
+    ('ios', 'com.apple.testflight') => 'test',
+    ('ios', 'com.apple') => 'store',
+    _ => '',
+  };
 
   /// The notice on Home waits for an answer.
   bool get asking => _loaded && _choice == UsageChoice.unset;
@@ -110,6 +137,7 @@ class Usage extends ChangeNotifier {
         'off' => UsageChoice.off,
         _ => UsageChoice.unset,
       };
+      _tester = await store.get(kUsageTesterKey) == '1';
       final q = await store.get(kUsageQueueKey);
       if (q != null && q.isNotEmpty && _choice != UsageChoice.off) {
         for (final e in jsonDecode(q) as List) {
@@ -210,6 +238,17 @@ class Usage extends ChangeNotifier {
     await flush();
   }
 
+  /// The "This is a test phone" switch. Goes with the next counts sent.
+  Future<void> setTester(bool on) async {
+    _tester = on;
+    notifyListeners();
+    if (on) {
+      await store.set(kUsageTesterKey, '1');
+    } else {
+      await store.remove(kUsageTesterKey);
+    }
+  }
+
   /// Sends what is waiting, if counting is on. Called when the app goes to
   /// the background. Anything that fails stays for next time.
   Future<void> flush() async {
@@ -230,6 +269,7 @@ class Usage extends ChangeNotifier {
           'id': _id,
           'p': platform,
           'v': version,
+          if (source.isNotEmpty) 't': source,
           'e': batch,
         });
         // 400: the server will never take this batch, so drop it.

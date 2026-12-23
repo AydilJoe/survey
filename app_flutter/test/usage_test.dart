@@ -94,6 +94,47 @@ void main() {
     expect(again.queue, isEmpty);
   });
 
+  test('Android: a Play install is store until marked as a test phone', () async {
+    final store = MemoryLocalStore();
+    final u = make(store)..installer = 'com.android.vending';
+    await u.start();
+    expect(u.canMarkTester, isTrue);
+    await u.setChoice(UsageChoice.on);
+    expect(sent.last['t'], 'store');
+    await u.setTester(true);
+    u.track('kira_ask');
+    await u.flush();
+    expect(sent.last['t'], 'test');
+    // The mark survives a restart, and comes off again.
+    final again = make(store)..installer = 'com.android.vending';
+    await again.start();
+    expect(again.tester, isTrue);
+    await again.setTester(false);
+    expect(again.source, 'store');
+    expect(await store.get(kUsageTesterKey), isNull);
+  });
+
+  test('an install that names no store sends no label', () async {
+    final u = make(MemoryLocalStore());
+    await u.start();
+    await u.setChoice(UsageChoice.on);
+    expect(sent.single.containsKey('t'), isFalse);
+  });
+
+  test('iPhone: TestFlight and the App Store name themselves', () {
+    Usage ios(String installer) => Usage(
+      store: MemoryLocalStore(),
+      platform: 'ios',
+      version: '2.1.0',
+      installer: installer,
+    );
+    expect(ios('com.apple.testflight').source, 'test');
+    expect(ios('com.apple').source, 'store');
+    expect(ios('com.apple.simulator').source, '');
+    expect(ios('').source, '');
+    expect(ios('com.apple.testflight').canMarkTester, isFalse);
+  });
+
   test('the queue keeps only the newest events', () async {
     final u = make(MemoryLocalStore());
     await u.start();
