@@ -94,7 +94,7 @@ void main() {
     expect(again.queue, isEmpty);
   });
 
-  test('Android: a Play install is store until marked as a test phone', () async {
+  test('Android: a Play install is store until it is marked', () async {
     final store = MemoryLocalStore();
     final u = make(store)..installer = 'com.android.vending';
     await u.start();
