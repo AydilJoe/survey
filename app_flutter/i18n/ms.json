@@ -537,7 +537,6 @@
   "The bubble, saves and Kira's story": "Gelembung, simpan dan cerita Kira",
   "Turn sounds off": "Matikan bunyi",
   "Turn sounds on": "Hidupkan bunyi",
-<<<<<<< HEAD
   "Report sent. Thank you.": "Laporan dihantar. Terima kasih.",
   "Couldn't send now. It goes the next time you're online.": "Tidak dapat dihantar sekarang. Ia dihantar apabila anda dalam talian nanti.",
   "Couldn't send. Check your connection and try again.": "Tidak dapat dihantar. Semak sambungan anda dan cuba lagi.",
@@ -557,9 +556,7 @@
   "Amounts, numbers, names and entry text are taken out on this phone. Only this text, the app version and the kind of phone are sent, so I can't write back. For a reply, use email.": "Jumlah wang, nombor, nama dan teks rekod dibuang pada telefon ini. Hanya teks ini, versi aplikasi dan jenis telefon dihantar, jadi saya tidak dapat membalas. Untuk balasan, guna e-mel.",
   "Always send crash reports": "Sentiasa hantar laporan ralat",
   "Where in the app it broke. Never amounts, names or what you type. When off, Duitful asks each time.": "Di mana dalam aplikasi ia rosak. Tidak sekali-kali jumlah wang, nama atau apa yang anda taip. Jika dimatikan, Duitful bertanya setiap kali.",
-  "Feedback sent. Thank you.": "Maklum balas dihantar. Terima kasih."
-=======
+  "Feedback sent. Thank you.": "Maklum balas dihantar. Terima kasih.",
   "Video {pct}%": "Video {pct}%",
   "Making your video": "Sedang membuat video anda"
->>>>>>> claude/tester-label
 }
