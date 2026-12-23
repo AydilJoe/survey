@@ -44,6 +44,8 @@ import '../widgets/ledger_card.dart';
 import '../widgets/sub_page.dart';
 import 'passcode_sheet.dart';
 import '../i18n.dart';
+import '../intake/feedback_sheet.dart' show showFeedbackSheet;
+import '../intake/intake.dart' show Intake, intake;
 import '../statement/statement_sheet.dart' show openStatementImport;
 import '../usage/usage.dart' show usage, UsageChoice;
 
@@ -178,6 +180,15 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _feedback(Intake i) async {
+    final sent = await showFeedbackSheet(
+      context,
+      intake: i,
+      state: _v.state.raw,
+    );
+    if (mounted && sent == true) _say(tr('Feedback sent. Thank you.'));
   }
 
   // ------------------------------------------------------------- security
@@ -679,6 +690,29 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                  if (intake case final i?)
+                    ListenableBuilder(
+                      listenable: i,
+                      builder: (context, _) => Material(
+                        type: MaterialType.transparency,
+                        child: SwitchListTile(
+                          key: const Key('pref-crash'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            tr('Always send crash reports'),
+                            style: DuitfulType.body(c, size: 15),
+                          ),
+                          subtitle: Text(
+                            tr(
+                              'Where in the app it broke. Never amounts, names or what you type. When off, Duitful asks each time.',
+                            ),
+                            style: DuitfulType.label(c),
+                          ),
+                          value: i.always,
+                          onChanged: i.setAlways,
+                        ),
+                      ),
+                    ),
                   Material(
                     type: MaterialType.transparency,
                     child: SwitchListTile(
@@ -863,9 +897,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   CardHead(title: tr('Contact')),
                   hint(tr('Bugs, ideas, help — I read every one.')),
                   row([
+                    if (intake case final i?)
+                      DuitfulButton(
+                        key: const Key('btn-feedback'),
+                        label: tr('Send feedback'),
+                        onPressed: () => _feedback(i),
+                      ),
                     DuitfulButton(
                       key: const Key('btn-email'),
                       label: tr('Email hello@duitful.app'),
+                      look: intake == null
+                          ? ButtonLook.primary
+                          : ButtonLook.ghost,
                       onPressed: () => linkOpener(
                         Uri.parse(
                           'mailto:hello@duitful.app?subject=Duitful%20feedback',

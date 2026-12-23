@@ -316,6 +316,23 @@ lists a random app-made install ID here), each: used for **Analytics**; **not
 linked** to the user's identity; **not used for tracking**. No IP is stored;
 everything expires after 120 days.
 
+**Crash reports and Send feedback (2.x, branch claude/intake-app): declare two
+more before it ships.** Both are sent only when the person presses send, or has
+turned on Settings → Always send crash reports.
+
+- **Diagnostics → Crash Data.** The error's type, one reason from a fixed list,
+  stack lines (code names), the screen, app and iOS version, and a random ID
+  made for this (`duitful.intake.id`, neither the usage-count ID nor the
+  purchase ID) that counts how many people a crash hits. Never the error's own
+  message.
+- **User Content → Customer Support.** What the person writes under Send
+  feedback, after amounts, numbers, contacts, names and entry text are taken out
+  on the phone. No contact details are asked for or kept.
+
+Each: used for **App Functionality**; **not linked** to the user's identity;
+**not used for tracking**. **Identifiers → Device ID** is already declared for
+the usage counts; add **App Functionality** to its purposes. Kept 120 days.
+
 Everything else is "No": there is no account, no third-party analytics SDK in
 the native app, and iCloud / Drive backups go to the user's own account already
 encrypted, which Apple does not count as collection by the developer.

@@ -45,6 +45,8 @@ import '../capture/pending_card.dart';
 import 'dart:async';
 
 import '../haptics.dart';
+import '../intake/crash_card.dart';
+import '../intake/intake.dart';
 import '../usage/usage.dart';
 import '../usage/usage_card.dart';
 import '../kira/kira_greet.dart' show KiraGreetCard;
@@ -273,7 +275,10 @@ class _AppShellState extends State<AppShell> {
       trackDaily('day_active', {'tier': _tierName});
     }
     _usageLife = AppLifecycleListener(
-      onHide: () => usage?.flush(),
+      onHide: () {
+        usage?.flush();
+        intake?.flush();
+      },
       onResume: () {
         if (!setupShouldResume(widget.state.raw)) {
           trackDaily('day_active', {'tier': _tierName});
@@ -429,6 +434,7 @@ class _AppShellState extends State<AppShell> {
     _relayLife?.dispose();
     _aiLife?.dispose();
     _usageLife?.dispose();
+    intake?.screen = 'lock';
     // Locked: the widget keeps only the month ring.
     final v = widget.vault;
     if (v != null) {
@@ -1514,6 +1520,7 @@ class _AppShellState extends State<AppShell> {
     if (pick != MenuPick.closet) {
       trackDaily('screen_open', {'screen': usageSnake(pick.name)});
     }
+    intake?.screen = usageSnake(pick.name);
     switch (pick) {
       case MenuPick.closet:
         await _openCloset();
@@ -1532,6 +1539,7 @@ class _AppShellState extends State<AppShell> {
       case MenuPick.wallets:
         setState(() => _tab = AppTab.savings);
     }
+    intake?.screen = usageSnake(_tab.name);
   }
 
   /// Search, then whatever the pick asks for (app/search.js's acts).
@@ -1868,9 +1876,13 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    if (setupShouldResume(widget.state.raw)) return _setup();
+    if (setupShouldResume(widget.state.raw)) {
+      intake?.screen = 'setup';
+      return _setup();
+    }
     if (_tabCounted != _tab) {
       _tabCounted = _tab;
+      intake?.screen = usageSnake(_tab.name);
       trackDaily('screen_open', {'screen': _tab.name});
     }
     final now = _now;
@@ -1952,6 +1964,8 @@ class _AppShellState extends State<AppShell> {
                   topNotices: [
                     if (usage case final u?)
                       UsageNoticeCard(usage: u, say: _say),
+                    if (intake case final i?)
+                      CrashReportCard(intake: i, say: _say),
                   ],
                   notices: [
                     SetupFinishCard(
