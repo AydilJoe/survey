@@ -346,6 +346,7 @@ class BillMarked {
 BillMarked? markBillPaid(Json st, String id, double amount, String date) {
   final it = flowRow(st, FlowKind.bill, id);
   if (it == null || !amount.isFinite || amount <= 0) return null;
+  if (amount > kMaxAmount) return null;
   final before = Json.from(it);
   final planned = jsNumber(it['plannedAmount'] ?? it['amount']);
   if (planned.isFinite && (planned - amount).abs() >= 0.01) {

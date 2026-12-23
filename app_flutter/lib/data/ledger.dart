@@ -187,9 +187,22 @@ double paidThisMonth(Json st, String debtId, String month) {
 bool debtCleared(Json d) => d['balance'] != null && numOf(d['balance']) <= 0;
 
 /// Whether [d] still asks for a payment in [month]: something is owed and
-/// nothing was logged towards it yet.
-bool debtStillDue(Json st, Json d, String month) =>
-    !debtCleared(d) && paidThisMonth(st, '${d['id']}', month) <= 0;
+/// the month's amount isn't covered yet, the same sum as Home's "Left to
+/// pay". A part payment leaves it due; a debt with no monthly amount is
+/// done by any payment.
+bool debtStillDue(Json st, Json d, String month) {
+  if (debtCleared(d)) return false;
+  final paid = paidThisMonth(st, '${d['id']}', month);
+  final min = numOf(d['minPayment']);
+  final inst = numOf(d['installment']);
+  final monthly = min.isFinite && min > 0
+      ? min
+      : (inst.isFinite && inst > 0 ? inst : 0.0);
+  if (monthly <= 0) return paid <= 0;
+  final left = monthly - paid;
+  final owed = d['balance'] == null ? left : numOf(d['balance']);
+  return (left < owed ? left : owed) > 0.005;
+}
 
 /// upcomingReminders: debt due days, this month's unpaid bills and expected
 /// pay, from today to [daysAhead] days on, soonest first. Better than the

@@ -66,7 +66,9 @@ int remindersDaysAhead(DuitfulState s) {
 }
 
 /// How many coming months a due day already paid this month is booked for.
-const kPaidAheadMonths = 2;
+/// Six, so someone who then leaves the app closed for a few months still
+/// hears about each one (the cap on the whole list still holds).
+const kPaidAheadMonths = 6;
 
 /// 9am on [day] in the next [count] months after [now]'s that have it.
 List<DateTime> _comingMonths(DateTime now, int day, int count) {

@@ -106,6 +106,23 @@ void main() {
     expect(d['minPayment'], 60);
   });
 
+  testWidgets('a comma for the decimal point is refused, not read as 4550', (
+    tester,
+  ) async {
+    final st = await pumpDebts(tester);
+    final had = debts(st).length;
+    await tapKey(tester, 'add-debt');
+    await tapKey(tester, 'debt-pick-card');
+    await type(tester, 'quick-balance', '45,50');
+    await type(tester, 'quick-minPayment', '10');
+    await tapKey(tester, 'debt-quick-save');
+    expect(debts(st).length, had);
+    expect(find.text('Enter the balance.'), findsOneWidget);
+    await type(tester, 'quick-balance', '1,234,567.50');
+    await tapKey(tester, 'debt-quick-save');
+    expect(debts(st).last['balance'], 1234567.5);
+  });
+
   testWidgets('what was typed goes along to the full form', (tester) async {
     await pumpDebts(tester);
     await tapKey(tester, 'add-debt');

@@ -80,6 +80,9 @@ void main() {
     done.undo(s.raw);
     expect({...flowRow(s.raw, FlowKind.bill, 'bill-unifi')!}, before);
     expect(markBillPaid(s.raw, 'bill-unifi', 0, '2026-12-10'), isNull);
+    // Past the most the app takes anywhere else.
+    expect(markBillPaid(s.raw, 'bill-unifi', 100000001, '2026-12-10'), isNull);
+    expect({...flowRow(s.raw, FlowKind.bill, 'bill-unifi')!}, before);
     expect(markBillPaid(s.raw, 'nope', 5, '2026-12-10'), isNull);
     expect(markBillUnpaid(s.raw, 'bill-unifi'), isNull);
     markBillUnpaid(s.raw, 'bill-rent');

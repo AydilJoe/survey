@@ -62,12 +62,7 @@ List<DebtPick> get kPayLaterPicks => [
     kind: DebtKind.installment,
     brand: 'spaylater',
   ),
-  const DebtPick(
-    'atome',
-    'Atome',
-    kind: DebtKind.installment,
-    brand: 'atome',
-  ),
+  const DebtPick('atome', 'Atome', kind: DebtKind.installment, brand: 'atome'),
   const DebtPick(
     'grabpay',
     'GrabPayLater',
@@ -84,12 +79,7 @@ List<DebtPick> get kPayLaterPicks => [
 
 List<DebtPick> get kLoanPicks => [
   DebtPick('card', tr('Credit card'), apr: '18'),
-  DebtPick(
-    'car',
-    tr('Car loan'),
-    apr: '3.5',
-    effect: 'full_settlement_only',
-  ),
+  DebtPick('car', tr('Car loan'), apr: '3.5', effect: 'full_settlement_only'),
   const DebtPick('ptptn', 'PTPTN', apr: '1'),
   DebtPick(
     'personal',
@@ -201,8 +191,10 @@ class _DebtQuickSheetState extends State<DebtQuickSheet> {
   bool get _pro => isPro(_st, widget.now.millisecondsSinceEpoch);
   String _t(String k) => _c[k]!.text;
 
-  /// "1,200" as typed is 1200.
-  String _n(String k) => _t(k).replaceAll(',', '');
+  /// "1,200" as typed is 1200. Only a comma before three digits is taken
+  /// out: "45,50" from a keypad whose decimal key is a comma stays as typed
+  /// and is refused, never saved as 4550.
+  String _n(String k) => _t(k).replaceAll(RegExp(r',(?=\d{3}(\D|$))'), '');
 
   @override
   void dispose() {
@@ -282,12 +274,10 @@ class _DebtQuickSheetState extends State<DebtQuickSheet> {
         'amount': tr('That’s too large. Up to 100,000,000.'),
     };
     if (errors.isNotEmpty) return _refuse(errors);
-    final rec = SplitBook(widget.state, now: widget.now).addOwed(
-      from: who,
-      amount: amount,
-      title: _t('what'),
-      dueDate: _payBack,
-    );
+    final rec = SplitBook(
+      widget.state,
+      now: widget.now,
+    ).addOwed(from: who, amount: amount, title: _t('what'), dueDate: _payBack);
     Navigator.of(context).pop(
       QuickDebtSaved(
         tr('Added: you owe {name} {a}', {

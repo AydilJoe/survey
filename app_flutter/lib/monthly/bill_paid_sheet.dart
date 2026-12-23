@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
 import '../data/js.dart' show jsNumber;
+import '../data/money_out.dart' show kMaxAmount;
 import '../data/monthly.dart';
 import '../data/state.dart';
 import '../i18n.dart';
@@ -69,7 +70,12 @@ class _BillPaidSheetState extends State<BillPaidSheet> {
       _date,
     );
     if (done == null) {
-      setState(() => _error = tr('Enter an amount above 0.'));
+      final typed = jsNumber(_amount.text.trim());
+      setState(
+        () => _error = typed.isFinite && typed > kMaxAmount
+            ? tr('That’s too large. Up to 100,000,000.')
+            : tr('Enter an amount above 0.'),
+      );
       _focus.requestFocus();
       return;
     }
@@ -97,8 +103,10 @@ class _BillPaidSheetState extends State<BillPaidSheet> {
         Text(
           '${_row['name'] ?? ''}',
           key: const Key('bill-paid-name'),
-          style: DuitfulType.body(c, size: 16)
-              .copyWith(fontWeight: FontWeight.w600),
+          style: DuitfulType.body(
+            c,
+            size: 16,
+          ).copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: DuitfulSpace.s8),
         // The figure is already there: the keyboard waits for a tap.

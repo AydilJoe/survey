@@ -1,3 +1,4 @@
+import 'package:duitful/data/ledger.dart';
 import 'package:duitful/data/reminders.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/reminders/reminder_sync.dart';
@@ -201,18 +202,84 @@ void main() {
           },
       ];
       final list = buildReminders(s, now: now);
-      expect([for (final r in list) (r.title, r.at, r.day)], [
-        ('Car — due today', DateTime(2027, 1, 7, 9), 0),
-        ('Car — due today', DateTime(2027, 2, 7, 9), 0),
-        // Its day has passed: the monthly reminder starts next month anyway.
-        ('Card — due today', null, 3),
-        // February has no 31st.
-        ('Loan — due today', DateTime(2027, 1, 31, 9), 0),
-        ('Loan — due today', DateTime(2027, 3, 31, 9), 0),
-        ('Netflix — bill due', DateTime(2027, 1, 9, 9), 0),
-        ('Netflix — bill due', DateTime(2027, 2, 9, 9), 0),
-      ]);
+      expect(kPaidAheadMonths, 6);
+      expect(
+        [for (final r in list) (r.title, r.at, r.day)],
+        [
+          for (var m = 1; m <= 6; m++)
+            ('Car — due today', DateTime(2027, m, 7, 9), 0),
+          // Its day has passed: the monthly reminder starts next month anyway.
+          ('Card — due today', null, 3),
+          // The next six months that have a 31st.
+          for (final m in [1, 3, 5, 7, 8, 10])
+            ('Loan — due today', DateTime(2027, m, 31, 9), 0),
+          for (var m = 1; m <= 6; m++)
+            ('Netflix — bill due', DateTime(2027, m, 9, 9), 0),
+        ],
+      );
       expect(list.map((r) => r.id).toSet().length, list.length);
+    });
+
+    test('a part payment still reminds on the due day', () {
+      final now = DateTime(2026, 12, 5, 12);
+      final s = vault(
+        debts: [
+          {
+            'id': 'card',
+            'name': 'Card',
+            'dueDay': 25,
+            'balance': 900,
+            'minPayment': 200,
+          },
+          {
+            'id': 'car',
+            'name': 'Car',
+            'dueDay': 25,
+            'balance': 900,
+            'minPayment': 200,
+          },
+          {
+            'id': 'last',
+            'name': 'Last bit',
+            'dueDay': 25,
+            'balance': 0,
+            'minPayment': 200,
+          },
+        ],
+      );
+      s.raw['dailyExpenses'] = [
+        {
+          'id': 'p1',
+          'kind': 'debt',
+          'debtId': 'card',
+          'date': '2026-12-03',
+          'amount': 50,
+        },
+        {
+          'id': 'p2',
+          'kind': 'debt',
+          'debtId': 'car',
+          'date': '2026-12-03',
+          'amount': 200,
+        },
+      ];
+      expect(debtStillDue(s.raw, s.debts[0], '2026-12'), isTrue);
+      expect(debtStillDue(s.raw, s.debts[1], '2026-12'), isFalse);
+      expect(debtStillDue(s.raw, s.debts[2], '2026-12'), isFalse);
+      final list = buildReminders(s, now: now);
+      // RM 150 of the card's RM 200 is still to pay: its reminder repeats
+      // from this month's 25th. The car is paid: it waits for January.
+      expect(
+        [for (final r in list.where((r) => r.title.startsWith('Card'))) r.at],
+        [null],
+      );
+      expect(
+        list.where((r) => r.title.startsWith('Car ')).first.at,
+        DateTime(2027, 1, 25, 9),
+      );
+      expect(list.where((r) => r.title.startsWith('Last')), isEmpty);
+      final up = upcomingReminders(s, DateTime(2026, 12, 24, 9));
+      expect([for (final u in up) u.id], ['card']);
     });
 
     test('a long list of bills leaves room for the evening check-ins', () {
