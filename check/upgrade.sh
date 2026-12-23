@@ -33,11 +33,22 @@ $A shell am start -n $ACT
 sleep 35
 echo "PID after open: $($A shell pidof $PKG)"
 dump; sleep 2; texts open; shot 1-open
+# Out of the way: the test phone's own "isn't responding" box, and the
+# welcome cards a vault brought over from a file gets once.
+for i in 1 2 3; do
+  dump
+  for w in Wait Skip "Got it"; do
+    xy=$(python3 check/find.py u.xml "$w"); [ -n "$xy" ] && { echo "tap $w"; $A shell input tap $xy; sleep 3; dump; }
+  done
+done
+texts home; shot 1b-home
 y=$((H - H/11))
 tapl Monthly $((W*3/10)) $y; texts monthly; shot 2-monthly
 tapl Debts $((W*7/10)) $y; texts debts; shot 3-debts
 tapl Savings $((W*9/10)) $y; texts savings; shot 4-savings
 tapl Home $((W*1/10)) $y; shot 5-home
+tapl "Kira's story" 540 900; sleep 6; texts story; shot 5b-story
+$A shell input keyevent KEYCODE_BACK; sleep 3; texts after-story
 echo "PID after the tabs: $($A shell pidof $PKG)"
 echo "=== 3. away and back, then a second cold start"
 $A shell input keyevent KEYCODE_HOME; sleep 5
