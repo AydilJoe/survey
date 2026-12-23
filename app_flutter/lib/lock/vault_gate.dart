@@ -45,9 +45,24 @@ class _VaultGateState extends State<VaultGate> {
     });
   }
 
+  bool _wasOpen = false;
+
+  /// A page or sheet opened over the app (All entries, Reports, Settings,
+  /// Kira's closet) sits above this gate. When the vault locks, they close,
+  /// so nothing stays readable over the lock screen.
+  void _onVault() {
+    final open = widget.vault.mode == LockMode.open;
+    if (_wasOpen && !open && mounted) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    }
+    _wasOpen = open;
+  }
+
   @override
   void initState() {
     super.initState();
+    _wasOpen = widget.vault.mode == LockMode.open;
+    widget.vault.addListener(_onVault);
     _life = AppLifecycleListener(
       onHide: widget.vault.appHidden,
       onShow: widget.vault.appShown,
@@ -55,7 +70,18 @@ class _VaultGateState extends State<VaultGate> {
   }
 
   @override
+  void didUpdateWidget(VaultGate old) {
+    super.didUpdateWidget(old);
+    if (old.vault != widget.vault) {
+      old.vault.removeListener(_onVault);
+      widget.vault.addListener(_onVault);
+      _wasOpen = widget.vault.mode == LockMode.open;
+    }
+  }
+
+  @override
   void dispose() {
+    widget.vault.removeListener(_onVault);
     _life.dispose();
     super.dispose();
   }

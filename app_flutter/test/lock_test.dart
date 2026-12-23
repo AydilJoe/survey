@@ -246,6 +246,50 @@ void main() {
     expect(find.byKey(const Key('home-hero')), findsNothing);
   });
 
+  testWidgets('a page left open closes when the app locks', (tester) async {
+    await tester.runAsync(() => seedVault('2580'));
+    await pumpApp(tester);
+    await tester.enterText(find.byKey(const Key('lock-input')), '2580');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+
+    // A page over the app, as All entries or Reports open, and a sheet
+    // over that.
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(key: Key('all-entries')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('all-entries')), findsOneWidget);
+    showDialog<void>(
+      context: nav.context,
+      builder: (_) => const AlertDialog(key: Key('left-open')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('left-open')), findsOneWidget);
+
+    final binding = tester.binding;
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      binding.handleAppLifecycleStateChanged(s);
+    }
+    now = now.add(const Duration(seconds: 11));
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your passcode'), findsOneWidget);
+    expect(find.byKey(const Key('all-entries')), findsNothing);
+    expect(find.byKey(const Key('left-open')), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // And the app opens again as usual.
+    await tester.enterText(find.byKey(const Key('lock-input')), '2580');
+    await tapAndWait(tester, find.byKey(const Key('lock-submit')));
+    expect(find.byKey(const Key('home-hero')), findsOneWidget);
+  });
+
   for (final width in [320.0, 412.0]) {
     testWidgets('the lock screen fits at ${width.toInt()}px', (tester) async {
       await pumpApp(tester, width: width);
