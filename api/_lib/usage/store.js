@@ -17,8 +17,9 @@
 //   usage:last           hash  install ID -> last day seen
 //   usage:step           hash  install ID -> last setup step finished
 //   usage:rl:<day>:<id>  events accepted from one ID that day (2 days)
-//   usage:meta           hash  install ID -> "platform|version" it last sent
-//   usage:s:<day>        set   "platform|version" segments that sent that day
+//   usage:meta           hash  install ID -> segment it last sent: "platform|version",
+//                        then "|test" or "|store" when the app says which
+//   usage:s:<day>        set   segments that sent that day
 //   usage:ds:<day>:<seg> hash  like usage:d:<day>, for one segment only
 
 let kvModule = null;

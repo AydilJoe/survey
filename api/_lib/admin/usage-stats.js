@@ -51,15 +51,17 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAYS = 120;
 
 // Query filters: platform (android | ios), version (as the app sent it),
+// source (test | store | unknown, for apps that don't say),
 // and either days=N or from=YYYY-MM-DD&to=YYYY-MM-DD (at most 120 days).
 function readFilters(q) {
   q = q || {};
   const platform = q.platform === "android" || q.platform === "ios" ? q.platform : "";
   const version = typeof q.version === "string" && /^[0-9A-Za-z.+_-]{1,24}$/.test(q.version) ? q.version : "";
+  const source = ["test", "store", "unknown"].includes(q.source) ? q.source : "";
   const from = typeof q.from === "string" && DAY_RE.test(q.from) ? q.from : "";
   const to = typeof q.to === "string" && DAY_RE.test(q.to) ? q.to : "";
   const days = Math.max(1, Math.min(MAX_DAYS, Number(q.days || 30) || 30));
-  return { platform, version, from, to, days };
+  return { platform, version, source, from, to, days };
 }
 
 async function handler(req, res) {
@@ -84,17 +86,18 @@ function dayRange(today, n, from, to) {
 }
 
 const splitSeg = (seg) => {
-  const [platform, version] = String(seg || "unknown|unknown").split("|");
-  return { platform: platform || "unknown", version: version || "unknown" };
+  const [platform, version, source] = String(seg || "unknown|unknown").split("|");
+  return { platform: platform || "unknown", version: version || "unknown", source: source || "unknown" };
 };
 
 // The stats for a range of days, as the usage page and the weekly email read
-// them. opts: { platform, version, from, to } narrow it to some phones.
+// them. opts: { platform, version, source, from, to } narrow it to some phones.
 async function computeStats(kv, n, opts = {}) {
   const today = dayOf(Date.now());
   const platform = opts.platform || "";
   const version = opts.version || "";
-  const filtered = !!(platform || version);
+  const source = opts.source || "";
+  const filtered = !!(platform || version || source);
   const dayList = dayRange(today, n, opts.from || "", opts.to || "");
   // A week past the range, for the 7-day comebacks.
   const after = [];
@@ -138,7 +141,8 @@ async function computeStats(kv, n, opts = {}) {
   const segOf = (id) => splitSeg(meta[id]);
   const matchSeg = (seg) => {
     const s = splitSeg(seg);
-    return (!platform || s.platform === platform) && (!version || s.version === version);
+    return (!platform || s.platform === platform) && (!version || s.version === version)
+      && (!source || s.source === source);
   };
   const keep = (id) => !filtered || matchSeg(meta[id]);
   const only = (ids) => ids.filter(keep);
@@ -196,16 +200,18 @@ async function computeStats(kv, n, opts = {}) {
   }
 
   // What can be filtered on, and Android beside iPhone for the same range.
-  const segments = { platforms: {}, versions: {} };
+  const segments = { platforms: {}, versions: {}, sources: { test: 0, store: 0, unknown: 0 } };
   for (const id of Object.keys(last)) {
     const s = segOf(id);
     segments.platforms[s.platform] = (segments.platforms[s.platform] || 0) + 1;
     segments.versions[s.version] = (segments.versions[s.version] || 0) + 1;
+    segments.sources[s.source] = (segments.sources[s.source] || 0) + 1;
   }
   const inRange = new Set(raw.flatMap((r) => r.active));
   const newInRange = new Set(raw.flatMap((r) => r.fresh));
   const splitRow = (plat) => {
-    const mine = (id) => segOf(id).platform === plat && (!version || segOf(id).version === version);
+    const mine = (id) => segOf(id).platform === plat && (!version || segOf(id).version === version)
+      && (!source || segOf(id).source === source);
     const cnt = (ids) => ids.filter(mine).length;
     const counted = Object.keys(last).filter(mine);
     return {
@@ -226,7 +232,7 @@ async function computeStats(kv, n, opts = {}) {
 
   return {
     today, from: dayList[0], to: dayList[dayList.length - 1],
-    filter: { platform, version },
+    filter: { platform, version, source },
     days, funnel, reach, cohorts, gone, goneAfterDays: GONE_AFTER_DAYS,
     segments, split,
   };

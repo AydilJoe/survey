@@ -107,6 +107,39 @@ check("A counts as gone, last at the name step", s.gone.total === 1 && s.gone.by
     && s.body.to === dayShift(today, -1), JSON.stringify([s.body.from, s.body.to, s.body.days.length]));
 }
 
+// Testers and store installs: C is TestFlight, D came from Google Play and is
+// then marked as a test phone. A and B above send no label, like older apps.
+{
+  const H = { "x-admin-key": "test-admin-key" };
+  const C = "c".repeat(32), D = "d".repeat(32), X = "e".repeat(32);
+  const stats = async (query) => (await call("usage-stats", { method: "GET", headers: H, query: { days: "30", ...query } })).body;
+  const todayOf = (b) => b.days.find((x) => x.day === today);
+  await call("usage-ingest", { body: { id: C, p: "ios", v: "2.2.0", t: "test", e: [{ n: "first_open" }, { n: "kira_ask" }] } });
+  await call("usage-ingest", { body: { id: D, p: "android", v: "2.2.0", t: "store", e: [{ n: "first_open" }, { n: "entry_logged", k: { kind: "out" } }] } });
+  let b = await stats({ source: "store" });
+  check("source=store counts only the Play install", b.gone.installs === 1 && todayOf(b).active === 1
+    && todayOf(b).counts.entry_logged === 1 && !todayOf(b).counts.kira_ask, JSON.stringify(todayOf(b)));
+  b = await stats({ source: "test" });
+  check("source=test counts only TestFlight", b.gone.installs === 1 && todayOf(b).counts.kira_ask === 1
+    && b.split.find((x) => x.platform === "ios").installs === 1 && b.split.find((x) => x.platform === "android").installs === 0, JSON.stringify(b.split));
+  b = await stats({ source: "unknown" });
+  check("installs with no label are kept apart", b.gone.installs === 2 && todayOf(b).counts.entry_logged === 2, JSON.stringify(todayOf(b)));
+  b = await stats({ source: "test", platform: "android" });
+  check("source and platform filter together", b.gone.installs === 0);
+  b = await stats({});
+  check("with no filter everybody counts", b.gone.installs === 4 && b.segments.sources.test === 1
+    && b.segments.sources.store === 1 && b.segments.sources.unknown === 2 && b.segments.versions["2.2.0"] === 2, JSON.stringify(b.segments));
+  await call("usage-ingest", { body: { id: D, p: "android", v: "2.2.0", t: "test", e: [{ n: "kira_ask" }] } });
+  b = await stats({ source: "test" });
+  check("a phone marked later moves to the testers", b.gone.installs === 2);
+  await call("usage-ingest", { body: { id: X, p: "android", v: "2.2.0", t: "Ali|x", e: [{ n: "kira_ask" }] } });
+  b = await stats({});
+  check("any other label is ignored", b.segments.sources.unknown === 3 && !JSON.stringify(b).includes("Ali"));
+  for (const id of [C, D, X]) await call("usage-ingest", { body: { id, forget: true } });
+  b = await stats({});
+  check("forget removes labelled installs too", b.gone.installs === 2);
+}
+
 r = await call("usage-ingest", { body: { id: A, forget: true } });
 check("forget answers", r.code === 200 && r.body.forgotten === true);
 r = await call("usage-stats", { method: "GET", headers: { "x-admin-key": "test-admin-key" } });

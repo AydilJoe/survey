@@ -77,6 +77,13 @@
             <button class="chip" data-v="android" aria-pressed="false">Android</button>
             <button class="chip" data-v="ios" aria-pressed="false">iPhone and iPad</button>
           </div></div>
+        <div><span class="hint" style="display:block;margin:0 0 0.2rem;font-size:0.8rem">Installed from</span>
+          <div class="chips" id="f-source">
+            <button class="chip" data-v="" aria-pressed="true">All</button>
+            <button class="chip" data-v="store" aria-pressed="false">Store</button>
+            <button class="chip" data-v="test" aria-pressed="false">Testers</button>
+            <button class="chip" data-v="unknown" aria-pressed="false">Not labelled</button>
+          </div></div>
         <label><span>App version</span><select id="f-version"><option value="">All versions</option></select></label>
       </div>
       <div class="row">
@@ -90,6 +97,7 @@
           </div></div>
         <label id="f-dates" hidden><span>From and to</span><input id="f-from" type="date"> <input id="f-to" type="date"></label>
       </div>
+      <p class="hint" id="source-hint"></p>
       <p class="now" id="now"></p>
     </div>
 
@@ -161,11 +169,12 @@ const LABELS = {
   "purchase_done": "Bought",
 };
 const PLATFORM = { "": "All phones", android: "Android", ios: "iPhone and iPad" };
+const SOURCE = { "": "", store: ", store installs", test: ", testers", unknown: ", not labelled" };
 const label = (k) => LABELS[k] || k.replace(/^setup_step_view\|step=/, "Setup: saw ").replace(/^setup_step_done\|step=/, "Setup: finished ");
 const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
 
 // The filters live in the address, so a view can be bookmarked.
-const state = { platform: "", version: "", range: "30", from: "", to: "" };
+const state = { platform: "", version: "", source: "", range: "30", from: "", to: "" };
 (function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   for (const k of Object.keys(state)) if (h.has(k)) state[k] = h.get(k);
@@ -177,6 +186,7 @@ function writeHash() {
 }
 function syncControls() {
   for (const b of $("f-platform").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.platform));
+  for (const b of $("f-source").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.source));
   for (const b of $("f-range").children) b.setAttribute("aria-pressed", String(b.dataset.v === state.range));
   $("f-dates").hidden = state.range !== "custom";
   $("f-from").value = state.from; $("f-to").value = state.to;
@@ -192,6 +202,7 @@ function pick(group, key) {
   });
 }
 pick("f-platform", "platform");
+pick("f-source", "source");
 pick("f-range", "range");
 $("f-version").addEventListener("change", () => { state.version = $("f-version").value; load(); });
 for (const id of ["f-from", "f-to"]) $(id).addEventListener("change", () => {
@@ -211,6 +222,7 @@ async function load() {
   else q.set("days", state.range === "custom" ? "30" : state.range);
   if (state.platform) q.set("platform", state.platform);
   if (state.version) q.set("version", state.version);
+  if (state.source) q.set("source", state.source);
   const mine = ++loading;
   try {
     const r = await fetch(`/api/admin/ops/?${q}`, { headers: { "x-admin-key": key } });
@@ -232,8 +244,14 @@ function render(d) {
     vs.map(([v, n]) => `<option value="${esc(v)}">${esc(v === "unknown" ? "Not known yet" : v)} (${n})</option>`).join("");
   $("f-version").value = state.version;
   const counted = d.gone.installs;
-  $("now").textContent = `Showing ${PLATFORM[state.platform]}${state.version ? ", version " + state.version : ""}, ${d.from} to ${d.to}. ` +
+  $("now").textContent = `Showing ${PLATFORM[state.platform]}${state.version ? ", version " + state.version : ""}${SOURCE[state.source] || ""}, ${d.from} to ${d.to}. ` +
     `${counted} install${counted === 1 ? "" : "s"} counted.`;
+
+  const by = d.segments.sources || {};
+  for (const b of $("f-source").children) {
+    if (b.dataset.v) b.textContent = `${{ store: "Store", test: "Testers", unknown: "Not labelled" }[b.dataset.v]} (${by[b.dataset.v] || 0})`;
+  }
+  $("source-hint").textContent = "TestFlight labels itself. On Android, tap the version in Settings seven times and turn on \u201cThis is a test phone\u201d; until then a tester counts as Store. Older app versions send no label.";
 
   const sum0 = window.DuitfulUsageSummary.summarize(d);
   $("summary").innerHTML = sum0.lines.map((l) => `<li class="${esc(l.tone)}">${esc(l.text)}</li>`).join("");

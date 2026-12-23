@@ -5,11 +5,13 @@
 // has no key to send), so everything is checked against the allow-list in
 // ../usage/events.js and anything else is dropped.
 //
-// Body: { id, p, v, e: [{ n, d?, k? }] }      count events
+// Body: { id, p, v, t?, e: [{ n, d?, k? }] }  count events
 //       { id, forget: true }                   remove this install ID
 //   id  random install ID, 16-64 hex characters, made on the phone
 //   p   "android" | "ios"
 //   v   app version, e.g. "2.0.0"
+//   t   "test" (TestFlight, or a phone marked as a tester's) | "store";
+//       apps before 2.2 don't send it, and anything else is ignored
 //   e   up to 50 events: n = name, d = the phone's day (YYYY-MM-DD, at most
 //       30 days back), k = properties from the allow-list
 //
@@ -93,6 +95,7 @@ async function handler(req, res) {
 
   if (body.p !== "android" && body.p !== "ios") return send(res, 400, { error: "platform" });
   const version = typeof body.v === "string" && VER_RE.test(body.v) ? body.v : "unknown";
+  const source = body.t === "test" || body.t === "store" ? body.t : "";
   if (!Array.isArray(body.e) || body.e.length > MAX_EVENTS) return send(res, 400, { error: "events" });
 
   const events = body.e.map((e) => clean(e, today)).filter(Boolean);
@@ -130,9 +133,9 @@ async function handler(req, res) {
     bump(day, `version=${version}`);
   }
 
-  // The same counts again for this platform and version, so the usage page
-  // can filter by them.
-  const seg = `${body.p}|${version}`;
+  // The same counts again for this platform, version and source, so the usage
+  // page can filter by them.
+  const seg = `${body.p}|${version}${source ? "|" + source : ""}`;
   const p = kv.pipeline();
   for (const [k, n] of counts) {
     const [day, field] = k.split("\0");
