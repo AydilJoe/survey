@@ -244,12 +244,7 @@ class _AppShellState extends State<AppShell> {
     if (v == null) return;
     _widget.sync(widget.state, _now, theme: v.theme).catchError((_) => false);
     _boat
-        .sync(
-          widget.state,
-          _now,
-          on: v.kiraWater,
-          look: v.kiraLookOutside,
-        )
+        .sync(widget.state, _now, on: v.kiraWater, look: v.kiraLookOutside)
         .catchError((_) => false);
     _notice.sync(v.kiraLookOutside).catchError((_) => false);
   }
@@ -302,6 +297,9 @@ class _AppShellState extends State<AppShell> {
       onResume: () {
         widget.vault?.reminders?.request(widget.state);
         _skyRefresh();
+        // A widget placed while the app was in the back is filled as the
+        // app comes forward, not only when it is next left.
+        _widgetSync();
       },
     );
     _skyRefresh();
@@ -368,7 +366,10 @@ class _AppShellState extends State<AppShell> {
               ? tr('{name} just joined', {'name': kiraNameOf(one)})
               : tr('New for Kira: {thing}', {'thing': kiraNameOf(one)}),
         ),
-        action: SnackBarAction(label: tr('Have a look'), onPressed: _openCloset),
+        action: SnackBarAction(
+          label: tr('Have a look'),
+          onPressed: _openCloset,
+        ),
       ),
     );
   }

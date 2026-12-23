@@ -23,6 +23,7 @@
 
             <ImageView
                 android:id="@+id/kira_boat_back"
+                android:src="@drawable/kira_boat_rest_a_back"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
@@ -38,6 +39,7 @@
 
                     <ImageView
                         android:id="@+id/kira_boat_boat"
+                        android:src="@drawable/kira_boat_rest_a_boat"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:importantForAccessibility="no"
@@ -51,6 +53,7 @@
 
                 <ImageView
                     android:id="@+id/kira_boat_water"
+                    android:src="@drawable/kira_boat_rest_a_water"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:importantForAccessibility="no"
@@ -61,6 +64,7 @@
         <!-- The sea floor, with the picture's title on it. -->
         <TextView
             android:id="@+id/kira_boat_title"
+            android:text="@string/kira_boat_rest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/kira_boat_sand"

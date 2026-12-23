@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kira's boat (KiraBoatWidget.kt). It looks once a day whether its picture
+<!-- Kira's boat (KiraBoatWidget.kt). It looks once an hour whether its picture
      is too old to show; the app sends every other change. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
@@ -15,4 +15,4 @@
     android:initialLayout="@layout/kira_boat_still"
     android:previewImage="@drawable/kira_boat_preview"
     android:description="@string/kira_boat_description"
-    android:updatePeriodMillis="86400000" />
+    android:updatePeriodMillis="3600000" />

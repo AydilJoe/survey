@@ -146,7 +146,13 @@ object KiraBoat {
                 sizes.size == 2 -> RemoteViews(one(sizes[1]), one(sizes[0]))
                 else -> one(sizes[0])
             }
-            manager.updateAppWidget(id, all)
+            // A picture over the launcher's size limit (a folding phone
+            // opened after it started) must not take the app down with it:
+            // the widget keeps what it shows until the next update.
+            try {
+                manager.updateAppWidget(id, all)
+            } catch (_: RuntimeException) {
+            }
         }
     }
 
