@@ -415,6 +415,10 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      // Opening Settings is counted too; let its delayed save run out.
+      Future<void> settle(WidgetTester tester) =>
+          tester.pump(const Duration(seconds: 3));
+
       testWidgets('shows on Android after seven taps on the version', (
         tester,
       ) async {
@@ -427,18 +431,21 @@ void main() {
         await tapAndWait(tester, toggle);
         expect(u.tester, isTrue);
         expect(u.source, 'test');
+        await settle(tester);
       });
 
       testWidgets('stays in view on a phone already marked', (tester) async {
         await store.set(kUsageTesterKey, '1');
         await openWith(tester, 'android');
         expect(toggle, findsOneWidget);
+        await settle(tester);
       });
 
       testWidgets('never shows on iPhone', (tester) async {
         await openWith(tester, 'ios');
         await tapVersion(tester, 10);
         expect(toggle, findsNothing);
+        await settle(tester);
       });
     });
   });
