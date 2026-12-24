@@ -31,6 +31,10 @@ const extra = [
   'Contact 012-345 6789 or ali@example.com, ref no ABC123456, card ****1234, to SITI BINTI ALI RM 12.00',
 ];
 for (const t of extra) texts.add(t);
+// Ads that must never be read and payments that always must (also checked by
+// name in test/capture_rules_test.dart).
+const adsAndPayments = JSON.parse(fs.readFileSync(path.join(root, 'app_flutter/test/fixtures/capture_ads.json'), 'utf8'));
+for (const x of [...adsAndPayments.ads, ...adsAndPayments.payments]) texts.add(x.text);
 const corpus = [...texts].sort();
 const pkgs = ['com.mbb.malaysia.android', 'my.com.tngdigital.ewallet', 'com.maybank2u.life', 'com.cimb.cimbocto',
   'com.globe.gcash.android', 'com.bca', 'com.VCB', 'com.kasikorn.retail.mbanking.wap', 'com.example.unknown'];

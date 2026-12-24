@@ -197,7 +197,7 @@ Apa baru dalam 1.46
 
 ## Play Data safety: usage counts (2.0 Flutter app, before it ships)
 
-- **What:** only after the person taps *Keep on* on the Home notice (or turns on Settings → Share usage counts), the app sends event names from a fixed list (`api/_lib/usage/events.js`) with the day, platform, app version and a random install ID made on the phone (not the purchase id) to `/api/admin/ops/?op=usage-ingest`. No amounts, names or typed text; no IP stored; expires after 120 days.
+- **What:** only after the person taps *Keep on* on the Home notice (or turns on Settings → Share usage counts), the app sends event names from a fixed list (`api/_lib/usage/events.js`) with the day, platform, app version, whether it is a tester's install or one from the store (needs the matching words in privacy section 4.10 live first) and a random install ID made on the phone (not the purchase id) to `/api/admin/ops/?op=usage-ingest`. No amounts, names or typed text; no IP stored; expires after 120 days.
 - **Declare:** **App activity → App interactions** and **Device or other IDs**, each *collected*, *not shared*, purpose **Analytics**, *processed ephemerally: No*, *optional* (the user can turn it off), *encrypted in transit*.
 
 ## What this does NOT fix

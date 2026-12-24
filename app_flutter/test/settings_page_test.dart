@@ -12,7 +12,10 @@ import 'package:duitful/money.dart';
 import 'package:duitful/reminders/reminder_sync.dart';
 import 'package:duitful/settings/settings_page.dart';
 import 'package:duitful/theme/tokens.dart';
+import 'package:duitful/usage/usage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<VaultKey> fastDerive(String p, String s) =>
@@ -384,6 +387,66 @@ void main() {
       expect(find.text('Type DELETE to confirm.'), findsOneWidget);
       await answer(tester, 'delete');
       expect(v.state.dailyExpenses, isEmpty);
+    });
+
+    group('the test phone switch', () {
+      final version = find.byKey(const Key('about-version'));
+      final toggle = find.byKey(const Key('pref-tester'));
+
+      Future<Usage> openWith(WidgetTester tester, String platform) async {
+        final u = usage = Usage(
+          store: store,
+          platform: platform,
+          version: '2.1.0',
+          client: MockClient((_) async => http.Response('{}', 200)),
+        );
+        addTearDown(() => usage = null);
+        await tester.runAsync(u.start);
+        await openSettings(tester);
+        await tester.ensureVisible(version);
+        await tester.pumpAndSettle();
+        return u;
+      }
+
+      Future<void> tapVersion(WidgetTester tester, int times) async {
+        for (var i = 0; i < times; i++) {
+          await tester.tap(version);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      // Opening Settings is counted too; let its delayed save run out.
+      Future<void> settle(WidgetTester tester) =>
+          tester.pump(const Duration(seconds: 3));
+
+      testWidgets('shows on Android after seven taps on the version', (
+        tester,
+      ) async {
+        final u = await openWith(tester, 'android');
+        expect(toggle, findsNothing);
+        await tapVersion(tester, 6);
+        expect(toggle, findsNothing);
+        await tapVersion(tester, 1);
+        expect(toggle, findsOneWidget);
+        await tapAndWait(tester, toggle);
+        expect(u.tester, isTrue);
+        expect(u.source, 'test');
+        await settle(tester);
+      });
+
+      testWidgets('stays in view on a phone already marked', (tester) async {
+        await store.set(kUsageTesterKey, '1');
+        await openWith(tester, 'android');
+        expect(toggle, findsOneWidget);
+        await settle(tester);
+      });
+
+      testWidgets('never shows on iPhone', (tester) async {
+        await openWith(tester, 'ios');
+        await tapVersion(tester, 10);
+        expect(toggle, findsNothing);
+        await settle(tester);
+      });
     });
   });
 }

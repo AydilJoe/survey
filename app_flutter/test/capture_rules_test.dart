@@ -97,6 +97,35 @@ void main() {
     }
   });
 
+  group('ads and payments that look alike', () {
+    final f =
+        jsonDecode(File('test/fixtures/capture_ads.json').readAsStringSync())
+            as Map<String, dynamic>;
+    List<Map<String, dynamic>> rows(String k) =>
+        (f[k] as List).cast<Map<String, dynamic>>();
+
+    test('an ad is never read as money', () {
+      for (final x in rows('ads')) {
+        final text = x['text'] as String;
+        final pkg = x['pkg'] as String;
+        expect(isLikelyPromo(text), isTrue, reason: text);
+        expect(parseBankText(text, pkg), isNull, reason: text);
+        expect(parseIncomingCredit(text, pkg), isNull, reason: text);
+      }
+    });
+
+    test('a payment is read even when the shop is named like an ad', () {
+      for (final x in rows('payments')) {
+        final text = x['text'] as String;
+        final pkg = x['pkg'] as String;
+        final amount = x['in'] == true
+            ? parseIncomingCredit(text, pkg)?.amount
+            : parseBankText(text, pkg)?.amount;
+        expect(amount, (x['amount'] as num).toDouble(), reason: text);
+      }
+    });
+  });
+
   test('the queue pairs moves, drops repeats and OTPs like the web', () {
     final steps = (golden['queue'] as List).cast<Map<String, dynamic>>();
     final st = <String, dynamic>{

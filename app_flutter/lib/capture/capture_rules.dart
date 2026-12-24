@@ -194,10 +194,38 @@ TxnProvider? providerById(String id) {
   return null;
 }
 
+/// An ad, not a payment (see app/capture.js).
 bool isLikelyPromo(String? text) =>
     text != null &&
     text.isNotEmpty &&
-    kPromoDeny.any((re) => re.hasMatch(text));
+    (kPromoDeny.any((re) => re.hasMatch(text)) || _isPrizeAd(text));
+
+final _sen = RegExp(r'\.\d{2}(?!\d)');
+
+/// A prize draw whose first figure is the prize, or which opens by telling the
+/// reader to pay. A text that says the money has moved is never one.
+bool _isPrizeAd(String text) {
+  final first = kPromoAmt.firstMatch(text);
+  final before = first == null ? text : text.substring(0, first.start);
+  final each = first != null && kPromoEach.hasMatch(before);
+  if (kTxnDone.hasMatch(text) && !each) return false;
+  if (first != null) {
+    final after = text.substring(first.end);
+    if (kPromoWin.hasMatch(before) ||
+        kPromoPrizeOf.hasMatch(before) ||
+        kPromoWaits.hasMatch(after)) {
+      return true;
+    }
+    if (!_sen.hasMatch(first[0]!) &&
+        !kPromoPayee.hasMatch(before) &&
+        kPromoNext.hasMatch(after)) {
+      return true;
+    }
+  }
+  final order = kPromoOrder.firstMatch(text);
+  return (each || (order != null && order.end <= before.length)) &&
+      (kPromoWin.hasMatch(text) || kPromoDraw.hasMatch(text));
+}
 
 /// Money leaving the account, or null (parseBankText).
 TxnSpend? parseBankText(String text, String pkg) {

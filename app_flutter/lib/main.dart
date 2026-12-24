@@ -105,10 +105,13 @@ Future<void> main() async {
   runApp(DuitfulApp(vault: vault));
 }
 
-/// The app version for the usage counts, once the platform answers.
+/// The app version and what installed it, for the usage counts, once the
+/// platform answers.
 Future<void> _usageVersion(Usage counts) async {
   try {
-    counts.version = (await PackageInfo.fromPlatform()).version;
+    final info = await PackageInfo.fromPlatform();
+    counts.version = info.version;
+    counts.installer = info.installerStore ?? '';
   } catch (_) {
     // Sent as "unknown".
   }
