@@ -203,7 +203,7 @@
 
   <h1>Privacy <em>policy</em></h1>
   <p class="lede">Written in plain English, not legalese. The short version lives right below — the rest is the full detail you'll want if you care, or if a regulator asks.</p>
-  <p class="meta">Effective 23 April 2026 · Last updated 23 December 2026</p>
+  <p class="meta">Effective 23 April 2026 · Last updated 24 December 2026</p>
 
   <div class="tldr">
     <h2>The short version</h2>
@@ -211,7 +211,7 @@
       <li>Your transactions, debts, savings, receipts and notes <strong>stay on your device</strong>, encrypted with AES-GCM using a key derived from your passcode. Duitful runs no sync server. The passcode is optional; see <a href="#no-passcode">without a passcode</a>.</li>
       <li>If you turn on Pro's optional <strong>Google Drive sync</strong>, an already-encrypted copy of your database is uploaded directly from your device to a hidden folder in <em>your own</em> Google Drive. Duitful never sees the bytes; Google cannot read them without your passcode.</li>
       <li>In the iPhone app, Pro backs up the same already-encrypted copy to <em>your own</em> <strong>iCloud</strong> (see <a href="#icloud">4.6</a>). Duitful never sees the bytes; Apple cannot read them without your passcode.</li>
-      <li>Receipt scanning runs <strong>entirely on your device</strong> — Google's ML Kit inside the Android app, Tesseract.js on the web, both on-device. Receipt images and extracted text are never uploaded to us or to any third party, and Google receives nothing from an ML Kit scan.</li>
+      <li>Receipt scanning runs <strong>entirely on your device</strong> — Google's ML Kit inside the Android app, Tesseract.js on the web, both on-device. Receipt images and extracted text are never uploaded to us or to any third party, and Google receives nothing from an ML Kit scan. The one exception is Kira AI+: if you subscribe and tap to send one, that receipt's text or picture goes to Google's Gemini API.</li>
       <li>On Android, bank and e-wallet notifications are parsed <strong>on the device itself</strong>. Nothing from a notification is transmitted anywhere.</li>
       <li>Split bills can keep an <strong>encrypted mailbox</strong> on our server so "I've paid" comes back to you. It is locked with a key that only travels inside your links; we cannot read it, and it is deleted after 60 days. See <a href="#split-relay">4.7</a>.</li>
       <li>No advertising trackers, no error-reporting SDKs, no tracking cookies. The only measurement anywhere is a cookieless page count — and inside the app it fires <strong>once per launch, only if you installed the app to your home screen</strong>, and carries nothing about you or your money. See <a href="#counting">section 4.9</a>.</li>
@@ -234,7 +234,7 @@
     <li>We do not use product telemetry, crash reporting SDKs, or advertising identifiers. Not Google Analytics, Firebase, Sentry, Mixpanel, PostHog, Amplitude, Crashlytics, or anything similar. We do not use any third-party analytics service. Two things count usage, both described in full below: a cookieless page count on the website (<a href="#counting">section 4.9</a>), and usage counts in the Android and iPhone apps that are sent only if you choose <em>Keep on</em> (<a href="#usage-counts">section 4.10</a>). Neither involves any of your financial data.</li>
     <li>We do not set tracking cookies on this website.</li>
     <li>We do not sell, rent, share, or monetise personal data. There is no ad network involved anywhere in the product.</li>
-    <li>We do not read, scan, or upload your receipt images. OCR runs on the device and the image never leaves it.</li>
+    <li>We do not read, scan, or upload your receipt images on our own. OCR runs on the device, and a picture leaves it only if you have Kira AI+ and choose to send that one.</li>
     <li>We do not transmit the contents of your phone's notifications. The Android notification listener pattern-matches text locally and feeds the result into the app's own on-device database.</li>
   </ul>
 
