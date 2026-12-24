@@ -538,5 +538,20 @@
   "Turn sounds off": "关闭音效",
   "Turn sounds on": "打开音效",
   "Video {pct}%": "视频 {pct}%",
-  "Making your video": "正在制作你的视频"
+  "Making your video": "正在制作你的视频",
+  "Pair up to 3 devices": "最多可配对 3 台设备",
+  "Renews automatically at the price shown until you cancel. Cancel at least 24 hours before the period ends, in your Apple Account settings.": "将按所示价格自动续订，直到您取消。请在到期前至少 24 小时在 Apple 账户设置中取消。",
+  "Renews automatically at the price shown until you cancel, any time in Google Play.": "将按所示价格自动续订，直到您取消；您可随时在 Google Play 取消。",
+  "Terms of Use": "使用条款",
+  "Duitful AI+ sends the receipt, statement page, document or phrase you ask it to read. When you chat with or call Kira, it also sends a short summary of your months: income, spending, what is left and top categories. Your full records are never sent.": "Duitful AI+ 会发送您让它读取的收据、账单页、文件或短句。当您与 Kira 聊天或通话时，它还会发送您各月的简短摘要：收入、支出、结余和主要类别。您的完整记录绝不会被发送。",
+  "It goes to Google's Paid Gemini API, where Google does not use your data to train models.": "内容会发送到 Google 的付费 Gemini API，Google 不会用您的数据训练模型。",
+  "This redacted snippet will be sent through Duitful's server to Google's Gemini AI for this task. Your full records are never sent.": "这段已脱敏的内容将通过 Duitful 的服务器发送到 Google 的 Gemini AI 来完成此任务。您的完整记录绝不会被发送。",
+  "Before you call Kira": "在您致电 Kira 之前",
+  "Live calls use Google's Gemini AI. While a call is open, your voice is sent to Google so Kira can answer.": "实时通话使用 Google 的 Gemini AI。通话期间，您的声音会发送给 Google，以便 Kira 回答。",
+  "Google also gets a short summary of your months (income, spending, what is left and top categories) and your chat with Kira so far.": "Google 还会收到您各月的简短摘要（收入、支出、结余和主要类别）以及您与 Kira 目前的聊天内容。",
+  "Google doesn't use it to train its models.": "Google 不会用它来训练模型。",
+  "The microphone stops when you tap End.": "点按“结束”后麦克风即停止。",
+  "Agree and call": "同意并通话",
+  "Cancelling AI+ never removes your Lifetime Pro.": "取消 AI+ 绝不会移除您的永久 Pro。",
+  "Lets you restore on another phone or on the web, too.": "您也可以在另一部手机或网页上恢复。"
 }

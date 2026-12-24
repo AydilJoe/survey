@@ -27,7 +27,7 @@ Future<bool> showAiDisclosure(BuildContext context) async {
       children: [
         Text(
           tr(
-            'Duitful AI+ sends only the single receipt, statement chunk, document, or short phrase you ask it to read — never your vault, balances, debts, or history.',
+            'Duitful AI+ sends the receipt, statement page, document or phrase you ask it to read. When you chat with or call Kira, it also sends a short summary of your months: income, spending, what is left and top categories. Your full records are never sent.',
           ),
           style: DuitfulType.body(c, size: 14).copyWith(color: c.ink2),
         ),
@@ -37,7 +37,7 @@ Future<bool> showAiDisclosure(BuildContext context) async {
         ),
         point('Duitful stores zero request bodies, images, or AI outputs.'),
         point(
-          "Uses Google's Paid Gemini API, where Google does not use your data to train models.",
+          "It goes to Google's Paid Gemini API, where Google does not use your data to train models.",
         ),
         point('You can turn Duitful AI+ off anytime in Settings.'),
         const SizedBox(height: 12),
@@ -79,7 +79,7 @@ Future<bool> aiConfirmFirstSend(
       children: [
         Text(
           tr(
-            'This redacted snippet will be sent to Duitful AI+ (cloud) for this task. Your vault is never sent.',
+            "This redacted snippet will be sent through Duitful's server to Google's Gemini AI for this task. Your full records are never sent.",
           ),
           style: DuitfulType.body(c, size: 14).copyWith(color: c.ink2),
         ),
@@ -119,6 +119,67 @@ Future<bool> aiConfirmFirstSend(
   raw['aiPlusPreviewedKinds'] = {
     if (seen is Map) ...seen.cast<String, dynamic>(),
     kind: true,
+  };
+  save();
+  return true;
+}
+
+/// Before the first live call: the microphone goes to Google while the call
+/// is open, so the person agrees to that by itself (Apple 5.1.2). Kept as the
+/// 'live' kind; an earlier yes to typed or spoken entries doesn't count.
+Future<bool> aiConfirmLiveCall(
+  BuildContext context, {
+  required Json raw,
+  required VoidCallback save,
+}) async {
+  final seen = raw['aiPlusPreviewedKinds'];
+  if (seen is Map && seen['live'] == true) return true;
+  final ok = await showDuitfulSheet<bool>(context, (ctx) {
+    final c = DuitfulColors.of(ctx);
+    Widget point(String t) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text('• $t', style: DuitfulType.body(c, size: 14)),
+    );
+    return SheetFrame(
+      title: tr('Before you call Kira'),
+      closeKey: const Key('ai-live-close'),
+      children: [
+        Text(
+          tr(
+            "Live calls use Google's Gemini AI. While a call is open, your voice is sent to Google so Kira can answer.",
+          ),
+          key: const Key('ai-live-body'),
+          style: DuitfulType.body(c, size: 14).copyWith(color: c.ink2),
+        ),
+        const SizedBox(height: 10),
+        point(
+          tr(
+            'Google also gets a short summary of your months (income, spending, what is left and top categories) and your chat with Kira so far.',
+          ),
+        ),
+        point(tr("Google doesn't use it to train its models.")),
+        point(tr('The microphone stops when you tap End.')),
+        const SizedBox(height: 12),
+        DuitfulButton(
+          key: const Key('ai-live-agree'),
+          label: tr('Agree and call'),
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+        const SizedBox(height: 8),
+        DuitfulButton(
+          key: const Key('ai-live-cancel'),
+          label: tr('Not now'),
+          look: ButtonLook.ghost,
+          onPressed: () => Navigator.of(ctx).pop(false),
+        ),
+      ],
+    );
+  });
+  if (ok != true) return false;
+  final now = raw['aiPlusPreviewedKinds'];
+  raw['aiPlusPreviewedKinds'] = {
+    if (now is Map) ...now.cast<String, dynamic>(),
+    'live': true,
   };
   save();
   return true;

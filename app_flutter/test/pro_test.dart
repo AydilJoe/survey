@@ -291,4 +291,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('paywall')), findsNothing);
   });
+
+  for (final ios in [true, false]) {
+    testWidgets('license keys: ${ios ? 'never on iPhone' : 'on Android'}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1206, 3600);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      late ProController pro;
+      await tester.runAsync(() async => pro = await make(ios: ios));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDuitfulTheme(Brightness.light),
+          home: Scaffold(
+            body: ProCard(pro: pro, now: now),
+          ),
+        ),
+      );
+      final some = ios ? findsNothing : findsOneWidget;
+      expect(find.byKey(const Key('btn-pro-activate')), some);
+      expect(find.byKey(const Key('btn-pro-restore')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('btn-pro-unlock')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('paywall-license')), some);
+      expect(find.byKey(const Key('paywall-restore')), findsOneWidget);
+    });
+  }
 }

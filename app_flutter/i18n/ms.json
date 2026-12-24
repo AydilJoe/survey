@@ -538,5 +538,20 @@
   "Turn sounds off": "Matikan bunyi",
   "Turn sounds on": "Hidupkan bunyi",
   "Video {pct}%": "Video {pct}%",
-  "Making your video": "Sedang membuat video anda"
+  "Making your video": "Sedang membuat video anda",
+  "Pair up to 3 devices": "Pasangkan hingga 3 peranti",
+  "Renews automatically at the price shown until you cancel. Cancel at least 24 hours before the period ends, in your Apple Account settings.": "Diperbaharui secara automatik pada harga yang ditunjukkan sehingga anda batalkan. Batalkan sekurang-kurangnya 24 jam sebelum tempoh tamat, dalam tetapan Akaun Apple anda.",
+  "Renews automatically at the price shown until you cancel, any time in Google Play.": "Diperbaharui secara automatik pada harga yang ditunjukkan sehingga anda batalkan, bila-bila masa di Google Play.",
+  "Terms of Use": "Terma Penggunaan",
+  "Duitful AI+ sends the receipt, statement page, document or phrase you ask it to read. When you chat with or call Kira, it also sends a short summary of your months: income, spending, what is left and top categories. Your full records are never sent.": "Duitful AI+ menghantar resit, halaman penyata, dokumen atau ayat yang anda minta ia baca. Apabila anda berbual atau membuat panggilan dengan Kira, ia turut menghantar ringkasan bulan anda: pendapatan, perbelanjaan, baki dan kategori teratas. Rekod penuh anda tidak pernah dihantar.",
+  "It goes to Google's Paid Gemini API, where Google does not use your data to train models.": "Ia dihantar ke API Gemini Berbayar Google, di mana Google tidak menggunakan data anda untuk melatih model.",
+  "This redacted snippet will be sent through Duitful's server to Google's Gemini AI for this task. Your full records are never sent.": "Petikan yang telah disunting ini akan dihantar melalui pelayan Duitful ke AI Gemini Google untuk tugasan ini. Rekod penuh anda tidak pernah dihantar.",
+  "Before you call Kira": "Sebelum anda memanggil Kira",
+  "Live calls use Google's Gemini AI. While a call is open, your voice is sent to Google so Kira can answer.": "Panggilan langsung menggunakan AI Gemini Google. Semasa panggilan berlangsung, suara anda dihantar ke Google supaya Kira boleh menjawab.",
+  "Google also gets a short summary of your months (income, spending, what is left and top categories) and your chat with Kira so far.": "Google juga menerima ringkasan bulan anda (pendapatan, perbelanjaan, baki dan kategori teratas) serta perbualan anda dengan Kira setakat ini.",
+  "Google doesn't use it to train its models.": "Google tidak menggunakannya untuk melatih modelnya.",
+  "The microphone stops when you tap End.": "Mikrofon berhenti apabila anda ketik Tamatkan.",
+  "Agree and call": "Setuju dan panggil",
+  "Cancelling AI+ never removes your Lifetime Pro.": "Membatalkan AI+ tidak akan memadam Pro Sepanjang Hayat anda.",
+  "Lets you restore on another phone or on the web, too.": "Membolehkan anda memulihkan di telefon lain atau di web juga."
 }

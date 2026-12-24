@@ -220,13 +220,15 @@ class _CloudBackupCardState extends State<CloudBackupCard> {
           contentPadding: EdgeInsets.zero,
           title: Text(label, style: DuitfulType.body(c, size: 15.2)),
           value: pro && _cb.switchOn(id),
-          onChanged: Haptics.ticked(_busy
-              ? null
-              : !pro
-              ? (proHub == null
-                    ? null
-                    : (_) => openPaywall(context, PaywallFeature.cloudBackup))
-              : (on) => _cb.setAuto(id, on)),
+          onChanged: Haptics.ticked(
+            _busy
+                ? null
+                : !pro
+                ? (proHub == null
+                      ? null
+                      : (_) => openPaywall(context, PaywallFeature.cloudBackup))
+                : (on) => _cb.setAuto(id, on),
+          ),
         );
         final ic = _cb.byId('icloud');
         final dr = _cb.byId('drive');
@@ -343,7 +345,7 @@ class _CloudBackupCardState extends State<CloudBackupCard> {
                 style: DuitfulType.title(c).copyWith(fontSize: 16),
               ),
               const SizedBox(height: 4),
-              hint(tr('Lets you restore on Android or on the web, too.')),
+              hint(tr('Lets you restore on another phone or on the web, too.')),
               const SizedBox(height: 4),
               if (!drOk)
                 hint(
