@@ -1,0 +1,45 @@
+name: Play track read
+on:
+  push:
+    branches: ["claude/play-track-read"]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Read the tracks (changes nothing)
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          umask 077
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          APP_ID=com.aydiljoe.duitful
+          gem install google-apis-androidpublisher_v3 googleauth --no-document -q
+          cat > "$RUNNER_TEMP/track.rb" <<'RUBY'
+          require "googleauth"
+          require "google/apis/androidpublisher_v3"
+          svc = Google::Apis::AndroidpublisherV3::AndroidPublisherService.new
+          svc.authorization = Google::Auth::ServiceAccountCredentials.make_creds(
+            json_key_io: File.open(ARGV[1]),
+            scope: "https://www.googleapis.com/auth/androidpublisher")
+          edit = svc.insert_edit(ARGV[0])
+          %w[production internal].each do |t|
+          track = svc.get_edit_track(ARGV[0], edit.id, t)
+          (track.releases || []).each do |r|
+            line = "#{t}: status=#{r.status} versionCodes=#{(r.version_codes || []).join(",")} userFraction=#{r.user_fraction.inspect}"
+            puts line
+            File.open(ENV["GITHUB_STEP_SUMMARY"], "a") { |f| f.puts(line) }
+          end
+          end
+          svc.delete_edit(ARGV[0], edit.id)
+          RUBY
+          ruby "$RUNNER_TEMP/track.rb" "$APP_ID" "$RUNNER_TEMP/play.json"
+
+      - name: Delete the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.json"
