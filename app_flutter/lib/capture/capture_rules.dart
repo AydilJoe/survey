@@ -216,9 +216,14 @@ bool _isPrizeAd(String text) {
         kPromoWaits.hasMatch(after)) {
       return true;
     }
-    if (!_sen.hasMatch(first[0]!) && kPromoNext.hasMatch(after)) return true;
+    if (!_sen.hasMatch(first[0]!) &&
+        !kPromoPayee.hasMatch(before) &&
+        kPromoNext.hasMatch(after)) {
+      return true;
+    }
   }
-  return (each || kPromoOrder.hasMatch(text)) &&
+  final order = kPromoOrder.firstMatch(text);
+  return (each || (order != null && order.end <= before.length)) &&
       (kPromoWin.hasMatch(text) || kPromoDraw.hasMatch(text));
 }
 
