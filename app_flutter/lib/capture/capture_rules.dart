@@ -195,15 +195,18 @@ TxnProvider? providerById(String id) {
 }
 
 /// An ad, not a payment. Prize-draw words count only when the text is not
-/// already the report of a finished payment.
+/// already the report of a finished payment, and only up to the end of the
+/// sentence with the first figure (see app/capture.js).
 bool isLikelyPromo(String? text) {
   if (text == null || text.isEmpty) return false;
   if (kPromoDeny.any((re) => re.hasMatch(text))) return true;
-  if (kTxnDone.hasMatch(text) && !kTxnDoneNot.hasMatch(text)) return false;
-  if (kTxnDoneWeak.hasMatch(text) && !kPromoFuture.hasMatch(text)) {
+  final head = kPromoHead.firstMatch(text)?[0] ?? text;
+  if (kTxnDone.hasMatch(text) && !kTxnDoneNot.hasMatch(head)) return false;
+  if (kTxnDoneWeak.hasMatch(text) && !kPromoFuture.hasMatch(head)) {
     return false;
   }
-  return kPromoPrize.any((re) => re.hasMatch(text));
+  final scope = kPromoInvite.hasMatch(head) ? text : head;
+  return kPromoPrize.any((re) => re.hasMatch(scope));
 }
 
 /// Money leaving the account, or null (parseBankText).
