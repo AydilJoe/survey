@@ -78,10 +78,6 @@
    "text": "Jom bayar guna Maybank QRPay! Pulangan tunai RM5 menanti anda"
   },
   {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Hadiah RM1 juta untuk dimenangi! Bayar guna TNG"
-  },
-  {
    "pkg": "com.cimb.cimbocto",
    "text": "RM100,000 up for grabs when you make a payment with OCTO"
   },
@@ -112,10 +108,6 @@
   {
    "pkg": "com.maybank2u.life",
    "text": "Every successful payment of RM10 is one lucky draw entry"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "RM1 juta telah dimenangi! Bayar guna MAE hari ini"
   },
   {
    "pkg": "com.maybank2u.life",
@@ -1388,6 +1380,195 @@
    "pkg": "com.dbs.sg.dbsmbanking",
    "text": "PayNow transfer of SGD 50.00 to JOHN on 24 Dec 10:20 for gifts",
    "amount": 50
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Pembayaran berjaya!\nBayar kepada KK MART RM12.50\nRebut peluang memenangi iPhone 17",
+   "amount": 12.5
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar kepada KK MART RM12 berjaya. Menangi hadiah wang tunai!",
+   "amount": 12
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Bayaran tol RM2 di PLAZA TOL AMPANG. Guna RFID dan menangi hadiah.",
+   "amount": 2
+  },
+  {
+   "pkg": "com.rhbgroup.rhbmobilebanking",
+   "text": "Pembelian kad hadiah bernilai RM100.00 di AEON WANGSA MAJU pada 24/12/2026",
+   "amount": 100
+  },
+  {
+   "pkg": "com.bankislam.bimbmobile",
+   "text": "Bayaran zakat RM50 kepada LZS. Bayar zakat, menangi umrah percuma.",
+   "amount": 50
+  },
+  {
+   "pkg": "com.bsn.mybsn",
+   "text": "Auto debit SSP setiap bulan RM50.00 telah ditolak daripada akaun anda. Menangi hadiah besar cabutan bulanan!",
+   "amount": 50
+  },
+  {
+   "pkg": "com.bsn.mybsn",
+   "text": "Potongan setiap bulan RM50.00 bagi SSP BSN. Selamat memenangi cabutan.",
+   "amount": 50
+  },
+  {
+   "pkg": "com.ambank.ambankonline",
+   "text": "Monthly min payment RM50.00 paid to AmBank Credit Card. Lucky draw entry added.",
+   "amount": 50
+  },
+  {
+   "pkg": "com.ambank.ambankonline",
+   "text": "Minimum payment of RM50.00 received for card 8899. Lucky draw entry +1",
+   "amount": 50,
+   "in": true
+  },
+  {
+   "pkg": "com.ambank.ambankonline",
+   "text": "Payment received: minimum amount RM50.00 for card 8899 lucky draw entry +1",
+   "amount": 50
+  },
+  {
+   "pkg": "com.cedarplus.agro",
+   "text": "AGRONet: Bayaran RM89 kepada SYABAS berjaya. Guna AGRONet untuk menangi motosikal.",
+   "amount": 89
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Bayaran bil RM60 kepada ASTRO. Bayar bil guna MAE dan rebut hadiah!",
+   "amount": 60
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Hadiah kemenangan sehingga RM500 dimasukkan ke akaun anda",
+   "amount": 500,
+   "in": true
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Wang hadiah pertandingan dimenangi: RM500.00 dimasukkan ke akaun anda.",
+   "amount": 500,
+   "in": true
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Wang hadiah yang dimenangi oleh pasukan anda RM500.00 dimasukkan ke akaun anda.",
+   "amount": 500,
+   "in": true
+  },
+  {
+   "pkg": "com.gojek.app",
+   "text": "Pembayaran ke KOPI KENANGAN Rp25.000\nMenangkan motor tiap minggu!",
+   "amount": 25000
+  },
+  {
+   "pkg": "com.gojek.app",
+   "text": "Pembayaran berhasil! Bayar ke KOPI KENANGAN Rp25.000. Kesempatan memenangkan mobil.",
+   "amount": 25000
+  },
+  {
+   "pkg": "com.gojek.app",
+   "text": "Bayar pakai GoPay Rp25.000 ke KOPI KENANGAN berhasil. Undian berhadiah",
+   "amount": 25000
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "付款给 茶餐室 RM10，有机会赢取大奖",
+   "amount": 10
+  },
+  {
+   "pkg": "th.co.truemoney.wallet",
+   "text": "ชำระค่าสินค้า CP FRESHMART 45 บาท\nลุ้นรับ iPhone",
+   "amount": 45
+  },
+  {
+   "pkg": "com.mservice.momotransfer",
+   "text": "Thanh toán HIGHLANDS 45.000đ\nCơ hội trúng iPhone mỗi ngày",
+   "amount": 45000
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayaran kepada RAZAK KEDAI GUNTING RM18. Guna MAE hari-hari dan menangi hadiah!",
+   "amount": 18
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Transaksi kad debit RM230 di MYDIN USJ. Belanja lagi & menangi umrah!",
+   "amount": 230
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Bayaran automatik minimum kad kredit RM150.00 ditolak daripada akaun 1234. Menangi percutian!",
+   "amount": 150
+  },
+  {
+   "pkg": "com.bsn.mybsn",
+   "text": "Bayaran RM40 kepada PTPTN berjaya. Beli SSP dan menangi hadiah!",
+   "amount": 40
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "CIMB: Perbelanjaan RM60 di WATSONS SOGO kad 1234. Belanja & menangi emas!",
+   "amount": 60
+  },
+  {
+   "pkg": "com.grabtaxi.passenger",
+   "text": "Bayaran RM12 kepada GRAB*FOOD. Guna GrabPay untuk menangi kereta",
+   "amount": 12
+  },
+  {
+   "pkg": "com.setel.mobile",
+   "text": "Bayaran minyak RM40 di PETRONAS JLN AMPANG. Guna Setel dan menangi Myvi",
+   "amount": 40
+  },
+  {
+   "pkg": "com.personal.adb",
+   "text": "Transaksi RM35 di AEON WANGSA. Belanja di AEON, cabutan bertuah menanti",
+   "amount": 35
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Pembayaran QRIS ke BAKSO PAK MIN Rp20.000. Undian berhadiah",
+   "amount": 20000
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Pembayaran QRIS ke BAKSO PAK MIN Rp20.000 berhasil. Menangkan hadiahnya",
+   "amount": 20000
+  },
+  {
+   "pkg": "id.co.bri.brimo",
+   "text": "Pembayaran ke TOKO MIN JAYA Rp20.000. Menangkan hadiah Simpedes",
+   "amount": 20000
+  },
+  {
+   "pkg": "com.gojek.app",
+   "text": "Bayar ke KOPI TUKU Rp22.000 berhasil. Menangkan motor",
+   "amount": 22000
+  },
+  {
+   "pkg": "id.dana",
+   "text": "Bayar tagihan PLN Rp150.000 berhasil. Menangkan emas",
+   "amount": 150000
+  },
+  {
+   "pkg": "com.dbs.sg.dbsmbanking",
+   "text": "Payment to MIN JIANG RESTAURANT SGD 45.20. Lucky draw entries +2",
+   "amount": 45.2
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Payment of PHP 89 to MANG INASAL. Use GCash, lucky draw daily",
+   "amount": 89
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "向 杂饭档 付款 RM6，有机会赢取大奖",
+   "amount": 6
   }
  ],
  "not_caught": [
@@ -1514,6 +1695,14 @@
   {
    "pkg": "com.maybank2u.life",
    "text": "付款 RM50 给 AEON 有机会赢取大奖"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Hadiah RM1 juta untuk dimenangi! Bayar guna TNG"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM1 juta telah dimenangi! Bayar guna MAE hari ini"
   }
  ]
 }
