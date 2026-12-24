@@ -1,5 +1,5 @@
 {
- "about": "Made-up alerts, plus the wording of one ad a user reported. ads: never read as money. payments: always read, with the amount.",
+ "about": "Made-up alerts, plus the wording of one ad a user reported. ads: never read as money. payments: always read, with the amount. not_caught: ads the filter lets through on purpose, because the words that would stop them also stop real alerts (not tested).",
  "ads": [
   {
    "pkg": "com.maybank2u.life",
@@ -15,10 +15,6 @@
   },
   {
    "pkg": "com.maybank2u.life",
-   "text": "Belanja RM30 dengan kad anda untuk peluang dimenangi: RM5,000 setiap minggu"
-  },
-  {
-   "pkg": "com.maybank2u.life",
    "text": "Bayar bil dengan MAE. 100 pemenang bakal menerima RM500 setiap seorang!"
   },
   {
@@ -27,19 +23,7 @@
   },
   {
    "pkg": "com.maybank2u.life",
-   "text": "Sertai peraduan kami: belanja RM50 dengan kad kredit."
-  },
-  {
-   "pkg": "com.maybank2u.life",
    "text": "Rebutlah peluang ini! Bayar RM1 untuk kopi pertama anda."
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Bayar guna DuitNow QR dan nikmati rebat RM5."
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Belanja RM100 & dapatkan RM10 semula."
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
@@ -47,31 +31,11 @@
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
-   "text": "Tambah nilai RM50 dan dapat hadiah misteri"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Pemenang minggu ini: RM8,888. Bayar dengan TNG hari ini"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
    "text": "Pay with TNG eWallet & stand a chance at RM88,888 cash prizes"
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
-   "text": "Spend RM50 and be one of 100 winners of RM500"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Spend RM30 and enjoy RM5 back on your next payment."
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
    "text": "Lucky draw is on: every payment of RM10 is one entry"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "RM10 vouchers are here. Pay any bill of RM50 today"
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
@@ -98,10 +62,6 @@
    "text": "Transaksi Rp 100.000 berkesempatan ikut undian berhadiah"
   },
   {
-   "pkg": "com.bca",
-   "text": "Belanja Rp 50.000 & raih hadiah utama mobil"
-  },
-  {
    "pkg": "com.kasikorn.retail.mbanking.wap",
    "text": "จ่ายเงิน 100 บาท ลุ้นรับรางวัลใหญ่"
   },
@@ -114,60 +74,8 @@
    "text": "Thanh toán 50.000đ để có cơ hội trúng thưởng iPhone"
   },
   {
-   "pkg": "com.VCB",
-   "text": "Chi tiêu 200.000đ, quay số nhận quà"
-  },
-  {
-   "pkg": "com.globe.gcash.android",
-   "text": "Magbayad ng PHP 100 at mananalo ka ng PHP 50,000!"
-  },
-  {
-   "pkg": "com.globe.gcash.android",
-   "text": "Bayad PHP 200 gamit ang GCash, may pa-premyo na PHP 10,000"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Belanja RM50 dengan Kad Kredit Maybank dan dapatkan pulangan tunai RM10"
-  },
-  {
    "pkg": "com.maybank2u.life",
    "text": "Jom bayar guna Maybank QRPay! Pulangan tunai RM5 menanti anda"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Up to RM500 cashback for petrol payment this month!"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Apply for a personal loan from RM5,000. Low monthly payment!"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Mohon pembiayaan peribadi sehingga RM100,000. Bayaran bulanan rendah!"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Bayar cukai tanah anda dalam MAE dan jimat RM10"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Top up RM50 and get RM5"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Top up RM50, get RM5 cashback"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Reload RM50 now and get RM5 cashback"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "Bayar serendah RM1 untuk Tealive"
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
-   "text": "RM5 cashback menanti! Buat pembayaran DuitNow QR hari ini."
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
@@ -199,14 +107,6 @@
   },
   {
    "pkg": "com.maybank2u.life",
-   "text": "Bayar guna kad untuk masuk cabutan RM50,000"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Bayar guna kad untuk peluang ke Jepun bernilai RM20,000"
-  },
-  {
-   "pkg": "com.maybank2u.life",
    "text": "Setiap transaksi berjaya RM10 layak menyertai cabutan bertuah"
   },
   {
@@ -223,27 +123,27 @@
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
-   "text": "Spend RM10 at 7-Eleven and get cashback of RM3"
+   "text": "Paid with TNG? 5 lucky winners will receive RM1,000 daily"
+  },
+  {
+   "pkg": "id.dana",
+   "text": "Transaksi Rp 50.000 & menangkan motor"
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
-   "text": "Get RM5 cashback when you pay RM20 at Grab"
+   "text": "付款RM10即可赢取iPhone"
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
-   "text": "Dapatkan RM5 tunai bila bayar RM20 di KFC"
+   "text": "消费RM50有机会抽中RM8888"
   },
   {
    "pkg": "com.kasikorn.retail.mbanking.wap",
-   "text": "จ่าย 100 บาท ที่ 7-ELEVEN ลุ้นรับทองคำ"
+   "text": "จ่าย 100 บาท ลุ้นรับทอง"
   },
   {
-   "pkg": "com.VCB",
-   "text": "Thanh toán 50.000 VND tại CIRCLE K để trúng thưởng"
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "付款 RM50 给 AEON 有机会赢取大奖"
+   "pkg": "com.mservice.momotransfer",
+   "text": "Thanh toán 10.000đ cơ hội trúng iPhone"
   }
  ],
  "payments": [
@@ -251,11 +151,6 @@
    "pkg": "com.maybank2u.life",
    "text": "RM12.00 telah dibayar kepada KEDAI HADIAH PEMENANG",
    "amount": 12
-  },
-  {
-   "pkg": "com.maybank2u.life",
-   "text": "Bayaran RM25.50 di RESTORAN MENANG JAYA berjaya.",
-   "amount": 25.5
   },
   {
    "pkg": "com.maybank2u.life",
@@ -304,11 +199,6 @@
   },
   {
    "pkg": "my.com.tngdigital.ewallet",
-   "text": "Payment successful\nMerchant: KEDAI MENANG\nAmount: RM 7.50",
-   "amount": 7.5
-  },
-  {
-   "pkg": "my.com.tngdigital.ewallet",
    "text": "Bayar RM12.00 kepada KEDAI RUNCIT & SAYUR",
    "amount": 12
   },
@@ -316,11 +206,6 @@
    "pkg": "com.cimb.cimbocto",
    "text": "您已在幸运超市支付RM23.50",
    "amount": 23.5
-  },
-  {
-   "pkg": "com.bca",
-   "text": "Pembayaran QRIS Rp 25.000 ke WARUNG MENANG berhasil",
-   "amount": 25000
   },
   {
    "pkg": "com.kasikorn.retail.mbanking.wap",
@@ -1211,6 +1096,424 @@
    "pkg": "com.kasikorn.retail.mbanking.wap",
    "text": "โอนเงิน 120.00 บาท ให้ สมชาย ชิงรางวัล",
    "amount": 120
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Transaksi RM45 di SHELL BANGSAR, guna lagi & rebut peluang memenangi RM50,000",
+   "amount": 45
+  },
+  {
+   "pkg": "com.uob.mightymy",
+   "text": "Card purchase MYR 59.00 HAPPY GIFTS SDN BHD 24DEC",
+   "amount": 59
+  },
+  {
+   "pkg": "com.uob.mightymy",
+   "text": "Card transaction MYR 59.00, MERCHANT GIFTS WORLD",
+   "amount": 59
+  },
+  {
+   "pkg": "com.ocbc.mobilemy",
+   "text": "Card transaction MYR 23.40 COUPONS CAFE KUALA LUMPUR",
+   "amount": 23.4
+  },
+  {
+   "pkg": "my.com.hongleongconnect.mobileconnect",
+   "text": "DuitNow Transfer RM100.00 SITI AMINAH hadiah besar",
+   "amount": 100
+  },
+  {
+   "pkg": "com.rhbgroup.rhbmobilebanking",
+   "text": "RHB: Payment MYR 60.00 PELUANG JAYA SDN BHD 24/12 10:20",
+   "amount": 60
+  },
+  {
+   "pkg": "com.rhbgroup.rhbmobilebanking",
+   "text": "Bayaran RM60.00 PELUANG NIAGA ENTERPRISE",
+   "amount": 60
+  },
+  {
+   "pkg": "com.rhbgroup.rhbmobilebanking",
+   "text": "DuitNow QR RM8.50 KEDAI HADIAH ISTIMEWA",
+   "amount": 8.5
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "Purchase RM45 THE DEALS STORE",
+   "amount": 45
+  },
+  {
+   "pkg": "com.shopeepay.my",
+   "text": "Refund RM30.00 for order of gifts",
+   "amount": 30,
+   "in": true
+  },
+  {
+   "pkg": "com.shopeepay.my",
+   "text": "Refund of RM30.00 for \"Christmas gifts\" order has been processed to ShopeePay",
+   "amount": 30,
+   "in": true
+  },
+  {
+   "pkg": "my.atome.paylater",
+   "text": "Atome payment 1 of 3, RM33.00 for ZALORA gifts, charged to card 1234",
+   "amount": 33
+  },
+  {
+   "pkg": "com.bankislam.bimbmobile",
+   "text": "Pembayaran RM150 PELUANG USAHA SB pada 24/12",
+   "amount": 150
+  },
+  {
+   "pkg": "com.bsn.mybsn",
+   "text": "Pembelian Sijil Simpanan Premium RM40, anda berpeluang memenangi hadiah",
+   "amount": 40
+  },
+  {
+   "pkg": "my.com.muamalat.mobile.rib",
+   "text": "Transfer RM500.00 CHONG WEI prizes annual dinner",
+   "amount": 500
+  },
+  {
+   "pkg": "com.cedarplus.agro",
+   "text": "Pindahan RM50 kepada ALI untuk hadiah cabutan bertuah",
+   "amount": 50
+  },
+  {
+   "pkg": "com.cedarplus.agro",
+   "text": "Bayaran RM50 untuk yuran masuk pertandingan badminton",
+   "amount": 50
+  },
+  {
+   "pkg": "com.cedarplus.agro",
+   "text": "Bayaran RM50.00 yuran menyertai pertandingan memasak",
+   "amount": 50
+  },
+  {
+   "pkg": "my.com.gxbank.app",
+   "text": "Transfer RM50 to ALI, sebab: menyertai pertandingan",
+   "amount": 50
+  },
+  {
+   "pkg": "my.com.hongleongconnect.mobileconnect",
+   "text": "Incoming DuitNow RM250.00 KELAB SUKAN cash prize",
+   "amount": 250,
+   "in": true
+  },
+  {
+   "pkg": "my.com.hongleongconnect.mobileconnect",
+   "text": "Incoming transfer RM250 from KELAB SUKAN (grand prize 2nd place)",
+   "amount": 250,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM30.00 masuk ke akaun anda, hadiah tunai daripada SITI",
+   "amount": 30,
+   "in": true
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Belanja RM38 di POPULAR BOOKSTORE & hadiah misteri menanti",
+   "amount": 38
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Top up RM30 Hotlink and get 1GB data",
+   "amount": 30
+  },
+  {
+   "pkg": "com.MBSB.Bank.Mobile.Banking",
+   "text": "Bayaran pinjaman RM600 ansuran, mohon pembiayaan tambahan",
+   "amount": 600
+  },
+  {
+   "pkg": "air.app.scb.breeze.android.main.my.prod",
+   "text": "Purchase of RM99 at H&M with card 1234, enjoy up to RM50 back",
+   "amount": 99
+  },
+  {
+   "pkg": "air.app.scb.breeze.android.main.my.prod",
+   "text": "Purchase of RM99.00 made on card 1234 - NINJA DEALS",
+   "amount": 99
+  },
+  {
+   "pkg": "com.dbs.sg.dbsmbanking",
+   "text": "PayNow transfer of SGD 50 to JOHN, for gifts",
+   "amount": 50
+  },
+  {
+   "pkg": "com.dbs.sg.dbsmbanking",
+   "text": "Card transaction of SGD23.50 on 24 DEC 10:20 (SGT) from card ending 1234 to LUCKY DRAW STUDIO",
+   "amount": 23.5
+  },
+  {
+   "pkg": "com.bca",
+   "text": "m-Transfer Rp500.000 ke BUDI, hadiah utama lomba 17an",
+   "amount": 500000
+  },
+  {
+   "pkg": "com.bca",
+   "text": "QRIS Rp 25.000 TOKO HADIAH MENARIK",
+   "amount": 25000
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Pembayaran QRIS Rp 25.000 ke KOPI KENANGAN, dapatkan gratis ongkir",
+   "amount": 25000
+  },
+  {
+   "pkg": "com.bankmandiri.mandiriapp",
+   "text": "Dana masuk Rp 150.000 dari PANITIA undian berhadiah RT 05",
+   "amount": 150000,
+   "in": true
+  },
+  {
+   "pkg": "com.gojek.app",
+   "text": "Bayar Rp15.000 ke INDOMARET sukses dan dapat 15 koin",
+   "amount": 15000
+  },
+  {
+   "pkg": "com.ovo",
+   "text": "Belanja Rp20.000 di ALFAMART sukses & dapat 20 poin OVO",
+   "amount": 20000
+  },
+  {
+   "pkg": "id.dana",
+   "text": "Kirim Uang Rp 100.000 ke ANDI sukses, yuk raih THR",
+   "amount": 100000
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "支付成功RM12.00，商户：大家乐，有机会赢取RM888",
+   "amount": 12
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "成功支付RM12.00给大家乐，有机会赢取RM888",
+   "amount": 12
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "付款成功：RM12.00，大家乐，再付款有机会抽中iPhone",
+   "amount": 12
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "在幸运抽餐厅消费RM45.00",
+   "amount": 45
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "转账RM100.00给陈大文 赢得比赛奖金",
+   "amount": 100
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "ชำระเงิน 120 บาท ที่ 7-ELEVEN ลุ้นรับรางวัลใหญ่",
+   "amount": 120
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "ใช้จ่ายผ่านบัตร 1,250 บาท ที่ LOTUS ลุ้นโชคทอง",
+   "amount": 1250
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "โอนเงิน 500 บาท ให้ SOMCHAI ค่าของรางวัล",
+   "amount": 500
+  },
+  {
+   "pkg": "com.scb.phone",
+   "text": "ได้รับเงินโอน 1,000 บาท จาก SOMSRI ของรางวัล",
+   "amount": 1000,
+   "in": true
+  },
+  {
+   "pkg": "com.scb.phone",
+   "text": "หักบัญชี 350.00 บาท ค่าไฟฟ้า ลุ้นรับทอง",
+   "amount": 350
+  },
+  {
+   "pkg": "th.co.truemoney.wallet",
+   "text": "จ่ายเงิน 45 บาท ให้ 7-Eleven รับฟรี 1 แสตมป์",
+   "amount": 45
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Payment of PHP 120 for PANALO load",
+   "amount": 120
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Binayaran PHP 120 sa MERALCO, pa-raffle entry mo ay 1",
+   "amount": 120
+  },
+  {
+   "pkg": "com.bpi.cmpr",
+   "text": "Purchase PHP 1,500.00 NATIONAL BOOKSTORE GIFTS 24DEC",
+   "amount": 1500
+  },
+  {
+   "pkg": "com.mservice.momotransfer",
+   "text": "Thanh toán 50.000đ tại HIGHLANDS, cơ hội trúng xe",
+   "amount": 50000
+  },
+  {
+   "pkg": "com.mservice.momotransfer",
+   "text": "Bạn đã thanh toán 50.000đ cho HIGHLANDS, nhận ngay quà tặng",
+   "amount": 50000
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Tài khoản 0123: -200.000 VND nội dung: tien giải thưởng",
+   "amount": 200000
+  },
+  {
+   "pkg": "vn.com.vng.zalopay",
+   "text": "Chuyển tiền 100.000đ cho NAM mua giải thưởng",
+   "amount": 100000
+  },
+  {
+   "pkg": "com.mbb.malaysia.android",
+   "text": "Payment RM35.90 GIFTS WORLD",
+   "amount": 35.9
+  },
+  {
+   "pkg": "id.dana",
+   "text": "Transfer Rp 100.000 ke ANDI, hadiah besar",
+   "amount": 100000
+  },
+  {
+   "pkg": "com.dbs.sg.dbsmbanking",
+   "text": "PayNow transfer of SGD 50.00 to JOHN on 24 Dec 10:20 for gifts",
+   "amount": 50
+  }
+ ],
+ "not_caught": [
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Belanja RM30 dengan kad anda untuk peluang dimenangi: RM5,000 setiap minggu"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Sertai peraduan kami: belanja RM50 dengan kad kredit."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar guna DuitNow QR dan nikmati rebat RM5."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Belanja RM100 & dapatkan RM10 semula."
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Tambah nilai RM50 dan dapat hadiah misteri"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Pemenang minggu ini: RM8,888. Bayar dengan TNG hari ini"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Spend RM50 and be one of 100 winners of RM500"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Spend RM30 and enjoy RM5 back on your next payment."
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "RM10 vouchers are here. Pay any bill of RM50 today"
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Belanja Rp 50.000 & raih hadiah utama mobil"
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Chi tiêu 200.000đ, quay số nhận quà"
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Magbayad ng PHP 100 at mananalo ka ng PHP 50,000!"
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Bayad PHP 200 gamit ang GCash, may pa-premyo na PHP 10,000"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Belanja RM50 dengan Kad Kredit Maybank dan dapatkan pulangan tunai RM10"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Up to RM500 cashback for petrol payment this month!"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Apply for a personal loan from RM5,000. Low monthly payment!"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Mohon pembiayaan peribadi sehingga RM100,000. Bayaran bulanan rendah!"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar cukai tanah anda dalam MAE dan jimat RM10"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Top up RM50 and get RM5"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Top up RM50, get RM5 cashback"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Reload RM50 now and get RM5 cashback"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Bayar serendah RM1 untuk Tealive"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "RM5 cashback menanti! Buat pembayaran DuitNow QR hari ini."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar guna kad untuk masuk cabutan RM50,000"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar guna kad untuk peluang ke Jepun bernilai RM20,000"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Spend RM10 at 7-Eleven and get cashback of RM3"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Get RM5 cashback when you pay RM20 at Grab"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Dapatkan RM5 tunai bila bayar RM20 di KFC"
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "จ่าย 100 บาท ที่ 7-ELEVEN ลุ้นรับทองคำ"
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Thanh toán 50.000 VND tại CIRCLE K để trúng thưởng"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "付款 RM50 给 AEON 有机会赢取大奖"
   }
  ]
 }

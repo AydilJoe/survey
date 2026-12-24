@@ -194,19 +194,32 @@ TxnProvider? providerById(String id) {
   return null;
 }
 
-/// An ad, not a payment. Prize-draw words count only when the text is not
-/// already the report of a finished payment, and only up to the end of the
-/// sentence with the first figure (see app/capture.js).
-bool isLikelyPromo(String? text) {
-  if (text == null || text.isEmpty) return false;
-  if (kPromoDeny.any((re) => re.hasMatch(text))) return true;
-  final head = kPromoHead.firstMatch(text)?[0] ?? text;
-  if (kTxnDone.hasMatch(text) && !kTxnDoneNot.hasMatch(head)) return false;
-  if (kTxnDoneWeak.hasMatch(text) && !kPromoFuture.hasMatch(head)) {
-    return false;
+/// An ad, not a payment (see app/capture.js).
+bool isLikelyPromo(String? text) =>
+    text != null &&
+    text.isNotEmpty &&
+    (kPromoDeny.any((re) => re.hasMatch(text)) || _isPrizeAd(text));
+
+final _sen = RegExp(r'\.\d{2}(?!\d)');
+
+/// A prize draw whose first figure is the prize, or which opens by telling the
+/// reader to pay. A text that says the money has moved is never one.
+bool _isPrizeAd(String text) {
+  final first = kPromoAmt.firstMatch(text);
+  final before = first == null ? text : text.substring(0, first.start);
+  final each = first != null && kPromoEach.hasMatch(before);
+  if (kTxnDone.hasMatch(text) && !each) return false;
+  if (first != null) {
+    final after = text.substring(first.end);
+    if (kPromoWin.hasMatch(before) ||
+        kPromoPrizeOf.hasMatch(before) ||
+        kPromoWaits.hasMatch(after)) {
+      return true;
+    }
+    if (!_sen.hasMatch(first[0]!) && kPromoNext.hasMatch(after)) return true;
   }
-  final scope = kPromoInvite.hasMatch(head) ? text : head;
-  return kPromoPrize.any((re) => re.hasMatch(scope));
+  return (each || kPromoOrder.hasMatch(text)) &&
+      (kPromoWin.hasMatch(text) || kPromoDraw.hasMatch(text));
 }
 
 /// Money leaving the account, or null (parseBankText).

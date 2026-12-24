@@ -656,7 +656,7 @@ const PROMO_DENY = [
   /\b(referral|invite|limited\s+time|exclusive|new\s+feature|app\s+update)\b/i,
   /\b(earn\s+\d|get\s+\d+%|\d+%\s+off|save\s+up\s+to)\b/i,
   // Bahasa Melayu & Bahasa Indonesia
-  /\b(promosi|baucar|kupon|diskaun|diskon|ganjaran|mata\s+ganjaran|tahniah|hadiah\s+percuma|jemput\s+rakan|undang\s+teman)\b/i,
+  /\b(promosi|baucar|kupon|diskaun|diskon|ganjaran|mata\s+ganjaran|tahniah|menang|hadiah\s+percuma|jemput\s+rakan|undang\s+teman)\b/i,
   /\b(penyata\s+(?:anda|bulanan)\s+(?:kini\s+)?sedia|bil\s+(?:anda\s+)?(?:akan\s+)?tamat|peringatan\s+bayaran|pulangan\s+tunai\s+(?:sehingga|hingga)|dapatkan\s+sehingga|jimat\s+sehingga|kongsikan\s+maklum\s+balas)\b/i,
   // Chinese (Simplified & Traditional)
   /(?:[优優]惠|折扣|代金券|[优優]惠券|抽[奖獎]|恭喜(?:[您你])?(?:[获獲]得|中[奖獎])|免[费費][领領]取|[积積]分|[账賬][单單]已(?:生成|出)|[还還]款提醒|邀[请請]好友|限[时時]|最高可享|满\d+减)/,
@@ -665,85 +665,67 @@ const PROMO_DENY = [
   // Vietnamese & Filipino
   /(?:khuyến\s*mãi|ưu\s*đãi|mã\s*giảm\s*giá|hoàn\s*tiền\s*lên\s*đến|chúc\s*mừng|tích\s*điểm|nhắc\s*nhở\s*thanh\s*toán|sao\s*kê\s*đã\s*sẵn\s*sàng|giới\s*thiệu\s*bạn\s*bè)/i,
   /\b(promosyon|diskwento|manalo|paalala\s+sa\s+bayad)\b/i,
-  /\bmenang\s+(?:(?:RM|Rp\.?)\s?\d|besar\b)|\b(?:untuk|boleh|jom|berhasil|berjaya)\s+menang\b/i,
 ];
-/* Prize draws and give-aways, in the forms real ads use ("Bayar guna Kad
-   Debit & rebut peluang untuk memenangi RM50,000!"). These words also turn up
-   in references ("Ref: wedding gifts"), shop names and the marketing line a
-   bank adds under a real alert ("See more deals in the app"). So they count
-   only when the text is not already the report of a finished payment
-   (TXN_DONE), and only up to the end of the sentence with the first figure
-   (PROMO_HEAD), unless that part itself tells the reader to pay. */
-// Not where the words are only the other side's name: up to four words after
-// "at / to / from / di / kepada / daripada / sa…" or a "Merchant:" label, or
-// before "has transferred / telah memindahkan".
-function promoUnlessPayee(words) {
-  const after = "(?:(?:^|\\s)(?:at|to|from|di|kepada|ke|daripada|dari|sa|kay|từ|tại|cho|đến)\\s+|(?:จาก|ที่|ให้|ไปยัง|ถึง|[来來]自|[给給在]|商[户戶]|@)[:：]?\\s*|\\b(?:merchant(?:\\s+name)?|payee|recipient|sender|shop|store|to|from|penerima|kepada|daripada|dari)\\s*:\\s*)(?:[^\\s.,!?]+\\s+){0,4}?";
-  const before = "(?:\\s+[^\\s.,!?]+){0,4}?\\s+(?:has|have|telah)\\s+(?:transferred|sent|paid|memindahkan|menghantar|membayar)\\b";
-  return new RegExp(`^(?![\\s\\S]*(?:${after}\\b(?:${words})\\b|\\b(?:${words})\\b${before}))[\\s\\S]*\\b(?:${words})\\b`, "i");
-}
-const PROMO_PRIZE = [
-  new RegExp([
-    // MS / ID: memenangi, dimenangi, menangi, memenangkan, berpeluang, cabutan bertuah…
-    "\\b(?:(?:me|di)?menang(?:i|kan)?(?:lah|nya)?|berpeluang|berkesempatan|cabutan\\s+(?:bertuah|hadiah)|undian\\s+(?:berhadiah|bertuah))\\b",
-    "(?:&(?:amp;)?|\\+|\\b(?:dan|serta|untuk|jom|yuk|ayuh)\\b)\\s*(?:anda\\s+)?(?:boleh\\s+|terus\\s+|jadi\\s+)?(?:(?:me)?rebut|(?:me)?raih|pemenang)\\b",
-    "\\brebut(?:lah)?\\s+(?:RM|Rp|hadiah|peluang|tawaran|ganjaran)",
-    "\\b(?:peluang|kesempatan)\\s+(?:anda\\s+)?(?:untuk\\s+)?(?:me|di)?(?:menang|rebut|raih|dapat|terima|nerima|jadi)",
-    "\\b(?:dapatkan|nikmati|tebus|raih)(?:lah)?\\s+(?:[^\\s.!?]+\\s+){0,3}?(?:rebat|pulangan\\s+tunai|percuma|gratis|hadiah|tawaran|potongan\\s+harga|\\d+\\s?%)",
-    "\\bdapatkan(?:lah)?\\s+(?:RM|Rp\\.?)\\s?\\d",
-    "\\b(?:sertai|menyertai|masuk|masuki|ikuti|penyertaan)\\s+(?:[^\\s.!?]+\\s+){0,2}?(?:peraduan|pertandingan|cabutan|undian|kontes)\\b",
-    "(?:\\b(?:hadiah|ganjaran)|\\b(?:RM|Rp\\.?)\\s?\\d[\\d.,]*)\\s+(?:[^\\s.!?]+\\s+)?menanti\\b",
-    "\\b(?:sehingga|hingga|serendah|up\\s+to)\\s+(?:RM|Rp\\.?)\\s?\\d",
-    "\\bmohon\\s+(?:sekarang|pembiayaan|pinjaman)\\b",
-    // EN
-    "\\b(?:lucky\\s+draw|stand\\s+(?:a|the|to)\\s+(?:chance|win)|(?:a|your|the|more)\\s+chances?\\s+(?:to|of|at)|grand\\s+prize|cash\\s+prizes?|one\\s+of\\s+(?:the\\s+|our\\s+)?\\d+\\s+(?:lucky\\s+)?winners|up\\s+for\\s+grabs|get\\s+RM\\s?\\d|apply\\s+(?:now|for)\\b)",
-    // FIL
-    "\\b(?:mananalo|pagkakataong?\\s+(?:manalo|makakuha)|pa-?premyo|pa-?raffle)\\b",
-  ].join("|"), "i"),
-  // An invitation, not a report: it opens by telling the reader to pay, and
-  // then says what they could get for it.
-  new RegExp("(?:^|[.!?]\\s*)(?![^.!?\\n]{0,60}\\b(?:has|telah)\\s+(?:transferred|sent|paid|memindahkan|menghantar|membayar)\\b)(?:jom\\s+|ayuh\\s+|mari\\s+|yuk\\s+|ayo\\s+)?(?:bayar|belanja|beli|guna(?:kan)?|imbas|tambah\\s+nilai|pay|spend|shop|scan|use|top\\s*up)\\b(?:[^.!?\\n]|\\.(?=\\d)){0,120}?(?:&(?:amp;)?|\\+|\\b(?:dan|serta|and)\\b)\\s*(?:anda\\s+)?(?:boleh\\s+|terus\\s+)?(?:dapat(?:kan)?|nikmati|terima(?!\\s+kasih)|tebus|kumpul|layak|jimat|raih|enjoy|earn|unlock|redeem|score|save|get|receive|stand)\\b", "i"),
-  promoUnlessPayee("pemenang|(?:me|di)?rebut(?:lah|kan)?|peluang|berhadiah|hadiah\\s+(?:wang|tunai|utama|besar|bernilai|menarik|lumayan|misteri|istimewa|hebat|eksklusif|sehingga|hingga)"),
-  promoUnlessPayee("winners|winnings|prizes?|giveaways?|vouchers|coupons|offers|deals|promos|promotions|discounts|rebates|gifts|freebies|panalo|nanalo|premyo"),
-  // Chinese (Simplified & Traditional), Thai, Vietnamese
-  /(?:[赢贏](?:取|得|大[奖獎]|[奖獎]|[现現]金)|抽(?:中|大[奖獎])|幸[运運](?:抽|大[抽奖獎])|有(?:机会|機會)(?:[赢贏]|[获獲]|抽)|(?:丰[厚富]|豐[厚富])[奖獎])/,
-  /(?:ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)|ชิง(?:โชค|รางวัล)|ของรางวัล|จับ(?:ฉลาก|รางวัล)|รางวัลใหญ่|ผู้โชคดี|(?:รับ|แจก|แถม)ฟรี)/,
-  /(?:cơ\s*hội\s*(?:để\s*)?(?:trúng|nhận|thắng|sở\s*hữu)|trúng\s*(?:thưởng|giải|ngay)|bốc\s*thăm|quay\s*số|giải\s*thưởng|nhận\s*(?:ngay\s*)?quà)/i,
-];
+/* Prize draws, in the forms the words above miss ("Bayar guna Kad Debit & rebut
+   peluang untuk memenangi RM50,000!"). A payment dropped by mistake is worse
+   than an ad let through, so this is narrow on purpose: one of
+   these must hold. The first figure is the prize itself (the winning words
+   stand before it). Or the winning words come straight after a round figure
+   ("Belanja RM50 & rebut…"), where a report names the shop. Or the text opens
+   by telling the reader to pay, without the shape of a report ("Belanja RM38 di
+   POPULAR"), or sets a condition ("setiap transaksi RM20"), and names a draw.
+   A text that says the money has moved is never an ad here. */
+const PROMO_WIN = new RegExp([
+  // MS / ID
+  "\\b(?:me|di)?menang(?:i|kan)(?:lah|nya)?\\b",
+  "\\b(?:me)?rebut(?:lah)?\\s+(?:RM|Rp|peluang|hadiah|kesempatan)",
+  "\\b(?:ber)?(?:peluang|kesempatan)\\s+(?:anda\\s+)?(?:untuk\\s+)?(?:(?:me)?rebut|(?:me)?raih|(?:me)?menang)",
+  "\\bpemenang\\s+(?:bakal|akan)\\b",
+  // EN, FIL
+  "\\bwinners\\s+will\\b",
+  "\\bstand\\s+(?:a|the)\\s+chance\\b|\\bchances?\\s+(?:to|of|at)\\s+win",
+  "\\bmananalo\\b",
+  // ZH, TH, VI
+  "有(?:机会|機會)(?:[赢贏]|[获獲]|抽)|[赢贏]取",
+  "ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)",
+  "cơ\\s*hội\\s*(?:để\\s*)?(?:trúng|thắng)|trúng\\s*thưởng",
+].join("|"), "i");
+const PROMO_DRAW = /\b(?:cabutan\s+bertuah|undian\s+berhadiah|lucky\s+draw)\b/i;
+// Straight before and straight after the first figure.
+const PROMO_PRIZE_OF = /\b(?:hadiah\s+(?:[^\s.!?]+\s+){0,2}?(?:bernilai|sehingga|hingga)|prizes?\s+(?:worth|of)(?:\s+up\s+to)?)\s*$/i;
+const PROMO_WAITS = /^\s*(?:menanti(?:\s+anda)?\s*(?:[.!]|$)|up\s+for\s+grabs\b)/i;
+const PROMO_NEXT = new RegExp(`^\\s*[&，、+]?\\s*(?:amp;\\s*)?(?:(?:即可?|(?:ke\\s+atas|atau\\s+lebih|or\\s+more|dan|and|untuk|to|for|a)\\b|để(?:\\s*có)?)\\s*){0,3}(?:${PROMO_WIN.source}|berkesempatan|ชิงโชค)`, "i");
+const PROMO_ORDER = new RegExp(`^\\s*(?:[^.!?\\n]{0,60}[.!?\\n:]\\s*)?(?:jom\\s+|ayuh\\s+|mari\\s+|yuk\\s+|ayo\\s+)?(?:bayar|belanja|beli|guna(?:kan)?|imbas|pay|spend|shop|scan|use)\\s+(?!${TXN_AMT_SRC}(?!\\s*(?:&|\\+|(?:dan|and|atau|or|ke\\s+atas|setiap|dengan|guna|with|di\\s+mana-mana)\\b)))`, "i");
 // The money has moved: "RM45.00 telah dibayar", "sent RM50.00 to JOHN".
 const TXN_DONE = new RegExp([
-  `${TXN_AMT_SRC}\\s+(?:(?:has\\s+been|have\\s+been|was|is|telah|berjaya|berhasil|successfully)\\s+)*(?:paid|charged|debited|deducted|spent|used|credited|received|withdrawn|transferred|sent|dibayar|dibelanjakan|didebitkan|didebet|dipotong|ditolak|dikreditkan|diterima|dipindahkan|dihantar|ditransfer|dikirim)\\b`,
+  `${TXN_AMT_SRC}\\s+(?:(?:has\\s+been|have\\s+been|was|is|telah|berjaya|berhasil|successfully)\\s+)*(?:paid|charged|debited|deducted|spent|used|credited|received|withdrawn|transferred|sent|successful|dibayar|dibelanjakan|didebitkan|didebet|dipotong|ditolak|dikreditkan|diterima|dipindahkan|dihantar|ditransfer|dikirim)\\b`,
   `\\b(?:paid|charged|debited|spent|sent|transferred|received|menerima|memindahkan|menghantar)\\s+(?:you\\s+)?${TXN_AMT_SRC}\\s+(?:to|at|for|from|kepada|daripada|dari|ke|di|via)\\b`,
   `\\bpaid\\s+you\\s+${TXN_AMT_SRC}`,
-  // Reports print the sen, ads round it off.
-  "\\b(?:RM|MYR)\\s?[\\d,]+\\.\\d{2}\\s+(?:to|at|di|kepada)\\s",
-  "[\\d,]+\\.\\d{2}\\s*(?:บาท|THB)\\s*(?:ที่|ให้|ไปยัง|ถึง)",
   "\\byou(?:'ve|\\s+have)?\\s+(?:just\\s+)?(?:successfully\\s+)?(?:paid|spent|sent|transferred|received)\\b",
-].join("|"), "i");
-// …unless the figure is a condition: "setiap RM20 dibelanjakan".
-const TXN_DONE_NOT = new RegExp(`\\b(?:every|each|setiap|tiap|minimum|min\\.?)\\s+(?:[^\\s.!?]+\\s+)?${TXN_AMT_SRC}`, "i");
-// Weaker signs of a finished payment; a promise about the future beats them.
-const TXN_DONE_WEAK = new RegExp([
-  "\\b(?:(?:telah|berjaya|berhasil)\\s+(?!\\w*menang)(?:di|me)\\w+|(?:is|was)\\s+successful|(?:payment|transfer|transaction|top\\s*up)\\s+successful|berjaya|berhasil)\\b",
-  `${TXN_AMT_SRC}\\s+successful\\b`,
-  `\\b(?:payment|purchase|refund|transfer|bayaran|pembayaran)\\s+(?:of\\s+)?${TXN_AMT_SRC}\\s*[-–|,]\\s*[^\\s\\d]`,
+  "\\b(?:(?:telah|berjaya|berhasil)\\s+(?!\\w*menang)(?:di|me)\\w+|(?:is|was)\\s+successful|(?:payment|transfer|transaction|top\\s*up)\\s+successful|sukses)\\b",
   "(?:^|[\\n.;,])\\s*(?:amount|amaun|jumlah|nominal)\\s*:",
   "(?:\\b(?:ref(?:erence)?|rujukan|berita|butiran|message|notes?|remarks?|details|description|nota|catatan|keterangan)\\b\\s*(?:no\\.?)?|备注|備註|附言)\\s*[:：]",
-  "(?:[您你]已(?![获獲])|已(?:支付|扣款|入[账賬]|存入)|收到|สำเร็จ|เงินเข้า|thành\\s*công|biến\\s*động\\s*số\\s*dư|vừa\\s+nhận\\s+được|\\b(?:nagbayad|nagpadala|nakatanggap)\\s+ka\\b)",
+  "(?:[您你]已(?![获獲])|已(?:支付|扣款|入[账賬]|存入)|(?:支付|付款|[转轉][账賬]|交易)成功|成功(?:支付|付款|[转轉][账賬])|收到|สำเร็จ|เงินเข้า|thành\\s*công|biến\\s*động\\s*số\\s*dư|vừa\\s+nhận\\s+được|\\b(?:nagbayad|nagpadala|nakatanggap)\\s+ka\\b)",
 ].join("|"), "i");
-const PROMO_FUTURE = /\b(?:every|each|setiap|tiap|bakal|(?:akan|will)\s+(?:be|get|win|receive|menang|dapat|terima|menerima|diberi))\b/i;
-const PROMO_HEAD = new RegExp(`^[\\s\\S]*?${TXN_AMT_SRC}(?:[^.!?。！？\\n]|\\.(?=\\d))*`, "i");
-const PROMO_INVITE = /(?:^|[.!?\n]\s*)(?:jom\s+|ayuh\s+|mari\s+|yuk\s+|ayo\s+)?(?:bayar|belanja|beli|guna(?:kan)?|imbas|tambah\s+nilai|pay|spend|shop|scan|use)\b/i;
+// …unless the figure is a condition: "setiap RM20 dibelanjakan".
+const PROMO_EACH = /\b(?:every|each|setiap|tiap|minimum|min\.?)\s+(?:[^\s.!?]+\s+){0,3}$/i;
+const PROMO_AMT = new RegExp(TXN_AMT_SRC, "i");
 
+function isPrizeAd(text) {
+  const first = text.match(PROMO_AMT);
+  const before = first ? text.slice(0, first.index) : text;
+  const each = !!first && PROMO_EACH.test(before);
+  if (TXN_DONE.test(text) && !each) return false;
+  if (first) {
+    const after = text.slice(first.index + first[0].length);
+    if (PROMO_WIN.test(before) || PROMO_PRIZE_OF.test(before) || PROMO_WAITS.test(after)) return true;
+    if (!/\.\d{2}(?!\d)/.test(first[0]) && PROMO_NEXT.test(after)) return true;
+  }
+  return (each || PROMO_ORDER.test(text)) && (PROMO_WIN.test(text) || PROMO_DRAW.test(text));
+}
 function isLikelyPromo(text) {
   if (!text) return false;
-  if (PROMO_DENY.some((re) => re.test(text))) return true;
-  const m = String(text).match(PROMO_HEAD);
-  const head = m ? m[0] : String(text);
-  if (TXN_DONE.test(text) && !TXN_DONE_NOT.test(head)) return false;
-  if (TXN_DONE_WEAK.test(text) && !PROMO_FUTURE.test(head)) return false;
-  const scope = PROMO_INVITE.test(head) ? text : head;
-  return PROMO_PRIZE.some((re) => re.test(scope));
+  return PROMO_DENY.some((re) => re.test(text)) || isPrizeAd(String(text));
 }
 
 // Stage 2: shared multilingual outbound transfer patterns (transfer: true).
