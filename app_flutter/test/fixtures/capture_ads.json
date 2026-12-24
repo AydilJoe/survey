@@ -220,6 +220,30 @@
   {
    "pkg": "com.maybank2u.life",
    "text": "Bayar guna Kad Debit Maybank di 7-Eleven rebut RM50,000"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Spend RM10 at 7-Eleven and get cashback of RM3"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Get RM5 cashback when you pay RM20 at Grab"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Dapatkan RM5 tunai bila bayar RM20 di KFC"
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "จ่าย 100 บาท ที่ 7-ELEVEN ลุ้นรับทองคำ"
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Thanh toán 50.000 VND tại CIRCLE K để trúng thưởng"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "付款 RM50 给 AEON 有机会赢取大奖"
   }
  ],
  "payments": [
@@ -965,6 +989,228 @@
    "pkg": "com.bca",
    "text": "Pembelian Rp 75.500 di TOKOPEDIA berhasil. Terima kasih.",
    "amount": 75500
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Purchase of RM45.00 at SHELL TAMAN TUN with card ending 4321. More vouchers in MAE.",
+   "amount": 45
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Transaction of RM45.00 at PETRONAS SETIAWANGSA on card ending 4321. Check MAE for more offers.",
+   "amount": 45
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Payment to WILLIAM GIFTS RM25.00 successful",
+   "amount": 25
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Payment of RM25.00 to WILL GIFTS ENTERPRISE is successful. Ref: 9911",
+   "amount": 25
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Transfer of RM300.00 to WILL TAN is successful. Reference: xmas gifts",
+   "amount": 300
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "DuitNow transfer RM300.00 to WILL TAN successful. Ref: gifts for kids",
+   "amount": 300
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "You've sent RM300.00 to WILL TAN. Ref: raffle prizes",
+   "amount": 300
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Fund transfer of RM80.00 to NUR AIN is successful. The recipient will be notified. Details: wedding gifts",
+   "amount": 80
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Your transfer of RM80.00 to NUR AIN will be credited instantly. Reference: door gifts",
+   "amount": 80
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "JomPAY RM89.00 to UNIFI successful. Every bill paid = 1 entry to our lucky draw!",
+   "amount": 89
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "You've paid RM7.50 to 99 SPEEDMART. Spend minimum RM20 to redeem vouchers.",
+   "amount": 7.5
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Refund RM59.90 from UNIQLO credited to card ending 4321. Offers may vary.",
+   "amount": 59.9,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Pemindahan RM100.00 kepada AKAN DATANG ENTERPRISE berjaya. Rujukan: hadiah wang",
+   "amount": 100
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Pindahan RM100.00 kepada SITI HAJAR berjaya. Penerima akan dimaklumkan. Rujukan: hadiah besar mak",
+   "amount": 100
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Pemindahan wang RM100.00 kepada SITI HAJAR berjaya. Duit akan masuk serta-merta. Rujukan: hadiah pemenang",
+   "amount": 100
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Anda telah membelanjakan RM67.80 di GIANT. Belanja lagi untuk peluang memenangi kereta!",
+   "amount": 67.8
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Belanja RM67.80 di GIANT menggunakan kad 4321. Berpeluang memenangi hadiah!",
+   "amount": 67.8
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM67.80 telah dicaj pada kad anda di GIANT. Setiap RM50 dibelanjakan layak menyertai cabutan bertuah",
+   "amount": 50
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "You have made a payment of RM55.00 to WATSONS. Check out our deals.",
+   "amount": 55
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "CIMB Alert: Transaction of RM55.00 at TOYS R US. Hadiah menanti!",
+   "amount": 55
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "Payment to POPULAR BOOKSTORE of RM55.00. More gifts in store.",
+   "amount": 55
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "Autodebit RM39.90 for NETFLIX. Offers end soon.",
+   "amount": 39.9
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "Subscription payment RM39.90 to SPOTIFY. Deals await.",
+   "amount": 39.9
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "您已收到来自 林美玲 的 RM88.00。备注：抽中奖金",
+   "amount": 88,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "您在 百盛 消费 RM88.00。有机会赢取大奖",
+   "amount": 88
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "付款成功 RM25.00 至 大家乐。有机会赢取iPhone",
+   "amount": 25
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "支付 RM12.00 给 幸运大排档",
+   "amount": 12
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "向 陈伟明 转账 RM88.00 成功。参与活动赢取现金",
+   "amount": 88
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Anda telah membayar Rp 25.000 ke TOKO HADIAH. Raih hadiah!",
+   "amount": 25000
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Pembayaran QRIS Rp 25.000 ke KOPI KENANGAN berhasil. Dapatkan cashback hingga Rp 10.000",
+   "amount": 10000,
+   "in": true
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Anda menerima transfer Rp 100.000 dari SITI. Menangkan undian berhadiah!",
+   "amount": 100000,
+   "in": true
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "คุณชำระเงิน 120.00 บาท ให้ ร้านของขวัญ สำเร็จ ลุ้นรับรางวัล",
+   "amount": 120
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "You have received PHP 500.00 from MARIA C. Message: panalo sa raffle",
+   "amount": 500,
+   "in": true
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Nakatanggap ka ng PHP 500.00 mula kay MARIA. Premyo sa pa-raffle",
+   "amount": 500,
+   "in": true
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Bạn vừa nhận được 500.000 VND từ NGUYEN VAN A. Nội dung: trúng thưởng",
+   "amount": 500000,
+   "in": true
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Bạn đã thanh toán 50.000 VND tại CIRCLE K. Cơ hội trúng thưởng",
+   "amount": 50000
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Bạn đã chuyển 500.000 VND đến TRAN B. Quay số trúng thưởng",
+   "amount": 500000
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Chuyển khoản thành công 500.000 VND đến TRAN B. Nội dung: giải thưởng",
+   "amount": 500000
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Giao dịch 50.000 VND tại CIRCLE K. Bốc thăm nhận quà",
+   "amount": 50000
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar RM10.00 kepada KEDAI SERBANEKA & dapat resit",
+   "amount": 10
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar RM12.00 kepada KEDAI MURAH DAN JIMAT",
+   "amount": 12
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "ใช้จ่าย 350.00 บาท ที่ ร้านของรางวัลโชคดี",
+   "amount": 350
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "โอนเงิน 120.00 บาท ให้ สมชาย ชิงรางวัล",
+   "amount": 120
   }
  ]
 }
