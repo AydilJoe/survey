@@ -5,4 +5,4 @@ Duitful 2.1: Kira comes to life.
 • Kira's boat: a new home screen widget.
 • "I lent": track money friends owe you, and add a debt in two taps.
 • Reminders that follow what you've paid, and a shorter setup.
-• Fixed: a bank's lucky draw ad is no longer taken for a payment.
+• Fixed: far fewer bank ads are taken for payments.

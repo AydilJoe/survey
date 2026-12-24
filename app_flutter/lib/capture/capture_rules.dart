@@ -194,10 +194,17 @@ TxnProvider? providerById(String id) {
   return null;
 }
 
-bool isLikelyPromo(String? text) =>
-    text != null &&
-    text.isNotEmpty &&
-    kPromoDeny.any((re) => re.hasMatch(text));
+/// An ad, not a payment. Prize-draw words count only when the text is not
+/// already the report of a finished payment.
+bool isLikelyPromo(String? text) {
+  if (text == null || text.isEmpty) return false;
+  if (kPromoDeny.any((re) => re.hasMatch(text))) return true;
+  if (kTxnDone.hasMatch(text) && !kTxnDoneNot.hasMatch(text)) return false;
+  if (kTxnDoneWeak.hasMatch(text) && !kPromoFuture.hasMatch(text)) {
+    return false;
+  }
+  return kPromoPrize.any((re) => re.hasMatch(text));
+}
 
 /// Money leaving the account, or null (parseBankText).
 TxnSpend? parseBankText(String text, String pkg) {
