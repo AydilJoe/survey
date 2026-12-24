@@ -1,0 +1,267 @@
+{
+ "about": "Made-up alerts, plus the wording of one ad a user reported. ads: never read as money. payments: always read, with the amount.",
+ "ads": [
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar guna Kad Debit Maybank & rebut peluang untuk memenangi RM50,000!"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar guna Kad Debit Maybank &amp; rebut peluang untuk memenangi RM50,000!"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Jom bayar dengan MAE dan menangi hadiah bernilai RM10,000."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Belanja RM30 dengan kad anda untuk peluang dimenangi: RM5,000 setiap minggu"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar bil dengan MAE. 100 pemenang bakal menerima RM500 setiap seorang!"
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Cabutan bertuah! Setiap transaksi RM20 layak untuk satu penyertaan."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Sertai peraduan kami: belanja RM50 dengan kad kredit."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Rebutlah peluang ini! Bayar RM1 untuk kopi pertama anda."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayar guna DuitNow QR dan nikmati rebat RM5."
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Belanja RM100 & dapatkan RM10 semula."
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Belanja RM30, menang RM3,000!"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Tambah nilai RM50 dan dapat hadiah misteri"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Pemenang minggu ini: RM8,888. Bayar dengan TNG hari ini"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Pay with TNG eWallet & stand a chance at RM88,888 cash prizes"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Spend RM50 and be one of 100 winners of RM500"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Spend RM30 and enjoy RM5 back on your next payment."
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Lucky draw is on: every payment of RM10 is one entry"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "RM10 vouchers are here. Pay any bill of RM50 today"
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Prizes worth RM100,000 when you make a payment"
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "付款满RM30，赢取RM5,000现金"
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "使用信用卡消费RM50，有机会赢得iPhone"
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "刷卡消費RM100即可參加幸運大抽獎"
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Bayar pakai QRIS dan menangkan Rp 50.000.000!"
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Transaksi Rp 100.000 berkesempatan ikut undian berhadiah"
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Belanja Rp 50.000 & raih hadiah utama mobil"
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "จ่ายเงิน 100 บาท ลุ้นรับรางวัลใหญ่"
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "ใช้จ่าย 500 บาท ชิงโชคทองคำ"
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Thanh toán 50.000đ để có cơ hội trúng thưởng iPhone"
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Chi tiêu 200.000đ, quay số nhận quà"
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Magbayad ng PHP 100 at mananalo ka ng PHP 50,000!"
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Bayad PHP 200 gamit ang GCash, may pa-premyo na PHP 10,000"
+  }
+ ],
+ "payments": [
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM12.00 telah dibayar kepada KEDAI HADIAH PEMENANG",
+   "amount": 12
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayaran RM25.50 di RESTORAN MENANG JAYA berjaya.",
+   "amount": 25.5
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Pembayaran RM8.00 kepada PELUANG ENTERPRISE",
+   "amount": 8
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM40.00 dibelanjakan di KEDAI BUKU REBUT",
+   "amount": 40
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Anda telah berjaya memindahkan RM100.00 kepada SITI PEMENANG BINTI ALI",
+   "amount": 100
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Pindahan DuitNow RM30.00 kepada SITI berjaya. Rujukan: hadiah hari jadi",
+   "amount": 30
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Bayaran RM60.00 kepada KEDAI BUNGA untuk hadiah",
+   "amount": 60
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM9.90 charged to card ending 1234 at WINNERS GYM on 20-Dec-26",
+   "amount": 9.9
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM55.00 paid to PRIZES R US",
+   "amount": 55
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM18.00 charged to card ending 1234 at THE HOUSE OF GIFTS",
+   "amount": 18
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Payment of RM22.00 to GREAT DEALS MART was successful.",
+   "amount": 22
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Payment successful\nMerchant: KEDAI MENANG\nAmount: RM 7.50",
+   "amount": 7.5
+  },
+  {
+   "pkg": "my.com.tngdigital.ewallet",
+   "text": "Bayar RM12.00 kepada KEDAI RUNCIT & SAYUR",
+   "amount": 12
+  },
+  {
+   "pkg": "com.cimb.cimbocto",
+   "text": "您已在幸运超市支付RM23.50",
+   "amount": 23.5
+  },
+  {
+   "pkg": "com.bca",
+   "text": "Pembayaran QRIS Rp 25.000 ke WARUNG MENANG berhasil",
+   "amount": 25000
+  },
+  {
+   "pkg": "com.kasikorn.retail.mbanking.wap",
+   "text": "ชำระเงิน 120.00 บาท ที่ ร้านโชคดี",
+   "amount": 120
+  },
+  {
+   "pkg": "com.VCB",
+   "text": "Thanh toán 50.000đ tại CỬA HÀNG QUÀ TẶNG ABC",
+   "amount": 50000
+  },
+  {
+   "pkg": "com.globe.gcash.android",
+   "text": "Nagbayad ka ng PHP 249.50 sa PANALO STORE",
+   "amount": 249.5
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Anda telah menerima pulangan tunai RM5.00",
+   "amount": 5,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "Anda telah menerima RM50.00 daripada PEMENANG BIN ALI",
+   "amount": 50,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "PELUANG ENTERPRISE has transferred RM 1.00 to you.",
+   "amount": 1,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "KEDAI PEMENANG SDN BHD telah memindahkan RM 15.00 kepada anda",
+   "amount": 15,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "You have received RM80.00 from GREAT DEALS SDN BHD",
+   "amount": 80,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "PAY & SAVE MART has transferred RM 1.00 to you.",
+   "amount": 1,
+   "in": true
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM31.20 telah dibayar kepada PAY & SAVE MART",
+   "amount": 31.2
+  },
+  {
+   "pkg": "com.maybank2u.life",
+   "text": "RM15.00 dibayar kepada KEDAI HADIAH MISTERI",
+   "amount": 15
+  }
+ ]
+}

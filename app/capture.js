@@ -645,6 +645,15 @@ function providerForPackage(pkg) {
   return TXN_PROVIDERS.find((p) => p.packages.some((q) => pkg === q || pkg.startsWith(q))) || null;
 }
 
+// Matches any of the words as an ad, but not inside the other side's name:
+// up to four words after "at / to / from / di / kepada / daripada / sa…" or a
+// "Merchant:" label, or before "has transferred / telah memindahkan".
+function promoUnlessPayee(words) {
+  const after = "(?:(?:^|\\s)(?:at|to|from|di|kepada|ke|daripada|dari|sa|kay|từ|tại|cho|đến)\\s+|(?:จาก|ที่|ให้|ไปยัง|ถึง|[来來]自|商[户戶]|@)[:：]?\\s*|\\b(?:merchant|payee|recipient|penerima|kepada)\\s*:\\s*)(?:[^\\s.,!?]+\\s+){0,4}?";
+  const before = "(?:\\s+[^\\s.,!?]+){0,4}?\\s+(?:has|have|telah)\\s+(?:transferred|sent|paid|memindahkan|menghantar|membayar)\\b";
+  return new RegExp(`^(?![\\s\\S]*(?:${after}\\b(?:${words})\\b|\\b(?:${words})\\b${before}))[\\s\\S]*\\b(?:${words})\\b`, "i");
+}
+
 /* Deny-list of promotional / non-transactional phrases across EN, MS, ID, ZH,
    TH, FIL, VI. If any show up in the text, skip parsing — not a transaction. */
 const PROMO_DENY = [
@@ -656,7 +665,7 @@ const PROMO_DENY = [
   /\b(referral|invite|limited\s+time|exclusive|new\s+feature|app\s+update)\b/i,
   /\b(earn\s+\d|get\s+\d+%|\d+%\s+off|save\s+up\s+to)\b/i,
   // Bahasa Melayu & Bahasa Indonesia
-  /\b(promosi|baucar|kupon|diskaun|diskon|ganjaran|mata\s+ganjaran|tahniah|menang|hadiah\s+percuma|jemput\s+rakan|undang\s+teman)\b/i,
+  /\b(promosi|baucar|kupon|diskaun|diskon|ganjaran|mata\s+ganjaran|tahniah|hadiah\s+percuma|jemput\s+rakan|undang\s+teman)\b/i,
   /\b(penyata\s+(?:anda|bulanan)\s+(?:kini\s+)?sedia|bil\s+(?:anda\s+)?(?:akan\s+)?tamat|peringatan\s+bayaran|pulangan\s+tunai\s+(?:sehingga|hingga)|dapatkan\s+sehingga|jimat\s+sehingga|kongsikan\s+maklum\s+balas)\b/i,
   // Chinese (Simplified & Traditional)
   /(?:[优優]惠|折扣|代金券|[优優]惠券|抽[奖獎]|恭喜(?:[您你])?(?:[获獲]得|中[奖獎])|免[费費][领領]取|[积積]分|[账賬][单單]已(?:生成|出)|[还還]款提醒|邀[请請]好友|限[时時]|最高可享|满\d+减)/,
@@ -665,6 +674,31 @@ const PROMO_DENY = [
   // Vietnamese & Filipino
   /(?:khuyến\s*mãi|ưu\s*đãi|mã\s*giảm\s*giá|hoàn\s*tiền\s*lên\s*đến|chúc\s*mừng|tích\s*điểm|nhắc\s*nhở\s*thanh\s*toán|sao\s*kê\s*đã\s*sẵn\s*sàng|giới\s*thiệu\s*bạn\s*bè)/i,
   /\b(promosyon|diskwento|manalo|paalala\s+sa\s+bayad)\b/i,
+  // Prize draws and give-aways, in the forms real ads use ("rebut peluang
+  // untuk memenangi RM50,000!"). First the wording that is never a payee.
+  new RegExp([
+    // MS / ID: memenangi, dimenangi, menangi, memenangkan, berpeluang, cabutan bertuah…
+    "\\b(?:(?:me|di)?menang(?:i|kan)(?:lah|nya)?|berpeluang|berkesempatan|berhadiah|cabutan\\s+(?:bertuah|hadiah)|undian\\s+(?:berhadiah|bertuah))\\b",
+    "(?:&(?:amp;)?|\\+|\\b(?:dan|serta|untuk|jom|yuk|ayuh)\\b)\\s*(?:anda\\s+)?(?:boleh\\s+|terus\\s+|jadi\\s+)?(?:(?:me)?rebut|menang|(?:me)?raih|pemenang)\\b",
+    "\\b(?:peluang|kesempatan)\\s+(?:anda\\s+)?(?:untuk\\s+)?(?:me|di)?(?:menang|rebut|raih|dapat|terima|nerima|jadi)",
+    "\\b(?:dapatkan|nikmati|tebus|raih)(?:lah)?\\s+(?:(?!(?:has|telah)\\b)[^\\s.!?]+\\s+){0,3}?(?:rebat|pulangan\\s+tunai|percuma|gratis|hadiah|tawaran|potongan\\s+harga|RM\\s?\\d|Rp\\.?\\s?\\d|\\d+\\s?%)",
+    "\\b(?:sertai|menyertai|masuki|ikuti|penyertaan)\\s+(?:[^\\s.!?]+\\s+){0,2}?(?:peraduan|pertandingan|cabutan|undian|kontes)\\b",
+    // EN
+    "\\b(?:lucky\\s+draw|stand\\s+(?:a|the|to)\\s+(?:chance|win)|(?:a|your|the|more)\\s+chances?\\s+(?:to|of|at)|grand\\s+prize|cash\\s+prizes?|one\\s+of\\s+(?:the\\s+|our\\s+)?\\d+\\s+(?:lucky\\s+)?winners)\\b",
+    // FIL
+    "\\b(?:mananalo|pagkakataong?\\s+(?:manalo|makakuha)|pa-?premyo|pa-?raffle)\\b",
+  ].join("|"), "i"),
+  // An invitation, not a report: it opens by telling the reader to pay, and
+  // then says what they could get for it.
+  new RegExp("(?:^|[.!?\\n]\\s*)(?![^.!?\\n]{0,60}\\b(?:has|telah)\\s+(?:transferred|sent|paid|memindahkan|menghantar|membayar)\\b)(?:jom\\s+|ayuh\\s+|mari\\s+|yuk\\s+|ayo\\s+)?(?:bayar|belanja|beli|guna(?:kan)?|imbas|tambah\\s+nilai|pay|spend|shop|scan|use|top\\s*up)\\b(?:[^.!?\\n]|\\.(?=\\d)){0,120}?(?:&(?:amp;)?|\\+|\\b(?:dan|serta|and)\\b)\\s*(?:anda\\s+)?(?:boleh\\s+|terus\\s+)?(?:dapat(?:kan)?|nikmati|terima|tebus|kumpul|layak|jimat|raih|enjoy|earn|unlock|redeem|score|save|get|receive|stand)\\b", "i"),
+  // Words that can also be part of a shop's name: an ad unless they sit in
+  // the payee ("RM12.00 kepada KEDAI HADIAH PEMENANG" is a payment).
+  promoUnlessPayee("menang|pemenang|(?:me|di)?rebut(?:lah|kan)?|peluang|hadiah\\s+(?:wang|tunai|utama|besar|bernilai|menarik|lumayan|misteri|istimewa|hebat|eksklusif|sehingga|hingga|menanti)"),
+  promoUnlessPayee("winners|winnings|prizes?|giveaways?|vouchers|coupons|offers|deals|promos|promotions|discounts|rebates|gifts|freebies|panalo|nanalo|premyo"),
+  // Chinese (Simplified & Traditional), Thai, Vietnamese
+  /(?:[赢贏](?:取|得|大[奖獎]|[奖獎]|[现現]金)|抽(?:中|大[奖獎])|幸[运運](?:抽|大[抽奖獎]|[用得])|有(?:机会|機會)(?:[赢贏]|[获獲]得|抽|[获獲])|(?:丰[厚富]|豐[厚富])[奖獎])/,
+  /(?:ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)|ชิง(?:โชค|รางวัล)|ของรางวัล|จับ(?:ฉลาก|รางวัล)|รางวัลใหญ่|ผู้โชคดี|(?:รับ|แจก|แถม)ฟรี)/,
+  /(?:cơ\s*hội\s*(?:để\s*)?(?:trúng|nhận|thắng|sở\s*hữu)|trúng\s*(?:thưởng|giải|ngay)|bốc\s*thăm|quay\s*số|giải\s*thưởng|nhận\s*(?:ngay\s*)?quà)/i,
 ];
 function isLikelyPromo(text) {
   if (!text) return false;
