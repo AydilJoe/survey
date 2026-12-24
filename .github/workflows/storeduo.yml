@@ -24,6 +24,19 @@ on:
         type: choice
         default: testflight
         options: [build-only, signed-ipa, testflight]
+      promote_version_code:
+        description: "Promote this already-uploaded Android versionCode from internal to production instead of building (leave Android and iOS unticked)"
+        type: string
+        default: ""
+      rollout:
+        description: "Share of production users for that promotion, 0.01 to 1 (1 = everyone)"
+        type: string
+        default: "0.1"
+      promote_from:
+        description: "internal = promote from the internal track; production = change the share of a rollout already on production"
+        type: choice
+        default: internal
+        options: [internal, production]
 
 concurrency:
   group: storeduo-${{ github.ref }}
@@ -357,3 +370,119 @@ jobs:
           path: |
             ~/Library/Logs/gym
             ~/Library/Logs/fastlane
+
+  # Promote a build that is already on the internal track to production as a
+  # staged rollout. Builds nothing, touches no other track and never iOS.
+  promote:
+    if: github.event_name == 'workflow_dispatch' && inputs.promote_version_code != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the inputs
+        env:
+          CODE: ${{ inputs.promote_version_code }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          [[ "$CODE" =~ ^[0-9]+$ ]] || { echo "::error::promote_version_code must be a number"; exit 1; }
+          python3 -c "import sys; r=float(sys.argv[1]); sys.exit(0 if 0 < r <= 1 else 1)" "$ROLLOUT" \
+            || { echo "::error::rollout must be above 0 and at most 1"; exit 1; }
+
+      - name: Read the app ID
+        run: |
+          gradle=""
+          [ -f android/app/build.gradle.kts ] && gradle="android/app/build.gradle.kts"
+          [ -z "$gradle" ] && [ -f android/app/build.gradle ] && gradle="android/app/build.gradle"
+          test -n "$gradle" || { echo "::error::Missing android/app/build.gradle(.kts)"; exit 1; }
+          ID=$(sed -nE 's/.*applicationId[[:space:]]*=?[[:space:]]*([^[:space:]]+).*/\1/p' "$gradle" | tr -d '"' | tr -d "'" | head -1)
+          test -n "$ID" || { echo "::error::No applicationId found in $gradle"; exit 1; }
+          echo "APP_ID=$ID" >> "$GITHUB_ENV"
+
+      - name: Write the Play key
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          test -n "$PLAY_JSON" || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }
+          umask 077
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Promote internal to production
+        if: inputs.promote_from != 'production'
+        env:
+          CODE: ${{ inputs.promote_version_code }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          gem install fastlane -v 2.242.0 --no-document
+          status=inProgress
+          if [ "$ROLLOUT" = "1" ] || [ "$ROLLOUT" = "1.0" ]; then status=completed; fi
+          fastlane run upload_to_play_store \
+            package_name:"$APP_ID" \
+            json_key:"$RUNNER_TEMP/play.json" \
+            track:internal \
+            track_promote_to:production \
+            version_code:"$CODE" \
+            rollout:"$ROLLOUT" \
+            release_status:"$status" \
+            track_promote_release_status:"$status" \
+            skip_upload_apk:true \
+            skip_upload_aab:true \
+            skip_upload_metadata:true \
+            skip_upload_changelogs:true \
+            skip_upload_images:true \
+            skip_upload_screenshots:true
+          echo "Promoted Android versionCode $CODE from internal to production at $ROLLOUT." >> "$GITHUB_STEP_SUMMARY"
+
+      # Raise (or lower) the share of a staged rollout that is already on
+      # production. A share of 1 completes it, so everyone gets the build.
+      - name: Change the production rollout share
+        if: inputs.promote_from == 'production'
+        env:
+          CODE: ${{ inputs.promote_version_code }}
+          ROLLOUT: ${{ inputs.rollout }}
+        run: |
+          gem install fastlane -v 2.242.0 --no-document
+          fastlane run upload_to_play_store \
+            package_name:"$APP_ID" \
+            json_key:"$RUNNER_TEMP/play.json" \
+            track:production \
+            version_code:"$CODE" \
+            rollout:"$ROLLOUT" \
+            skip_upload_apk:true \
+            skip_upload_aab:true \
+            skip_upload_metadata:true \
+            skip_upload_changelogs:true \
+            skip_upload_images:true \
+            skip_upload_screenshots:true
+          echo "Production rollout of Android versionCode $CODE set to $ROLLOUT." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show the production track
+        run: |
+          cat > "$RUNNER_TEMP/track.rb" <<'RUBY'
+          require "googleauth"
+          require "google/apis/androidpublisher_v3"
+          svc = Google::Apis::AndroidpublisherV3::AndroidPublisherService.new
+          svc.authorization = Google::Auth::ServiceAccountCredentials.make_creds(
+            json_key_io: File.open(ARGV[1]),
+            scope: "https://www.googleapis.com/auth/androidpublisher")
+          edit = svc.insert_edit(ARGV[0])
+          track = svc.get_edit_track(ARGV[0], edit.id, "production")
+          track.releases.each do |r|
+            line = "production: status=#{r.status} versionCodes=#{(r.version_codes || []).join(",")} userFraction=#{r.user_fraction.inspect}"
+            puts line
+            File.open(ENV["GITHUB_STEP_SUMMARY"], "a") { |f| f.puts(line) }
+          end
+          svc.delete_edit(ARGV[0], edit.id)
+          RUBY
+          ruby "$RUNNER_TEMP/track.rb" "$APP_ID" "$RUNNER_TEMP/play.json"
+
+      - name: Delete the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.json"
