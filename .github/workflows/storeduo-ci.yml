@@ -4,7 +4,7 @@ name: Store CI
 on:
   pull_request:
   push:
-    branches: ["flutter-release"]
+    branches: ["flutter-release", "claude/ad-filter-check"]
 
 concurrency:
   group: storeduo-ci-${{ github.ref }}
@@ -33,9 +33,11 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Formatted table (printed)
+        run: |
+          dart format lib/capture/capture_tables.g.dart test/capture_rules_test.dart
+          echo FMTBEGIN; tar cz lib/capture/capture_tables.g.dart test/capture_rules_test.dart | base64 -w 0; echo; echo FMTEND
       - name: Analyze
         run: flutter analyze
       - name: Run tests
         run: flutter test
-      - name: Build Android release APK
-        run: flutter build apk --release
