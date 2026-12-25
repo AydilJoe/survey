@@ -1,0 +1,71 @@
+# Temporary: an update from the live build to this one, on Android test
+# phones. On this throwaway branch only; never merge.
+name: Template check
+on:
+  push:
+    branches: ["claude/template-check"]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: {fail-fast: false, matrix: {api: [26, 34]}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with: {ref: 3b27595d60226ab7536c96281b19555022b4a1c9, path: old}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - name: One made-up signing key for both builds (as one Play key signs both)
+        run: |
+          ks="$RUNNER_TEMP/check.keystore"
+          keytool -genkeypair -keystore "$ks" -storepass checkcheck -keypass checkcheck -alias check -keyalg RSA -keysize 2048 -validity 30 -dname "CN=check" -storetype PKCS12
+          for d in app_flutter old/app_flutter; do
+            printf 'storePassword=checkcheck\nkeyPassword=checkcheck\nkeyAlias=check\nstoreFile=%s\n' "$ks" > $d/android/key.properties
+          done
+      - name: The live build's code, with a start that makes a vault
+        run: |
+          python3 check/make_seed.py old/app_flutter/test/golden/csv/rich.csv > old/app_flutter/lib/main_seed.dart
+          cd old/app_flutter && flutter pub get
+          flutter build apk --release --target-platform android-x64 --build-number 1 -t lib/main_seed.dart
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/old.apk"
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/old.apk" | grep -E "Owner|SHA256" | head -2
+      - name: This build, as it is released
+        run: |
+          cd app_flutter && flutter pub get
+          flutter build apk --release --target-platform android-x64 --build-number 2
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/new.apk"
+          keytool -printcert -jarfile "$GITHUB_WORKSPACE/new.apk" | grep -E "Owner|SHA256" | head -2
+      - run: pip install pillow
+      - run: bash check/stub/build.sh
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          ram-size: 4096M
+          cores: 3
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash check/upgrade.sh
+      - if: always()
+        run: python3 check/say.py uout
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: {fail-fast: false, matrix: {shard: [0, 1, 2]}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, cache: true}
+      - run: cd app_flutter && flutter pub get && flutter test --total-shards 3 --shard-index ${{ matrix.shard }}
