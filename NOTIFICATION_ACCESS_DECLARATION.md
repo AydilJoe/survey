@@ -171,6 +171,10 @@ list is hard-coded in the app source):
 - E-wallets and BNPL: TNG, Boost, BigPay, Setel, GrabPay, ShopeePay,
   Atome, MAE, GoPay, OVO, DANA, TrueMoney, Rabbit LINE Pay, GCash,
   Maya, MoMo, ZaloPay, and regional ShopeePay variants.
+- Phone wallets and money apps used in several countries: Google Wallet,
+  Samsung Wallet, Wise, Revolut, PayPal, YouTrip.
+- Further banks and wallets in the same region (the full list is in the
+  app source and in `alert-templates/`).
 
 Notifications from any package outside this whitelist are dropped at
 the listener boundary. No text is read, parsed, or stored.
