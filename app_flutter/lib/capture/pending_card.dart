@@ -32,6 +32,10 @@ import 'capture_queue.dart';
 import 'capture_rules.dart';
 import 'capture_sheets.dart';
 
+extension on String {
+  String? get ifNotEmpty => isEmpty ? null : this;
+}
+
 /// "Wrong?" and sharing the wording: Android only (captureShareAllowed).
 bool captureShareAllowed() => Platform.isAndroid;
 
@@ -249,7 +253,8 @@ class _PendingCardState extends State<PendingCard> {
     final b = _book;
     final i = b.pending.indexWhere((x) => x['id'] == p['id']);
     if (i < 0) return;
-    final kept = b.pending.removeAt(i);
+    final kept = b.pending[i];
+    b.dismiss(jsString(kept['id']));
     widget.onChanged();
     widget.say(
       tr('Dismissed'),
@@ -571,6 +576,10 @@ class _PendingCardState extends State<PendingCard> {
       amount: _figure(p),
       amountColor: c.ink2,
       source: '$from → $to',
+      sub: _firstText([
+        if (p['from'] is Map) (p['from'] as Map)['merchant'],
+        if (p['to'] is Map) (p['to'] as Map)['sender'],
+      ]).ifNotEmpty,
       actions: [
         DuitfulButton(
           key: Key('pending-move-split-${p['id']}'),

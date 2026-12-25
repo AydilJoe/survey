@@ -16,7 +16,7 @@
       "text": "Bạn đã thực hiện thanh toán thành công cho {party} với số tiền {amount}.[[ Nhấn để kiểm tra giao dịch {words}]]",
       "source": {
         "where": "The app's push notification: a real alert added to the tests of a public project after its shop name was missed (values changed)",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -41,7 +41,7 @@
       "text": "Bạn đã thanh toán thành công {amount} cho hóa đơn của dịch vụ {party}.",
       "source": {
         "where": "The app's push notification: a real alert added to the tests of a public project after a bill payment was caught (values changed)",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

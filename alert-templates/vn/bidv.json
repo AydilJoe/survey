@@ -16,7 +16,7 @@
       "text": "Thẻ {ref}, số tiền {amount}; {party}[[ ]];[[ ]]{ref} {time}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -44,7 +44,7 @@
       "text": "Your card {ref} has been charged {amount}; {party}[[ ]];[[ ]]{ref} {time}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -72,7 +72,7 @@
       "text": "Quý khách đã thanh toán thành công số tiền {amount} cho {party}, số hóa đơn {ref}[[ Số điện thoại hỗ trợ: {ref}]][[.]]",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -94,7 +94,7 @@
       "text": "Transaction time: {time} {ref} Accounts: {ref} Transaction amount: -{amount} Ending balance: {money} Transaction note:{note}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -115,7 +115,7 @@
       "text": "Transaction time: {time} {ref} Accounts: {ref} Transaction amount: +{amount} Ending balance: {money} Transaction note:{note}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -135,7 +135,7 @@
       "text": "TK {ref} tai BIDV -{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: Retail-{words} {time}-{party}",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -156,7 +156,7 @@
       "text": "TK {ref} tai BIDV -{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: {note}",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -176,7 +176,7 @@
       "text": "TK {ref} tai BIDV +{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: TKThe :{ref}, tai {words}. {party} chuyen tien[[ {note}]]",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -196,7 +196,7 @@
       "text": "TK {ref} tai BIDV +{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: {note}",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

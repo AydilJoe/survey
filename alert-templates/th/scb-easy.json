@@ -16,7 +16,7 @@
       "text": "รายการเงินเข้า {amount} เข้าบัญชี {ref} วันที่ {ref} @{time}[[ ยอดเงินที่ใช้ได้ {money}]]",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2025
+        "seen": "2025"
       },
       "examples": [
         {
@@ -37,7 +37,7 @@
       "text": "รายการเงินเข้า: ดอกเบี้ยเงินฝาก {amount} เข้าบัญชี {ref} วันที่ {ref}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2025
+        "seen": "2025"
       },
       "examples": [
         {
@@ -58,7 +58,7 @@
       "text": "เงินโอน/เงินเดือน {number}บ เข้าบ/ช{ref} {ref}@{time}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -79,7 +79,7 @@
       "text": "รายการเงินออก {amount} จากบัญชี {ref} วันที่ {ref} @{time}[[ ยอดเงินที่ใช้ได้ {money}]]",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2025
+        "seen": "2025"
       },
       "examples": [
         {
@@ -100,7 +100,7 @@
       "text": "ชำระเงิน {amount} ด้วยบัตรเดบิต {ref} จากบัญชี {ref} @{party} ค่าธรรมเนียม {money} วันที่ {ref} @{time}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2025
+        "seen": "2025"
       },
       "examples": [
         {
@@ -121,7 +121,7 @@
       "text": "รายการเงินออก {amount} ด้วยบัตรเดบิต {ref} จากบัญชี {ref} ผ่านตู้ {words} ค่าธรรมเนียม {money} วันที่ {ref} @{time}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2025
+        "seen": "2025"
       },
       "examples": [
         {
@@ -142,7 +142,7 @@
       "text": "หักภาษีเงินได้ สำหรับดอกเบี้ยเงินฝาก {amount} จากบัญชี {ref} วันที่ {ref}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2025
+        "seen": "2025"
       },
       "examples": [
         {
@@ -163,7 +163,7 @@
       "text": "หักค่าธรรมเนียมอัตโนมัติ {amount} จาก บ/ช {ref} วันที่ {ref} เวลา {time}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -184,7 +184,7 @@
       "text": "หักเงินอัตโนมัติ {amount} บ/ช {ref} วันที่ {ref} เวลา {time}",
       "source": {
         "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

@@ -15,7 +15,7 @@
       "lang": "en",
       "text": "Your txn of {money} using [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card at {words} has been declined on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: quoted in public code from the maker's own declined payment",
+        "where": "Trust Bank alert e-mail, not its push: quoted in public code from the project author's own declined payment. Card names seen: Trust, Trust Link, Freedom credit; the bank's other cards stand in the same place",
         "seen": "2026-08-24"
       },
       "examples": [
@@ -33,7 +33,7 @@
       "lang": "en",
       "text": "Your Own Account Transfer of {money} from {words} to {words} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. Between the account and a savings pot. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. Between the account and a savings pot. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -54,7 +54,7 @@
       "lang": "en",
       "text": "[[0% FX fees! ]]You've spent {amount} at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} with [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card.[[ You'll receive estimated{any}]][[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity. Card names seen: Trust, Trust Link, Freedom credit; the bank's other cards stand in the same place",
         "seen": "2026-12"
       },
       "examples": [
@@ -81,7 +81,7 @@
       "lang": "en",
       "text": "[[0% FX fees! ]]You've spent {amount} at {party} with [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ You'll receive estimated{any}]][[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity. Card names seen: Trust, Trust Link, Freedom credit; the bank's other cards stand in the same place",
         "seen": "2026-12"
       },
       "examples": [
@@ -102,7 +102,7 @@
       "lang": "en",
       "text": "[[0% FX fees! ]]You've spent {amount} using [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ You'll receive estimated{any}]][[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. Prints the foreign amount only. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. Prints the foreign amount only. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -129,7 +129,7 @@
       "lang": "en",
       "text": "Your transaction of {amount} from A/C ending {ref} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -150,7 +150,7 @@
       "lang": "en",
       "text": "Your PayNow transfer of {amount} from A/C ending {ref} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -171,7 +171,7 @@
       "lang": "en",
       "text": "[[💸 ]]A local transfer of {amount} from A/C ending {ref} to {party}[[ A/C ending {ref}]] on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. It names the bank paid. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. It names the bank paid. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -192,7 +192,7 @@
       "lang": "en",
       "text": "[[🎉 ]]You've received a {PayNow|local} transfer of {amount} from {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -219,7 +219,7 @@
       "lang": "en",
       "text": "[[💰❤️🎉 ]][[Sweet! ]]You have received {amount} from {party}[[ A/C ending {ref}]] on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. It names the sending bank. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. It names the sending bank. The bank says it also pushes every account activity",
         "seen": "2026-12"
       },
       "examples": [
@@ -261,7 +261,7 @@
       "lang": "en",
       "text": "We've refunded {amount} from {party} to your [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity. Card names seen: Trust, Trust Link, Freedom credit; the bank's other cards stand in the same place",
         "seen": "2026-12"
       },
       "examples": [
@@ -288,7 +288,7 @@
       "lang": "en",
       "text": "We've cancelled your purchase of {amount} at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} with [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity. Card names seen: Trust, Trust Link, Freedom credit; the bank's other cards stand in the same place",
         "seen": "2026-12"
       },
       "examples": [
@@ -316,7 +316,7 @@
       "lang": "en",
       "text": "We've partially reversed your purchase at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}. {amount} is released to your [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
       "source": {
-        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "where": "Trust Bank alert e-mail, not its push: public code with the project author's own alert e-mails, details replaced. The bank says it also pushes every account activity. Card names seen: Trust, Trust Link, Freedom credit; the bank's other cards stand in the same place",
         "seen": "2026-12"
       },
       "examples": [

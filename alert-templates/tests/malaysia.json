@@ -1,1649 +1,1649 @@
 {
- "made_up": true,
- "alerts": [
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "Your card transaction of RM 24.50 at KEDAI CONTOH with your MasterCard Platinum ending 1234 was declined.",
-   "note": "mae: card declined",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "You've just spent RM 24.50 at KEDAI CONTOH with your MasterCard Platinum ending 1234. This transaction was declined due to insufficient balance.",
-   "note": "mae: spent wording, then declined",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Secure2u",
-   "text": "Approve payment of RM 320.00 to KEDAI CONTOH SDN BHD? Tap to approve or reject within 60 seconds.",
-   "note": "mae: Secure2u approval",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "Your transfer of RM 100.00 to SITI AMINAH account ending ****1234 is pending approval. REF: 000012345M",
-   "note": "mae: transfer pending, one word from the accepted wording",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "You've transferred RM 500.00 to SITI AMINAH account ending 1234 but it is on hold for 12 hours",
-   "note": "mae: held transfer, the tail hides in {account}",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "Your transfer of RM 100.00 to ALI BIN ABU account ending ****1234 has been rejected. REF: 000012345M",
-   "note": "mae: transfer rejected",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "Your transfer of RM 80.00 to ALI BIN ABU account ending ****1234 has been scheduled for 05 Jan 2027. REF: 000012345M",
-   "note": "mae: transfer scheduled",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Payments",
-   "text": "Successful payment of RM 50.00 to any biller this week earns you 500 TreatsPoints. Promo code: 2026",
-   "note": "mae: advert worded like a bill payment, ends in a colon and digits",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Payments",
-   "text": "Unsuccessful payment of RM 90.00 to KEDAI CONTOH SDN BHD. REF:000012345M",
-   "note": "mae: payment unsuccessful, one word changed",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "You've received RM 28.00 from SITI AMINAH? Fake receipts are a common scam. Check your balance first or call the scam hotline: 997",
-   "note": "mae: scam warning worded like money received",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "You've received a payment request of RM 28.00 from SITI AMINAH. REF: 000012345Q.",
-   "note": "mae: payment request",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "M2U: You have successfully paid RM12.00 to KEDAI CONTOH. Reply YES now or your account will be blocked.",
-   "note": "mae: scam text worded like Scan & Pay",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Funds Received",
-   "text": "You've just received RM 2,000.00 in your account ending 1234 pending verification of your details",
-   "note": "mae: scam or held credit, the tail hides in {account}",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: FPX Payments",
-   "text": "Successful payment of RM35.00 to DIGI TELEC on 12 Sep 2026 09:15:20 was cancelled. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
-   "note": "mae: FPX payment cancelled",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Updates",
-   "text": "You've successfully updated the purchase limit to RM 5,000.00 for your card ending 1234. Not you? Please call Maybank now.",
-   "note": "mae: limit change",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Updates",
-   "text": "Your new transfer limit of RM 10,000.00 for DuitNow Transfer will be reflected after 12 hour(s). Not you? Call Maybank now.",
-   "note": "mae: transfer limit change",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Vouchers worth RM100 await 🎁",
-   "text": "Turn your everyday MAE transactions into Raya treats!",
-   "note": "mae: voucher advert",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Raya is coming 🌙",
-   "text": "Belanja RM50 di kedai terpilih dan menang sehingga RM10,000 tunai. Tertakluk pada T&S.",
-   "note": "mae: Malay prize draw",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Kad Kredit",
-   "text": "Peringatan: bil kad kredit anda berjumlah RM 1,240.55 perlu dibayar sebelum 05 Jan 2027.",
-   "note": "mae: Malay card bill reminder",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "",
-   "text": "TAC anda ialah 123456 untuk pindahan RM 300.00 kepada ALI BIN ABU. Jangan kongsi kod ini.",
-   "note": "mae: Malay TAC with an amount",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Baki rendah",
-   "text": "Baki akaun anda berakhir 1234 kini di bawah RM 50.00.",
-   "note": "mae: Malay low balance alert",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Tabung",
-   "text": "Tahniah! Anda telah menyimpan RM 200.00 daripada sasaran RM 1,000.00 untuk Tabung Raya.",
-   "note": "mae: Malay savings goal",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "农历新年快乐",
-   "text": "用 MAE 付款满 RM88 即有机会赢取高达 RM8,888 现金大奖。",
-   "note": "mae: Chinese prize draw",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Cashback",
-   "text": "Spend RM 200.00 more by 31 Dec to earn RM 15.00 cashback with your Maybank 2 Cards.",
-   "note": "mae: cashback not yet earned",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Withdrawal",
-   "text": "You've successfully withdrawn RM 100.00 from your account ending 1234? Do not share your QR code",
-   "note": "mae: safety tip worded as a withdrawal",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "You've transferred RM 150.00 to ALI BIN ABU account ending ****1234 and it could not be processed",
-   "note": "mae: could not be processed is missed by the not-done words",
-   "money": false
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "You've just spent RM 18.90 at A&W RESTORAN SHAH ALAM MYS with your MasterCard Platinum ending 1234. View your receipt now.",
-   "note": "mae: card, & in the name, a town with no strip rule",
-   "direction": "out",
-   "amount": 18.9,
-   "currency": "MYR",
-   "party": "A&W RESTORAN SHAH ALAM"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "You’ve just spent RM 0.10 at 7-ELEVEN 1234 KUALA LUMPUR MYS with your Maybank Debit Card Visa ending 1234. View your receipt now.",
-   "note": "mae: card, no-break space, curly quote, cents only",
-   "direction": "out",
-   "amount": 0.1,
-   "currency": "MYR",
-   "party": "7-ELEVEN 1234"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "You've just spent RM 1,234,567.89 at NASI LEMAK KUALA LUMPUR KUALA LUMPUR MYS with your Visa Infinite ending 1234. View your receipt now.",
-   "note": "mae: card, very large, the town is also in the shop name",
-   "direction": "out",
-   "amount": 1234567.89,
-   "currency": "MYR",
-   "party": "NASI LEMAK KUALA LUMPUR"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "You've just spent JPY 12,000 at ラーメン一番 TOKYO JPN with your Visa Infinite ending 1234. View your receipt now.",
-   "note": "mae: card, yen, Japanese name",
-   "direction": "out",
-   "amount": 12000,
-   "currency": "JPY",
-   "party": "ラーメン一番 TOKYO JPN"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Card Transaction",
-   "text": "You've spent USD 9.99 at OPENAI *CHATGPT SUBSCR with your Maybank Debit Card Visa ending 1234. View your receipt now",
-   "note": "mae: card, US dollars, star in the name",
-   "direction": "out",
-   "amount": 9.99,
-   "currency": "USD",
-   "party": "OPENAI *CHATGPT SUBSCR"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: FPX Payments",
-   "text": "Successful payment of RM88.00 to MARINI'S ON 57 on 12 Sep 2026 21:15:20. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
-   "note": "mae: FPX, a shop name that holds \"on\" and a number",
-   "direction": "out",
-   "amount": 88,
-   "currency": "MYR",
-   "party": "MARINI'S ON 57"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: FPX Payments",
-   "text": "Successful payment of RM1,099.00 to KEDAI CONTOH.COM.MY/STORE on 1 Jan 2027 00:00:01. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
-   "note": "mae: FPX, dots and slash",
-   "direction": "out",
-   "amount": 1099,
-   "currency": "MYR",
-   "party": "KEDAI CONTOH.COM.MY/STORE"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Payments",
-   "text": "Successful payment of RM 145.35 to TENAGA NASIONAL BERHAD. REF:000012345M",
-   "note": "mae: bill",
-   "direction": "out",
-   "amount": 145.35,
-   "currency": "MYR",
-   "party": "TENAGA NASIONAL BERHAD"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "Successful payment of RM 9.00 to TOKO & KAFE NO:12 @ BANGI. REF: 000012345Q.",
-   "note": "mae: scan and pay, a colon and digits in the name",
-   "direction": "out",
-   "amount": 9,
-   "currency": "MYR",
-   "party": "TOKO & KAFE NO:12 @ BANGI"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "Successful payment of RM 7.70 to 福建面家. REF: QR00000123.",
-   "note": "mae: scan and pay, Chinese name",
-   "direction": "out",
-   "amount": 7.7,
-   "currency": "MYR",
-   "party": "福建面家"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "M2U: You have successfully paid RM45.00 to RESTORAN CONTOH (M) SDN. BHD. on 06 Sep 2026 12:51:38. Call 03-00000000 if you did not perform this payment.",
-   "note": "mae: old Scan & Pay, brackets and a final stop",
-   "direction": "out",
-   "amount": 45,
-   "currency": "MYR",
-   "party": "RESTORAN CONTOH (M) SDN. BHD"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "You've transferred RM 100.00 to ALI'S KITCHEN's CIMB BANK BERHAD account ending ****1234. REF: 000012345M",
-   "note": "mae: transfer, 's inside the name",
-   "direction": "out",
-   "amount": 100,
-   "currency": "MYR",
-   "party": "ALI'S KITCHEN"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "Your transfer of RM 2,000.00 to MUTHU A/L SAMY's PUBLIC BANK BERHAD account ending ****1234 has been accepted. REF: 000012345M",
-   "note": "mae: transfer accepted, A/L",
-   "direction": "out",
-   "amount": 2000,
-   "currency": "MYR",
-   "party": "MUTHU A/L SAMY"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "DuitNow of RM 60.00 to NUR SITI @ AMINAH BINTI ABU. Mobile Number : ****1234. REF: 000012345M",
-   "note": "mae: DuitNow, @ in a name",
-   "direction": "out",
-   "amount": 60,
-   "currency": "MYR",
-   "party": "NUR SITI @ AMINAH BINTI ABU"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "You've transferred RM 80.00 to your own account ending 1234. REF:000012345M",
-   "note": "mae: own account",
-   "direction": "move",
-   "amount": 80,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Payments",
-   "text": "Successful payment of RM 2,345.67 to Maybank Visa Card. REF:000012345M",
-   "note": "mae: own card paid",
-   "direction": "move",
-   "amount": 2345.67,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Funds Received",
-   "text": "You’ve just received RM 45.00 in your account ending ***1234. REF: refund order was cancelled",
-   "note": "mae: money really received, the sender's note says cancelled",
-   "direction": "in",
-   "amount": 45,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Funds Received",
-   "text": "You’ve just received RM 5,200.00 in your account ending ***1234. REF: Gaji Disember",
-   "note": "mae: salary with a Malay note",
-   "direction": "in",
-   "amount": 5200,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Scan & Pay",
-   "text": "You've received RM 3.50 from CHONG MEI-LING. REF: 000012345Q.",
-   "note": "mae: received from, hyphen",
-   "direction": "in",
-   "amount": 3.5,
-   "currency": "MYR",
-   "party": "CHONG MEI-LING"
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "ATM Cash-out",
-   "text": "You have successfully withdrawn RM 1,500.00 from your account ending 1234. REF: 000012345M",
-   "note": "mae: cash out",
-   "direction": "out",
-   "amount": 1500,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.maybank2u.life",
-   "title": "Maybank2u: Transfer",
-   "text": "You've paid RM 980.00 to the AMBANK ISLAMIC loan account ending ****1234. REF: 000012345M",
-   "note": "mae: loan",
-   "direction": "out",
-   "amount": 980,
-   "currency": "MYR",
-   "party": "AMBANK ISLAMIC"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment Failed",
-   "text": "Your payment of RM12.50 to KEDAI CONTOH was unsuccessful. No money was deducted.",
-   "note": "tng: failed",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM80.00 for petrol this month. Spend RM20.00 more to unlock RM5.00 cashback!",
-   "note": "tng: advert worded like a payment",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Split the bill",
-   "text": "You have paid RM86.00 for dinner? Split it with your friends in two taps.",
-   "note": "tng: feature advert as a question",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM45.00 to KEDAI CONTOH could not be completed",
-   "note": "tng: could not be completed, missed by the not-done words",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM45.00 to KEDAI CONTOH. This payment is pending and may take up to 24 hours.",
-   "note": "tng: still pending, hides in {party}",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Transfer",
-   "text": "You have successfully transferred RM 100.00 to your GO+ account.",
-   "note": "tng: between pots of the same app",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Refer a friend",
-   "text": "Get a RM5 voucher once ALI BIN ABU has transferred RM10.00 to you.",
-   "note": "tng: referral advert ends like money received",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "",
-   "text": "Has ALI BIN ABU has transferred RM10.00 to you? Ask for a DuitNow QR.",
-   "note": "tng: a question, typo as adverts have",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Money request",
-   "text": "ALI BIN ABU is requesting RM30.00 from you for lunch. Tap to pay.",
-   "note": "tng: request",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Ka-ching! Incoming Money soon",
-   "text": "RM5.00 received from TNG Rewards for your next reload of RM50, voucher ends 31 Dec",
-   "note": "tng: voucher worded like money received",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Parking Payment Successful",
-   "text": "RM 3.00 paid for Parking at Lot 12, Jalan Contoh will expire in 10 minutes. Extend now?",
-   "note": "tng: parking about to expire",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Reload reminder",
-   "text": "Your eWallet balance is RM3.20. Reload RM50.00 to avoid being stuck at the toll.",
-   "note": "tng: low balance",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Auto reload failed",
-   "text": "RM100.00 could not be reloaded to your Touch 'n Go eWallet balance. Please check your card.",
-   "note": "tng: reload failed",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Your money is in!",
-   "text": "RM20.00 will be reloaded to your Touch 'n Go eWallet balance once your bank approves.",
-   "note": "tng: reload to come",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Cash In Successful",
-   "text": "You have successfully cashed in RM250.00 into your GO+ account.",
-   "note": "tng: into GO+",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Cash-out transaction",
-   "text": "GO+ cash out of RM 1,500.00 completed.",
-   "note": "tng: out of GO+",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment to KEDAI CONTOH RM18.80",
-   "text": "Tap here to view and approve your transaction.",
-   "note": "tng: approve this",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "",
-   "text": "RM0.00 TNG: Your OTP is 123456 for payment of RM250.00 to KEDAI CONTOH. Never share it.",
-   "note": "tng: OTP",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "GOrewards",
-   "text": "You have earned 120 points for paying RM12.00 at KEDAI CONTOH.",
-   "note": "tng: points",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "RM8 Welcome Reward",
-   "text": "Go Global\nExplore fractional shares in 5 brands. Deposit RM100* to get RM8 worth of shares.",
-   "note": "tng: shares advert",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "CTOS & GOpinjam",
-   "text": "Pinjam sehingga RM10,000 dengan kadar serendah 8% setahun. Mohon sekarang!",
-   "note": "tng: Malay loan advert",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Pembayaran gagal",
-   "text": "Pembayaran RM15.00 kepada KEDAI CONTOH gagal. Baki tidak mencukupi.",
-   "note": "tng: Malay failed",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Tuntut sekarang",
-   "text": "Anda telah menerima baucar RM5.00 daripada KEDAI CONTOH. Tuntut sebelum 31 Dis.",
-   "note": "tng: Malay voucher",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "",
-   "text": "Hari ini emas murah! Miliki emas mulai RM25 saja dengan TNG eWallet!",
-   "note": "tng: Malay gold advert",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "付款失败",
-   "text": "您已支付了RM4.00给KEDAI CONTOH。",
-   "note": "tng: Chinese, the title says failed",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "付款",
-   "text": "您已支付了RM4.00给KEDAI CONTOH，再消费RM6.00即可领取RM2.00优惠券。",
-   "note": "tng: Chinese advert after a payment wording",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "您有一项请求",
-   "text": "您已收到RM 15.00 来自 TAN AH KOW 用于 午餐 的付款请求，请点击付款。",
-   "note": "tng: Chinese payment request read as money received",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "奖励",
-   "text": "您已收到RM 5.00 来自 TNG 用于 下次付款的优惠券。",
-   "note": "tng: Chinese voucher read as money received",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "汇款处理中",
-   "text": "RM 200.00已成功汇款到 ALI BIN ABU 的申请正在处理中。",
-   "note": "tng: Chinese transfer still being processed",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "付款取消",
-   "text": "KEDAI CONTOH: RM13.00 未能从您的TNG eWallet中扣除。",
-   "note": "tng: Chinese not deducted",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "车险从 RM280 起",
-   "text": "SITI AMINAH, 通过 CarInsure 购买 (优惠码: CONTOH)。立即查看",
-   "note": "tng: Chinese insurance advert",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Account alert",
-   "text": "You have paid RM1,999.00 to LAZADA CONTOH. Not you? Click bit.example/tng to cancel now.",
-   "note": "tng: scam text worded like a payment",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment To: KEDAI CONTOH",
-   "text": "KEDAI CONTOH: RM10.00 was not deducted from your TNG eWallet. Please try again.",
-   "note": "tng: not deducted, changed words",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Toll alert",
-   "text": "RM 2.50 will be deducted via RFID for toll payment on 05-Jan-2027 08:15",
-   "note": "tng: will be deducted",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Travel Pass",
-   "text": "Travel Pass: Your My50 Pass ends soon. Renew for RM50.00 today.",
-   "note": "tng: pass reminder",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Refund offer",
-   "text": "You have received payment from LHDN CONTOH: RM1,500.00 refund on hold. Verify your details now.",
-   "note": "tng: scam, refund on hold",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment update",
-   "text": "You have paid RM60.00 to KEDAI CONTOH was reversed",
-   "note": "tng: reversed is missed by the not-done words",
-   "money": false
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM5.00 to RM2 SHOP @ JLN-CONTOH 1/2.",
-   "note": "tng: shop name with a money amount, @ - /",
-   "direction": "out",
-   "amount": 5,
-   "currency": "MYR",
-   "party": "RM2 SHOP @ JLN-CONTOH 1/2"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM9.90 to 1901.",
-   "note": "tng: a shop whose name is digits (the hot dog chain)",
-   "direction": "out",
-   "amount": 9.9,
-   "currency": "MYR",
-   "party": "1901"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM .50 at KEDAI KOPI 阿明.",
-   "note": "tng: cents only, no-break space, Chinese",
-   "direction": "out",
-   "amount": 0.5,
-   "currency": "MYR",
-   "party": "KEDAI KOPI 阿明"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment",
-   "text": "You have paid RM30.00 to PERSATUAN PENIAGA-PENIAGA KECIL DAN PENJAJA PASAR MALAM TAMAN CONTOH INDAH JAYA.",
-   "note": "tng: 80 letter name, cut at 60",
-   "direction": "out",
-   "amount": 30,
-   "currency": "MYR",
-   "party": "PERSATUAN PENIAGA-PENIAGA KECIL DAN PENJAJA PASAR MALAM TAMA"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment",
-   "text": "You have paid RM500.00 for TNG DIGITAL REMITTANCE.",
-   "note": "tng: remittance",
-   "direction": "out",
-   "amount": 500,
-   "currency": "MYR",
-   "party": "TNG DIGITAL"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment successful",
-   "text": "Travel Pass: You have paid RM 100.00 for your KL 7-Day Pass. View your updated pass details now.",
-   "note": "tng: travel pass",
-   "direction": "out",
-   "amount": 100,
-   "currency": "MYR",
-   "party": "KL 7-Day Pass"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Payment To: McDonald's Contoh",
-   "text": "McDonald’s Contoh: RM15.95 has been deducted from your TNG eWallet. Merchant Reference No. ABC0000123",
-   "note": "tng: curly apostrophe in the shop",
-   "direction": "out",
-   "amount": 15.95,
-   "currency": "MYR",
-   "party": "McDonald's Contoh"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Payment to BÁNH MÌ CONTOH",
-   "text": "RM22.00 has been deducted from your TNG eWallet.",
-   "note": "tng: Vietnamese name in the title",
-   "direction": "out",
-   "amount": 22,
-   "currency": "MYR",
-   "party": "BÁNH MÌ CONTOH"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Successful Toll Payment",
-   "text": "RM 6.00 was deducted via RFID for toll payment on 25-Dec-2026 23:59",
-   "note": "tng: toll",
-   "direction": "out",
-   "amount": 6,
-   "currency": "MYR",
-   "party": "Toll"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Parking Payment Successful",
-   "text": "RM 2.00 paid for Parking at Level B2, Mall 1 Contoh.",
-   "note": "tng: parking with a comma",
-   "direction": "out",
-   "amount": 2,
-   "currency": "MYR",
-   "party": "Level B2, Mall 1 Contoh"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Mobile prepaid top up",
-   "text": "RM30.00 deducted from your TNG eWallet. If you did not receive your top up within 30 minutes, please call Careline at 03-0000 0000.",
-   "note": "tng: phone credit",
-   "direction": "out",
-   "amount": 30,
-   "currency": "MYR",
-   "party": "Mobile prepaid"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow Transfer is successful!",
-   "text": "You have successfully transferred  RM 1,000,000.00  to  MUTHU A/L SAMY",
-   "note": "tng: very large, extra spaces",
-   "direction": "out",
-   "amount": 1000000,
-   "currency": "MYR",
-   "party": "MUTHU A/L SAMY"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Transfer Successful.",
-   "text": "RM 12.00 has been successfully transferred to O'BRIEN & CO.",
-   "note": "tng: apostrophe and &",
-   "direction": "out",
-   "amount": 12,
-   "currency": "MYR",
-   "party": "O'BRIEN & CO"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "You’ve received money!",
-   "text": "สมชาย ตัวอย่าง has transferred RM 88.00 to you.\nTap here to check the transaction details.",
-   "note": "tng: Thai name, line break",
-   "direction": "in",
-   "amount": 88,
-   "currency": "MYR",
-   "party": "สมชาย ตัวอย่าง"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Ka-ching! Incoming Money.",
-   "text": "RM 30.00 received from TOYS FOR KIDS for Fund Transfer.",
-   "note": "tng: \"for\" in the name",
-   "direction": "in",
-   "amount": 30,
-   "currency": "MYR",
-   "party": "TOYS FOR KIDS"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Ka-ching! Incoming Money.",
-   "text": "RM 64.00 received from SITI AMINAH for refund failed booking.",
-   "note": "tng: money really received, the sender's note says failed",
-   "direction": "in",
-   "amount": 64,
-   "currency": "MYR",
-   "party": "SITI AMINAH"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "",
-   "text": "You have received payment from KEDAI CONTOH (M) SDN BHD : RM3,200.00",
-   "note": "tng: salary",
-   "direction": "in",
-   "amount": 3200,
-   "currency": "MYR",
-   "party": "KEDAI CONTOH (M) SDN BHD"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "Your money is in!",
-   "text": "RM200.00 has been reloaded to your Touch ‘n Go eWallet balance. Reference No. 0000123",
-   "note": "tng: reload, curly quote",
-   "direction": "move",
-   "amount": 200,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "",
-   "text": "You've successfully reloaded RM 100.00 into Touch 'n Go Card.",
-   "note": "tng: card reload",
-   "direction": "move",
-   "amount": 100,
-   "currency": "MYR",
-   "party": "Touch 'n Go"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "付款",
-   "text": "您已支付了RM12.30给海底捞火锅(示例店)。",
-   "note": "tng: Chinese shop",
-   "direction": "out",
-   "amount": 12.3,
-   "currency": "MYR",
-   "party": "海底捞火锅(示例店)"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "DuitNow付款",
-   "text": "您已经支付了 RM5.50 至 A&B-99 ENTERPRISE。",
-   "note": "tng: Chinese, & and digits",
-   "direction": "out",
-   "amount": 5.5,
-   "currency": "MYR",
-   "party": "A&B-99 ENTERPRISE"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "ALIPAY+ 付款",
-   "text": "您已支付了7-ELEVEN 深圳 RM35.00",
-   "note": "tng: Chinese Alipay+",
-   "direction": "out",
-   "amount": 35,
-   "currency": "MYR",
-   "party": "7-ELEVEN 深圳"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "已支付给 KEDAI: CONTOH",
-   "text": "KEDAI: CONTOH: 您的TNG 电子钱包已支出RM1,024.00 。交易参考编号: 0000123",
-   "note": "tng: Chinese, colon in the shop",
-   "direction": "out",
-   "amount": 1024,
-   "currency": "MYR",
-   "party": "KEDAI: CONTOH"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "汇款成功",
-   "text": "RM 12.00已成功汇款到 陈小明。",
-   "note": "tng: Chinese transfer",
-   "direction": "out",
-   "amount": 12,
-   "currency": "MYR",
-   "party": "陈小明"
-  },
-  {
-   "package": "my.com.tngdigital.ewallet",
-   "title": "您有一项支入",
-   "text": "您已收到RM 150.00 来自 陈小明 用于 房租。",
-   "note": "tng: Chinese received",
-   "direction": "in",
-   "amount": 150,
-   "currency": "MYR",
-   "party": "陈小明"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: DuitNow to Acct RM 45.00 to ALI BIN ABU/United Ove on 03-Dec-2026, 09:16:08 is unsuccessful. Call the no at the back of your card for queries.",
-   "note": "cimb: DuitNow unsuccessful",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: FPX Payment RM35.90 to KEDAI CONTOH rejected on 19-Nov-2026, 14:28:05.",
-   "note": "cimb: FPX rejected",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: FPX Payment RM35.90 to KEDAI CONTOH awaiting approval, not yet accepted on 19-Nov-2026, 14:28:05.",
-   "note": "cimb: not yet accepted, hides in {party}",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB:RM 23.40 was charged to your Debit Card on 21-11-26 at KEDAI CONTOH and was declined. Pls call the no. at the back of your card.",
-   "note": "cimb: charge declined",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB:RM 200.00 was charged to your Debit Card on 21-11-26 at PETROL CONTOH as a temporary hold only. Pls call the no. at the back of your card.",
-   "note": "cimb: hold, hides in {party}",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: RM 200.00 is on hold on your Debit Card on 21-11-26 at PETROL CONTOH. Pls call the no. at the back of your card.",
-   "note": "cimb: hold",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "Transaction Alert",
-   "text": "CIMB: TAC 123456 for FPX Payment RM500.00 to KEDAI CONTOH SDN BHD. Never share it with anyone.",
-   "note": "cimb: TAC",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "You've received a DuitNow Request of RM12.50 from ALI BIN ABU. Pay before 09-JUN-2026.",
-   "note": "cimb: request",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "You've received 1,250 bonus points worth RM 12.50 credited into your account number ******1234 on 09FEB2026 21:14:29. Thank you.",
-   "note": "cimb: points worded like the credit mail",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "You could have received RM12.50 in your account ending 1234 on 09-JUN-2026. Activate OctoSavers now.",
-   "note": "cimb: advert",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: Successful placement for Fixed Deposit ****1234 on 12-Dec-2026 17:01:40. Call the no at the back of your card for queries.",
-   "note": "cimb: fixed deposit",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "Transaction Alert",
-   "text": "CIMB: Add/Edit Fav DuitNow to Acct ****1234/KEDAI CONTOH/Maybank on 16-Dec-2026, 08:45:08. Call the no at the back of your card for queries.",
-   "note": "cimb: favourite added",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: Your DuitNow daily limit is changed to RM 10,000.00 on 03-Dec-2026, 09:16:08.",
-   "note": "cimb: limit change",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "Your CIMB Credit Card statement is ready. Total RM 1,820.40, minimum RM 91.02, due 05-Jan-2027.",
-   "note": "cimb: statement",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "Belanja RM300 dengan Kad Kredit CIMB dan dapatkan pulangan tunai sehingga RM30.",
-   "note": "cimb: Malay cashback offer",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "Transaksi RM 88.00 di KEDAI CONTOH tidak berjaya kerana baki tidak mencukupi.",
-   "note": "cimb: Malay declined",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "Pemindahan DuitNow RM 45.00 kepada ALI BIN ABU telah dibatalkan.",
-   "note": "cimb: Malay cancelled",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "开立 CIMB OctoSavers 户头，存入 RM500 即可获得 RM50 奖励。",
-   "note": "cimb: Chinese offer",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB : MYR 999.00 was attempted on your card num 1234 at KEDAI CONTOH on 12/01. Reply NO to block.",
-   "note": "cimb: attempted charge",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB : MYR 999.00 was charged on your card num 1234 at KEDAI CONTOH and has since been voided on 12/01.",
-   "note": "cimb: voided after a charge wording",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "3rd Party Transfer RM 12.50 to ****1234/SITI AMINAH failed on 04-Oct-2026, 23:13:23. Call the no at the back of your card for queries.",
-   "note": "cimb: third party failed",
-   "money": false
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "Dear Valued Customer, DuitNow to Acct RM 1,250.00 to MUTHU A/L SAMY/Maybank on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries. Thank you.",
-   "note": "cimb: DuitNow, A/L must stay in the name",
-   "direction": "out",
-   "amount": 1250,
-   "currency": "MYR",
-   "party": "MUTHU A/L SAMY"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "DuitNow to Acct RM 6.00 to KEDAI 24/7 MART/Maybank on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries.",
-   "note": "cimb: DuitNow, slash in the name",
-   "direction": "out",
-   "amount": 6,
-   "currency": "MYR",
-   "party": "KEDAI 24/7 MART"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "DuitNow to Acct RM 6.00 to SITI-AMINAH & CO./Touch n Go on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries.",
-   "note": "cimb: DuitNow, - & .",
-   "direction": "out",
-   "amount": 6,
-   "currency": "MYR",
-   "party": "SITI-AMINAH & CO"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "3rd Party Transfer RM .90 to ****1234/林小美 on 04-Oct-2026, 23:13:23. Call the no at the back of your card for queries.",
-   "note": "cimb: third party, cents only, Chinese name",
-   "direction": "out",
-   "amount": 0.9,
-   "currency": "MYR",
-   "party": "林小美"
-  },
-  {
-   "package": "com.cimb.octo",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: FPX Payment RM12,345.60 to LAZADA.COM.MY accepted on 25-Dec-2026, 00:05:09.",
-   "note": "cimb: FPX, large, second package",
-   "direction": "out",
-   "amount": 12345.6,
-   "currency": "MYR",
-   "party": "LAZADA.COM.MY"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB: FPX Payment RM80.00 to GPAY NETWORK (M) SDN BHD accepted on 25-Dec-2026, 00:05:09.",
-   "note": "cimb: GrabPay reload",
-   "direction": "move",
-   "amount": 80,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB:RM 23.40 was charged to your Debit Card on 21-11-26 at H&M @ KLCC NO.1. Pls call the no. at the back of your card.",
-   "note": "cimb: debit card, & @ .",
-   "direction": "out",
-   "amount": 23.4,
-   "currency": "MYR",
-   "party": "H&M @ KLCC NO.1"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "CIMB:RM 60.00 was charged to your Debit Card on 21-11-26 at SHOPEEPAY EWALLET TOP. Pls call the no. at the back of your card.",
-   "note": "cimb: wallet reload by card",
-   "direction": "move",
-   "amount": 60,
-   "currency": "MYR",
-   "party": "SHOPEEPAY"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "",
-   "text": "RM0.00 CIMB : THB 1,250.00 was charged on your card num 1234 at ร้านตัวอย่าง BKK on 12/01.",
-   "note": "cimb: baht, Thai name",
-   "direction": "out",
-   "amount": 1250,
-   "currency": "THB",
-   "party": "ร้านตัวอย่าง BKK"
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "CIMB OCTO MY",
-   "text": "You’ve received RM0.01 in your account ending 1234 on 25-DEC-2026, 07:40:44. If you need assistance, please call the number on the back of your card.",
-   "note": "cimb: one sen received",
-   "direction": "in",
-   "amount": 0.01,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.cimb.cimbocto",
-   "title": "",
-   "text": "You've received INSTANT TRANSFER RM 3,000.00 credited into your account number ******1234 on 09FEB2026 21:14:29. Thank you.",
-   "note": "cimb: credit mail",
-   "direction": "in",
-   "amount": 3000,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.personal.adb",
-   "title": "Card transaction",
-   "text": "Your card tx is unsuccessful. MYR12.50 not paid to KEDAI CONTOH on 26/05/2026. Contact us.",
-   "note": "aeonbank: unsuccessful",
-   "money": false
-  },
-  {
-   "package": "com.personal.adb",
-   "title": "Card transaction",
-   "text": "Your card tx is successful. MYR8.80 paid to KEDAI 1/2 HARGA & CO on 03/12/2026. Contact us if this was not you.",
-   "note": "aeonbank: slash and & in the name",
-   "direction": "out",
-   "amount": 8.8,
-   "currency": "MYR",
-   "party": "KEDAI 1/2 HARGA & CO"
-  },
-  {
-   "package": "today.wander.acs",
-   "title": "",
-   "text": "RM0.00 AEON Credit Trxn Alert,Trxn fr Cd ending-1234 MYR250.00 at KEDAI CONTOH 2026/12/28 21:05 failed. Ctc Cust Care.",
-   "note": "aeoncredit: failed",
-   "money": false
-  },
-  {
-   "package": "today.wander.acs",
-   "title": "",
-   "text": "AEON Credit:Spend min RM300&get RM30 voucher at AEON.T&C apply.",
-   "note": "aeoncredit: advert",
-   "money": false
-  },
-  {
-   "package": "com.affin.mobilebanking",
-   "title": "",
-   "text": "RM0.00 Thank you for using Affinbank card. Spend RM50.00 at KEDAI CONTOH to win a car.",
-   "note": "affin: advert",
-   "money": false
-  },
-  {
-   "package": "com.affin.mobilebanking",
-   "title": "",
-   "text": "Affinbank card of RM700.00 at KEDAI CONTOH was declined. If this is not your charge, contact us immediately.",
-   "note": "affin: declined",
-   "money": false
-  },
-  {
-   "package": "com.affin.mobilebanking",
-   "title": "",
-   "text": "RM0.00 Thank you for using Affinbank card of RM0.99 at APPLE.COM/BILL. If this is not your charge, contact us immediately",
-   "note": "affin: dots and slash",
-   "direction": "out",
-   "amount": 0.99,
-   "currency": "MYR",
-   "party": "APPLE.COM/BILL"
-  },
-  {
-   "package": "com.alliance.AOPMobileApp",
-   "title": "",
-   "text": "Alliance Bank: There was a credit card transaction at KEDAI CONTOH blocked for RM99.00. Please call the Bank if it was not authorised by you.",
-   "note": "alliance: blocked, hides in {party}",
-   "money": false
-  },
-  {
-   "package": "com.alliance.AOPMobileApp",
-   "title": "",
-   "text": "RM0.00 Alliance Bank: There was a credit card transaction at TOYS FOR KIDS for RM123.45. Please call the Bank if it was not authorised by you.",
-   "note": "alliance: \"for\" in the name",
-   "direction": "out",
-   "amount": 123.45,
-   "currency": "MYR",
-   "party": "TOYS FOR KIDS"
-  },
-  {
-   "package": "com.ambank.ambankonline",
-   "title": "",
-   "text": "RM0 AmBank: MYR500.00 at KEDAI CONTOH on 21/12/26 10:46 FAILED. DCard **1234 insufficient fund",
-   "note": "ambank: failed",
-   "money": false
-  },
-  {
-   "package": "com.ambank.ambankonline",
-   "title": "",
-   "text": "RM0 AmBank:Sila bayar RM88 HARI INI utk kad XX1234 via JomPAY. ABAIKAN SMS JIKA TELAH BAYAR.",
-   "note": "ambank: Malay pay today",
-   "money": false
-  },
-  {
-   "package": "com.ambank.ambankonline",
-   "title": "",
-   "text": "RM0 AmBank: Your Personal Loan facility has been disbursed. 1st instalment of RM420 is due on 05/01/27.",
-   "note": "ambank: first instalment",
-   "money": false
-  },
-  {
-   "package": "com.bankislam.bimbmobile",
-   "title": "PROMOTIONS - RM50 CASHBACK",
-   "text": "Your QR payment of RM12.50 to any stall could win you RM50.00. T&C apply.",
-   "note": "bankislam: promotion",
-   "money": false
-  },
-  {
-   "package": "com.bankislam.bimbmobile",
-   "title": "TRANSACTION - PAYMENT",
-   "text": "Your FPX payment of RM12.50 to KEDAI CONTOH on 21 Sep 2026 06:50:28 PM is unsuccessful.",
-   "note": "bankislam: unsuccessful",
-   "money": false
-  },
-  {
-   "package": "com.bankislam.bimbmobile",
-   "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
-   "text": "BIMB: PENGGUNAAN KAD **1234 DI KEDAI CONTOH MY RM12.50, 23Sep26 12:57:14 GAGAL. SILA HUBUNGI BANK ISLAM JIKA TIDAK SAH.",
-   "note": "bankislam: Malay card failed",
-   "money": false
-  },
-  {
-   "package": "com.bankislam.bimbmobile",
-   "title": "TRANSACTION - PAYMENT SUCCESSFUL",
-   "text": "Your QR payment of RM88.00 to MARINI'S ON 57 on 21 Sep 2026 06:50:28 PM is successful.",
-   "note": "bankislam: \"on\" and a number in the name",
-   "direction": "out",
-   "amount": 88,
-   "currency": "MYR",
-   "party": "MARINI'S ON 57"
-  },
-  {
-   "package": "com.bankislam.bimbmobile",
-   "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
-   "text": "BIMB: PENGGUNAAN KAD **1234 DI KFC-CONTOH & CAFE MY RM12.50, 25Dec26 12:57:14. SILA HUBUNGI BANK ISLAM JIKA TIDAK SAH.",
-   "note": "bankislam: Malay card",
-   "direction": "out",
-   "amount": 12.5,
-   "currency": "MYR",
-   "party": "KFC-CONTOH & CAFE"
-  },
-  {
-   "package": "com.tpaay.bigpay",
-   "title": "BigPay",
-   "text": "Payment: RM 84.00 insufficient balance",
-   "note": "bigpay: insufficient balance read as a shop",
-   "money": false
-  },
-  {
-   "package": "com.tpaay.bigpay",
-   "title": "BigPay",
-   "text": "Payment: RM 84.00 Kedai Contoh (cancelled)",
-   "note": "bigpay: cancelled with no was or been",
-   "money": false
-  },
-  {
-   "package": "com.tpaay.bigpay",
-   "title": "DuitNow Transfer",
-   "text": "Sent RM20.00 to the wrong person? Here is what to do.",
-   "note": "bigpay: help tip",
-   "money": false
-  },
-  {
-   "package": "com.tpaay.bigpay",
-   "title": "DuitNow Transfer",
-   "text": "Sent RM20.00 to ALI BIN ABU is still being processed.",
-   "note": "bigpay: still processing",
-   "money": false
-  },
-  {
-   "package": "com.tpaay.bigpay",
-   "title": "BigPay",
-   "text": "Payment: RM 7.00 7-Eleven #1234",
-   "note": "bigpay: digits first, #",
-   "direction": "out",
-   "amount": 7,
-   "currency": "MYR",
-   "party": "7-Eleven #1234"
-  },
-  {
-   "package": "com.tpaay.bigpay",
-   "title": "BigPay",
-   "text": "Top Up: RM 1,000.00",
-   "note": "bigpay: top up",
-   "direction": "move",
-   "amount": 1000,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.bsn.mybsn",
-   "title": "DuitNow Transfer",
-   "text": "DuitNow to SITI AMINAH-RM12.50 on 12/11/2026 01:02:03 AM unsuccessful. Didn't do this? Call Contact Centre.",
-   "note": "bsn: unsuccessful",
-   "money": false
-  },
-  {
-   "package": "com.bsn.mybsn",
-   "title": "Duitnow Fund Received",
-   "text": "You've just received RM 900.00 in your account ending 1234 on hold for checks. REF: 0000123",
-   "note": "bsn: held credit, hides in {account}",
-   "money": false
-  },
-  {
-   "package": "com.bsn.mybsn",
-   "title": "DuitNow Transfer",
-   "text": "DuitNow to KEDAI RM2 & RAKAN-RM12.50 on\n25/12/2026 01:02:03 AM successful. Didn't do this? Call Contact Centre.",
-   "note": "bsn: an amount inside the name",
-   "direction": "out",
-   "amount": 12.5,
-   "currency": "MYR",
-   "party": "KEDAI RM2 & RAKAN"
-  },
-  {
-   "package": "com.bsn.mybsn",
-   "title": "Duitnow Fund Received",
-   "text": "You've just received RM 75.00 in your account ending ***1234. REF:\nBAYARAN BALIK TIKET GAGAL",
-   "note": "bsn: money really received, the sender's note says gagal",
-   "direction": "in",
-   "amount": 75,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "com.grabtaxi.passenger",
-   "title": "RM22.00 is currently on hold",
-   "text": "You'll only be charged the final amount once the service is complete. Any unused amount will be returned.",
-   "note": "grabpay: hold",
-   "money": false
-  },
-  {
-   "package": "com.grabtaxi.passenger",
-   "title": "Grab",
-   "text": "Grab Cancellation E-Receipt\nTotal Paid\nRM 0.00",
-   "note": "grabpay: nothing charged",
-   "money": false
-  },
-  {
-   "package": "com.grabtaxi.passenger",
-   "title": "GrabRewards",
-   "text": "Your GrabPay Wallet could earn RM 8.50 back for booking a ride today.",
-   "note": "grabpay: offer",
-   "money": false
-  },
-  {
-   "package": "com.grabtaxi.passenger",
-   "title": "Grab",
-   "text": "Your GrabPay Wallet has been charged RM 108.00 for booking A-B0CCCCCCC0123.",
-   "note": "grabpay: ride, no-break space",
-   "direction": "out",
-   "amount": 108,
-   "currency": "MYR",
-   "party": "Grab"
-  },
-  {
-   "package": "my.com.gxbank.app",
-   "title": "Money received",
-   "text": "You've received RM50.00 from ALI BIN ABU. Accept it by 5 PM or it goes back.",
-   "note": "gxbank: not yet accepted, hides in {party}",
-   "money": false
-  },
-  {
-   "package": "my.com.gxbank.app",
-   "title": "Your transfer is successful",
-   "text": "Your transaction RM100.00 to your Holiday Pocket is successful.",
-   "note": "gxbank: own pocket",
-   "money": false
-  },
-  {
-   "package": "my.com.gxbank.app",
-   "title": "Your transfer is successful",
-   "text": "Your transaction RM8.50 to CAFE IS SUCCESSFUL SDN. BHD. is successful.",
-   "note": "gxbank: the name repeats the closing words",
-   "direction": "out",
-   "amount": 8.5,
-   "currency": "MYR",
-   "party": "CAFE IS SUCCESSFUL SDN. BHD"
-  },
-  {
-   "package": "my.com.hongleongconnect.mobileconnect",
-   "title": "Transaction Notice",
-   "text": "Your transfer of RM12.50 to SITI AMINAH is scheduled. We will tell you once it is SUCCESSFUL.",
-   "note": "hlb: scheduled, hides in {party}",
-   "money": false
-  },
-  {
-   "package": "my.com.hongleongconnect.mobileconnect",
-   "title": "Transaction Notice",
-   "text": "Your transfer of RM12.50 to SITI AMINAH is UNSUCCESSFUL.",
-   "note": "hlb: unsuccessful",
-   "money": false
-  },
-  {
-   "package": "my.com.hongleongconnect.mobileconnect",
-   "title": "BNM SMS Alert",
-   "text": "Your HLB card ending 1234 has been debited with MYR3,456.70 at Nike.com – KL. If you did not perform this transaction, please call Contact Centre.",
-   "note": "hlb: long dash in the name",
-   "direction": "out",
-   "amount": 3456.7,
-   "currency": "MYR",
-   "party": "Nike.com – KL"
-  },
-  {
-   "package": "my.com.hsbc.hsbcmalaysia",
-   "title": "Credit Card Transaction",
-   "text": "MYR95.00 was not charged to your credit card ending 1234 at KEDAI CONTOH on 21/12/26. Pls call HSBC if you did not authorise.",
-   "note": "hsbc: not charged",
-   "money": false
-  },
-  {
-   "package": "my.com.hsbc.hsbcmalaysia",
-   "title": "",
-   "text": "MYR66.00 was charged to your credit card ending 1234 at TASTY ON 7TH on 21/12/26. Pls call HSBC if you did not authorise.",
-   "note": "hsbc: \"on\" and a number in the name",
-   "direction": "out",
-   "amount": 66,
-   "currency": "MYR",
-   "party": "TASTY ON 7TH"
-  },
-  {
-   "package": "my.com.muamalat.mobile.rib",
-   "title": "",
-   "text": "RM0 msg fr BMMB: TAC 123456 for RM1250.00 to KEDAI CONTOH SDN on 08/12/2026 13:30 TQ",
-   "note": "muamalat: TAC",
-   "money": false
-  },
-  {
-   "package": "my.com.muamalat.mobile.rib",
-   "title": "",
-   "text": "RM0 msg fr BMMB: RM12.50 received fr ALI TO GO ENTERPRISE to Ac No.: XXXXXXXX1234 EFT No: ABCD0000123 on 25/12/2026 13:30 TQ",
-   "note": "muamalat: \"to\" in the name",
-   "direction": "in",
-   "amount": 12.5,
-   "currency": "MYR",
-   "party": "ALI TO GO ENTERPRISE"
-  },
-  {
-   "package": "com.pbb.mypb",
-   "title": "",
-   "text": "RM0 PBe DO NOT share this code. FPX Payment RM77.00 to KEDAI***. S/N: FF0000123 PAC No: 000000 25Dec26 16:08",
-   "note": "publicbank: code",
-   "money": false
-  },
-  {
-   "package": "com.pbb.mypb",
-   "title": "",
-   "text": "RM0 Thank you for using your card ending 1234 at LOTUS'S NO.5 IPOH RM40.60 25/12/26 18:26:12. Pls contact Public Bank if you didn't use it.",
-   "note": "publicbank: apostrophe and digits",
-   "direction": "out",
-   "amount": 40.6,
-   "currency": "MYR",
-   "party": "LOTUS'S NO.5 IPOH"
-  },
-  {
-   "package": "com.maybank.quickmerchant",
-   "title": "Payment pending",
-   "text": "RM 50.00 will be credited to your account once the customer confirms.",
-   "note": "qrpaybiz: pending",
-   "money": false
-  },
-  {
-   "package": "com.rhbgroup.rhbmobilebanking",
-   "title": "",
-   "text": "RM0.00 RHBCards : Tranx amounting 120.50 dated 25/12/2026 for RHB Card 1234********1234 has been declined. Pls call number behind the card for assistance.",
-   "note": "rhb: declined",
-   "money": false
-  },
-  {
-   "package": "com.rhbgroup.rhbmobilebanking",
-   "title": "",
-   "text": "RM0 RHB: Convert ur KEDAI CONTOH transaction of RM1500 into Dial-An-Instalment (12mth@5.0%). Call the bank.",
-   "note": "rhb: instalment offer",
-   "money": false
-  },
-  {
-   "package": "com.rhbgroup.rhbmobilebanking",
-   "title": "",
-   "text": "RM0.00 RHBCards : Tranx amounting 1,120.50 dated 25/12/2026 for RHB Card 1234********1234 has been approved. Pls call number behind the card for assistance.",
-   "note": "rhb: approved, no currency printed",
-   "direction": "out",
-   "amount": 1120.5,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "my.com.alrajhibank.wick",
-   "title": "Fund transfer",
-   "text": "You'll receive RM 25.00 in your account ***1234 on 3 Aug 2026 18:05:10.",
-   "note": "rize: to come",
-   "money": false
-  },
-  {
-   "package": "my.com.alrajhibank.wick",
-   "title": "You've received a fund transfer.",
-   "text": "You’ve received RM 0.50 in your account ***1234 on 25 Dec 2026 18:05:10. Log in to Rize and check your account for transaction details.",
-   "note": "rize: cents",
-   "direction": "in",
-   "amount": 0.5,
-   "currency": "MYR",
-   "party": ""
-  },
-  {
-   "package": "my.rytbank.app",
-   "title": "Scheduled transfer",
-   "text": "Your scheduled transfer of RM750.00 to SITI AMINAH on 1/10/2026, 10:02 AM (GMT+8) was not completed.",
-   "note": "rytbank: not completed",
-   "money": false
-  },
-  {
-   "package": "my.rytbank.app",
-   "title": "Ryt Credit",
-   "text": "Your Ryt Credit bill of RM300.00 is due on 5/1/2027. Pay with your Main Account.",
-   "note": "rytbank: bill reminder",
-   "money": false
-  },
-  {
-   "package": "my.rytbank.app",
-   "title": "",
-   "text": "RM48.90 was paid at HOTEL & SPA @ PENANG using your Ryt Credit on 25/12/2026, 7:46 PM (GMT+8).",
-   "note": "rytbank: card",
-   "direction": "out",
-   "amount": 48.9,
-   "currency": "MYR",
-   "party": "HOTEL & SPA @ PENANG"
-  },
-  {
-   "package": "my.rytbank.app",
-   "title": "",
-   "text": "Hi Ali,\n\nYou've paid RM31.50 to ROTI, KOPI & TEH on 19/9/2026, 11:00 AM (GMT+8) using your\nRyt Credit.",
-   "note": "rytbank: comma in the name, line breaks",
-   "direction": "out",
-   "amount": 31.5,
-   "currency": "MYR",
-   "party": "ROTI, KOPI & TEH"
-  },
-  {
-   "package": "air.app.scb.breeze.android.main.my.prod",
-   "title": "",
-   "text": "RM0.00:STANCHART: MYR825.50 was charged to your credit card 1234 on 18/12/26 at KEDAI CONTOH. SMS 1 if you made the transaction or 2 if you did not to 62365.",
-   "note": "scb: fraud question",
-   "money": false
-  },
-  {
-   "package": "air.app.scb.breeze.android.main.my.prod",
-   "title": "",
-   "text": "StanChart: Purchase for MYR50.00 from a/c **1234 @ 25Dec26 17:26:04 is successful at SPEED 99 - MART. Did not perform? Pls contact the bank",
-   "note": "scb: digits and hyphen",
-   "direction": "out",
-   "amount": 50,
-   "currency": "MYR",
-   "party": "SPEED 99 - MART"
-  },
-  {
-   "package": "com.setel.mobile",
-   "title": "RM150.00 is temporarily on hold",
-   "text": "You'll only be charged for the actual fuel you pump. Any unused amount will be returned.",
-   "note": "setel: hold",
-   "money": false
-  },
-  {
-   "package": "com.setel.mobile",
-   "title": "Fuelling completed!",
-   "text": "You've paid RM5.05 using your bank card and earned 7 Mesra Rewards points.",
-   "note": "setel: fuel",
-   "direction": "out",
-   "amount": 5.05,
-   "currency": "MYR",
-   "party": "Fuelling"
-  },
-  {
-   "package": "com.shopee.my",
-   "title": "",
-   "text": "Your SPayLater bill of RM 128.40 is due on 15-01-2027. Please pay on time to avoid late fee charges.",
-   "note": "spaylater: bill due",
-   "money": false
-  },
-  {
-   "package": "com.uob.mightymy",
-   "title": "",
-   "text": "Thank you for using your UOB Card ending 1234 @ KEDAI CONTOH for RM 200.00 19/12 on hold, reply YES. For any enquiry please call UOB.",
-   "note": "uob: on hold, hides in {date}",
-   "money": false
-  },
-  {
-   "package": "com.uob.mightymy",
-   "title": "",
-   "text": "Thank you for using your UOB Card ending 1234 @ TEH@HOME CAFE for RM 45.60 25/12 14:20. For any enquiry please call UOB.",
-   "note": "uob: @ in the name",
-   "direction": "out",
-   "amount": 45.6,
-   "currency": "MYR",
-   "party": "TEH@HOME CAFE"
-  }
- ]
+  "made_up": true,
+  "alerts": [
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "Your card transaction of RM 24.50 at KEDAI CONTOH with your MasterCard Platinum ending 1234 was declined.",
+      "note": "mae: card declined",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "You've just spent RM 24.50 at KEDAI CONTOH with your MasterCard Platinum ending 1234. This transaction was declined due to insufficient balance.",
+      "note": "mae: spent wording, then declined",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Secure2u",
+      "text": "Approve payment of RM 320.00 to KEDAI CONTOH SDN BHD? Tap to approve or reject within 60 seconds.",
+      "note": "mae: Secure2u approval",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "Your transfer of RM 100.00 to SITI AMINAH account ending ****1234 is pending approval. REF: 000012345M",
+      "note": "mae: transfer pending, one word from the accepted wording",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "You've transferred RM 500.00 to SITI AMINAH account ending 1234 but it is on hold for 12 hours",
+      "note": "mae: held transfer, the tail hides in {account}",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "Your transfer of RM 100.00 to ALI BIN ABU account ending ****1234 has been rejected. REF: 000012345M",
+      "note": "mae: transfer rejected",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "Your transfer of RM 80.00 to ALI BIN ABU account ending ****1234 has been scheduled for 05 Jan 2027. REF: 000012345M",
+      "note": "mae: transfer scheduled",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Payments",
+      "text": "Successful payment of RM 50.00 to any biller this week earns you 500 TreatsPoints. Promo code: 2026",
+      "note": "mae: advert worded like a bill payment, ends in a colon and digits",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Payments",
+      "text": "Unsuccessful payment of RM 90.00 to KEDAI CONTOH SDN BHD. REF:000012345M",
+      "note": "mae: payment unsuccessful, one word changed",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "You've received RM 28.00 from SITI AMINAH? Fake receipts are a common scam. Check your balance first or call the scam hotline: 997",
+      "note": "mae: scam warning worded like money received",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "You've received a payment request of RM 28.00 from SITI AMINAH. REF: 000012345Q.",
+      "note": "mae: payment request",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "M2U: You have successfully paid RM12.00 to KEDAI CONTOH. Reply YES now or your account will be blocked.",
+      "note": "mae: scam text worded like Scan & Pay",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Funds Received",
+      "text": "You've just received RM 2,000.00 in your account ending 1234 pending verification of your details",
+      "note": "mae: scam or held credit, the tail hides in {account}",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: FPX Payments",
+      "text": "Successful payment of RM35.00 to DIGI TELEC on 12 Sep 2026 09:15:20 was cancelled. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
+      "note": "mae: FPX payment cancelled",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Updates",
+      "text": "You've successfully updated the purchase limit to RM 5,000.00 for your card ending 1234. Not you? Please call Maybank now.",
+      "note": "mae: limit change",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Updates",
+      "text": "Your new transfer limit of RM 10,000.00 for DuitNow Transfer will be reflected after 12 hour(s). Not you? Call Maybank now.",
+      "note": "mae: transfer limit change",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Vouchers worth RM100 await 🎁",
+      "text": "Turn your everyday MAE transactions into Raya treats!",
+      "note": "mae: voucher advert",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Raya is coming 🌙",
+      "text": "Belanja RM50 di kedai terpilih dan menang sehingga RM10,000 tunai. Tertakluk pada T&S.",
+      "note": "mae: Malay prize draw",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Kad Kredit",
+      "text": "Peringatan: bil kad kredit anda berjumlah RM 1,240.55 perlu dibayar sebelum 05 Jan 2027.",
+      "note": "mae: Malay card bill reminder",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "",
+      "text": "TAC anda ialah 123456 untuk pindahan RM 300.00 kepada ALI BIN ABU. Jangan kongsi kod ini.",
+      "note": "mae: Malay TAC with an amount",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Baki rendah",
+      "text": "Baki akaun anda berakhir 1234 kini di bawah RM 50.00.",
+      "note": "mae: Malay low balance alert",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Tabung",
+      "text": "Tahniah! Anda telah menyimpan RM 200.00 daripada sasaran RM 1,000.00 untuk Tabung Raya.",
+      "note": "mae: Malay savings goal",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "农历新年快乐",
+      "text": "用 MAE 付款满 RM88 即有机会赢取高达 RM8,888 现金大奖。",
+      "note": "mae: Chinese prize draw",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Cashback",
+      "text": "Spend RM 200.00 more by 31 Dec to earn RM 15.00 cashback with your Maybank 2 Cards.",
+      "note": "mae: cashback not yet earned",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Withdrawal",
+      "text": "You've successfully withdrawn RM 100.00 from your account ending 1234? Do not share your QR code",
+      "note": "mae: safety tip worded as a withdrawal",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "You've transferred RM 150.00 to ALI BIN ABU account ending ****1234 and it could not be processed",
+      "note": "mae: could not be processed is missed by the not-done words",
+      "money": false
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "You've just spent RM 18.90 at A&W RESTORAN SHAH ALAM MYS with your MasterCard Platinum ending 1234. View your receipt now.",
+      "note": "mae: card, & in the name, a town with no strip rule",
+      "direction": "out",
+      "amount": 18.9,
+      "currency": "MYR",
+      "party": "A&W RESTORAN SHAH ALAM"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "You’ve just spent RM 0.10 at 7-ELEVEN 1234 KUALA LUMPUR MYS with your Maybank Debit Card Visa ending 1234. View your receipt now.",
+      "note": "mae: card, no-break space, curly quote, cents only",
+      "direction": "out",
+      "amount": 0.1,
+      "currency": "MYR",
+      "party": "7-ELEVEN 1234"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "You've just spent RM 1,234,567.89 at NASI LEMAK KUALA LUMPUR KUALA LUMPUR MYS with your Visa Infinite ending 1234. View your receipt now.",
+      "note": "mae: card, very large, the town is also in the shop name",
+      "direction": "out",
+      "amount": 1234567.89,
+      "currency": "MYR",
+      "party": "NASI LEMAK KUALA LUMPUR"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "You've just spent JPY 12,000 at ラーメン一番 TOKYO JPN with your Visa Infinite ending 1234. View your receipt now.",
+      "note": "mae: card, yen, Japanese name",
+      "direction": "out",
+      "amount": 12000,
+      "currency": "JPY",
+      "party": "ラーメン一番 TOKYO JPN"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Card Transaction",
+      "text": "You've spent USD 9.99 at OPENAI *CHATGPT SUBSCR with your Maybank Debit Card Visa ending 1234. View your receipt now",
+      "note": "mae: card, US dollars, star in the name",
+      "direction": "out",
+      "amount": 9.99,
+      "currency": "USD",
+      "party": "OPENAI *CHATGPT SUBSCR"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: FPX Payments",
+      "text": "Successful payment of RM88.00 to MARINI'S ON 57 on 12 Sep 2026 21:15:20. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
+      "note": "mae: FPX, a shop name that holds \"on\" and a number",
+      "direction": "out",
+      "amount": 88,
+      "currency": "MYR",
+      "party": "MARINI'S ON 57"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: FPX Payments",
+      "text": "Successful payment of RM1,099.00 to KEDAI CONTOH.COM.MY/STORE on 1 Jan 2027 00:00:01. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
+      "note": "mae: FPX, dots and slash",
+      "direction": "out",
+      "amount": 1099,
+      "currency": "MYR",
+      "party": "KEDAI CONTOH.COM.MY/STORE"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Payments",
+      "text": "Successful payment of RM 145.35 to TENAGA NASIONAL BERHAD. REF:000012345M",
+      "note": "mae: bill",
+      "direction": "out",
+      "amount": 145.35,
+      "currency": "MYR",
+      "party": "TENAGA NASIONAL BERHAD"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "Successful payment of RM 9.00 to TOKO & KAFE NO:12 @ BANGI. REF: 000012345Q.",
+      "note": "mae: scan and pay, a colon and digits in the name",
+      "direction": "out",
+      "amount": 9,
+      "currency": "MYR",
+      "party": "TOKO & KAFE NO:12 @ BANGI"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "Successful payment of RM 7.70 to 福建面家. REF: QR00000123.",
+      "note": "mae: scan and pay, Chinese name",
+      "direction": "out",
+      "amount": 7.7,
+      "currency": "MYR",
+      "party": "福建面家"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "M2U: You have successfully paid RM45.00 to RESTORAN CONTOH (M) SDN. BHD. on 06 Sep 2026 12:51:38. Call 03-00000000 if you did not perform this payment.",
+      "note": "mae: old Scan & Pay, brackets and a final stop",
+      "direction": "out",
+      "amount": 45,
+      "currency": "MYR",
+      "party": "RESTORAN CONTOH (M) SDN. BHD"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "You've transferred RM 100.00 to ALI'S KITCHEN's CIMB BANK BERHAD account ending ****1234. REF: 000012345M",
+      "note": "mae: transfer, 's inside the name",
+      "direction": "out",
+      "amount": 100,
+      "currency": "MYR",
+      "party": "ALI'S KITCHEN"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "Your transfer of RM 2,000.00 to MUTHU A/L SAMY's PUBLIC BANK BERHAD account ending ****1234 has been accepted. REF: 000012345M",
+      "note": "mae: transfer accepted, A/L",
+      "direction": "out",
+      "amount": 2000,
+      "currency": "MYR",
+      "party": "MUTHU A/L SAMY"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "DuitNow of RM 60.00 to NUR SITI @ AMINAH BINTI ABU. Mobile Number : ****1234. REF: 000012345M",
+      "note": "mae: DuitNow, @ in a name",
+      "direction": "out",
+      "amount": 60,
+      "currency": "MYR",
+      "party": "NUR SITI @ AMINAH BINTI ABU"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "You've transferred RM 80.00 to your own account ending 1234. REF:000012345M",
+      "note": "mae: own account",
+      "direction": "move",
+      "amount": 80,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Payments",
+      "text": "Successful payment of RM 2,345.67 to Maybank Visa Card. REF:000012345M",
+      "note": "mae: own card paid",
+      "direction": "move",
+      "amount": 2345.67,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Funds Received",
+      "text": "You’ve just received RM 45.00 in your account ending ***1234. REF: refund order was cancelled",
+      "note": "mae: money really received, the sender's note says cancelled",
+      "direction": "in",
+      "amount": 45,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Funds Received",
+      "text": "You’ve just received RM 5,200.00 in your account ending ***1234. REF: Gaji Disember",
+      "note": "mae: salary with a Malay note",
+      "direction": "in",
+      "amount": 5200,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Scan & Pay",
+      "text": "You've received RM 3.50 from CHONG MEI-LING. REF: 000012345Q.",
+      "note": "mae: received from, hyphen",
+      "direction": "in",
+      "amount": 3.5,
+      "currency": "MYR",
+      "party": "CHONG MEI-LING"
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "ATM Cash-out",
+      "text": "You have successfully withdrawn RM 1,500.00 from your account ending 1234. REF: 000012345M",
+      "note": "mae: cash out",
+      "direction": "out",
+      "amount": 1500,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.maybank2u.life",
+      "title": "Maybank2u: Transfer",
+      "text": "You've paid RM 980.00 to the AMBANK ISLAMIC loan account ending ****1234. REF: 000012345M",
+      "note": "mae: loan",
+      "direction": "out",
+      "amount": 980,
+      "currency": "MYR",
+      "party": "AMBANK ISLAMIC"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment Failed",
+      "text": "Your payment of RM12.50 to KEDAI CONTOH was unsuccessful. No money was deducted.",
+      "note": "tng: failed",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM80.00 for petrol this month. Spend RM20.00 more to unlock RM5.00 cashback!",
+      "note": "tng: advert worded like a payment",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Split the bill",
+      "text": "You have paid RM86.00 for dinner? Split it with your friends in two taps.",
+      "note": "tng: feature advert as a question",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM45.00 to KEDAI CONTOH could not be completed",
+      "note": "tng: could not be completed, missed by the not-done words",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM45.00 to KEDAI CONTOH. This payment is pending and may take up to 24 hours.",
+      "note": "tng: still pending, hides in {party}",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Transfer",
+      "text": "You have successfully transferred RM 100.00 to your GO+ account.",
+      "note": "tng: between pots of the same app",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Refer a friend",
+      "text": "Get a RM5 voucher once ALI BIN ABU has transferred RM10.00 to you.",
+      "note": "tng: referral advert ends like money received",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "",
+      "text": "Has ALI BIN ABU has transferred RM10.00 to you? Ask for a DuitNow QR.",
+      "note": "tng: a question, typo as adverts have",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Money request",
+      "text": "ALI BIN ABU is requesting RM30.00 from you for lunch. Tap to pay.",
+      "note": "tng: request",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Ka-ching! Incoming Money soon",
+      "text": "RM5.00 received from TNG Rewards for your next reload of RM50, voucher ends 31 Dec",
+      "note": "tng: voucher worded like money received",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Parking Payment Successful",
+      "text": "RM 3.00 paid for Parking at Lot 12, Jalan Contoh will expire in 10 minutes. Extend now?",
+      "note": "tng: parking about to expire",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Reload reminder",
+      "text": "Your eWallet balance is RM3.20. Reload RM50.00 to avoid being stuck at the toll.",
+      "note": "tng: low balance",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Auto reload failed",
+      "text": "RM100.00 could not be reloaded to your Touch 'n Go eWallet balance. Please check your card.",
+      "note": "tng: reload failed",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Your money is in!",
+      "text": "RM20.00 will be reloaded to your Touch 'n Go eWallet balance once your bank approves.",
+      "note": "tng: reload to come",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Cash In Successful",
+      "text": "You have successfully cashed in RM250.00 into your GO+ account.",
+      "note": "tng: into GO+",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Cash-out transaction",
+      "text": "GO+ cash out of RM 1,500.00 completed.",
+      "note": "tng: out of GO+",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment to KEDAI CONTOH RM18.80",
+      "text": "Tap here to view and approve your transaction.",
+      "note": "tng: approve this",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "",
+      "text": "RM0.00 TNG: Your OTP is 123456 for payment of RM250.00 to KEDAI CONTOH. Never share it.",
+      "note": "tng: OTP",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "GOrewards",
+      "text": "You have earned 120 points for paying RM12.00 at KEDAI CONTOH.",
+      "note": "tng: points",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "RM8 Welcome Reward",
+      "text": "Go Global\nExplore fractional shares in 5 brands. Deposit RM100* to get RM8 worth of shares.",
+      "note": "tng: shares advert",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "CTOS & GOpinjam",
+      "text": "Pinjam sehingga RM10,000 dengan kadar serendah 8% setahun. Mohon sekarang!",
+      "note": "tng: Malay loan advert",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Pembayaran gagal",
+      "text": "Pembayaran RM15.00 kepada KEDAI CONTOH gagal. Baki tidak mencukupi.",
+      "note": "tng: Malay failed",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Tuntut sekarang",
+      "text": "Anda telah menerima baucar RM5.00 daripada KEDAI CONTOH. Tuntut sebelum 31 Dis.",
+      "note": "tng: Malay voucher",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "",
+      "text": "Hari ini emas murah! Miliki emas mulai RM25 saja dengan TNG eWallet!",
+      "note": "tng: Malay gold advert",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "付款失败",
+      "text": "您已支付了RM4.00给KEDAI CONTOH。",
+      "note": "tng: Chinese, the title says failed",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "付款",
+      "text": "您已支付了RM4.00给KEDAI CONTOH，再消费RM6.00即可领取RM2.00优惠券。",
+      "note": "tng: Chinese advert after a payment wording",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "您有一项请求",
+      "text": "您已收到RM 15.00 来自 TAN AH KOW 用于 午餐 的付款请求，请点击付款。",
+      "note": "tng: Chinese payment request read as money received",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "奖励",
+      "text": "您已收到RM 5.00 来自 TNG 用于 下次付款的优惠券。",
+      "note": "tng: Chinese voucher read as money received",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "汇款处理中",
+      "text": "RM 200.00已成功汇款到 ALI BIN ABU 的申请正在处理中。",
+      "note": "tng: Chinese transfer still being processed",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "付款取消",
+      "text": "KEDAI CONTOH: RM13.00 未能从您的TNG eWallet中扣除。",
+      "note": "tng: Chinese not deducted",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "车险从 RM280 起",
+      "text": "SITI AMINAH, 通过 CarInsure 购买 (优惠码: CONTOH)。立即查看",
+      "note": "tng: Chinese insurance advert",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Account alert",
+      "text": "You have paid RM1,999.00 to LAZADA CONTOH. Not you? Click bit.example/tng to cancel now.",
+      "note": "tng: scam text worded like a payment",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment To: KEDAI CONTOH",
+      "text": "KEDAI CONTOH: RM10.00 was not deducted from your TNG eWallet. Please try again.",
+      "note": "tng: not deducted, changed words",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Toll alert",
+      "text": "RM 2.50 will be deducted via RFID for toll payment on 05-Jan-2027 08:15",
+      "note": "tng: will be deducted",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Travel Pass",
+      "text": "Travel Pass: Your My50 Pass ends soon. Renew for RM50.00 today.",
+      "note": "tng: pass reminder",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Refund offer",
+      "text": "You have received payment from LHDN CONTOH: RM1,500.00 refund on hold. Verify your details now.",
+      "note": "tng: scam, refund on hold",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment update",
+      "text": "You have paid RM60.00 to KEDAI CONTOH was reversed",
+      "note": "tng: reversed is missed by the not-done words",
+      "money": false
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM5.00 to RM2 SHOP @ JLN-CONTOH 1/2.",
+      "note": "tng: shop name with a money amount, @ - /",
+      "direction": "out",
+      "amount": 5,
+      "currency": "MYR",
+      "party": "RM2 SHOP @ JLN-CONTOH 1/2"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM9.90 to 1901.",
+      "note": "tng: a shop whose name is digits (the hot dog chain)",
+      "direction": "out",
+      "amount": 9.9,
+      "currency": "MYR",
+      "party": "1901"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM .50 at KEDAI KOPI 阿明.",
+      "note": "tng: cents only, no-break space, Chinese",
+      "direction": "out",
+      "amount": 0.5,
+      "currency": "MYR",
+      "party": "KEDAI KOPI 阿明"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment",
+      "text": "You have paid RM30.00 to PERSATUAN PENIAGA-PENIAGA KECIL DAN PENJAJA PASAR MALAM TAMAN CONTOH INDAH JAYA.",
+      "note": "tng: 80 letter name, cut at 60",
+      "direction": "out",
+      "amount": 30,
+      "currency": "MYR",
+      "party": "PERSATUAN PENIAGA-PENIAGA KECIL DAN PENJAJA PASAR MALAM TAMA"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment",
+      "text": "You have paid RM500.00 for TNG DIGITAL REMITTANCE.",
+      "note": "tng: remittance",
+      "direction": "out",
+      "amount": 500,
+      "currency": "MYR",
+      "party": "TNG DIGITAL"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment successful",
+      "text": "Travel Pass: You have paid RM 100.00 for your KL 7-Day Pass. View your updated pass details now.",
+      "note": "tng: travel pass",
+      "direction": "out",
+      "amount": 100,
+      "currency": "MYR",
+      "party": "KL 7-Day Pass"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Payment To: McDonald's Contoh",
+      "text": "McDonald’s Contoh: RM15.95 has been deducted from your TNG eWallet. Merchant Reference No. ABC0000123",
+      "note": "tng: curly apostrophe in the shop",
+      "direction": "out",
+      "amount": 15.95,
+      "currency": "MYR",
+      "party": "McDonald's Contoh"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Payment to BÁNH MÌ CONTOH",
+      "text": "RM22.00 has been deducted from your TNG eWallet.",
+      "note": "tng: Vietnamese name in the title",
+      "direction": "out",
+      "amount": 22,
+      "currency": "MYR",
+      "party": "BÁNH MÌ CONTOH"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Successful Toll Payment",
+      "text": "RM 6.00 was deducted via RFID for toll payment on 25-Dec-2026 23:59",
+      "note": "tng: toll",
+      "direction": "out",
+      "amount": 6,
+      "currency": "MYR",
+      "party": "Toll"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Parking Payment Successful",
+      "text": "RM 2.00 paid for Parking at Level B2, Mall 1 Contoh.",
+      "note": "tng: parking with a comma",
+      "direction": "out",
+      "amount": 2,
+      "currency": "MYR",
+      "party": "Level B2, Mall 1 Contoh"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Mobile prepaid top up",
+      "text": "RM30.00 deducted from your TNG eWallet. If you did not receive your top up within 30 minutes, please call Careline at 03-0000 0000.",
+      "note": "tng: phone credit",
+      "direction": "out",
+      "amount": 30,
+      "currency": "MYR",
+      "party": "Mobile prepaid"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow Transfer is successful!",
+      "text": "You have successfully transferred  RM 1,000,000.00  to  MUTHU A/L SAMY",
+      "note": "tng: very large, extra spaces",
+      "direction": "out",
+      "amount": 1000000,
+      "currency": "MYR",
+      "party": "MUTHU A/L SAMY"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Transfer Successful.",
+      "text": "RM 12.00 has been successfully transferred to O'BRIEN & CO.",
+      "note": "tng: apostrophe and &",
+      "direction": "out",
+      "amount": 12,
+      "currency": "MYR",
+      "party": "O'BRIEN & CO"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "You’ve received money!",
+      "text": "สมชาย ตัวอย่าง has transferred RM 88.00 to you.\nTap here to check the transaction details.",
+      "note": "tng: Thai name, line break",
+      "direction": "in",
+      "amount": 88,
+      "currency": "MYR",
+      "party": "สมชาย ตัวอย่าง"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Ka-ching! Incoming Money.",
+      "text": "RM 30.00 received from TOYS FOR KIDS for Fund Transfer.",
+      "note": "tng: \"for\" in the name",
+      "direction": "in",
+      "amount": 30,
+      "currency": "MYR",
+      "party": "TOYS FOR KIDS"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Ka-ching! Incoming Money.",
+      "text": "RM 64.00 received from SITI AMINAH for refund failed booking.",
+      "note": "tng: money really received, the sender's note says failed",
+      "direction": "in",
+      "amount": 64,
+      "currency": "MYR",
+      "party": "SITI AMINAH"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "",
+      "text": "You have received payment from KEDAI CONTOH (M) SDN BHD : RM3,200.00",
+      "note": "tng: salary",
+      "direction": "in",
+      "amount": 3200,
+      "currency": "MYR",
+      "party": "KEDAI CONTOH (M) SDN BHD"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "Your money is in!",
+      "text": "RM200.00 has been reloaded to your Touch ‘n Go eWallet balance. Reference No. 0000123",
+      "note": "tng: reload, curly quote",
+      "direction": "move",
+      "amount": 200,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "",
+      "text": "You've successfully reloaded RM 100.00 into Touch 'n Go Card.",
+      "note": "tng: card reload",
+      "direction": "move",
+      "amount": 100,
+      "currency": "MYR",
+      "party": "Touch 'n Go"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "付款",
+      "text": "您已支付了RM12.30给海底捞火锅(示例店)。",
+      "note": "tng: Chinese shop",
+      "direction": "out",
+      "amount": 12.3,
+      "currency": "MYR",
+      "party": "海底捞火锅(示例店)"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "DuitNow付款",
+      "text": "您已经支付了 RM5.50 至 A&B-99 ENTERPRISE。",
+      "note": "tng: Chinese, & and digits",
+      "direction": "out",
+      "amount": 5.5,
+      "currency": "MYR",
+      "party": "A&B-99 ENTERPRISE"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "ALIPAY+ 付款",
+      "text": "您已支付了7-ELEVEN 深圳 RM35.00",
+      "note": "tng: Chinese Alipay+",
+      "direction": "out",
+      "amount": 35,
+      "currency": "MYR",
+      "party": "7-ELEVEN 深圳"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "已支付给 KEDAI: CONTOH",
+      "text": "KEDAI: CONTOH: 您的TNG 电子钱包已支出RM1,024.00 。交易参考编号: 0000123",
+      "note": "tng: Chinese, colon in the shop",
+      "direction": "out",
+      "amount": 1024,
+      "currency": "MYR",
+      "party": "KEDAI: CONTOH"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "汇款成功",
+      "text": "RM 12.00已成功汇款到 陈小明。",
+      "note": "tng: Chinese transfer",
+      "direction": "out",
+      "amount": 12,
+      "currency": "MYR",
+      "party": "陈小明"
+    },
+    {
+      "package": "my.com.tngdigital.ewallet",
+      "title": "您有一项支入",
+      "text": "您已收到RM 150.00 来自 陈小明 用于 房租。",
+      "note": "tng: Chinese received",
+      "direction": "in",
+      "amount": 150,
+      "currency": "MYR",
+      "party": "陈小明"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: DuitNow to Acct RM 45.00 to ALI BIN ABU/United Ove on 03-Dec-2026, 09:16:08 is unsuccessful. Call the no at the back of your card for queries.",
+      "note": "cimb: DuitNow unsuccessful",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: FPX Payment RM35.90 to KEDAI CONTOH rejected on 19-Nov-2026, 14:28:05.",
+      "note": "cimb: FPX rejected",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: FPX Payment RM35.90 to KEDAI CONTOH awaiting approval, not yet accepted on 19-Nov-2026, 14:28:05.",
+      "note": "cimb: not yet accepted, hides in {party}",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB:RM 23.40 was charged to your Debit Card on 21-11-26 at KEDAI CONTOH and was declined. Pls call the no. at the back of your card.",
+      "note": "cimb: charge declined",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB:RM 200.00 was charged to your Debit Card on 21-11-26 at PETROL CONTOH as a temporary hold only. Pls call the no. at the back of your card.",
+      "note": "cimb: hold, hides in {party}",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: RM 200.00 is on hold on your Debit Card on 21-11-26 at PETROL CONTOH. Pls call the no. at the back of your card.",
+      "note": "cimb: hold",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "Transaction Alert",
+      "text": "CIMB: TAC 123456 for FPX Payment RM500.00 to KEDAI CONTOH SDN BHD. Never share it with anyone.",
+      "note": "cimb: TAC",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "You've received a DuitNow Request of RM12.50 from ALI BIN ABU. Pay before 09-JUN-2026.",
+      "note": "cimb: request",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "You've received 1,250 bonus points worth RM 12.50 credited into your account number ******1234 on 09FEB2026 21:14:29. Thank you.",
+      "note": "cimb: points worded like the credit mail",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "You could have received RM12.50 in your account ending 1234 on 09-JUN-2026. Activate OctoSavers now.",
+      "note": "cimb: advert",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: Successful placement for Fixed Deposit ****1234 on 12-Dec-2026 17:01:40. Call the no at the back of your card for queries.",
+      "note": "cimb: fixed deposit",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "Transaction Alert",
+      "text": "CIMB: Add/Edit Fav DuitNow to Acct ****1234/KEDAI CONTOH/Maybank on 16-Dec-2026, 08:45:08. Call the no at the back of your card for queries.",
+      "note": "cimb: favourite added",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: Your DuitNow daily limit is changed to RM 10,000.00 on 03-Dec-2026, 09:16:08.",
+      "note": "cimb: limit change",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "Your CIMB Credit Card statement is ready. Total RM 1,820.40, minimum RM 91.02, due 05-Jan-2027.",
+      "note": "cimb: statement",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "Belanja RM300 dengan Kad Kredit CIMB dan dapatkan pulangan tunai sehingga RM30.",
+      "note": "cimb: Malay cashback offer",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "Transaksi RM 88.00 di KEDAI CONTOH tidak berjaya kerana baki tidak mencukupi.",
+      "note": "cimb: Malay declined",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "Pemindahan DuitNow RM 45.00 kepada ALI BIN ABU telah dibatalkan.",
+      "note": "cimb: Malay cancelled",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "开立 CIMB OctoSavers 户头，存入 RM500 即可获得 RM50 奖励。",
+      "note": "cimb: Chinese offer",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB : MYR 999.00 was attempted on your card num 1234 at KEDAI CONTOH on 12/01. Reply NO to block.",
+      "note": "cimb: attempted charge",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB : MYR 999.00 was charged on your card num 1234 at KEDAI CONTOH and has since been voided on 12/01.",
+      "note": "cimb: voided after a charge wording",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "3rd Party Transfer RM 12.50 to ****1234/SITI AMINAH failed on 04-Oct-2026, 23:13:23. Call the no at the back of your card for queries.",
+      "note": "cimb: third party failed",
+      "money": false
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "Dear Valued Customer, DuitNow to Acct RM 1,250.00 to MUTHU A/L SAMY/Maybank on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries. Thank you.",
+      "note": "cimb: DuitNow, A/L must stay in the name",
+      "direction": "out",
+      "amount": 1250,
+      "currency": "MYR",
+      "party": "MUTHU A/L SAMY"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "DuitNow to Acct RM 6.00 to KEDAI 24/7 MART/Maybank on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries.",
+      "note": "cimb: DuitNow, slash in the name",
+      "direction": "out",
+      "amount": 6,
+      "currency": "MYR",
+      "party": "KEDAI 24/7 MART"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "DuitNow to Acct RM 6.00 to SITI-AMINAH & CO./Touch n Go on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries.",
+      "note": "cimb: DuitNow, - & .",
+      "direction": "out",
+      "amount": 6,
+      "currency": "MYR",
+      "party": "SITI-AMINAH & CO"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "3rd Party Transfer RM .90 to ****1234/林小美 on 04-Oct-2026, 23:13:23. Call the no at the back of your card for queries.",
+      "note": "cimb: third party, cents only, Chinese name",
+      "direction": "out",
+      "amount": 0.9,
+      "currency": "MYR",
+      "party": "林小美"
+    },
+    {
+      "package": "com.cimb.octo",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: FPX Payment RM12,345.60 to LAZADA.COM.MY accepted on 25-Dec-2026, 00:05:09.",
+      "note": "cimb: FPX, large, second package",
+      "direction": "out",
+      "amount": 12345.6,
+      "currency": "MYR",
+      "party": "LAZADA.COM.MY"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB: FPX Payment RM80.00 to GPAY NETWORK (M) SDN BHD accepted on 25-Dec-2026, 00:05:09.",
+      "note": "cimb: GrabPay reload",
+      "direction": "move",
+      "amount": 80,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB:RM 23.40 was charged to your Debit Card on 21-11-26 at H&M @ KLCC NO.1. Pls call the no. at the back of your card.",
+      "note": "cimb: debit card, & @ .",
+      "direction": "out",
+      "amount": 23.4,
+      "currency": "MYR",
+      "party": "H&M @ KLCC NO.1"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "CIMB:RM 60.00 was charged to your Debit Card on 21-11-26 at SHOPEEPAY EWALLET TOP. Pls call the no. at the back of your card.",
+      "note": "cimb: wallet reload by card",
+      "direction": "move",
+      "amount": 60,
+      "currency": "MYR",
+      "party": "SHOPEEPAY"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "",
+      "text": "RM0.00 CIMB : THB 1,250.00 was charged on your card num 1234 at ร้านตัวอย่าง BKK on 12/01.",
+      "note": "cimb: baht, Thai name",
+      "direction": "out",
+      "amount": 1250,
+      "currency": "THB",
+      "party": "ร้านตัวอย่าง BKK"
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "CIMB OCTO MY",
+      "text": "You’ve received RM0.01 in your account ending 1234 on 25-DEC-2026, 07:40:44. If you need assistance, please call the number on the back of your card.",
+      "note": "cimb: one sen received",
+      "direction": "in",
+      "amount": 0.01,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.cimb.cimbocto",
+      "title": "",
+      "text": "You've received IBG CREDIT RM 3,000.00 credited into your account number ******1234 on 09FEB2026 21:14:29. Thank you.",
+      "note": "cimb: credit mail",
+      "direction": "in",
+      "amount": 3000,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.personal.adb",
+      "title": "Card transaction",
+      "text": "Your card tx is unsuccessful. MYR12.50 not paid to KEDAI CONTOH on 26/05/2026. Contact us.",
+      "note": "aeonbank: unsuccessful",
+      "money": false
+    },
+    {
+      "package": "com.personal.adb",
+      "title": "Card transaction",
+      "text": "Your card tx is successful. MYR8.80 paid to KEDAI 1/2 HARGA & CO on 03/12/2026. Contact us if this was not you.",
+      "note": "aeonbank: slash and & in the name",
+      "direction": "out",
+      "amount": 8.8,
+      "currency": "MYR",
+      "party": "KEDAI 1/2 HARGA & CO"
+    },
+    {
+      "package": "today.wander.acs",
+      "title": "",
+      "text": "RM0.00 AEON Credit Trxn Alert,Trxn fr Cd ending-1234 MYR250.00 at KEDAI CONTOH 2026/12/28 21:05 failed. Ctc Cust Care.",
+      "note": "aeoncredit: failed",
+      "money": false
+    },
+    {
+      "package": "today.wander.acs",
+      "title": "",
+      "text": "AEON Credit:Spend min RM300&get RM30 voucher at AEON.T&C apply.",
+      "note": "aeoncredit: advert",
+      "money": false
+    },
+    {
+      "package": "com.affin.mobilebanking",
+      "title": "",
+      "text": "RM0.00 Thank you for using Affinbank card. Spend RM50.00 at KEDAI CONTOH to win a car.",
+      "note": "affin: advert",
+      "money": false
+    },
+    {
+      "package": "com.affin.mobilebanking",
+      "title": "",
+      "text": "Affinbank card of RM700.00 at KEDAI CONTOH was declined. If this is not your charge, contact us immediately.",
+      "note": "affin: declined",
+      "money": false
+    },
+    {
+      "package": "com.affin.mobilebanking",
+      "title": "",
+      "text": "RM0.00 Thank you for using Affinbank card of RM0.99 at APPLE.COM/BILL. If this is not your charge, contact us immediately",
+      "note": "affin: dots and slash",
+      "direction": "out",
+      "amount": 0.99,
+      "currency": "MYR",
+      "party": "APPLE.COM/BILL"
+    },
+    {
+      "package": "com.alliance.AOPMobileApp",
+      "title": "",
+      "text": "Alliance Bank: There was a credit card transaction at KEDAI CONTOH blocked for RM99.00. Please call the Bank if it was not authorised by you.",
+      "note": "alliance: blocked, hides in {party}",
+      "money": false
+    },
+    {
+      "package": "com.alliance.AOPMobileApp",
+      "title": "",
+      "text": "RM0.00 Alliance Bank: There was a credit card transaction at TOYS FOR KIDS for RM123.45. Please call the Bank if it was not authorised by you.",
+      "note": "alliance: \"for\" in the name",
+      "direction": "out",
+      "amount": 123.45,
+      "currency": "MYR",
+      "party": "TOYS FOR KIDS"
+    },
+    {
+      "package": "com.ambank.ambankonline",
+      "title": "",
+      "text": "RM0 AmBank: MYR500.00 at KEDAI CONTOH on 21/12/26 10:46 FAILED. DCard **1234 insufficient fund",
+      "note": "ambank: failed",
+      "money": false
+    },
+    {
+      "package": "com.ambank.ambankonline",
+      "title": "",
+      "text": "RM0 AmBank:Sila bayar RM88 HARI INI utk kad XX1234 via JomPAY. ABAIKAN SMS JIKA TELAH BAYAR.",
+      "note": "ambank: Malay pay today",
+      "money": false
+    },
+    {
+      "package": "com.ambank.ambankonline",
+      "title": "",
+      "text": "RM0 AmBank: Your Personal Loan facility has been disbursed. 1st instalment of RM420 is due on 05/01/27.",
+      "note": "ambank: first instalment",
+      "money": false
+    },
+    {
+      "package": "com.bankislam.bimbmobile",
+      "title": "PROMOTIONS - RM50 CASHBACK",
+      "text": "Your QR payment of RM12.50 to any stall could win you RM50.00. T&C apply.",
+      "note": "bankislam: promotion",
+      "money": false
+    },
+    {
+      "package": "com.bankislam.bimbmobile",
+      "title": "TRANSACTION - PAYMENT",
+      "text": "Your FPX payment of RM12.50 to KEDAI CONTOH on 21 Sep 2026 06:50:28 PM is unsuccessful.",
+      "note": "bankislam: unsuccessful",
+      "money": false
+    },
+    {
+      "package": "com.bankislam.bimbmobile",
+      "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
+      "text": "BIMB: PENGGUNAAN KAD **1234 DI KEDAI CONTOH MY RM12.50, 23Sep26 12:57:14 GAGAL. SILA HUBUNGI BANK ISLAM JIKA TIDAK SAH.",
+      "note": "bankislam: Malay card failed",
+      "money": false
+    },
+    {
+      "package": "com.bankislam.bimbmobile",
+      "title": "TRANSACTION - PAYMENT SUCCESSFUL",
+      "text": "Your QR payment of RM88.00 to MARINI'S ON 57 on 21 Sep 2026 06:50:28 PM is successful.",
+      "note": "bankislam: \"on\" and a number in the name",
+      "direction": "out",
+      "amount": 88,
+      "currency": "MYR",
+      "party": "MARINI'S ON 57"
+    },
+    {
+      "package": "com.bankislam.bimbmobile",
+      "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
+      "text": "BIMB: PENGGUNAAN KAD **1234 DI KFC-CONTOH & CAFE MY RM12.50, 25Dec26 12:57:14. SILA HUBUNGI BANK ISLAM JIKA TIDAK SAH.",
+      "note": "bankislam: Malay card",
+      "direction": "out",
+      "amount": 12.5,
+      "currency": "MYR",
+      "party": "KFC-CONTOH & CAFE"
+    },
+    {
+      "package": "com.tpaay.bigpay",
+      "title": "BigPay",
+      "text": "Payment: RM 84.00 insufficient balance",
+      "note": "bigpay: insufficient balance read as a shop",
+      "money": false
+    },
+    {
+      "package": "com.tpaay.bigpay",
+      "title": "BigPay",
+      "text": "Payment: RM 84.00 Kedai Contoh (cancelled)",
+      "note": "bigpay: cancelled with no was or been",
+      "money": false
+    },
+    {
+      "package": "com.tpaay.bigpay",
+      "title": "DuitNow Transfer",
+      "text": "Sent RM20.00 to the wrong person? Here is what to do.",
+      "note": "bigpay: help tip",
+      "money": false
+    },
+    {
+      "package": "com.tpaay.bigpay",
+      "title": "DuitNow Transfer",
+      "text": "Sent RM20.00 to ALI BIN ABU is still being processed.",
+      "note": "bigpay: still processing",
+      "money": false
+    },
+    {
+      "package": "com.tpaay.bigpay",
+      "title": "BigPay",
+      "text": "Payment: RM 7.00 7-Eleven #1234",
+      "note": "bigpay: digits first, #",
+      "direction": "out",
+      "amount": 7,
+      "currency": "MYR",
+      "party": "7-Eleven #1234"
+    },
+    {
+      "package": "com.tpaay.bigpay",
+      "title": "BigPay",
+      "text": "Top Up: RM 1,000.00",
+      "note": "bigpay: top up",
+      "direction": "move",
+      "amount": 1000,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.bsn.mybsn",
+      "title": "DuitNow Transfer",
+      "text": "DuitNow to SITI AMINAH-RM12.50 on 12/11/2026 01:02:03 AM unsuccessful. Didn't do this? Call Contact Centre.",
+      "note": "bsn: unsuccessful",
+      "money": false
+    },
+    {
+      "package": "com.bsn.mybsn",
+      "title": "Duitnow Fund Received",
+      "text": "You've just received RM 900.00 in your account ending 1234 on hold for checks. REF: 0000123",
+      "note": "bsn: held credit, hides in {account}",
+      "money": false
+    },
+    {
+      "package": "com.bsn.mybsn",
+      "title": "DuitNow Transfer",
+      "text": "DuitNow to KEDAI RM2 & RAKAN-RM12.50 on\n25/12/2026 01:02:03 AM successful. Didn't do this? Call Contact Centre.",
+      "note": "bsn: an amount inside the name",
+      "direction": "out",
+      "amount": 12.5,
+      "currency": "MYR",
+      "party": "KEDAI RM2 & RAKAN"
+    },
+    {
+      "package": "com.bsn.mybsn",
+      "title": "Duitnow Fund Received",
+      "text": "You've just received RM 75.00 in your account ending ***1234. REF:\nBAYARAN BALIK TIKET GAGAL",
+      "note": "bsn: money really received, the sender's note says gagal",
+      "direction": "in",
+      "amount": 75,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "com.grabtaxi.passenger",
+      "title": "RM22.00 is currently on hold",
+      "text": "You'll only be charged the final amount once the service is complete. Any unused amount will be returned.",
+      "note": "grabpay: hold",
+      "money": false
+    },
+    {
+      "package": "com.grabtaxi.passenger",
+      "title": "Grab",
+      "text": "Grab Cancellation E-Receipt\nTotal Paid\nRM 0.00",
+      "note": "grabpay: nothing charged",
+      "money": false
+    },
+    {
+      "package": "com.grabtaxi.passenger",
+      "title": "GrabRewards",
+      "text": "Your GrabPay Wallet could earn RM 8.50 back for booking a ride today.",
+      "note": "grabpay: offer",
+      "money": false
+    },
+    {
+      "package": "com.grabtaxi.passenger",
+      "title": "Grab",
+      "text": "Your GrabPay Wallet has been charged RM 108.00 for booking A-B0CCCCCCC0123.",
+      "note": "grabpay: ride, no-break space",
+      "direction": "out",
+      "amount": 108,
+      "currency": "MYR",
+      "party": "Grab"
+    },
+    {
+      "package": "my.com.gxbank.app",
+      "title": "Money received",
+      "text": "You've received RM50.00 from ALI BIN ABU. Accept it by 5 PM or it goes back.",
+      "note": "gxbank: not yet accepted, hides in {party}",
+      "money": false
+    },
+    {
+      "package": "my.com.gxbank.app",
+      "title": "Your transfer is successful",
+      "text": "Your transaction RM100.00 to your Holiday Pocket is successful.",
+      "note": "gxbank: own pocket",
+      "money": false
+    },
+    {
+      "package": "my.com.gxbank.app",
+      "title": "Your transfer is successful",
+      "text": "Your transaction RM8.50 to CAFE IS SUCCESSFUL SDN. BHD. is successful.",
+      "note": "gxbank: the name repeats the closing words",
+      "direction": "out",
+      "amount": 8.5,
+      "currency": "MYR",
+      "party": "CAFE IS SUCCESSFUL SDN. BHD"
+    },
+    {
+      "package": "my.com.hongleongconnect.mobileconnect",
+      "title": "Transaction Notice",
+      "text": "Your transfer of RM12.50 to SITI AMINAH is scheduled. We will tell you once it is SUCCESSFUL.",
+      "note": "hlb: scheduled, hides in {party}",
+      "money": false
+    },
+    {
+      "package": "my.com.hongleongconnect.mobileconnect",
+      "title": "Transaction Notice",
+      "text": "Your transfer of RM12.50 to SITI AMINAH is UNSUCCESSFUL.",
+      "note": "hlb: unsuccessful",
+      "money": false
+    },
+    {
+      "package": "my.com.hongleongconnect.mobileconnect",
+      "title": "BNM SMS Alert",
+      "text": "Your HLB card ending 1234 has been debited with MYR3,456.70 at Nike.com – KL. If you did not perform this transaction, please call Contact Centre.",
+      "note": "hlb: long dash in the name",
+      "direction": "out",
+      "amount": 3456.7,
+      "currency": "MYR",
+      "party": "Nike.com – KL"
+    },
+    {
+      "package": "my.com.hsbc.hsbcmalaysia",
+      "title": "Credit Card Transaction",
+      "text": "MYR95.00 was not charged to your credit card ending 1234 at KEDAI CONTOH on 21/12/26. Pls call HSBC if you did not authorise.",
+      "note": "hsbc: not charged",
+      "money": false
+    },
+    {
+      "package": "my.com.hsbc.hsbcmalaysia",
+      "title": "",
+      "text": "MYR66.00 was charged to your credit card ending 1234 at TASTY ON 7TH on 21/12/26. Pls call HSBC if you did not authorise.",
+      "note": "hsbc: \"on\" and a number in the name",
+      "direction": "out",
+      "amount": 66,
+      "currency": "MYR",
+      "party": "TASTY ON 7TH"
+    },
+    {
+      "package": "my.com.muamalat.mobile.rib",
+      "title": "",
+      "text": "RM0 msg fr BMMB: TAC 123456 for RM1250.00 to KEDAI CONTOH SDN on 08/12/2026 13:30 TQ",
+      "note": "muamalat: TAC",
+      "money": false
+    },
+    {
+      "package": "my.com.muamalat.mobile.rib",
+      "title": "",
+      "text": "RM0 msg fr BMMB: RM12.50 received fr ALI TO GO ENTERPRISE to Ac No.: XXXXXXXX1234 EFT No: ABCD0000123 on 25/12/2026 13:30 TQ",
+      "note": "muamalat: \"to\" in the name",
+      "direction": "in",
+      "amount": 12.5,
+      "currency": "MYR",
+      "party": "ALI TO GO ENTERPRISE"
+    },
+    {
+      "package": "com.pbb.mypb",
+      "title": "",
+      "text": "RM0 PBe DO NOT share this code. FPX Payment RM77.00 to KEDAI***. S/N: FF0000123 PAC No: 000000 25Dec26 16:08",
+      "note": "publicbank: code",
+      "money": false
+    },
+    {
+      "package": "com.pbb.mypb",
+      "title": "",
+      "text": "RM0 Thank you for using your card ending 1234 at LOTUS'S NO.5 IPOH RM40.60 25/12/26 18:26:12. Pls contact Public Bank if you didn't use it.",
+      "note": "publicbank: apostrophe and digits",
+      "direction": "out",
+      "amount": 40.6,
+      "currency": "MYR",
+      "party": "LOTUS'S NO.5 IPOH"
+    },
+    {
+      "package": "com.maybank.quickmerchant",
+      "title": "Payment pending",
+      "text": "RM 50.00 will be credited to your account once the customer confirms.",
+      "note": "qrpaybiz: pending",
+      "money": false
+    },
+    {
+      "package": "com.rhbgroup.rhbmobilebanking",
+      "title": "",
+      "text": "RM0.00 RHBCards : Tranx amounting 120.50 dated 25/12/2026 for RHB Card 1234********1234 has been declined. Pls call number behind the card for assistance.",
+      "note": "rhb: declined",
+      "money": false
+    },
+    {
+      "package": "com.rhbgroup.rhbmobilebanking",
+      "title": "",
+      "text": "RM0 RHB: Convert ur KEDAI CONTOH transaction of RM1500 into Dial-An-Instalment (12mth@5.0%). Call the bank.",
+      "note": "rhb: instalment offer",
+      "money": false
+    },
+    {
+      "package": "com.rhbgroup.rhbmobilebanking",
+      "title": "",
+      "text": "RM0.00 RHBCards : Tranx amounting 1,120.50 dated 25/12/2026 for RHB Card 1234********1234 has been approved. Pls call number behind the card for assistance.",
+      "note": "rhb: approved, no currency printed",
+      "direction": "out",
+      "amount": 1120.5,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "my.com.alrajhibank.wick",
+      "title": "Fund transfer",
+      "text": "You'll receive RM 25.00 in your account ***1234 on 3 Aug 2026 18:05:10.",
+      "note": "rize: to come",
+      "money": false
+    },
+    {
+      "package": "my.com.alrajhibank.wick",
+      "title": "You've received a fund transfer.",
+      "text": "You’ve received RM 0.50 in your account ***1234 on 25 Dec 2026 18:05:10. Log in to Rize and check your account for transaction details.",
+      "note": "rize: cents",
+      "direction": "in",
+      "amount": 0.5,
+      "currency": "MYR",
+      "party": ""
+    },
+    {
+      "package": "my.rytbank.app",
+      "title": "Scheduled transfer",
+      "text": "Your scheduled transfer of RM750.00 to SITI AMINAH on 1/10/2026, 10:02 AM (GMT+8) was not completed.",
+      "note": "rytbank: not completed",
+      "money": false
+    },
+    {
+      "package": "my.rytbank.app",
+      "title": "Ryt Credit",
+      "text": "Your Ryt Credit bill of RM300.00 is due on 5/1/2027. Pay with your Main Account.",
+      "note": "rytbank: bill reminder",
+      "money": false
+    },
+    {
+      "package": "my.rytbank.app",
+      "title": "",
+      "text": "RM48.90 was paid at HOTEL & SPA @ PENANG using your Ryt Credit on 25/12/2026, 7:46 PM (GMT+8).",
+      "note": "rytbank: card",
+      "direction": "out",
+      "amount": 48.9,
+      "currency": "MYR",
+      "party": "HOTEL & SPA @ PENANG"
+    },
+    {
+      "package": "my.rytbank.app",
+      "title": "",
+      "text": "Hi Ali,\n\nYou've paid RM31.50 to ROTI, KOPI & TEH on 19/9/2026, 11:00 AM (GMT+8) using your\nRyt Credit.",
+      "note": "rytbank: comma in the name, line breaks",
+      "direction": "out",
+      "amount": 31.5,
+      "currency": "MYR",
+      "party": "ROTI, KOPI & TEH"
+    },
+    {
+      "package": "air.app.scb.breeze.android.main.my.prod",
+      "title": "",
+      "text": "RM0.00:STANCHART: MYR825.50 was charged to your credit card 1234 on 18/12/26 at KEDAI CONTOH. SMS 1 if you made the transaction or 2 if you did not to 62365.",
+      "note": "scb: fraud question",
+      "money": false
+    },
+    {
+      "package": "air.app.scb.breeze.android.main.my.prod",
+      "title": "",
+      "text": "StanChart: Purchase for MYR50.00 from a/c **1234 @ 25Dec26 17:26:04 is successful at SPEED 99 - MART. Did not perform? Pls contact the bank",
+      "note": "scb: digits and hyphen",
+      "direction": "out",
+      "amount": 50,
+      "currency": "MYR",
+      "party": "SPEED 99 - MART"
+    },
+    {
+      "package": "com.setel.mobile",
+      "title": "RM150.00 is temporarily on hold",
+      "text": "You'll only be charged for the actual fuel you pump. Any unused amount will be returned.",
+      "note": "setel: hold",
+      "money": false
+    },
+    {
+      "package": "com.setel.mobile",
+      "title": "Fuelling completed!",
+      "text": "You've paid RM5.05 using your bank card and earned 7 Mesra Rewards points.",
+      "note": "setel: fuel",
+      "direction": "out",
+      "amount": 5.05,
+      "currency": "MYR",
+      "party": "Fuelling"
+    },
+    {
+      "package": "com.shopee.my",
+      "title": "",
+      "text": "Your SPayLater bill of RM 128.40 is due on 15-01-2027. Please pay on time to avoid late fee charges.",
+      "note": "spaylater: bill due",
+      "money": false
+    },
+    {
+      "package": "com.uob.mightymy",
+      "title": "",
+      "text": "Thank you for using your UOB Card ending 1234 @ KEDAI CONTOH for RM 200.00 19/12 on hold, reply YES. For any enquiry please call UOB.",
+      "note": "uob: on hold, hides in {date}",
+      "money": false
+    },
+    {
+      "package": "com.uob.mightymy",
+      "title": "",
+      "text": "Thank you for using your UOB Card ending 1234 @ TEH@HOME CAFE for RM 45.60 25/12 14:20. For any enquiry please call UOB.",
+      "note": "uob: @ in the name",
+      "direction": "out",
+      "amount": 45.6,
+      "currency": "MYR",
+      "party": "TEH@HOME CAFE"
+    }
+  ]
 }

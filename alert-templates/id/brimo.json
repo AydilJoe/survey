@@ -41,9 +41,9 @@
       "direction": "move",
       "kind": "from_own",
       "lang": "id",
-      "text": "[[{date} - ]]Transaksi Top Up {OVO|GOPAY|DANA|SHOPEEPAY|LINKAJA} {account} sebesar {amount} BERHASIL.[[ Info lebih lanjut hubungi Call Center BRI {ref}]]",
+      "text": "[[{date} - ]]Transaksi Top Up OVO {account} sebesar {amount} BERHASIL.[[ Info lebih lanjut hubungi Call Center BRI {ref}]]",
       "source": {
-        "where": "BRImo push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details. Only OVO was seen; other wallets are taken to read the same. It does not say whose wallet it is",
+        "where": "BRImo push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details. It does not say whose wallet it is",
         "seen": "2022-12"
       },
       "examples": [
@@ -96,6 +96,10 @@
     {
       "kind": "English",
       "why": "Not seen."
+    },
+    {
+      "kind": "topup",
+      "why": "top ups of wallets other than OVO (GoPay, DANA, ShopeePay, LinkAja) were not seen"
     }
   ]
 }

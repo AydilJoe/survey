@@ -13,7 +13,7 @@
       "direction": "out",
       "kind": "pay",
       "lang": "en",
-      "text": "Your {party}Pay Wallet has been charged {amount} for booking {ref}",
+      "text": "Your GrabPay Wallet has been charged {amount} for booking {ref}",
       "source": {
         "where": "real Grab alerts from a ride and a food order, kept as tests in an open app",
         "seen": "2026"
@@ -33,7 +33,8 @@
           "currency": "MYR",
           "party": "Grab"
         }
-      ]
+      ],
+      "party": "Grab"
     },
     {
       "id": "on-hold",

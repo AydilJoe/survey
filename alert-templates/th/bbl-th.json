@@ -16,7 +16,7 @@
       "text": "Transfer/Withdrawal from your account {ref} {amount} via DBCARD {ref} {time} The available[[ balance]] is {money}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -72,7 +72,7 @@
       "text": "A transaction of {amount} was made on {ref} at {time} hrs. If you did not make the transaction, please call Bangkok Bank Call Center {any}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -93,7 +93,7 @@
       "text": "{ref} {time} You used Be1st No. {X-|x'}{ref} at {party} Amt {number} {THB|bt}",
       "source": {
         "where": "push sample dated 2023 and an older SMS with the same words, in a community library of bank alerts",
-        "seen": 2023
+        "seen": "2023"
       },
       "examples": [
         {

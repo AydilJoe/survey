@@ -15,8 +15,7 @@
       "lang": "en",
       "text": "[[RM0.00:]]StanChart: Transaction alert {-|–} Retail Purchase of {amount} was made from credit card {account} on {figure}/{figure}/{figure} at {time}.",
       "source": {
-        "where": "SMS wording, not the app's notification. Pasted by two card holders on a forum in 2012; old, and it names no shop",
-        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "where": "SMS wording, not the app's notification. Pasted by two card holders on a forum in 2012; old, and it names no shop; link left out because it holds people's details",
         "seen": "2012-01-21"
       },
       "examples": [

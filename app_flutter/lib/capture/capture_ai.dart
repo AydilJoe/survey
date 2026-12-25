@@ -34,9 +34,7 @@ final _entityCur = RegExp(
 String captureTextsLast(CaptureData d) => captureTexts(d.title, d.text).last;
 
 bool _blocked(String text) =>
-    kCaptureDeny.hasMatch(text) ||
-    kTxnFailedDeny.hasMatch(text) ||
-    isLikelyPromo(text);
+    kCaptureDeny.hasMatch(text) || isNotDone(text) || isLikelyPromo(text);
 
 /// Worth asking the AI: a listed app and exactly one figure.
 bool captureAiAskable(CaptureData d) {
@@ -44,6 +42,7 @@ bool captureAiAskable(CaptureData d) {
   final text = captureTextsLast(d);
   return pr != null &&
       captureRuleAmount(text, pr.currency) != null &&
+      !isPromoTitle(d.title, d.text) &&
       !_blocked(text);
 }
 
@@ -58,6 +57,12 @@ double? entityDebitAmount(String text, TxnProvider? pr, Object? money) {
     if (m is! Map) continue;
     final cur = '${m['currency'] ?? ''}'.trim();
     if (cur.isNotEmpty && !_entityCur.hasMatch(cur)) continue;
+    // Another currency than the bank's own can't be booked as it stands.
+    if (cur.isNotEmpty &&
+        (cur == r'$' ? 'SGD' : txnCurrencyCode(cur, pr.currency)) !=
+            pr.currency) {
+      continue;
+    }
     final digits = '${m['text'] ?? ''}'.replaceAll(RegExp(r'[^\d.,]'), '');
     final v = parseAmount(digits, pr.currency);
     if (v.isFinite && v > 0 && v < 1e9) {
@@ -95,7 +100,7 @@ extension CaptureAi on CaptureBook {
       'amount': amount,
       'providerId': pr.id,
       'providerName': pr.name,
-      'currency': pr.currency,
+      'currency': extractTxnAmounts(text, pr.currency).first.currency,
       'ai': true,
     };
     if (ai.direction == 'income') {
@@ -195,4 +200,5 @@ bool captureEntityAskable(CaptureData d) =>
     providerForPackage(d.pkg) != null &&
     kEntityDebitWords.hasMatch(d.text) &&
     !kEntityCreditWords.hasMatch(d.text) &&
+    !isPromoTitle(d.title, d.text) &&
     !_blocked(d.text);

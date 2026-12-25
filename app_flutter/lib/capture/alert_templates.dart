@@ -142,7 +142,14 @@ RegExp _re(String src) => RegExp(
 
 /// The first template that covers the whole alert, or null: then the general
 /// rules read it.
-AlertReading? readAlertTemplate(String pkg, String title, String text) {
+/// [home] is the app's currency: a plain "$" from a wallet used in many
+/// countries (Google Wallet, Wise) means that one when it is a dollar.
+AlertReading? readAlertTemplate(
+  String pkg,
+  String title,
+  String text, {
+  String home = '',
+}) {
   final book = alertBookFor(pkg);
   if (book == null) return null;
   String cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
@@ -193,7 +200,10 @@ AlertReading? readAlertTemplate(String pkg, String title, String text) {
             kStopTitle.hasMatch(ti))) {
       return none(t, 'other');
     }
-    final got = alertMoney(g['amount'] ?? '', book.currency);
+    final got = alertMoney(
+      g['amount'] ?? '',
+      book.country == 'XX' && kDollars.contains(home) ? home : book.currency,
+    );
     if (got == null) continue;
     return (
       book: book,

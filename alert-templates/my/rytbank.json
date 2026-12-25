@@ -13,7 +13,7 @@
       "direction": "out",
       "kind": "transfer",
       "lang": "en",
-      "text": "[[{Hi|Dear} {words}, ]]You've sent {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
+      "text": "[[Hi {words}, ]]You've sent {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
       "source": {
         "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
         "seen": "2026-09"
@@ -39,7 +39,7 @@
       "direction": "out",
       "kind": "transfer",
       "lang": "en",
-      "text": "[[{Hi|Dear} {words}, ]]Your scheduled transfer of {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8) was successfully completed.[[ For more details, just log into the Ryt Bank App[[ and head to Scheduled Transfers]].]][[ Thank you for banking with us.]]",
+      "text": "[[Hi {words}, ]]Your scheduled transfer of {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8) was successfully completed.[[ For more details, just log into the Ryt Bank App[[ and head to Scheduled Transfers]].]][[ Thank you for banking with us.]]",
       "source": {
         "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
         "seen": "2026-10-01"
@@ -53,7 +53,7 @@
           "party": "SITI AMINAH"
         },
         {
-          "text": "Dear Customer,\n\nYour scheduled transfer of RM80.00 to ALI BIN ABU on 1/11/2026, 8:00 AM (GMT+8) was successfully completed.\n\nThank you for banking with us.",
+          "text": "Hi Customer,\n\nYour scheduled transfer of RM80.00 to ALI BIN ABU on 1/11/2026, 8:00 AM (GMT+8) was successfully completed.\n\nThank you for banking with us.",
           "amount": 80,
           "currency": "MYR",
           "party": "ALI BIN ABU"
@@ -66,7 +66,7 @@
       "direction": "out",
       "kind": "pay",
       "lang": "en",
-      "text": "[[{Hi|Dear} {words}, ]]You've paid {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
+      "text": "[[Hi {words}, ]]You've paid {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
       "source": {
         "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
         "seen": "2026-09-19"
@@ -92,7 +92,7 @@
       "direction": "move",
       "kind": "from_own",
       "lang": "en",
-      "text": "[[{Hi|Dear} {words}, ]]{amount} was paid at {party}-EWALLET {words} using your {Main Account|Ryt Credit} on {figure}/{figure}/{figure}, {time} (GMT+8).[[ If this was not you, give us a call.]]",
+      "text": "[[Hi {words}, ]]{amount} was paid at {party}-EWALLET {words} using your {Main Account|Ryt Credit} on {figure}/{figure}/{figure}, {time} (GMT+8).[[ If this was not you, give us a call.]]",
       "source": {
         "where": "Ryt Bank email, not its notification: a Touch 'n Go eWallet reload with the bank card; public code sample, link left out because it holds people's details",
         "seen": "2026-09-02"
@@ -112,7 +112,7 @@
       "direction": "out",
       "kind": "card",
       "lang": "en",
-      "text": "[[{Hi|Dear} {words}, ]]{amount} was paid at {party} using your {Main Account|Ryt Credit} on {figure}/{figure}/{figure}, {time} (GMT+8).[[ If this was not you, give us a call.]]",
+      "text": "[[Hi {words}, ]]{amount} was paid at {party} using your {Main Account|Ryt Credit} on {figure}/{figure}/{figure}, {time} (GMT+8).[[ If this was not you, give us a call.]]",
       "source": {
         "where": "Ryt Bank email, not its notification: the sentence is from a wallet reload, with a shop in its place; public code sample, link left out because it holds people's details",
         "seen": "2026-09-02"
@@ -138,7 +138,7 @@
       "direction": "in",
       "kind": "received",
       "lang": "en",
-      "text": "[[{Hi|Dear} {words}, ]][[Money's in! ]]You've received {amount} from {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
+      "text": "[[Hi {words}, ]][[Money's in! ]]You've received {amount} from {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
       "source": {
         "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
         "seen": "2026-09-18"
@@ -192,8 +192,7 @@
       "kind": "transfer",
       "lang": "en",
       "title": [
-        "Nice! Transfer settled!",
-        "Transfer settled!"
+        "Nice! Transfer settled!"
       ],
       "text": "You've sent {amount} to {party}.",
       "source": {
@@ -209,7 +208,7 @@
           "party": "ALI BIN ABU"
         },
         {
-          "title": "Transfer settled!",
+          "title": "Nice! Transfer settled!",
           "text": "You've sent RM1,250.00 to SITI AMINAH.",
           "amount": 1250,
           "currency": "MYR",

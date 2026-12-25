@@ -16,8 +16,8 @@
       "title": "+{amount}",
       "text": "Account: {account} Balance: {money} {party} chuyen tien",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -38,8 +38,8 @@
       "title": "+{amount}",
       "text": "Account: {account} Balance: {money}[[ {note}]]",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -60,8 +60,8 @@
       "title": "-{amount}",
       "text": "Account: {account} Balance: {money}[[ {note}]]",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {

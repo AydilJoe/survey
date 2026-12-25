@@ -186,8 +186,8 @@ public class DuitfulNotificationListenerService extends NotificationListenerServ
      * Java's \\s does not match a no-break space, which some apps put between "RM" and the figure.
      */
     private static final Pattern AMOUNT = Pattern.compile(
-        "(?i)(?:\\bRM|\\bMYR|[$€£¥₩₹₫฿₱៛]|\\bSGD|\\bRp\\.?|\\bIDR|\\bTHB|\\bPHP|\\bP|\\bVND|\\b(?:USD|EUR|GBP|AUD|JPY|CNY|RMB|HKD|TWD|KRW|INR)|马币|馬幣|令吉|新币|新幣|新元)[\\s\\u00A0\\u202F]*[-+]?[\\s\\u00A0\\u202F]*\\.?\\d"
-        + "|\\d[\\s\\u00A0\\u202F]*(?:[₫€£¥฿៛]|US\\$|(?:VND|MYR|RM|SGD|THB|BAHT|PHP|IDR|USD|EUR|GBP|AUD|JPY|CNY|HKD|TWD|KRW|INR|SEK|NOK|DKK|PLN|CHF|CZK|HUF|KHR|ZŁ|KR)\\b|đ|บาท|令吉|新元)"
+        "(?iu)(?:\\bRM|\\bMYR|[$€£¥₩₹₫฿₱៛]|\\bSGD|\\bRp\\.?|\\bIDR|\\bTHB|\\bPHP|\\bP|\\bVND|\\b(?:USD|EUR|GBP|AUD|JPY|CNY|RMB|HKD|TWD|KRW|INR|NZD|CAD|CHF|AED)|马币|馬幣|令吉|新币|新幣|新元)[\\s\\u00A0\\u202F]*+[-+]?[\\s\\u00A0\\u202F]*+\\.?\\d"
+        + "|\\d[\\s\\u00A0\\u202F]*+(?:[₫€£¥฿៛]|US\\$|(?:VND|MYR|RM|SGD|THB|BAHT|PHP|IDR|USD|EUR|GBP|AUD|JPY|CNY|HKD|TWD|KRW|INR|NZD|CAD|AED|SEK|NOK|DKK|PLN|CHF|CZK|HUF|KHR|ZŁ|KR)\\b|đ|บาท|令吉|新元)"
         + "|\\d\\.\\d{2}(?![\\d.%/])|[-+] ?\\d{1,3}(?:,\\d{3})+");
 
     @Override

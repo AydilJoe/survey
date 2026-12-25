@@ -16,7 +16,7 @@
       "text": "TK {account}|GD: -{amount} {ref} {time}|SD: {money}|ND:{note}",
       "source": {
         "where": "push text in the tests of a public project, added after one alert was caught twice; not said to be copied from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -37,7 +37,7 @@
       "text": "Cảm ơn Quý khách đã sử dụng dịch vụ MB eBanking. MB xin thông báo giao dịch của Quý khách đã được thực hiện như sau: Ngày, giờ giao dịch {ref} {time} Loại giao dịch Chuyển tiền {words} Số tham chiếu {ref} Tài khoản trích nợ {words} Người thụ hưởng {party} - {ref} Số tiền giao dịch (VND) {number} Nội dung chuyển tiền {note} Tình trạng Giao dịch thành công[[ {any}]]",
       "source": {
         "where": "the bank's transfer email, not the app's push: laid out as the real mail in the tests of a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -57,7 +57,7 @@
       "text": "TK {account}|GD: +{amount} {ref} {time}|SD: {money}|ND:{note}",
       "source": {
         "where": "unproven: the money-out push with a plus sign; the only money-in text found is a sample whose origin nobody states",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

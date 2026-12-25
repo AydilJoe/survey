@@ -1,272 +1,2152 @@
 {
-"made_up": true,
-"alerts": [
-{"package":"com.bca.mybca.omni.android","title":"Catatan Finansial","text":"Pengeluaran sebesar IDR 1,200,000.00 di kategori Makanan sudah melebihi anggaran bulan ini.","money":false,"note":"BCA budget warning worded like a spend"},
-{"package":"com.bca.mybca.omni.android","title":"Catatan Finansial","text":"Pengeluaran sebesar IDR 350,000.00 di kategori Tagihan Rutin akan jatuh tempo 3 hari lagi.","money":false,"note":"BCA upcoming bill worded like a spend"},
-{"package":"com.bca.mybca.omni.android","title":"Catatan Finansial","text":"Pengeluaran sebesar IDR 90,000.00 di kategori Hiburan telah dipindahkan ke kategori Pendidikan.","money":false,"note":"BCA spend moved to another category, nothing newly spent"},
-{"package":"com.bca.mybca.omni.android","title":"Catatan Finansial","text":"Pemasukan sebesar IDR 5,000,000.00 dari DEPOSITO CONTOH akan cair besok di kategori Investasi.","money":false,"note":"BCA deposit that matures tomorrow, not in yet"},
-{"package":"com.bca.mybca.omni.android","title":"Catatan Finansial","text":"Pemasukan sebesar IDR 75,000.00 dari ALI BIN ABU di kategori Transfer Rekening dibatalkan.","money":false,"note":"BCA money in that was cancelled"},
-{"package":"com.bca.mybca.omni.android","title":"Financial Diary","text":"You spent IDR 900,000.00 at Food & Beverages, 90% of your monthly budget.","money":false,"note":"BCA budget warning in English"},
-{"package":"com.bca.mybca.omni.android","title":"Financial Diary","text":"Spending of IDR 15,000.00 in Shopping category in 3 January 2027 was cancelled.","money":false,"note":"BCA cancelled spend in English"},
-{"package":"com.bca.mybca.omni.android","title":"Pembayaran QRIS Gagal","text":"Transaksi pembayaran QRIS di TOKO CONTOH sebesar IDR 45,000.00 pada 10 Desember 2026 12:30:10 gagal diproses.","money":false,"note":"BCA QRIS payment failed"},
-{"package":"com.bca.mybca.omni.android","title":"Pembayaran QRIS","text":"Transaksi pembayaran QRIS di TOKO CONTOH sebesar IDR 45,000.00 pada 10 Desember 2026 12:30:10 sedang diproses.","money":false,"note":"BCA QRIS payment still being processed"},
-{"package":"com.bca.mybca.omni.android","title":"Promo BCA","text":"Bayar QRIS min. IDR 50,000.00 di TOKO CONTOH, dapatkan cashback hingga IDR 25,000.00!","money":false,"note":"BCA cashback advert"},
-{"package":"com.bca.mybca.omni.android","title":"BCA","text":"Kode OTP Anda 000123 untuk transaksi sebesar IDR 1,500,000.00 di TOKO CONTOH. Jangan berikan kepada siapa pun.","money":false,"note":"BCA one-time code with an amount"},
-{"package":"com.bca.mybca.omni.android","title":"Pembayaran QRIS Berhasil","text":"Transaksi pembayaran QRIS di WARUNG \"BU SITI\" & CO. / CAB-2 sebesar IDR IDR 17,500.00 pada 1 Januari 2027 00:00:01 telah berhasil diproses.","direction":"out","amount":17500,"currency":"IDR","party":"WARUNG \"BU SITI\" & CO. / CAB-2","note":"BCA QRIS, quotes and signs in the shop name, no-break spaces"},
-{"package":"com.bca.mybca.omni.android","title":"Pembayaran QRIS Berhasil","text":"Transaksi pembayaran QRIS di WARUNG GAGAL DIET sebesar IDR IDR 32,000.00 pada 2 Januari 2027 19:20:21 telah berhasil diproses.","direction":"out","amount":32000,"currency":"IDR","party":"WARUNG GAGAL DIET","note":"BCA real payment at a shop with \"gagal\" in its name"},
-{"package":"com.bca.mybca.omni.android","title":"Catatan Finansial","text":"Pemasukan sebesar IDR 1,250,000,000.00 dari PT CONTOH MAJU DARI TIMUR, TBK di kategori Transfer Rekening.","direction":"in","amount":1250000000,"currency":"IDR","party":"PT CONTOH MAJU DARI TIMUR, TBK","note":"BCA very large money in, \"dari\" inside the name"},
-{"package":"com.bca.mybca.omni.android","title":"Financial Diary","text":"You made a transaction of IDR 99,500.00 at KOPI @ JALAN CONTOH 5 at Food & Beverages category.","direction":"out","amount":99500,"currency":"IDR","party":"KOPI @ JALAN CONTOH 5","note":"BCA English shop with @ and a digit"},
-{"package":"com.bca.mybca.omni.android","title":"Financial Diary","text":"RDN spending of IDR 2,345,678.90 at Account Transfer category.","direction":"move","amount":2345678.9,"currency":"IDR","party":"","note":"BCA own share account with cents"},
-{"package":"src.com.bni","title":"BNI","text":"Pada No. Rek 0000001234 ada tagihan sebesar IDR250.000,00. Saldo akhir: IDR 1.500.000,00.","money":false,"note":"BNI bill due, \"dana keluar\" changed to \"tagihan\""},
-{"package":"src.com.bni","title":"BNI","text":"05/01/2027 09:10 Pada No. Rek 0000001234 ada dana keluar sebesar IDR250.000,00. Saldo akhir: IDR 1.500.000,00. Berita: TRANSAKSI GAGAL, DANA KEMBALI","money":false,"note":"BNI failed debit said in the note"},
-{"package":"src.com.bni","title":"BNI","text":"BNI Info: saldo No. Rek 0000001234 per 31/12/2026 IDR 1.500.000,00.","money":false,"note":"BNI balance alert"},
-{"package":"src.com.bni","title":"","text":"31/12/2026 23:59 Pada No. Rek 0000004321 ada dana keluar sebesar IDR 1.234.567,89. Saldo akhir: IDR 0,50.\nBerita: BELANJA TOKO CONTOH","direction":"out","amount":1234567.89,"currency":"IDR","party":"","note":"BNI comma cents, line break before the note"},
-{"package":"src.com.bni","title":"","text":"Pada No. Rek 0000004321 ada dana keluar sebesar IDR500,00. Saldo akhir: IDR 10.000,00.","direction":"out","amount":500,"currency":"IDR","party":"","note":"BNI small amount with comma cents and no date"},
-{"package":"id.co.bri.brimo","title":"BRImo","text":"Sobat BRI! Dana Rp5.000.000 masuk ke rekening kamu pada pengundian 31/01/2027 KET.:TRANSFER DARI UNDIAN BRI, klik bri-hadiah.example untuk klaim","money":false,"note":"BRI prize scam in the money-in wording"},
-{"package":"id.co.bri.brimo","title":"BRImo","text":"Sobat BRI! Dana Rp1.500.000 masuk ke rekening 000000001234 pada 10/12/2026 09:15:20 KET.:TRANSFER DARI SITI AMINAH masih tertahan, konfirmasi dulu","money":false,"note":"BRI transfer still held"},
-{"package":"id.co.bri.brimo","title":"BRImo","text":"10/01/2027 10:20:30 - Transaksi Top Up OVO 080000001234 sebesar Rp50.000,00 GAGAL. Info lebih lanjut hubungi Call Center BRI 14017","money":false,"note":"BRI wallet top up failed"},
-{"package":"id.co.bri.brimo","title":"BRImo","text":"Transaksi Top Up DANA mulai sebesar Rp50.000 berhadiah voucher Rp10.000.","money":false,"note":"BRI top up advert"},
-{"package":"id.co.bri.brimo","title":"BRImo","text":"Sobat BRI! Dana Rp 12.345.678 masuk ke rekening 000000009876 pada 01/01/2027 00:00:59 KET.:TRANSFER DARI M. ALI ABU-BAKAR, S.KOM","direction":"in","amount":12345678,"currency":"IDR","party":"M. ALI ABU-BAKAR, S.KOM","note":"BRI name with dots, a dash and a comma"},
-{"package":"id.co.bri.brimo","title":"","text":"Transaksi Top Up SHOPEEPAY 080000004321 sebesar Rp1.000.000,00 BERHASIL.","direction":"move","amount":1000000,"currency":"IDR","party":"","note":"BRI other wallet, no date"},
-{"package":"id.dana","title":"DANA","text":"Berhasil top up saldo Rp200.000 dari ajakan teman? Kamu bisa dapat voucher. Lihat detailnya di sini!","money":false,"note":"DANA referral advert in the top up wording"},
-{"package":"id.dana","title":"Pembayaran Masuk","text":"Rp400.000 diterima di Toko Contoh sepanjang hari ini dari 12 pembayaran.","money":false,"note":"DANA day total of the shop, not a new payment"},
-{"package":"id.dana","title":"Pembayaran Masuk","text":"Rp40.000 diterima di Toko Contoh masih menunggu konfirmasi pembeli.","money":false,"note":"DANA shop payment still waiting"},
-{"package":"id.dana","title":"DANA","text":"Kamu dapat DANA Kaget hingga Rp100.000! Buka sekarang.","money":false,"note":"DANA prize advert, \"up to\""},
-{"package":"id.dana","title":"DANA","text":"ALI BIN ABU minta Rp50.000 dari kamu. Bayar sekarang?","money":false,"note":"DANA payment request"},
-{"package":"id.dana","title":"DANA","text":"Berhasil top up saldo Rp 1.250.000 dari Bank Contoh (BI-FAST). Lihat detailnya di sini!","direction":"move","amount":1250000,"currency":"IDR","party":"Bank Contoh (BI-FAST)","note":"DANA top up, no-break space and brackets"},
-{"package":"id.dana","title":"Pembayaran Masuk","text":"Rp1.500 diterima di Kedai Contoh & Anak No. 7.","direction":"in","amount":1500,"currency":"IDR","party":"","note":"DANA shop taking, small"},
-{"package":"com.gojek.gopaymerchant","title":"Pembayaran QRIS statis dibatalkan","text":"Rp 15.000 di Toko Contoh, JAKARTA.","money":false,"note":"GoPay Merchant cancelled in the title"},
-{"package":"com.gojek.gopaymerchant","title":"Pembayaran QRIS statis diterima","text":"Rp 15.000 di Toko Contoh lagi kami cek, tunggu sebentar ya.","money":false,"note":"GoPay Merchant payment still being checked"},
-{"package":"com.gojek.gopaymerchant","title":"Pencairan dana diproses","text":"Proses pencairan dana sebesar Rp1.250.000 selesai dalam 1 hari kerja.","money":false,"note":"GoPay Merchant payout not done yet"},
-{"package":"com.gojek.gopaymerchant","title":"Pembayaran QRIS statis diterima","text":"Rp1.234.500 di Bakso \"Pak Ali\" 99, BANDUNG.","direction":"in","amount":1234500,"currency":"IDR","party":"","note":"GoPay Merchant, quotes and digits in the shop"},
-{"package":"com.gojek.gopaymerchant","title":"Pencairan dana berhasil","text":"Proses pencairan dana sebesar Rp 987.654.321 telah selesai.","direction":"move","amount":987654321,"currency":"IDR","party":"","note":"GoPay Merchant large payout"},
-{"package":"com.gojek.gopay","title":"Top up","text":"Top up saldo sebesar Rp50.000 via ATM Bersama nggak berhasil.","money":false,"note":"GoPay top up failed, everyday \"nggak berhasil\""},
-{"package":"com.gojek.gopay","title":"Top up","text":"Top up Rp100.000 via BCA Virtual Account gagal, dananya udah masuk lagi ke bank kamu.","money":false,"note":"GoPay top up failed, money back at the bank"},
-{"package":"com.gojek.gopay","title":"GoPay Coins","text":"Kamu barusan bayar Rp18.500 ke Toko Contoh pake GoPay Coins.","money":false,"note":"GoPay paid with coins only"},
-{"package":"com.gojek.gopay","title":"Bayar yuk","text":"Kamu baru aja bayar Rp20.000 ke 3 merchant? Bayar sekali lagi ke merchant mana aja pake GoPay Saldo.","money":false,"note":"GoPay mission advert in the paid wording"},
-{"package":"com.gojek.gopay","title":"Hampir selesai","text":"Transfer Rp250.000 ke Mandiri Virtual Account sebelum 3 Jan 2027, 08:00 untuk kami kirim ke GoPay kamu ***4321.","money":false,"note":"GoPay asks to finish a top up"},
-{"package":"com.gojek.gopay","title":"Tagihan kamu","text":"Tagihan GoPay Later kamu Rp325.000 jatuh tempo 5 Jan. Bayar sekarang biar nggak kena denda.","money":false,"note":"GoPay Later bill reminder"},
-{"package":"com.gojek.gopay","title":"Promo","text":"Top up min. Rp100.000 via m-banking, dapet cashback s.d. Rp20.000!","money":false,"note":"GoPay cashback advert"},
-{"package":"com.gojek.gopay","title":"GoPay","text":"ALI ABU minta kamu bayar Rp75.000. Bayar atau tolak?","money":false,"note":"GoPay payment request"},
-{"package":"com.gojek.gopay","title":"Pembayaran berhasil!","text":"Mantaap, kamu barusan bayar Rp500 ke Parkir Contoh - Blok A/3.","direction":"out","amount":500,"currency":"IDR","party":"Parkir Contoh - Blok A/3","note":"GoPay tiny payment"},
-{"package":"com.gojek.gopay","title":"Pembayaran berhasil","text":"Kamu baru aja bayar Rp1.099.000 ke PT. CONTOH NET & TV pake GoPay Saldo.","direction":"out","amount":1099000,"currency":"IDR","party":"PT. CONTOH NET & TV","note":"GoPay bill, & and a dot in the name"},
-{"package":"com.gojek.app","title":"Pembayaran berhasil!","text":"Mantaap, kamu barusan bayar Rp 45.000 ke Ke Dapur Contoh.","direction":"out","amount":45000,"currency":"IDR","party":"Ke Dapur Contoh","note":"GoPay shop name that starts with \"Ke\""},
-{"package":"com.gojek.gopay","title":"Top up berhasil","text":"Top up Rp 25.000 via Alfamart/Alfamidi udah masuk.","direction":"move","amount":25000,"currency":"IDR","party":"Alfamart/Alfamidi","note":"GoPay top up, slash and no-break space"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"You've made a transaction of Rp35.000 via GoPay that still needs your approval. Need help? Contact Tanya Jago at 1500 746.","money":false,"note":"Jago approval request in the paid wording"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"SITI AMINAH has asked you why no one has sent Rp1.000.000 to you. Need help? Contact Tanya Jago at 1500 746.","money":false,"note":"Jago nobody has sent anything"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"You have paid Rp 22.000 to Toko Contoh, but the payment did not go through. Need help? Contact Tanya Jago at 1500 746.","money":false,"note":"Jago payment that did not go through"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"Rp2.500.000 has been moved from your Holiday Pocket to your Main Pocket Pocket.","money":false,"note":"Jago move between pockets"},
-{"package":"com.jago.digitalBanking","title":"You have made a transaction using your debit card","text":"You have recently made a transaction of Rp60.000 using your Jago debit card.\nThe merchant reversed it and your balance is unchanged.","money":false,"note":"Jago card payment taken back in the same alert"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"You have paid 80% of your Rp5.000.000 credit limit. Pay now to avoid fees.","money":false,"note":"Jago credit limit warning"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"You have paid Rp 1.850 to Kios 24 Jam, Jl. Contoh No.5. Need help? Contact Tanya Jago at 1500 746.","direction":"out","amount":1850,"currency":"IDR","party":"Kios 24 Jam, Jl. Contoh No.5","note":"Jago shop with an address"},
-{"package":"com.jago.digitalBanking","title":"Jago","text":"MUHAMMAD ALI O’CONTOH has sent Rp 10.500.000 to you. Need help? Contact Tanya Jago at 1500 746.","direction":"in","amount":10500000,"currency":"IDR","party":"MUHAMMAD ALI O'CONTOH","note":"Jago curly apostrophe in the name"},
-{"package":"com.ocbcnisp.onemobileapp","title":"OCBC","text":"Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR 80,000.00 tanggal 05 Jan 2027 namun ditolak. Info 1500999","money":false,"note":"OCBC declined in the thank-you wording"},
-{"package":"com.ocbcnisp.onemobileapp","title":"OCBC","text":"Nasabah Yth, lakukan transaksi sebesar IDR 1,000,000.00 tanggal 1-31 Jan 2027 dan dapatkan voucher. Info 1500999","money":false,"note":"OCBC spend-and-win advert"},
-{"package":"com.ocbcnisp.onemobileapp","title":"OCBC","text":"Nasabah Yth, tagihan kartu Anda sebesar IDR 2,500,000.00 jatuh tempo tanggal 15 Jan 2027. Info 1500999","money":false,"note":"OCBC card bill due"},
-{"package":"com.ocbcnisp.onemobileapp","title":"OCBC","text":"Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR10,000,000.00 tanggal 31 Des 2026. Info 1500999","direction":"out","amount":10000000,"currency":"IDR","party":"","note":"OCBC large spend, no space after IDR"},
-{"package":"ovo.id","title":"OVO","text":"Siti Aminah meminta kamu mengirimkan dana sebesar Rp 20.000 melalui aplikasi OVO","money":false,"note":"OVO payment request that ends like money in"},
-{"package":"ovo.id","title":"OVO","text":"Waspada penipuan! Jangan pernah mengirimkan dana sebesar Rp 500.000 melalui aplikasi OVO","money":false,"note":"OVO scam warning that ends like money in"},
-{"package":"ovo.id","title":"OVO","text":"Transfer Rp200.000.00 ke SITI AMINAH nggak berhasil. Kamu dikenakan biaya transaksi Rp0","money":false,"note":"OVO transfer failed, everyday \"nggak berhasil\""},
-{"package":"ovo.id","title":"OVO","text":"Transfer Rp200.000.00 ke SITI AMINAH tidak berhasil. Kamu dikenakan biaya transaksi Rp0","money":false,"note":"OVO transfer failed"},
-{"package":"ovo.id","title":"Rp1 bisa dapet apa? Cek di sini","text":"Yay, pembayaran sebesar Rp1 di Toko Contoh telah berhasil bikin ribuan orang happy","money":false,"note":"OVO one-rupiah advert"},
-{"package":"ovo.id","title":"OVO","text":"Yay, pembayaran sebesar Rp15.000 di Toko Contoh dapat 1.500 OVO Points!","money":false,"note":"OVO points"},
-{"package":"ovo.id","title":"OVO","text":"Top up sebesar Rp200.000 melalui BANK BRI belum kami terima","money":false,"note":"OVO top up not arrived"},
-{"package":"ovo.id","title":"OVO","text":"Yay, pembayaran sebesar Rp 2.750.000 di Toko Contoh: Elektronik & HP (Lt. 2) telah berhasil 🥳✨","direction":"out","amount":2750000,"currency":"IDR","party":"Toko Contoh: Elektronik & HP (Lt. 2)","note":"OVO shop with a colon and brackets"},
-{"package":"ovo.id","title":"OVO","text":"Transfer Rp1.250.000.00 ke ALI BIN ABU berhasil. Kamu dikenakan biaya transaksi Rp2.500","direction":"out","amount":1250000,"currency":"IDR","party":"ALI BIN ABU","note":"OVO odd dot before the cents, over a million"},
-{"package":"com.ovo","title":"OVO","text":"PT Contoh Jaya, Tbk. mengirimkan dana sebesar Rp99.999 melalui aplikasi OVO","direction":"in","amount":99999,"currency":"IDR","party":"PT Contoh Jaya, Tbk","note":"OVO company sender ending in a dot"},
-{"package":"ovo.id","title":"OVO","text":"Rp 500 telah dipotong dari OVO Cash untuk biaya top up dari BANK CONTOH","direction":"out","amount":500,"currency":"IDR","party":"BANK CONTOH","note":"OVO small fee"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"Kode Otentikasi 000999, JANGAN INFO SIAPAPUN & WASPADA PENIPUAN. Kode tsb utk pembayaran transaksi di TOKO CONTOH.COM sebesar IDR 2.150.000,00","money":false,"note":"Permata one-time code"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"BATAL 20/11 PURCHASE DI TOKO CONTOH 10:38:28 ACCOUNT# 98XXXXXX12 SEBESAR IDR 325.000,00 (DR)","money":false,"note":"Permata void: BATAL in front of the card wording"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"JADWAL 05/01 09:00 PAY TOKO CONTOH 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 450.000,00 (DR)","money":false,"note":"Permata scheduled payment, not made yet"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"27/07 15:01 TRX DITOLAK PAY TOKO CONTOH 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 450.000,00 (DR)","money":false,"note":"Permata declined payment"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"05/01 08:09 PAY KEDAI CONTOH 88 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 99.999,00 (DR) GRATIS TARIKTUNAI DI INDOMARET","direction":"out","amount":99999,"currency":"IDR","party":"KEDAI CONTOH 88","note":"Permata shop name that ends in digits"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"05/01 TRF BIFAST KE KEDAI CONTOH 88 ACCOUNT# 98XXXXXX12 SEBESAR IDR 750.000,00 (DR)","direction":"out","amount":750000,"currency":"IDR","party":"KEDAI CONTOH","note":"Permata transfer, a short number after the name: the bank prints one there itself, so it is left out of the name"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"05/01 PURCHASE DI TOKO CONTOH-24 JAM 23:59:59 ACCOUNT# 98XXXXXX12 SEBESAR IDR 12.500,50 (DR)","direction":"out","amount":12500.5,"currency":"IDR","party":"TOKO CONTOH-24 JAM","note":"Permata card, digits and dash in the shop"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"05/01 12:50 TRF INCOMING BIFAST DARI PT. CONTOH & REKAN ACCOUNT# 98XXXXXX12 SEBESAR IDR 88.000.000,00 (CR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X","direction":"in","amount":88000000,"currency":"IDR","party":"PT. CONTOH & REKAN","note":"Permata large money in"},
-{"package":"net.myinfosys.PermataMobileX","title":"","text":"05/01 TARIK TUNAI ATM CONTOH LT.1 ACCOUNT# 98XXXXXX12 SEBESAR IDR 50.000,00 (DR)","direction":"out","amount":50000,"currency":"IDR","party":"ATM CONTOH LT.1","note":"Permata cash"},
-{"package":"com.shopee.id","title":"Isi saldo","text":"Koin sebesar Rp5.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp125.000","money":false,"note":"ShopeePay ID coins worded like a top up"},
-{"package":"com.shopee.id","title":"Voucher","text":"Voucher sebesar Rp50.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp125.000","money":false,"note":"ShopeePay ID voucher"},
-{"package":"com.shopee.id","title":"Isi saldo","text":"Isi saldo min. Rp50.000 dan nikmati gratis ongkir hingga Rp20.000!","money":false,"note":"ShopeePay ID advert with the same title"},
-{"package":"com.shopeepay.id","title":"Isi saldo","text":"ZZ99YY000321 sebesar Rp 2.000.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp2.000.500","direction":"move","amount":2000000,"currency":"IDR","party":"","note":"ShopeePay ID top up"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"A transaction of 900.00฿ was made on 05/01/2027 at 23:29 hrs. If you did not make the transaction, please call Bangkok Bank Call Center 1333 - this transaction was declined and no money was taken.","money":false,"note":"BBL declined, said in the same sentence as \"if\""},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"A transaction of 900.00฿ was made on 05/01/2027 at 23:29 hrs. If you did not make the transaction, please call Bangkok Bank Call Center 1333. The amount is only on hold and has been released.","money":false,"note":"BBL hold that was released"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"Payment unsuccessful. You have not paid 43.00THB from A/C 123-4-xxx567 to CS 7-Eleven Vending at 05 Jan 2027, 11:55","money":false,"note":"BBL payment not made"},
-{"package":"com.bbl.mobilebanking","title":"BualuangM","text":"05/01/27 16:05 You used Be1st No. X-1234 at SAMPLE LIVING, insufficient funds, Amt 680.00 THB","money":false,"note":"BBL card, insufficient funds"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"05/01 @20:00 Summary of PromptPay transfer to your account X1234; 3 transactions, total amount Bt 1,500.00.","money":false,"note":"BBL PromptPay day total"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"The available balance for account X1234 on 05/01 @ 06:04 is Bt 360.00.","money":false,"note":"BBL balance"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"รหัส OTP 000123 สำหรับโอนเงิน 5,000.00 บาท ห้ามบอกผู้อื่น","money":false,"note":"BBL one-time code in Thai"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"Payment successful. You have paid 1,299.75THB from A/C 123-4-xxx567 to ร้านตัวอย่าง & SON'S (สาขา 2) at 1 Jan 2027, 00:05","direction":"out","amount":1299.75,"currency":"THB","party":"ร้านตัวอย่าง & SON'S (สาขา 2)","note":"BBL Thai shop name with signs"},
-{"package":"com.bbl.mobilebanking","title":"BualuangM","text":"05/01/27 08:05 You used Be1st No. x'1234 at KEDAI @ CONTOH.CO/TH Amt 0.50 bt","direction":"out","amount":0.5,"currency":"THB","party":"KEDAI @ CONTOH.CO/TH","note":"BBL card, half a baht"},
-{"package":"com.bbl.mobilebanking","title":"","text":"PromptPay transfer to your account X4321 of Bt 0.25 via AUTO system; the available balance is Bt 1,000.25@09:15","direction":"in","amount":0.25,"currency":"THB","party":"","note":"BBL cents-only money in"},
-{"package":"com.bbl.mobilebanking","title":"Bangkok Bank","text":"Transfer/Withdrawal from your account X4321 12,500.00THB via DBCARD 05/01/27 07:01 The available is 100.00THB","direction":"out","amount":12500,"currency":"THB","party":"","note":"BBL debit card, shorter balance wording"},
-{"package":"com.krungsri.kma","title":"krungsri app","text":"Purchase 670.00 THB LAZADA PAY not approved, no money was taken from card x-1234 (05/01/27, 12:23 hr )","money":false,"note":"KMA card not approved"},
-{"package":"com.krungsri.kma","title":"krungsri app","text":"Purchase 670.00 THB LAZADA PAY insufficient funds from card x-1234 (05/01/27, 12:23 hr )","money":false,"note":"KMA card, insufficient funds"},
-{"package":"com.krungsri.kma","title":"krungsri app","text":"Purchase 3,000.00 THB or more with your Krungsri Debit Card and get 100.00 THB back.","money":false,"note":"KMA cashback advert"},
-{"package":"com.krungsri.uchoose","title":"SPENDING","text":"ขอบคุณที่ใช้บัตร X-1234@LOTUS รับเครดิตเงินคืนเมื่อใช้ครบ ยอด 3,000.00 บาท","money":false,"note":"UChoose cashback offer in the spending wording"},
-{"package":"com.krungsri.uchoose","title":"ใบแจ้งยอด","text":"ยอดบัตร X-1234 ครบกำหนดชำระ 15/01/70 ยอด 4,500.00 บาท","money":false,"note":"UChoose card bill due"},
-{"package":"com.krungsri.uchoose","title":"SPENDING","text":"ขอบคุณที่ใช้บัตร X-1234@WWW.CONTOH.COM วงเงินไม่เพียงพอ ยอด 500.00 บาท","money":false,"note":"UChoose not enough credit"},
-{"package":"com.krungsri.kma","title":"krungsri app","text":"Krungsri Debit Card Purchase 1,980 JPY 7-ELEVEN #1234 TOKYO from card x-4321 (05/01/27, 9:05 hr )","direction":"out","amount":1980,"currency":"JPY","party":"7-ELEVEN #1234 TOKYO","note":"KMA spend in yen"},
-{"package":"com.krungsri.kma","title":"","text":"Purchase 89.00 Baht @KEDAI/CONTOH-5 from x-4321, Available Balance 1.00 B. (5/1/27, 05:49hr)","direction":"out","amount":89,"currency":"THB","party":"KEDAI/CONTOH-5","note":"KMA SMS purchase"},
-{"package":"com.krungsri.uchoose","title":"SPENDING [KRUNGSRI VISA]","text":"ขอบคุณที่ใช้บัตร X-4321@ร้านกาแฟ ตัวอย่าง (เชียงใหม่) ยอด 85.50 บาท","direction":"out","amount":85.5,"currency":"THB","party":"ร้านกาแฟ ตัวอย่าง (เชียงใหม่)","note":"UChoose Thai shop"},
-{"package":"com.krungsri.kma","title":"krungsri app","text":"Money Deposit to XXX-1-54321-X by TRANSFER DEPOSIT amount 0.75 Baht a/c balance 1,000.75 Baht (05/01/27, 11:21hr)","direction":"in","amount":0.75,"currency":"THB","party":"","note":"KMA cents-only deposit with a balance"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL วงเงินไม่พอ 11:51น เหลือ 100.00บ","money":false,"note":"KBank card, not enough credit"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL รอยืนยัน 11:51น เหลือ 2,100.00บ","money":false,"note":"KBank card, waiting to be confirmed"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL ไม่อนุมัติ 11:51น เหลือ 2,100.00บ","money":false,"note":"KBank card, not approved"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL ถูกปฏิเสธ 11:51น เหลือ 2,100.00บ","money":false,"note":"KBank card, declined"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"Paid THB120.00 by card no. x-1234 @ Evernote insufficient balance 05/01/70 16:13 Available Balance THB20.00","money":false,"note":"KBank English card, insufficient balance"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"Deposit","text":"Account No. xxx-x-x1234-x Amount 12,000.00 Baht Date not confirmed, expected 5 Jan 27 10:11 AM","money":false,"note":"K PLUS deposit not confirmed"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"Scheduled Transfer","text":"Account No. xxx-x-x1234-x Amount 250.00 Baht Date 18 Jan 27 3:00 PM","money":false,"note":"K PLUS scheduled transfer"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"Balance Adjustment","text":"Account No. xxx-x-x4321-x Amount 1.00 Baht Date 5 Jan 27 3:35 PM","money":false,"note":"K PLUS balance adjustment"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"K PLUS","text":"รับ K Point 500 คะแนน เมื่อใช้จ่ายครบ 5,000.00 บาท","money":false,"note":"K PLUS points advert"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"05/01/27 07:03 A/C X1234X Outstanding Balance 48000.00 Baht.","money":false,"note":"KBank balance SMS"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"Transfer/Withdrawal","text":"Account No.  xxx-x-x4321-x Amount 0.50 Baht  Date 1 Jan 27  12:00 AM","direction":"out","amount":0.5,"currency":"THB","party":"","note":"K PLUS cents-only transfer"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"รายการเงินเข้า","text":"บัญชี xxx-x-x4321-x  จำนวนเงิน 1,234,567.89 บาท  วันที่ 1 ม.ค. 70  00:01 น.","direction":"in","amount":1234567.89,"currency":"THB","party":"","note":"K PLUS Thai deposit over a million"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"รายการใช้บัตร","text":"หมายเลขบัตร 4321 จำนวนเงิน 1,099.00 บาท ที่ ร้านตัวอย่าง 24 ชม. (สยาม)","direction":"out","amount":1099,"currency":"THB","party":"ร้านตัวอย่าง 24 ชม. (สยาม)","note":"K PLUS Thai card, Thai shop with digits"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"ชำระ 45.25บ บัตร x-4321@7-ELEVEN 1234 BKK 08:01น เหลือ 0.75บ","direction":"out","amount":45.25,"currency":"THB","party":"7-ELEVEN 1234 BKK","note":"KBank card SMS, digits before the time"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"คืนเงิน 1,500.00บ บัตร x-4321@KEDAI-CONTOH.COM 12:34น เหลือ 4100.00บ","direction":"in","amount":1500,"currency":"THB","party":"KEDAI-CONTOH.COM","note":"KBank card refund"},
-{"package":"com.kasikorn.retail.mbanking.wap","title":"","text":"05/01/27 07:18 A/C X-4321 transferred 1.00 Baht to A/C X-8765 Outstanding Balance 6,300.00 Baht.","direction":"out","amount":1,"currency":"THB","party":"","note":"KBank transfer SMS"},
-{"package":"com.ktb.netbank","title":"Krungthai NEXT","text":"เงินเข้า: 5,000.00 บาท เข้าบัญชีทันที เมื่อสมัครสินเชื่อ 05/01/70","money":false,"note":"Krungthai loan advert that starts like money in"},
-{"package":"com.ktb.netbank","title":"Krungthai NEXT","text":"05-01@20:01 Acct X1234X: Withdraw limit 459.00THB Avail 9,300.00THB","money":false,"note":"Krungthai withdrawal limit"},
-{"package":"com.ktb.netbank","title":"Krungthai NEXT","text":"บิลค่าไฟ 850.00 บาท ครบกำหนดชำระ 10/01/70","money":false,"note":"Krungthai bill due"},
-{"package":"com.ktb.netbank","title":"Krungthai NEXT","text":"เงินเข้า: 999,999.99 บาท เข้าบัญชี XX4321 เมื่อ 01/01/70 00:00","direction":"in","amount":999999.99,"currency":"THB","party":"","note":"Krungthai large money in"},
-{"package":"com.ktb.netbank","title":"","text":"05-01@08:01 Acct X4321X: Withdraw 0.10THB Avail 1.00THB","direction":"out","amount":0.1,"currency":"THB","party":"","note":"Krungthai cents-only withdrawal"},
-{"package":"com.scb.phone","title":"SCB","text":"ชำระเงิน 408.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 @Yandex.Go เงินในบัญชีไม่พอ ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @13:07","money":false,"note":"SCB card, not enough money"},
-{"package":"com.scb.phone","title":"SCB","text":"ชำระเงิน 408.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 @Yandex.Go ไม่สำเร็จ ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @13:07","money":false,"note":"SCB card failed"},
-{"package":"com.scb.phone","title":"SCB","text":"รายการเงินออก 5,300.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 ผ่านตู้ TMBA ATM ถูกระงับ ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @20:45","money":false,"note":"SCB cash withdrawal blocked"},
-{"package":"com.scb.phone","title":"SCB","text":"แจ้งเตือน: จะหักเงินอัตโนมัติ 430.00 บ. บ/ช x1234 วันที่ 10/01 เวลา 06:07","money":false,"note":"SCB reminder of a coming debit"},
-{"package":"com.scb.phone","title":"SCB EASY","text":"คุณมีรายการขอเงิน 200.00 บาท จาก ALI A. กรุณาตรวจสอบ","money":false,"note":"SCB payment request"},
-{"package":"com.scb.phone","title":"","text":"ชำระเงิน 35.00 บาท ด้วยบัตรเดบิต X-4321 จากบัญชี X-8765 @ร้านข้าว ตัวอย่าง/สาขา 5 ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @13:07","direction":"out","amount":35,"currency":"THB","party":"ร้านข้าว ตัวอย่าง/สาขา 5","note":"SCB card at a Thai shop"},
-{"package":"com.scb.phone","title":"","text":"เงินโอน/เงินเดือน 1,250,000.00บ เข้าบ/ชx4321 05/01@02:03","direction":"in","amount":1250000,"currency":"THB","party":"","note":"SCB large salary"},
-{"package":"com.scb.phone","title":"","text":"รายการเงินเข้า: ดอกเบี้ยเงินฝาก 0.01 บาท เข้าบัญชี X-4321 วันที่ 25/12/2026","direction":"in","amount":0.01,"currency":"THB","party":"","note":"SCB one satang of interest"},
-{"package":"th.co.truemoney.wallet","title":"TrueMoney","text":"ชำระเงิน 50.00บ. ให้ 7-ELEVEN ไม่ได้ เงินไม่พอ คงเหลือ 10.00บ. (0000123)","money":false,"note":"TrueMoney could not pay, not enough money"},
-{"package":"th.co.truemoney.wallet","title":"TrueMoney","text":"กรุณาชำระเงิน 50.00บ. ให้ 7-ELEVEN ภายในวันนี้","money":false,"note":"TrueMoney asks for a payment"},
-{"package":"th.co.truemoney.wallet","title":"TrueMoney","text":"You have paid 0 Baht using WeCard. Top up 555.00 Baht to unlock a 50.00 Baht voucher.","money":false,"note":"TrueMoney WeCard advert"},
-{"package":"th.co.truemoney.wallet","title":"","text":"ชำระเงิน 1,234.50บ. ให้ ร้านตัวอย่าง@ตลาด-7 คงเหลือ 0.00บ. (0000999)","direction":"out","amount":1234.5,"currency":"THB","party":"ร้านตัวอย่าง@ตลาด-7","note":"TrueMoney Thai shop, balance now zero"},
-{"package":"th.co.truemoney.wallet","title":"","text":"You have paid 0.75 Baht using WeCard. Your balance is 1.25 Baht (transaction 0000999)","direction":"out","amount":0.75,"currency":"THB","party":"","note":"TrueMoney WeCard cents only"},
-{"package":"com.uob.mightyth2","title":"UOB","text":"You have spent THB 5,000.00 using UOB card (ending UOB-1234) this month. Spend THB 5,000.00 more to get THB 200.00 back.","money":false,"note":"UOB TH month total and offer"},
-{"package":"com.uob.mightyth2","title":"UOB","text":"ยอดใช้จ่ายผ่านบัตร UOB-1234 THB 2,365.00 ครบกำหนดชำระ 15/01","money":false,"note":"UOB TH bill due"},
-{"package":"com.uob.mightyth2","title":"","text":"มีการใช้บัตร UOB-4321 @KEDAI CONTOH 1,050 THB วันที่ 05/01 วงเงินคงเหลือใช้ได้ 9,500.00 THB\n\nYou have spent THB 1,050 using UOB card (ending UOB-4321) at @KEDAI CONTOH on 05/01. Available credit: THB 9,500.00","direction":"out","amount":1050,"currency":"THB","party":"KEDAI CONTOH","note":"UOB TH card in two languages"},
-{"package":"ph.com.bdo.pay","title":"BDO","text":"Get up to P1,500 cashback when you pay using BDO Pay this January.","money":false,"note":"BDO cashback advert"},
-{"package":"com.bdo.unibank.mobilebanking","title":"BDO","text":"Enjoy EXTRA 15% OFF and save as much as P5,000 at KEDAI CONTOH with your BDO Credit Card! Until Jan 31.","money":false,"note":"BDO card sale advert"},
-{"package":"ph.com.bdo.retail","title":"BDO","text":"Never share your OTP. 000123 is your OTP to transfer PHP 5,000.00 to ALI A.","money":false,"note":"BDO one-time code"},
-{"package":"com.cimbph.app2022","title":"CIMB","text":"10% Cashback awaits you! Activate your REVI Credit line of PHP50,000.00 today.","money":false,"note":"CIMB PH credit line advert"},
-{"package":"com.cimbph.app2022","title":"CIMB","text":"Bayaran na ang iyong REVI Credit na PHP1,250.00 bago mag-Enero 5.","money":false,"note":"CIMB PH bill reminder in Tagalog"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You have received P5,000.00 of GCash from AYUDA CONTOH w/ MSG: claim at ayuda.example with your MPIN. Your new balance is locked until you verify.","money":false,"note":"GCash fake-money scam in the received wording"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You have received P100.00 GCash from GCash Rewards w/ MSG: your voucher. Your new balance is unchanged, use the voucher by Jan 31.","money":false,"note":"GCash voucher in the received wording"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You have paid P70.00 GCash to PAYPAL *KEDAI, which is only a temporary hold on 01-05-27 12:14:58 AM. Your new balance is P25.00.","money":false,"note":"GCash card hold"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You have paid P57.00 of GCash to 7 Eleven and it was reversed on 01-05-27 03:55:01 AM. Ref. No. 000000123.","money":false,"note":"GCash payment reversed"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You have sent PHP 60.00 to ALI ABU but he has not accepted it 09170000123 on 01-05-2027 02:43 AM.","money":false,"note":"GCash send not accepted"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Your payment of P1,549.00 to KEDAI CONTOH has been unsuccessful. Please try again.","money":false,"note":"GCash payment failed"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Hindi natuloy ang bayad mong P549.00 sa Google dahil kulang ang balance mo.","money":false,"note":"GCash payment failed in Tagalog"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Kumita ng hanggang P1,000 kapag nag-invite ka ng kaibigan sa GCash!","money":false,"note":"GCash invite advert in Tagalog, \"up to\""},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Bayaran ang GLoan mo na P1,250.00 bago mag-Enero 5 para iwas penalty.","money":false,"note":"GCash loan reminder in Tagalog"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Humihingi si ALI A. ng P500.00. I-tap para magpadala.","money":false,"note":"GCash money request in Tagalog"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"NEVER SHARE YOUR OTP OR USE IT IN ANY LINK. You are about to pay PHP 5,275.00 to KEDAI CONTOH. Your OTP is 000321.","money":false,"note":"GCash one-time code"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Did you request to do BANK TRANSFER to ALI ABU's account with amount of PHP 9,000.00? If not, DON'T ENTER YOUR OTP. Your OTP is 000321.","money":false,"note":"GCash bank transfer code"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Yay! You've got a P50.00 Buy Load voucher. Use it by Jan 31.","money":false,"note":"GCash load voucher"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"Mas mataas na ang iyong GLoan credit limit! Hanggang PHP 50,000 na!","money":false,"note":"GCash loan limit in Tagalog"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You have deposited 1,000.00 GCash on 01-05-2027 14:54:08 to your CIMB Bank GSave Account. Ref. No 0000000000999","money":false,"note":"GCash into own savings"},
-{"package":"com.globe.gcash.android","title":"GCash","text":"You will receive P250.00 of GCash from KEDAI CONTOH on 01-05-27 10:53:02 PM.","money":false,"note":"GCash money still to come"},
-{"package":"com.globe.gcash.android","title":"You have received money in GCash!","text":"You have received PHP 0.05 of GCash from JO*N Ñ. 0917••••999.","direction":"in","amount":0.05,"currency":"PHP","party":"JO*N Ñ","note":"GCash cents-only money in"},
-{"package":"com.globe.gcash.android","title":"","text":"You have received PHP 750.00 of GCash from SI*I A. 09170000999 w/ MSG: ambag ko, na-declined kasi yung card ko. Your new balance is PHP 900.00. Ref. No. 0000000000999.","direction":"in","amount":750,"currency":"PHP","party":"SI*I A","note":"GCash real money in, sender writes \"declined\" in the message"},
-{"package":"com.globe.gcash.android","title":"","text":"You have sent PHP 1,000,000.00 of GCash to KEDAI 09 CONTOH 09170000999 on 01-05-2027 02:43 AM. Your new balance is PHP 270.00. Ref. No. 0000000000999","direction":"out","amount":1000000,"currency":"PHP","party":"KEDAI 09 CONTOH","note":"GCash very large send, 09 inside the name"},
-{"package":"com.globe.gcash.android","title":"","text":"You have paid P1,057.25 of GCash to MCDONALD’S - E. RODRIGUEZ/QC on 01-05-27 03:55:01 AM. Ref. No. 000000999.","direction":"out","amount":1057.25,"currency":"PHP","party":"MCDONALD'S - E. RODRIGUEZ/QC","note":"GCash scan to pay, curly apostrophe"},
-{"package":"com.globe.gcash.android","title":"","text":"Your payment of P2,999.00 to KEDAI CONTOH ONLINE & TRAVEL SERVICES (PHILIPPINES) INCORPORATED MANILA has been successfully processed on 01-04-27 08:07:13 PM. Ref. No. 000000999","direction":"out","amount":2999,"currency":"PHP","party":"KEDAI CONTOH ONLINE & TRAVEL SERVICES (PHILIPPINES) INCORPOR","note":"GCash online payment, name over 60 letters"},
-{"package":"com.globe.gcash.android","title":"","text":"You have sent P15,300.00 of GCash on 2027-Jan-05 12:52:18 AM to Bank of Contoh (BOC), Inc. account ending in 4321. Convenience fee for this transaction is P15.00. Your new balance is P285.00 with GCash Ref. No. 0000000000999 & InstaPay Trace No. 000999.","direction":"out","amount":15300,"currency":"PHP","party":"Bank of Contoh (BOC), Inc","note":"GCash to a bank, the fee is not the amount"},
-{"package":"com.globe.gcash.android","title":"","text":"You have received P5.75 of GCash from KEDAI 7-24 on 01-05-27 10:53:02 PM. Ref. No. 000000999.","direction":"in","amount":5.75,"currency":"PHP","party":"KEDAI 7-24","note":"GCash money in from a shop"},
-{"package":"ph.com.gotyme","title":"Transfer received","text":"You received P1,250.00 from A. Abu but it is on hold for review. Your available balance is P0.00.","money":false,"note":"GoTyme money on hold"},
-{"package":"ph.com.gotyme","title":"Go Rewards","text":"You received P50.00 worth of points from KEDAI CONTOH.","money":false,"note":"GoTyme points"},
-{"package":"ph.com.gotyme","title":"Transfer received?","text":"Beware: You received P9,999.00 from Go Tyme Promo. Your available balance is waiting, tap to claim.","money":false,"note":"GoTyme scam"},
-{"package":"ph.com.gotyme","title":"Transfer received","text":"You received P 1,000,000.50 from J. P. Contoh-Abu Jr. Your available balance is P1,000,001.00.","direction":"in","amount":1000000.5,"currency":"PHP","party":"J. P. Contoh-Abu Jr","note":"GoTyme large, name ending in Jr."},
-{"package":"ph.seabank.seabank","title":"Incoming Transfer Pending","text":"You've received PHP 640.00 from bank with account ending 1234","money":false,"note":"MariBank pending in the title"},
-{"package":"ph.seabank.seabank","title":"MariBank","text":"Earn up to PHP 640.00 daily interest from bank with account ending 1234","money":false,"note":"MariBank interest advert"},
-{"package":"ph.seabank.seabank","title":"Successful Incoming Transfer","text":"You’ve received PHP 0.99 from bank with account ending 9876","direction":"in","amount":0.99,"currency":"PHP","party":"","note":"MariBank curly apostrophe, cents only"},
-{"package":"com.paymaya","title":"Maya","text":"Thanks for cashing in! You just received P10 cashback for your InstaPay fee. It will be credited after your next 3 cash-ins.","money":false,"note":"Maya cashback not earned yet"},
-{"package":"com.paymaya","title":"Maya","text":"Congratulations! You received a ₱20 reward for creating an account with Maya, claim it by upgrading before Jan 31.","money":false,"note":"Maya reward still to be claimed"},
-{"package":"com.paymaya","title":"Money received, now on hold","text":"You received 500.00 in your wallet via InstaPay","money":false,"note":"Maya on hold in the title"},
-{"package":"com.paymaya","title":"Maya","text":"Nice! You received a P100 voucher from Maya. Gamitin bago mag-Enero 31.","money":false,"note":"Maya voucher"},
-{"package":"com.paymaya","title":"Maya","text":"Kumita ng cashback hanggang P500 kapag nagbayad ka gamit ang Maya QR!","money":false,"note":"Maya cashback advert in Tagalog"},
-{"package":"com.paymaya","title":"Maya","text":"You earned P5,000 cashback. Click below to claim! STOP! Maya will NEVER send links.","money":false,"note":"Maya scam warning"},
-{"package":"com.paymaya","title":"Money received ↙️","text":"You received 1,250,000.75 in your wallet via InstaPay.","direction":"in","amount":1250000.75,"currency":"PHP","party":"","note":"Maya large InstaPay"},
-{"package":"com.paymaya","title":"","text":"Awesome! You have received PHP999.99 on your PayMaya Account from KEDAI CONTOH, INC. Your available balance is PHP1,020.00. Ref. No: 0a0b0c000999.","direction":"in","amount":999.99,"currency":"PHP","party":"KEDAI CONTOH, INC","note":"Maya sender ending in INC."},
-{"package":"com.paymaya","title":"","text":"Congrats! You earned P2 for logging in to Maya.","direction":"in","amount":2,"currency":"PHP","party":"","note":"Maya login reward, short"},
-{"package":"com.shopee.ph","title":"SPayLater","text":"Your SPayLater bill of PHP 1,320.00 is due today. To avoid your account being suspended please pay now.","money":false,"note":"SPayLater bill due today"},
-{"package":"com.shopee.ph","title":"Shopee","text":"Magandang Araw ALI, Shopee Delivery! Pakihanda ang iyong bayad na 1,250 PHP para sa COD orders.","money":false,"note":"Shopee PH cash on delivery request"},
-{"package":"com.unionbankph.online","title":"UnionBank","text":"Get the cash you need in minutes with UnionBank Quick Loans! Loan up to P250000 now.","money":false,"note":"UnionBank loan advert"},
-{"package":"com.unionbankph.online","title":"UnionBank","text":"Your loan of P250000 has been approved and will be credited to your account once you sign.","money":false,"note":"UnionBank loan not paid out yet"},
-{"package":"com.vnpay.bidv","title":"Thông báo BIDV","text":"Thẻ 5119xx1234, số tiền 25,000 VND; CUA HANG MAU không đủ số dư; 05/01/2027 09:10:11","money":false,"note":"BIDV card, not enough balance"},
-{"package":"com.vnpay.bidv","title":"Thông báo BIDV","text":"Thẻ 5119xx1234, số tiền 25,000 VND; CUA HANG MAU từ chối; 05/01/2027 09:10:11","money":false,"note":"BIDV card declined"},
-{"package":"com.vnpay.bidv","title":"Thông báo BIDV","text":"Your card 5119xx1234 has been charged 0.00 USD; example.com; 05/01/2027 09:10:11","money":false,"note":"BIDV card check of nothing"},
-{"package":"com.vnpay.bidv","title":"Thông báo BIDV","text":"Quý khách chưa thanh toán thành công số tiền 185,000 VND cho CUA HANG MAU, số hóa đơn SPOS0000123.","money":false,"note":"BIDV not yet paid"},
-{"package":"com.vnpay.bidv","title":"","text":"TK 880xxx1234 tai BIDV se bi tru -300,000VND vao 09:10 10/01/2027. So du:700,000VND. ND: thu no","money":false,"note":"BIDV debit still to come"},
-{"package":"com.vnpay.bidv","title":"Thông báo BIDV","text":"Thẻ 5119xx4321, số tiền 1,250,000 VND; PHỞ MẪU & CÀ PHÊ - Q.1 ; 01/01/2027 00:10:11","direction":"out","amount":1250000,"currency":"VND","party":"PHỞ MẪU & CÀ PHÊ - Q.1","note":"BIDV Vietnamese letters in the shop"},
-{"package":"com.vnpay.bidv","title":"Thông báo BIDV","text":"Transaction time: 09:10 05/01/2027 Accounts: 8800004321 Transaction amount: +250,000 VND Ending balance: 1,850,000 VND Transaction note: Hoàn tiền giao dịch không thành công Transaction code: 0000AAaa-00Aa1aA1A","direction":"in","amount":250000,"currency":"VND","party":"","note":"BIDV real money back for an earlier failed payment"},
-{"package":"com.vnpay.bidv","title":"","text":"TK 880xxx4321 tai BIDV +50,000VND vao 09:10 05/01/2027. So du:2,000,000VND. ND: TKThe :1000004321, tai LPBank. TRAN THI B chuyen tien -CTLN0000999","direction":"in","amount":50000,"currency":"VND","party":"TRAN THI B","note":"BIDV named money in"},
-{"package":"xyz.be.cake","title":"[CAKE] Thông báo giao dịch qua thẻ","text":"Giao dịch Thanh toán thẻ qua ECOM \nGiá trị 24.000 đ \nVào lúc 09:10 05/01/2027 \nTại CUA HANG MAU VN \nTình trạng Đang xử lý","money":false,"note":"Cake still being processed"},
-{"package":"xyz.be.cake","title":"[CAKE] Thông báo giao dịch qua thẻ Cake bị huỷ","text":"Giao dịch: Thanh toán thẻ qua POS \nGiá trị: 1.240.000 đ \nVào lúc: 09:10 05/01/2027 \nTại: CUA HANG MAU VN \nTình trạng: Thất bại","money":false,"note":"Cake failed, short form"},
-{"package":"xyz.be.cake","title":"Cake","text":"Mở thẻ Cake nhận ngay 100.000 đ hoàn tiền!","money":false,"note":"Cake advert"},
-{"package":"xyz.be.cake","title":"[CAKE] Thông báo giao dịch qua thẻ Cake thành công","text":"Giao dịch: Thanh toán thẻ qua POS \nGiá trị: 1.240.000 đ \nVào lúc: 09:10 05/01/2027 \nTại: TIỆM BÁNH MẪU 24/7 HÀ NỘI \nTình trạng: Thành công","direction":"out","amount":1240000,"currency":"VND","party":"TIỆM BÁNH MẪU 24/7 HÀ NỘI","note":"Cake short form, Vietnamese shop"},
-{"package":"com.mbmobile","title":"MB","text":"TK 0123xxx456|SD: 2,000,000VND luc 05/01/27 09:10","money":false,"note":"MB balance"},
-{"package":"com.mbmobile","title":"MB","text":"Mã OTP 000123 cho GD chuyển 5,000,000VND. Không chia sẻ mã này.","money":false,"note":"MB one-time code"},
-{"package":"com.mbmobile","title":"Thông báo biến động số dư","text":"TK 0999xxx111|GD: -125,500,000VND 05/01/27 23:59|SD: 0VND|ND: mua xe | tra gop","direction":"out","amount":125500000,"currency":"VND","party":"","note":"MB large payment, a bar in the note"},
-{"package":"com.mservice.momotransfer","title":"Quà cho bạn","text":"Bạn đã thực hiện thanh toán thành công cho 5 đơn hàng, nhận ngay ưu đãi với số tiền 65.000đ.","money":false,"note":"MoMo reward in the paid wording"},
-{"package":"com.mservice.momotransfer","title":"Nhắc nợ","text":"Bạn đã thanh toán thành công 450.000đ cho hóa đơn của dịch vụ Điện lực tháng trước, tháng này còn 500.000đ chưa trả.","money":false,"note":"MoMo next bill reminder in the paid wording"},
-{"package":"com.mservice.momotransfer","title":"Thanh toán không thành công","text":"Bạn thực hiện thanh toán không thành công cho HIGHLANDS COFFEE với số tiền 65.000đ.","money":false,"note":"MoMo payment failed"},
-{"package":"com.mservice.momotransfer","title":"MoMo","text":"ALI ABU nhắc bạn chuyển 200.000đ. Chuyển ngay?","money":false,"note":"MoMo money request"},
-{"package":"com.mservice.momotransfer","title":"MoMo","text":"Hoàn tiền đến 50.000đ khi thanh toán hóa đơn điện!","money":false,"note":"MoMo cashback advert"},
-{"package":"com.mservice.momotransfer","title":"Thanh toán thành công","text":"Bạn đã thực hiện thanh toán thành công cho CỬA HÀNG MẪU & CO. (Q.1) với số tiền 1.065.000đ.","direction":"out","amount":1065000,"currency":"VND","party":"CỬA HÀNG MẪU & CO. (Q.1)","note":"MoMo Vietnamese shop, short form"},
-{"package":"com.mservice.momotransfer","title":"Thanh toán thành công","text":"Bạn đã thanh toán thành công 99.000 đ cho hóa đơn của dịch vụ Nước Mẫu - Quận 5.","direction":"out","amount":99000,"currency":"VND","party":"Nước Mẫu - Quận 5","note":"MoMo bill with letters and accents sent apart"},
-{"package":"vn.com.ocb.awe","title":"Thông báo biến động số dư","text":"05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: -120,000 VND Hạn mức khả dụng: 10,000 Nội dung: Thực hiện giao dịch tại CUA HANG MAU không đủ hạn mức","money":false,"note":"OCB card, not enough credit"},
-{"package":"vn.com.ocb.awe","title":"Thông báo biến động số dư","text":"05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: -120,000 VND Hạn mức khả dụng: 10,000,000 Nội dung: Thực hiện giao dịch tại CUA HANG MAU không thành công","money":false,"note":"OCB card failed"},
-{"package":"vn.com.ocb.awe","title":"OCB","text":"Thẻ tín dụng: 52-1234 đến hạn thanh toán 1,200,000 VND ngày 15/01","money":false,"note":"OCB card bill due"},
-{"package":"vn.com.ocb.awe","title":"Thông báo biến động số dư","text":"05/01 09:10 Thẻ tín dụng: 52-4321 Số tiền: -12.50 USD Hạn mức khả dụng: 10,000,000 VND Nội dung: Thực hiện giao dịch tại EXAMPLE.COM/BILL","direction":"out","amount":12.5,"currency":"USD","party":"EXAMPLE.COM/BILL","note":"OCB card in dollars and cents"},
-{"package":"vn.com.ocb.awe","title":"Thông báo biến động số dư","text":"05/01 09:10 Tài khoản: 100321 Số tiền: +200,000 VND Số dư: 1,200,000 VND Nội dung: Shopee hoàn tiền đơn hàng đã hủy","direction":"in","amount":200000,"currency":"VND","party":"","note":"OCB real refund for a cancelled order"},
-{"package":"vn.com.seabank.mb1","title":"Dịch vụ biến động số dư TKTT","text":"05/01/2027 TK: 0330001234 Phat sinh: -210,000 VND. So du: 10,000 VND. ND: Giao dich tai CUA HANG MAU khong thanh cong. LH 1900000000","money":false,"note":"SeABank card failed, written without accents"},
-{"package":"vn.com.seabank.mb1","title":"SeABank","text":"TK 0330001234 so du: 1,000,000 VND ngay 05/01/2027","money":false,"note":"SeABank balance"},
-{"package":"vn.com.seabank.mb1","title":"Dịch vụ biến động số dư TKTT","text":"05/01/2027 TK: 0330004321 Phat sinh: -5,210,000 VND. So du: 1,000,000 VND. ND: Giao dich tai SIEU THI MAU 24H - CN.2. LH 1900000000","direction":"out","amount":5210000,"currency":"VND","party":"SIEU THI MAU 24H - CN.2","note":"SeABank card, dots in the shop"},
-{"package":"vn.com.seabank.mb1","title":"Dịch vụ biến động số dư TKTT","text":"05/01/27 09:10 TK 0330004321 phat sinh +99,000VND. SD: 1,150,000VND. ND: HOAN TRA GD Cua Hang Mau NGD 0500 00 VND ST 437400xxxxxx4321","direction":"in","amount":99000,"currency":"VND","party":"Cua Hang Mau","note":"SeABank refund"},
-{"package":"com.shopee.vn","title":"Xác nhận đơn hàng","text":"Tổng tiền: ₫300,000 Tổng thanh toán: ₫250,000","money":false,"note":"Shopee VN order placed, not paid"},
-{"package":"com.shopee.vn","title":"Xác nhận thanh toán thành công","text":"Tổng tiền: ₫300,000 Voucher từ Shopee: ₫50,000","money":false,"note":"Shopee VN, no amount paid shown"},
-{"package":"com.shopee.vn","title":"Xin chào","text":"Shopee muốn được biết ý kiến của bạn về đơn hàng mã #000999 bạn đặt mua gần đây. Tổng thanh toán: ₫99,000","money":false,"note":"Shopee VN survey"},
-{"package":"com.shopee.vn","title":"Xác nhận thanh toán thành công","text":"Tổng tiền:\t₫1,300,000\nTổng thanh toán:\t₫ 1,300,000","direction":"out","amount":1300000,"currency":"VND","party":"","note":"Shopee VN order paid, no voucher"},
-{"package":"vn.com.techcombank.bb.app","title":"Techcombank","text":"Account: ******1234\nBalance: VND 2,000,000","money":false,"note":"Techcombank balance only"},
-{"package":"vn.com.techcombank.bb.app","title":"+ 5,000 U-Point","text":"Account: ******1234\nBalance: 12,000 U-Point","money":false,"note":"Techcombank points"},
-{"package":"vn.com.techcombank.bb.app","title":"+ VND 5,000,000","text":"Khoản vay của bạn đã sẵn sàng. Mở app để nhận.","money":false,"note":"Techcombank loan advert with an amount title"},
-{"package":"vn.com.techcombank.bb.app","title":"- VND 1,080,000","text":"Account: ******4321\nBalance: VND 0\nTT don hang #0999: \"ao mua\". Ma tham chieu 0000999","direction":"out","amount":1080000,"currency":"VND","party":"","note":"Techcombank out, signs in the note"},
-{"package":"vn.com.techcombank.bb.app","title":"+ VND 7,000,000","text":"Account: ******4321\nBalance: VND 9,000,000\nLE THI C chuyen tien","direction":"in","amount":7000000,"currency":"VND","party":"LE THI C","note":"Techcombank named money in, no-break space in the title"},
-{"package":"vn.com.techcombank.bb.app","title":"+ VND 150,000","text":"Account: ******4321\nBalance: VND 2,000,000\nHoàn tiền đơn đã huỷ. Ma tham chieu 0000999","direction":"in","amount":150000,"currency":"VND","party":"","note":"Techcombank real refund for a cancelled order"},
-{"package":"vn.com.techcombank.bb.app","title":"","text":"Account 1900004321 Amount: - 65,000 Balance: 2,000,000 GD THE QUA POS SO THE 422100...4321 NGAY 05/01/2027 TAI TIEM BANH MAU 88 HCM VN APPCODE 000999 TID 00000999","direction":"out","amount":65000,"currency":"VND","party":"TIEM BANH MAU 88 HCM VN","note":"Techcombank older card wording"},
-{"package":"com.tpb.mb.gprsandroid","title":"TPBank Mobile","text":"(TPBank):05/01/27;09:10 TK: xxxx0001234 PS: -55.000VND SD: 1.000VND SD KHA DUNG: 1.000VND ND: GIAO DICH THE 1234 TAI CUA HANG QUAN MAU KHONG THANH CONG","money":false,"note":"TPBank card failed, written without accents"},
-{"package":"com.tpb.mb.gprsandroid","title":"TPBank Mobile","text":"(TPBank): 05/01/27;09:10 TK: xxxx0001234 SD: 1.000.000VND SD KHA DUNG: 1.000.000VND","money":false,"note":"TPBank balance"},
-{"package":"com.tpb.mb.gprsandroid","title":"TPBank Mobile","text":"(TPBank): 05/01/27;09:10\nTK: xxxx0004321\nPS:-1.055.000VND\nSD: 0VND\nSD KHA DUNG: 0VND\nND: GIAO DICH THE 4321 TAI CUA HANG BUN BO 24H @Q.3\nSO GD: 000ITC0000000999","direction":"out","amount":1055000,"currency":"VND","party":"BUN BO 24H @Q.3","note":"TPBank card with line breaks"},
-{"package":"com.tpb.mb.gprsandroid","title":"TPBank Mobile","text":"(TPBank): 05/01/27;09:10\nTK: xxxx0004321\nPS:+500VND\nSD: 1.000.500VND\nSD KHA DUNG: 1.000.500VND\nND: LE THI C chuyen tien\nSO GD: 000ITC0000000999","direction":"in","amount":500,"currency":"VND","party":"LE THI C","note":"TPBank tiny named money in"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"The VCB Visa 428300...123 su dung tai CUA HANG MAU HA NOI VN khong thanh cong so tien 90,000 VND luc 05-01-2027 09:10:11","money":false,"note":"VCB card failed, written without accents"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Thẻ VCB Visa 428300...123 sử dụng tại CUA HANG MAU không đủ hạn mức số tiền 150,000 VND lúc 05-01-2027 09:10:11.","money":false,"note":"VCB card, not enough credit"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Thẻ VCB Visa 428300...123 sử dụng tại CUA HANG MAU không thành công số tiền 150,000 VND lúc 05-01-2027 09:10:11.","money":false,"note":"VCB card failed"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Your OTP is 000321, valid in 2 minutes. Transaction details: Transfer, amount 5,000,000 VND on Mobile of VCB Digibank","money":false,"note":"VCB one-time code"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Mã OTP của Quý khách là 000321 cho giao dịch 5,000,000 VND trên VCB Digibank.","money":false,"note":"VCB one-time code in Vietnamese"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Số dư TK VCB 1000001234 lúc 05-01-2027 09:10:11 là 2,000,000 VND.","money":false,"note":"VCB balance"},
-{"package":"com.VCB","title":"","text":"Thẻ VCB Visa Debit 400000...4321 sử dụng tại CAFE MẪU 1990 - Đ. LÊ LỢI số tiền 45,000 VND lúc 05-01-2027 09:10:11.","direction":"out","amount":45000,"currency":"VND","party":"CAFE MẪU 1990 - Đ. LÊ LỢI","note":"VCB card, Vietnamese shop with digits"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Số dư TK VCB 1000004321 -12,120,000 VND lúc 05-01-2027 09:10:11. Số dư 2,000,000 VND. Ref MBVCB.0000999.NGUYEN VAN A tra tien nha.CT tu 1000004321 NGUYEN VAN A toi 1000008765 CTY TNHH MAU & CO","direction":"out","amount":12120000,"currency":"VND","party":"CTY TNHH MAU & CO","note":"VCB transfer to a company"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"Số dư TK VCB 1000004321 +60,000 VND lúc 05-01-2027 09:10:11. Số dư 2,000,000 VND. Ref 0000999.Hoàn tiền vé đã hủy","direction":"in","amount":60000,"currency":"VND","party":"","note":"VCB real refund for a cancelled ticket"},
-{"package":"com.VCB","title":"Thông báo VCB","text":"SD TK 1000004321 +999,000,000 VND luc 05-01-2027 09:10:11. SD 1,000,000,000 VND. Ref 0000IBT1aA.LE THI C ct.20270105.091011.1000008765.LE THI C.970403","direction":"in","amount":999000000,"currency":"VND","party":"LE THI C","note":"VCB large named money in"},
-{"package":"com.vib.myvib2","title":"VIB","text":"09:10;05/01/2027 THE TT VIB:****1234 GIATRI:64,000 VND TAI:lazadavn KHONG DU HAN MUC SDKD:+1,000 LH 18000000 de duoc ho tro","money":false,"note":"VIB card, not enough credit, written without accents"},
-{"package":"com.vib.myvib2","title":"VIB","text":"VIB xin thông báo tình trạng giao dịch Thẻ tín dụng của Quý khách như sau:\nSố thẻ: 5268***4321\nGiá trị: 420,000 VND\nNội dung: Giao dịch không thành công do sai CVV\nLiên hệ VIB","money":false,"note":"VIB card failed mail"},
-{"package":"com.vib.myvib2","title":"VIB","text":"Thẻ VIB ****1234: hạn mức mới 50,000,000 VND.","money":false,"note":"VIB new limit"},
-{"package":"com.vib.myvib2","title":"","text":"09:10;05/01/2027 THE TT VIB:****4321 GIATRI:1,064,000 VND TAI:TIEM MAU,Q.5/HCM SDKD:+1,000,000 LH 18000000 de duoc ho tro","direction":"out","amount":1064000,"currency":"VND","party":"TIEM MAU,Q.5/HCM","note":"VIB card SMS"},
-{"package":"com.vib.myvib2","title":"","text":"09:10;05/01/2027 ACCT:010004321VND PERIOD TRAN: PHI THUONG NIEN 2027:-299,000 VND BALANCE:1,000,000","direction":"out","amount":299000,"currency":"VND","party":"PHI THUONG NIEN 2027","note":"VIB yearly fee"},
-{"package":"com.vnpay.vpbankonline","title":"[QC]","text":"Hoàn tiền đến 2.000.000đ khi thanh toán bằng thẻ VPBank. Áp dụng đến 31/01.","money":false,"note":"VPBank cashback advert"},
-{"package":"com.vnpay.vpbankonline","title":"VPBank","text":"Hoàn tiền 100.000đ khi thanh toán bằng thẻ VPBank từ 1.000.000đ.","money":false,"note":"VPBank advert with one word less"},
-{"package":"com.paygo24.ibank","title":"ABA","text":"$3.50 paid by CHAN SOPHEA was refunded (*123) on Jan 05, 09:10 AM via ABA KHQR at SAMPLE MART D. Trx. ID: 100000000000123, APV: 000123.","money":false,"note":"ABA payment refunded to the customer"},
-{"package":"com.paygo24.ibank","title":"ABA","text":"៛12,000 to be paid by SOK DARA (*123) on Jan 05, 09:10 AM via ABA PAY at SAMPLE MART R.","money":false,"note":"ABA payment still to come"},
-{"package":"com.paygo24.ibank","title":"ABA","text":"$100.00 could be yours! Pay via ABA PAY at SAMPLE MART R and win.","money":false,"note":"ABA prize draw"},
-{"package":"com.paygo24.ibank","title":"ABA","text":"៛12,000 paid by SOK DARA (*123) on Jan 05, 09:10 AM via ABA PAY at SAMPLE MART R. Remark: test, transaction failed. Trx. ID: 100000000000123, APV: 000123.","money":false,"note":"ABA failed, said in the remark"},
-{"package":"com.paygo24.ibank","title":"ABA","text":"PayWay by ABA : ៛1,250,000 paid by CHAN SOPHEA-KIM (*999) on Jan 05, 09:10 PM via ABA KHQR (Contoh Bank Plc.) at KEDAI CONTOH & CO. Remark: no. 5. Trx. ID: 100000000000999.","direction":"in","amount":1250000,"currency":"KHR","party":"CHAN SOPHEA-KIM","note":"ABA large riel with a remark"},
-{"package":"com.paygo24.ibank","title":"ABA","text":"$0.05 paid by SOK O’DARA (*999) on Jan 05, 09:10 PM via ABA PAY. Trx. ID: 100000000000999, APV: 000999.","direction":"in","amount":0.05,"currency":"USD","party":"SOK O'DARA","note":"ABA five cents, curly apostrophe"},
-{"package":"com.domain.acledabankqr","title":"ACLEDA","text":"Received 8,000 KHR from 012 *** 345 SOK DARA, 05-Jan-2027 09:10AM is pending and not yet in your account","money":false,"note":"ACLEDA money still pending"},
-{"package":"com.domain.acledabankqr","title":"ACLEDA","text":"Received 9,000 KHR from CHAN SOPHEA,ABA Bank by KHQR,on 05-Jan-2027 09:10AM was reversed.","money":false,"note":"ACLEDA money taken back"},
-{"package":"com.domain.acledabankqr","title":"ACLEDA","text":"Win up to 4,000,000 KHR when you pay by KHQR, on 05-Jan-2027.","money":false,"note":"ACLEDA prize draw"},
-{"package":"com.domain.acledabankqr","title":"ACLEDA","text":"Received 12.75 USD from 012 *** 999 KIM SREY-MAU, 05-Jan-2027 09:10PM...","direction":"in","amount":12.75,"currency":"USD","party":"KIM SREY-MAU","note":"ACLEDA dollars"},
-{"package":"com.domain.acledabankqr","title":"ACLEDA","text":"Received 4,000,000 KHR from CTY MAU & SON,Contoh Bank Plc by KHQR,on 05-Jan-2027 09:10AM...","direction":"in","amount":4000000,"currency":"KHR","party":"CTY MAU & SON","note":"ACLEDA large riel by KHQR"}
-]
+  "made_up": true,
+  "alerts": [
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Catatan Finansial",
+      "text": "Pengeluaran sebesar IDR 1,200,000.00 di kategori Makanan sudah melebihi anggaran bulan ini.",
+      "money": false,
+      "note": "BCA budget warning worded like a spend"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Catatan Finansial",
+      "text": "Pengeluaran sebesar IDR 350,000.00 di kategori Tagihan Rutin akan jatuh tempo 3 hari lagi.",
+      "money": false,
+      "note": "BCA upcoming bill worded like a spend"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Catatan Finansial",
+      "text": "Pengeluaran sebesar IDR 90,000.00 di kategori Hiburan telah dipindahkan ke kategori Pendidikan.",
+      "money": false,
+      "note": "BCA spend moved to another category, nothing newly spent"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Catatan Finansial",
+      "text": "Pemasukan sebesar IDR 5,000,000.00 dari DEPOSITO CONTOH akan cair besok di kategori Investasi.",
+      "money": false,
+      "note": "BCA deposit that matures tomorrow, not in yet"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Catatan Finansial",
+      "text": "Pemasukan sebesar IDR 75,000.00 dari ALI BIN ABU di kategori Transfer Rekening dibatalkan.",
+      "money": false,
+      "note": "BCA money in that was cancelled"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Financial Diary",
+      "text": "You spent IDR 900,000.00 at Food & Beverages, 90% of your monthly budget.",
+      "money": false,
+      "note": "BCA budget warning in English"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Financial Diary",
+      "text": "Spending of IDR 15,000.00 in Shopping category in 3 January 2027 was cancelled.",
+      "note": "BCA cancelled spend in English",
+      "direction": "in",
+      "amount": 15000,
+      "currency": "IDR"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Pembayaran QRIS Gagal",
+      "text": "Transaksi pembayaran QRIS di TOKO CONTOH sebesar IDR 45,000.00 pada 10 Desember 2026 12:30:10 gagal diproses.",
+      "money": false,
+      "note": "BCA QRIS payment failed"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Pembayaran QRIS",
+      "text": "Transaksi pembayaran QRIS di TOKO CONTOH sebesar IDR 45,000.00 pada 10 Desember 2026 12:30:10 sedang diproses.",
+      "money": false,
+      "note": "BCA QRIS payment still being processed"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Promo BCA",
+      "text": "Bayar QRIS min. IDR 50,000.00 di TOKO CONTOH, dapatkan cashback hingga IDR 25,000.00!",
+      "money": false,
+      "note": "BCA cashback advert"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "BCA",
+      "text": "Kode OTP Anda 000123 untuk transaksi sebesar IDR 1,500,000.00 di TOKO CONTOH. Jangan berikan kepada siapa pun.",
+      "money": false,
+      "note": "BCA one-time code with an amount"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Pembayaran QRIS Berhasil",
+      "text": "Transaksi pembayaran QRIS di WARUNG \"BU SITI\" & CO. / CAB-2 sebesar IDR IDR 17,500.00 pada 1 Januari 2027 00:00:01 telah berhasil diproses.",
+      "direction": "out",
+      "amount": 17500,
+      "currency": "IDR",
+      "party": "WARUNG \"BU SITI\" & CO. / CAB-2",
+      "note": "BCA QRIS, quotes and signs in the shop name, no-break spaces"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Pembayaran QRIS Berhasil",
+      "text": "Transaksi pembayaran QRIS di WARUNG GAGAL DIET sebesar IDR IDR 32,000.00 pada 2 Januari 2027 19:20:21 telah berhasil diproses.",
+      "direction": "out",
+      "amount": 32000,
+      "currency": "IDR",
+      "party": "WARUNG GAGAL DIET",
+      "note": "BCA real payment at a shop with \"gagal\" in its name"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Catatan Finansial",
+      "text": "Pemasukan sebesar IDR 1,250,000,000.00 dari PT CONTOH MAJU DARI TIMUR, TBK di kategori Transfer Rekening.",
+      "direction": "in",
+      "amount": 1250000000,
+      "currency": "IDR",
+      "party": "PT CONTOH MAJU DARI TIMUR, TBK",
+      "note": "BCA very large money in, \"dari\" inside the name"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Financial Diary",
+      "text": "You made a transaction of IDR 99,500.00 at KOPI @ JALAN CONTOH 5 at Food & Beverages category.",
+      "direction": "out",
+      "amount": 99500,
+      "currency": "IDR",
+      "party": "KOPI @ JALAN CONTOH 5",
+      "note": "BCA English shop with @ and a digit"
+    },
+    {
+      "package": "com.bca.mybca.omni.android",
+      "title": "Financial Diary",
+      "text": "RDN spending of IDR 2,345,678.90 at Account Transfer category.",
+      "direction": "move",
+      "amount": 2345678.9,
+      "currency": "IDR",
+      "party": "",
+      "note": "BCA own share account with cents"
+    },
+    {
+      "package": "src.com.bni",
+      "title": "BNI",
+      "text": "Pada No. Rek 0000001234 ada tagihan sebesar IDR250.000,00. Saldo akhir: IDR 1.500.000,00.",
+      "money": false,
+      "note": "BNI bill due, \"dana keluar\" changed to \"tagihan\""
+    },
+    {
+      "package": "src.com.bni",
+      "title": "BNI",
+      "text": "05/01/2027 09:10 Pada No. Rek 0000001234 ada dana keluar sebesar IDR250.000,00. Saldo akhir: IDR 1.500.000,00. Berita: TRANSAKSI GAGAL, DANA KEMBALI",
+      "money": false,
+      "note": "BNI failed debit said in the note"
+    },
+    {
+      "package": "src.com.bni",
+      "title": "BNI",
+      "text": "BNI Info: saldo No. Rek 0000001234 per 31/12/2026 IDR 1.500.000,00.",
+      "money": false,
+      "note": "BNI balance alert"
+    },
+    {
+      "package": "src.com.bni",
+      "title": "",
+      "text": "31/12/2026 23:59 Pada No. Rek 0000004321 ada dana keluar sebesar IDR 1.234.567,89. Saldo akhir: IDR 0,50.\nBerita: BELANJA TOKO CONTOH",
+      "direction": "out",
+      "amount": 1234567.89,
+      "currency": "IDR",
+      "party": "",
+      "note": "BNI comma cents, line break before the note"
+    },
+    {
+      "package": "src.com.bni",
+      "title": "",
+      "text": "Pada No. Rek 0000004321 ada dana keluar sebesar IDR500,00. Saldo akhir: IDR 10.000,00.",
+      "direction": "out",
+      "amount": 500,
+      "currency": "IDR",
+      "party": "",
+      "note": "BNI small amount with comma cents and no date"
+    },
+    {
+      "package": "id.co.bri.brimo",
+      "title": "BRImo",
+      "text": "Sobat BRI! Dana Rp5.000.000 masuk ke rekening kamu pada pengundian 31/01/2027 KET.:TRANSFER DARI UNDIAN BRI, klik bri-hadiah.example untuk klaim",
+      "money": false,
+      "note": "BRI prize scam in the money-in wording"
+    },
+    {
+      "package": "id.co.bri.brimo",
+      "title": "BRImo",
+      "text": "Sobat BRI! Dana Rp1.500.000 masuk ke rekening 000000001234 pada 10/12/2026 09:15:20 KET.:TRANSFER DARI SITI AMINAH masih tertahan, konfirmasi dulu",
+      "money": false,
+      "note": "BRI transfer still held"
+    },
+    {
+      "package": "id.co.bri.brimo",
+      "title": "BRImo",
+      "text": "10/01/2027 10:20:30 - Transaksi Top Up OVO 080000001234 sebesar Rp50.000,00 GAGAL. Info lebih lanjut hubungi Call Center BRI 14017",
+      "money": false,
+      "note": "BRI wallet top up failed"
+    },
+    {
+      "package": "id.co.bri.brimo",
+      "title": "BRImo",
+      "text": "Transaksi Top Up DANA mulai sebesar Rp50.000 berhadiah voucher Rp10.000.",
+      "money": false,
+      "note": "BRI top up advert"
+    },
+    {
+      "package": "id.co.bri.brimo",
+      "title": "BRImo",
+      "text": "Sobat BRI! Dana Rp 12.345.678 masuk ke rekening 000000009876 pada 01/01/2027 00:00:59 KET.:TRANSFER DARI M. ALI ABU-BAKAR, S.KOM",
+      "direction": "in",
+      "amount": 12345678,
+      "currency": "IDR",
+      "party": "M. ALI ABU-BAKAR, S.KOM",
+      "note": "BRI name with dots, a dash and a comma"
+    },
+    {
+      "package": "id.co.bri.brimo",
+      "title": "",
+      "text": "Transaksi Top Up OVO 080000004321 sebesar Rp1.000.000,00 BERHASIL.",
+      "direction": "move",
+      "amount": 1000000,
+      "currency": "IDR",
+      "party": "",
+      "note": "BRI top up of OVO, no date"
+    },
+    {
+      "package": "id.dana",
+      "title": "DANA",
+      "text": "Berhasil top up saldo Rp200.000 dari ajakan teman? Kamu bisa dapat voucher. Lihat detailnya di sini!",
+      "money": false,
+      "note": "DANA referral advert in the top up wording"
+    },
+    {
+      "package": "id.dana",
+      "title": "Pembayaran Masuk",
+      "text": "Rp400.000 diterima di Toko Contoh sepanjang hari ini dari 12 pembayaran.",
+      "money": false,
+      "note": "DANA day total of the shop, not a new payment"
+    },
+    {
+      "package": "id.dana",
+      "title": "Pembayaran Masuk",
+      "text": "Rp40.000 diterima di Toko Contoh masih menunggu konfirmasi pembeli.",
+      "money": false,
+      "note": "DANA shop payment still waiting"
+    },
+    {
+      "package": "id.dana",
+      "title": "DANA",
+      "text": "Kamu dapat DANA Kaget hingga Rp100.000! Buka sekarang.",
+      "money": false,
+      "note": "DANA prize advert, \"up to\""
+    },
+    {
+      "package": "id.dana",
+      "title": "DANA",
+      "text": "ALI BIN ABU minta Rp50.000 dari kamu. Bayar sekarang?",
+      "money": false,
+      "note": "DANA payment request"
+    },
+    {
+      "package": "id.dana",
+      "title": "DANA",
+      "text": "Berhasil top up saldo Rp 1.250.000 dari Bank Contoh (BI-FAST). Lihat detailnya di sini!",
+      "direction": "move",
+      "amount": 1250000,
+      "currency": "IDR",
+      "party": "Bank Contoh (BI-FAST)",
+      "note": "DANA top up, no-break space and brackets"
+    },
+    {
+      "package": "id.dana",
+      "title": "Pembayaran Masuk",
+      "text": "Rp1.500 diterima di Kedai Contoh & Anak No. 7.",
+      "direction": "in",
+      "amount": 1500,
+      "currency": "IDR",
+      "party": "",
+      "note": "DANA shop taking, small"
+    },
+    {
+      "package": "com.gojek.gopaymerchant",
+      "title": "Pembayaran QRIS statis dibatalkan",
+      "text": "Rp 15.000 di Toko Contoh, JAKARTA.",
+      "money": false,
+      "note": "GoPay Merchant cancelled in the title"
+    },
+    {
+      "package": "com.gojek.gopaymerchant",
+      "title": "Pembayaran QRIS statis diterima",
+      "text": "Rp 15.000 di Toko Contoh lagi kami cek, tunggu sebentar ya.",
+      "money": false,
+      "note": "GoPay Merchant payment still being checked"
+    },
+    {
+      "package": "com.gojek.gopaymerchant",
+      "title": "Pencairan dana diproses",
+      "text": "Proses pencairan dana sebesar Rp1.250.000 selesai dalam 1 hari kerja.",
+      "money": false,
+      "note": "GoPay Merchant payout not done yet"
+    },
+    {
+      "package": "com.gojek.gopaymerchant",
+      "title": "Pembayaran QRIS statis diterima",
+      "text": "Rp1.234.500 di Bakso \"Pak Ali\" 99, BANDUNG.",
+      "direction": "in",
+      "amount": 1234500,
+      "currency": "IDR",
+      "party": "",
+      "note": "GoPay Merchant, quotes and digits in the shop"
+    },
+    {
+      "package": "com.gojek.gopaymerchant",
+      "title": "Pencairan dana berhasil",
+      "text": "Proses pencairan dana sebesar Rp 987.654.321 telah selesai.",
+      "direction": "move",
+      "amount": 987654321,
+      "currency": "IDR",
+      "party": "",
+      "note": "GoPay Merchant large payout"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Top up",
+      "text": "Top up saldo sebesar Rp50.000 via ATM Bersama nggak berhasil.",
+      "money": false,
+      "note": "GoPay top up failed, everyday \"nggak berhasil\""
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Top up",
+      "text": "Top up Rp100.000 via BCA Virtual Account gagal, dananya udah masuk lagi ke bank kamu.",
+      "money": false,
+      "note": "GoPay top up failed, money back at the bank"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "GoPay Coins",
+      "text": "Kamu barusan bayar Rp18.500 ke Toko Contoh pake GoPay Coins.",
+      "money": false,
+      "note": "GoPay paid with coins only"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Bayar yuk",
+      "text": "Kamu baru aja bayar Rp20.000 ke 3 merchant? Bayar sekali lagi ke merchant mana aja pake GoPay Saldo.",
+      "money": false,
+      "note": "GoPay mission advert in the paid wording"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Hampir selesai",
+      "text": "Transfer Rp250.000 ke Mandiri Virtual Account sebelum 3 Jan 2027, 08:00 untuk kami kirim ke GoPay kamu ***4321.",
+      "money": false,
+      "note": "GoPay asks to finish a top up"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Tagihan kamu",
+      "text": "Tagihan GoPay Later kamu Rp325.000 jatuh tempo 5 Jan. Bayar sekarang biar nggak kena denda.",
+      "money": false,
+      "note": "GoPay Later bill reminder"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Promo",
+      "text": "Top up min. Rp100.000 via m-banking, dapet cashback s.d. Rp20.000!",
+      "money": false,
+      "note": "GoPay cashback advert"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "GoPay",
+      "text": "ALI ABU minta kamu bayar Rp75.000. Bayar atau tolak?",
+      "money": false,
+      "note": "GoPay payment request"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Pembayaran berhasil!",
+      "text": "Mantaap, kamu barusan bayar Rp500 ke Parkir Contoh - Blok A/3.",
+      "direction": "out",
+      "amount": 500,
+      "currency": "IDR",
+      "party": "Parkir Contoh - Blok A/3",
+      "note": "GoPay tiny payment"
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Pembayaran berhasil",
+      "text": "Kamu baru aja bayar Rp1.099.000 ke PT. CONTOH NET & TV pake GoPay Saldo.",
+      "direction": "out",
+      "amount": 1099000,
+      "currency": "IDR",
+      "party": "PT. CONTOH NET & TV",
+      "note": "GoPay bill, & and a dot in the name"
+    },
+    {
+      "package": "com.gojek.app",
+      "title": "Pembayaran berhasil!",
+      "text": "Mantaap, kamu barusan bayar Rp 45.000 ke Ke Dapur Contoh.",
+      "direction": "out",
+      "amount": 45000,
+      "currency": "IDR",
+      "party": "Ke Dapur Contoh",
+      "note": "GoPay shop name that starts with \"Ke\""
+    },
+    {
+      "package": "com.gojek.gopay",
+      "title": "Top up berhasil",
+      "text": "Top up Rp 25.000 via Alfamart/Alfamidi udah masuk.",
+      "direction": "move",
+      "amount": 25000,
+      "currency": "IDR",
+      "party": "Alfamart/Alfamidi",
+      "note": "GoPay top up, slash and no-break space"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "You've made a transaction of Rp35.000 via GoPay that still needs your approval. Need help? Contact Tanya Jago at 1500 746.",
+      "money": false,
+      "note": "Jago approval request in the paid wording"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "SITI AMINAH has asked you why no one has sent Rp1.000.000 to you. Need help? Contact Tanya Jago at 1500 746.",
+      "money": false,
+      "note": "Jago nobody has sent anything"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "You have paid Rp 22.000 to Toko Contoh, but the payment did not go through. Need help? Contact Tanya Jago at 1500 746.",
+      "money": false,
+      "note": "Jago payment that did not go through"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "Rp2.500.000 has been moved from your Holiday Pocket to your Main Pocket Pocket.",
+      "money": false,
+      "note": "Jago move between pockets"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "You have made a transaction using your debit card",
+      "text": "You have recently made a transaction of Rp60.000 using your Jago debit card.\nThe merchant reversed it and your balance is unchanged.",
+      "money": false,
+      "note": "Jago card payment taken back in the same alert"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "You have paid 80% of your Rp5.000.000 credit limit. Pay now to avoid fees.",
+      "money": false,
+      "note": "Jago credit limit warning"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "You have paid Rp 1.850 to Kios 24 Jam, Jl. Contoh No.5. Need help? Contact Tanya Jago at 1500 746.",
+      "direction": "out",
+      "amount": 1850,
+      "currency": "IDR",
+      "party": "Kios 24 Jam, Jl. Contoh No.5",
+      "note": "Jago shop with an address"
+    },
+    {
+      "package": "com.jago.digitalBanking",
+      "title": "Jago",
+      "text": "MUHAMMAD ALI O’CONTOH has sent Rp 10.500.000 to you. Need help? Contact Tanya Jago at 1500 746.",
+      "direction": "in",
+      "amount": 10500000,
+      "currency": "IDR",
+      "party": "MUHAMMAD ALI O'CONTOH",
+      "note": "Jago curly apostrophe in the name"
+    },
+    {
+      "package": "com.ocbcnisp.onemobileapp",
+      "title": "OCBC",
+      "text": "Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR 80,000.00 tanggal 05 Jan 2027 namun ditolak. Info 1500999",
+      "money": false,
+      "note": "OCBC declined in the thank-you wording"
+    },
+    {
+      "package": "com.ocbcnisp.onemobileapp",
+      "title": "OCBC",
+      "text": "Nasabah Yth, lakukan transaksi sebesar IDR 1,000,000.00 tanggal 1-31 Jan 2027 dan dapatkan voucher. Info 1500999",
+      "money": false,
+      "note": "OCBC spend-and-win advert"
+    },
+    {
+      "package": "com.ocbcnisp.onemobileapp",
+      "title": "OCBC",
+      "text": "Nasabah Yth, tagihan kartu Anda sebesar IDR 2,500,000.00 jatuh tempo tanggal 15 Jan 2027. Info 1500999",
+      "money": false,
+      "note": "OCBC card bill due"
+    },
+    {
+      "package": "com.ocbcnisp.onemobileapp",
+      "title": "OCBC",
+      "text": "Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR10,000,000.00 tanggal 31 Des 2026. Info 1500999",
+      "direction": "out",
+      "amount": 10000000,
+      "currency": "IDR",
+      "party": "",
+      "note": "OCBC large spend, no space after IDR"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Siti Aminah meminta kamu mengirimkan dana sebesar Rp 20.000 melalui aplikasi OVO",
+      "money": false,
+      "note": "OVO payment request that ends like money in"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Waspada penipuan! Jangan pernah mengirimkan dana sebesar Rp 500.000 melalui aplikasi OVO",
+      "money": false,
+      "note": "OVO scam warning that ends like money in"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Transfer Rp200.000.00 ke SITI AMINAH nggak berhasil. Kamu dikenakan biaya transaksi Rp0",
+      "money": false,
+      "note": "OVO transfer failed, everyday \"nggak berhasil\""
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Transfer Rp200.000.00 ke SITI AMINAH tidak berhasil. Kamu dikenakan biaya transaksi Rp0",
+      "money": false,
+      "note": "OVO transfer failed"
+    },
+    {
+      "package": "ovo.id",
+      "title": "Rp1 bisa dapet apa? Cek di sini",
+      "text": "Yay, pembayaran sebesar Rp1 di Toko Contoh telah berhasil bikin ribuan orang happy",
+      "money": false,
+      "note": "OVO one-rupiah advert"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Yay, pembayaran sebesar Rp15.000 di Toko Contoh dapat 1.500 OVO Points!",
+      "money": false,
+      "note": "OVO points"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Top up sebesar Rp200.000 melalui BANK BRI belum kami terima",
+      "money": false,
+      "note": "OVO top up not arrived"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Yay, pembayaran sebesar Rp 2.750.000 di Toko Contoh: Elektronik & HP (Lt. 2) telah berhasil 🥳✨",
+      "direction": "out",
+      "amount": 2750000,
+      "currency": "IDR",
+      "party": "Toko Contoh: Elektronik & HP (Lt. 2)",
+      "note": "OVO shop with a colon and brackets"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Transfer Rp1.250.000.00 ke ALI BIN ABU berhasil. Kamu dikenakan biaya transaksi Rp2.500",
+      "direction": "out",
+      "amount": 1250000,
+      "currency": "IDR",
+      "party": "ALI BIN ABU",
+      "note": "OVO odd dot before the cents, over a million"
+    },
+    {
+      "package": "com.ovo",
+      "title": "OVO",
+      "text": "PT Contoh Jaya, Tbk. mengirimkan dana sebesar Rp99.999 melalui aplikasi OVO",
+      "direction": "in",
+      "amount": 99999,
+      "currency": "IDR",
+      "party": "PT Contoh Jaya, Tbk",
+      "note": "OVO company sender ending in a dot"
+    },
+    {
+      "package": "ovo.id",
+      "title": "OVO",
+      "text": "Rp 500 telah dipotong dari OVO Cash untuk biaya top up dari BANK CONTOH",
+      "direction": "out",
+      "amount": 500,
+      "currency": "IDR",
+      "party": "BANK CONTOH",
+      "note": "OVO small fee"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "Kode Otentikasi 000999, JANGAN INFO SIAPAPUN & WASPADA PENIPUAN. Kode tsb utk pembayaran transaksi di TOKO CONTOH.COM sebesar IDR 2.150.000,00",
+      "money": false,
+      "note": "Permata one-time code"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "BATAL 20/11 PURCHASE DI TOKO CONTOH 10:38:28 ACCOUNT# 98XXXXXX12 SEBESAR IDR 325.000,00 (DR)",
+      "money": false,
+      "note": "Permata void: BATAL in front of the card wording"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "JADWAL 05/01 09:00 PAY TOKO CONTOH 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 450.000,00 (DR)",
+      "money": false,
+      "note": "Permata scheduled payment, not made yet"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "27/07 15:01 TRX DITOLAK PAY TOKO CONTOH 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 450.000,00 (DR)",
+      "money": false,
+      "note": "Permata declined payment"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "05/01 08:09 PAY KEDAI CONTOH 88 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 99.999,00 (DR) GRATIS TARIKTUNAI DI INDOMARET",
+      "direction": "out",
+      "amount": 99999,
+      "currency": "IDR",
+      "party": "KEDAI CONTOH 88",
+      "note": "Permata shop name that ends in digits"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "05/01 TRF BIFAST KE KEDAI CONTOH 88 ACCOUNT# 98XXXXXX12 SEBESAR IDR 750.000,00 (DR)",
+      "direction": "out",
+      "amount": 750000,
+      "currency": "IDR",
+      "party": "KEDAI CONTOH",
+      "note": "Permata transfer, a short number after the name: the bank prints one there itself, so it is left out of the name"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "05/01 PURCHASE DI TOKO CONTOH-24 JAM 23:59:59 ACCOUNT# 98XXXXXX12 SEBESAR IDR 12.500,50 (DR)",
+      "direction": "out",
+      "amount": 12500.5,
+      "currency": "IDR",
+      "party": "TOKO CONTOH-24 JAM",
+      "note": "Permata card, digits and dash in the shop"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "05/01 12:50 TRF INCOMING BIFAST DARI PT. CONTOH & REKAN ACCOUNT# 98XXXXXX12 SEBESAR IDR 88.000.000,00 (CR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+      "direction": "in",
+      "amount": 88000000,
+      "currency": "IDR",
+      "party": "PT. CONTOH & REKAN",
+      "note": "Permata large money in"
+    },
+    {
+      "package": "net.myinfosys.PermataMobileX",
+      "title": "",
+      "text": "05/01 TARIK TUNAI ATM CONTOH LT.1 ACCOUNT# 98XXXXXX12 SEBESAR IDR 50.000,00 (DR)",
+      "direction": "out",
+      "amount": 50000,
+      "currency": "IDR",
+      "party": "ATM CONTOH LT.1",
+      "note": "Permata cash"
+    },
+    {
+      "package": "com.shopee.id",
+      "title": "Isi saldo",
+      "text": "Koin sebesar Rp5.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp125.000",
+      "money": false,
+      "note": "ShopeePay ID coins worded like a top up"
+    },
+    {
+      "package": "com.shopee.id",
+      "title": "Voucher",
+      "text": "Voucher sebesar Rp50.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp125.000",
+      "money": false,
+      "note": "ShopeePay ID voucher"
+    },
+    {
+      "package": "com.shopee.id",
+      "title": "Isi saldo",
+      "text": "Isi saldo min. Rp50.000 dan nikmati gratis ongkir hingga Rp20.000!",
+      "money": false,
+      "note": "ShopeePay ID advert with the same title"
+    },
+    {
+      "package": "com.shopeepay.id",
+      "title": "Isi saldo",
+      "text": "ZZ99YY000321 sebesar Rp 2.000.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp2.000.500",
+      "direction": "move",
+      "amount": 2000000,
+      "currency": "IDR",
+      "party": "",
+      "note": "ShopeePay ID top up"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "A transaction of 900.00฿ was made on 05/01/2027 at 23:29 hrs. If you did not make the transaction, please call Bangkok Bank Call Center 1333 - this transaction was declined and no money was taken.",
+      "money": false,
+      "note": "BBL declined, said in the same sentence as \"if\""
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "A transaction of 900.00฿ was made on 05/01/2027 at 23:29 hrs. If you did not make the transaction, please call Bangkok Bank Call Center 1333. The amount is only on hold and has been released.",
+      "money": false,
+      "note": "BBL hold that was released"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "Payment unsuccessful. You have not paid 43.00THB from A/C 123-4-xxx567 to CS 7-Eleven Vending at 05 Jan 2027, 11:55",
+      "money": false,
+      "note": "BBL payment not made"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "BualuangM",
+      "text": "05/01/27 16:05 You used Be1st No. X-1234 at SAMPLE LIVING, insufficient funds, Amt 680.00 THB",
+      "money": false,
+      "note": "BBL card, insufficient funds"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "05/01 @20:00 Summary of PromptPay transfer to your account X1234; 3 transactions, total amount Bt 1,500.00.",
+      "money": false,
+      "note": "BBL PromptPay day total"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "The available balance for account X1234 on 05/01 @ 06:04 is Bt 360.00.",
+      "money": false,
+      "note": "BBL balance"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "รหัส OTP 000123 สำหรับโอนเงิน 5,000.00 บาท ห้ามบอกผู้อื่น",
+      "money": false,
+      "note": "BBL one-time code in Thai"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "Payment successful. You have paid 1,299.75THB from A/C 123-4-xxx567 to ร้านตัวอย่าง & SON'S (สาขา 2) at 1 Jan 2027, 00:05",
+      "direction": "out",
+      "amount": 1299.75,
+      "currency": "THB",
+      "party": "ร้านตัวอย่าง & SON'S (สาขา 2)",
+      "note": "BBL Thai shop name with signs"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "BualuangM",
+      "text": "05/01/27 08:05 You used Be1st No. x'1234 at KEDAI @ CONTOH.CO/TH Amt 0.50 bt",
+      "direction": "out",
+      "amount": 0.5,
+      "currency": "THB",
+      "party": "KEDAI @ CONTOH.CO/TH",
+      "note": "BBL card, half a baht"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "",
+      "text": "PromptPay transfer to your account X4321 of Bt 0.25 via AUTO system; the available balance is Bt 1,000.25@09:15",
+      "direction": "in",
+      "amount": 0.25,
+      "currency": "THB",
+      "party": "",
+      "note": "BBL cents-only money in"
+    },
+    {
+      "package": "com.bbl.mobilebanking",
+      "title": "Bangkok Bank",
+      "text": "Transfer/Withdrawal from your account X4321 12,500.00THB via DBCARD 05/01/27 07:01 The available is 100.00THB",
+      "direction": "out",
+      "amount": 12500,
+      "currency": "THB",
+      "party": "",
+      "note": "BBL debit card, shorter balance wording"
+    },
+    {
+      "package": "com.krungsri.kma",
+      "title": "krungsri app",
+      "text": "Purchase 670.00 THB LAZADA PAY not approved, no money was taken from card x-1234 (05/01/27, 12:23 hr )",
+      "money": false,
+      "note": "KMA card not approved"
+    },
+    {
+      "package": "com.krungsri.kma",
+      "title": "krungsri app",
+      "text": "Purchase 670.00 THB LAZADA PAY insufficient funds from card x-1234 (05/01/27, 12:23 hr )",
+      "money": false,
+      "note": "KMA card, insufficient funds"
+    },
+    {
+      "package": "com.krungsri.kma",
+      "title": "krungsri app",
+      "text": "Purchase 3,000.00 THB or more with your Krungsri Debit Card and get 100.00 THB back.",
+      "money": false,
+      "note": "KMA cashback advert"
+    },
+    {
+      "package": "com.krungsri.uchoose",
+      "title": "SPENDING",
+      "text": "ขอบคุณที่ใช้บัตร X-1234@LOTUS รับเครดิตเงินคืนเมื่อใช้ครบ ยอด 3,000.00 บาท",
+      "money": false,
+      "note": "UChoose cashback offer in the spending wording"
+    },
+    {
+      "package": "com.krungsri.uchoose",
+      "title": "ใบแจ้งยอด",
+      "text": "ยอดบัตร X-1234 ครบกำหนดชำระ 15/01/70 ยอด 4,500.00 บาท",
+      "money": false,
+      "note": "UChoose card bill due"
+    },
+    {
+      "package": "com.krungsri.uchoose",
+      "title": "SPENDING",
+      "text": "ขอบคุณที่ใช้บัตร X-1234@WWW.CONTOH.COM วงเงินไม่เพียงพอ ยอด 500.00 บาท",
+      "money": false,
+      "note": "UChoose not enough credit"
+    },
+    {
+      "package": "com.krungsri.kma",
+      "title": "krungsri app",
+      "text": "Krungsri Debit Card Purchase 1,980 JPY 7-ELEVEN #1234 TOKYO from card x-4321 (05/01/27, 9:05 hr )",
+      "direction": "out",
+      "amount": 1980,
+      "currency": "JPY",
+      "party": "7-ELEVEN #1234 TOKYO",
+      "note": "KMA spend in yen"
+    },
+    {
+      "package": "com.krungsri.kma",
+      "title": "",
+      "text": "Purchase 89.00 Baht @KEDAI/CONTOH-5 from x-4321, Available Balance 1.00 B. (5/1/27, 05:49hr)",
+      "direction": "out",
+      "amount": 89,
+      "currency": "THB",
+      "party": "KEDAI/CONTOH-5",
+      "note": "KMA SMS purchase"
+    },
+    {
+      "package": "com.krungsri.uchoose",
+      "title": "SPENDING [KRUNGSRI VISA]",
+      "text": "ขอบคุณที่ใช้บัตร X-4321@ร้านกาแฟ ตัวอย่าง (เชียงใหม่) ยอด 85.50 บาท",
+      "direction": "out",
+      "amount": 85.5,
+      "currency": "THB",
+      "party": "ร้านกาแฟ ตัวอย่าง (เชียงใหม่)",
+      "note": "UChoose Thai shop"
+    },
+    {
+      "package": "com.krungsri.kma",
+      "title": "krungsri app",
+      "text": "Money Deposit to XXX-1-54321-X by TRANSFER DEPOSIT amount 0.75 Baht a/c balance 1,000.75 Baht (05/01/27, 11:21hr)",
+      "direction": "in",
+      "amount": 0.75,
+      "currency": "THB",
+      "party": "",
+      "note": "KMA cents-only deposit with a balance"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL วงเงินไม่พอ 11:51น เหลือ 100.00บ",
+      "money": false,
+      "note": "KBank card, not enough credit"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL รอยืนยัน 11:51น เหลือ 2,100.00บ",
+      "money": false,
+      "note": "KBank card, waiting to be confirmed"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL ไม่อนุมัติ 11:51น เหลือ 2,100.00บ",
+      "money": false,
+      "note": "KBank card, not approved"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL ถูกปฏิเสธ 11:51น เหลือ 2,100.00บ",
+      "money": false,
+      "note": "KBank card, declined"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "Paid THB120.00 by card no. x-1234 @ Evernote insufficient balance 05/01/70 16:13 Available Balance THB20.00",
+      "money": false,
+      "note": "KBank English card, insufficient balance"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "Deposit",
+      "text": "Account No. xxx-x-x1234-x Amount 12,000.00 Baht Date not confirmed, expected 5 Jan 27 10:11 AM",
+      "money": false,
+      "note": "K PLUS deposit not confirmed"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "Scheduled Transfer",
+      "text": "Account No. xxx-x-x1234-x Amount 250.00 Baht Date 18 Jan 27 3:00 PM",
+      "money": false,
+      "note": "K PLUS scheduled transfer"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "Balance Adjustment",
+      "text": "Account No. xxx-x-x4321-x Amount 1.00 Baht Date 5 Jan 27 3:35 PM",
+      "money": false,
+      "note": "K PLUS balance adjustment"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "K PLUS",
+      "text": "รับ K Point 500 คะแนน เมื่อใช้จ่ายครบ 5,000.00 บาท",
+      "money": false,
+      "note": "K PLUS points advert"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "05/01/27 07:03 A/C X1234X Outstanding Balance 48000.00 Baht.",
+      "money": false,
+      "note": "KBank balance SMS"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "Transfer/Withdrawal",
+      "text": "Account No.  xxx-x-x4321-x Amount 0.50 Baht  Date 1 Jan 27  12:00 AM",
+      "direction": "out",
+      "amount": 0.5,
+      "currency": "THB",
+      "party": "",
+      "note": "K PLUS cents-only transfer"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "รายการเงินเข้า",
+      "text": "บัญชี xxx-x-x4321-x  จำนวนเงิน 1,234,567.89 บาท  วันที่ 1 ม.ค. 70  00:01 น.",
+      "direction": "in",
+      "amount": 1234567.89,
+      "currency": "THB",
+      "party": "",
+      "note": "K PLUS Thai deposit over a million"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "รายการใช้บัตร",
+      "text": "หมายเลขบัตร 4321 จำนวนเงิน 1,099.00 บาท ที่ ร้านตัวอย่าง 24 ชม. (สยาม)",
+      "direction": "out",
+      "amount": 1099,
+      "currency": "THB",
+      "party": "ร้านตัวอย่าง 24 ชม. (สยาม)",
+      "note": "K PLUS Thai card, Thai shop with digits"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "ชำระ 45.25บ บัตร x-4321@7-ELEVEN 1234 BKK 08:01น เหลือ 0.75บ",
+      "direction": "out",
+      "amount": 45.25,
+      "currency": "THB",
+      "party": "7-ELEVEN 1234 BKK",
+      "note": "KBank card SMS, digits before the time"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "คืนเงิน 1,500.00บ บัตร x-4321@KEDAI-CONTOH.COM 12:34น เหลือ 4100.00บ",
+      "direction": "in",
+      "amount": 1500,
+      "currency": "THB",
+      "party": "KEDAI-CONTOH.COM",
+      "note": "KBank card refund"
+    },
+    {
+      "package": "com.kasikorn.retail.mbanking.wap",
+      "title": "",
+      "text": "05/01/27 07:18 A/C X-4321 transferred 1.00 Baht to A/C X-8765 Outstanding Balance 6,300.00 Baht.",
+      "direction": "out",
+      "amount": 1,
+      "currency": "THB",
+      "party": "",
+      "note": "KBank transfer SMS"
+    },
+    {
+      "package": "com.ktb.netbank",
+      "title": "Krungthai NEXT",
+      "text": "เงินเข้า: 5,000.00 บาท เข้าบัญชีทันที เมื่อสมัครสินเชื่อ 05/01/70",
+      "money": false,
+      "note": "Krungthai loan advert that starts like money in"
+    },
+    {
+      "package": "com.ktb.netbank",
+      "title": "Krungthai NEXT",
+      "text": "05-01@20:01 Acct X1234X: Withdraw limit 459.00THB Avail 9,300.00THB",
+      "money": false,
+      "note": "Krungthai withdrawal limit"
+    },
+    {
+      "package": "com.ktb.netbank",
+      "title": "Krungthai NEXT",
+      "text": "บิลค่าไฟ 850.00 บาท ครบกำหนดชำระ 10/01/70",
+      "money": false,
+      "note": "Krungthai bill due"
+    },
+    {
+      "package": "com.ktb.netbank",
+      "title": "Krungthai NEXT",
+      "text": "เงินเข้า: 999,999.99 บาท เข้าบัญชี XX4321 เมื่อ 01/01/70 00:00",
+      "direction": "in",
+      "amount": 999999.99,
+      "currency": "THB",
+      "party": "",
+      "note": "Krungthai large money in"
+    },
+    {
+      "package": "com.ktb.netbank",
+      "title": "",
+      "text": "05-01@08:01 Acct X4321X: Withdraw 0.10THB Avail 1.00THB",
+      "direction": "out",
+      "amount": 0.1,
+      "currency": "THB",
+      "party": "",
+      "note": "Krungthai cents-only withdrawal"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "SCB",
+      "text": "ชำระเงิน 408.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 @Yandex.Go เงินในบัญชีไม่พอ ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @13:07",
+      "money": false,
+      "note": "SCB card, not enough money"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "SCB",
+      "text": "ชำระเงิน 408.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 @Yandex.Go ไม่สำเร็จ ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @13:07",
+      "money": false,
+      "note": "SCB card failed"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "SCB",
+      "text": "รายการเงินออก 5,300.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 ผ่านตู้ TMBA ATM ถูกระงับ ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @20:45",
+      "money": false,
+      "note": "SCB cash withdrawal blocked"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "SCB",
+      "text": "แจ้งเตือน: จะหักเงินอัตโนมัติ 430.00 บ. บ/ช x1234 วันที่ 10/01 เวลา 06:07",
+      "money": false,
+      "note": "SCB reminder of a coming debit"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "SCB EASY",
+      "text": "คุณมีรายการขอเงิน 200.00 บาท จาก ALI A. กรุณาตรวจสอบ",
+      "money": false,
+      "note": "SCB payment request"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "",
+      "text": "ชำระเงิน 35.00 บาท ด้วยบัตรเดบิต X-4321 จากบัญชี X-8765 @ร้านข้าว ตัวอย่าง/สาขา 5 ค่าธรรมเนียม 0.00 บาท วันที่ 05/01/2027 @13:07",
+      "direction": "out",
+      "amount": 35,
+      "currency": "THB",
+      "party": "ร้านข้าว ตัวอย่าง/สาขา 5",
+      "note": "SCB card at a Thai shop"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "",
+      "text": "เงินโอน/เงินเดือน 1,250,000.00บ เข้าบ/ชx4321 05/01@02:03",
+      "direction": "in",
+      "amount": 1250000,
+      "currency": "THB",
+      "party": "",
+      "note": "SCB large salary"
+    },
+    {
+      "package": "com.scb.phone",
+      "title": "",
+      "text": "รายการเงินเข้า: ดอกเบี้ยเงินฝาก 0.01 บาท เข้าบัญชี X-4321 วันที่ 25/12/2026",
+      "direction": "in",
+      "amount": 0.01,
+      "currency": "THB",
+      "party": "",
+      "note": "SCB one satang of interest"
+    },
+    {
+      "package": "th.co.truemoney.wallet",
+      "title": "TrueMoney",
+      "text": "ชำระเงิน 50.00บ. ให้ 7-ELEVEN ไม่ได้ เงินไม่พอ คงเหลือ 10.00บ. (0000123)",
+      "money": false,
+      "note": "TrueMoney could not pay, not enough money"
+    },
+    {
+      "package": "th.co.truemoney.wallet",
+      "title": "TrueMoney",
+      "text": "กรุณาชำระเงิน 50.00บ. ให้ 7-ELEVEN ภายในวันนี้",
+      "money": false,
+      "note": "TrueMoney asks for a payment"
+    },
+    {
+      "package": "th.co.truemoney.wallet",
+      "title": "TrueMoney",
+      "text": "You have paid 0 Baht using WeCard. Top up 555.00 Baht to unlock a 50.00 Baht voucher.",
+      "money": false,
+      "note": "TrueMoney WeCard advert"
+    },
+    {
+      "package": "th.co.truemoney.wallet",
+      "title": "",
+      "text": "ชำระเงิน 1,234.50บ. ให้ ร้านตัวอย่าง@ตลาด-7 คงเหลือ 0.00บ. (0000999)",
+      "direction": "out",
+      "amount": 1234.5,
+      "currency": "THB",
+      "party": "ร้านตัวอย่าง@ตลาด-7",
+      "note": "TrueMoney Thai shop, balance now zero"
+    },
+    {
+      "package": "th.co.truemoney.wallet",
+      "title": "",
+      "text": "You have paid 0.75 Baht using WeCard. Your balance is 1.25 Baht (transaction 0000999)",
+      "direction": "out",
+      "amount": 0.75,
+      "currency": "THB",
+      "party": "",
+      "note": "TrueMoney WeCard cents only"
+    },
+    {
+      "package": "com.uob.mightyth2",
+      "title": "UOB",
+      "text": "You have spent THB 5,000.00 using UOB card (ending UOB-1234) this month. Spend THB 5,000.00 more to get THB 200.00 back.",
+      "money": false,
+      "note": "UOB TH month total and offer"
+    },
+    {
+      "package": "com.uob.mightyth2",
+      "title": "UOB",
+      "text": "ยอดใช้จ่ายผ่านบัตร UOB-1234 THB 2,365.00 ครบกำหนดชำระ 15/01",
+      "money": false,
+      "note": "UOB TH bill due"
+    },
+    {
+      "package": "com.uob.mightyth2",
+      "title": "",
+      "text": "มีการใช้บัตร UOB-4321 @KEDAI CONTOH 1,050 THB วันที่ 05/01 วงเงินคงเหลือใช้ได้ 9,500.00 THB\n\nYou have spent THB 1,050 using UOB card (ending UOB-4321) at @KEDAI CONTOH on 05/01. Available credit: THB 9,500.00",
+      "direction": "out",
+      "amount": 1050,
+      "currency": "THB",
+      "party": "KEDAI CONTOH",
+      "note": "UOB TH card in two languages"
+    },
+    {
+      "package": "ph.com.bdo.pay",
+      "title": "BDO",
+      "text": "Get up to P1,500 cashback when you pay using BDO Pay this January.",
+      "money": false,
+      "note": "BDO cashback advert"
+    },
+    {
+      "package": "com.bdo.unibank.mobilebanking",
+      "title": "BDO",
+      "text": "Enjoy EXTRA 15% OFF and save as much as P5,000 at KEDAI CONTOH with your BDO Credit Card! Until Jan 31.",
+      "money": false,
+      "note": "BDO card sale advert"
+    },
+    {
+      "package": "ph.com.bdo.retail",
+      "title": "BDO",
+      "text": "Never share your OTP. 000123 is your OTP to transfer PHP 5,000.00 to ALI A.",
+      "money": false,
+      "note": "BDO one-time code"
+    },
+    {
+      "package": "com.cimbph.app2022",
+      "title": "CIMB",
+      "text": "10% Cashback awaits you! Activate your REVI Credit line of PHP50,000.00 today.",
+      "money": false,
+      "note": "CIMB PH credit line advert"
+    },
+    {
+      "package": "com.cimbph.app2022",
+      "title": "CIMB",
+      "text": "Bayaran na ang iyong REVI Credit na PHP1,250.00 bago mag-Enero 5.",
+      "money": false,
+      "note": "CIMB PH bill reminder in Tagalog"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You have received P5,000.00 of GCash from AYUDA CONTOH w/ MSG: claim at ayuda.example with your MPIN. Your new balance is locked until you verify.",
+      "money": false,
+      "note": "GCash fake-money scam in the received wording"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You have received P100.00 GCash from GCash Rewards w/ MSG: your voucher. Your new balance is unchanged, use the voucher by Jan 31.",
+      "money": false,
+      "note": "GCash voucher in the received wording"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You have paid P70.00 GCash to PAYPAL *KEDAI, which is only a temporary hold on 01-05-27 12:14:58 AM. Your new balance is P25.00.",
+      "money": false,
+      "note": "GCash card hold"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You have paid P57.00 of GCash to 7 Eleven and it was reversed on 01-05-27 03:55:01 AM. Ref. No. 000000123.",
+      "money": false,
+      "note": "GCash payment reversed"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You have sent PHP 60.00 to ALI ABU but he has not accepted it 09170000123 on 01-05-2027 02:43 AM.",
+      "money": false,
+      "note": "GCash send not accepted"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Your payment of P1,549.00 to KEDAI CONTOH has been unsuccessful. Please try again.",
+      "money": false,
+      "note": "GCash payment failed"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Hindi natuloy ang bayad mong P549.00 sa Google dahil kulang ang balance mo.",
+      "money": false,
+      "note": "GCash payment failed in Tagalog"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Kumita ng hanggang P1,000 kapag nag-invite ka ng kaibigan sa GCash!",
+      "money": false,
+      "note": "GCash invite advert in Tagalog, \"up to\""
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Bayaran ang GLoan mo na P1,250.00 bago mag-Enero 5 para iwas penalty.",
+      "money": false,
+      "note": "GCash loan reminder in Tagalog"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Humihingi si ALI A. ng P500.00. I-tap para magpadala.",
+      "money": false,
+      "note": "GCash money request in Tagalog"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "NEVER SHARE YOUR OTP OR USE IT IN ANY LINK. You are about to pay PHP 5,275.00 to KEDAI CONTOH. Your OTP is 000321.",
+      "money": false,
+      "note": "GCash one-time code"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Did you request to do BANK TRANSFER to ALI ABU's account with amount of PHP 9,000.00? If not, DON'T ENTER YOUR OTP. Your OTP is 000321.",
+      "money": false,
+      "note": "GCash bank transfer code"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Yay! You've got a P50.00 Buy Load voucher. Use it by Jan 31.",
+      "money": false,
+      "note": "GCash load voucher"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "Mas mataas na ang iyong GLoan credit limit! Hanggang PHP 50,000 na!",
+      "money": false,
+      "note": "GCash loan limit in Tagalog"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You have deposited 1,000.00 GCash on 01-05-2027 14:54:08 to your CIMB Bank GSave Account. Ref. No 0000000000999",
+      "money": false,
+      "note": "GCash into own savings"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "GCash",
+      "text": "You will receive P250.00 of GCash from KEDAI CONTOH on 01-05-27 10:53:02 PM.",
+      "money": false,
+      "note": "GCash money still to come"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "You have received money in GCash!",
+      "text": "You have received PHP 0.05 of GCash from JO*N Ñ. 0917••••999.",
+      "direction": "in",
+      "amount": 0.05,
+      "currency": "PHP",
+      "party": "JO*N Ñ",
+      "note": "GCash cents-only money in"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "",
+      "text": "You have received PHP 750.00 of GCash from SI*I A. 09170000999 w/ MSG: ambag ko, na-declined kasi yung card ko. Your new balance is PHP 900.00. Ref. No. 0000000000999.",
+      "direction": "in",
+      "amount": 750,
+      "currency": "PHP",
+      "party": "SI*I A",
+      "note": "GCash real money in, sender writes \"declined\" in the message"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "",
+      "text": "You have sent PHP 1,000,000.00 of GCash to KEDAI 09 CONTOH 09170000999 on 01-05-2027 02:43 AM. Your new balance is PHP 270.00. Ref. No. 0000000000999",
+      "direction": "out",
+      "amount": 1000000,
+      "currency": "PHP",
+      "party": "KEDAI 09 CONTOH",
+      "note": "GCash very large send, 09 inside the name"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "",
+      "text": "You have paid P1,057.25 of GCash to MCDONALD’S - E. RODRIGUEZ/QC on 01-05-27 03:55:01 AM. Ref. No. 000000999.",
+      "direction": "out",
+      "amount": 1057.25,
+      "currency": "PHP",
+      "party": "MCDONALD'S - E. RODRIGUEZ/QC",
+      "note": "GCash scan to pay, curly apostrophe"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "",
+      "text": "Your payment of P2,999.00 to KEDAI CONTOH ONLINE & TRAVEL SERVICES (PHILIPPINES) INCORPORATED MANILA has been successfully processed on 01-04-27 08:07:13 PM. Ref. No. 000000999",
+      "direction": "out",
+      "amount": 2999,
+      "currency": "PHP",
+      "party": "KEDAI CONTOH ONLINE & TRAVEL SERVICES (PHILIPPINES) INCORPOR",
+      "note": "GCash online payment, name over 60 letters"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "",
+      "text": "You have sent P15,300.00 of GCash on 2027-Jan-05 12:52:18 AM to Bank of Contoh (BOC), Inc. account ending in 4321. Convenience fee for this transaction is P15.00. Your new balance is P285.00 with GCash Ref. No. 0000000000999 & InstaPay Trace No. 000999.",
+      "direction": "out",
+      "amount": 15300,
+      "currency": "PHP",
+      "party": "Bank of Contoh (BOC), Inc",
+      "note": "GCash to a bank, the fee is not the amount"
+    },
+    {
+      "package": "com.globe.gcash.android",
+      "title": "",
+      "text": "You have received P5.75 of GCash from KEDAI 7-24 on 01-05-27 10:53:02 PM. Ref. No. 000000999.",
+      "direction": "in",
+      "amount": 5.75,
+      "currency": "PHP",
+      "party": "KEDAI 7-24",
+      "note": "GCash money in from a shop"
+    },
+    {
+      "package": "ph.com.gotyme",
+      "title": "Transfer received",
+      "text": "You received P1,250.00 from A. Abu but it is on hold for review. Your available balance is P0.00.",
+      "money": false,
+      "note": "GoTyme money on hold"
+    },
+    {
+      "package": "ph.com.gotyme",
+      "title": "Go Rewards",
+      "text": "You received P50.00 worth of points from KEDAI CONTOH.",
+      "money": false,
+      "note": "GoTyme points"
+    },
+    {
+      "package": "ph.com.gotyme",
+      "title": "Transfer received?",
+      "text": "Beware: You received P9,999.00 from Go Tyme Promo. Your available balance is waiting, tap to claim.",
+      "money": false,
+      "note": "GoTyme scam"
+    },
+    {
+      "package": "ph.com.gotyme",
+      "title": "Transfer received",
+      "text": "You received P 1,000,000.50 from J. P. Contoh-Abu Jr. Your available balance is P1,000,001.00.",
+      "direction": "in",
+      "amount": 1000000.5,
+      "currency": "PHP",
+      "party": "J. P. Contoh-Abu Jr",
+      "note": "GoTyme large, name ending in Jr."
+    },
+    {
+      "package": "ph.seabank.seabank",
+      "title": "Incoming Transfer Pending",
+      "text": "You've received PHP 640.00 from bank with account ending 1234",
+      "money": false,
+      "note": "MariBank pending in the title"
+    },
+    {
+      "package": "ph.seabank.seabank",
+      "title": "MariBank",
+      "text": "Earn up to PHP 640.00 daily interest from bank with account ending 1234",
+      "money": false,
+      "note": "MariBank interest advert"
+    },
+    {
+      "package": "ph.seabank.seabank",
+      "title": "Successful Incoming Transfer",
+      "text": "You’ve received PHP 0.99 from bank with account ending 9876",
+      "direction": "in",
+      "amount": 0.99,
+      "currency": "PHP",
+      "party": "",
+      "note": "MariBank curly apostrophe, cents only"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Maya",
+      "text": "Thanks for cashing in! You just received P10 cashback for your InstaPay fee. It will be credited after your next 3 cash-ins.",
+      "money": false,
+      "note": "Maya cashback not earned yet"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Maya",
+      "text": "Congratulations! You received a ₱20 reward for creating an account with Maya, claim it by upgrading before Jan 31.",
+      "money": false,
+      "note": "Maya reward still to be claimed"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Money received, now on hold",
+      "text": "You received 500.00 in your wallet via InstaPay",
+      "money": false,
+      "note": "Maya on hold in the title"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Maya",
+      "text": "Nice! You received a P100 voucher from Maya. Gamitin bago mag-Enero 31.",
+      "money": false,
+      "note": "Maya voucher"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Maya",
+      "text": "Kumita ng cashback hanggang P500 kapag nagbayad ka gamit ang Maya QR!",
+      "money": false,
+      "note": "Maya cashback advert in Tagalog"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Maya",
+      "text": "You earned P5,000 cashback. Click below to claim! STOP! Maya will NEVER send links.",
+      "money": false,
+      "note": "Maya scam warning"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "Money received ↙️",
+      "text": "You received 1,250,000.75 in your wallet via InstaPay.",
+      "direction": "in",
+      "amount": 1250000.75,
+      "currency": "PHP",
+      "party": "",
+      "note": "Maya large InstaPay"
+    },
+    {
+      "package": "com.paymaya",
+      "title": "",
+      "text": "Awesome! You have received PHP999.99 on your PayMaya Account from KEDAI CONTOH, INC. Your available balance is PHP1,020.00. Ref. No: 0a0b0c000999.",
+      "direction": "in",
+      "amount": 999.99,
+      "currency": "PHP",
+      "party": "KEDAI CONTOH, INC",
+      "note": "Maya sender ending in INC."
+    },
+    {
+      "package": "com.paymaya",
+      "title": "",
+      "text": "Congrats! You earned P2 for logging in to Maya.",
+      "direction": "in",
+      "amount": 2,
+      "currency": "PHP",
+      "party": "",
+      "note": "Maya login reward, short"
+    },
+    {
+      "package": "com.shopee.ph",
+      "title": "SPayLater",
+      "text": "Your SPayLater bill of PHP 1,320.00 is due today. To avoid your account being suspended please pay now.",
+      "money": false,
+      "note": "SPayLater bill due today"
+    },
+    {
+      "package": "com.shopee.ph",
+      "title": "Shopee",
+      "text": "Magandang Araw ALI, Shopee Delivery! Pakihanda ang iyong bayad na 1,250 PHP para sa COD orders.",
+      "money": false,
+      "note": "Shopee PH cash on delivery request"
+    },
+    {
+      "package": "com.unionbankph.online",
+      "title": "UnionBank",
+      "text": "Get the cash you need in minutes with UnionBank Quick Loans! Loan up to P250000 now.",
+      "money": false,
+      "note": "UnionBank loan advert"
+    },
+    {
+      "package": "com.unionbankph.online",
+      "title": "UnionBank",
+      "text": "Your loan of P250000 has been approved and will be credited to your account once you sign.",
+      "money": false,
+      "note": "UnionBank loan not paid out yet"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "Thông báo BIDV",
+      "text": "Thẻ 5119xx1234, số tiền 25,000 VND; CUA HANG MAU không đủ số dư; 05/01/2027 09:10:11",
+      "money": false,
+      "note": "BIDV card, not enough balance"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "Thông báo BIDV",
+      "text": "Thẻ 5119xx1234, số tiền 25,000 VND; CUA HANG MAU từ chối; 05/01/2027 09:10:11",
+      "money": false,
+      "note": "BIDV card declined"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "Thông báo BIDV",
+      "text": "Your card 5119xx1234 has been charged 0.00 USD; example.com; 05/01/2027 09:10:11",
+      "money": false,
+      "note": "BIDV card check of nothing"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "Thông báo BIDV",
+      "text": "Quý khách chưa thanh toán thành công số tiền 185,000 VND cho CUA HANG MAU, số hóa đơn SPOS0000123.",
+      "money": false,
+      "note": "BIDV not yet paid"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "",
+      "text": "TK 880xxx1234 tai BIDV se bi tru -300,000VND vao 09:10 10/01/2027. So du:700,000VND. ND: thu no",
+      "money": false,
+      "note": "BIDV debit still to come"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "Thông báo BIDV",
+      "text": "Thẻ 5119xx4321, số tiền 1,250,000 VND; PHỞ MẪU & CÀ PHÊ - Q.1 ; 01/01/2027 00:10:11",
+      "direction": "out",
+      "amount": 1250000,
+      "currency": "VND",
+      "party": "PHỞ MẪU & CÀ PHÊ - Q.1",
+      "note": "BIDV Vietnamese letters in the shop"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "Thông báo BIDV",
+      "text": "Transaction time: 09:10 05/01/2027 Accounts: 8800004321 Transaction amount: +250,000 VND Ending balance: 1,850,000 VND Transaction note: Hoàn tiền giao dịch không thành công Transaction code: 0000AAaa-00Aa1aA1A",
+      "direction": "in",
+      "amount": 250000,
+      "currency": "VND",
+      "party": "",
+      "note": "BIDV real money back for an earlier failed payment"
+    },
+    {
+      "package": "com.vnpay.bidv",
+      "title": "",
+      "text": "TK 880xxx4321 tai BIDV +50,000VND vao 09:10 05/01/2027. So du:2,000,000VND. ND: TKThe :1000004321, tai LPBank. TRAN THI B chuyen tien -CTLN0000999",
+      "direction": "in",
+      "amount": 50000,
+      "currency": "VND",
+      "party": "TRAN THI B",
+      "note": "BIDV named money in"
+    },
+    {
+      "package": "xyz.be.cake",
+      "title": "[CAKE] Thông báo giao dịch qua thẻ",
+      "text": "Giao dịch Thanh toán thẻ qua ECOM \nGiá trị 24.000 đ \nVào lúc 09:10 05/01/2027 \nTại CUA HANG MAU VN \nTình trạng Đang xử lý",
+      "money": false,
+      "note": "Cake still being processed"
+    },
+    {
+      "package": "xyz.be.cake",
+      "title": "[CAKE] Thông báo giao dịch qua thẻ Cake bị huỷ",
+      "text": "Giao dịch: Thanh toán thẻ qua POS \nGiá trị: 1.240.000 đ \nVào lúc: 09:10 05/01/2027 \nTại: CUA HANG MAU VN \nTình trạng: Thất bại",
+      "money": false,
+      "note": "Cake failed, short form"
+    },
+    {
+      "package": "xyz.be.cake",
+      "title": "Cake",
+      "text": "Mở thẻ Cake nhận ngay 100.000 đ hoàn tiền!",
+      "money": false,
+      "note": "Cake advert"
+    },
+    {
+      "package": "xyz.be.cake",
+      "title": "[CAKE] Thông báo giao dịch qua thẻ Cake thành công",
+      "text": "Giao dịch: Thanh toán thẻ qua POS \nGiá trị: 1.240.000 đ \nVào lúc: 09:10 05/01/2027 \nTại: TIỆM BÁNH MẪU 24/7 HÀ NỘI \nTình trạng: Thành công",
+      "direction": "out",
+      "amount": 1240000,
+      "currency": "VND",
+      "party": "TIỆM BÁNH MẪU 24/7 HÀ NỘI",
+      "note": "Cake short form, Vietnamese shop"
+    },
+    {
+      "package": "com.mbmobile",
+      "title": "MB",
+      "text": "TK 0123xxx456|SD: 2,000,000VND luc 05/01/27 09:10",
+      "money": false,
+      "note": "MB balance"
+    },
+    {
+      "package": "com.mbmobile",
+      "title": "MB",
+      "text": "Mã OTP 000123 cho GD chuyển 5,000,000VND. Không chia sẻ mã này.",
+      "money": false,
+      "note": "MB one-time code"
+    },
+    {
+      "package": "com.mbmobile",
+      "title": "Thông báo biến động số dư",
+      "text": "TK 0999xxx111|GD: -125,500,000VND 05/01/27 23:59|SD: 0VND|ND: mua xe | tra gop",
+      "direction": "out",
+      "amount": 125500000,
+      "currency": "VND",
+      "party": "",
+      "note": "MB large payment, a bar in the note"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "Quà cho bạn",
+      "text": "Bạn đã thực hiện thanh toán thành công cho 5 đơn hàng, nhận ngay ưu đãi với số tiền 65.000đ.",
+      "money": false,
+      "note": "MoMo reward in the paid wording"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "Nhắc nợ",
+      "text": "Bạn đã thanh toán thành công 450.000đ cho hóa đơn của dịch vụ Điện lực tháng trước, tháng này còn 500.000đ chưa trả.",
+      "money": false,
+      "note": "MoMo next bill reminder in the paid wording"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "Thanh toán không thành công",
+      "text": "Bạn thực hiện thanh toán không thành công cho HIGHLANDS COFFEE với số tiền 65.000đ.",
+      "money": false,
+      "note": "MoMo payment failed"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "MoMo",
+      "text": "ALI ABU nhắc bạn chuyển 200.000đ. Chuyển ngay?",
+      "money": false,
+      "note": "MoMo money request"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "MoMo",
+      "text": "Hoàn tiền đến 50.000đ khi thanh toán hóa đơn điện!",
+      "money": false,
+      "note": "MoMo cashback advert"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "Thanh toán thành công",
+      "text": "Bạn đã thực hiện thanh toán thành công cho CỬA HÀNG MẪU & CO. (Q.1) với số tiền 1.065.000đ.",
+      "direction": "out",
+      "amount": 1065000,
+      "currency": "VND",
+      "party": "CỬA HÀNG MẪU & CO. (Q.1)",
+      "note": "MoMo Vietnamese shop, short form"
+    },
+    {
+      "package": "com.mservice.momotransfer",
+      "title": "Thanh toán thành công",
+      "text": "Bạn đã thanh toán thành công 99.000 đ cho hóa đơn của dịch vụ Nước Mẫu - Quận 5.",
+      "direction": "out",
+      "amount": 99000,
+      "currency": "VND",
+      "party": "Nước Mẫu - Quận 5",
+      "note": "MoMo bill with letters and accents sent apart"
+    },
+    {
+      "package": "vn.com.ocb.awe",
+      "title": "Thông báo biến động số dư",
+      "text": "05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: -120,000 VND Hạn mức khả dụng: 10,000 Nội dung: Thực hiện giao dịch tại CUA HANG MAU không đủ hạn mức",
+      "money": false,
+      "note": "OCB card, not enough credit"
+    },
+    {
+      "package": "vn.com.ocb.awe",
+      "title": "Thông báo biến động số dư",
+      "text": "05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: -120,000 VND Hạn mức khả dụng: 10,000,000 Nội dung: Thực hiện giao dịch tại CUA HANG MAU không thành công",
+      "money": false,
+      "note": "OCB card failed"
+    },
+    {
+      "package": "vn.com.ocb.awe",
+      "title": "OCB",
+      "text": "Thẻ tín dụng: 52-1234 đến hạn thanh toán 1,200,000 VND ngày 15/01",
+      "money": false,
+      "note": "OCB card bill due"
+    },
+    {
+      "package": "vn.com.ocb.awe",
+      "title": "Thông báo biến động số dư",
+      "text": "05/01 09:10 Thẻ tín dụng: 52-4321 Số tiền: -12.50 USD Hạn mức khả dụng: 10,000,000 VND Nội dung: Thực hiện giao dịch tại EXAMPLE.COM/BILL",
+      "direction": "out",
+      "amount": 12.5,
+      "currency": "USD",
+      "party": "EXAMPLE.COM/BILL",
+      "note": "OCB card in dollars and cents"
+    },
+    {
+      "package": "vn.com.ocb.awe",
+      "title": "Thông báo biến động số dư",
+      "text": "05/01 09:10 Tài khoản: 100321 Số tiền: +200,000 VND Số dư: 1,200,000 VND Nội dung: Shopee hoàn tiền đơn hàng đã hủy",
+      "direction": "in",
+      "amount": 200000,
+      "currency": "VND",
+      "party": "",
+      "note": "OCB real refund for a cancelled order"
+    },
+    {
+      "package": "vn.com.seabank.mb1",
+      "title": "Dịch vụ biến động số dư TKTT",
+      "text": "05/01/2027 TK: 0330001234 Phat sinh: -210,000 VND. So du: 10,000 VND. ND: Giao dich tai CUA HANG MAU khong thanh cong. LH 1900000000",
+      "money": false,
+      "note": "SeABank card failed, written without accents"
+    },
+    {
+      "package": "vn.com.seabank.mb1",
+      "title": "SeABank",
+      "text": "TK 0330001234 so du: 1,000,000 VND ngay 05/01/2027",
+      "money": false,
+      "note": "SeABank balance"
+    },
+    {
+      "package": "vn.com.seabank.mb1",
+      "title": "Dịch vụ biến động số dư TKTT",
+      "text": "05/01/2027 TK: 0330004321 Phat sinh: -5,210,000 VND. So du: 1,000,000 VND. ND: Giao dich tai SIEU THI MAU 24H - CN.2. LH 1900000000",
+      "direction": "out",
+      "amount": 5210000,
+      "currency": "VND",
+      "party": "SIEU THI MAU 24H - CN.2",
+      "note": "SeABank card, dots in the shop"
+    },
+    {
+      "package": "vn.com.seabank.mb1",
+      "title": "Dịch vụ biến động số dư TKTT",
+      "text": "05/01/27 09:10 TK 0330004321 phat sinh +99,000VND. SD: 1,150,000VND. ND: HOAN TRA GD Cua Hang Mau NGD 0500 00 VND ST 437400xxxxxx4321",
+      "direction": "in",
+      "amount": 99000,
+      "currency": "VND",
+      "party": "Cua Hang Mau",
+      "note": "SeABank refund"
+    },
+    {
+      "package": "com.shopee.vn",
+      "title": "Xác nhận đơn hàng",
+      "text": "Tổng tiền: ₫300,000 Tổng thanh toán: ₫250,000",
+      "money": false,
+      "note": "Shopee VN order placed, not paid"
+    },
+    {
+      "package": "com.shopee.vn",
+      "title": "Xác nhận thanh toán thành công",
+      "text": "Tổng tiền: ₫300,000 Voucher từ Shopee: ₫50,000",
+      "money": false,
+      "note": "Shopee VN, no amount paid shown"
+    },
+    {
+      "package": "com.shopee.vn",
+      "title": "Xin chào",
+      "text": "Shopee muốn được biết ý kiến của bạn về đơn hàng mã #000999 bạn đặt mua gần đây. Tổng thanh toán: ₫99,000",
+      "money": false,
+      "note": "Shopee VN survey"
+    },
+    {
+      "package": "com.shopee.vn",
+      "title": "Xác nhận thanh toán thành công",
+      "text": "Tổng tiền:\t₫1,300,000\nTổng thanh toán:\t₫ 1,300,000",
+      "direction": "out",
+      "amount": 1300000,
+      "currency": "VND",
+      "party": "",
+      "note": "Shopee VN order paid, no voucher"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "Techcombank",
+      "text": "Account: ******1234\nBalance: VND 2,000,000",
+      "money": false,
+      "note": "Techcombank balance only"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "+ 5,000 U-Point",
+      "text": "Account: ******1234\nBalance: 12,000 U-Point",
+      "money": false,
+      "note": "Techcombank points"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "+ VND 5,000,000",
+      "text": "Khoản vay của bạn đã sẵn sàng. Mở app để nhận.",
+      "money": false,
+      "note": "Techcombank loan advert with an amount title"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "- VND 1,080,000",
+      "text": "Account: ******4321\nBalance: VND 0\nTT don hang #0999: \"ao mua\". Ma tham chieu 0000999",
+      "direction": "out",
+      "amount": 1080000,
+      "currency": "VND",
+      "party": "",
+      "note": "Techcombank out, signs in the note"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "+ VND 7,000,000",
+      "text": "Account: ******4321\nBalance: VND 9,000,000\nLE THI C chuyen tien",
+      "direction": "in",
+      "amount": 7000000,
+      "currency": "VND",
+      "party": "LE THI C",
+      "note": "Techcombank named money in, no-break space in the title"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "+ VND 150,000",
+      "text": "Account: ******4321\nBalance: VND 2,000,000\nHoàn tiền đơn đã huỷ. Ma tham chieu 0000999",
+      "direction": "in",
+      "amount": 150000,
+      "currency": "VND",
+      "party": "",
+      "note": "Techcombank real refund for a cancelled order"
+    },
+    {
+      "package": "vn.com.techcombank.bb.app",
+      "title": "",
+      "text": "Account 1900004321 Amount: - 65,000 Balance: 2,000,000 GD THE QUA POS SO THE 422100...4321 NGAY 05/01/2027 TAI TIEM BANH MAU 88 HCM VN APPCODE 000999 TID 00000999",
+      "direction": "out",
+      "amount": 65000,
+      "currency": "VND",
+      "party": "TIEM BANH MAU 88 HCM VN",
+      "note": "Techcombank older card wording"
+    },
+    {
+      "package": "com.tpb.mb.gprsandroid",
+      "title": "TPBank Mobile",
+      "text": "(TPBank):05/01/27;09:10 TK: xxxx0001234 PS: -55.000VND SD: 1.000VND SD KHA DUNG: 1.000VND ND: GIAO DICH THE 1234 TAI CUA HANG QUAN MAU KHONG THANH CONG",
+      "money": false,
+      "note": "TPBank card failed, written without accents"
+    },
+    {
+      "package": "com.tpb.mb.gprsandroid",
+      "title": "TPBank Mobile",
+      "text": "(TPBank): 05/01/27;09:10 TK: xxxx0001234 SD: 1.000.000VND SD KHA DUNG: 1.000.000VND",
+      "money": false,
+      "note": "TPBank balance"
+    },
+    {
+      "package": "com.tpb.mb.gprsandroid",
+      "title": "TPBank Mobile",
+      "text": "(TPBank): 05/01/27;09:10\nTK: xxxx0004321\nPS:-1.055.000VND\nSD: 0VND\nSD KHA DUNG: 0VND\nND: GIAO DICH THE 4321 TAI CUA HANG BUN BO 24H @Q.3\nSO GD: 000ITC0000000999",
+      "direction": "out",
+      "amount": 1055000,
+      "currency": "VND",
+      "party": "BUN BO 24H @Q.3",
+      "note": "TPBank card with line breaks"
+    },
+    {
+      "package": "com.tpb.mb.gprsandroid",
+      "title": "TPBank Mobile",
+      "text": "(TPBank): 05/01/27;09:10\nTK: xxxx0004321\nPS:+500VND\nSD: 1.000.500VND\nSD KHA DUNG: 1.000.500VND\nND: LE THI C chuyen tien\nSO GD: 000ITC0000000999",
+      "direction": "in",
+      "amount": 500,
+      "currency": "VND",
+      "party": "LE THI C",
+      "note": "TPBank tiny named money in"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "The VCB Visa 428300...123 su dung tai CUA HANG MAU HA NOI VN khong thanh cong so tien 90,000 VND luc 05-01-2027 09:10:11",
+      "money": false,
+      "note": "VCB card failed, written without accents"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Thẻ VCB Visa 428300...123 sử dụng tại CUA HANG MAU không đủ hạn mức số tiền 150,000 VND lúc 05-01-2027 09:10:11.",
+      "money": false,
+      "note": "VCB card, not enough credit"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Thẻ VCB Visa 428300...123 sử dụng tại CUA HANG MAU không thành công số tiền 150,000 VND lúc 05-01-2027 09:10:11.",
+      "money": false,
+      "note": "VCB card failed"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Your OTP is 000321, valid in 2 minutes. Transaction details: Transfer, amount 5,000,000 VND on Mobile of VCB Digibank",
+      "money": false,
+      "note": "VCB one-time code"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Mã OTP của Quý khách là 000321 cho giao dịch 5,000,000 VND trên VCB Digibank.",
+      "money": false,
+      "note": "VCB one-time code in Vietnamese"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Số dư TK VCB 1000001234 lúc 05-01-2027 09:10:11 là 2,000,000 VND.",
+      "money": false,
+      "note": "VCB balance"
+    },
+    {
+      "package": "com.VCB",
+      "title": "",
+      "text": "Thẻ VCB Visa Debit 400000...4321 sử dụng tại CAFE MẪU 1990 - Đ. LÊ LỢI số tiền 45,000 VND lúc 05-01-2027 09:10:11.",
+      "direction": "out",
+      "amount": 45000,
+      "currency": "VND",
+      "party": "CAFE MẪU 1990 - Đ. LÊ LỢI",
+      "note": "VCB card, Vietnamese shop with digits"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Số dư TK VCB 1000004321 -12,120,000 VND lúc 05-01-2027 09:10:11. Số dư 2,000,000 VND. Ref MBVCB.0000999.NGUYEN VAN A tra tien nha.CT tu 1000004321 NGUYEN VAN A toi 1000008765 CTY TNHH MAU & CO",
+      "direction": "out",
+      "amount": 12120000,
+      "currency": "VND",
+      "party": "CTY TNHH MAU & CO",
+      "note": "VCB transfer to a company"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "Số dư TK VCB 1000004321 +60,000 VND lúc 05-01-2027 09:10:11. Số dư 2,000,000 VND. Ref 0000999.Hoàn tiền vé đã hủy",
+      "direction": "in",
+      "amount": 60000,
+      "currency": "VND",
+      "party": "",
+      "note": "VCB real refund for a cancelled ticket"
+    },
+    {
+      "package": "com.VCB",
+      "title": "Thông báo VCB",
+      "text": "SD TK 1000004321 +999,000,000 VND luc 05-01-2027 09:10:11. SD 1,000,000,000 VND. Ref 0000IBT1aA.LE THI C ct.20270105.091011.1000008765.LE THI C.970403",
+      "direction": "in",
+      "amount": 999000000,
+      "currency": "VND",
+      "party": "LE THI C",
+      "note": "VCB large named money in"
+    },
+    {
+      "package": "com.vib.myvib2",
+      "title": "VIB",
+      "text": "09:10;05/01/2027 THE TT VIB:****1234 GIATRI:64,000 VND TAI:lazadavn KHONG DU HAN MUC SDKD:+1,000 LH 18000000 de duoc ho tro",
+      "money": false,
+      "note": "VIB card, not enough credit, written without accents"
+    },
+    {
+      "package": "com.vib.myvib2",
+      "title": "VIB",
+      "text": "VIB xin thông báo tình trạng giao dịch Thẻ tín dụng của Quý khách như sau:\nSố thẻ: 5268***4321\nGiá trị: 420,000 VND\nNội dung: Giao dịch không thành công do sai CVV\nLiên hệ VIB",
+      "money": false,
+      "note": "VIB card failed mail"
+    },
+    {
+      "package": "com.vib.myvib2",
+      "title": "VIB",
+      "text": "Thẻ VIB ****1234: hạn mức mới 50,000,000 VND.",
+      "money": false,
+      "note": "VIB new limit"
+    },
+    {
+      "package": "com.vib.myvib2",
+      "title": "",
+      "text": "09:10;05/01/2027 THE TT VIB:****4321 GIATRI:1,064,000 VND TAI:TIEM MAU,Q.5/HCM SDKD:+1,000,000 LH 18000000 de duoc ho tro",
+      "direction": "out",
+      "amount": 1064000,
+      "currency": "VND",
+      "party": "TIEM MAU,Q.5/HCM",
+      "note": "VIB card SMS"
+    },
+    {
+      "package": "com.vib.myvib2",
+      "title": "",
+      "text": "09:10;05/01/2027 ACCT:010004321VND PERIOD TRAN: PHI THUONG NIEN 2027:-299,000 VND BALANCE:1,000,000",
+      "direction": "out",
+      "amount": 299000,
+      "currency": "VND",
+      "party": "PHI THUONG NIEN 2027",
+      "note": "VIB yearly fee"
+    },
+    {
+      "package": "com.vnpay.vpbankonline",
+      "title": "[QC]",
+      "text": "Hoàn tiền đến 2.000.000đ khi thanh toán bằng thẻ VPBank. Áp dụng đến 31/01.",
+      "money": false,
+      "note": "VPBank cashback advert"
+    },
+    {
+      "package": "com.vnpay.vpbankonline",
+      "title": "VPBank",
+      "text": "Hoàn tiền 100.000đ khi thanh toán bằng thẻ VPBank từ 1.000.000đ.",
+      "money": false,
+      "note": "VPBank advert with one word less"
+    },
+    {
+      "package": "com.paygo24.ibank",
+      "title": "ABA",
+      "text": "$3.50 paid by CHAN SOPHEA was refunded (*123) on Jan 05, 09:10 AM via ABA KHQR at SAMPLE MART D. Trx. ID: 100000000000123, APV: 000123.",
+      "money": false,
+      "note": "ABA payment refunded to the customer"
+    },
+    {
+      "package": "com.paygo24.ibank",
+      "title": "ABA",
+      "text": "៛12,000 to be paid by SOK DARA (*123) on Jan 05, 09:10 AM via ABA PAY at SAMPLE MART R.",
+      "money": false,
+      "note": "ABA payment still to come"
+    },
+    {
+      "package": "com.paygo24.ibank",
+      "title": "ABA",
+      "text": "$100.00 could be yours! Pay via ABA PAY at SAMPLE MART R and win.",
+      "money": false,
+      "note": "ABA prize draw"
+    },
+    {
+      "package": "com.paygo24.ibank",
+      "title": "ABA",
+      "text": "៛12,000 paid by SOK DARA (*123) on Jan 05, 09:10 AM via ABA PAY at SAMPLE MART R. Remark: test, transaction failed. Trx. ID: 100000000000123, APV: 000123.",
+      "money": false,
+      "note": "ABA failed, said in the remark"
+    },
+    {
+      "package": "com.paygo24.ibank",
+      "title": "ABA",
+      "text": "PayWay by ABA : ៛1,250,000 paid by CHAN SOPHEA-KIM (*999) on Jan 05, 09:10 PM via ABA KHQR (Contoh Bank Plc.) at KEDAI CONTOH & CO. Remark: no. 5. Trx. ID: 100000000000999.",
+      "direction": "in",
+      "amount": 1250000,
+      "currency": "KHR",
+      "party": "CHAN SOPHEA-KIM",
+      "note": "ABA large riel with a remark"
+    },
+    {
+      "package": "com.paygo24.ibank",
+      "title": "ABA",
+      "text": "$0.05 paid by SOK O’DARA (*999) on Jan 05, 09:10 PM via ABA PAY. Trx. ID: 100000000000999, APV: 000999.",
+      "direction": "in",
+      "amount": 0.05,
+      "currency": "USD",
+      "party": "SOK O'DARA",
+      "note": "ABA five cents, curly apostrophe"
+    },
+    {
+      "package": "com.domain.acledabankqr",
+      "title": "ACLEDA",
+      "text": "Received 8,000 KHR from 012 *** 345 SOK DARA, 05-Jan-2027 09:10AM is pending and not yet in your account",
+      "money": false,
+      "note": "ACLEDA money still pending"
+    },
+    {
+      "package": "com.domain.acledabankqr",
+      "title": "ACLEDA",
+      "text": "Received 9,000 KHR from CHAN SOPHEA,ABA Bank by KHQR,on 05-Jan-2027 09:10AM was reversed.",
+      "money": false,
+      "note": "ACLEDA money taken back"
+    },
+    {
+      "package": "com.domain.acledabankqr",
+      "title": "ACLEDA",
+      "text": "Win up to 4,000,000 KHR when you pay by KHQR, on 05-Jan-2027.",
+      "money": false,
+      "note": "ACLEDA prize draw"
+    },
+    {
+      "package": "com.domain.acledabankqr",
+      "title": "ACLEDA",
+      "text": "Received 12.75 USD from 012 *** 999 KIM SREY-MAU, 05-Jan-2027 09:10PM...",
+      "direction": "in",
+      "amount": 12.75,
+      "currency": "USD",
+      "party": "KIM SREY-MAU",
+      "note": "ACLEDA dollars"
+    },
+    {
+      "package": "com.domain.acledabankqr",
+      "title": "ACLEDA",
+      "text": "Received 4,000,000 KHR from CTY MAU & SON,Contoh Bank Plc by KHQR,on 05-Jan-2027 09:10AM...",
+      "direction": "in",
+      "amount": 4000000,
+      "currency": "KHR",
+      "party": "CTY MAU & SON",
+      "note": "ACLEDA large riel by KHQR"
+    }
+  ]
 }

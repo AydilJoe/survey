@@ -270,7 +270,7 @@
       "lang": "en",
       "text": "You made/scheduled a bill payment(s) of {amount} to {party} on your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}. Bill ref: ending {ref}.[[ If unauthorised{any}]]",
       "source": {
-        "where": "UOB alert e-mail in public code, the bank's sentence with made-up values. Also sent when the bill is only scheduled, not its push",
+        "where": "UOB alert e-mail in public code, the bank's sentence with made-up values. Also sent when the bill is only scheduled, not its push. A bill set up for later is announced here and again when it is paid, so it can show twice",
         "seen": "2026-10"
       },
       "examples": [
@@ -290,7 +290,7 @@
       "lang": "en",
       "text": "Your scheduled bill payment of {amount} to {party} on your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}, bill ref: ending {ref}, was successful.[[ If unauthorised{any}]]",
       "source": {
-        "where": "UOB alert e-mail in public code, the bank's sentence with made-up values, not its push",
+        "where": "UOB alert e-mail in public code, the bank's sentence with made-up values, not its push. A bill set up for later is announced here and again when it is paid, so it can show twice",
         "seen": "2026-11"
       },
       "examples": [

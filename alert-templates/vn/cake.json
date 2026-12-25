@@ -15,8 +15,8 @@
       "lang": "vi",
       "text": "[[Kính gửi Quý khách {words} Cám ơn Quý khách đã sử dụng sản phẩm dịch vụ của Cake. Quý khách vừa phát sinh giao dịch qua thẻ như sau: Thông tin giao dịch Số thẻ {account} ]]Giao dịch[[:]] Thanh toán {words} Giá trị[[:]] {money} Vào lúc[[:]] {time} {ref} Tại[[:]] {words}[[ Nguồn tiền {words}]] Tình trạng[[:]] Thất bại[[ Để biết thêm {any}]]",
       "source": {
-        "where": "the bank's card email, not the app's push: tests built from the maker's own mail in a public project; link left out because they hold a person's name. Sent both for a refused charge and for one cancelled later",
-        "seen": 2026
+        "where": "the bank's card email, not the app's push: tests built from the project author's mail in a public project; link left out because they hold a person's name. Sent both for a refused charge and for one cancelled later",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -33,8 +33,8 @@
       "lang": "vi",
       "text": "[[Kính gửi Quý khách {words} Cám ơn Quý khách đã sử dụng sản phẩm dịch vụ của Cake. Quý khách vừa phát sinh giao dịch qua thẻ như sau: Thông tin giao dịch Số thẻ {account} ]]Giao dịch[[:]] Thanh toán {words} Giá trị[[:]] {amount} Vào lúc[[:]] {time} {ref} Tại[[:]] {party}[[ Nguồn tiền {words}]] Tình trạng[[:]] Thành công[[ Để biết thêm {any}]]",
       "source": {
-        "where": "the bank's card email, not the app's push: tests built from the maker's own mail in a public project; link left out because they hold a person's name",
-        "seen": 2026
+        "where": "the bank's card email, not the app's push: tests built from the project author's mail in a public project; link left out because they hold a person's name",
+        "seen": "2026"
       },
       "examples": [
         {

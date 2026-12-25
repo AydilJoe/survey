@@ -17,7 +17,7 @@
       "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -75,7 +75,7 @@
       "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -97,7 +97,7 @@
       "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -115,8 +115,8 @@
       "title": "รายการเงินเข้า",
       "text": "บัญชี {ref} จำนวนเงิน {amount} วันที่ {date} {time}",
       "source": {
-        "where": "test and paper of an open web service fed with the K PLUS alerts of the maker's iPhone; link left out because its files hold account details",
-        "seen": 2026
+        "where": "test and paper of an open web service fed with the K PLUS alerts of the project author's iPhone; link left out because its files hold account details",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -166,7 +166,7 @@
       "text": "หมายเลขบัตร {ref} จำนวนเงิน {amount} ที่ {party}",
       "source": {
         "where": "rule in a developer's own bot that reads the K PLUS alerts on his Android phone; the words are exact, the filled-in values are not from an alert",
-        "seen": 2022
+        "seen": "2022"
       },
       "examples": [
         {
@@ -195,7 +195,7 @@
       "text": "หมายเลขบัตร {ref} จำนวนเงิน {amount} ที่ {party}",
       "source": {
         "where": "rule in a developer's own bot that reads the K PLUS alerts on his Android phone; the words are exact, the filled-in values are not from an alert",
-        "seen": 2022
+        "seen": "2022"
       },
       "examples": [
         {
@@ -216,7 +216,7 @@
       "text": "{ref} {time} บช {ref} เงินออก {number} คงเหลือ {figure} บ.",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -237,7 +237,7 @@
       "text": "{ref} {time} หักบช {ref} {เข้า|เข้าพร้อมเพย์} {ref} {number} คงเหลือ {figure} บ.",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -286,7 +286,7 @@
       "text": "คืนเงิน {number}บ บัตร {ref}@{party} {time} เหลือ {figure}บ",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
-        "seen": 2018
+        "seen": "2018"
       },
       "examples": [
         {
@@ -475,7 +475,7 @@
       "text": "{ref} {time} A/C {ref} credited {amount} to e-Wallet {ref} Outstanding Balance {money}.",
       "source": {
         "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
-        "seen": 2018
+        "seen": "2018"
       },
       "examples": [
         {

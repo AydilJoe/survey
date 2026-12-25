@@ -17,7 +17,7 @@
       "text": "[[Krungsri {words} Card ]]Purchase {amount} {party} from card {ref}[[ Available Balance {money}]] ({ref}, {time}[[ ]]hr[[ ]])",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -52,7 +52,7 @@
       "text": "Transaction from Debit card {ref} amount {amount}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -73,7 +73,7 @@
       "text": "Money Deposit to {ref} by TRANSFER DEPOSIT amount {amount}[[ a/c balance {money} ({ref}, {time}[[ ]]hr[[ ]])]]",
       "source": {
         "where": "push sample, and an older SMS with a balance and time added, in a community library of bank alerts; the library does not say they were captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -101,7 +101,7 @@
       "text": "Money Withdrawal from {ref} amount {amount}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

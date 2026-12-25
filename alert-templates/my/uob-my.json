@@ -13,10 +13,9 @@
       "direction": "out",
       "kind": "card",
       "lang": "en",
-      "text": "{This is 1st txn alert for|Thank you for using} your UOB Card ending {account} @ {party} for {amount} {figure}{date}[[.]] For any enquiry please call UOB.",
+      "text": "{This is 1st txn alert for|Thank you for using} your UOB Card ending {account} @ {party} for {amount}[[ {words}]][[.]] For any enquiry please call UOB.",
       "source": {
-        "where": "SMS wording, not the app's notification. Pasted by card holders on a forum in 2012 with date and time taken out; old, the bank may have changed it",
-        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "where": "SMS wording, not the app's notification. Pasted by card holders on a forum in 2012 with date and time taken out; old, the bank may have changed it; link left out because it holds people's details",
         "seen": "2012-01-19"
       },
       "examples": [
@@ -42,8 +41,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]][[{UOB Cards|UOB}: ]]{Enjoy|Spend|Celebrate|Win a} {any}T&C{any}",
       "source": {
-        "where": "Advert SMS pasted by a card holder on a forum in 2014; \"RM0.00\" is the price of the SMS",
-        "url": "https://forum.lowyat.net/topic/3407909/all",
+        "where": "Advert SMS pasted by a card holder on a forum in 2014; \"RM0.00\" is the price of the SMS; link left out because it holds people's details",
         "seen": "2014-11"
       },
       "examples": [

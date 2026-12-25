@@ -14,19 +14,12 @@
       "direction": "in",
       "kind": "received",
       "lang": "th",
-      "text": "เงินเข้า: {amount} เข้าบัญชี {ref} เมื่อ {figure}/{figure}/{ref}[[…]][[ {time}]]",
+      "text": "เงินเข้า: {amount} เข้าบัญชี {ref} เมื่อ {figure}/{figure}/{ref}{any}",
       "source": {
-        "where": "the alert line of the bank's own LINE account (Krungthai Connext), not the app's push: sample alert, cut off in the date, in the paper of an open project; link left out because the project holds people's details",
-        "seen": 2026
+        "where": "the alert line of the bank's own LINE account (Krungthai Connext), not the app's push: sample alert, cut off in the date, in the paper of an open project; link left out because the project holds people's details. What follows the date is not known",
+        "seen": "2026"
       },
       "examples": [
-        {
-          "title": "",
-          "text": "เงินเข้า: 57.00 บาท เข้าบัญชี XX1234 เมื่อ 16/06/69 10:05",
-          "amount": 57,
-          "currency": "THB",
-          "party": ""
-        },
         {
           "title": "",
           "text": "เงินเข้า: 1,250.00 บาท เข้าบัญชี XX1234 เมื่อ 16/06/6…",

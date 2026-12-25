@@ -16,7 +16,7 @@
       "text": "มีการใช้บัตร {ref} @{words} วันที่ {ref} วงเงินคงเหลือใช้ได้ {money} You have spent {amount} using UOB card (ending {ref}) at @{party} on {ref}. Available credit: {money}",
       "source": {
         "where": "the message the bank sends over LINE, not the app's push: test message in an open tool that reads bank messages; link left out because the project has held private chat records",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

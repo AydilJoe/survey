@@ -15,8 +15,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]]AEON Credit Trxn Alert,Trxn fr Cd ending-{account} {money} at {words} failed.{any}",
       "source": {
-        "where": "AEON Credit card SMS, not the app's notification, pasted by a card holder on a forum. \"failed\" comes after the amount and the shop",
-        "url": "https://forum.lowyat.net/topic/3929192/+3060",
+        "where": "AEON Credit card SMS, not the app's notification, pasted by a card holder on a forum. \"failed\" comes after the amount and the shop; link left out because it holds people's details",
         "seen": "2017-12-28"
       },
       "examples": [
@@ -33,8 +32,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]]AEON Credit:Spend min {money}&get {any}T&C apply.{any}",
       "source": {
-        "where": "Advert SMS from AEON Credit, not the app's notification, pasted by a card holder on a forum",
-        "url": "https://forum.lowyat.net/topic/3929192/+3060",
+        "where": "Advert SMS from AEON Credit, not the app's notification, pasted by a card holder on a forum; link left out because it holds people's details",
         "seen": "2017-12-27"
       },
       "examples": [

@@ -16,7 +16,7 @@
       "text": "ชำระเงิน {amount} ให้ {party} คงเหลือ {money} ({ref})",
       "source": {
         "where": "the wallet's SMS, not the app's push: test sample in an open SMS reader",
-        "seen": 2018
+        "seen": "2018"
       },
       "examples": [
         {
@@ -44,7 +44,7 @@
       "text": "You have paid {amount} using WeCard. Your balance is {money} (transaction {ref})",
       "source": {
         "where": "the wallet's SMS, not the app's push: test sample in an open SMS reader",
-        "seen": 2018
+        "seen": "2018"
       },
       "examples": [
         {

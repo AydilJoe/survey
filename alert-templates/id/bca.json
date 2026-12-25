@@ -29,40 +29,49 @@
     {
       "id": "spend-cancelled-id",
       "status": "seen",
-      "direction": "none",
-      "kind": "failed",
+      "direction": "in",
+      "kind": "reversal",
       "lang": "id",
-      "text": "{Pengeluaran|Pemasukan} sebesar {money}[[ dari {words}]] di kategori {words} {dibatalkan|gagal}.",
+      "text": "Pengeluaran sebesar {amount} di kategori {words} dibatalkan.",
       "source": {
-        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. Seen for a spend that was cancelled; the same ending on money in, or \"gagal\" (failed), is let through here too so that it is never counted",
+        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. It undoes a spend that was announced before",
         "seen": "2026-11-21"
       },
       "examples": [
         {
           "title": "Catatan Finansial",
-          "text": "Pengeluaran sebesar IDR 25,000.00 di kategori Pendidikan yang dilakukan tanggal 5 November 2026 dibatalkan."
+          "text": "Pengeluaran sebesar IDR 25,000.00 di kategori Pendidikan yang dilakukan tanggal 5 November 2026 dibatalkan.",
+          "amount": 25000,
+          "currency": "IDR",
+          "party": ""
         },
         {
           "title": "Catatan Finansial",
-          "text": "Pengeluaran sebesar IDR 140,000.00 di kategori Tagihan Rutin yang dilakukan tanggal 12 Desember 2026 dibatalkan."
+          "text": "Pengeluaran sebesar IDR 140,000.00 di kategori Tagihan Rutin yang dilakukan tanggal 12 Desember 2026 dibatalkan.",
+          "amount": 140000,
+          "currency": "IDR",
+          "party": ""
         }
       ]
     },
     {
       "id": "spend-cancelled-en",
       "status": "seen",
-      "direction": "none",
-      "kind": "failed",
+      "direction": "in",
+      "kind": "reversal",
       "lang": "en",
-      "text": "{Spending|Income} of {money} in {words} category[[ in {date}]] was cancelled.",
+      "text": "Spending of {amount} in {words} category[[ in {date}]] was cancelled.",
       "source": {
-        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone. Seen for spending; income is let through here too so that it is never counted",
+        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone. It undoes a spend that was announced before",
         "seen": "2026-10-28"
       },
       "examples": [
         {
           "title": "Financial Diary",
-          "text": "Spending of IDR 40,000.00 in Transportation category in 12 October 2026 was cancelled."
+          "text": "Spending of IDR 40,000.00 in Transportation category in 12 October 2026 was cancelled.",
+          "amount": 40000,
+          "currency": "IDR",
+          "party": ""
         }
       ]
     },
@@ -72,7 +81,7 @@
       "direction": "out",
       "kind": "pay",
       "lang": "id",
-      "text": "Transaksi pembayaran QRIS di {party} sebesar [[IDR ]]{amount} pada {date} telah berhasil diproses.",
+      "text": "Transaksi pembayaran QRIS di {party} sebesar IDR {amount} pada {date} telah berhasil diproses.",
       "source": {
         "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. The currency is really printed twice. A \"Catatan Finansial\" alert follows for the same payment",
         "seen": "2026-12-16"
@@ -87,7 +96,7 @@
         },
         {
           "title": "Pembayaran QRIS Berhasil",
-          "text": "Transaksi pembayaran QRIS di SPBU 34.000.00 JAKARTA sebesar IDR 150,000.00 pada 3 Januari 2026 08:05:00 telah berhasil diproses.",
+          "text": "Transaksi pembayaran QRIS di SPBU 34.000.00 JAKARTA sebesar IDR IDR 150,000.00 pada 3 Januari 2026 08:05:00 telah berhasil diproses.",
           "amount": 150000,
           "currency": "IDR",
           "party": "SPBU 34.000.00 JAKARTA"
@@ -296,6 +305,57 @@
           "amount": 1500000,
           "currency": "IDR",
           "party": ""
+        }
+      ]
+    },
+    {
+      "id": "failed-id",
+      "status": "guard",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "id",
+      "text": "{Pengeluaran|Pemasukan} sebesar {money}[[ dari {words}]] di kategori {words} gagal.",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the same line for money in, or for a spend that failed"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 25,000.00 di kategori Pendidikan gagal."
+        }
+      ]
+    },
+    {
+      "id": "in-cancelled-id",
+      "status": "guard",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "id",
+      "text": "Pemasukan sebesar {money}[[ dari {words}]] di kategori {words} dibatalkan.",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the same line for money in, or for a spend that failed"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pemasukan sebesar IDR 25,000.00 dari ALI BIN ABU di kategori Gaji dibatalkan."
+        }
+      ]
+    },
+    {
+      "id": "in-cancelled-en",
+      "status": "guard",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "Income of {money} in {words} category[[ in {date}]] was cancelled.",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the same line for money in, or for a spend that failed"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "Income of IDR 25,000.00 in Salary category in 12 October 2026 was cancelled."
         }
       ]
     }

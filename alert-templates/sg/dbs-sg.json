@@ -268,8 +268,7 @@
       "lang": "en",
       "text": "[[Fr DBS: ]]There was a cash withdrawal of {amount} with your DBS/POSB card ending {ref} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} at {time}.[[ If you did not effect{any}]]",
       "source": {
-        "where": "DBS SMS, not its push: pasted in a public forum thread",
-        "url": "https://forums.hardwarezone.com.sg/threads/banking-sms-not-sure-real-or-not.6975960/",
+        "where": "DBS SMS, not its push: pasted in a public forum thread; link left out because it holds people's details",
         "seen": "2023-12-01"
       },
       "examples": [

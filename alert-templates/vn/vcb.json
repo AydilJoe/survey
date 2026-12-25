@@ -33,7 +33,7 @@
       "text": "Thẻ Card {words} Sử dụng tại At {words} Số tiền Transaction Amount {money} {any} Tình trạng giao dịch Status of Transaction Không thành công[[ {any}]]",
       "source": {
         "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -96,7 +96,7 @@
       "text": "Thẻ Card {words} Sử dụng tại At {party} Số tiền Transaction Amount {amount} Ngày, giờ giao dịch Trans. Date, Time {ref} {time} Tài khoản trích nợ Debit Account {ref} Tình trạng giao dịch Status of Transaction Thành công[[ {any}]]",
       "source": {
         "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

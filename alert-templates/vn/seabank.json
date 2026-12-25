@@ -16,7 +16,7 @@
       "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] -{amount}. {SD|So du}: {money}. ND: Giao dich tai {party}[[. LH {ref}]][[.]]",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -37,7 +37,7 @@
       "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] -{amount}. {SD|So du}: {money}. ND:{note}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -65,7 +65,7 @@
       "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] +{amount}. {SD|So du}: {money}. ND: HOAN TRA GD {party} NGD {any}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -86,7 +86,7 @@
       "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] +{amount}. {SD|So du}: {money}. ND:{note}",
       "source": {
         "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details. The plus sign is seen on a refund; an ordinary transfer in was not found",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

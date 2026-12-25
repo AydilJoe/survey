@@ -16,7 +16,7 @@
       "text": "Hoàn tiền đến {money} khi thanh toán bằng thẻ VPBank[[.{any}]]",
       "source": {
         "where": "the bank's advert email, not the app's push: test sample in a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

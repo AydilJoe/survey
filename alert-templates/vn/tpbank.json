@@ -15,8 +15,8 @@
       "lang": "vi",
       "text": "(TPBank):[[ ]]{ref};{time} TK: {ref} PS:[[ ]]+{amount} SD: {money} SD KHA DUNG: {money} ND: {party} chuyen tien[[ SO GD: {ref}]]",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -36,8 +36,8 @@
       "lang": "vi",
       "text": "(TPBank):[[ ]]{ref};{time} TK: {ref} PS:[[ ]]+{amount} SD: {money} SD KHA DUNG: {money} ND:{note}",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed). The bank's SMS says the same",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed). The bank's SMS says the same",
+        "seen": "2026"
       },
       "examples": [
         {

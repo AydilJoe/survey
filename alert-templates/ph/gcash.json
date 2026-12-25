@@ -31,7 +31,7 @@
       "direction": "in",
       "kind": "received",
       "lang": "en",
-      "text": "You have received {amount} of GCash from {party} 09{figure}[[{•••|••••|***|****}{figure}]][[.]]",
+      "text": "You have received {amount} of GCash from {party} 09{figure}[[{•••|••••}{figure}]][[.]]",
       "source": {
         "where": "GCash push to the person who receives Express Send or personal QR money, kept word for word in the tests of a public payment-matching app",
         "seen": "2026-09"

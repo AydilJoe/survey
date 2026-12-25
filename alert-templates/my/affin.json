@@ -15,8 +15,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]]Thank you for using Affinbank card of {amount} at {party}. If this is not your charge, contact us immediately[[.]]",
       "source": {
-        "where": "SMS wording, not the app's notification. Pasted by a card holder on a forum in 2012; old, the bank may have changed it",
-        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "where": "SMS wording, not the app's notification. Pasted by a card holder on a forum in 2012; old, the bank may have changed it; link left out because it holds people's details",
         "seen": "2012-02-19"
       },
       "examples": [

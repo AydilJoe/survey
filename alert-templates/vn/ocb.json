@@ -15,8 +15,8 @@
       "lang": "vi",
       "text": "{ref} {time} Thẻ tín dụng: {ref} Số tiền: -{amount} Hạn mức khả dụng: {figure}[[ VND]] Nội dung: Thực hiện giao dịch tại {party}",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -43,8 +43,8 @@
       "lang": "vi",
       "text": "{ref} {time} Thẻ tín dụng: {ref} Số tiền: +{amount} Hạn mức khả dụng: {figure}[[ VND]] Nội dung: Hủy giao dịch tại {party}",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -64,8 +64,8 @@
       "lang": "vi",
       "text": "{ref} {time} Tài khoản: {ref} Số tiền: -{amount} Số dư: {money} Nội dung:{note}",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -92,8 +92,8 @@
       "lang": "vi",
       "text": "{ref} {time} Tài khoản: {ref} Số tiền: +{amount} Số dư: {money} Nội dung: {party} chuyen tien",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {
@@ -113,8 +113,8 @@
       "lang": "vi",
       "text": "{ref} {time} Tài khoản: {ref} Số tiền: +{amount} Số dư: {money} Nội dung:{note}",
       "source": {
-        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
-        "seen": 2026
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
       },
       "examples": [
         {

@@ -42,7 +42,7 @@ function walletBrands() {
 function walletBrandById(id) { return id ? walletBrands().find((b) => b.id === id) || null : null; }
 function walletBrandForPkg(pkg) {
   if (!pkg) return null;
-  return walletBrands().find((b) => b.packages.some((q) => pkg === q || pkg.startsWith(q))) || null;
+  return walletBrands().find((b) => b.packages.some((q) => pkg === q || pkg.startsWith(q + "."))) || null;
 }
 
 function walletTypeLabel(t) {
@@ -121,7 +121,7 @@ function canAddWallet() { return isPro() || walletCount() < FREE_WALLET_LIMIT; }
 function walletsForPkg(pkg) {
   if (!pkg) return [];
   const prov = typeof providerForPackage === "function" ? providerForPackage(pkg) : null;
-  return activeWallets().filter((w) => (w.apps || []).some((a) => a === pkg || pkg.startsWith(a)
+  return activeWallets().filter((w) => (w.apps || []).some((a) => a === pkg || pkg.startsWith(a + ".")
     || (prov && prov.packages.includes(a))));
 }
 // Two wallets of one bank (Maybank savings, Maybank card): the one marked

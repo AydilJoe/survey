@@ -277,9 +277,9 @@
       "direction": "in",
       "kind": "received",
       "lang": "en",
-      "text": "[[Dear {Valued Customer|Customer}, ]]You've received {IBG CREDIT|IBG|INSTANT TRANSFER|DUITNOW TRANSFER|DUITNOW QR|DUITNOW|I-FUNDS TR|I-FUNDS} {amount} credited into your account number {account} on {ref} {time}.[[ Thank you.]]",
+      "text": "You've received IBG CREDIT {amount} credited into your account number {account} on {ref} {time}.[[ Thank you.]]",
       "source": {
-        "where": "the bank's e-mail, not its push: the maker's own bank mail. Seen for IBG CREDIT; the bank's other transfer names stand in the same place",
+        "where": "the bank's e-mail, not its push: the maker's own bank mail. Only IBG CREDIT was seen",
         "seen": "2026"
       },
       "examples": [

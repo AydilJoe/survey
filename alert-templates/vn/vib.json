@@ -16,7 +16,7 @@
       "text": "VIB xin thông báo tình trạng giao dịch Thẻ tín dụng của Quý khách như sau: {any} Giao dịch không thành công {any}",
       "source": {
         "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -33,7 +33,7 @@
       "text": "Thông báo giao dịch Thẻ tín dụng {words} Kính gửi Quý khách hàng, Số thẻ: {account} Chủ thẻ: {words} Giao dịch: Thanh toán {words} Giá trị: {amount} Vào lúc: {time} {ref} Tại[[:]] [[.]]{party} Để biết thêm {any}",
       "source": {
         "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {

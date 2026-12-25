@@ -197,7 +197,7 @@ function captureBecame(before) {
 function captureWhyNot(data) {
   const texts = captureTexts(data);
   if (texts.some((t) => CAPTURE_DENY.test(t))) return "dropped: OTP / security";
-  if (texts.some((t) => TXN_FAILED_DENY.test(t))) return "dropped: failed, waiting or due";
+  if (texts.some((t) => isNotDone(t))) return "dropped: failed, waiting or due";
   if (texts.every((t) => isLikelyPromo(t))) return "dropped: promo";
   if (!providerForPackage(String(data.package || ""))) return "dropped: app not known";
   return "no rule matched (AI / entity reader next)";
@@ -378,14 +378,35 @@ const TXN_FAILED_DENY = new RegExp([
   "(?:ไม่สำเร็จ|ยอดเงินไม่เพียงพอ|ถูกปฏิเสธ|ยกเลิกรายการ)",
   "(?:không\\s+thành\\s+công|thất\\s+bại|số\\s+dư\\s+không\\s+đủ|bị\\s+từ\\s+chối|đã\\s+hủy)",
   "\\b(?:hindi\\s+matagumpay|nabigo|kulang\\s+ang\\s+balanse)\\b",
-  // Not done yet, or never to be: waiting, planned, due, asked for, "was not charged", an offer on spending.
-  "\\b(?:pending|awaiting)\\s+(?:your\\s+)?(?:approval|confirmation|authori[sz]ation)\\b|\\b(?:is|transfer|payment|transaction)\\s+pending\\b|\\bon\\s+hold\\b|\\bbeing\\s+processed\\b|\\bneeds?\\s+your\\s+(?:approval|confirmation)\\b",
-  "\\bapprove\\s+(?:a\\s+|this\\s+|the\\s+|your\\s+)?(?:payment|transaction|transfer|purchase)\\b|\\bapprove\\s+or\\s+reject\\b|\\b(?:is|was|been)\\s+scheduled\\b(?!\\s+transfer)|\\b(?:will|to)\\s+be\\s+(?:debited|deducted|charged|credited|reloaded|transferred|paid)\\b",
-  "\\b(?:was|is|were|are|has|have)\\s+not\\s+(?:yet\\s+)?(?:been\\s+)?(?:charged|debited|deducted|completed|paid|processed|approved|credited|received|transferred)\\b(?!\\s+by\\s+you)|\\bcan\\s+be\\s+withdrawn\\b|\\bcould\\s+have\\s+(?:received|earned)\\b",
-  "\\b(?:payment\\s+due|is\\s+due|to\\s+avoid\\s+(?:being|late|fees?))\\b|\\bwhen\\s+you\\s+(?:charge|spend|pay)\\b|\\bor\\s+more\\s+with\\s+your\\b|\\bmore\\s+(?:by\\s+\\d|to\\s+get)\\b|\\bworth\\s+of\\s+(?:uni|points|miles)|\\d+%\\s+of\\s+your\\b",
-  "\\b(?:menunggu\\s+(?:kelulusan|persetujuan|konfirmasi)|perlu\\s+dibayar|sedang\\s+diproses|belum\\s+(?:kami\\s+)?(?:terima|diterima|berhasil|dibayar|selesai)|jatuh\\s+tempo|minta\\s+(?:kamu|anda|rp)|(?:bayar|kirim)\\s+(?:sekarang|atau\\s+tolak)\\s*\\?|cashback\\s+hingga|akan\\s+(?:didebit|dipotong|dicaj)|trx\\s+ditolak)|^\\s*batal\\b",
-  "(?:未能|待[处處]理|待批准|待[确確][认認]|[处處]理中|[请請]求付款)|(?:ครบกำหนดชำระ|เมื่อใช้ครบ|รอดำเนินการ|รอยืนยัน)|(?:đến\\s+hạn|chưa\\s+(?:thanh\\s+toán|trả|hoàn\\s+tất)|đang\\s+xử\\s+lý|nhắc\\s+(?:nợ|bạn)|hoàn\\s+tiền\\s+(?:đến|[\\d.,]+\\s*đ\\s+khi))|\\bbayaran\\s+na\\b",
 ].join("|"), "i");
+// Asked for, waiting, refused in other words, a code, an offer or a scam:
+// never money, whatever else the alert says.
+const TXN_ASK_DENY = new RegExp([
+  "\\b(?:pending|awaiting)\\s+(?:your\\s+)?(?:approval|confirmation|authori[sz]ation)\\b|\\b(?:is|transfer|payment|transaction)\\s+pending\\b|\\bon\\s+hold\\b|\\bneeds?\\s+your\\s+(?:approval|confirmation)\\b",
+  "\\bapprove\\s+(?:(?:a|this|the|your)\\s+)?(?:\\w+\\s+)?(?:payment|transaction|transfer|purchase)\\b|\\bapprove\\s+or\\s+reject\\b|\\bto\\s+authori[sz]e\\b|\\b(?:pin|tac|code|kod)\\s+(?:is\\s+)?\\d{4,8}\\b",
+  "\\b(?:was|is|were|are|has|have)\\s+not\\s+(?:yet\\s+)?(?:been\\s+)?(?:successful|charged|debited|deducted|completed|paid|processed|approved|credited|received|transferred)\\b(?!\\s+by\\s+you)|\\bcould\\s+have\\s+(?:received|earned)\\b",
+  "\\b(?:claim\\s+(?:before|now|by|it)|to\\s+claim|verify\\s+your\\s+(?:account|identity)|percubaan\\s+(?:pembayaran|transaksi)|tuntut\\s+(?:sekarang|sebelum|di))\\b|\\bconvert\\s+your\\s+purchase\\b",
+  "\\b(?:menunggu\\s+(?:kelulusan|persetujuan|konfirmasi)|belum\\s+(?:kami\\s+)?(?:terima|diterima|berhasil|dibayar|selesai)|minta\\s+(?:kamu|anda|rp)|(?:bayar|kirim)\\s+(?:sekarang|atau\\s+tolak)\\s*\\?|trx\\s+ditolak)|^\\s*batal\\b",
+  "(?:未能|待[处處]理|待批准|待[确確][认認]|[请請]求付款)|(?:รอดำเนินการ|รอยืนยัน|คำขอ(?:เรียกเก็บ|โอน|เงิน))|(?:chưa\\s+(?:thanh\\s+toán|trả|hoàn\\s+tất)|yêu\\s+cầu\\s+(?:chuyển|thanh))",
+].join("|"), "i");
+// Still to come, due, or an offer on spending. A real payment can say one of
+// these beside it ("Your points will be credited"), so it only counts in an
+// alert whose other sentences don't say that money moved.
+const TXN_LATER_DENY = new RegExp([
+  "\\bbeing\\s+processed\\b|\\b(?:is|was|been)\\s+scheduled\\b(?!\\s+transfer)|\\bscheduled\\b[^.\\n]*\\bset\\s+up\\b|\\b(?:will|to)\\s+be\\s+(?:debited|deducted|charged|reloaded|transferred|paid)\\b|\\bcan\\s+be\\s+withdrawn\\b",
+  "\\b(?:payment\\s+due|is\\s+due|to\\s+avoid\\s+(?:being|getting|late|missed|fees?)|(?:is|falls?)\\s+below|low\\s+balance|reload\\s+at\\s+least)\\b",
+  "\\bwhen\\s+you\\s+(?:charge|spend|pay)\\b|\\bor\\s+more\\s+with\\s+your\\b|\\bmore\\s+(?:by\\s+\\d|to\\s+get)\\b|\\bworth\\s+of\\s+(?:uni|points|miles)|\\d+%\\s+of\\s+your\\b|\\buse\\s+code\\b|\\bt\\s?&\\s?[sc]s?\\b",
+  "\\b(?:perlu\\s+dibayar|sedang\\s+diproses|jatuh\\s+tempo|cashback\\s+hingga|akan\\s+(?:didebit|dipotong|dicaj|ditolak)|dapatkan\\s+pulangan(?![^\\n]*\\btelah\\b)|guna\\s+kod|kempen|penyertaan|tertakluk|min\\.?\\s+belanja|kuota\\s+terbatas)\\b",
+  "[处處]理中|(?:ครบกำหนดชำระ|กำหนดชำระ|เมื่อใช้ครบ|ขั้นต่ำ)|(?:đến\\s+hạn|đang\\s+xử\\s+lý|nhắc\\s+(?:nợ|bạn)|hoàn\\s+tiền\\s+(?:đến|[\\d.,]+\\s*đ\\s+khi))|\\bbayaran\\s+na\\b",
+].join("|"), "i");
+function isNotDone(text) {
+  const s = String(text || "");
+  if (TXN_FAILED_DENY.test(s) || TXN_ASK_DENY.test(s)) return true;
+  if (!TXN_LATER_DENY.test(s)) return false;
+  const rest = s.split(TXN_SENTENCE).filter((x) => !TXN_LATER_DENY.test(x)).join(". ");
+  return !(TXN_DONE.test(rest) && PROMO_AMT.test(rest));
+}
+const TXN_SENTENCE = /(?<=[.!?。！？])\s+|\n/;
 
 // Kept by name for MY provider patterns & backwards compatibility.
 const TXN_TRANSFER_OUT = /\b(?:transferred|sent)\s+(?:RM|MYR)\s*([\d,]+(?:\.\d{1,2})?)\s+to\s+([^\n.…]+?)(?:\s*(?:[.\n…]|\bon\s|\bvia\s)|$)/i;
@@ -726,7 +747,7 @@ function parseAmount(raw, currency) {
 
 function providerForPackage(pkg) {
   if (!pkg) return null;
-  return TXN_PROVIDERS.find((p) => p.packages.some((q) => pkg === q || pkg.startsWith(q))) || null;
+  return TXN_PROVIDERS.find((p) => p.packages.some((q) => pkg === q || pkg.startsWith(q + "."))) || null;
 }
 
 /* Deny-list of promotional / non-transactional phrases across EN, MS, ID, ZH,
@@ -873,7 +894,7 @@ const TXN_BARE_AT = new RegExp(`(?<amt>${TXN_AMT_SRC})\\s+(?:at|to|di|kepada|ke|
 function parseBankText(text, pkg) {
   const norm = normNotifText(text);
   if (!norm) return null;
-  if (CAPTURE_DENY.test(norm) || TXN_FAILED_DENY.test(norm) || isLikelyPromo(norm)) return null;
+  if (CAPTURE_DENY.test(norm) || isNotDone(norm) || isLikelyPromo(norm)) return null;
   // Money coming to the reader is never a spend, even when parseBankText is called directly.
   if (TXN_CREDIT_CUE.test(norm) && !TXN_SELF_OUT_CUE.test(norm)) return null;
 
@@ -1021,7 +1042,7 @@ const INCOMING_DENY = [
 function parseIncomingTransfer(text, pkg) {
   const raw = normNotifText(text);
   if (!raw) return null;
-  if (CAPTURE_DENY.test(raw) || TXN_FAILED_DENY.test(raw) || isLikelyPromo(raw)) return null;
+  if (CAPTURE_DENY.test(raw) || isNotDone(raw) || isLikelyPromo(raw)) return null;
   if (INCOMING_DENY.some((re) => re.test(raw))) return null;
   // A credit verb or cue has to be present somewhere — "RM50 to ALI" is a
   // payment going the other way and must never look like a repayment.
@@ -1160,7 +1181,7 @@ function queuePendingTxn(data) {
   // Direction first, on title + body together: money coming to the reader is
   // never booked as a spend, whatever debit pattern happens to match.
   const whole = normNotifText(captureTexts(data).join(" "));
-  if (TXN_FAILED_DENY.test(whole)) return false;
+  if (isNotDone(whole)) return false;
   if (TXN_CREDIT_CUE.test(whole) && !TXN_SELF_OUT_CUE.test(whole)) return false;
   let parsed = null;
   for (const text of captureTexts(data)) { parsed = parseBankText(text, data.package || ""); if (parsed) break; }
@@ -1254,6 +1275,7 @@ function findPairPartner(item, wantKind) {
   return list.findIndex((p) => !p.noPair
     && (wantKind === "income" ? (p.kind === "income" && !p.label) : (!p.kind && p.transfer))
     && sameAmount(p.amount, item.amount)
+    && (p.currency || "MYR") === (item.currency || "MYR")
     && pendingSource(p) !== pendingSource(item)
     && Math.abs(p.createdAt - item.createdAt) <= PAIR_WINDOW_MS);
 }
@@ -1293,7 +1315,7 @@ function creditLabel(text) {
 const CREDIT_REFUND_PAT = new RegExp(`(?:\\b(?:refund(?:ed)?|reversal|reversed|cashback|bayaran\\s+balik|pengembalian\\s+dana|pulangan\\s+tunai)\\b|(?:退款|返[现現]|冲正|沖正|คืนเงิน|เครดิตเงินคืน|hoàn\\s*tiền))[^.\\n]{0,40}?(?<amt>${TXN_AMT_SRC})`, "i");
 function parseIncomingCredit(text, pkg) {
   const raw = normNotifText(text);
-  if (!raw || CAPTURE_DENY.test(raw) || TXN_FAILED_DENY.test(raw)) return null;
+  if (!raw || CAPTURE_DENY.test(raw) || isNotDone(raw)) return null;
   const label = creditLabel(raw);
   let parsed = parseIncomingTransfer(raw, pkg);
   if (!parsed && label && !isLikelyPromo(raw) && !/\b(?:request(?:ed)?|pending|failed|unsuccessful|declined)\b/i.test(raw)) {
@@ -1495,8 +1517,14 @@ async function drainQuickAdd() {
      duitfulIncoming({ package: "com.mbb.malaysia.android", text: "RM50.00 charged to card ending 1234 at STARBUCKS on 19-Apr-26" })
 */
 // The rules: split settling, money in, money out. True when one queued.
+// "Diskon sampai Rp25.000" as the title of a text that only says "bayar".
+function isPromoTitle(data) {
+  const title = String((data && data.title) || "");
+  return isLikelyPromo(title) && !TXN_DONE.test(String((data && data.text) || ""));
+}
 function captureByRules(data) {
-  if (captureTexts(data).some((t) => CAPTURE_DENY.test(t) || TXN_FAILED_DENY.test(t))) return false;
+  if (isPromoTitle(data)) return false;
+  if (captureTexts(data).some((t) => CAPTURE_DENY.test(t) || isNotDone(t))) return false;
   // Credits first: a transfer landing is never also a card spend, and the
   // debit patterns would only ever mis-read it. A credit that settles a
   // split goes no further.
@@ -1581,10 +1609,10 @@ function queueFromAi(data, ai, cats) {
   const text = captureTexts(data).slice(-1)[0];
   const amount = captureRuleAmount(text, provider && provider.currency);
   if (!provider || amount == null || !ai || ai.promo || !ai.direction || ai.direction === "ignore") return false;
-  if (CAPTURE_DENY.test(text) || TXN_FAILED_DENY.test(text) || isLikelyPromo(text)) return false;
+  if (CAPTURE_DENY.test(text) || isNotDone(text) || isLikelyPromo(text)) return false;
   const now = captureTime(data);
   const who = aiNameInText(ai.counterparty, text);
-  const base = { id: uid(), createdAt: now, raw: String(data.text || ""), pkg, amount, providerId: provider.id, providerName: provider.name, currency: provider.currency, ai: true };
+  const base = { id: uid(), createdAt: now, raw: String(data.text || ""), pkg, amount, providerId: provider.id, providerName: provider.name, currency: extractTxnAmounts(text, provider.currency)[0].currency, ai: true };
   if (ai.direction === "income") {
     if (pendingCredits().some((p) => pendingSource(p) === provider.id && sameAmount(p.amount, amount) && Math.abs(now - p.createdAt) < 120000)) return false;
     queueCredit({ ...base, kind: "income", sender: who, label: creditLabel(text) });
@@ -1616,12 +1644,14 @@ function queueFromAi(data, ai, cats) {
 const ENTITY_DEBIT_WORDS = /\b(?:paid|spent|charged|debited|deducted|transferred|purchase|payment|transaction|dibayar|ditolak|pembelian|pembayaran|transaksi|didebet|dipotong|nagbayad|binayaran|gumastos)\b|(?:支付|付款|消[费費]|刷卡|扣款|扣除|ชำระ|จ่าย|หักบัญชี|ใช้จ่าย|thanh\s*toán|chi\s*tiêu|trừ\s*tiền|chuyển\s*tiền)/i;
 const ENTITY_CREDIT_WORDS = /\b(?:received|credited|refund(?:ed)?|reversal|cashback|menerima|diterima|dikreditkan|nakatanggap|natanggap)\b|(?:收到|入[账賬]|退款|返[现現]|ได้รับ|เงินเข้า|คืนเงิน|nhận\s+(?:được|tiền)|hoàn\s*tiền)/i;
 function entityDebitAmount(text, provider, money) {
-  if (!provider || !text || isLikelyPromo(text) || CAPTURE_DENY.test(text) || TXN_FAILED_DENY.test(text)) return null;
+  if (!provider || !text || isLikelyPromo(text) || CAPTURE_DENY.test(text) || isNotDone(text)) return null;
   if (!ENTITY_DEBIT_WORDS.test(text) || ENTITY_CREDIT_WORDS.test(text)) return null;
   const amounts = new Set();
   for (const m of money || []) {
     const cur = String((m && m.currency) || "").trim();
     if (cur && !/^(?:rm|myr|s\$|sgd|rp\.?|idr|฿|thb|₱|php|₫|vnd|đ|\$)$/i.test(cur)) continue;
+    // Another currency than the bank's own can't be booked as it stands.
+    if (cur && (cur === "$" ? "SGD" : txnCurrencyCode(cur, provider.currency)) !== provider.currency) continue;
     const digits = String((m && m.text) || "").replace(/[^\d.,]/g, "");
     const v = parseAmount(digits, provider.currency);
     if (Number.isFinite(v) && v > 0 && v < 1e9) amounts.add(Math.round(v * 100) / 100);
@@ -1632,7 +1662,7 @@ async function queuePendingTxnFromEntities(data) {
   const text = String(data.text || "");
   const provider = providerForPackage(String(data.package || ""));
   if (!provider || !aesKey) return false;
-  if (!ENTITY_DEBIT_WORDS.test(text) || ENTITY_CREDIT_WORDS.test(text) || isLikelyPromo(text) || CAPTURE_DENY.test(text) || TXN_FAILED_DENY.test(text)) return false;
+  if (!ENTITY_DEBIT_WORDS.test(text) || ENTITY_CREDIT_WORDS.test(text) || isLikelyPromo(text) || CAPTURE_DENY.test(text) || isNotDone(text)) return false;
   const kit = duitfulKit("extractEntities");
   if (!kit) return false;
   let res;

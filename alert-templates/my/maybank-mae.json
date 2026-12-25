@@ -333,13 +333,13 @@
     },
     {
       "id": "transfer-account-bank",
-      "status": "seen",
+      "status": "near",
       "direction": "out",
       "kind": "transfer",
       "lang": "en",
       "text": "You've {transferred|transfered} {amount} to {party}{'s| 's| ('s} {MAYBANK|MALAYAN BANKING BERHAD|MAYBANK ISLAMIC BERHAD|CIMB BANK BERHAD|CIMB ISLAMIC BANK BERHAD|PUBLIC BANK BERHAD|PUBLIC ISLAMIC BANK BERHAD|RHB BANK BERHAD|RHB ISLAMIC BANK BERHAD|HONG LEONG BANK BERHAD|HONG LEONG ISLAMIC BANK BERHAD|AMBANK BERHAD|AMBANK (M) BERHAD|AMBANK ISLAMIC BERHAD|BANK ISLAM MALAYSIA BERHAD|BANK KERJASAMA RAKYAT MALAYSIA BERHAD|BANK MUAMALAT MALAYSIA BERHAD|BANK SIMPANAN NASIONAL|AFFIN BANK BERHAD|AFFIN ISLAMIC BANK BERHAD|ALLIANCE BANK MALAYSIA BERHAD|ALLIANCE ISLAMIC BANK BERHAD|AGROBANK|UNITED OVERSEAS BANK (MALAYSIA) BHD|UNITED OVERSEAS BANK (MALAYSIA) BERHAD|OCBC BANK (MALAYSIA) BERHAD|HSBC BANK MALAYSIA BERHAD|STANDARD CHARTERED BANK MALAYSIA BERHAD|MBSB BANK BERHAD|GX BANK BERHAD|TOUCH N GO EWALLET} account ending {account}[[. Did not perform this? Call Maybank now]][[. REF:[[ ]]{ref}]]",
       "source": {
-        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). The bank's name stands between the person and \"account\". Seen with CIMB, Maybank and Touch 'n Go; the other banks' own names stand in the same place. Any other name is read by transfer-account",
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). The bank's name stands between the person and \"account\". Bank names were seen only in likely samples (Maybank, Touch 'n Go), the real alerts had the name cut out; the other banks' own names stand in the same place. Any other name is read by transfer-account",
         "seen": "2025-2026"
       },
       "examples": [
@@ -410,13 +410,13 @@
     },
     {
       "id": "transfer-accepted-bank",
-      "status": "seen",
+      "status": "near",
       "direction": "out",
       "kind": "transfer",
       "lang": "en",
       "text": "Your transfer of {amount} to {party}{'s| 's| ('s} {MAYBANK|MALAYAN BANKING BERHAD|MAYBANK ISLAMIC BERHAD|CIMB BANK BERHAD|CIMB ISLAMIC BANK BERHAD|PUBLIC BANK BERHAD|PUBLIC ISLAMIC BANK BERHAD|RHB BANK BERHAD|RHB ISLAMIC BANK BERHAD|HONG LEONG BANK BERHAD|HONG LEONG ISLAMIC BANK BERHAD|AMBANK BERHAD|AMBANK (M) BERHAD|AMBANK ISLAMIC BERHAD|BANK ISLAM MALAYSIA BERHAD|BANK KERJASAMA RAKYAT MALAYSIA BERHAD|BANK MUAMALAT MALAYSIA BERHAD|BANK SIMPANAN NASIONAL|AFFIN BANK BERHAD|AFFIN ISLAMIC BANK BERHAD|ALLIANCE BANK MALAYSIA BERHAD|ALLIANCE ISLAMIC BANK BERHAD|AGROBANK|UNITED OVERSEAS BANK (MALAYSIA) BHD|UNITED OVERSEAS BANK (MALAYSIA) BERHAD|OCBC BANK (MALAYSIA) BERHAD|HSBC BANK MALAYSIA BERHAD|STANDARD CHARTERED BANK MALAYSIA BERHAD|MBSB BANK BERHAD|GX BANK BERHAD|TOUCH N GO EWALLET} account ending {account} has been accepted[[. REF:[[ ]]{ref}]]",
       "source": {
-        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). It carries a finished transfer's reference; accepted means the bank took the transfer, so the money has left. Seen with CIMB, Maybank and Touch 'n Go; the other banks' own names stand in the same place. Any other name is read by transfer-accepted",
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). It carries a finished transfer's reference; accepted means the bank took the transfer, so the money has left. Seen once with a bank's name, CIMB, in a likely sample; the other banks' own names stand in the same place. Any other name is read by transfer-accepted",
         "seen": "2025-2026"
       },
       "examples": [
@@ -656,13 +656,13 @@
     },
     {
       "id": "received-from-short",
-      "status": "seen",
+      "status": "near",
       "direction": "in",
       "kind": "received",
       "lang": "en",
       "text": "You've received {amount} from {party}:[[ ]][[QR]]{figure}{Q|M}[[.]]",
       "source": {
-        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). Under the title Scan & Pay",
+        "where": "test sample in a public project, not confirmed as a capture. Under the title Scan & Pay",
         "seen": "2026"
       },
       "examples": [
@@ -725,8 +725,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]]MBB:[[ ]]TQ for using your Maybankard ending {account} for {amount} at {party}[[\\{words}]];[[ ]]{date};[[ ]]{time}.[[ ]]For {inq|enq} call num at back of your card[[.]]",
       "source": {
-        "where": "Maybank's card SMS, not its push, pasted on a public forum in 2012; the same words were still in a public format list with a 2019 date",
-        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "where": "Maybank's card SMS, not its push, pasted on a public forum in 2012; the same words were still in a public format list with a 2019 date; link left out because it holds people's details",
         "seen": "2012-2019"
       },
       "examples": [
@@ -754,8 +753,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]]{MBB|MMB} CARD {account}:TQ FOR YOUR USAGE AT {party}[[\\{words}]];{date},{time} FOR {amount}[[.]]",
       "source": {
-        "where": "Maybank's card SMS, not its push, pasted on a public forum",
-        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "where": "Maybank's card SMS, not its push, pasted on a public forum; link left out because it holds people's details",
         "seen": "2012"
       },
       "examples": [
@@ -837,8 +835,7 @@
       "lang": "en",
       "text": "[[RM0.00 ]]MBB CUST {account}: YOUR REQUEST TO CHANGE OF THRESHOLD AMT {amount} IS SUCCESSFUL",
       "source": {
-        "where": "Maybank's SMS, not its push, pasted on a public forum",
-        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "where": "Maybank's SMS, not its push, pasted on a public forum; link left out because it holds people's details",
         "seen": "2012"
       },
       "examples": [

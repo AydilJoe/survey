@@ -11,12 +11,12 @@
       "id": "survey",
       "status": "near",
       "direction": "none",
-      "kind": "ad",
+      "kind": "other",
       "lang": "vi",
       "text": "Shopee muốn được biết ý kiến của bạn về đơn hàng mã {words} bạn đặt mua gần đây.{any}",
       "source": {
         "where": "the shop's survey email, not the app's push: test made from a real mail in a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
@@ -35,7 +35,7 @@
       "text": "Tổng tiền: {money}[[ Voucher từ Shopee: {money}]] Tổng thanh toán: {amount}",
       "source": {
         "where": "the shop's payment email, not the app's push: test sample in a public project",
-        "seen": 2026
+        "seen": "2026"
       },
       "examples": [
         {
