@@ -1,0 +1,171 @@
+{
+  "provider": "techcombank",
+  "name": "Techcombank Mobile",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "vn.com.techcombank.bb.app"
+  ],
+  "templates": [
+    {
+      "id": "in-named",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "+{amount}",
+      "text": "Account: {account} Balance: {money} {party} chuyen tien",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "+ VND 150,000",
+          "text": "Account: ******1234\nBalance: VND 2,000,000\nNGUYEN VAN A chuyen tien",
+          "amount": 150000,
+          "currency": "VND",
+          "party": "NGUYEN VAN A"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "+{amount}",
+      "text": "Account: {account} Balance: {money}[[ {note}]]",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "+ VND 50,000",
+          "text": "Account: ******1234\nBalance: VND 2,000,000\ntien an trua. Ma tham chieu 0000123",
+          "amount": 50000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "status": "seen",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "title": "-{amount}",
+      "text": "Account: {account} Balance: {money}[[ {note}]]",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "- VND 80,000",
+          "text": "Account: ******1234\nBalance: VND 2,000,000\nNGUYEN VAN A. Ma tham chieu 0000123",
+          "amount": 80000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "old-card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Account {ref} Amount: - {number} Balance: {figure} GD THE QUA POS SO THE {account} NGAY {ref} TAI {party} APPCODE {any}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "samples dated 2023, an older layout that puts the amount in the body"
+      },
+      "examples": [
+        {
+          "text": "Account 1900001234 Amount: - 165,000 Balance: 2,000,000 GD THE QUA POS SO THE 422100...1234 NGAY 05/01/2026 TAI CUA HANG MAU DA NANG VN APPCODE 000123 TID 00000123",
+          "amount": 165000,
+          "currency": "VND",
+          "party": "CUA HANG MAU DA NANG VN"
+        }
+      ]
+    },
+    {
+      "id": "old-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "Account {ref} Amount: - {number} Balance: {figure}[[ {note}]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "samples dated 2023, an older layout that puts the amount in the body"
+      },
+      "examples": [
+        {
+          "text": "Account 1900001234\nAmount: - 1,100,000\nBalance: 2,000,000\nNGUYEN VAN A",
+          "amount": 1100000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "old-in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "Account {ref} Amount: + {number} Balance: {figure}[[ {note}]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "samples dated 2023, an older layout that puts the amount in the body"
+      },
+      "examples": [
+        {
+          "text": "Account 1900001234\nAmount: + 1,350,000\nBalance: 3,350,000\nG0000123 NGUYEN VAN A",
+          "amount": 1350000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "credit card push since 2023 (bank notice), wording not found; the debit card is seen in the older layout only"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "moved from SMS to push in 2023 (bank notice), wording not found"
+    },
+    {
+      "kind": "refund",
+      "why": "moved from SMS to push in 2023 (bank notice), wording not found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "Vietnamese-language push not confirmed"
+    }
+  ]
+}

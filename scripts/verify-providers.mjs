@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Diffs the TXN_PROVIDERS package list in app/capture.js against the
+// Diffs the TXN_PROVIDERS package list in app/capture.js, plus the apps in
+// alert-templates/ that have templates, against the
 // ALLOWED set in native/notification-listener/DuitfulNotificationListenerService.java.
 // Exits non-zero on drift. Wired into the pre-flight checklist.
 
 import { readFile } from "node:fs/promises";
+import { load, live } from "../alert-templates/lib.mjs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -52,6 +54,8 @@ async function main() {
   const javaCanonicalSrc = await readFile(JAVA_CANONICAL, "utf8");
 
   const jsPackages = extractJsPackages(jsSrc);
+  // Apps read by their own templates only (Google Wallet, Wise...).
+  for (const b of load()) if (live(b).length) b.packages.forEach((p) => jsPackages.add(p));
   const javaCanonicalPackages = extractJavaPackages(javaCanonicalSrc);
 
   let javaDeployedPackages;

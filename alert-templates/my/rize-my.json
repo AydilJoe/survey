@@ -1,0 +1,81 @@
+{
+  "provider": "rize-my",
+  "name": "Al Rajhi Bank Malaysia (Rize)",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.alrajhibank.wick"
+  ],
+  "templates": [
+    {
+      "id": "received",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've received {amount} in your account {account} on {figure} {words} {figure} {time}. Log in to Rize and check your account for transaction details.",
+      "source": {
+        "where": "App notification in a public student data set that does not say it was captured; seen when the app was still called Rize. Public code sample, link left out because it holds people's details",
+        "seen": "2024-07-12"
+      },
+      "examples": [
+        {
+          "title": "You've received a fund transfer.",
+          "text": "You've received RM 1800.00 in your account ***1234 on 12 Jul 2024 06:36:34. Log in to Rize and check your account for transaction details.",
+          "amount": 1800,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "You've received a fund transfer.",
+          "text": "You've received RM 25.00 in your account ***1234 on 3 Aug 2024 18:05:10. Log in to Rize and check your account for transaction details.",
+          "amount": 25,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "The app is now called MY alrajhi; its wording since the new name has not been seen."
+    },
+    {
+      "kind": "card",
+      "why": "No wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "interest",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

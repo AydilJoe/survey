@@ -1,0 +1,1019 @@
+{
+  "provider": "tng",
+  "name": "Touch 'n Go eWallet",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.tngdigital.ewallet"
+  ],
+  "templates": [
+    {
+      "id": "paid-remittance",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You have paid {amount} for {party} REMITTANCE[[.]]",
+      "source": {
+        "where": "public code sample of a real phone alert, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Payment",
+          "text": "You have paid RM200.00 for TNG DIGITAL REMITTANCE.",
+          "amount": 200,
+          "currency": "MYR",
+          "party": "TNG DIGITAL"
+        },
+        {
+          "title": "Payment",
+          "text": "You have paid RM1,050.00 for TNG DIGITAL REMITTANCE.",
+          "amount": 1050,
+          "currency": "MYR",
+          "party": "TNG DIGITAL"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "You have paid {amount} {to|at|for} {party}[[.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Payment",
+          "text": "You have paid RM12.50 to KEDAI CONTOH SDN. BHD..",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN. BHD"
+        },
+        {
+          "title": "DuitNow Payment",
+          "text": "You have paid RM20.00 to ALI BIN ABU",
+          "amount": 20,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "DuitNow Payment",
+          "text": "You have paid RM5.50 to 99 Speedmart.",
+          "amount": 5.5,
+          "currency": "MYR",
+          "party": "99 Speedmart"
+        },
+        {
+          "title": "ALIPAY+ PAYMENT",
+          "text": "You have paid RM30.00 at PINDUODUO",
+          "amount": 30,
+          "currency": "MYR",
+          "party": "PINDUODUO"
+        },
+        {
+          "title": "Payment",
+          "text": "You have paid RM8.00 for KEDAI CONTOH.",
+          "amount": 8,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Payment",
+          "text": "You have paid RM100.00 for myTNB_App.",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "myTNB_App"
+        }
+      ]
+    },
+    {
+      "id": "paid-travel-pass",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Travel Pass: You have paid {amount} for your {party}. View your updated pass details now.",
+      "source": {
+        "where": "public code sample of a real phone alert, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Payment successful",
+          "text": "Travel Pass: You have paid RM 50.00 for your My50 Pass. View your updated pass details now.",
+          "amount": 50,
+          "currency": "MYR",
+          "party": "My50 Pass"
+        }
+      ]
+    },
+    {
+      "id": "deducted-shop",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "title": "Payment To: {words}",
+      "text": "{party}: {amount} has been deducted from your TNG {eWallet|e-wallet}.[[ {Merchant|Transaction} Reference No. {ref}]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Payment To: MR DIY SDN BHD",
+          "text": "MR DIY SDN BHD: RM10.00 has been deducted from your TNG eWallet. Merchant Reference No. ABC0000123",
+          "amount": 10,
+          "currency": "MYR",
+          "party": "MR DIY SDN BHD"
+        },
+        {
+          "title": "Payment To: SITI AMINAH",
+          "text": "SITI AMINAH: RM2.50 has been deducted from your TNG e-wallet. Merchant Reference No. 0000123",
+          "amount": 2.5,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Payment To: GRAB...",
+          "text": "GRAB CONTOH: RM25.00 has been deducted from your TNG eWallet.\nTransaction Reference No. 0000123",
+          "amount": 25,
+          "currency": "MYR",
+          "party": "GRAB CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "deducted-duitnow",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "title": "DuitNow Payment to {party}",
+      "text": "{amount} has been deducted from your TNG {eWallet|e-wallet}.",
+      "source": {
+        "where": "sample alert in an open app's tests, not marked as a real capture",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Payment to KEDAI CONTOH",
+          "text": "RM45.00 has been deducted from your TNG eWallet.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "toll",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "title": [
+        "Successful {party} Payment",
+        "{any}"
+      ],
+      "text": "{amount} was deducted via RFID for toll payment on {date}",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Successful Toll Payment",
+          "text": "RM 2.50 was deducted via RFID for toll payment on 05-Jan-2026 08:15",
+          "amount": 2.5,
+          "currency": "MYR",
+          "party": "Toll"
+        },
+        {
+          "title": "",
+          "text": "RM 24.00 was deducted via RFID for toll payment on 20-Jan-2026 18:30",
+          "amount": 24,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "parking",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "title": "Parking Payment Successful",
+      "text": "{amount} paid for Parking at {party}[[.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Parking Payment Successful ",
+          "text": "RM 3.00 paid for Parking at Lot 12, Jalan Contoh.",
+          "amount": 3,
+          "currency": "MYR",
+          "party": "Lot 12, Jalan Contoh"
+        },
+        {
+          "title": "Parking Payment Successful ",
+          "text": "RM 4.50 paid for Parking at SUNWAY PYRAMID.",
+          "amount": 4.5,
+          "currency": "MYR",
+          "party": "SUNWAY PYRAMID"
+        }
+      ]
+    },
+    {
+      "id": "parking-plate",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "{amount} has been deducted from your eWallet for {party} fee on {date}",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "LPR parking payment is successful",
+          "text": "RM6.50 has been deducted from your eWallet for parking fee on 05-Jan-2026 12:00.",
+          "amount": 6.5,
+          "currency": "MYR",
+          "party": "parking"
+        }
+      ]
+    },
+    {
+      "id": "prepaid",
+      "status": "seen",
+      "direction": "out",
+      "kind": "topup",
+      "lang": "en",
+      "title": [
+        "{party} top up",
+        "{any}"
+      ],
+      "text": "{amount} deducted from your TNG eWallet. If you did not receive your top up {any}",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Mobile prepaid top up",
+          "text": "RM10.80 deducted from your TNG eWallet. If you did not receive your top up within 30 minutes, please call Careline at 03-0000 0000.",
+          "amount": 10.8,
+          "currency": "MYR",
+          "party": "Mobile prepaid"
+        }
+      ]
+    },
+    {
+      "id": "sent-duitnow",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You have successfully transferred {amount} to {party}[[.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer is successful!",
+          "text": "You have successfully transferred RM 50.00 to ALI BIN ABU.",
+          "amount": 50,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "DuitNow Transfer is successful!",
+          "text": "You have successfully transferred RM 9.00 to SITI AMINAH",
+          "amount": 9,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "sent",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "{amount} has been successfully transferred to {party}[[.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Transfer Successful.",
+          "text": "RM 12.00 has been successfully transferred to SITI AMINAH",
+          "amount": 12,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Transfer Successful.",
+          "text": "RM 1,200.00 has been successfully transferred to ALI BIN ABU.",
+          "amount": 1200,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "received-joined",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've received money! {party} has transferred {amount} to you.[[ Tap here to check the transaction details.]]",
+      "source": {
+        "where": "public code sample of a real phone alert, with its title and text run together, not proven word for word, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You've received money! ALI BIN ABU has transferred RM 250.00 to you.",
+          "amount": 250,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{party} has transferred {amount} to you.[[ Tap here to check the transaction details.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "You’ve received money!",
+          "text": "SITI AMINAH has transferred RM 8.00 to you. Tap here to check the transaction details.",
+          "amount": 8,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "You’ve received money!",
+          "text": "ALI BIN ABU has transferred RM1,500.00 to you. Tap here to check the transaction details.",
+          "amount": 1500,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "received-fund-transfer",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": [
+        "Ka-ching! Incoming Money[[.]]",
+        "You've received money[[!]]"
+      ],
+      "text": "{amount} received from {party} for Fund Transfer[[.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Ka-ching! Incoming Money.",
+          "text": "RM 30.00 received from ALI BIN ABU for Fund Transfer.",
+          "amount": 30,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "You’ve received money!",
+          "text": "RM 12.00 received from TOYS FOR KIDS for Fund Transfer",
+          "amount": 12,
+          "currency": "MYR",
+          "party": "TOYS FOR KIDS"
+        }
+      ]
+    },
+    {
+      "id": "received-note",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": [
+        "Ka-ching! Incoming Money[[.]]",
+        "You've received money[[!]]"
+      ],
+      "text": "{amount} received from {party} for {note}",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners. The words after \"for\" are typed by the sender",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Ka-ching! Incoming Money.",
+          "text": "RM 79.00 received from SITI AMINAH for SITI AMINAH.",
+          "amount": 79,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Ka-ching! Incoming Money.",
+          "text": "RM 64.00 received from SITI AMINAH for refund failed booking.",
+          "amount": 64,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "received-plain",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": [
+        "Ka-ching! Incoming Money[[.]]",
+        "You've received money[[!]]",
+        ""
+      ],
+      "text": "{amount} received from {party}.",
+      "source": {
+        "where": "public test of an open app whose notes say the wording comes from saved alerts; not proven word for word",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Ka-ching! Incoming Money.",
+          "text": "RM 20.00 received from SITI AMINAH.",
+          "amount": 20,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "received-salary",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received payment from {party}: {amount}[[.]]",
+      "source": {
+        "where": "Touch 'n Go's own guide for employers, picture of the worker's alert",
+        "url": "https://www.tngdigital.com.my/assets/images/foreign-worker-salary-account-guide.pdf",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received payment from KEDAI CONTOH SDN BHD : RM1,700.00",
+          "amount": 1700,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        },
+        {
+          "title": "",
+          "text": "You have received payment from KEDAI CONTOH SDN BHD: RM950.00",
+          "amount": 950,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "reload",
+      "status": "near",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "en",
+      "text": "[[Your money is in! ]]{amount} has been reloaded to your Touch 'n Go eWallet balance.[[ Reference No. {ref}]]",
+      "source": {
+        "where": "public test of an open app whose notes say the wording comes from saved alerts; not proven word for word",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Your money is in! RM20.00 has been reloaded to your Touch 'n Go eWallet balance. Reference No. 0000123",
+          "amount": 20,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Your money is in!",
+          "text": "RM100.00 has been reloaded to your Touch 'n Go eWallet balance. Reference No. 0000123",
+          "amount": 100,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card-reload",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "You've successfully reloaded {amount} into {party} Card.[[ View more details now!]]",
+      "source": {
+        "where": "sample alert in a Malaysian spending app, not marked as a real capture",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You've successfully reloaded RM 50.00 into Touch 'n Go Card. View more details now!",
+          "amount": 50,
+          "currency": "MYR",
+          "party": "Touch 'n Go"
+        }
+      ]
+    },
+    {
+      "id": "go-plus-in",
+      "status": "seen",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "You have successfully cashed in {money} into your GO+ account[[.]]",
+      "source": {
+        "where": "public code sample of a real phone alert, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Cash In Successful",
+          "text": "You have successfully cashed in RM10.00 into your GO+ account."
+        }
+      ]
+    },
+    {
+      "id": "go-plus-in-transfer",
+      "status": "guard",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "You have successfully transferred {money} to your GO+[[ account]][[.]]",
+      "source": {
+        "where": "A guard, not a wording seen: the transfer wording naming the reader's own GO+ pot, which is inside the same app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer",
+          "text": "You have successfully transferred RM 50.00 to your GO+ account."
+        }
+      ]
+    },
+    {
+      "id": "go-plus-out",
+      "status": "near",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "GO+ cash out of {money} completed[[.]]",
+      "source": {
+        "where": "public code sample of a real phone alert, not proven word for word, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Cash-out transaction",
+          "text": "GO+ cash out of RM 500.00 completed."
+        }
+      ]
+    },
+    {
+      "id": "zh-paid-gei",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "zh",
+      "text": "您已支付了[[ ]]{amount}[[ ]]给[[ ]]{party}[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "付款",
+          "text": "您已支付了RM4.00给CONTOH PARKING SDN BHD。",
+          "amount": 4,
+          "currency": "MYR",
+          "party": "CONTOH PARKING SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "zh-paid-zhi",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "zh",
+      "text": "您已经支付了[[ ]]{amount}[[ ]]至[[ ]]{party}[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow付款",
+          "text": "您已经支付了 RM30.00 至 KEDAI CONTOH ENTERPRISE。",
+          "amount": 30,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH ENTERPRISE"
+        },
+        {
+          "title": "DuitNow付款",
+          "text": "您已经支付了 RM5.50 至 KEDAI CONTOH SDN. BHD.。",
+          "amount": 5.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN. BHD"
+        }
+      ]
+    },
+    {
+      "id": "zh-paid-alipay",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "zh",
+      "title": "ALIPAY+[[ ]]付款",
+      "text": "您已支付了[[ ]]{party} {amount}[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "ALIPAY+ 付款",
+          "text": "您已支付了PINDUODUO RM35.00",
+          "amount": 35,
+          "currency": "MYR",
+          "party": "PINDUODUO"
+        }
+      ]
+    },
+    {
+      "id": "zh-deducted-shop",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "zh",
+      "text": "{party}: 您的[[ ]]TNG {电子钱包|eWallet}[[ ]]已支出[[ ]]{amount}[[ ]]。[[[[ ]]交易参考编号: {ref}]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "已支付给 Google ChatGPT",
+          "text": "Google ChatGPT: 您的TNG 电子钱包已支出RM24.00 。交易参考编号: 0000123",
+          "amount": 24,
+          "currency": "MYR",
+          "party": "Google ChatGPT"
+        },
+        {
+          "title": "已支付给 KEDAI CONTOH",
+          "text": "KEDAI CONTOH: 您的TNG eWallet已支出RM4.00。",
+          "amount": 4,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "zh-deducted-shop-2",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "zh",
+      "text": "{party}: {amount}[[ ]]已从您的[[ ]]TNG {eWallet|电子钱包}[[ ]]中扣除[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "付款至: KEDAI CONTOH",
+          "text": "KEDAI CONTOH: RM13.00 已从您的TNG eWallet中扣除。",
+          "amount": 13,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "zh-sent",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "zh",
+      "text": "{amount}[[ ]]已成功汇款到[[ ]]{party}[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "汇款成功",
+          "text": "RM 12.00已成功汇款到 ALI BIN ABU。",
+          "amount": 12,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "zh-received-default",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "zh",
+      "text": "您已收到[[ ]]{amount}[[ ]]来自[[ ]]{party} 用于 资金转账[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "您已收到RM 12.00 来自 SITI AMINAH 用于 资金转账。",
+          "amount": 12,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "zh-received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "zh",
+      "text": "您已收到[[ ]]{amount}[[ ]]来自[[ ]]{party} 用于 {note}",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details. The words after 用于 are typed by the sender",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "您有一项支入",
+          "text": "您已收到RM 15.00 来自 TAN AH KOW 用于 午餐。",
+          "amount": 15,
+          "currency": "MYR",
+          "party": "TAN AH KOW"
+        }
+      ],
+      "title": "您有一项支入"
+    },
+    {
+      "id": "zh-go-plus-in",
+      "status": "seen",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "zh",
+      "text": "您已成功支入[[ ]]{money}[[ ]]到您的[[ ]]GO+[[ ]]账户[[。]]",
+      "source": {
+        "where": "public code sample of a real phone alert on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "资金支入成功",
+          "text": "您已成功支入RM24.00到您的GO+账户"
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "status": "seen",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "title": "Payment to {words}",
+      "text": "Tap here to view and approve your transaction[[.]]",
+      "source": {
+        "where": "real phone alerts, names changed, kept as tests in an open app; the same wording was seen by other phone owners",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Payment to ECO-SHOP RM2.60",
+          "text": "Tap here to view and approve your transaction."
+        },
+        {
+          "title": "Payment to KEDAI CONTOH",
+          "text": "Tap here to view and approve your transaction."
+        }
+      ]
+    },
+    {
+      "id": "ad-paid-question",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "You have paid {money} {to|at|for} {words}? {any}",
+      "source": {
+        "where": "A guard, not a wording seen: the payment wording asked as a question, as a tip or advert does",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Split the bill",
+          "text": "You have paid RM40.00 for lunch? Split it with your friends."
+        }
+      ]
+    },
+    {
+      "id": "ad-insurance",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Hi {words}, It's true. Just {money}/month for {any}",
+      "source": {
+        "where": "real advert kept as a test in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Hi ALI BIN ABU, It's true. Just RM6.50/month for up to RM20,000 Critical Illness & Personal Accident coverage with a partner. Learn more."
+        }
+      ]
+    },
+    {
+      "id": "ad-vouchers",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Your {words} off {words} & {money} off {words} are waiting. Tap to redeem{any}",
+      "source": {
+        "where": "public code sample of a real phone alert (an advert), link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Still time for self-care",
+          "text": "Your 5% off screenings & RM15 off Kedai Contoh are waiting. Tap to redeem before 31 Dec."
+        }
+      ]
+    },
+    {
+      "id": "ad-shares",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "title": "{money} Welcome Reward",
+      "text": "Go Global\nExplore fractional shares {any}",
+      "source": {
+        "where": "public code sample of a real phone alert (an advert), not proven word for word, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "RM30 Welcome Reward",
+          "text": "Go Global\nExplore fractional shares in big brands. Open an account and deposit RM200* to get RM30 worth of shares."
+        }
+      ]
+    },
+    {
+      "id": "ad-gold",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "ms",
+      "text": "[[{words} ]]Miliki emas mulai {money} saja dengan TNG eWallet[[!]]",
+      "source": {
+        "where": "public test of an open app whose notes say the wording comes from saved alerts; not proven word for word",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Harga emas turun hari ini. Miliki emas mulai RM10 saja dengan TNG eWallet!"
+        }
+      ]
+    },
+    {
+      "id": "ad-flash-deals",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "id",
+      "text": "Kamu kebagian akses ke {words}! Klaim diskon {money} buat {words}",
+      "source": {
+        "where": "public test of an open app whose notes say the wording comes from saved alerts; not proven word for word",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Kamu kebagian akses ke Payday Flash Deals! Klaim diskon RM50 buat tiket pesawat."
+        }
+      ]
+    },
+    {
+      "id": "zh-ad-insurance",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "zh",
+      "title": "{words}从[[ ]]{money}[[ ]]起",
+      "text": "{words}通过 {words} 购买 (优惠码: {words}){any}",
+      "source": {
+        "where": "public code sample of a real phone alert (an advert) on a phone set to Chinese, link left out because it may hold people's details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "车险从 RM300 起",
+          "text": "ALI BIN ABU, 通过 CarInsure 购买 (优惠码: CONTOH)。赢取手机及其他奖品"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "languages",
+      "why": "no alert found from an app set to Malay, and none in traditional Chinese; Chinese ones for toll, parking, prepaid, reload and GO+ cash out are missing too"
+    },
+    {
+      "kind": "topup",
+      "why": "reload: only one unproven wording; nothing for auto-reload done or failed, card or bank reload, or one in Chinese"
+    },
+    {
+      "kind": "refund",
+      "why": "nothing found for a refund or a reversal"
+    },
+    {
+      "kind": "cashback",
+      "why": "nothing found for cashback in ringgit; alerts about points print no amount"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording of a failed or declined payment, transfer or reload"
+    },
+    {
+      "kind": "bill",
+      "why": "only one line with the electricity app's name in the shop place; nothing for water, telco or JomPAY"
+    },
+    {
+      "kind": "request",
+      "why": "the request alert (DuitNow Request) was not found"
+    },
+    {
+      "kind": "received",
+      "why": "money packets (sent, received, returned) not found"
+    },
+    {
+      "kind": "card",
+      "why": "Visa card spending, a declined card and card fees not found; one overseas shop came in the ordinary payment wording"
+    },
+    {
+      "kind": "withdraw",
+      "why": "moving money out to a bank as its own alert was not found"
+    },
+    {
+      "kind": "interest",
+      "why": "GO+ daily earnings alert not found"
+    },
+    {
+      "kind": "fee",
+      "why": "the only fee wording is a long e-mail about unused accounts from 2022, which its sender then took back"
+    },
+    {
+      "kind": "reminder",
+      "why": "GOpinjam, CashLoan and PayLater alerts (due, paid, late) not found"
+    },
+    {
+      "kind": "balance",
+      "why": "low balance and SOS Balance alerts exist but their words were not found"
+    }
+  ]
+}

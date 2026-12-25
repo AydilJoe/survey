@@ -1,0 +1,220 @@
+{
+  "provider": "googlewallet",
+  "name": "Google Wallet",
+  "country": "XX",
+  "currency": "MYR",
+  "echo": true,
+  "packages": [
+    "com.google.android.apps.walletnfcrel"
+  ],
+  "templates": [
+    {
+      "id": "tap",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "[[{party}]]",
+      "text": "{amount} with {words}",
+      "source": {
+        "where": "Push on a Malaysian phone, kept as an anonymised real sample in public code; the same shape from phones in six other countries. The shop is the title, the card's name or the reader's own nickname for it ends the text, so any words may stand there; the guards below take out what is not a card.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH SDN BHD",
+          "text": "RM12.50 with Maybank Mastercard",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        },
+        {
+          "title": "STARBUCKS",
+          "text": "MYR120.00 with Maybank Visa Platinum Debit ••1234",
+          "amount": 120,
+          "currency": "MYR",
+          "party": "STARBUCKS"
+        },
+        {
+          "title": "FAMILYMART",
+          "text": "JP¥1,500 with Wise (MYR)",
+          "amount": 1500,
+          "currency": "JPY",
+          "party": "FAMILYMART"
+        },
+        {
+          "title": "NTUC FAIRPRICE",
+          "text": "SGD25.00 with HSBC Mastercard",
+          "amount": 25,
+          "currency": "SGD",
+          "party": "NTUC FAIRPRICE"
+        },
+        {
+          "title": "7-Eleven",
+          "text": "P100.00 with UnionBank Rewards Platinum **1234",
+          "amount": 100,
+          "currency": "PHP",
+          "party": "7-Eleven"
+        },
+        {
+          "title": "TESCO STORES 1234",
+          "text": "£20.00 with Platinum Cashback Everyday Credit Card ••1234",
+          "amount": 20,
+          "currency": "GBP",
+          "party": "TESCO STORES 1234"
+        },
+        {
+          "title": "Supermercato",
+          "text": "€30.00 with Siti & Ali",
+          "amount": 30,
+          "currency": "EUR",
+          "party": "Supermercato"
+        },
+        {
+          "title": "BOOTS",
+          "text": "£8.50 with M&S Bank Mastercard ••1234",
+          "amount": 8.5,
+          "currency": "GBP",
+          "party": "BOOTS"
+        },
+        {
+          "title": "KOPITIAM",
+          "text": "S$6.00 with 招商银行 Visa •••• 1234",
+          "amount": 6,
+          "currency": "SGD",
+          "party": "KOPITIAM"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "status": "seen",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "en",
+      "title": "[[{party}]]",
+      "text": "{-|−}{amount} was refunded to {words}",
+      "source": {
+        "where": "Push on a Malaysian phone, kept as an anonymised real sample in public code. The amount carries a minus sign.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH SDN BHD",
+          "text": "-RM12.50 was refunded to KEDAI CONTOH SDN BHD",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "declined",
+      "status": "seen",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "DECLINED {–|—|-} {words}",
+      "source": {
+        "where": "Push on a Malaysian phone, kept as an anonymised real sample in public code.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH SDN BHD",
+          "text": "DECLINED – RM400.00 with HSBC Mastercard"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "{money} with {any|every|each|all|your|our|selected|participating|eligible|these|a new|a Visa|a Mastercard|a debit|a credit|promo|code|free delivery|free shipping|free gift}[[ {any}]]",
+      "source": {
+        "where": "A guard, not a wording seen from this app: an advert that opens like a tap (\"RM20 with any Visa card\") names no single card.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Get cashback",
+          "text": "RM10 with any Mastercard this month"
+        }
+      ]
+    },
+    {
+      "id": "offer-when",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "{money} with {words} {this weekend|this week|this month|this year|next week|next month|every day|all day|today only|until|till|before|and get|to get|or more|at participating|at selected|at any|for new|for first|on weekends|on weekdays|on Mondays|on Tuesdays|on Wednesdays|on Thursdays|on Fridays|on Saturdays|on Sundays}[[{ |.|!|,}{any}]]",
+      "source": {
+        "where": "A guard, not a wording seen from this app: a card name does not say when or for whom an offer runs.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Tap to pay",
+          "text": "RM10 with Maybank Visa until 31 Dec"
+        }
+      ]
+    },
+    {
+      "id": "offer-more",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "{money} with {words}{!|?|. Tap|. Get|. Shop|. Offer|. Ends|. Valid|. Terms|. T&C|. Use|. Pay|. Add|. Spend|. Save|. Limited|. Hurry|. See| - Try| - Tap| - See| - Get}[[ {any}]]",
+      "source": {
+        "where": "A guard, not a wording seen from this app: a card name does not go on into another sentence.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Tap to pay",
+          "text": "RM10 with Maybank Visa. Offer ends soon"
+        }
+      ]
+    },
+    {
+      "id": "points-back",
+      "status": "guard",
+      "direction": "none",
+      "kind": "points",
+      "lang": "en",
+      "text": "{money} was refunded to {your|you}{ | by }{any}{points|voucher|rewards|by mistake|in error}{any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the one real refund repeats the shop after \"refunded to\". This is points or a scam.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH",
+          "text": "RM5.00 was refunded to your points balance"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transit",
+      "why": "no wording found for bus and train taps"
+    },
+    {
+      "kind": "languages",
+      "why": "English only. On a phone in Spanish, Ukrainian or Hebrew the word between the amount and the card changes; no Malay or Chinese wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "only one real refund seen, a second shape (a minus amount with the card name) was never proven"
+    },
+    {
+      "kind": "currencies",
+      "why": "shekel and Colombian peso alerts are real but the reader does not know those currencies yet"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "provider": "acleda-kh",
+  "name": "ACLEDA mobile",
+  "country": "KH",
+  "currency": "KHR",
+  "packages": [
+    "com.domain.acledabankqr"
+  ],
+  "templates": [
+    {
+      "id": "in-phone",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "Received {amount} from {figure} *** {figure} {party}, {ref} {time}{any}",
+      "source": {
+        "where": "not the app's push for sure: example kept beside the reader of a shop's Telegram bot, cut short there; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "Received 8,000 KHR from 012 *** 345 SOK DARA, 05-Jan-2026 09:10AM...",
+          "amount": 8000,
+          "currency": "KHR",
+          "party": "SOK DARA"
+        }
+      ]
+    },
+    {
+      "id": "in-khqr",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "Received {amount} from {party},{words} by KHQR,[[ ]]on {ref} {time}{any}",
+      "source": {
+        "where": "not the app's push for sure: example kept beside the reader of a shop's Telegram bot, cut short there; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "Received 9,000 KHR from CHAN SOPHEA,ABA Bank by KHQR,on 05-Jan-2026 09:10AM...",
+          "amount": 9000,
+          "currency": "KHR",
+          "party": "CHAN SOPHEA"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "received",
+      "why": "the end of the message is cut off in the only samples"
+    },
+    {
+      "kind": "languages",
+      "why": "Khmer form not found"
+    }
+  ]
+}

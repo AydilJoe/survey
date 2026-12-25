@@ -1,0 +1,718 @@
+{
+  "provider": "gcash",
+  "name": "GCash",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "com.globe.gcash.android"
+  ],
+  "templates": [
+    {
+      "id": "card-hold",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "You have paid {money}[[ of]] GCash to {words} {temporary|on} hold[[ {any}]]",
+      "source": {
+        "where": "not a captured alert: a guard against a hold on the card, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "GCash",
+          "text": "You have paid P50.00 GCash to KEDAI CONTOH, which is only a temporary hold on 01-05-27 12:14:58 AM. Your new balance is P25.00."
+        }
+      ]
+    },
+    {
+      "id": "received-person",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount} of GCash from {party} 09{figure}[[{•••|••••}{figure}]][[.]]",
+      "source": {
+        "where": "GCash push to the person who receives Express Send or personal QR money, kept word for word in the tests of a public payment-matching app",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "You have received money in GCash!",
+          "text": "You have received PHP 1,250.00 of GCash from AL*I A. 0917••••123.",
+          "amount": 1250,
+          "currency": "PHP",
+          "party": "AL*I A"
+        },
+        {
+          "title": "You have received money in GCash!",
+          "text": "You have received PHP 50.00 of GCash from SI** A. 0917•••1234.",
+          "amount": 50,
+          "currency": "PHP",
+          "party": "SI** A"
+        },
+        {
+          "title": "",
+          "text": "You have received PHP 80.50 of GCash from SI**I A . 09170000123",
+          "amount": 80.5,
+          "currency": "PHP",
+          "party": "SI**I A"
+        }
+      ]
+    },
+    {
+      "id": "received-person-msg",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount}[[ of]] GCash from {party} 09{figure}[[{•••|••••|***|****}{figure}]] w/ MSG: {note}. Your new balance is {money}[[.]][[ {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Same opening words as the push, then the sender's message and the balance. Public code sample, link left out because it holds people's details.",
+        "seen": "2022 to 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received PHP 1500.00 of GCash from AL*I A. 09170000123 w/ MSG: . Your new balance is PHP 1600.00. Ref. No. 0000000000123.",
+          "amount": 1500,
+          "currency": "PHP",
+          "party": "AL*I A"
+        },
+        {
+          "title": "",
+          "text": "You have received PHP 45.00 of GCash from SITI AMINAH 09170000123 w/ MSG: Lunch. Your new balance is PHP 60.00. Ref. No. 0000000000123.",
+          "amount": 45,
+          "currency": "PHP",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "received-bank",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount}[[ of]] GCash from {party} with account ending in {ref}[[. Your new balance is {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Money sent from a bank or another wallet. It can be the reader's own bank account; the wording does not say. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received P650.00 of GCash from BDO Unibank, Inc. with account ending in 1234. Your new balance is P700.00 11-09-22 06:39 PM. Ref. No. 0000000000123. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+          "amount": 650,
+          "currency": "PHP",
+          "party": "BDO Unibank, Inc"
+        },
+        {
+          "title": "",
+          "text": "You have received P150.00 of GCash from Coins.ph (DCPay) with account ending in 1234. Your new balance is P200.00 03-05-22 08:42 AM. Ref. No. 0000000000123. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+          "amount": 150,
+          "currency": "PHP",
+          "party": "Coins.ph (DCPay)"
+        }
+      ]
+    },
+    {
+      "id": "received-bank-plain",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {number} of GCash from {party} with account ending in {ref}[[. Your new balance is {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. In 2023 these printed no currency. Public code sample, link left out because it holds people's details.",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received 650.00 of GCash from BDO Unibank, Inc. with account ending in 1234. Your new balance is 700.00 05-18-23 06:51 AM. Ref. No. 000123. Use now to buy load, purchase items, send money, pay bills, and a lot more!",
+          "amount": 650,
+          "currency": "PHP",
+          "party": "BDO Unibank, Inc"
+        },
+        {
+          "title": "",
+          "text": "You have received 2600.00 of GCash from LANDBANK / OFBank with account ending in 1234. Your new balance is 2650.00 05-12-23 01:44 PM. Ref. No. 000123. Use now to buy load, purchase items, send money, pay bills, and a lot more!",
+          "amount": 2600,
+          "currency": "PHP",
+          "party": "LANDBANK / OFBank"
+        }
+      ]
+    },
+    {
+      "id": "cash-in-partner",
+      "status": "near",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "en",
+      "text": "You have received {amount}[[ of]] GCash from {words} {w/|with} MSG - {note}. Your new balance is {money}[[.]][[ {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Cash-in at a shop counter or machine. These print \"MSG -\"; money from people and companies prints \"MSG:\". Public code sample, link left out because it holds people's details.",
+        "seen": "2022 to 2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received P250.00 GCash from Philippine Seven Corporation w/ MSG - PSC Cashin. Your new balance is P300.00 04-02-25 1:14PM. Ref no. 0000000000123.",
+          "amount": 250,
+          "currency": "PHP",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "You have received P485.00 of GCash from 7eleven Kiosk with MSG - 0000-0000-0123. Your new balance is P500.00 Mon Jan 17 18:12:29 GMT+08:00 2022. Ref no. 0000000000123. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+          "amount": 485,
+          "currency": "PHP",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "You have received P300.00 GCash from ECPay w/ MSG - Success. Your new balance is P340.00 04-27-24 1:34PM. Ref no. 0000000000123.",
+          "amount": 300,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "cash-in-pa-cash-in",
+      "status": "near",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "en",
+      "text": "You have received {amount}[[ of]] GCash from GCash Pa Cash In w/ MSG: {note}. Your new balance is {money}[[.]][[ {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Cash-in through a neighbourhood agent. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received P465.00 of GCash from GCash Pa Cash In w/ MSG: . Your new balance is P500.00 09-04-22 04:28 PM. Ref no. 0000000000123. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+          "amount": 465,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "received-company",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount}[[ of]] GCash from {party} w/ MSG: {note}. Your new balance is {money}[[.]][[ {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. A payout from a company, such as PayPal. Public code sample, link left out because it holds people's details.",
+        "seen": "2022 to 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received P535.00 of GCash from Paypal w/ MSG: 0AB00000C0000123D. Your new balance is P580.00 03-23-23 11:32 AM. Ref no. 0000000000123. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+          "amount": 535,
+          "currency": "PHP",
+          "party": "Paypal"
+        },
+        {
+          "title": "",
+          "text": "You have received P200.00 of GCash from Kedai Contoh w/ MSG: You have received 200.00 from Kedai Contoh.. Your new balance is P650.00 01-20-22 07:15 PM. Ref no. 0000000000123. Use now to buy load, purchase items, send money, pay bills and a lot more!",
+          "amount": 200,
+          "currency": "PHP",
+          "party": "Kedai Contoh"
+        }
+      ]
+    },
+    {
+      "id": "received-shop",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount} of GCash from {party} on {ref} {time}[[. Ref. No. {ref}]][[.]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Money from a shop, in the same form as the scan to pay text. Public code sample, link left out because it holds people's details.",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have received P130.00 of GCash from 7 Eleven on 12-12-23 10:53:02 PM. Ref. No. 000000123.",
+          "amount": 130,
+          "currency": "PHP",
+          "party": "7 Eleven"
+        }
+      ]
+    },
+    {
+      "id": "credited-back",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "Upon review of a previous transaction, we have now credited {amount} to your account.[[ ]]Your new balance is {money}.[[ Ref. No. {ref}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Sent beside \"We are unable to process your Bank Transfer\". Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Upon review of a previous transaction, we have now credited P165.00 to your account.Your new balance is P200.00. Ref. No. 0000000000123.",
+          "amount": 165,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sent-unverified",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You have sent {amount}[[ of GCash]] to an unverified account {ref} on {ref} {time}[[. Your new balance is {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have sent PHP 20.00 to an unverified account 09170000123 on 06-09-2022 11:08 PM. Your new balance is PHP 30.00. Ref. No. 0000000000123. Know how to secure your transactions and go to Help.GCash.com.",
+          "amount": 20,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sent-person",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You have sent {amount}[[ of GCash]] to {party} 09{figure}[[{•••|••••|***|****}{figure}]] on {ref} {time}[[. Your new balance is {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Sending now shows only in the app inbox or as a push, and no push wording was found. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have sent PHP 60.00 of GCash to SITI AMINAH 09170000123 on 09-07-2022 02:43 AM. Your new balance is PHP 270.00. Ref. No. 0000000000123",
+          "amount": 60,
+          "currency": "PHP",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "",
+          "text": "You have sent PHP 85.00 to AL*I B** A**U. 09170000123 on 10-26-2022 03:44 PM. Your new balance is PHP 300.00. Ref. No. 0000000000123.",
+          "amount": 85,
+          "currency": "PHP",
+          "party": "AL*I B** A**U"
+        }
+      ]
+    },
+    {
+      "id": "sent-bank",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You have sent {amount}[[ of GCash]] on {ref} {time} to {party} account ending in {ref}. Convenience fee for this transaction is {money}. Your new balance is {any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. The fee is a second amount and is not added to the amount read. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have sent P300.00 of GCash on 2022-Apr-06 12:52:18 AM to BDO Unibank, Inc. account ending in 1234. Convenience fee for this transaction is P15.00. Your new balance is P285.00 with GCash Ref. No. 0000000000123 & InstaPay Trace No. 000123. Thank you for using GCash!",
+          "amount": 300,
+          "currency": "PHP",
+          "party": "BDO Unibank, Inc"
+        },
+        {
+          "title": "",
+          "text": "You have sent P160.00 of GCash on 2022-Mar-08 01:59:01 PM to Coins.ph (DCPay) account ending in 1234. Convenience fee for this transaction is P15.00. Your new balance is P80.00 with GCash Ref. No. 0000000000123 & InstaPay Trace No. 000123. Thank you for using GCash!",
+          "amount": 160,
+          "currency": "PHP",
+          "party": "Coins.ph (DCPay)"
+        }
+      ]
+    },
+    {
+      "id": "buy-load",
+      "status": "near",
+      "direction": "out",
+      "kind": "topup",
+      "lang": "en",
+      "text": "You have paid {amount} of GCash to purchase {words} load for {ref} on {ref} {time}[[. Your GCash balance is {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Prepaid phone credit. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have paid P60.00 of GCash to purchase Php 60 load for 09170000123 on 10-29-22 06:05 AM. Your GCash balance is P310.00. Ref. No. 000000123.",
+          "amount": 60,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "scan-to-pay",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "You have paid {amount} of GCash to {party} on {ref} {time}[[. Ref. No. {ref}]][[.]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Scan to pay now shows only in the app inbox or as a push, and no push wording was found. Public code sample, link left out because it holds people's details.",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have paid P57.00 of GCash to 7 Eleven on 06-26-23 03:55:01 AM. Ref. No. 000000123.",
+          "amount": 57,
+          "currency": "PHP",
+          "party": "7 Eleven"
+        },
+        {
+          "title": "",
+          "text": "You have paid P265.00 of GCash to Kedai Contoh CTR 12 on 02-09-23 03:07:49 PM. Ref. No. 000000123.",
+          "amount": 265,
+          "currency": "PHP",
+          "party": "Kedai Contoh CTR 12"
+        }
+      ]
+    },
+    {
+      "id": "gcash-card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You have paid {amount} GCash to {party} on {ref} {time}. Your new balance is {money}.[[ Ref. No. {ref}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. GCash Card spending, which GCash still sends by SMS. Public code sample, link left out because it holds people's details.",
+        "seen": "2026-07"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have paid P70.00 GCash to PAYPAL *KEDAI on 07-15-26 12:14:58 AM. Your new balance is P25.00. Ref. No. 0000000000123",
+          "amount": 70,
+          "currency": "PHP",
+          "party": "PAYPAL *KEDAI"
+        },
+        {
+          "title": "",
+          "text": "You have paid P1,250.00 GCash to KEDAI CONTOH on 07-16-26 12:14:58 PM. Your new balance is P25.00. Ref. No. 0000000000123",
+          "amount": 1250,
+          "currency": "PHP",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "online-payment",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Your payment of {amount} to {party} has been successfully processed on {ref} {time}[[. Ref. No. {ref}]][[.]][[ Visit {any}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. Online shops, app stores and subscriptions paid with GCash. Public code sample, link left out because it holds people's details.",
+        "seen": "2021 to 2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Your payment of P159.00 to Netflix has been successfully processed on 04-04-25 08:07:13 PM. Ref. No. 000000123",
+          "amount": 159,
+          "currency": "PHP",
+          "party": "Netflix"
+        },
+        {
+          "title": "",
+          "text": "Your payment of P1,260.00 to ShopeePay has been successfully processed on 08-18-22 11:41:06 PM. Ref. No. 000000123",
+          "amount": 1260,
+          "currency": "PHP",
+          "party": "ShopeePay"
+        },
+        {
+          "title": "",
+          "text": "Your payment of P739.00 to Apple services has been successfully processed on 08-15-21 07:47:25 PM. Ref. No. 000000123 Visit https://go.gcash.com/onlinepurchase for more information.",
+          "amount": 739,
+          "currency": "PHP",
+          "party": "Apple services"
+        }
+      ]
+    },
+    {
+      "id": "card-withdrawal",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "You have successfully withdrawn {amount} from your GCash wallet with applicable fees on {ref} {time}[[.]] Your new balance is {money}.[[ Ref. No[[.]] {ref}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. The amount already includes the fee. Public code sample, link left out because it holds people's details.",
+        "seen": "2026-07"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have successfully withdrawn P1,015.00 from your GCash wallet with applicable fees on 07-12-26 03:44:13 PM Your new balance is P60.00. Ref. No 0000000000123",
+          "amount": 1015,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "gsave-deposit",
+      "status": "near",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "You have deposited {figure} GCash on {ref} {time} to your CIMB Bank GSave Account.[[ Ref. No[[.]] {ref}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. GSave is the savings pot inside the GCash app. Public code sample, link left out because it holds people's details.",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have deposited 60.00 GCash on 08-15-2021 14:54:08 to your CIMB Bank GSave Account. Ref. No 0000000000123"
+        }
+      ]
+    },
+    {
+      "id": "gsave-withdraw",
+      "status": "near",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "You have withdrawn {figure} from your CIMB Bank GSave Account on {ref} {time}.[[ Ref. No[[.]] {ref}]]",
+      "source": {
+        "where": "GCash's own SMS, not its push. The money comes back into the wallet, so it is not a cash withdrawal. Public code sample, link left out because it holds people's details.",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have withdrawn 60.5 from your CIMB Bank GSave Account on 08-15-2021 10:14:52. Ref. No 0000000000123"
+        }
+      ]
+    },
+    {
+      "id": "payment-failed",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "Your payment of {money} to {words} has been unsuccessful{any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. It starts like a payment that worked. Public code sample, link left out because it holds people's details.",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Your payment of P549.00 to Google has been unsuccessful due to insufficient balance & remaining credit limit. Click here to top-up your wallet. https://gcashapp.page.link/0000"
+        }
+      ]
+    },
+    {
+      "id": "code-send",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "Did you request to {SEND MONEY|do BANK TRANSFER} to {words} with amount of {money}? If not, {any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. A one-time code that prints the amount and the payee before anything is sent. Public code sample, link left out because it holds people's details.",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Did you request to SEND MONEY to AL*I A.'s GCash number, 09170000123 with amount of PHP 60.00? If not, DON'T ENTER YOUR OTP ON ANY SITE OR SEND IT TO ANYONE because IT'S A SCAM! If you requested, your OTP is 000123."
+        },
+        {
+          "title": "",
+          "text": "Did you request to do BANK TRANSFER to BDO Unibank, Inc. account no. ending in 1234 with amount of PHP 1700.00? If not, DON'T ENTER YOUR OTP ON ANY SITE OR SEND IT TO ANYONE because IT'S A SCAM! If you requested, your OTP is 000123."
+        }
+      ]
+    },
+    {
+      "id": "code-pay",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "NEVER SHARE YOUR OTP OR USE IT IN ANY LINK. You are about to pay {money} to {words}. Your OTP is {any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. A one-time code before a payment. Public code sample, link left out because it holds people's details.",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "NEVER SHARE YOUR OTP OR USE IT IN ANY LINK. You are about to pay PHP 275.00 to Seamoney Credit. Your OTP is 000123. If you DID NOT make this request, please ignore this message."
+        }
+      ]
+    },
+    {
+      "id": "voucher",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[{Yay!|Hi!} ]]{You received|You've got} a {money}[[ Buy Load]] voucher{any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. A discount voucher, not money. Public code sample, link left out because it holds people's details.",
+        "seen": "2023 to 2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Yay! You received a PHP 5.00 Buy Load voucher. Use it when you buy load for the first time via GCash. Go to your voucher pocket to view your voucher."
+        },
+        {
+          "title": "",
+          "text": "You've got a PHP 3.00 Buy Load voucher! Use this to save on your next Buy Load purchase. Voucher is valid for 30 days."
+        },
+        {
+          "title": "",
+          "text": "Hi! You’ve got a ₱40 voucher for your next GFiber Prepaid UNLI Surf 50Mbps 7D! Check your Voucher Pocket & Buy Load now. Valid for 14 days only."
+        }
+      ]
+    },
+    {
+      "id": "limit-raised",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Congrats! Your GGives credit limit has increased to {any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Congrats! Your GGives credit limit has increased to P20k! Shop with GGives this Chinese New Year para sa abot-kayang installments. Go to Borrow > GGives to view your new credit limit, valid until Feb 10."
+        }
+      ]
+    },
+    {
+      "id": "gloan-limit-fil",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "fil",
+      "text": "Mas mataas na ang iyong GLoan credit limit!{any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2024"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Mas mataas na ang iyong GLoan credit limit! Avail na ng easy pandagdag budget up to PHP 20,000 ! Tap Borrow > GLoan in the GCash app to avail. Promo runs until Mar. 4, 2024."
+        }
+      ]
+    },
+    {
+      "id": "wallet-limit",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Congratulations! You can now enjoy a higher limit with GCash Plus.{any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Congratulations! You can now enjoy a higher limit with GCash Plus. We have increased your wallet limit to P500K. Thank you for using GCash! To learn more about your limits, visit https://go.gcash.com/increasedlimits"
+        }
+      ]
+    },
+    {
+      "id": "fee-notice",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "Bank Transfer Advisory\nYou may see a {money} Bank Transfer fee{any}",
+      "source": {
+        "where": "GCash's own SMS, not its push. A notice about fees that says an amount \"will be deducted\". Public code sample, link left out because it holds people's details.",
+        "seen": "2026-07"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Bank Transfer Advisory\nYou may see a PHP15 Bank Transfer fee shown in-app instead of PHP10. Don't worry, only PHP10 will be deducted from your account. An app update in the coming days will fix this. Thank you!"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "The push for money sent (Express Send, bank transfer) was not found, only older SMS wording."
+    },
+    {
+      "kind": "pay",
+      "why": "The push for scan to pay and Tap to Pay was not found, only older SMS wording."
+    },
+    {
+      "kind": "bill",
+      "why": "No Pay Bills wording at all, push or SMS."
+    },
+    {
+      "kind": "to_own",
+      "why": "The push for cash-in was not found, only SMS wording from shop counters. A cash-in from a linked bank account was not seen."
+    },
+    {
+      "kind": "received",
+      "why": "The push for money from a bank over InstaPay was not found, only SMS wording."
+    },
+    {
+      "kind": "refund",
+      "why": "\"QR Payment Refund\" is known only as an inbox title, without its text."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Only an SMS for the GCash Card. Cash Out at a shop counter was not seen."
+    },
+    {
+      "kind": "request",
+      "why": "No money request alert was found."
+    },
+    {
+      "kind": "reminder",
+      "why": "No GLoan, GGives or GCredit due or paid alert was found."
+    },
+    {
+      "kind": "languages",
+      "why": "Money alerts were seen in English only. Tagalog was seen only in ads and code messages."
+    }
+  ]
+}

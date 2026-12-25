@@ -1,0 +1,238 @@
+{
+  "provider": "bbl-th",
+  "name": "Bangkok Bank Mobile",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.bbl.mobilebanking"
+  ],
+  "templates": [
+    {
+      "id": "debit-card-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Transfer/Withdrawal from your account {ref} {amount} via DBCARD {ref} {time} The available[[ balance]] is {money}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Bangkok Bank",
+          "text": "Transfer/Withdrawal from your account X1234 101.00THB via DBCARD 22/04/26 21:23 The available balance is 7,800.00THB",
+          "amount": 101,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "Bangkok Bank",
+          "text": "Transfer/Withdrawal from your account x1234 1,167.00THB via DBCARD 22/03/26 20:29 The available is 6,000.00THB",
+          "amount": 1167,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "paid-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Payment successful. You have paid {amount} from A/C {ref} to {party} at {figure} {ref} {figure}, {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "sample dated 2024"
+      },
+      "examples": [
+        {
+          "title": "Bangkok Bank",
+          "text": "Payment successful. You have paid 43.00THB from A/C 123-4-xxx567 to CS 7-Eleven Vending at 21 Dec 2026, 11:55",
+          "amount": 43,
+          "currency": "THB",
+          "party": "CS 7-Eleven Vending"
+        },
+        {
+          "title": "Bangkok Bank",
+          "text": "Payment successful. You have paid 1,250.00THB from A/C 123-4-xxx567 to ร้านตัวอย่าง at 5 Jan 2026, 08:05",
+          "amount": 1250,
+          "currency": "THB",
+          "party": "ร้านตัวอย่าง"
+        }
+      ]
+    },
+    {
+      "id": "transaction-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "A transaction of {amount} was made on {ref} at {time} hrs. If you did not make the transaction, please call Bangkok Bank Call Center {any}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Bangkok Bank",
+          "text": "A transaction of 900.00฿ was made on 23/08/2026 at 23:29 hrs. If you did not make the transaction, please call Bangkok Bank Call Center 1333 or +66 2645 5555 immediately.",
+          "amount": 900,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "be1st-card-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "{ref} {time} You used Be1st No. {X-|x'}{ref} at {party} Amt {number} {THB|bt}",
+      "source": {
+        "where": "push sample dated 2023 and an older SMS with the same words, in a community library of bank alerts",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "BualuangM",
+          "text": "01/04/23 16:05 You used Be1st No. X-1234 at SAMPLE LIVING Amt 680.00 THB",
+          "amount": 680,
+          "currency": "THB",
+          "party": "SAMPLE LIVING"
+        },
+        {
+          "title": "",
+          "text": "13/06 17:26 You used Be1st No. x'1234 at FAMILY MART_1234 BAN Amt 33.00 bt",
+          "amount": 33,
+          "currency": "THB",
+          "party": "FAMILY MART_1234 BAN"
+        }
+      ]
+    },
+    {
+      "id": "sms-in-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{Deposit/transfer|Transfer|PromptPay transfer} to your account {ref} of Bt {number} via {MOBILE|AUTO system}; the available balance is Bt {figure}[[@{time}]][[.]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "in the library since 2026, samples older"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Deposit/transfer to your account X1234 of Bt 4,800.00 via MOBILE; the available balance is Bt 5,700.00.",
+          "amount": 4800,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "Transfer to your account X1234 of Bt 400.00 via AUTO system; the available balance is Bt 5,600.00@11:00.",
+          "amount": 400,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "PromptPay transfer to your account X1234 of Bt 100.00 via MOBILE; the available balance is Bt 7,900.00",
+          "amount": 100,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-atm-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "Withdrawal/transfer/payment from your account {ref} of Bt {number} via ATM; the available balance is Bt {figure}.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "in the library since 2026, sample older"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Withdrawal/transfer/payment from your account X1234 of Bt 4,000.00 via ATM; the available balance is Bt 670.00.",
+          "amount": 4000,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-promptpay-summary-en",
+      "status": "near",
+      "direction": "none",
+      "kind": "statement",
+      "lang": "en",
+      "text": "{ref} @{time} Summary of PromptPay transfer to your account {ref}; {figure} transactions, total amount Bt {figure}.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "in the library since 2026, sample older"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "03/07 @20:00 Summary of PromptPay transfer to your account X1234; 2 transactions, total amount Bt 4,500.00."
+        }
+      ]
+    },
+    {
+      "id": "sms-balance-en",
+      "status": "near",
+      "direction": "none",
+      "kind": "balance",
+      "lang": "en",
+      "text": "The available balance for account {ref} on {ref} @ {time} is Bt {figure}.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "in the library since 2026, sample older"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "The available balance for account X1234 on 21/02 @ 06:04 is Bt 360.00."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "thai",
+      "why": "No Thai wording at all; every sample is English."
+    },
+    {
+      "kind": "received",
+      "why": "No push for money in, only the SMS."
+    },
+    {
+      "kind": "transfer",
+      "why": "No push for a transfer or PromptPay to a person. Only DBCARD was seen after \"via\"."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    }
+  ]
+}

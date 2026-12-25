@@ -1,0 +1,152 @@
+{
+  "provider": "vib",
+  "name": "MyVIB",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.vib.myvib2"
+  ],
+  "templates": [
+    {
+      "id": "card-mail-failed",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "vi",
+      "text": "VIB xin thông báo tình trạng giao dịch Thẻ tín dụng của Quý khách như sau: {any} Giao dịch không thành công {any}",
+      "source": {
+        "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "VIB xin thông báo tình trạng giao dịch Thẻ tín dụng của Quý khách như sau:\nSố thẻ: 5268***1234\nChủ Thẻ: NGUYEN VAN A\nThời gian giao dịch: 09:10 05/01/2026\nTại: .CUA HANG MAU\nNội dung: Giao dịch không thành công do Thẻ không đủ số dư\nĐể biết thêm thông tin chi tiết, Quý khách hàng vui lòng liên hệ VIB: KH trong nước gọi 19000000 (1.000 đồng/phút)"
+        }
+      ]
+    },
+    {
+      "id": "card-mail",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "Thông báo giao dịch Thẻ tín dụng {words} Kính gửi Quý khách hàng, Số thẻ: {account} Chủ thẻ: {words} Giao dịch: Thanh toán {words} Giá trị: {amount} Vào lúc: {time} {ref} Tại[[:]] [[.]]{party} Để biết thêm {any}",
+      "source": {
+        "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "Thông báo giao dịch Thẻ tín dụng VIB Rewards Unlimited\nKính gửi Quý khách hàng,\nSố thẻ: 5268***1234\nChủ thẻ: NGUYEN VAN A\nGiao dịch: Thanh toán dịch vụ - hàng hóa\nGiá trị: 42,000 VND\nVào lúc: 09:10 05/01/2026\nTại .CUA HANG MAU\nĐể biết thêm thông tin chi tiết, Quý khách hàng vui lòng liên hệ VIB: KH trong nước gọi 19000000 (1.000 đồng/phút)",
+          "amount": 42000,
+          "currency": "VND",
+          "party": "CUA HANG MAU"
+        }
+      ]
+    },
+    {
+      "id": "sms-card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "{time};{ref} THE TT VIB:{account} GIATRI:{amount} TAI:{party} SDKD:{figure}[[ LH {any}]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": "sample dated 2022"
+      },
+      "examples": [
+        {
+          "text": "09:10;05/01/2026 THE TT VIB:****1234 GIATRI:64,000 VND TAI:lazadavn,ho chi minh SDKD:+1,000,000 LH 18000000 de duoc ho tro",
+          "amount": 64000,
+          "currency": "VND",
+          "party": "lazadavn,ho chi minh"
+        }
+      ]
+    },
+    {
+      "id": "sms-fee",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "en",
+      "text": "{time};{ref} ACCT:{ref} PERIOD TRAN: {party}:-{amount} BALANCE:{figure}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": "sample dated 2022"
+      },
+      "examples": [
+        {
+          "text": "09:10;05/01/2026 ACCT:010001234VND PERIOD TRAN: SMS FEE:-12,000 VND BALANCE:1,000,000",
+          "amount": 12000,
+          "currency": "VND",
+          "party": "SMS FEE"
+        }
+      ]
+    },
+    {
+      "id": "sms-in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{time};{ref} ACCT:{ref} AMOUNT:+{number} SUBJECT:{note} BALANCE:{figure}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": "samples dated 2022"
+      },
+      "examples": [
+        {
+          "text": "09:10;05/01/2026 ACCT:010001234VND AMOUNT:+1,500,000 SUBJECT:NOP TIEN BALANCE:+2,500,000",
+          "amount": 1500000,
+          "currency": "VND",
+          "party": ""
+        },
+        {
+          "text": "09:10;05/01/2026 ACCT:010001234VND AMOUNT:+800,000 SUBJECT:INVOICE 1 BALANCE:+3,300,000",
+          "amount": 800000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "today's push not found; only the email and a 2022 SMS"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "money out of the account: no real wording found"
+    },
+    {
+      "kind": "received",
+      "why": "today's push not found; only a 2022 SMS"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "only the email"
+    }
+  ]
+}

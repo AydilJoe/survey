@@ -1,0 +1,48 @@
+{
+  "provider": "bankrakyat",
+  "name": "Bank Rakyat",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.irakyatmob.bkrm"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found; the bank sends these alerts by SMS or email only when they are switched on."
+    },
+    {
+      "kind": "languages",
+      "why": "Only one Malay service notice was seen, and it is about no payment."
+    }
+  ]
+}

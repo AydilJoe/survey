@@ -1,0 +1,79 @@
+{
+  "provider": "cimb-ph",
+  "name": "CIMB Bank PH",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "com.cimbph.app2022"
+  ],
+  "templates": [
+    {
+      "id": "revi-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "{words} Cashback awaits you! Activate your REVI Credit line of {money} {any}",
+      "source": {
+        "where": "CIMB's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2024-12"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "5% Cashback awaits you! Activate your REVI Credit line of PHP25,000.00 with 2.5% monthly interest and spend at least P3,000. T&C apply. Per DTI #00123. Download CIMB Bank PH app and link your SPayLater account now!"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "pay",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "transfer",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "received",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "bill",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "topup",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "interest",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "failed",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "reminder",
+      "why": "No REVI Credit due alert was seen."
+    },
+    {
+      "kind": "languages",
+      "why": "Only codes, notices and ads were seen, all in English."
+    }
+  ]
+}

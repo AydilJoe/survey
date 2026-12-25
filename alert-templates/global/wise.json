@@ -1,0 +1,201 @@
+{
+  "provider": "wise",
+  "name": "Wise",
+  "country": "XX",
+  "currency": "MYR",
+  "packages": [
+    "com.transferwise.android"
+  ],
+  "templates": [
+    {
+      "id": "card-foreign",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "Card payment",
+      "text": "{figure} {ref} spent at {party}. That used {amount}.[[ Want to split this bill? Tap to get started.]]",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The amount read is what left the balance (\"That used\").",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Card payment",
+          "text": "40.00 GEL spent at Glovo. That used 15.00 EUR. Want to split this bill? Tap to get started.",
+          "amount": 15,
+          "currency": "EUR",
+          "party": "Glovo"
+        },
+        {
+          "title": "Card payment",
+          "text": "1,500 JPY spent at FamilyMart. That used 45.00 MYR.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": "FamilyMart"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "Card payment",
+      "text": "{amount} spent at {party}.[[ Want to split this bill? Tap to get started.]]",
+      "source": {
+        "where": "Push seen on Wise 9.51, noted in public code; the same sentence appears in two other public samples.",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "Card payment",
+          "text": "50.00 AUD spent at Steam.",
+          "amount": 50,
+          "currency": "AUD",
+          "party": "Steam"
+        },
+        {
+          "title": "Card payment",
+          "text": "15.00 MYR spent at KEDAI CONTOH SDN BHD. Want to split this bill? Tap to get started.",
+          "amount": 15,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "card-recurring",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "Card payment",
+      "text": "{amount} charged by {party}. Tap to review or manage your recurring payments.",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Card payment",
+          "text": "120 SEK charged by Spotify. Tap to review or manage your recurring payments.",
+          "amount": 120,
+          "currency": "SEK",
+          "party": "Spotify"
+        },
+        {
+          "title": "Card payment",
+          "text": "55.00 MYR charged by Netflix. Tap to review or manage your recurring payments.",
+          "amount": 55,
+          "currency": "MYR",
+          "party": "Netflix"
+        }
+      ]
+    },
+    {
+      "id": "transfer-own",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "title": "That was fast",
+      "text": "Your transfer of {amount} is now in your account.",
+      "source": {
+        "where": "Push quoted in a public code sample, likely captured. The text does not say which account of the reader's it reached.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "That was fast",
+          "text": "Your transfer of 30 GBP is now in your account.",
+          "amount": 30,
+          "currency": "GBP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "That was fast",
+      "text": "Your transfer of {amount} is now in {party}'s account.",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "That was fast",
+          "text": "Your transfer of 80 MYR is now in ALI BIN ABU's account.",
+          "amount": 80,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "That was fast",
+          "text": "Your transfer of 1,200.00 MYR is now in KEDAI CONTOH ENTERPRISE’s account.",
+          "amount": 1200,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH ENTERPRISE"
+        }
+      ]
+    },
+    {
+      "id": "card-offer",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "{money} spent at {words} {earns|gets|gives|wins|saves} you {any}{back|cashback|off|reward|rewards|points|credit|voucher|free}{any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: a cashback offer that opens like a card payment.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Card payment",
+          "text": "20.00 MYR spent at any shop this month earns you 2.00 MYR back."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "no push wording found; the biggest gap"
+    },
+    {
+      "kind": "topup",
+      "why": "adding money to a balance: no wording found"
+    },
+    {
+      "kind": "inside",
+      "why": "converting between balances: no wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no wording found"
+    },
+    {
+      "kind": "fee",
+      "why": "no wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English only"
+    }
+  ]
+}

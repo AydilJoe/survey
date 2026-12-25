@@ -1,0 +1,20 @@
+{
+  "provider": "maybank",
+  "name": "Maybank2u MY (old app)",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.mbb.malaysia.android"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "The bank closed this app in 2024 and moved everyone to MAE. No alert was found that is known to come from it, and its package id could not be checked."
+    },
+    {
+      "kind": "wording",
+      "why": "Maybank's newer push alerts, its older 2020 notices and its SMS are in maybank-mae.json."
+    }
+  ]
+}

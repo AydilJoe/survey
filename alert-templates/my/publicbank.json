@@ -1,0 +1,145 @@
+{
+  "provider": "publicbank",
+  "name": "Public Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.pbb.mypb",
+    "my.com.publicbank.pbengine"
+  ],
+  "templates": [
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]Thank you for using your card ending {figure} {at|@} {party} {amount} {ref} {time}. Pls {call|contact} Public Bank if you didn't use it.",
+      "source": {
+        "where": "the bank's card SMS, not its push: example in a public alert format library that a finance app uses; link left out because it holds people's details",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "text": "RM0 Thank you for using your card ending 1234 at KEDAI CONTOH KUALA LUMPUR RM40.60 11/04/23 18:26:12. Pls contact Public Bank if you didn't use it.",
+          "amount": 40.6,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH KUALA LUMPUR"
+        },
+        {
+          "text": "RM0 Thank you for using your card ending 1234 @ GRABPAY-EC PETALING JAY RM200.00 Nov08 05.47pm. Pls call Public Bank if you didn't use it.",
+          "amount": 200,
+          "currency": "MYR",
+          "party": "GRABPAY-EC PETALING JAY"
+        }
+      ]
+    },
+    {
+      "id": "card-sms-contact",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]Please contact PBB immediately if you didn't use your card {account} at {party} {amount} {ref} {time}.",
+      "source": {
+        "where": "the bank's card SMS, not its push: example in a public alert format library that a finance app uses; link left out because it holds people's details",
+        "seen": "library read in 2026, the SMS shows no year"
+      },
+      "examples": [
+        {
+          "text": "RM0 Please contact PBB immediately if you didn't use your card **** 1234 at 7-ELEVEN CONTOH KUALA LUMPUR  RM13.10 Apr10 03.08pm.",
+          "amount": 13.1,
+          "currency": "MYR",
+          "party": "7-ELEVEN CONTOH KUALA LUMPUR"
+        }
+      ]
+    },
+    {
+      "id": "card-sms-2012",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]Pls call PBB if you didn't use card at {party} {amount} {ref} {time}.[[ For contact no, pls refer to back of your card.]]",
+      "source": {
+        "where": "the bank's card SMS, not its push: SMS pasted by card holders in a Lowyat forum thread on card alerts; link left out because it holds people's details",
+        "seen": "2012"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 Pls call PBB if you didn't use card at AEON BIG CONTOH RM12.50 21/01/12 14:32:05. For contact no, pls refer to back of your card.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "AEON BIG CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "fpx-code-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]PBe DO NOT share this code. {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: a one-time code that prints the shop and the amount before anything is paid; example in a public alert format library that a finance app uses; link left out because it holds people's details",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "text": "RM0 PBe DO NOT share this code. FPX Payment RM143.90 to KEDAI***.  S/N: FF0000123  PAC No: 000000  12Apr23 16:08  For enquiry, pls call the bank"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "the app's push wording is not known; the bank says MyPB alerts for money in and out, but prints no example"
+    },
+    {
+      "kind": "transfer",
+      "why": "the app's push wording is not known; no DuitNow or transfer text from any channel"
+    },
+    {
+      "kind": "pay",
+      "why": "the app's push wording is not known; no DuitNow QR or FPX text of a finished payment"
+    },
+    {
+      "kind": "card",
+      "why": "the app's push wording is not known; only SMS wordings, 2012 to 2023"
+    },
+    {
+      "kind": "bill",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "topup",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "request",
+      "why": "the app's push wording is not known; SecureSign asks for approval by push, the sentence is not shown"
+    },
+    {
+      "kind": "statement",
+      "why": "the app's push wording is not known; nothing found for statements or payment due"
+    },
+    {
+      "kind": "languages",
+      "why": "the app's push wording is not known; no Malay or Chinese alert found"
+    }
+  ]
+}

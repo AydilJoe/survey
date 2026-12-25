@@ -1,0 +1,86 @@
+{
+  "provider": "shopeepay-id",
+  "name": "ShopeePay and Shopee Indonesia",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.shopee.id",
+    "com.shopeepay.id"
+  ],
+  "templates": [
+    {
+      "id": "coins",
+      "status": "guard",
+      "direction": "none",
+      "kind": "points",
+      "lang": "id",
+      "text": "{Koin|Koin Shopee|Shopee Coins} sebesar {money} telah ditambahkan[[ {any}]]",
+      "source": {
+        "where": "not a captured alert: a guard against coins, which are not money, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Isi saldo",
+          "text": "Koin sebesar Rp2.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp50.000"
+        }
+      ]
+    },
+    {
+      "id": "wallet-topup",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "title": "Isi saldo",
+      "text": "{ref} sebesar {amount} telah ditambahkan ke ShopeePay-mu. Saldo saat ini {money}",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "title": "Isi saldo",
+          "text": "AB00CD000123 sebesar Rp50.000 telah ditambahkan ke ShopeePay-mu. Saldo saat ini Rp125.000",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "No push seen for a ShopeePay payment."
+    },
+    {
+      "kind": "Shopee orders",
+      "why": "Only an emailed receipt for a Shopee order is known, a long list of details that the app would not push."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen."
+    },
+    {
+      "kind": "received",
+      "why": "Not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "bill",
+      "why": "SPayLater not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

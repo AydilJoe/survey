@@ -1,0 +1,78 @@
+{
+  "provider": "aeonbank",
+  "name": "AEON Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.personal.adb"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Your card tx is successful. {amount} paid to {party} on {figure}/{figure}/{figure}.[[ Contact{any}]]",
+      "source": {
+        "where": "Screenshot of the AEON Bank iPhone notification in a news article; the phone cuts the text after \"Contact\"",
+        "url": "https://soyacincau.com/2024/05/27/aeon-bank-debit-card-transaction-history-delayed-app/",
+        "seen": "2024-05-27"
+      },
+      "examples": [
+        {
+          "title": "Card transaction",
+          "text": "Your card tx is successful.  MYR12.50 paid to SETEL KUALA LUMPUR MYS on 26/05/2024.  Contact…",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "SETEL KUALA LUMPUR MYS"
+        },
+        {
+          "title": "Card transaction",
+          "text": "Your card tx is successful. MYR1,208.00 paid to KEDAI CONTOH SDN BHD MYS on 03/12/2026. Contact us if this was not you.",
+          "amount": 1208,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD MYS"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "No QR payment wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No DuitNow or transfer wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No money-in wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found, nor for a reversal."
+    },
+    {
+      "kind": "interest",
+      "why": "No wording for profit paid."
+    },
+    {
+      "kind": "inside",
+      "why": "No wording for moves in and out of a Pot."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No ATM withdrawal wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No declined wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

@@ -197,7 +197,7 @@ function captureBecame(before) {
 function captureWhyNot(data) {
   const texts = captureTexts(data);
   if (texts.some((t) => CAPTURE_DENY.test(t))) return "dropped: OTP / security";
-  if (texts.some((t) => TXN_FAILED_DENY.test(t))) return "dropped: failed / declined";
+  if (texts.some((t) => isNotDone(t))) return "dropped: failed, waiting or due";
   if (texts.every((t) => isLikelyPromo(t))) return "dropped: promo";
   if (!providerForPackage(String(data.package || ""))) return "dropped: app not known";
   return "no rule matched (AI / entity reader next)";
@@ -379,6 +379,34 @@ const TXN_FAILED_DENY = new RegExp([
   "(?:không\\s+thành\\s+công|thất\\s+bại|số\\s+dư\\s+không\\s+đủ|bị\\s+từ\\s+chối|đã\\s+hủy)",
   "\\b(?:hindi\\s+matagumpay|nabigo|kulang\\s+ang\\s+balanse)\\b",
 ].join("|"), "i");
+// Asked for, waiting, refused in other words, a code, an offer or a scam:
+// never money, whatever else the alert says.
+const TXN_ASK_DENY = new RegExp([
+  "\\b(?:pending|awaiting)\\s+(?:your\\s+)?(?:approval|confirmation|authori[sz]ation)\\b|\\b(?:is|transfer|payment|transaction)\\s+pending\\b|\\bon\\s+hold\\b|\\bneeds?\\s+your\\s+(?:approval|confirmation)\\b",
+  "\\bapprove\\s+(?:(?:a|this|the|your)\\s+)?(?:\\w+\\s+)?(?:payment|transaction|transfer|purchase)\\b|\\bapprove\\s+or\\s+reject\\b|\\bto\\s+authori[sz]e\\b|\\b(?:pin|tac|code|kod)\\s+(?:is\\s+)?\\d{4,8}\\b",
+  "\\b(?:was|is|were|are|has|have)\\s+not\\s+(?:yet\\s+)?(?:been\\s+)?(?:successful|charged|debited|deducted|completed|paid|processed|approved|credited|received|transferred)\\b(?!\\s+by\\s+you)|\\bcould\\s+have\\s+(?:received|earned)\\b",
+  "\\b(?:claim\\s+(?:before|now|by|it)|to\\s+claim|verify\\s+your\\s+(?:account|identity)|percubaan\\s+(?:pembayaran|transaksi)|tuntut\\s+(?:sekarang|sebelum|di))\\b|\\bconvert\\s+your\\s+purchase\\b",
+  "\\b(?:menunggu\\s+(?:kelulusan|persetujuan|konfirmasi)|belum\\s+(?:kami\\s+)?(?:terima|diterima|berhasil|dibayar|selesai)|minta\\s+(?:kamu|anda|rp)|(?:bayar|kirim)\\s+(?:sekarang|atau\\s+tolak)\\s*\\?|trx\\s+ditolak)|^\\s*batal\\b",
+  "(?:未能|待[处處]理|待批准|待[确確][认認]|[请請]求付款)|(?:รอดำเนินการ|รอยืนยัน|คำขอ(?:เรียกเก็บ|โอน|เงิน))|(?:chưa\\s+(?:thanh\\s+toán|trả|hoàn\\s+tất)|yêu\\s+cầu\\s+(?:chuyển|thanh))",
+].join("|"), "i");
+// Still to come, due, or an offer on spending. A real payment can say one of
+// these beside it ("Your points will be credited"), so it only counts in an
+// alert whose other sentences don't say that money moved.
+const TXN_LATER_DENY = new RegExp([
+  "\\bbeing\\s+processed\\b|\\b(?:is|was|been)\\s+scheduled\\b(?!\\s+transfer)|\\bscheduled\\b[^.\\n]*\\bset\\s+up\\b|\\b(?:will|to)\\s+be\\s+(?:debited|deducted|charged|reloaded|transferred|paid)\\b|\\bcan\\s+be\\s+withdrawn\\b",
+  "\\b(?:payment\\s+due|is\\s+due|to\\s+avoid\\s+(?:being|getting|late|missed|fees?)|(?:is|falls?)\\s+below|low\\s+balance|reload\\s+at\\s+least)\\b",
+  "\\bwhen\\s+you\\s+(?:charge|spend|pay)\\b|\\bor\\s+more\\s+with\\s+your\\b|\\bmore\\s+(?:by\\s+\\d|to\\s+get)\\b|\\bworth\\s+of\\s+(?:uni|points|miles)|\\d+%\\s+of\\s+your\\b|\\buse\\s+code\\b|\\bt\\s?&\\s?[sc]s?\\b",
+  "\\b(?:perlu\\s+dibayar|sedang\\s+diproses|jatuh\\s+tempo|cashback\\s+hingga|akan\\s+(?:didebit|dipotong|dicaj|ditolak)|dapatkan\\s+pulangan(?![^\\n]*\\btelah\\b)|guna\\s+kod|kempen|penyertaan|tertakluk|min\\.?\\s+belanja|kuota\\s+terbatas)\\b",
+  "[处處]理中|(?:ครบกำหนดชำระ|กำหนดชำระ|เมื่อใช้ครบ|ขั้นต่ำ)|(?:đến\\s+hạn|đang\\s+xử\\s+lý|nhắc\\s+(?:nợ|bạn)|hoàn\\s+tiền\\s+(?:đến|[\\d.,]+\\s*đ\\s+khi))|\\bbayaran\\s+na\\b",
+].join("|"), "i");
+function isNotDone(text) {
+  const s = String(text || "");
+  if (TXN_FAILED_DENY.test(s) || TXN_ASK_DENY.test(s)) return true;
+  if (!TXN_LATER_DENY.test(s)) return false;
+  const rest = s.split(TXN_SENTENCE).filter((x) => !TXN_LATER_DENY.test(x)).join(". ");
+  return !(TXN_DONE.test(rest) && PROMO_AMT.test(rest));
+}
+const TXN_SENTENCE = /(?<=[.!?。！？])\s+|\n/;
 
 // Kept by name for MY provider patterns & backwards compatibility.
 const TXN_TRANSFER_OUT = /\b(?:transferred|sent)\s+(?:RM|MYR)\s*([\d,]+(?:\.\d{1,2})?)\s+to\s+([^\n.…]+?)(?:\s*(?:[.\n…]|\bon\s|\bvia\s)|$)/i;
@@ -442,7 +470,7 @@ const TXN_PROVIDERS = [
       /installment\s+of\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:is )?due/i,
     ] },
   { id: "atome",     name: "Atome", walletType: "card",         country: "MY", currency: "MYR",
-    packages: ["my.atome.paylater", "com.atomeapp.mobile", "sg.com.apaylater"],
+    packages: ["my.atome.paylater", "com.atomeapp.mobile"],
     patterns: [/Atome[^.]*?(?:charged|paid)[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:for|at)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "graypaylater",name: "GrabPay Later", walletName: "Grab PayLater", walletType: "card",country: "MY", currency: "MYR",
     packages: ["com.grabtaxi.passenger"],
@@ -477,7 +505,7 @@ const TXN_PROVIDERS = [
     packages: ["com.irakyatmob.bkrm"],
     patterns: [/(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i, TXN_TRANSFER_OUT] },
   { id: "muamalat", name: "Bank Muamalat", country: "MY", currency: "MYR",
-    packages: ["my.com.muamalat.mobile.rib"],
+    packages: ["my.com.muamalat.mobile.rib", "my.com.muamalat.atlas"],
     patterns: [/(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i, TXN_TRANSFER_OUT] },
   { id: "agrobank", name: "Agrobank", country: "MY", currency: "MYR",
     packages: ["com.cedarplus.agro"],
@@ -520,35 +548,35 @@ const TXN_PROVIDERS = [
     packages: ["com.ocbc.mobile"],
     patterns: [/(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "uob-sg", name: "UOB Mighty", country: "SG", currency: "SGD",
-    packages: ["sg.com.uob.mighty.app"],
+    packages: ["sg.com.uob.mighty.app", "com.uob.mighty.app"],
     patterns: [/(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|spent)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "paylah", name: "DBS PayLah!", country: "SG", currency: "SGD",
-    packages: ["com.dbs.sg.paylah"],
+    packages: ["com.dbs.sg.paylah", "com.dbs.dbspaylah"],
     patterns: [/(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:paid|sent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)/i] },
   // ----- Indonesia -----
   { id: "bca", name: "BCA mobile", country: "ID", currency: "IDR",
-    packages: ["com.bca"],
+    packages: ["com.bca", "com.bca.mybca.omni.android"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "mandiri", name: "Livin' by Mandiri", country: "ID", currency: "IDR",
-    packages: ["com.bankmandiri.mandiriapp"],
+    packages: ["com.bankmandiri.mandiriapp", "id.bmri.livin"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "bni", name: "BNI Mobile", country: "ID", currency: "IDR",
-    packages: ["src.com.bni"],
+    packages: ["src.com.bni", "id.bni.wondr"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "brimo", name: "BRImo", country: "ID", currency: "IDR",
     packages: ["id.co.bri.brimo"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "gopay", name: "GoPay", country: "ID", currency: "IDR",
-    packages: ["com.gojek.app"],
+    packages: ["com.gojek.app", "com.gojek.gopay"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "ovo", name: "OVO", country: "ID", currency: "IDR",
-    packages: ["com.ovo"],
+    packages: ["com.ovo", "ovo.id"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "dana", name: "DANA", country: "ID", currency: "IDR",
     packages: ["id.dana"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)/i] },
   { id: "shopeepay-id", name: "ShopeePay ID", country: "ID", currency: "IDR",
-    packages: ["com.shopee.id"],
+    packages: ["com.shopee.id", "com.shopeepay.id"],
     patterns: [/(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)/i] },
   // ----- Thailand -----
   { id: "kplus", name: "K PLUS", country: "TH", currency: "THB",
@@ -558,16 +586,16 @@ const TXN_PROVIDERS = [
     packages: ["com.scb.phone"],
     patterns: [/(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "krungthai-next", name: "Krungthai NEXT", country: "TH", currency: "THB",
-    packages: ["com.ktb.netbank"],
+    packages: ["com.ktb.netbank", "ktbcs.netbank"],
     patterns: [/(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "bbl-th", name: "Bangkok Bank Mobile", country: "TH", currency: "THB",
     packages: ["com.bbl.mobilebanking"],
     patterns: [/(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "kma-th", name: "KMA Krungsri", country: "TH", currency: "THB",
-    packages: ["com.krungsri.kma"],
+    packages: ["com.krungsri.kma", "com.krungsri.uchoose"],
     patterns: [/(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "ttb-th", name: "ttb touch", country: "TH", currency: "THB",
-    packages: ["com.ttb.touch"],
+    packages: ["com.ttb.touch", "com.TMBTOUCH.PRODUCTION"],
     patterns: [/(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "truemoney", name: "TrueMoney Wallet", country: "TH", currency: "THB",
     packages: ["th.co.truemoney.wallet"],
@@ -577,13 +605,13 @@ const TXN_PROVIDERS = [
     patterns: [/Rabbit\s+LINE\s+Pay[^.]*?(?:฿|THB)\s*([\d,]+\.?\d*)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)/i] },
   // ----- Philippines -----
   { id: "bdo", name: "BDO Mobile", country: "PH", currency: "PHP",
-    packages: ["com.bdo.unibank.mobilebanking"],
+    packages: ["com.bdo.unibank.mobilebanking", "ph.com.bdo.retail", "ph.com.bdo.pay"],
     patterns: [/(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "bpi", name: "BPI Mobile", country: "PH", currency: "PHP",
-    packages: ["com.bpi.cmpr"],
+    packages: ["com.bpi.cmpr", "com.bpi.ng.app"],
     patterns: [/(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "metrobank-ph", name: "Metrobank Mobile", country: "PH", currency: "PHP",
-    packages: ["com.metrobank.metroclick"],
+    packages: ["com.metrobank.metroclick", "ph.com.metrobank.mcc.mbonline"],
     patterns: [/(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)/i] },
   { id: "gcash", name: "GCash", country: "PH", currency: "PHP",
     packages: ["com.globe.gcash.android"],
@@ -619,6 +647,83 @@ const TXN_PROVIDERS = [
   { id: "shopeepay-vn", name: "ShopeePay VN", country: "VN", currency: "VND",
     packages: ["com.shopee.vn"],
     patterns: [/(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)/i] },
+  // Added with alert-templates/ (their real wording, where known, is there).
+  { id: "blu-id", name: "blu by BCA Digital", country: "ID", currency: "IDR",
+    packages: ["com.bcadigital.blu"], patterns: [] },
+  { id: "btn-id", name: "bale by BTN", country: "ID", currency: "IDR",
+    packages: ["id.co.btn.mobilebanking.android"], patterns: [] },
+  { id: "flip-id", name: "Flip", walletType: "ewallet", country: "ID", currency: "IDR",
+    packages: ["id.flip"], patterns: [] },
+  { id: "jago", name: "Bank Jago (Jago, Jago Syariah)", country: "ID", currency: "IDR",
+    packages: ["com.jago.digitalBanking"], patterns: [] },
+  { id: "jenius", name: "Jenius", country: "ID", currency: "IDR",
+    packages: ["com.btpn.dc"], patterns: [] },
+  { id: "ocbc-id", name: "OCBC Indonesia", country: "ID", currency: "IDR",
+    packages: ["com.ocbcnisp.onemobileapp"], patterns: [] },
+  { id: "permata", name: "PermataBank (Permata ME)", country: "ID", currency: "IDR",
+    packages: ["net.myinfosys.PermataMobileX"], patterns: [] },
+  { id: "seabank-id", name: "SeaBank Indonesia", country: "ID", currency: "IDR",
+    packages: ["id.co.bankbkemobile.digitalbank"], patterns: [] },
+  { id: "aba-kh", name: "ABA Mobile", country: "KH", currency: "KHR",
+    packages: ["com.paygo24.ibank"], patterns: [] },
+  { id: "acleda-kh", name: "ACLEDA mobile", country: "KH", currency: "KHR",
+    packages: ["com.domain.acledabankqr"], patterns: [] },
+  { id: "aeoncredit", name: "AEON Wallet (AEON Credit)", walletType: "card", country: "MY", currency: "MYR",
+    packages: ["today.wander.acs"], patterns: [] },
+  { id: "kaf", name: "KAF Digital Bank", country: "MY", currency: "MYR",
+    packages: ["com.kdb.kafdigitalbanking"], patterns: [] },
+  { id: "merchantrade", name: "Merchantrade Money", walletType: "ewallet", country: "MY", currency: "MYR",
+    packages: ["com.mtradeasia.mmp"], patterns: [] },
+  { id: "rize-my", name: "Al Rajhi Bank Malaysia (Rize)", country: "MY", currency: "MYR",
+    packages: ["my.com.alrajhibank.wick"], patterns: [] },
+  { id: "cimb-ph", name: "CIMB Bank PH", country: "PH", currency: "PHP",
+    packages: ["com.cimbph.app2022"], patterns: [] },
+  { id: "eastwest-ph", name: "EastWest", country: "PH", currency: "PHP",
+    packages: ["com.eastwest.mobile.dxp"], patterns: [] },
+  { id: "gotyme-ph", name: "GoTyme Bank", country: "PH", currency: "PHP",
+    packages: ["ph.com.gotyme"], patterns: [] },
+  { id: "landbank-ph", name: "LANDBANK", country: "PH", currency: "PHP",
+    packages: ["com.landbank.mobilebanking"], patterns: [] },
+  { id: "maribank-ph", name: "MariBank PH", country: "PH", currency: "PHP",
+    packages: ["ph.seabank.seabank"], patterns: [] },
+  { id: "unionbank-ph", name: "UnionBank", country: "PH", currency: "PHP",
+    packages: ["com.unionbankph.online"], patterns: [] },
+  { id: "atome-sg", name: "Atome SG", walletType: "card", country: "SG", currency: "SGD",
+    packages: ["com.apaylater.android", "sg.com.apaylater"], patterns: [] },
+  { id: "citi-sg", name: "Citibank SG", country: "SG", currency: "SGD",
+    packages: ["com.citibank.mobile.sg"], patterns: [] },
+  { id: "gxs-sg", name: "GXS Bank SG", country: "SG", currency: "SGD",
+    packages: ["sg.com.gxs.app"], patterns: [] },
+  { id: "hsbc-sg", name: "HSBC SG", country: "SG", currency: "SGD",
+    packages: ["sg.com.hsbc.hsbcsingapore"], patterns: [] },
+  { id: "maribank-sg", name: "MariBank SG", country: "SG", currency: "SGD",
+    packages: ["sg.com.maribankmobile.digitalbank"], patterns: [] },
+  { id: "maybank-sg", name: "Maybank2u SG", country: "SG", currency: "SGD",
+    packages: ["sg.maybank.mae"], patterns: [] },
+  { id: "scb-sg", name: "Standard Chartered SG", country: "SG", currency: "SGD",
+    packages: ["air.app.scb.breeze.android.main.sg.prod"], patterns: [] },
+  { id: "trust-sg", name: "Trust Bank SG", country: "SG", currency: "SGD",
+    packages: ["sg.trust"], patterns: [] },
+  { id: "gsb-mymo", name: "MyMo by GSB", country: "TH", currency: "THB",
+    packages: ["com.mobilife.gsb.mymo"], patterns: [] },
+  { id: "uob-th", name: "UOB TMRW Thailand", country: "TH", currency: "THB",
+    packages: ["com.uob.mightyth2"], patterns: [] },
+  { id: "acb", name: "ACB ONE", country: "VN", currency: "VND",
+    packages: ["mobile.acb.com.vn"], patterns: [] },
+  { id: "agribank", name: "Agribank Plus", country: "VN", currency: "VND",
+    packages: ["com.vnpay.Agribank3g"], patterns: [] },
+  { id: "cake", name: "Cake by VPBank", country: "VN", currency: "VND",
+    packages: ["xyz.be.cake"], patterns: [] },
+  { id: "ocb", name: "OCB OMNI", country: "VN", currency: "VND",
+    packages: ["vn.com.ocb.awe"], patterns: [] },
+  { id: "seabank", name: "SeAMobile (SeABank)", country: "VN", currency: "VND",
+    packages: ["vn.com.seabank.mb1"], patterns: [] },
+  { id: "tpbank", name: "TPBank Mobile", country: "VN", currency: "VND",
+    packages: ["com.tpb.mb.gprsandroid"], patterns: [] },
+  { id: "vib", name: "MyVIB", country: "VN", currency: "VND",
+    packages: ["com.vib.myvib2"], patterns: [] },
+  { id: "vpbank", name: "VPBank NEO", country: "VN", currency: "VND",
+    packages: ["com.vnpay.vpbankonline"], patterns: [] },
 ];
 
 /* Locale-aware amount parsing.
@@ -642,7 +747,7 @@ function parseAmount(raw, currency) {
 
 function providerForPackage(pkg) {
   if (!pkg) return null;
-  return TXN_PROVIDERS.find((p) => p.packages.some((q) => pkg === q || pkg.startsWith(q))) || null;
+  return TXN_PROVIDERS.find((p) => p.packages.some((q) => pkg === q || pkg.startsWith(q + "."))) || null;
 }
 
 /* Deny-list of promotional / non-transactional phrases across EN, MS, ID, ZH,
@@ -789,7 +894,7 @@ const TXN_BARE_AT = new RegExp(`(?<amt>${TXN_AMT_SRC})\\s+(?:at|to|di|kepada|ke|
 function parseBankText(text, pkg) {
   const norm = normNotifText(text);
   if (!norm) return null;
-  if (CAPTURE_DENY.test(norm) || TXN_FAILED_DENY.test(norm) || isLikelyPromo(norm)) return null;
+  if (CAPTURE_DENY.test(norm) || isNotDone(norm) || isLikelyPromo(norm)) return null;
   // Money coming to the reader is never a spend, even when parseBankText is called directly.
   if (TXN_CREDIT_CUE.test(norm) && !TXN_SELF_OUT_CUE.test(norm)) return null;
 
@@ -937,7 +1042,7 @@ const INCOMING_DENY = [
 function parseIncomingTransfer(text, pkg) {
   const raw = normNotifText(text);
   if (!raw) return null;
-  if (CAPTURE_DENY.test(raw) || TXN_FAILED_DENY.test(raw) || isLikelyPromo(raw)) return null;
+  if (CAPTURE_DENY.test(raw) || isNotDone(raw) || isLikelyPromo(raw)) return null;
   if (INCOMING_DENY.some((re) => re.test(raw))) return null;
   // A credit verb or cue has to be present somewhere — "RM50 to ALI" is a
   // payment going the other way and must never look like a repayment.
@@ -1076,7 +1181,7 @@ function queuePendingTxn(data) {
   // Direction first, on title + body together: money coming to the reader is
   // never booked as a spend, whatever debit pattern happens to match.
   const whole = normNotifText(captureTexts(data).join(" "));
-  if (TXN_FAILED_DENY.test(whole)) return false;
+  if (isNotDone(whole)) return false;
   if (TXN_CREDIT_CUE.test(whole) && !TXN_SELF_OUT_CUE.test(whole)) return false;
   let parsed = null;
   for (const text of captureTexts(data)) { parsed = parseBankText(text, data.package || ""); if (parsed) break; }
@@ -1170,6 +1275,7 @@ function findPairPartner(item, wantKind) {
   return list.findIndex((p) => !p.noPair
     && (wantKind === "income" ? (p.kind === "income" && !p.label) : (!p.kind && p.transfer))
     && sameAmount(p.amount, item.amount)
+    && (p.currency || "MYR") === (item.currency || "MYR")
     && pendingSource(p) !== pendingSource(item)
     && Math.abs(p.createdAt - item.createdAt) <= PAIR_WINDOW_MS);
 }
@@ -1209,7 +1315,7 @@ function creditLabel(text) {
 const CREDIT_REFUND_PAT = new RegExp(`(?:\\b(?:refund(?:ed)?|reversal|reversed|cashback|bayaran\\s+balik|pengembalian\\s+dana|pulangan\\s+tunai)\\b|(?:退款|返[现現]|冲正|沖正|คืนเงิน|เครดิตเงินคืน|hoàn\\s*tiền))[^.\\n]{0,40}?(?<amt>${TXN_AMT_SRC})`, "i");
 function parseIncomingCredit(text, pkg) {
   const raw = normNotifText(text);
-  if (!raw || CAPTURE_DENY.test(raw) || TXN_FAILED_DENY.test(raw)) return null;
+  if (!raw || CAPTURE_DENY.test(raw) || isNotDone(raw)) return null;
   const label = creditLabel(raw);
   let parsed = parseIncomingTransfer(raw, pkg);
   if (!parsed && label && !isLikelyPromo(raw) && !/\b(?:request(?:ed)?|pending|failed|unsuccessful|declined)\b/i.test(raw)) {
@@ -1411,8 +1517,14 @@ async function drainQuickAdd() {
      duitfulIncoming({ package: "com.mbb.malaysia.android", text: "RM50.00 charged to card ending 1234 at STARBUCKS on 19-Apr-26" })
 */
 // The rules: split settling, money in, money out. True when one queued.
+// "Diskon sampai Rp25.000" as the title of a text that only says "bayar".
+function isPromoTitle(data) {
+  const title = String((data && data.title) || "");
+  return isLikelyPromo(title) && !TXN_DONE.test(String((data && data.text) || ""));
+}
 function captureByRules(data) {
-  if (captureTexts(data).some((t) => CAPTURE_DENY.test(t) || TXN_FAILED_DENY.test(t))) return false;
+  if (isPromoTitle(data)) return false;
+  if (captureTexts(data).some((t) => CAPTURE_DENY.test(t) || isNotDone(t))) return false;
   // Credits first: a transfer landing is never also a card spend, and the
   // debit patterns would only ever mis-read it. A credit that settles a
   // split goes no further.
@@ -1497,10 +1609,10 @@ function queueFromAi(data, ai, cats) {
   const text = captureTexts(data).slice(-1)[0];
   const amount = captureRuleAmount(text, provider && provider.currency);
   if (!provider || amount == null || !ai || ai.promo || !ai.direction || ai.direction === "ignore") return false;
-  if (CAPTURE_DENY.test(text) || TXN_FAILED_DENY.test(text) || isLikelyPromo(text)) return false;
+  if (CAPTURE_DENY.test(text) || isNotDone(text) || isLikelyPromo(text)) return false;
   const now = captureTime(data);
   const who = aiNameInText(ai.counterparty, text);
-  const base = { id: uid(), createdAt: now, raw: String(data.text || ""), pkg, amount, providerId: provider.id, providerName: provider.name, currency: provider.currency, ai: true };
+  const base = { id: uid(), createdAt: now, raw: String(data.text || ""), pkg, amount, providerId: provider.id, providerName: provider.name, currency: extractTxnAmounts(text, provider.currency)[0].currency, ai: true };
   if (ai.direction === "income") {
     if (pendingCredits().some((p) => pendingSource(p) === provider.id && sameAmount(p.amount, amount) && Math.abs(now - p.createdAt) < 120000)) return false;
     queueCredit({ ...base, kind: "income", sender: who, label: creditLabel(text) });
@@ -1532,12 +1644,14 @@ function queueFromAi(data, ai, cats) {
 const ENTITY_DEBIT_WORDS = /\b(?:paid|spent|charged|debited|deducted|transferred|purchase|payment|transaction|dibayar|ditolak|pembelian|pembayaran|transaksi|didebet|dipotong|nagbayad|binayaran|gumastos)\b|(?:支付|付款|消[费費]|刷卡|扣款|扣除|ชำระ|จ่าย|หักบัญชี|ใช้จ่าย|thanh\s*toán|chi\s*tiêu|trừ\s*tiền|chuyển\s*tiền)/i;
 const ENTITY_CREDIT_WORDS = /\b(?:received|credited|refund(?:ed)?|reversal|cashback|menerima|diterima|dikreditkan|nakatanggap|natanggap)\b|(?:收到|入[账賬]|退款|返[现現]|ได้รับ|เงินเข้า|คืนเงิน|nhận\s+(?:được|tiền)|hoàn\s*tiền)/i;
 function entityDebitAmount(text, provider, money) {
-  if (!provider || !text || isLikelyPromo(text) || CAPTURE_DENY.test(text) || TXN_FAILED_DENY.test(text)) return null;
+  if (!provider || !text || isLikelyPromo(text) || CAPTURE_DENY.test(text) || isNotDone(text)) return null;
   if (!ENTITY_DEBIT_WORDS.test(text) || ENTITY_CREDIT_WORDS.test(text)) return null;
   const amounts = new Set();
   for (const m of money || []) {
     const cur = String((m && m.currency) || "").trim();
     if (cur && !/^(?:rm|myr|s\$|sgd|rp\.?|idr|฿|thb|₱|php|₫|vnd|đ|\$)$/i.test(cur)) continue;
+    // Another currency than the bank's own can't be booked as it stands.
+    if (cur && (cur === "$" ? "SGD" : txnCurrencyCode(cur, provider.currency)) !== provider.currency) continue;
     const digits = String((m && m.text) || "").replace(/[^\d.,]/g, "");
     const v = parseAmount(digits, provider.currency);
     if (Number.isFinite(v) && v > 0 && v < 1e9) amounts.add(Math.round(v * 100) / 100);
@@ -1548,7 +1662,7 @@ async function queuePendingTxnFromEntities(data) {
   const text = String(data.text || "");
   const provider = providerForPackage(String(data.package || ""));
   if (!provider || !aesKey) return false;
-  if (!ENTITY_DEBIT_WORDS.test(text) || ENTITY_CREDIT_WORDS.test(text) || isLikelyPromo(text) || CAPTURE_DENY.test(text) || TXN_FAILED_DENY.test(text)) return false;
+  if (!ENTITY_DEBIT_WORDS.test(text) || ENTITY_CREDIT_WORDS.test(text) || isLikelyPromo(text) || CAPTURE_DENY.test(text) || isNotDone(text)) return false;
   const kit = duitfulKit("extractEntities");
   if (!kit) return false;
   let res;

@@ -1,0 +1,238 @@
+{
+  "provider": "scb-easy",
+  "name": "SCB Easy",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.scb.phone"
+  ],
+  "templates": [
+    {
+      "id": "in-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "th",
+      "text": "รายการเงินเข้า {amount} เข้าบัญชี {ref} วันที่ {ref} @{time}[[ ยอดเงินที่ใช้ได้ {money}]]",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "รายการเงินเข้า 4,800.00 บาท เข้าบัญชี X-1234 วันที่ 17/06/2025 @22:47 ยอดเงินที่ใช้ได้ 53,000.00 บาท",
+          "amount": 4800,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "interest-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "interest",
+      "lang": "th",
+      "text": "รายการเงินเข้า: ดอกเบี้ยเงินฝาก {amount} เข้าบัญชี {ref} วันที่ {ref}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "รายการเงินเข้า: ดอกเบี้ยเงินฝาก 65.00 บาท เข้าบัญชี X-1234 วันที่ 25/06/2025",
+          "amount": 65,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "salary-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "th",
+      "text": "เงินโอน/เงินเดือน {number}บ เข้าบ/ช{ref} {ref}@{time}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "เงินโอน/เงินเดือน 25,000.00บ เข้าบ/ชx1234 27/06@02:03",
+          "amount": 25000,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "out-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "th",
+      "text": "รายการเงินออก {amount} จากบัญชี {ref} วันที่ {ref} @{time}[[ ยอดเงินที่ใช้ได้ {money}]]",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "รายการเงินออก 5,000.00 บาท จากบัญชี X-1234 วันที่ 14/06/2025 @13:29 ยอดเงินที่ใช้ได้ 53,900.00 บาท",
+          "amount": 5000,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "th",
+      "text": "ชำระเงิน {amount} ด้วยบัตรเดบิต {ref} จากบัญชี {ref} @{party} ค่าธรรมเนียม {money} วันที่ {ref} @{time}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "ชำระเงิน 408.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 @Yandex.Go ค่าธรรมเนียม 0.00 บาท วันที่ 06/08/2025 @13:07",
+          "amount": 408,
+          "currency": "THB",
+          "party": "Yandex.Go"
+        }
+      ]
+    },
+    {
+      "id": "atm-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "th",
+      "text": "รายการเงินออก {amount} ด้วยบัตรเดบิต {ref} จากบัญชี {ref} ผ่านตู้ {words} ค่าธรรมเนียม {money} วันที่ {ref} @{time}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "รายการเงินออก 5,300.00 บาท ด้วยบัตรเดบิต X-1234 จากบัญชี X-5678 ผ่านตู้ TMBA ATM ค่าธรรมเนียม 20.00 บาท วันที่ 05/07/2025 @20:45",
+          "amount": 5300,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "tax-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "th",
+      "text": "หักภาษีเงินได้ สำหรับดอกเบี้ยเงินฝาก {amount} จากบัญชี {ref} วันที่ {ref}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "หักภาษีเงินได้ สำหรับดอกเบี้ยเงินฝาก 71.00 บาท จากบัญชี X-1234 วันที่ 25/06/2025",
+          "amount": 71,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "auto-fee-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "th",
+      "text": "หักค่าธรรมเนียมอัตโนมัติ {amount} จาก บ/ช {ref} วันที่ {ref} เวลา {time}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "หักค่าธรรมเนียมอัตโนมัติ 500.00 บ. จาก บ/ช x1234 วันที่ 01/07 เวลา 03:43",
+          "amount": 500,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "auto-debit-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "th",
+      "text": "หักเงินอัตโนมัติ {amount} บ/ช {ref} วันที่ {ref} เวลา {time}",
+      "source": {
+        "where": "the message the bank's own LINE account (SCB Connect) sends, not the app's push: noted in the design papers of an open tool that reads its author's LINE chat; link left out because the project has held private chat records",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "หักเงินอัตโนมัติ 430.00 บ. บ/ช x1234 วันที่ 21/04 เวลา 06:07",
+          "amount": 430,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "The SCB Easy app's own push wording was not found. Every template here is taken from the bank's LINE messages and may not match the app."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording for QR payments."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "card",
+      "why": "Credit cards (CardX) not found; only the debit card."
+    },
+    {
+      "kind": "english",
+      "why": "No English wording found."
+    },
+    {
+      "kind": "LINE",
+      "why": "Many customers get these alerts from the bank's LINE account (SCB Connect) instead of the app. They then come from the LINE app, which also carries private chats, so no template is written for LINE, on purpose."
+    }
+  ]
+}

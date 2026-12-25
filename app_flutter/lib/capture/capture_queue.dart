@@ -9,6 +9,7 @@ library;
 import '../data/js.dart';
 import '../data/state.dart' show Json, dayIso;
 import '../data/wallets.dart' show WalletMoved, activeWallets, walletMove;
+import 'alert_templates.dart';
 import 'capture_rules.dart';
 
 /// One notification as the listener kept it.
@@ -26,6 +27,10 @@ const kPairWindowMs = 10 * 60 * 1000;
 const kPendingHoldMs = 60 * 1000;
 const kCaptureDiagMax = 20;
 const _dupWindowMs = 120000;
+
+/// A bank and the phone's wallet, or a bank's two alerts for one payment,
+/// come within this of each other.
+const _echoWindowMs = 3 * 60 * 1000;
 
 String normOwnName(Object? s) {
   final n = (s ?? '')
@@ -136,6 +141,14 @@ class CaptureBook {
         (p['to'] as Map).cast<String, dynamic>(),
   ];
 
+  /// A card's currency; cards from older versions carry none.
+  String _cur(Json p) {
+    final c = jsString(p['currency']);
+    if (c.isNotEmpty) return c;
+    final home = jsString(st['currency']);
+    return home.isEmpty ? 'MYR' : home;
+  }
+
   Json makeMove(Json? from, Json? to, bool own) {
     final parts = [?from, ?to];
     return {
@@ -165,6 +178,7 @@ class CaptureBook {
           : !jsTruthy(p['kind']) && jsTruthy(p['transfer']);
       if (!kindOk) continue;
       if (!_same(p['amount'], item['amount'])) continue;
+      if (_cur(p) != _cur(item)) continue;
       if (pendingSource(p) == pendingSource(item)) continue;
       if ((jsNumber(p['createdAt']) - jsNumber(item['createdAt'])).abs() >
           kPairWindowMs) {
@@ -176,6 +190,7 @@ class CaptureBook {
   }
 
   void queueDebit(Json item) {
+    if (_joinOwnMove(item, out: true)) return;
     if (jsTruthy(item['transfer']) && !jsTruthy(item['noPair'])) {
       if (isOwnName(item['merchant'])) {
         pending.add(makeMove(item, null, true));
@@ -191,6 +206,7 @@ class CaptureBook {
   }
 
   void queueCredit(Json item) {
+    if (_joinOwnMove(item, out: false)) return;
     if (!jsTruthy(item['label']) && !jsTruthy(item['noPair'])) {
       if (isOwnName(item['sender'])) {
         pending.add(makeMove(null, item, true));
@@ -205,10 +221,12 @@ class CaptureBook {
     pending.add(item);
   }
 
-  bool queuePendingTxn(CaptureData d) {
+  /// [read]: what a template made of it; the general rules otherwise.
+  bool queuePendingTxn(CaptureData d, [AlertReading? read]) {
+    if (read != null) return _queueSpend(d, _spendOf(read), read);
     final texts = captureTexts(d.title, d.text);
     final whole = normNotifText(texts.join(' '));
-    if (kTxnFailedDeny.hasMatch(whole)) return false;
+    if (isNotDone(whole)) return false;
     if (kTxnCreditCue.hasMatch(whole) && !kTxnSelfOutCue.hasMatch(whole)) {
       return false;
     }
@@ -217,17 +235,34 @@ class CaptureBook {
       parsed = parseBankText(t, d.pkg);
       if (parsed != null) break;
     }
-    if (parsed == null) return false;
+    return parsed != null && _queueSpend(d, parsed, null);
+  }
+
+  /// The name the app already shows for that bank, else the library's.
+  static String _nameOf(AlertBook b) => providerById(b.id)?.name ?? b.name;
+
+  static TxnSpend _spendOf(AlertReading r) => (
+    amount: r.amount,
+    merchant: r.party,
+    providerId: r.book.id,
+    providerName: _nameOf(r.book),
+    country: r.book.country,
+    currency: r.currency,
+    transfer: r.kind == 'transfer',
+  );
+
+  bool _queueSpend(CaptureData d, TxnSpend parsed, AlertReading? read) {
     final at = captureTime(d);
     final dupe = pendingSpends().any(
       (p) =>
-          p['providerId'] == parsed!.providerId &&
+          p['providerId'] == parsed.providerId &&
           jsNumber(p['amount']) == parsed.amount &&
-          p['merchant'] == parsed.merchant &&
+          (p['merchant'] == parsed.merchant ||
+              (jsTruthy(p['named']) && parsed.merchant.isEmpty)) &&
           (at - jsNumber(p['createdAt'])).abs() < _dupWindowMs,
     );
     if (dupe) return false;
-    queueDebit({
+    final item = <String, dynamic>{
       'id': newId(),
       'createdAt': at,
       'raw': d.text,
@@ -239,16 +274,219 @@ class CaptureBook {
       'country': parsed.country,
       'currency': parsed.currency,
       'transfer': parsed.transfer,
-    });
+      if (read != null && read.book.echo) 'echo': true,
+      if (read != null && read.twin) 'twin': true,
+    };
+    if (_foldEcho(item)) return false;
+    queueDebit(item);
     return true;
   }
 
-  bool queueIncomingCredit(CaptureData d) {
-    if (providerForPackage(d.pkg) == null) return false;
-    TxnCredit? parsed;
-    for (final t in captureTexts(d.title, d.text)) {
-      parsed = parseIncomingCredit(t, d.pkg);
-      if (parsed != null) break;
+  /// One payment told twice: by the bank and by the phone's wallet, or by a
+  /// bank that sends two alerts. The fuller one stays. True when [item] is
+  /// the one to drop.
+  bool _foldEcho(Json item, {bool credit = false}) {
+    bool pair(Json p) {
+      if (jsTruthy(p['folded']) ||
+          !_same(p['amount'], item['amount']) ||
+          _cur(p) != _cur(item) ||
+          _apart(p, item) > _echoWindowMs) {
+        return false;
+      }
+      return pendingSource(p) == pendingSource(item)
+          ? jsTruthy(p['twin']) != jsTruthy(item['twin'])
+          : jsTruthy(p['echo']) != jsTruthy(item['echo']);
+    }
+
+    final drop = jsTruthy(item['echo']) || jsTruthy(item['twin']);
+    final side = credit ? 'to' : 'from', name = credit ? 'sender' : 'merchant';
+    // Already added, confirmed or dismissed a moment ago.
+    if (drop && _justDone.any((p) => p['in'] == credit && pair(p))) return true;
+    for (var i = 0; i < pending.length; i++) {
+      final p = pending[i];
+      final inMove = p['kind'] == 'move' && p[side] is Map;
+      if (!inMove && (credit ? p['kind'] != 'income' : jsTruthy(p['kind']))) {
+        continue;
+      }
+      final other = inMove ? (p[side] as Map).cast<String, dynamic>() : p;
+      if (!pair(other)) continue;
+      final (keep, gone) = drop ? (other, item) : (item, other);
+      if (jsString(keep[name]).isEmpty && jsString(gone[name]).isNotEmpty) {
+        keep[name] = gone[name];
+        keep['named'] = true;
+      }
+      keep['folded'] = true;
+      if (drop) {
+        if (inMove) p[side] = other;
+      } else if (inMove) {
+        p[side] = item;
+        return true;
+      } else {
+        pending.removeAt(i);
+      }
+      return drop;
+    }
+    return false;
+  }
+
+  num _apart(Json a, Json b) =>
+      (jsNumber(a['createdAt']) - jsNumber(b['createdAt'])).abs();
+
+  /// What the user added, confirmed or dismissed in the last ten minutes, so
+  /// a second alert for it makes no new card.
+  List<Json> get _justDone => [
+    if (st['captureDone'] is List)
+      for (final x in st['captureDone'] as List)
+        if (x is Map && _nowMs - jsNumber(x['at']) < kPairWindowMs)
+          x.cast<String, dynamic>(),
+  ];
+
+  void _noteDone(Json p) {
+    Json? half(Object? h, bool credit) => h is! Map
+        ? null
+        : {
+            'in': credit,
+            'at': _nowMs,
+            for (final k in [
+              'providerId',
+              'pkg',
+              'amount',
+              'currency',
+              'createdAt',
+              'echo',
+              'twin',
+              'folded',
+            ])
+              if (h[k] != null) k: h[k],
+          };
+    final move = p['kind'] == 'move';
+    final from = half(
+      move ? p['from'] : (jsTruthy(p['kind']) ? null : p),
+      false,
+    );
+    final to = half(move ? p['to'] : (p['kind'] == 'income' ? p : null), true);
+    // A move with one half still waits for the other app's alert.
+    if (move && jsTruthy(p['own']) && (from == null) != (to == null)) {
+      (from ?? to)!['open'] = true;
+    }
+    st['captureDone'] = [..._justDone, ?from, ?to];
+  }
+
+  /// A payee that is a wallet or a top up, not a shop: "TNG DIGITAL", "GPAY
+  /// NETWORK". Only such a payment, a nameless one or one to the reader's own
+  /// name can be the other half of a top up.
+  static final _walletWords = RegExp(
+    r"\b(?:tng|touch\s*'?n\s*go|e-?wallet|g(?:rab)?pay|boost|big\s*pay|"
+    r'shopee\s*pay|setel|merchantrade|maya|paymaya|g-?cash|dana|ovo|go-?pay|'
+    r'momo|zalo\s*pay|true\s*money|wise|youtrip|revolut|top\s*-?up|reload|'
+    r'isi\s+(?:semula|saldo)|tambah\s+nilai)\b',
+    caseSensitive: false,
+  );
+
+  bool _couldBeOwn(Json p, {required bool out}) {
+    final who = jsString(p[out ? 'merchant' : 'sender']);
+    return who.isEmpty || isOwnName(who) || (out && _walletWords.hasMatch(who));
+  }
+
+  /// A top up or a payment to the reader's own card: a move, joined to the
+  /// other app's half when that is waiting too.
+  bool _queueOwnMove(CaptureData d, AlertReading r) {
+    final at = captureTime(d);
+    final arrived = r.kind == 'to_own';
+    final half = <String, dynamic>{
+      'id': newId(),
+      if (arrived) 'kind': 'income',
+      'createdAt': at,
+      'raw': d.text,
+      'pkg': d.pkg,
+      'amount': r.amount,
+      if (arrived) 'sender': r.party else 'merchant': r.party,
+      if (arrived) 'label': '',
+      'providerId': r.book.id,
+      'providerName': _nameOf(r.book),
+      if (!arrived) 'country': r.book.country,
+      'currency': r.currency,
+      if (!arrived) 'transfer': true,
+      'ownHalf': true,
+    };
+    // The wallet telling the same top up twice.
+    final told = (arrived ? pendingCredits() : pendingSpends()).any(
+      (p) =>
+          jsTruthy(p['ownHalf']) &&
+          pendingSource(p) == r.book.id &&
+          _same(p['amount'], r.amount) &&
+          _apart(p, half) < _dupWindowMs,
+    );
+    if (told) return false;
+    bool fits(Json p) =>
+        !jsTruthy(p['noPair']) &&
+        (arrived
+            ? !jsTruthy(p['kind'])
+            : p['kind'] == 'income' && !jsTruthy(p['label'])) &&
+        _otherHalf(p, half) &&
+        _couldBeOwn(p, out: arrived);
+    var i = pending.indexWhere(
+      (p) => fits(p) && jsString(p[arrived ? 'merchant' : 'sender']).isNotEmpty,
+    );
+    if (i < 0) i = pending.indexWhere(fits);
+    final other = i < 0 ? null : pending[i];
+    final move = arrived
+        ? makeMove(other, half, true)
+        : makeMove(half, other, true);
+    i < 0 ? pending.add(move) : pending[i] = move;
+    return true;
+  }
+
+  bool _otherHalf(Json p, Json half) =>
+      _same(p['amount'], half['amount']) &&
+      _cur(p) == _cur(half) &&
+      pendingSource(p) != pendingSource(half) &&
+      _apart(p, half) <= kPairWindowMs;
+
+  /// The bank's side of a top up that was read as a move a moment ago.
+  bool _joinOwnMove(Json item, {required bool out}) {
+    if (jsTruthy(item['noPair']) ||
+        jsTruthy(item['label']) ||
+        !_couldBeOwn(item, out: out)) {
+      return false;
+    }
+    for (final p in pending) {
+      if (p['kind'] != 'move' || !jsTruthy(p['own'])) continue;
+      final have = p[out ? 'to' : 'from'];
+      if (p[out ? 'from' : 'to'] != null || have is! Map) continue;
+      if (!_otherHalf(have.cast<String, dynamic>(), item)) continue;
+      p[out ? 'from' : 'to'] = item;
+      return true;
+    }
+    // Confirmed already, before this alert came.
+    final done = _justDone;
+    final i = done.indexWhere(
+      (p) => jsTruthy(p['open']) && p['in'] == out && _otherHalf(p, item),
+    );
+    if (i < 0) return false;
+    done[i]['open'] = false;
+    st['captureDone'] = done;
+    return true;
+  }
+
+  static TxnCredit _creditOf(CaptureData d, AlertReading r) => (
+    amount: r.amount,
+    sender: r.party,
+    currency: r.currency,
+    raw: normNotifText(d.text),
+    providerId: r.book.id,
+    providerName: _nameOf(r.book),
+    label: r.label,
+  );
+
+  bool queueIncomingCredit(CaptureData d, [AlertReading? read]) {
+    if (read == null && providerForPackage(d.pkg) == null) return false;
+    TxnCredit? parsed = read == null ? null : _creditOf(d, read);
+    if (read == null) {
+      for (final t in captureTexts(d.title, d.text)) {
+        parsed = parseIncomingCredit(t, d.pkg);
+        if (parsed != null) break;
+      }
     }
     if (parsed == null) return false;
     final at = captureTime(d);
@@ -264,6 +502,7 @@ class CaptureBook {
       'providerId': parsed.providerId,
       'providerName': parsed.providerName,
       'currency': parsed.currency.isEmpty ? 'MYR' : parsed.currency,
+      if (read != null && read.book.echo) 'echo': true,
     };
     final dup =
         pendingCredits().any(
@@ -278,19 +517,23 @@ class CaptureBook {
               _same(p['amount'], item['amount']) &&
               (at - jsNumber(p['createdAt'])).abs() < _dupWindowMs,
         );
-    if (dup) return false;
+    if (dup || _foldEcho(item, credit: true)) return false;
     queueCredit(item);
     return true;
   }
 
   /// A credit that settles an open split request (queueIncomingTransfer).
-  bool queueIncomingTransfer(CaptureData d) {
+  bool queueIncomingTransfer(CaptureData d, [AlertReading? read]) {
     final match = matchSplit;
     if (match == null) return false;
-    TxnCredit? parsed;
-    for (final t in captureTexts(d.title, d.text)) {
-      parsed = parseIncomingTransfer(t, d.pkg);
-      if (parsed != null) break;
+    // A split is kept in the app's own currency.
+    if (read != null && read.currency != _cur(const {})) return false;
+    TxnCredit? parsed = read == null ? null : _creditOf(d, read);
+    if (read == null) {
+      for (final t in captureTexts(d.title, d.text)) {
+        parsed = parseIncomingTransfer(t, d.pkg);
+        if (parsed != null) break;
+      }
     }
     if (parsed == null) return false;
     final res = match(parsed);
@@ -344,12 +587,30 @@ class CaptureBook {
     return true;
   }
 
-  /// The rules: split settling, money in, money out (captureByRules).
+  /// The app's own wording first (alert_templates.dart), then the rules:
+  /// split settling, money in, money out (captureByRules).
   bool captureByRules(CaptureData d) {
+    final read = readAlertTemplate(
+      d.pkg,
+      d.title,
+      d.text,
+      home: _cur(const {}),
+    );
+    if (read != null) {
+      return switch (read.dir) {
+        'out' => queuePendingTxn(d, read),
+        'in' =>
+          (read.kind == 'received' && queueIncomingTransfer(d, read)) ||
+              queueIncomingCredit(d, read),
+        'move' => _queueOwnMove(d, read),
+        _ => false,
+      };
+    }
+    if (isPromoTitle(d.title, d.text)) return false;
     if (captureTexts(
       d.title,
       d.text,
-    ).any((t) => kCaptureDeny.hasMatch(t) || kTxnFailedDeny.hasMatch(t))) {
+    ).any((t) => kCaptureDeny.hasMatch(t) || isNotDone(t))) {
       return false;
     }
     if (queueIncomingTransfer(d)) return true;
@@ -382,15 +643,28 @@ class CaptureBook {
     return 'queued';
   }
 
+  /// A template knows this alert: the phone's AI and the entity reader are
+  /// not asked about it.
+  static bool settled(CaptureData d) =>
+      readAlertTemplate(d.pkg, d.title, d.text) != null;
+
   static String whyNot(CaptureData d) {
+    final read = readAlertTemplate(d.pkg, d.title, d.text);
+    if (read != null) {
+      return read.dir == 'none'
+          ? 'known alert, not a payment'
+          : 'already in the list';
+    }
     final texts = captureTexts(d.title, d.text);
     if (texts.any((t) => kCaptureDeny.hasMatch(t))) {
       return 'dropped: OTP / security';
     }
-    if (texts.any((t) => kTxnFailedDeny.hasMatch(t))) {
-      return 'dropped: failed / declined';
+    if (texts.any((t) => isNotDone(t))) {
+      return 'dropped: failed, waiting or due';
     }
-    if (texts.every(isLikelyPromo)) return 'dropped: promo';
+    if (texts.every(isLikelyPromo) || isPromoTitle(d.title, d.text)) {
+      return 'dropped: promo';
+    }
     if (providerForPackage(d.pkg) == null) return 'dropped: app not known';
     return 'no rule matched (AI / entity reader next)';
   }
@@ -414,7 +688,20 @@ class CaptureBook {
     return null;
   }
 
-  void dismiss(String id) => pending.removeWhere((x) => x['id'] == id);
+  /// Printed in another currency than the app keeps: the figure can't be
+  /// booked as it stands, the user types what it came to.
+  bool isForeign(Json p) {
+    final cur = jsString(p['currency']);
+    final home = jsString(st['currency']);
+    return cur.isNotEmpty && cur != (home.isEmpty ? 'MYR' : home);
+  }
+
+  void dismiss(String id) {
+    final p = byId(id);
+    if (p == null) return;
+    _noteDone(p);
+    pending.remove(p);
+  }
 
   /// The wallet an alert's app belongs to (walletForPkg).
   Json? walletForPkg(Object? pkg0) {
@@ -426,7 +713,7 @@ class CaptureBook {
         if ((w['apps'] is List ? w['apps'] as List : const []).any(
           (a) =>
               a == pkg ||
-              (a is String && pkg.startsWith(a)) ||
+              (a is String && pkg.startsWith('$a.')) ||
               (prov != null && prov.packages.contains(a)),
         ))
           w,
@@ -440,7 +727,7 @@ class CaptureBook {
   /// "Add": the spend booked today (acceptPending).
   Json? acceptSpend(String id) {
     final p = byId(id);
-    if (p == null) return null;
+    if (p == null || isForeign(p)) return null;
     final cat = _firstSet([p['category'], p['providerName']]);
     final entry = <String, dynamic>{
       'id': newId(),
@@ -462,7 +749,7 @@ class CaptureBook {
   /// Money in: a one-off income row, never copied on (acceptIncomePending).
   Json? acceptIncome(String id) {
     final p = byId(id);
-    if (p == null) return null;
+    if (p == null || isForeign(p)) return null;
     final created = jsNumber(p['createdAt']);
     final d = created > 0
         ? DateTime.fromMillisecondsSinceEpoch(created.toInt())
@@ -502,7 +789,7 @@ class CaptureBook {
   Json? acceptMove(String id) {
     final p = byId(id);
     Json? moved;
-    if (p != null && p['kind'] == 'move') {
+    if (p != null && p['kind'] == 'move' && !isForeign(p)) {
       final from = walletForPkg(
         p['from'] is Map ? (p['from'] as Map)['pkg'] : null,
       );

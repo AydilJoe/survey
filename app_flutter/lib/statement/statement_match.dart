@@ -314,7 +314,12 @@ List<StmtItem> statementItems(StmtParsed parsed, StmtRecon? recon, Json st) {
   final daily = _jsonList(st['dailyExpenses']);
   final spends = daily.where((e) => e['kind'] == 'expense').toList();
   final debtPays = daily.where((e) => e['kind'] == 'debt').toList();
-  final pend = _jsonList(st['pendingTxns']);
+  // Cards in another currency than the app's never match a statement row.
+  final home = jsString(st['currency']).isEmpty ? 'MYR' : st['currency'];
+  final pend = [
+    for (final p in _jsonList(st['pendingTxns']))
+      if (jsString(p['currency']).isEmpty || p['currency'] == home) p,
+  ];
   final debts = _jsonList(st['debts']);
   final expenses = _jsonList(st['expenses']);
   final incomes = _jsonList(st['income']);
@@ -405,7 +410,8 @@ List<StmtItem> statementItems(StmtParsed parsed, StmtRecon? recon, Json st) {
           ) ||
           pend.any(
             (p) =>
-                !jsTruthy(p['kind']) &&
+                (!jsTruthy(p['kind']) ||
+                    (p['kind'] == 'move' && p['from'] is Map)) &&
                 same(p['amount'], r.amount) &&
                 stmtDayDiff(_utcDay(p['createdAt']), r.date) <= 1,
           );

@@ -1,0 +1,71 @@
+{
+  "provider": "youtrip",
+  "name": "YouTrip",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "co.you.youapp"
+  ],
+  "templates": [
+    {
+      "id": "received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "YouTrip",
+      "text": "You've received [[{$|S$}]]{amount} from {party}",
+      "source": {
+        "where": "Picture of the push on YouTrip's own help page.",
+        "url": "https://support.you.co/hc/en-us/articles/900004916683-How-will-I-be-notified-when-I-receive-a-transfer",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "YouTrip",
+          "text": "You’ve received $20.00 SGD from Siti Aminah",
+          "amount": 20,
+          "currency": "SGD",
+          "party": "Siti Aminah"
+        },
+        {
+          "title": "YouTrip",
+          "text": "You’ve received $1,200.00 SGD from Ali Bin Abu",
+          "amount": 1200,
+          "currency": "SGD",
+          "party": "Ali Bin Abu"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no wording found, the biggest gap"
+    },
+    {
+      "kind": "transfer",
+      "why": "money sent: no wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no wording found"
+    },
+    {
+      "kind": "inside",
+      "why": "currency exchange in the app: no wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no wording found"
+    }
+  ]
+}

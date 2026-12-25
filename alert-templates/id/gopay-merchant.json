@@ -1,0 +1,102 @@
+{
+  "provider": "gopay-merchant",
+  "name": "GoPay Merchant",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.gojek.gopaymerchant"
+  ],
+  "templates": [
+    {
+      "id": "qris-checking",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "id",
+      "text": "{money} di {words} {lagi|sedang|masih} {kami cek|kami proses|dicek|diproses}[[{any}]]",
+      "source": {
+        "where": "not a captured alert: a guard against a payment that is still being checked, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran QRIS statis diterima",
+          "text": "Rp 20.000 di Toko Contoh lagi kami cek, tunggu sebentar ya."
+        }
+      ]
+    },
+    {
+      "id": "qris-in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "title": "Pembayaran QRIS statis diterima",
+      "text": "{amount} di {words}.",
+      "source": {
+        "where": "push shown in a screen recording of a real phone in a public code project; the name printed is the reader's own shop",
+        "seen": "2026-10-22"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran QRIS statis diterima",
+          "text": "Rp 15.000 di Toko Contoh, JAKARTA.",
+          "amount": 15000,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "title": "Pembayaran QRIS statis diterima",
+          "text": "Rp 200.000 di Toko Contoh, Kb. Jeruk.",
+          "amount": 200000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "payout",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "id",
+      "title": "Pencairan dana berhasil",
+      "text": "Proses pencairan dana sebesar {amount} telah selesai.",
+      "source": {
+        "where": "push of the shop's takings paid out to its own bank account: test sample in a public code project that does not say it was captured",
+        "seen": "2026-12-09"
+      },
+      "examples": [
+        {
+          "title": "Pencairan dana berhasil",
+          "text": "Proses pencairan dana sebesar Rp1.250.000 telah selesai.",
+          "amount": 1250000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "Payment by a one-time QRIS code not seen, only the printed code (\"statis\")."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Failed payout not seen."
+    },
+    {
+      "kind": "fee",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

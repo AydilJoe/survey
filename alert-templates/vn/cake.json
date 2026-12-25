@@ -1,0 +1,99 @@
+{
+  "provider": "cake",
+  "name": "Cake by VPBank",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "xyz.be.cake"
+  ],
+  "templates": [
+    {
+      "id": "card-failed",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "vi",
+      "text": "[[Kính gửi Quý khách {words} Cám ơn Quý khách đã sử dụng sản phẩm dịch vụ của Cake. Quý khách vừa phát sinh giao dịch qua thẻ như sau: Thông tin giao dịch Số thẻ {account} ]]Giao dịch[[:]] Thanh toán {words} Giá trị[[:]] {money} Vào lúc[[:]] {time} {ref} Tại[[:]] {words}[[ Nguồn tiền {words}]] Tình trạng[[:]] Thất bại[[ Để biết thêm {any}]]",
+      "source": {
+        "where": "the bank's card email, not the app's push: tests built from the project author's mail in a public project; link left out because they hold a person's name. Sent both for a refused charge and for one cancelled later",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "[CAKE] Thông báo giao dịch qua thẻ Cake bị huỷ",
+          "text": "Kính gửi Quý khách NGUYEN VAN A \nCám ơn Quý khách đã sử dụng sản phẩm dịch vụ của Cake. \nQuý khách vừa phát sinh giao dịch qua thẻ như sau: \nThông tin giao dịch \nSố thẻ ••1234 \nGiao dịch Thanh toán thẻ qua ECOM \nGiá trị 24.000 đ \nVào lúc 09:10 05/01/2026 \nTại CUA HANG MAU VN \nNguồn tiền Tài khoản tín dụng \nTình trạng Thất bại \n \nĐể biết thêm thông tin chi tiết, vui lòng liên hệ Dịch vụ Chăm sóc khách \nhàng 24/7"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "[[Kính gửi Quý khách {words} Cám ơn Quý khách đã sử dụng sản phẩm dịch vụ của Cake. Quý khách vừa phát sinh giao dịch qua thẻ như sau: Thông tin giao dịch Số thẻ {account} ]]Giao dịch[[:]] Thanh toán {words} Giá trị[[:]] {amount} Vào lúc[[:]] {time} {ref} Tại[[:]] {party}[[ Nguồn tiền {words}]] Tình trạng[[:]] Thành công[[ Để biết thêm {any}]]",
+      "source": {
+        "where": "the bank's card email, not the app's push: tests built from the project author's mail in a public project; link left out because they hold a person's name",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "[CAKE] Thông báo giao dịch qua thẻ Cake thành công",
+          "text": "Kính gửi Quý khách NGUYEN VAN A \nCám ơn Quý khách đã sử dụng sản phẩm dịch vụ của Cake. \nQuý khách vừa phát sinh giao dịch qua thẻ như sau: \nThông tin giao dịch \nSố thẻ ••1234 \nGiao dịch Thanh toán thẻ qua ECOM \nGiá trị 24.000 đ \nVào lúc 09:10 05/01/2026 \nTại CUA HANG MAU VN \nNguồn tiền Tài khoản tín dụng \nTình trạng Thành công \n \nĐể biết thêm thông tin chi tiết, vui lòng liên hệ Dịch vụ Chăm sóc khách \nhàng 24/7",
+          "amount": 24000,
+          "currency": "VND",
+          "party": "CUA HANG MAU VN"
+        },
+        {
+          "title": "[CAKE] Thông báo giao dịch qua thẻ Cake thành công",
+          "text": "Giao dịch: Thanh toán POS\nGiá trị: 35.000 đ\nVào lúc: 09:10 05/01/2026\nTại: CUA HANG MAU TP HCM VN\nTình trạng: Thành công",
+          "amount": 35000,
+          "currency": "VND",
+          "party": "CUA HANG MAU TP HCM VN"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no push found at all; only the card email"
+    },
+    {
+      "kind": "received",
+      "why": "only samples whose origin nobody states"
+    },
+    {
+      "kind": "transfer",
+      "why": "only samples whose origin nobody states"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "only the email"
+    },
+    {
+      "kind": "languages",
+      "why": "English form not found"
+    }
+  ]
+}

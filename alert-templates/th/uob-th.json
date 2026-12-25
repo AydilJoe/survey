@@ -1,0 +1,81 @@
+{
+  "provider": "uob-th",
+  "name": "UOB TMRW Thailand",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.uob.mightyth2"
+  ],
+  "templates": [
+    {
+      "id": "card-th-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "th",
+      "text": "มีการใช้บัตร {ref} @{words} วันที่ {ref} วงเงินคงเหลือใช้ได้ {money} You have spent {amount} using UOB card (ending {ref}) at @{party} on {ref}. Available credit: {money}",
+      "source": {
+        "where": "the message the bank sends over LINE, not the app's push: test message in an open tool that reads bank messages; link left out because the project has held private chat records",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "มีการใช้บัตร UOB-1234 @7-11SAMPLEROAD 236.5 THB วันที่ 15/06 วงเงินคงเหลือใช้ได้ 79,500.00 THB\n\nYou have spent THB 236.5 using UOB card (ending UOB-1234) at @7-11SAMPLEROAD on 15/06. Available credit: THB 79,500.00",
+          "amount": 236.5,
+          "currency": "THB",
+          "party": "7-11SAMPLEROAD"
+        },
+        {
+          "title": "",
+          "text": "มีการใช้บัตร UOB-1234 @SHOP 12 1,250.00 THB วันที่ 15/06 วงเงินคงเหลือใช้ได้ 79,500.00 THB\n\nYou have spent THB 1,250.00 using UOB card (ending UOB-1234) at @SHOP 12 on 15/06. Available credit: THB 79,500.00",
+          "amount": 1250,
+          "currency": "THB",
+          "party": "SHOP 12"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "The app's own push wording was not found; reviews in the store say it sends none for payments."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "LINE",
+      "why": "Many customers get these alerts from the bank's LINE account (UOB Thailand) instead of the app. They then come from the LINE app, which also carries private chats, so no template is written for LINE, on purpose."
+    }
+  ]
+}

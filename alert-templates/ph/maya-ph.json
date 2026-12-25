@@ -1,0 +1,257 @@
+{
+  "provider": "maya-ph",
+  "name": "Maya",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "com.paymaya"
+  ],
+  "templates": [
+    {
+      "id": "received-instapay",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Money received{any}",
+      "text": "You received {number} in your wallet via InstaPay[[.]]",
+      "source": {
+        "where": "Maya push for money received, kept word for word in the tests of a public payment-matching app. It prints no currency.",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "Money received ↙️",
+          "text": "You received 500.00 in your wallet via InstaPay",
+          "amount": 500,
+          "currency": "PHP",
+          "party": ""
+        },
+        {
+          "title": "Money received ↙️",
+          "text": "You received 1,250.00 in your wallet via InstaPay",
+          "amount": 1250,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "received-paymaya",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[{ref} {time}: ]]Awesome! You have received {amount} on your PayMaya Account from {party}. Your available balance is {money}. Ref. No: {any}",
+      "source": {
+        "where": "Maya's own SMS, not its push. From when the app was called PayMaya. Public code sample, link left out because it holds people's details.",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "2021-05-23 17:44:42: Awesome! You have received PHP2.00 on your PayMaya Account from PayMaya. Your available balance is PHP20.00. Ref. No: 0a0b0c000123. Find out how you can maximize your PayMaya account. Check out https://www.paymaya.com/deals *Promos are updated regularly FreeInfoMsg",
+          "amount": 2,
+          "currency": "PHP",
+          "party": "PayMaya"
+        },
+        {
+          "title": "",
+          "text": "Awesome! You have received PHP1,250.00 on your PayMaya Account from SITI AMINAH. Your available balance is PHP1,300.00. Ref. No: 0a0b0c000123.",
+          "amount": 1250,
+          "currency": "PHP",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "cashback-instapay",
+      "status": "near",
+      "direction": "in",
+      "kind": "cashback",
+      "lang": "en",
+      "text": "Thanks for cashing in! You just received {amount} cashback for your InstaPay fee.[[ {any}]]",
+      "source": {
+        "where": "Maya's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Thanks for cashing in! You just received P10 cashback for your InstaPay fee.\n\nContinue cashing in to your Maya account and get more rewards from paying bills, buying load, paying via card or QR, or even depositing to your 6% savings.\n\nLearn more about our promo here: maya.ph/deals",
+          "amount": 10,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "welcome-reward",
+      "status": "near",
+      "direction": "in",
+      "kind": "cashback",
+      "lang": "en",
+      "text": "Congratulations! You received a {amount} reward for creating an account with Maya, {any}",
+      "source": {
+        "where": "Maya's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Congratulations! You received a ₱20 reward for creating an account with Maya, your new all-in-one money app formerly known as PayMaya.\n\nUpgrade your account today and do your first transaction to get an additional ₱40!\n\nLearn everything about Maya at maya.ph/maya-updates.",
+          "amount": 20,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "login-reward",
+      "status": "near",
+      "direction": "in",
+      "kind": "cashback",
+      "lang": "en",
+      "text": "Congrats! You earned {amount} for logging in to Maya.[[ You also earned {any}]]",
+      "source": {
+        "where": "Maya's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2024"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Congrats! You earned P1 for logging in to Maya. You also earned 1 raffle entry for a chance to be 1 of 10 winners of P10,000. Stay tuned for the announcement!",
+          "amount": 1,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "voucher",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Nice! You received a {money} voucher from Maya.{any}",
+      "source": {
+        "where": "Maya's own SMS, not its push. A discount voucher, not money. Public code sample, link left out because it holds people's details.",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Nice! You received a P20 voucher from Maya. Use it for your load, bills, shopping, and more. Tap 'Vouchers' on the app to claim your gift before it expires!"
+        }
+      ]
+    },
+    {
+      "id": "scam-warning",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "{words} STOP! Maya will NEVER send links.{any}",
+      "source": {
+        "where": "Maya's own SMS, not its push. Maya's own warning, which opens by copying a scam that promises cashback. Public code sample, link left out because it holds people's details.",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Gong xi fa cai! You earned P500 cashback from your last transaction. Click below to claim! STOP! Maya will NEVER send links. Scammers lang gumagawa nun. Never share OTPs, passwords, or open links."
+        }
+      ]
+    },
+    {
+      "id": "easy-credit-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Pay your bills with Maya to get access for up to {money} Maya Easy Credit!",
+      "source": {
+        "where": "Maya's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2024"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Pay your bills with Maya to get access for up to P30,000 Maya Easy Credit!"
+        }
+      ]
+    },
+    {
+      "id": "fee-notice",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "Heads up! PayMaya bank transfer fees via InstaPay will be increased to {money} starting {any}",
+      "source": {
+        "where": "Maya's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Heads up! PayMaya bank transfer fees via InstaPay will be increased to Php 15 starting Sept 13, 2021, but stay tuned for a deal on your InstaPay fees soon!"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "pay",
+      "why": "No QR or online payment alert was seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "No alert for money sent was seen."
+    },
+    {
+      "kind": "received",
+      "why": "Only the InstaPay push is known. Money from another Maya user, which should name the sender, was not seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "topup",
+      "why": "No buy load alert was seen."
+    },
+    {
+      "kind": "to_own",
+      "why": "No cash-in alert was seen."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "interest",
+      "why": "Savings interest alerts were not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "reminder",
+      "why": "No Easy Credit or loan due alert was seen."
+    },
+    {
+      "kind": "languages",
+      "why": "English only; no Tagalog money alert was seen."
+    }
+  ]
+}

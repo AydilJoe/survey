@@ -1,0 +1,160 @@
+{
+  "provider": "ocb",
+  "name": "OCB OMNI",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "vn.com.ocb.awe"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "{ref} {time} Thẻ tín dụng: {ref} Số tiền: -{amount} Hạn mức khả dụng: {figure}[[ VND]] Nội dung: Thực hiện giao dịch tại {party}",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: -12 SGD  Hạn mức khả dụng: 10,000,000  Nội dung: Thực hiện giao dịch tại EXAMPLE SINGAPORE",
+          "amount": 12,
+          "currency": "SGD",
+          "party": "EXAMPLE SINGAPORE"
+        },
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: -85,000 VND  Hạn mức khả dụng: 10,000,000 VND  Nội dung: Thực hiện giao dịch tại CUA HANG MAU",
+          "amount": 85000,
+          "currency": "VND",
+          "party": "CUA HANG MAU"
+        }
+      ]
+    },
+    {
+      "id": "card-reversal",
+      "status": "seen",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "vi",
+      "text": "{ref} {time} Thẻ tín dụng: {ref} Số tiền: +{amount} Hạn mức khả dụng: {figure}[[ VND]] Nội dung: Hủy giao dịch tại {party}",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10 Thẻ tín dụng: 52-1234 Số tiền: +12 SGD  Hạn mức khả dụng: 10,000,000 VND  Nội dung: Hủy giao dịch tại EXAMPLE SINGAPORE",
+          "amount": 12,
+          "currency": "SGD",
+          "party": "EXAMPLE SINGAPORE"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "status": "seen",
+      "direction": "out",
+      "kind": "other",
+      "lang": "vi",
+      "text": "{ref} {time} Tài khoản: {ref} Số tiền: -{amount} Số dư: {money} Nội dung:{note}",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10 Tài khoản: 100123 Số tiền: -70,000 VND  Số dư: 1,000,000 VND  Nội dung: NGUYEN VAN A chuyen tien",
+          "amount": 70000,
+          "currency": "VND",
+          "party": ""
+        },
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10\nTài khoản: 100123\nSố tiền: -70,000 VND\nSố dư: 1,000,000 VND\nNội dung: tien an",
+          "amount": 70000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "in-named",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "{ref} {time} Tài khoản: {ref} Số tiền: +{amount} Số dư: {money} Nội dung: {party} chuyen tien",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10\nTài khoản: 100123\nSố tiền: +200,000 VND\nSố dư: 1,200,000 VND\nNội dung: TRAN THI B chuyen tien",
+          "amount": 200000,
+          "currency": "VND",
+          "party": "TRAN THI B"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "{ref} {time} Tài khoản: {ref} Số tiền: +{amount} Số dư: {money} Nội dung:{note}",
+      "source": {
+        "where": "The app's push notification on the project author's iPhone, saved as test data in a public project (values changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "05/01 09:10\nTài khoản: 100123\nSố tiền: +200,000 VND\nSố dư: 1,200,000 VND\nNội dung: tien an trua",
+          "amount": 200000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "a QR payment probably comes as the plain balance alert; none confirmed"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "paying the credit card: no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English form not found"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "provider": "dana",
+  "name": "DANA",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "id.dana"
+  ],
+  "templates": [
+    {
+      "id": "shop-total",
+      "status": "guard",
+      "direction": "none",
+      "kind": "statement",
+      "lang": "id",
+      "title": "Pembayaran Masuk",
+      "text": "{money} diterima di {words} dari {figure} {pembayaran|transaksi}[[ {words}]].",
+      "source": {
+        "where": "not a captured alert: a guard against a total of several payments to the shop, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran Masuk",
+          "text": "Rp250.000 diterima di Toko Contoh hari ini dari 8 pembayaran."
+        }
+      ]
+    },
+    {
+      "id": "wallet-topup",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "text": "Berhasil top up saldo {amount} dari {party}. Lihat detailnya di sini!",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project; the same words were seen in 2022",
+        "seen": "2026-12-20"
+      },
+      "examples": [
+        {
+          "title": "DANA",
+          "text": "Berhasil top up saldo Rp200.000 dari Bale by BTN. Lihat detailnya di sini!",
+          "amount": 200000,
+          "currency": "IDR",
+          "party": "Bale by BTN"
+        },
+        {
+          "text": "Berhasil top up saldo Rp 50.000 dari PERMATA BANK. Lihat detailnya di sini!",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": "PERMATA BANK"
+        }
+      ]
+    },
+    {
+      "id": "shop-in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "title": "Pembayaran Masuk",
+      "text": "{amount} diterima DANA Bisnis.",
+      "source": {
+        "where": "push for the reader's own shop (DANA Bisnis): real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-22"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran Masuk",
+          "text": "Rp25.000 diterima DANA Bisnis.",
+          "amount": 25000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "shop-in-named",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "title": "Pembayaran Masuk",
+      "text": "{amount} diterima di {words}.",
+      "source": {
+        "where": "push for the reader's own shop (DANA Bisnis), newer form; the name printed is the reader's shop, not the payer: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-12-18"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran Masuk",
+          "text": "Rp40.000 diterima di Toko Contoh, Service.",
+          "amount": 40000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "The owner of the phone these came from notes that DANA sends no push for payments he makes, nor for the balance."
+    },
+    {
+      "kind": "received",
+      "why": "Money from another person not seen, only shop takings."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

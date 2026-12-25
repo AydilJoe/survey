@@ -1,0 +1,184 @@
+{
+  "provider": "bigpay",
+  "name": "BigPay",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.tpaay.bigpay",
+    "com.bigpay.wallet"
+  ],
+  "templates": [
+    {
+      "id": "duitnow-sent",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "DuitNow Transfer",
+      "text": "Sent {amount} to {party}[[.]]",
+      "source": {
+        "where": "example in an open library of bank alert formats, filed under the app's own id; may be an older wording",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer",
+          "text": "Sent RM20.00 to ALI BIN ABU.",
+          "amount": 20,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "DuitNow Transfer",
+          "text": "Sent RM 1,000.00 to SITI AMINAH.",
+          "amount": 1000,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "BigPay",
+      "text": "Payment: {amount} {party}",
+      "source": {
+        "where": "example in an open library of bank alert formats, filed under the app's own id; may be an older wording",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "BigPay",
+          "text": "Payment: RM 84.00 1234 Boots (CONTOH 5",
+          "amount": 84,
+          "currency": "MYR",
+          "party": "1234 Boots (CONTOH 5"
+        },
+        {
+          "title": "BigPay",
+          "text": "Payment: RM 12.50 Kedai Contoh",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "Kedai Contoh"
+        }
+      ]
+    },
+    {
+      "id": "topup",
+      "status": "near",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "en",
+      "title": "BigPay",
+      "text": "Top Up: {amount}",
+      "source": {
+        "where": "example in an open library of bank alert formats, filed under the app's own id; may be an older wording",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "BigPay",
+          "text": "Top Up: RM 100.00",
+          "amount": 100,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "authorise",
+      "status": "near",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "title": "Authorise transaction",
+      "text": "To {words}\nAmount {money}\n{any}",
+      "source": {
+        "where": "picture of the app's own approval screen in BigPay's help centre, not a phone alert",
+        "url": "https://bigpaysupport.zendesk.com/hc/en-us/articles/20973826787853--In-App-Authentication-What-is-in-app-authentication-and-how-does-it-work",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Authorise transaction",
+          "text": "To Ali\nAmount RM12.50\nLearn more about device authentication\nAuthorise\nReject (20s)"
+        }
+      ]
+    },
+    {
+      "id": "sent-processing",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "title": "DuitNow Transfer",
+      "text": "Sent {money} to {words} is [[still ]]being processed[[.]]",
+      "source": {
+        "where": "A guard, not a wording seen: the transfer wording for one that is not done yet",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer",
+          "text": "Sent RM50.00 to ALI BIN ABU is being processed."
+        }
+      ]
+    },
+    {
+      "id": "sent-question",
+      "status": "guard",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "title": "DuitNow Transfer",
+      "text": "Sent {money} to {words}? {any}",
+      "source": {
+        "where": "A guard, not a wording seen: the transfer wording asked as a question, as a help tip does",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer",
+          "text": "Sent RM50.00 to the wrong person? Here is what to do."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "the wording of card spending today is not confirmed"
+    },
+    {
+      "kind": "pay",
+      "why": "QR payment not found"
+    },
+    {
+      "kind": "received",
+      "why": "money received not found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund not found"
+    },
+    {
+      "kind": "failed",
+      "why": "declined payment not found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "cash withdrawal not found"
+    },
+    {
+      "kind": "transfer",
+      "why": "sending money abroad not found"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing found in Malay or Chinese"
+    }
+  ]
+}

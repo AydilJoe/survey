@@ -116,15 +116,79 @@ public class DuitfulNotificationListenerService extends NotificationListenerServ
         ALLOWED.add("com.mservice.momotransfer");            // MoMo
         ALLOWED.add("vn.com.vng.zalopay");                   // ZaloPay
         ALLOWED.add("com.shopee.vn");                        // ShopeePay VN
+        // Added with alert-templates/ (ids seen on Google Play or in the apps themselves)
+        ALLOWED.add("my.com.muamalat.atlas");                // Bank Muamalat
+        ALLOWED.add("com.uob.mighty.app");                   // UOB Mighty
+        ALLOWED.add("com.dbs.dbspaylah");                    // DBS PayLah!
+        ALLOWED.add("com.bca.mybca.omni.android");           // BCA mobile
+        ALLOWED.add("id.bmri.livin");                        // Livin' by Mandiri
+        ALLOWED.add("id.bni.wondr");                         // BNI Mobile
+        ALLOWED.add("com.gojek.gopay");                      // GoPay
+        ALLOWED.add("ovo.id");                               // OVO
+        ALLOWED.add("com.shopeepay.id");                     // ShopeePay ID
+        ALLOWED.add("ktbcs.netbank");                        // Krungthai NEXT
+        ALLOWED.add("com.krungsri.uchoose");                 // KMA Krungsri
+        ALLOWED.add("com.TMBTOUCH.PRODUCTION");              // ttb touch
+        ALLOWED.add("ph.com.bdo.retail");                    // BDO Mobile
+        ALLOWED.add("ph.com.bdo.pay");                       // BDO Mobile
+        ALLOWED.add("com.bpi.ng.app");                       // BPI Mobile
+        ALLOWED.add("ph.com.metrobank.mcc.mbonline");        // Metrobank Mobile
+        ALLOWED.add("com.bcadigital.blu");                   // blu by BCA Digital
+        ALLOWED.add("id.co.btn.mobilebanking.android");      // bale by BTN
+        ALLOWED.add("id.flip");                              // Flip
+        ALLOWED.add("com.jago.digitalBanking");              // Bank Jago (Jago, Jago Syariah)
+        ALLOWED.add("com.btpn.dc");                          // Jenius
+        ALLOWED.add("com.ocbcnisp.onemobileapp");            // OCBC Indonesia
+        ALLOWED.add("net.myinfosys.PermataMobileX");         // PermataBank (Permata ME)
+        ALLOWED.add("id.co.bankbkemobile.digitalbank");      // SeaBank Indonesia
+        ALLOWED.add("com.paygo24.ibank");                    // ABA Mobile
+        ALLOWED.add("com.domain.acledabankqr");              // ACLEDA mobile
+        ALLOWED.add("today.wander.acs");                     // AEON Wallet (AEON Credit)
+        ALLOWED.add("com.kdb.kafdigitalbanking");            // KAF Digital Bank
+        ALLOWED.add("com.mtradeasia.mmp");                   // Merchantrade Money
+        ALLOWED.add("my.com.alrajhibank.wick");              // Al Rajhi Bank Malaysia (Rize)
+        ALLOWED.add("com.cimbph.app2022");                   // CIMB Bank PH
+        ALLOWED.add("com.eastwest.mobile.dxp");              // EastWest
+        ALLOWED.add("ph.com.gotyme");                        // GoTyme Bank
+        ALLOWED.add("com.landbank.mobilebanking");           // LANDBANK
+        ALLOWED.add("ph.seabank.seabank");                   // MariBank PH
+        ALLOWED.add("com.unionbankph.online");               // UnionBank
+        ALLOWED.add("com.apaylater.android");                // Atome SG
+        ALLOWED.add("com.citibank.mobile.sg");               // Citibank SG
+        ALLOWED.add("sg.com.gxs.app");                       // GXS Bank SG
+        ALLOWED.add("sg.com.hsbc.hsbcsingapore");            // HSBC SG
+        ALLOWED.add("sg.com.maribankmobile.digitalbank");    // MariBank SG
+        ALLOWED.add("sg.maybank.mae");                       // Maybank2u SG
+        ALLOWED.add("air.app.scb.breeze.android.main.sg.prod");// Standard Chartered SG
+        ALLOWED.add("sg.trust");                             // Trust Bank SG
+        ALLOWED.add("com.mobilife.gsb.mymo");                // MyMo by GSB
+        ALLOWED.add("com.uob.mightyth2");                    // UOB TMRW Thailand
+        ALLOWED.add("mobile.acb.com.vn");                    // ACB ONE
+        ALLOWED.add("com.vnpay.Agribank3g");                 // Agribank Plus
+        ALLOWED.add("xyz.be.cake");                          // Cake by VPBank
+        ALLOWED.add("vn.com.ocb.awe");                       // OCB OMNI
+        ALLOWED.add("vn.com.seabank.mb1");                   // SeAMobile (SeABank)
+        ALLOWED.add("com.tpb.mb.gprsandroid");               // TPBank Mobile
+        ALLOWED.add("com.vib.myvib2");                       // MyVIB
+        ALLOWED.add("com.vnpay.vpbankonline");               // VPBank NEO
+        ALLOWED.add("com.google.android.apps.walletnfcrel"); // Google Wallet
+        ALLOWED.add("com.paypal.android.p2pmobile");         // PayPal
+        ALLOWED.add("com.revolut.revolut");                  // Revolut
+        ALLOWED.add("com.samsung.android.spay");             // Samsung Wallet
+        ALLOWED.add("com.transferwise.android");             // Wise
+        ALLOWED.add("co.you.youapp");                        // YouTrip
+        ALLOWED.add("com.gojek.gopaymerchant");              // GoPay Merchant
     }
 
     /**
-     * A currency beside a figure: "RM 0.10", "RM1,234.50", "S$5", "Rp. 10.000", "50.00 บาท", "100.000đ", "马币12.50".
-     * Only these are stored. Java's \\s does not match a no-break space, which some apps put between "RM" and the figure.
+     * A currency beside a figure: "RM 0.10", "RM1,234.50", "RM .50", "S$5", "Rp. 10.000", "50.00 บาท", "100.000đ",
+     * "P1,250.00", "JP¥1,200", or a bare figure with cents ("You received 500.00"). Only these are stored.
+     * Java's \\s does not match a no-break space, which some apps put between "RM" and the figure.
      */
     private static final Pattern AMOUNT = Pattern.compile(
-        "(?i)(?:\\bRM|\\bMYR|S\\$|\\bSGD|\\bRp\\.?|\\bIDR|฿|\\bTHB|₱|\\bPHP|\\bPhp|₫|\\bVND|马币|馬幣|令吉|新币|新幣|新元)[\\s\\u00A0\\u202F]*\\d"
-        + "|\\d[\\s\\u00A0\\u202F]*(?:₫|\\bVND\\b|đ|บาท|令吉|新元|\\bMYR\\b|\\bRM\\b|\\bSGD\\b|\\bTHB\\b|\\bPHP\\b|\\bIDR\\b)");
+        "(?iu)(?:\\bRM|\\bMYR|[$€£¥₩₹₫฿₱៛]|\\bSGD|\\bRp\\.?|\\bIDR|\\bTHB|\\bPHP|\\bP|\\bVND|\\b(?:USD|EUR|GBP|AUD|JPY|CNY|RMB|HKD|TWD|KRW|INR|NZD|CAD|CHF|AED)|马币|馬幣|令吉|新币|新幣|新元)[\\s\\u00A0\\u202F]*+[-+]?[\\s\\u00A0\\u202F]*+\\.?\\d"
+        + "|\\d[\\s\\u00A0\\u202F]*+(?:[₫€£¥฿៛]|US\\$|(?:VND|MYR|RM|SGD|THB|BAHT|PHP|IDR|USD|EUR|GBP|AUD|JPY|CNY|HKD|TWD|KRW|INR|NZD|CAD|AED|SEK|NOK|DKK|PLN|CHF|CZK|HUF|KHR|ZŁ|KR)\\b|đ|บาท|令吉|新元)"
+        + "|\\d\\.\\d{2}(?![\\d.%/])|[-+] ?\\d{1,3}(?:,\\d{3})+");
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {

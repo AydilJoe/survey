@@ -1,0 +1,94 @@
+{
+  "provider": "paypal",
+  "name": "PayPal",
+  "country": "XX",
+  "currency": "MYR",
+  "packages": [
+    "com.paypal.android.p2pmobile"
+  ],
+  "templates": [
+    {
+      "id": "purchase",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "title": [
+        "Your purchase from {party}",
+        "[[PayPal]]"
+      ],
+      "text": "[[Your purchase from {party} ]]You authorised a payment of {amount}. Tap for more details.",
+      "source": {
+        "where": "Push quoted in a public code sample as one line, title and text joined, likely captured; link left out because it holds people's details.",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "Your purchase from KEDAI CONTOH LIMITED",
+          "text": "You authorised a payment of £25.00. Tap for more details.",
+          "amount": 25,
+          "currency": "GBP",
+          "party": "KEDAI CONTOH LIMITED"
+        },
+        {
+          "title": "PayPal",
+          "text": "Your purchase from KEDAI CONTOH LIMITED You authorised a payment of £25.00. Tap for more details.",
+          "amount": 25,
+          "currency": "GBP",
+          "party": "KEDAI CONTOH LIMITED"
+        }
+      ]
+    },
+    {
+      "id": "purchase-waiting",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "title": [
+        "Your purchase from {words} {needs a|needs your|needs more|needs to|requires|is being|is under|is on|is in|is waiting|will be|has not|hasn't|was not|wasn't} {any}"
+      ],
+      "text": "You authorised a payment of {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the title says the purchase is still being looked at or was stopped.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Your purchase from KEDAI CONTOH needs a review",
+          "text": "You authorised a payment of £15.00. Tap for more details."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "a likely real push has \"You've received £15.00 GBP\" as the title and only the sender's name and note as the text, which has no words of its own to check"
+    },
+    {
+      "kind": "transfer",
+      "why": "money sent to a person: real wording found in Italian only"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "request",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "moving money to a bank: no wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English only; no ringgit or Singapore dollar sample found"
+    }
+  ]
+}

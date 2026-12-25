@@ -1,0 +1,96 @@
+{
+  "provider": "spaylater",
+  "name": "SPayLater (Shopee)",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.shopee.my"
+  ],
+  "templates": [
+    {
+      "id": "bill-due",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "Your SPayLater bill of {money} is due on {date}. Please pay on time to avoid {any}",
+      "source": {
+        "where": "a user's public screenshot of the reminder message, not a phone alert; link left out because it is a private person's post",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Your SPayLater bill of RM 50.00 is due on 15-01-2026. Please pay on time to avoid late fee charges."
+        }
+      ]
+    },
+    {
+      "id": "bill-check",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "Please check your SPayLater bill of {money} due on {date} on your Shopee app to keep your payment up to date!{any}",
+      "source": {
+        "where": "a user's public screenshot of the reminder message, not a phone alert; link left out because it is a private person's post",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Please check your SPayLater bill of RM 50.00 due on 15-01-2026 on your Shopee app to keep your payment up to date! You may reach out to us via Shopee App Online Chat if you have concerns about your bill."
+        }
+      ]
+    },
+    {
+      "id": "bill-soon-chat",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "title": "Your SPayLater Bill is Due Soon",
+      "text": "Amount To Pay\n{money}\nDue Date {date}\n{any}",
+      "source": {
+        "where": "a user's public screenshot of the message in the Shopee app's chat, not a phone alert; link left out because it is a private person's post",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "Your SPayLater Bill is Due Soon",
+          "text": "Amount To Pay\nRM50.5\nDue Date 15-02-2026\nBill Status 3 days to due date\nYour SPayLater bill is due soon."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "a purchase on SPayLater not found"
+    },
+    {
+      "kind": "bill",
+      "why": "bill paid or auto-paid not found"
+    },
+    {
+      "kind": "reminder",
+      "why": "bill ready, and reminders as phone alerts, not found; the ones here were seen as messages"
+    },
+    {
+      "kind": "refund",
+      "why": "refund not found"
+    },
+    {
+      "kind": "failed",
+      "why": "failed payment not found"
+    },
+    {
+      "kind": "ad",
+      "why": "the shop app's adverts with prices not found"
+    },
+    {
+      "kind": "languages",
+      "why": "one Malay SMS warning with no amount; nothing in Chinese"
+    }
+  ]
+}

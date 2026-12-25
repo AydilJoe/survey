@@ -1,0 +1,56 @@
+{
+  "provider": "rabbit-line-pay",
+  "name": "Rabbit LINE Pay",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "jp.naver.line.android"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "LINE",
+      "why": "Rabbit LINE Pay alerts come from the LINE app, which also carries private chats, so no template is written for it, on purpose."
+    },
+    {
+      "kind": "LINE BK",
+      "why": "LINE BK lives inside LINE and has no app id of its own, so it has no file here. Its alerts (LINE BK Alerts) were seen as cards in LINE, in Thai and English, and are left out for the same reason. So are the LINE messages of SCB, Krungthai, KBank, GSB and UOB."
+    },
+    {
+      "kind": "card",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "Neither Thai nor English was found for Rabbit LINE Pay."
+    }
+  ]
+}

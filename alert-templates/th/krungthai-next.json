@@ -1,0 +1,113 @@
+{
+  "provider": "krungthai-next",
+  "name": "Krungthai NEXT",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.ktb.netbank",
+    "ktbcs.netbank"
+  ],
+  "templates": [
+    {
+      "id": "in-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "th",
+      "text": "เงินเข้า: {amount} เข้าบัญชี {ref} เมื่อ {figure}/{figure}/{ref}{any}",
+      "source": {
+        "where": "the alert line of the bank's own LINE account (Krungthai Connext), not the app's push: sample alert, cut off in the date, in the paper of an open project; link left out because the project holds people's details. What follows the date is not known",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "เงินเข้า: 1,250.00 บาท เข้าบัญชี XX1234 เมื่อ 16/06/6…",
+          "amount": 1250,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-deposit-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{ref} Acct {ref}: Deposit {amount} Avail {money}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "231213:15.21 Acct X01234: Deposit +7,900.00 ฿ Avail 8,000.00 ฿",
+          "amount": 7900,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-withdraw-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "{ref}@{time} Acct {ref}: Withdraw {amount} Avail {money}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "in the library since 2026, sample older"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "08-03@20:01 Acct X1234X: Withdraw 459.00THB Avail 9,300.00THB",
+          "amount": 459,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "The Krungthai NEXT app's own push wording was not found."
+    },
+    {
+      "kind": "transfer",
+      "why": "Money out in Thai was only seen as a LINE card, not as an alert line."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "card",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "LINE",
+      "why": "Many customers get these alerts from the bank's LINE account (Krungthai Connext) instead of the app. They then come from the LINE app, which also carries private chats, so no template is written for LINE, on purpose."
+    }
+  ]
+}

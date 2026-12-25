@@ -1,0 +1,978 @@
+{
+  "provider": "revolut",
+  "name": "Revolut",
+  "country": "XX",
+  "currency": "MYR",
+  "packages": [
+    "com.revolut.revolut"
+  ],
+  "templates": [
+    {
+      "id": "declined",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "[[🚫 ]]Your payment of {words} to {words} has been declined.{any}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "🚫 Your payment of €20 to Siti Aminah has been declined. Insufficient funds"
+        }
+      ]
+    },
+    {
+      "id": "failed-low",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "Your transaction of {words} to {words} failed due to low balance",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Your balance is low ⚠️",
+          "text": "Your transaction of €20 to KEDAI CONTOH failed due to low balance"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "You're making an online card payment of {words} to {words}. Tap to verify",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Verify a payment",
+          "text": "You’re making an online card payment of £150 to PAYPAL *KEDAI CONTOH. Tap to verify"
+        }
+      ]
+    },
+    {
+      "id": "due-tomorrow",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "Your {words} payment to {words} is due {today|tomorrow}. Tap for more",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Payment reminder ⏰",
+          "text": "Your 30.00 PLN payment to Spotify is due tomorrow. Tap for more"
+        }
+      ]
+    },
+    {
+      "id": "debit-tomorrow",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "[[⏰ ]]You have a direct debit to {words} scheduled for tomorrow. Increase your {EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} balance by {words} to make sure it is processed.",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The figure is what to add, not a payment.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "⏰ You have a direct debit to PayPal Europe scheduled for tomorrow. Increase your EUR balance by €30.00 to make sure it is processed."
+        }
+      ]
+    },
+    {
+      "id": "repaid-card",
+      "status": "near",
+      "direction": "none",
+      "kind": "balance",
+      "lang": "en",
+      "text": "We've received your credit card repayment. Your available balance is back to {words}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The figure is the credit left, not the repayment.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Repayment made! ✅",
+          "text": "We've received your credit card repayment. Your available balance is back to €2,500.00"
+        }
+      ]
+    },
+    {
+      "id": "shares-bought",
+      "status": "near",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "title": "Order executed ✅",
+      "text": "You bought {words} for a total of {words}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. Money moves to the reader's own investments in the same app.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Order executed ✅",
+          "text": "You bought 1,250 INTC for a total of 60,00 US$"
+        }
+      ]
+    },
+    {
+      "id": "crypto-hold",
+      "status": "near",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "Your {words} deposit is on hold. Tap to find out more",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Receive TON ⏳",
+          "text": "Your 2,50 TON (15,00 PLN) deposit is on hold. Tap to find out more"
+        }
+      ]
+    },
+    {
+      "id": "price-alert",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "[[🚨 ]]{words} has hit your target price of {words}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "🚨 DOT has hit your target price of €2.50"
+        }
+      ]
+    },
+    {
+      "id": "referral-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Get {money} for each eligible friend you refer by {any}",
+      "source": {
+        "where": "Push quoted in a public code sample, likely captured (its end was cut off).",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "7 days left to earn",
+          "text": "Get HUF20,000 for each eligible friend you refer by October 6. T&Cs apply. Tap t..."
+        }
+      ]
+    },
+    {
+      "id": "fare-updated",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Payment updated from {words} to {words} {EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} balance: {words}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. A fare already announced is replaced by a new total; adding it would count the first part twice.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Autolinee Toscane",
+          "text": "🚎️️ Payment updated from 2 € to 5 € EUR balance: 1 200,50 €"
+        }
+      ]
+    },
+    {
+      "id": "paid-foreign-first",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {amount} ([[{US$|$|£|PLN|SEK}]]{figure}[[ {US$|$|£|PLN|SEK}]]) at {party} [[⚠️ ]]EUR Balance: {money}",
+      "source": {
+        "where": "Push format quoted in a public code project, likely captured. The euro balance shows that the first amount is the one taken.",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "Amazon",
+          "text": "🛍 Paid 9,00 € (10,50 US$) at Amazon\n⚠️ EUR Balance: 20,50 €",
+          "amount": 9,
+          "currency": "EUR",
+          "party": "Amazon"
+        }
+      ]
+    },
+    {
+      "id": "paid-foreign",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {money} ({amount}) at {party} [[⚠️ ]][[{EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} ]]{Balance|Available credit|Credit available}: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The amount in brackets is what left the account.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "OpenAI",
+          "text": "⚒️ Paid US$10 (€8.50) at OpenAI ⚠️ EUR Balance: €7.00",
+          "amount": 8.5,
+          "currency": "EUR",
+          "party": "OpenAI"
+        },
+        {
+          "title": "AliExpress",
+          "text": "🛍 Paid $15.00 (SEK160.00) at AliExpress SEK Balance: SEK5,500.00",
+          "amount": 160,
+          "currency": "SEK",
+          "party": "AliExpress"
+        },
+        {
+          "title": "Transport for London",
+          "text": "🌍️️ Paid £30 (€34.50) at Transport for London Available credit: €3,200.00",
+          "amount": 34.5,
+          "currency": "EUR",
+          "party": "Transport for London"
+        }
+      ]
+    },
+    {
+      "id": "paid-foreign-today",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {money} ({amount}) at {party} [[{💸|😉} ]]Spent today: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. An older wording.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Restoran Contoh",
+          "text": "🛒 Paid €5.00 (PLN21.50) at Restoran Contoh 💸 Spent today: PLN21.50",
+          "amount": 21.5,
+          "currency": "PLN",
+          "party": "Restoran Contoh"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {amount} at {party} [[⚠️ ]]{EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} Balance: {money}",
+      "source": {
+        "where": "Push confirmed as real in a public code sample; link left out because it holds people's details.",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH",
+          "text": "🛒 Paid €3.00 at KEDAI CONTOH\n⚠️ EUR Balance: €20.00",
+          "amount": 3,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Woolworths",
+          "text": "🛒 Paid A$4.00 at Woolworths\n⚠️ AUD Balance: A$3.00",
+          "amount": 4,
+          "currency": "AUD",
+          "party": "Woolworths"
+        },
+        {
+          "title": "Bus Contoh",
+          "text": "😎 Paid 3.50 PLN at Bus Contoh PLN balance: 1.50 PLN",
+          "amount": 3.5,
+          "currency": "PLN",
+          "party": "Bus Contoh"
+        }
+      ]
+    },
+    {
+      "id": "paid-credit",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {amount} at {party} Credit available: {money}",
+      "source": {
+        "where": "Push marked as real in a public code sample.",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH",
+          "text": "🛒 Paid €35.00 at KEDAI CONTOH\nCredit available: €1,000.00",
+          "amount": 35,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "paid-plain",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {amount} at {party} {Balance|Available credit}: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH",
+          "text": "🛒 Paid €1.50 at KEDAI CONTOH Balance: €180.00",
+          "amount": 1.5,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "paid-today",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]Paid {amount} at {party} [[{💸|😉} ]]Spent today: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. An older wording.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Uber",
+          "text": "🚎️️ Paid 12,50 € at Uber Spent today: 30,00 €",
+          "amount": 12.5,
+          "currency": "EUR",
+          "party": "Uber"
+        },
+        {
+          "title": "Clas Ohlson",
+          "text": "😉 Paid SEK 120.00 at Clas Ohlson 😉 Spent today: SEK 200.00",
+          "amount": 120,
+          "currency": "SEK",
+          "party": "Clas Ohlson"
+        }
+      ]
+    },
+    {
+      "id": "paid-split",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]You paid {amount} at {party}. Tap to split this bill with someone",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH",
+          "text": "🛒 You paid SEK350.00 at KEDAI CONTOH. Tap to split this bill with someone",
+          "amount": 350,
+          "currency": "SEK",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "spent",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "{party}",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]You spent {amount} {EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} balance: {money}",
+      "source": {
+        "where": "Push confirmed as real in a public code sample; link left out because it holds people's details. The shop is only in the title.",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "KEDAI CONTOH",
+          "text": "🛒 You spent €1.50\nEUR balance: €80.00",
+          "amount": 1.5,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "MediaMarkt",
+          "text": "🛍 You spent € 40,00 EUR balance: € 1.600,50",
+          "amount": 40,
+          "currency": "EUR",
+          "party": "MediaMarkt"
+        }
+      ]
+    },
+    {
+      "id": "spent-plain",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "{party}",
+      "text": "[[{🛒|🛍|🍽|🚎|🌍|⚒|😉|😎}[[️]][[️]] ]]You spent {amount} [[{EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} Pocket ]]{Balance|Available credit}: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The shop is only in the title.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "PaySend",
+          "text": "You spent €150 Balance: €80.00",
+          "amount": 150,
+          "currency": "EUR",
+          "party": "PaySend"
+        },
+        {
+          "title": "Biedronka",
+          "text": "🛒 You spent PLN55.00 Balance: PLN2,000.00",
+          "amount": 55,
+          "currency": "PLN",
+          "party": "Biedronka"
+        },
+        {
+          "title": "KEDAI CONTOH",
+          "text": "🛍 You spent €4.00 EUR Pocket balance: €400.00",
+          "amount": 4,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Stesen Contoh",
+          "text": "🚎️️ You spent 150 € Available credit: 1.200,50 €",
+          "amount": 150,
+          "currency": "EUR",
+          "party": "Stesen Contoh"
+        }
+      ]
+    },
+    {
+      "id": "joint-named",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "Joint · {party}",
+      "text": "{words} spent {amount} [[⚠️ ]]{EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} balance: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. Joint account; the text opens with who paid.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Joint · KEDAI CONTOH",
+          "text": "Siti A spent €45.00 EUR balance: €2,000.00",
+          "amount": 45,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Joint · KEDAI CONTOH",
+          "text": "Ali B spent 80,00 € ⚠️ EUR balance: 30,00 €",
+          "amount": 80,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "joint",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "Joint · {party}",
+      "text": "{amount} spent [[⚠️ ]]{EUR|GBP|USD|SGD|MYR|AUD|CAD|CHF|CZK|DKK|HKD|HUF|JPY|NOK|NZD|PLN|RON|SEK} balance: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. Joint account.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Joint · YouTube",
+          "text": "€25.00 spent EUR balance: €2,000.00",
+          "amount": 25,
+          "currency": "EUR",
+          "party": "YouTube"
+        },
+        {
+          "title": "Joint · Amazon",
+          "text": "36,00 € spent  ⚠️ EUR balance: 95,00 €",
+          "amount": 36,
+          "currency": "EUR",
+          "party": "Amazon"
+        },
+        {
+          "title": "Joint · KEDAI CONTOH",
+          "text": "CZK500 spent CZK balance: CZK20,000.00",
+          "amount": 500,
+          "currency": "CZK",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "named-card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "{words} 💳",
+      "text": "Spent {amount} at {party} Balance: {money}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The title is a first name and a card sign, perhaps a child's or shared card.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Ali 💳",
+          "text": "Spent €2.50 at KEDAI CONTOH Balance: €17.00",
+          "amount": 2.5,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "sent",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "Transfer sent ✅",
+      "text": "You sent {amount} to {party}. It will arrive {tomorrow|in seconds|in a few minutes}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Transfer sent ✅",
+          "text": "You sent €120.00 to Ali Bin Abu. It will arrive in seconds",
+          "amount": 120,
+          "currency": "EUR",
+          "party": "Ali Bin Abu"
+        },
+        {
+          "title": "Transfer sent ✅",
+          "text": "You sent 60,50 PLN to Syarikat Contoh Sp. z o. o.. It will arrive tomorrow",
+          "amount": 60.5,
+          "currency": "PLN",
+          "party": "Syarikat Contoh Sp. z o. o"
+        }
+      ]
+    },
+    {
+      "id": "sent-way",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "It's on its way 💸",
+      "text": "Your transfer of {amount} to {party} was sent. It will arrive {tomorrow|in seconds|in a few minutes}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "It's on its way 💸",
+          "text": "Your transfer of 1,500.00 EUR to ALI BIN ABU was sent. It will arrive in a few minutes",
+          "amount": 1500,
+          "currency": "EUR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "sent-old",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[⚡[[️]] ]]Your {amount} transfer to {party} has been sent. It will arrive in seconds.",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "⚡️ Your €25.00 transfer to Siti Aminah has been sent. It will arrive in seconds.",
+          "amount": 25,
+          "currency": "EUR",
+          "party": "Siti Aminah"
+        }
+      ]
+    },
+    {
+      "id": "blik",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Your BLIK payment for {amount} to {party} is complete! Tap for details",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "BLIK payment successful ✅",
+          "text": "Your BLIK payment for 300 PLN to booking.com is complete! Tap for details",
+          "amount": 300,
+          "currency": "PLN",
+          "party": "booking.com"
+        }
+      ]
+    },
+    {
+      "id": "got-thanks",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "{party}",
+      "text": "{Has sent|Sent} you {amount}. Tap to say thank you[[ {💸|💰}]]",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details. The sender is the title.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Siti Aminah",
+          "text": "Sent you €10. Tap to say thank you 💰",
+          "amount": 10,
+          "currency": "EUR",
+          "party": "Siti Aminah"
+        },
+        {
+          "title": "Ali B",
+          "text": "Has sent you €40. Tap to say thank you 💸",
+          "amount": 40,
+          "currency": "EUR",
+          "party": "Ali B"
+        }
+      ]
+    },
+    {
+      "id": "got-old",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Revolut",
+      "text": "[[😉 ]]{party} has sent you {amount}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "😉 Siti Aminah has sent you SEK5.00",
+          "amount": 5,
+          "currency": "SEK",
+          "party": "Siti Aminah"
+        }
+      ]
+    },
+    {
+      "id": "got-just",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Revolut",
+      "text": "You've just received {amount} from {party}[[ 💸]]",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "You've just received €130.00 from Paypal Europe S.a.r.l. 💸",
+          "amount": 130,
+          "currency": "EUR",
+          "party": "Paypal Europe S.a.r.l"
+        }
+      ]
+    },
+    {
+      "id": "got",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": [
+        "You've been sent money ✅",
+        "Money received[[ · Joint]] ✅"
+      ],
+      "text": "You've received {amount} from {party}[[. Tap to view]][[ to your Joint account]]",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "You've been sent money ✅",
+          "text": "You've received €200 from Siti Aminah. Tap to view",
+          "amount": 200,
+          "currency": "EUR",
+          "party": "Siti Aminah"
+        },
+        {
+          "title": "Money received · Joint ✅",
+          "text": "You've received 300 € from Ali Bin Abu to your Joint account",
+          "amount": 300,
+          "currency": "EUR",
+          "party": "Ali Bin Abu"
+        }
+      ]
+    },
+    {
+      "id": "dividend",
+      "status": "near",
+      "direction": "in",
+      "kind": "other",
+      "lang": "en",
+      "text": "You've just received a {amount} dividend from {party} into your investment account",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Dividend payment received",
+          "text": "You’ve just received a 0,50 US$ dividend from GOOG into your investment account",
+          "amount": 0.5,
+          "currency": "USD",
+          "party": "GOOG"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "en",
+      "text": "You've received a payment refund of {amount} from {party}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Refund arrived  🎉",
+          "text": "You've received a payment refund of €15.00 from KEDAI CONTOH",
+          "amount": 15,
+          "currency": "EUR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Refund arrived  🎉",
+          "text": "You've received a payment refund of SEK250.00 from KEDAI CONTOH",
+          "amount": 250,
+          "currency": "SEK",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "blik-refund",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "en",
+      "text": "Tap for details about your refunded BLIK payment: {amount} from {party}",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "BLIK payment refunded 🔄",
+          "text": "Tap for details about your refunded BLIK payment: 80 PLN from booking.com",
+          "amount": 80,
+          "currency": "PLN",
+          "party": "booking.com"
+        }
+      ]
+    },
+    {
+      "id": "transfer-back",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "Your transfer of {amount} to {party} has been refunded to your account",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Transfer refund 💸",
+          "text": "Your transfer of 200.00 PLN to Bank Contoh S.A. has been refunded to your account",
+          "amount": 200,
+          "currency": "PLN",
+          "party": "Bank Contoh S.A"
+        }
+      ]
+    },
+    {
+      "id": "card-reverted",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "Your payment of {amount} at {party} was reverted. Please contact the merchant before trying again",
+      "source": {
+        "where": "Push example in a community alert library, likely captured but not proven word for word; link left out because it holds people's details.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Card payment reverted 🚫",
+          "text": "Your payment of $6.00 at Bolt was reverted. Please contact the merchant before trying again",
+          "amount": 6,
+          "currency": "USD",
+          "party": "Bolt"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "status": "guard",
+      "direction": "none",
+      "kind": "statement",
+      "lang": "en",
+      "title": [
+        "{Your|This|Last} {week|month|year|day|weekend|weekly|monthly|yearly|daily|spending|budget}[[ {words}]]",
+        "{Weekly|Monthly|Yearly|Daily|Spending} {summary|review|recap|report|spending|update|total|budget}"
+      ],
+      "text": "{any}You spent {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the shop is the title of a real payment. A title that names a week or month is a total of many.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Your week in review",
+          "text": "You spent €300.00\nEUR balance: €80.00"
+        },
+        {
+          "title": "Your monthly spending",
+          "text": "You spent €900.00 Balance: €80.00"
+        }
+      ]
+    },
+    {
+      "id": "card-offer",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Spent {money} at {words}? {We|Get|Earn|Tap|You|Claim|Enjoy|Save} {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: a cashback offer worded like a card payment asks a question. A real one gives the shop and the balance.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "New offer 💳",
+          "text": "Spent €30.00 at any shop? We give you €3.00 back. Balance: €5.00"
+        }
+      ]
+    },
+    {
+      "id": "transfer-waiting",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "{any}Your {money} transfer to {words} {before it|until it|once it|when it|after it} has been sent{any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the transfer has not left yet.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Revolut",
+          "text": "Your €15.00 transfer to Ali Bin Abu must be checked before it has been sent. It will arrive in seconds."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "topup",
+      "why": "adding money from a card or bank: no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "cash machine: no wording found"
+    },
+    {
+      "kind": "fee",
+      "why": "no wording found"
+    },
+    {
+      "kind": "inside",
+      "why": "exchange between currencies: no wording found"
+    },
+    {
+      "kind": "cashback",
+      "why": "no wording found"
+    },
+    {
+      "kind": "currencies",
+      "why": "no Singapore dollar or ringgit sample found; amounts printed with 'kr' and Ukrainian hryvnia are real but the reader does not know them yet"
+    },
+    {
+      "kind": "card",
+      "why": "the sign in front of the text follows the kind of shop; only the signs seen so far are accepted"
+    },
+    {
+      "kind": "languages",
+      "why": "English only; the app also writes in at least eight other languages"
+    }
+  ]
+}

@@ -182,7 +182,7 @@ String cleanTxnMerchant(Object? raw) {
 TxnProvider? providerForPackage(String? pkg) {
   if (pkg == null || pkg.isEmpty) return null;
   for (final p in kTxnProviders) {
-    if (p.packages.any((q) => pkg == q || pkg.startsWith(q))) return p;
+    if (p.packages.any((q) => pkg == q || pkg.startsWith('$q.'))) return p;
   }
   return null;
 }
@@ -199,6 +199,21 @@ bool isLikelyPromo(String? text) =>
     text != null &&
     text.isNotEmpty &&
     (kPromoDeny.any((re) => re.hasMatch(text)) || _isPrizeAd(text));
+
+/// Failed, asked for, waiting, due or an offer (isNotDone in capture.js).
+bool isNotDone(String s) {
+  if (kTxnFailedDeny.hasMatch(s) || kTxnAskDeny.hasMatch(s)) return true;
+  if (!kTxnLaterDeny.hasMatch(s)) return false;
+  final rest = s
+      .split(kTxnSentence)
+      .where((x) => !kTxnLaterDeny.hasMatch(x))
+      .join('. ');
+  return !(kTxnDone.hasMatch(rest) && kPromoAmt.hasMatch(rest));
+}
+
+/// An ad's title over a text that doesn't say money moved (isPromoTitle).
+bool isPromoTitle(String title, String text) =>
+    isLikelyPromo(title) && !kTxnDone.hasMatch(text);
 
 final _sen = RegExp(r'\.\d{2}(?!\d)');
 
@@ -231,9 +246,7 @@ bool _isPrizeAd(String text) {
 TxnSpend? parseBankText(String text, String pkg) {
   final norm = normNotifText(text);
   if (norm.isEmpty) return null;
-  if (kCaptureDeny.hasMatch(norm) ||
-      kTxnFailedDeny.hasMatch(norm) ||
-      isLikelyPromo(norm)) {
+  if (kCaptureDeny.hasMatch(norm) || isNotDone(norm) || isLikelyPromo(norm)) {
     return null;
   }
   if (kTxnCreditCue.hasMatch(norm) && !kTxnSelfOutCue.hasMatch(norm)) {
@@ -379,9 +392,7 @@ final _whoIsYouZh = RegExp(r'^(?:您|你|我|คุณ|bạn)$');
 TxnCredit? parseIncomingTransfer(String text, String pkg) {
   final raw = normNotifText(text);
   if (raw.isEmpty) return null;
-  if (kCaptureDeny.hasMatch(raw) ||
-      kTxnFailedDeny.hasMatch(raw) ||
-      isLikelyPromo(raw)) {
+  if (kCaptureDeny.hasMatch(raw) || isNotDone(raw) || isLikelyPromo(raw)) {
     return null;
   }
   if (kIncomingDeny.any((re) => re.hasMatch(raw))) return null;
@@ -447,9 +458,7 @@ String creditLabel(String text) {
 /// Any money in, labelled (parseIncomingCredit).
 TxnCredit? parseIncomingCredit(String text, String pkg) {
   final raw = normNotifText(text);
-  if (raw.isEmpty ||
-      kCaptureDeny.hasMatch(raw) ||
-      kTxnFailedDeny.hasMatch(raw)) {
+  if (raw.isEmpty || kCaptureDeny.hasMatch(raw) || isNotDone(raw)) {
     return null;
   }
   final label = creditLabel(raw);

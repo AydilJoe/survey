@@ -1,0 +1,89 @@
+{
+  "provider": "setel",
+  "name": "Setel",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.setel.mobile",
+    "com.setel.app"
+  ],
+  "templates": [
+    {
+      "id": "fuel-card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": [
+        "{party} completed!",
+        "{any}"
+      ],
+      "text": "You've paid {amount} using your bank card and earned {figure} Mesra Rewards points.",
+      "source": {
+        "where": "real phone alerts with names removed, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Fuelling completed!",
+          "text": "You've paid RM50.00 using your bank card and earned 73 Mesra Rewards points.",
+          "amount": 50,
+          "currency": "MYR",
+          "party": "Fuelling"
+        },
+        {
+          "title": "",
+          "text": "You've paid RM120.00 using your bank card and earned 1,200 Mesra Rewards points.",
+          "amount": 120,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "on-hold",
+      "status": "seen",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "title": "{money} is temporarily on hold",
+      "text": "You'll only be charged for the actual fuel you pump.{any}",
+      "source": {
+        "where": "real phone alerts with names removed, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "RM200.00 is temporarily on hold",
+          "text": "You'll only be charged for the actual fuel you pump. Any unused amount will be returned to your debit or credit card."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "paying from the Setel wallet balance, parking, the shop (Kedai Mesra) and bills not found"
+    },
+    {
+      "kind": "topup",
+      "why": "wallet top-up and auto top-up not found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund not found"
+    },
+    {
+      "kind": "failed",
+      "why": "declined payment not found"
+    },
+    {
+      "kind": "other",
+      "why": "fuel subsidy quota alerts not found"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing found in Malay or Chinese"
+    }
+  ]
+}

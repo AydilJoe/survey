@@ -1,0 +1,16 @@
+{
+  "provider": "seabank-id",
+  "name": "SeaBank Indonesia",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "id.co.bankbkemobile.digitalbank"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "No real wording found, only made-up samples. Needed: QRIS, transfer out, money in, interest, top up of ShopeePay, failed."
+    }
+  ]
+}

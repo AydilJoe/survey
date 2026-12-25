@@ -1,0 +1,235 @@
+{
+  "provider": "ovo",
+  "name": "OVO",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.ovo",
+    "ovo.id"
+  ],
+  "templates": [
+    {
+      "id": "transfer-failed",
+      "status": "guard",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "id",
+      "text": "Transfer {money} ke {words} {nggak|gak|ga|tidak|belum|tak} berhasil[[{any}]]",
+      "source": {
+        "where": "not a captured alert: a guard against a transfer that did not work, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "OVO",
+          "text": "Transfer Rp100.000.00 ke ALI BIN ABU tidak berhasil. Kamu dikenakan biaya transaksi Rp0"
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "status": "guard",
+      "direction": "none",
+      "kind": "request",
+      "lang": "id",
+      "text": "{words} {meminta|minta} {kamu|Anda}[[ untuk]] {mengirimkan|mengirim|kirim} dana sebesar {money} melalui aplikasi OVO",
+      "source": {
+        "where": "not a captured alert: a guard against a request for money, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "OVO",
+          "text": "Ali Bin Abu meminta kamu mengirimkan dana sebesar Rp 50.000 melalui aplikasi OVO"
+        }
+      ]
+    },
+    {
+      "id": "ad-one-rupiah",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "id",
+      "title": "Rp1 bisa dapet apa?[[ {any}]]",
+      "text": "{any}",
+      "source": {
+        "where": "title of an advert push, listed among real alerts to ignore in a public code project; the body was not shown",
+        "seen": "2026-11-22"
+      },
+      "examples": [
+        {
+          "title": "Rp1 bisa dapet apa? Banyak! 🤯",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "qris",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "id",
+      "text": "Yay, pembayaran sebesar {amount} di {party} telah berhasil[[ 🥳✨]]",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-22"
+      },
+      "examples": [
+        {
+          "title": "OVO",
+          "text": "Yay, pembayaran sebesar Rp15.000 di Toko Contoh, Service telah berhasil 🥳✨",
+          "amount": 15000,
+          "currency": "IDR",
+          "party": "Toko Contoh, Service"
+        },
+        {
+          "title": "OVO",
+          "text": "Yay, pembayaran sebesar Rp130.000 di ALFAMART telah berhasil 🥳✨",
+          "amount": 130000,
+          "currency": "IDR",
+          "party": "ALFAMART"
+        }
+      ]
+    },
+    {
+      "id": "topup-via",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "text": "Top up sebesar {amount} melalui {party}, telah berhasil",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "Top up sebesar Rp200.000 melalui BANK BRI, telah berhasil",
+          "amount": 200000,
+          "currency": "IDR",
+          "party": "BANK BRI"
+        }
+      ]
+    },
+    {
+      "id": "topup-from",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "text": "Top up {amount} dari {party} telah berhasil",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "Top up Rp 50.000 dari BSI - TOP UP telah berhasil",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": "BSI - TOP UP"
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "text": "{party} mengirimkan dana sebesar {amount} melalui aplikasi OVO",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "Siti Aminah mengirimkan dana sebesar Rp 20.000 melalui aplikasi OVO",
+          "amount": 20000,
+          "currency": "IDR",
+          "party": "Siti Aminah"
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "id",
+      "text": "Transfer {amount} ke {party} berhasil. Kamu dikenakan biaya transaksi {money}",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details. The amount really has a dot before the cents, and leaves out the fee",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "Transfer Rp200.000.00 ke SITI AMINAH berhasil. Kamu dikenakan biaya transaksi Rp2.500",
+          "amount": 200000,
+          "currency": "IDR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "topup-fee",
+      "status": "seen",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "id",
+      "text": "{amount} telah dipotong dari OVO Cash untuk biaya top up dari {party}",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "Rp1.500 telah dipotong dari OVO Cash untuk biaya top up dari BANK BRI",
+          "amount": 1500,
+          "currency": "IDR",
+          "party": "BANK BRI"
+        },
+        {
+          "text": "Rp 1.000 telah dipotong dari OVO Cash untuk biaya top up dari BSI - TOP UP",
+          "amount": 1000,
+          "currency": "IDR",
+          "party": "BSI - TOP UP"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen."
+    },
+    {
+      "kind": "points",
+      "why": "OVO Points not seen."
+    },
+    {
+      "kind": "pay",
+      "why": "PayLater not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "A transfer without a fee not seen."
+    },
+    {
+      "kind": "newer wording",
+      "why": "Only the QRIS payment is from 2026; the rest is from 2022 and may have changed."
+    }
+  ]
+}

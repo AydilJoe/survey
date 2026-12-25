@@ -1,0 +1,547 @@
+{
+  "provider": "kplus",
+  "name": "K PLUS",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.kasikorn.retail.mbanking.wap"
+  ],
+  "templates": [
+    {
+      "id": "deposit-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Deposit",
+      "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Deposit",
+          "text": "Account No.  xxx-x-x1234-x Amount 12,000.00 Baht  Date 5 Apr 26  10:11 AM",
+          "amount": 12000,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "Deposit",
+          "text": "Account No. xxx-x-x1234-x Amount 50.00 Baht Date 18 Dec 26 3:00 PM",
+          "amount": 50,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "withdrawal-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "Transfer/Withdrawal",
+      "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "sample dated 2023"
+      },
+      "examples": [
+        {
+          "title": "Transfer/Withdrawal",
+          "text": "Account No. xxx-x-x1234-x Amount 250.00 Baht Date 18 Dec 26 3:00 PM",
+          "amount": 250,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "Transfer/Withdrawal",
+          "text": "Account No.  xxx-x-x1234-x Amount 1,250.00 Baht  Date 3 Aug 26  9:05 AM",
+          "amount": 1250,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "fee-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "en",
+      "title": "Fee",
+      "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Fee",
+          "text": "Account No.  xxx-x-x1234-x Amount 20.00 Baht  Date 3 Aug 26  2:48 AM",
+          "amount": 20,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "adjustment-en",
+      "status": "near",
+      "direction": "none",
+      "kind": "balance",
+      "lang": "en",
+      "title": "Balance Adjustment",
+      "text": "Account No. {ref} Amount {amount} Date {figure} {ref} {figure} {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Balance Adjustment",
+          "text": "Account No. xxx-x-x1234-x Amount 250.00 Baht Date 12 Nov 26 3:35 PM"
+        }
+      ]
+    },
+    {
+      "id": "deposit-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "th",
+      "title": "รายการเงินเข้า",
+      "text": "บัญชี {ref} จำนวนเงิน {amount} วันที่ {date} {time}",
+      "source": {
+        "where": "test and paper of an open web service fed with the K PLUS alerts of the project author's iPhone; link left out because its files hold account details",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "รายการเงินเข้า",
+          "text": "บัญชี xxx-x-x1234-x  จำนวนเงิน 50.00 บาท  วันที่ 1 พ.ย. 69  22:57 น.",
+          "amount": 50,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "รายการเงินเข้า",
+          "text": "บัญชี xxx-x-x1234-x จำนวนเงิน 1,250.00 บาท วันที่ 12 ธ.ค. 69 08:05 น.",
+          "amount": 1250,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "withdrawal-th",
+      "status": "unproven",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "th",
+      "title": "รายการเงินออก",
+      "text": "บัญชี {ref} จำนวนเงิน {amount} วันที่ {date} {time}",
+      "source": {
+        "where": "unproven: the title is one a developer made up for a test, by turning the money-in alert round; the body is the real money-in body"
+      },
+      "examples": [
+        {
+          "title": "รายการเงินออก",
+          "text": "บัญชี xxx-x-x1234-x  จำนวนเงิน 250.00 บาท  วันที่ 1 พ.ย. 69  22:57 น.",
+          "amount": 250,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "th",
+      "title": "รายการใช้บัตร",
+      "text": "หมายเลขบัตร {ref} จำนวนเงิน {amount} ที่ {party}",
+      "source": {
+        "where": "rule in a developer's own bot that reads the K PLUS alerts on his Android phone; the words are exact, the filled-in values are not from an alert",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "รายการใช้บัตร",
+          "text": "หมายเลขบัตร 1234 จำนวนเงิน 125.00 บาท ที่ 7-ELEVEN",
+          "amount": 125,
+          "currency": "THB",
+          "party": "7-ELEVEN"
+        },
+        {
+          "title": "รายการใช้บัตร",
+          "text": "หมายเลขบัตร xxxx1234 จำนวนเงิน 1,250.00 บาท ที่ ร้านกาแฟตัวอย่าง",
+          "amount": 1250,
+          "currency": "THB",
+          "party": "ร้านกาแฟตัวอย่าง"
+        }
+      ]
+    },
+    {
+      "id": "card-cancelled-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "th",
+      "title": "รายการยกเลิก",
+      "text": "หมายเลขบัตร {ref} จำนวนเงิน {amount} ที่ {party}",
+      "source": {
+        "where": "rule in a developer's own bot that reads the K PLUS alerts on his Android phone; the words are exact, the filled-in values are not from an alert",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "รายการยกเลิก",
+          "text": "หมายเลขบัตร 1234 จำนวนเงิน 125.00 บาท ที่ 7-ELEVEN",
+          "amount": 125,
+          "currency": "THB",
+          "party": "7-ELEVEN"
+        }
+      ]
+    },
+    {
+      "id": "sms-out-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "th",
+      "text": "{ref} {time} บช {ref} เงินออก {number} คงเหลือ {figure} บ.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "09/03/69 14:39 บช X-1234 เงินออก 250.00 คงเหลือ 930.00 บ.",
+          "amount": 250,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-transfer-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "th",
+      "text": "{ref} {time} หักบช {ref} {เข้า|เข้าพร้อมเพย์} {ref} {number} คงเหลือ {figure} บ.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "20/03/69 14:43 หักบช X-1234 เข้า X-5678 7,000.00 คงเหลือ 60,100.00 บ.",
+          "amount": 7000,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "23/03/69 21:29 หักบช X-1234 เข้าพร้อมเพย์ X-5678 800.00 คงเหลือ 5,100.00 บ.",
+          "amount": 800,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-card-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "th",
+      "text": "ชำระ {number}บ บัตร {ref}@{party} {time} เหลือ {figure}บ",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "in the library since 2026, sample older"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "ชำระ 759.00บ บัตร x-1234@ITUNES.COM/BILL 11:51น เหลือ 2,100.00บ",
+          "amount": 759,
+          "currency": "THB",
+          "party": "ITUNES.COM/BILL"
+        }
+      ]
+    },
+    {
+      "id": "sms-card-refund-th",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "th",
+      "text": "คืนเงิน {number}บ บัตร {ref}@{party} {time} เหลือ {figure}บ",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "2018"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "คืนเงิน 50.00บ บัตร x-1234@GRAB      12:34น เหลือ 4100.00บ",
+          "amount": 50,
+          "currency": "THB",
+          "party": "GRAB"
+        }
+      ]
+    },
+    {
+      "id": "sms-card-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Paid {amount} by card no. {ref} @ {party} {ref} {time} Available Balance {money}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2015"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Paid THB120.00 by card no. x-1234 @ Evernote 09/04/58 16:13 Available Balance THB7,200.00",
+          "amount": 120,
+          "currency": "THB",
+          "party": "Evernote"
+        }
+      ]
+    },
+    {
+      "id": "sms-in-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} received {amount} from A/C {ref}[[ Outstanding Balance {money}]][[.]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "samples dated 2018 and 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "01/11/23 01:56 A/C X-1234 received 8,000.00 Baht from A/C X-5678 Outstanding Balance 8,900.00 Baht.",
+          "amount": 8000,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "30/01/18 05:43 A/C X1234X received 4900.00 Baht from A/C X5678X",
+          "amount": 4900,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-deposit-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} Deposit[[ ]]{number}[[ Baht]][[ Outstanding Balance[[ ]]{figure} Baht]].",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "samples dated 2018 and 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "05/10/23 09:24 A/C X-1234 Deposit 400.00 Outstanding Balance 700.00 Baht.",
+          "amount": 400,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "03/12/18 14:47 A/C X1234X Deposit9000.00 Outstanding Balance12000.00 Baht.",
+          "amount": 9000,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "22/11/18 12:34 A/C X1234X Deposit4100.00 Baht.",
+          "amount": 4100,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-withdrawal-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} Withdrawal[[ ]]{number}[[ Baht]][[ Outstanding Balance[[ ]]{figure} Baht]].",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "samples dated 2016 to 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "22/09/23 18:18 A/C X-1234 Withdrawal 580.00 Outstanding Balance 4,400.00 Baht.",
+          "amount": 580,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "01/02/16 16:17 A/C X1234X Withdrawal82.00 Outstanding Balance5200.00 Baht.",
+          "amount": 82,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "22/11/18 12:34 A/C X1234X Withdrawal290.00 Baht.",
+          "amount": 290,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-transfer-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} transferred {amount} to {A/C|PromptPay ID} {ref}[[ Outstanding Balance {money}]][[.]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "samples dated 2018 to 2023"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "04/11/23 17:18 A/C X-1234 transferred 30.00 Baht to PromptPay ID X-5678 Outstanding Balance 6,300.00 Baht.",
+          "amount": 30,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "17/01/19 22:36 A/C X1234X transferred 7800.00 Baht to A/C X5678X",
+          "amount": 7800,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-fee-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} was debited for fee {amount} Outstanding Balance {money}.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2018"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "30/01/18 16:58 A/C X1234X was debited for fee 40.00 Baht Outstanding Balance 7800.00 Baht.",
+          "amount": 40,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-ewallet-en",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} credited {amount} to e-Wallet {ref} Outstanding Balance {money}.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "2018"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "22/11/18 12:34 A/C X1234X credited 100.00 Baht to e-Wallet X-5678 Outstanding Balance 1200.00 Baht.",
+          "amount": 100,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-balance-en",
+      "status": "near",
+      "direction": "none",
+      "kind": "balance",
+      "lang": "en",
+      "text": "{ref} {time} A/C {ref} Outstanding Balance {money}.",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2018"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "02/12/18 07:03 A/C X1234X Outstanding Balance 48000.00 Baht."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "The Thai title for money out is not confirmed, so the Thai push for a transfer is kept unproven. No push names the person or shop paid."
+    },
+    {
+      "kind": "pay",
+      "why": "No push for QR or PromptPay shop payments with a shop name."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No push for cash from a machine; Transfer/Withdrawal covers both in English."
+    },
+    {
+      "kind": "refund",
+      "why": "Only the old card SMS and the cancelled card push."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found for a declined or failed payment."
+    },
+    {
+      "kind": "security",
+      "why": "No wording found."
+    },
+    {
+      "kind": "LINE",
+      "why": "Many customers get these alerts from the bank's LINE account (KBank LIVE) instead of the app. They then come from the LINE app, which also carries private chats, so no template is written for LINE, on purpose."
+    }
+  ]
+}

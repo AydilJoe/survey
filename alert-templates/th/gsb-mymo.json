@@ -1,0 +1,56 @@
+{
+  "provider": "gsb-mymo",
+  "name": "MyMo by GSB",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.mobilife.gsb.mymo"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "The MyMo app's own push wording was not found."
+    },
+    {
+      "kind": "card",
+      "why": "No wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "Only seen as a card in LINE, where a minus sign is the one thing that tells money out from money in."
+    },
+    {
+      "kind": "received",
+      "why": "Only seen as a card in LINE."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "LINE",
+      "why": "Many customers get these alerts from the bank's LINE account (GSB NOW) instead of the app. They then come from the LINE app, which also carries private chats, so no template is written for LINE, on purpose."
+    }
+  ]
+}

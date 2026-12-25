@@ -1,0 +1,159 @@
+{
+  "provider": "samsungwallet",
+  "name": "Samsung Wallet",
+  "country": "XX",
+  "currency": "MYR",
+  "echo": true,
+  "packages": [
+    "com.samsung.android.spay"
+  ],
+  "templates": [
+    {
+      "id": "tap-myr",
+      "status": "unproven",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "title": "[[{Maybank|CIMB|Public Bank|PBB|RHB|HLB|Hong Leong|AmBank|UOB|OCBC|HSBC|Standard Chartered|SCB|SC|Citi|Citibank|Affin|Affin Bank|Alliance|Alliance Bank|Bank Islam|BSN|Bank Rakyat|Bank Muamalat|MBSB|Al Rajhi|AEON|AEON Bank|GXBank|Ryt Bank|Boost Bank|Wise|BigPay|Touch 'n Go|TNG|DBS|POSB|Trust|Revolut|YouTrip|Priority Banking|Priority|Premier|Privilege}[[ {ONE|2|Ikhwan|Islamic|Debit|Credit|Prepaid|Platinum|Gold|Signature|World|Premier|Grab|Shopee|AirAsia|Petronas|Lazada|Manchester United|FC Barcelona|Cash Rebate|Cash Back|Live+|Evol|Lady's|PRVI Miles|Titanium|365|Wise}]][[ {ONE|2|Ikhwan|Islamic|Debit|Credit|Prepaid|Platinum|Gold|Signature|World|Premier|Grab|Shopee|AirAsia|Petronas|Lazada|Manchester United|FC Barcelona|Cash Rebate|Cash Back|Live+|Evol|Lady's|PRVI Miles|Titanium|365|Wise}]] ]]{Mastercard|Visa}[[ {Debit|Credit|Classic|Gold|Platinum|Plat|Signature|Infinite|World|World Elite|Titanium|Business|Ikhwan|Islamic|Prepaid|Card|Premier}]][[ {Debit|Credit|Classic|Gold|Platinum|Plat|Signature|Infinite|World|World Elite|Titanium|Business|Ikhwan|Islamic|Prepaid|Card|Premier}]][[ {Debit|Credit|Classic|Gold|Platinum|Plat|Signature|Infinite|World|World Elite|Titanium|Business|Ikhwan|Islamic|Prepaid|Card|Premier}]]",
+      "text": "{party} MYR {number}",
+      "source": {
+        "where": "Push on a Malaysian phone, a real sample in public code, but the sample does not prove which wallet app sent it; a second Malaysian sample names Samsung Wallet and has the same shape. The card is the title, the text is the shop and the amount with no verb, so the title must be a card's name and nothing more: a known bank, Visa or Mastercard, and the grade of the card. Kept out of the app: a shop's name and an amount have no words of their own, so a notice under the same card title (\"Lucky draw MYR 100\", \"Low balance alert MYR 9\", \"KEDAI CONTOH refund MYR 25\") cannot be told from a payment.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Maybank MasterCard Ikhwan Plat",
+          "text": "KEDAI CONTOH MYR 84.00",
+          "amount": 84,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Priority Banking Visa Infinite",
+          "text": "RESTORAN CONTOH (M) SDN MYR 1,250.00",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "RESTORAN CONTOH (M) SDN"
+        }
+      ]
+    },
+    {
+      "id": "not-paid",
+      "status": "guard",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "{Declined|Cancelled|Canceled|Rejected|Unsuccessful|Insufficient funds|Insufficient balance|Not approved|Not completed|Pending|Processing|Payment failed|Failed payment|Transaction failed|Payment declined|Payment cancelled|Payment unsuccessful|Refund|Refunded|Reversed|Reversal}[[:]] {any}MYR {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: the real text opens with the shop. When the outcome opens it, no money was spent.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Maybank Visa",
+          "text": "Declined KEDAI CONTOH MYR 25.00"
+        }
+      ]
+    },
+    {
+      "id": "leads-to-amount",
+      "status": "guard",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "[[{any} ]]{limit|balance|credit|payment|statement|bill|due|fee|fees|charge|charges|charged|interest|tax|loan|loans|instalment|offer|discount|discounts|voucher|vouchers|cashback|rebate|reward|rewards|prize|prizes|points|spend|spent|spending|total|amount|earned|waived|credited|received|refunded|worth|save|earn|get|win|back|off|to|of|for|is|was|now|with|over|above|under|below|than|least|min|minimum|max|maximum|only|just|from|by|extra|another|or|and|than|your|a|the|this}[[:]] MYR {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: in the real text the word before MYR is the end of a shop's name. A limit, bill, code or offer leads up to the amount with a word like \"is now\", \"get\" or \"payment\".",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Maybank Visa",
+          "text": "Your card limit is now MYR 3,000.00"
+        },
+        {
+          "title": "Priority Visa Infinite",
+          "text": "Statement ready. Minimum payment MYR 25.00"
+        },
+        {
+          "title": "Maybank Visa",
+          "text": "123456 is your OTP for MYR 25.00"
+        },
+        {
+          "title": "Maybank Visa",
+          "text": "Spend this month and get back MYR 10.00"
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "{Approve|Verify|Confirm|Authorise|Authorize|Tap to|Did you|Was this} {any}MYR {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: asks the reader to do something before the money goes.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Maybank Visa",
+          "text": "Approve payment to KEDAI CONTOH MYR 25.00"
+        }
+      ]
+    },
+    {
+      "id": "offer-title",
+      "status": "guard",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "title": [
+        "[[{words} ]]{Mastercard|Visa} {offer|offers|deal|deals|promotion|promotions|promo|verification|alert|reminder|statement|contest|campaign|reward programme}[[ {any}]]",
+        "{Win|Save|Earn|Get|Spend|Enjoy|Shop|Pay|Tap|Use|Add|Apply} {any}{Mastercard|Visa}[[ {any}]]"
+      ],
+      "text": "{any}MYR {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: a title that says more than the card's name (\"Visa offer\", \"Win with Mastercard\") is not a payment.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Visa offer",
+          "text": "Dining treats this month, MYR 10.00 back"
+        },
+        {
+          "title": "Win with Mastercard",
+          "text": "Lucky draw today, MYR 1,000.00 waiting"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "ringgit taps: the wording is known but kept out, as it cannot be told from a card notice. A real alert with its app's name, or one of Samsung Wallet's own notices with an amount, would settle it"
+    },
+    {
+      "kind": "card",
+      "why": "other currencies: the same shape with AED is a proven real push from this app, and SGD is likely the same, but 'shop then amount' has no words of its own and is too open to accept"
+    },
+    {
+      "kind": "card",
+      "why": "cards whose name has no Visa or Mastercard in it"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English only; the Korean app words it differently"
+    }
+  ]
+}

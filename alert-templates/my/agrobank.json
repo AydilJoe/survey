@@ -1,0 +1,48 @@
+{
+  "provider": "agrobank",
+  "name": "Agrobank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.cedarplus.agro"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language."
+    }
+  ]
+}

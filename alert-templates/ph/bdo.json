@@ -1,0 +1,95 @@
+{
+  "provider": "bdo",
+  "name": "BDO",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "ph.com.bdo.retail",
+    "ph.com.bdo.pay",
+    "com.bdo.unibank.mobilebanking"
+  ],
+  "templates": [
+    {
+      "id": "cashback-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[Last chance to ]]get up to {money} cashback when you pay using BDO Pay {any}",
+      "source": {
+        "where": "BDO's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Last chance to get up to P300 cashback when you pay using BDO Pay at ACE Hardware, Our Home, and other participating SM Retail stores via Scan to Pay. T&Cs apply. DTI000123. Download BDO Pay now!"
+        }
+      ]
+    },
+    {
+      "id": "card-sale-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Enjoy EXTRA {words} OFF and save as much as {money} at {words} with your BDO Credit Card!{any}",
+      "source": {
+        "where": "BDO's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2026-08"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Enjoy EXTRA 10% OFF and save as much as P2,000 at the SM 3-Day Sale with your BDO Credit Card!\n\nCatch this offer at SM Store & SM Retail Stores on August 14-16."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No real card alert was seen. The ones in public code are made up, and scams copy the same words."
+    },
+    {
+      "kind": "pay",
+      "why": "No BDO Pay or QR alert was seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "received",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "reminder",
+      "why": "No card bill alert was seen."
+    },
+    {
+      "kind": "languages",
+      "why": "English only; no Tagalog wording was seen."
+    }
+  ]
+}

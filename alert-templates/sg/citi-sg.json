@@ -1,0 +1,162 @@
+{
+  "provider": "citi-sg",
+  "name": "Citibank SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "com.citibank.mobile.sg"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "There was a charge of {amount} on your Card ending {ref} by {party} on {ref}[[ {time}]].[[ If {unauthorized|unauthorised}{any}]]",
+      "source": {
+        "where": "Citibank SG push: public code test, checked by its author against real notifications",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Citi Alerts - Credit Card/ Ready Credit Transaction",
+          "text": "There was a charge of SGD4.50 on your Card ending 1234 by Kafe Contoh* 0000123 Singapore SGP on 11/11/26 14:32. If unauthorized, call our hotline.",
+          "amount": 4.5,
+          "currency": "SGD",
+          "party": "Kafe Contoh* 0000123 Singapore SGP"
+        },
+        {
+          "text": "There was a charge of USD12.00 on your Card ending 1234 by CONTOH CRM BOSTON USA on 05/11/26 11:58.",
+          "amount": 12,
+          "currency": "USD",
+          "party": "CONTOH CRM BOSTON USA"
+        }
+      ]
+    },
+    {
+      "id": "card-named",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "There was a charge of {amount} on [[your ]]Citi {words} Card ending {ref} by {party} on {ref}[[ {time}]][[.]][[ View balance{any}]]",
+      "source": {
+        "where": "The app's own Notifications list in a picture on the bank's page, not the push itself; the same sentence was an SMS in 2016",
+        "url": "https://www.citibank.com.sg/personal-banking/online-services/push-notifications",
+        "seen": "2024-07"
+      },
+      "examples": [
+        {
+          "title": "Citi Alerts - Credit Card/Ready Credit Transaction",
+          "text": "There was a charge of SGD12.50 on Citi Rewards Card ending 1234 by KAFE CONTOH on 30/07/24. View balance on the Citi Mobile App",
+          "amount": 12.5,
+          "currency": "SGD",
+          "party": "KAFE CONTOH"
+        },
+        {
+          "text": "There was a charge of SGD18.00 on your Citi Prestige Card ending 1234 by KAFE CONTOH SINGAPORE SGP on 03/04/16",
+          "amount": 18,
+          "currency": "SGD",
+          "party": "KAFE CONTOH SINGAPORE SGP"
+        }
+      ]
+    },
+    {
+      "id": "card-no-shop",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "There was a credit card transaction of {amount} on Citibank {words} Card ending {ref} on {ref}.[[ View balance{any}]]",
+      "source": {
+        "where": "Citi SMS, not its push: example kept in a public list of message formats. No shop is printed",
+        "seen": "2021-01"
+      },
+      "examples": [
+        {
+          "text": "There was a credit card transaction of SGD50.00 on Citibank PremierMiles Card ending 1234 on 03/01/21. View balance at www.citibank.com.sg",
+          "amount": 50,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "reversal",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "There was a reversal of {amount} on Citibank {words} Card ending {ref} by {party} on {ref}.[[ View balance{any}]]",
+      "source": {
+        "where": "Citi SMS, not its push: example kept in a public list of message formats",
+        "seen": "2021-01"
+      },
+      "examples": [
+        {
+          "text": "There was a reversal of SGD20.00 on Citibank PremierMiles Card ending 1234 by TEKSI CONTOH SINGAPORE SG on 15/01/21. View balance at www.citibank.com.sg",
+          "amount": 20,
+          "currency": "SGD",
+          "party": "TEKSI CONTOH SINGAPORE SG"
+        }
+      ]
+    },
+    {
+      "id": "account-credit",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "Account no. ending in {ref} was credited with {amount}[[.]]",
+      "source": {
+        "where": "The app's own Notifications list in a picture on the bank's page, not the push itself. No sender is printed",
+        "url": "https://www.citibank.com.sg/personal-banking/online-services/push-notifications",
+        "seen": "2024-07"
+      },
+      "examples": [
+        {
+          "title": "Citi Alerts - Account Credit",
+          "text": "Account no. ending in 1234 was credited with SGD12.50",
+          "amount": 12.5,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "the bank's page says PayNow and transfers out are pushed but shows no wording"
+    },
+    {
+      "kind": "received",
+      "why": "PayNow in with a sender not seen"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "GIRO, standing order and cheque not seen"
+    },
+    {
+      "kind": "to_own",
+      "why": "payment received on the reader's own card: only an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "refund",
+      "why": "no refund wording found, only the 2021 reversal SMS"
+    },
+    {
+      "kind": "failed",
+      "why": "no declined card wording found"
+    },
+    {
+      "kind": "ad",
+      "why": "real promotions seen print no amount"
+    }
+  ]
+}

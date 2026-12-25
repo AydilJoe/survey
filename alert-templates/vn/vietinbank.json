@@ -1,0 +1,52 @@
+{
+  "provider": "vietinbank",
+  "name": "VietinBank iPay",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.vietinbank.ipay"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "only a sample whose origin nobody states"
+    },
+    {
+      "kind": "received",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing in Vietnamese or English"
+    }
+  ]
+}

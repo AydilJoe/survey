@@ -1,0 +1,97 @@
+{
+  "provider": "unionbank-ph",
+  "name": "UnionBank",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "com.unionbankph.online"
+  ],
+  "templates": [
+    {
+      "id": "ud-loan-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Congratulations! You are ELIGIBLE for UD Loans by UnionDigital Bank. Loan up to {money} and have it credited to your account {any}",
+      "source": {
+        "where": "UnionBank's own SMS, not its push. It says \"credited to your account\" about a loan on offer. Public code sample, link left out because it holds people's details.",
+        "seen": "2024-02"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Congratulations! You are ELIGIBLE for UD Loans by UnionDigital Bank. Loan up to P250000 and have it credited to your account in minutes! Get the cash you need quickly and pay it back in light, easy installments at low interest rates! Offer is valid until 02/20/2024."
+        }
+      ]
+    },
+    {
+      "id": "quick-loan-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Get the cash you need in minutes with UnionBank Quick Loans! Loan up to {money} {any}",
+      "source": {
+        "where": "UnionBank's own SMS, not its push. Public code sample, link left out because it holds people's details.",
+        "seen": "2023-08"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Get the cash you need in minutes with UnionBank Quick Loans! Loan up to P100000 and pay it back in light, and easy installments! Quick, apply now via the UnionBank Online app or website. Offer is valid until Aug 22."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "pay",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "transfer",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "received",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "bill",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "topup",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "interest",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "failed",
+      "why": "No real alert was seen in any source."
+    },
+    {
+      "kind": "reminder",
+      "why": "No card or loan due alert was seen."
+    },
+    {
+      "kind": "languages",
+      "why": "Only ads and warnings were seen, all in English."
+    }
+  ]
+}

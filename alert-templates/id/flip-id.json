@@ -1,0 +1,16 @@
+{
+  "provider": "flip-id",
+  "name": "Flip",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "id.flip"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "No push wording seen. One transfer receipt by email is known, but it is a long list of details that the app would not push."
+    }
+  ]
+}

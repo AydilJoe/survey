@@ -1,0 +1,122 @@
+{
+  "provider": "rhb",
+  "name": "RHB",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.rhbgroup.rhbmobilebanking",
+    "my.com.rhbgroup.rhbmobilebanking"
+  ],
+  "templates": [
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]{RHBCards|RHB Cards}[[ ]]: Tranx amounting {number} dated {ref} for RHB Card {account} has been approved.[[ Pls call number behind the card for assistance.]]",
+      "source": {
+        "where": "the bank's card SMS, not its push: SMS pasted by card holders in a Lowyat forum thread on card alerts; link left out because it holds people's details",
+        "seen": "2012"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 RHBCards : Tranx amounting 45 dated 25/01/2012 for RHB Card 1234********1234 has been approved. Pls call number behind the card for assistance.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "text": "RM0.00 RHBCards : Tranx amounting 120.50 dated 25/01/2012 for RHB Card 1234********1234 has been approved. Pls call number behind the card for assistance.",
+          "amount": 120.5,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "fpx-code-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]RHB: {ref} {ref} OTP: {ref} Security Code: {ref} {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: a one-time code that prints the shop and the amount before anything is paid; pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2020"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 RHB: 22/12/20 12:57:56PM OTP: 000000 Security Code: ABCDEF FPX Payment to TNG DIGITAL SDN BHD/T000000 for RM100.00 Did not request? Call the bank."
+        }
+      ]
+    },
+    {
+      "id": "instalment-ad-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]][[RM0.00 ]]RHB: Convert {words} transaction of {money} into Dial-An-Instalment {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: an offer to turn a past purchase into instalments; pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "text": "RM0 RM0.00 RHB: Convert urKEDAI CONTOH  transaction of RM1000 into Dial-An-Instalment (12mth@5.0%). Call the bank for info and T&Cs."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "the app's push wording is not known; users say the app may not push for money in at all"
+    },
+    {
+      "kind": "transfer",
+      "why": "the app's push wording is not known; no DuitNow or transfer text from any channel"
+    },
+    {
+      "kind": "pay",
+      "why": "the app's push wording is not known; no DuitNow QR or FPX text from any channel"
+    },
+    {
+      "kind": "card",
+      "why": "the app's push wording is not known; only a 2012 SMS was found"
+    },
+    {
+      "kind": "bill",
+      "why": "the app's push wording is not known; nothing found for JomPAY, bills, auto debit"
+    },
+    {
+      "kind": "withdraw",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "topup",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "the app's push wording is not known; nothing found for a refund or reversal that names an amount"
+    },
+    {
+      "kind": "failed",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "request",
+      "why": "the app's push wording is not known; Secure Plus approval has Approve and Reject buttons, the sentence is not shown"
+    },
+    {
+      "kind": "reminder",
+      "why": "the app's push wording is not known; the bank says it sends credit card payment reminders, no text found"
+    },
+    {
+      "kind": "languages",
+      "why": "the app's push wording is not known; no Malay or Chinese money alert found"
+    }
+  ]
+}

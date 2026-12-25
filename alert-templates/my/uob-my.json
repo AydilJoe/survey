@@ -1,0 +1,95 @@
+{
+  "provider": "uob-my",
+  "name": "UOB TMRW",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.uob.mightymy"
+  ],
+  "templates": [
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "{This is 1st txn alert for|Thank you for using} your UOB Card ending {account} @ {party} for {amount}[[ {words}]][[.]] For any enquiry please call UOB.",
+      "source": {
+        "where": "SMS wording, not the app's notification. Pasted by card holders on a forum in 2012 with date and time taken out; old, the bank may have changed it; link left out because it holds people's details",
+        "seen": "2012-01-19"
+      },
+      "examples": [
+        {
+          "text": "This is 1st txn alert for your UOB Card ending 1234 @ KEDAI CONTOH SDN BHD for RM 200.00 19/01 14:20. For any enquiry please call UOB.",
+          "amount": 200,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        },
+        {
+          "text": "Thank you for using your UOB Card ending 1234 @ PETRONAS AMPANG for RM 45.60 19/01/12 14:20 For any enquiry please call UOB.",
+          "amount": 45.6,
+          "currency": "MYR",
+          "party": "PETRONAS AMPANG"
+        }
+      ]
+    },
+    {
+      "id": "ad-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[RM0.00 ]][[{UOB Cards|UOB}: ]]{Enjoy|Spend|Celebrate|Win a} {any}T&C{any}",
+      "source": {
+        "where": "Advert SMS pasted by a card holder on a forum in 2014; \"RM0.00\" is the price of the SMS; link left out because it holds people's details",
+        "seen": "2014-11"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 Enjoy RM200 OFF at Kedai Contoh with purchase of single normal priced item RM2k&above. Valid till 31Jan15.View participating outlets & T&C at www.uob.com.my"
+        },
+        {
+          "text": "RM0.00 UOB Cards: Spend RM100 & get a chance to win a phone! 2 a week! 28Nov14-15Feb15. T&C apply"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No notification wording; only two SMS from 2012."
+    },
+    {
+      "kind": "pay",
+      "why": "No QR payment wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found; only an approved card fee waiver that prints no amount."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

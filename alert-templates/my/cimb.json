@@ -1,0 +1,417 @@
+{
+  "provider": "cimb",
+  "name": "CIMB",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.cimb.cimbocto",
+    "com.cimb.mob.my",
+    "com.cimb.octo"
+  ],
+  "templates": [
+    {
+      "id": "duitnow-account",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[Dear Valued Customer, ]][[CIMB: ]]DuitNow to Acct {amount} to {party}/{Maybank|Malayan Ba|CIMB Bank|CIMB Islam|Public Ban|Public Isl|RHB Bank|RHB Islami|Hong Leong|AmBank|AmBank Ber|AmBank Isl|Bank Islam|Bank Kerja|Bank Rakya|Bank Muama|Bank Simpa|Affin Bank|Affin Isla|Alliance B|Alliance I|Agrobank|United Ove|UOB|OCBC Bank|OCBC Al-Am|HSBC Bank|HSBC Amana|Standard C|MBSB Bank|GX Bank|GXBank|Boost Bank|AEON Bank|Ryt Bank|Touch n Go|BigPay|GrabPay|ShopeePay} on {ref}, {time}.[[ ]]Call the no at the back of your card for queries.[[ Thank you.]]",
+      "source": {
+        "where": "CIMB OCTO push alerts kept as tests in a public budgeting app and marked real there; link left out because it holds people's details (the older form with \"CIMB:\" in front, from 2023, is a push example in a public format library). The bank's name comes last, cut at 10 letters: seen for Touch n Go, Hong Leong and United Ove; the other banks' names stand in the same place. Any other name is read by duitnow-account-other",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "Dear Valued Customer, DuitNow to Acct RM 45.00 to ALI BIN ABU/United Ove on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries. Thank you.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "DuitNow to Acct RM 1,200.00 to SITI AMINAH/Touch n Go on 03-Nov-2025, 15:44:44. Call the no at the back of your card for queries.",
+          "amount": 1200,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Transaction Alert",
+          "text": "CIMB: DuitNow to Acct RM12.50 to KEDAI CONTOH SDN/Hong Leong on 16-Feb-2023, 08:45:08.Call the no at the back of your card for queries.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN"
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "DuitNow to Acct RM .50 to MUTHU A/L SAMY/Maybank on 03-Nov-2026, 15:44:44. Call the no at the back of your card for queries.",
+          "amount": 0.5,
+          "currency": "MYR",
+          "party": "MUTHU A/L SAMY"
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "DuitNow to Acct RM 7.00 to CONTOH 24/7 MART/Public Ban on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries.",
+          "amount": 7,
+          "currency": "MYR",
+          "party": "CONTOH 24/7 MART"
+        }
+      ]
+    },
+    {
+      "id": "duitnow-account-other",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[Dear Valued Customer, ]][[CIMB: ]]DuitNow to Acct {amount} to {party}[[{ A/L | A/P | S/O | D/O }{words}]]/{words} on {ref}, {time}.[[ ]]Call the no at the back of your card for queries.[[ Thank you.]]",
+      "source": {
+        "where": "The wording of duitnow-account with a bank name that is not on its list. With A/L or A/P in the name only the first part is kept, because the slash also ends the name",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "DuitNow to Acct RM 45.00 to ALI BIN ABU/Contoh Ban on 03-Dec-2026, 09:16:08. Call the no at the back of your card for queries.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "DuitNow to Acct RM .50 to MUTHU A/L SAMY/Contoh Ban on 03-Nov-2026, 15:44:44. Call the no at the back of your card for queries.",
+          "amount": 0.5,
+          "currency": "MYR",
+          "party": "MUTHU"
+        }
+      ]
+    },
+    {
+      "id": "third-party",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[Dear Valued Customer, ]][[CIMB: ]]3rd Party Transfer {amount} to {account}/{party} on {ref}, {time}. Call the no at the back of your card for queries.[[ Thank you.]]",
+      "source": {
+        "where": "push example in a public alert format library that a finance app uses; not stated to be a capture; link left out because it holds people's details",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "3rd Party Transfer RM 12.50 to ****1234/SITI AMINAH  on 04-Oct-2026, 23:13:23. Call the no at the back of your card for queries.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "3rd Party Transfer RM 1,000.00 to ****1234/MUTHU A/L SAMY on 04-Oct-2026, 23:13:23. Call the no at the back of your card for queries.",
+          "amount": 1000,
+          "currency": "MYR",
+          "party": "MUTHU A/L SAMY"
+        }
+      ]
+    },
+    {
+      "id": "fpx-grabpay",
+      "status": "seen",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "[[CIMB: ]]FPX Payment {amount} to GPAY NETWORK (M) SDN BHD accepted on {ref}, {time}.[[ Call the no at the back of your card for queries.]][[ Thank you.]]",
+      "source": {
+        "where": "CIMB OCTO push alerts kept as tests in a public budgeting app and marked real there; link left out because it holds people's details. GPAY Network is GrabPay's company, so this is a wallet reload",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB: FPX Payment RM50.00 to GPAY NETWORK (M) SDN BHD accepted on 30-Nov-2026, 12:09:27.",
+          "amount": 50,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "fpx",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "[[CIMB: ]]FPX Payment {amount} to {party} accepted on {ref}, {time}.[[ Call the no at the back of your card for queries.]][[ Thank you.]]",
+      "source": {
+        "where": "CIMB OCTO push alerts kept as tests in a public budgeting app and marked real there; link left out because it holds people's details",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB: FPX Payment RM35.90 to Shopee MarketPlace accepted on 19-Nov-2026, 14:28:05.",
+          "amount": 35.9,
+          "currency": "MYR",
+          "party": "Shopee MarketPlace"
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB: FPX Payment RM1,080.00 to KEDAI CONTOH SDN BHD accepted on 19-Nov-2026, 14:28:05.",
+          "amount": 1080,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "debit-card-wallet",
+      "status": "seen",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "CIMB:[[ ]]{amount} was charged to your Debit Card on {ref} at {party}EWALLET TOP. Pls call the no. at the back of your card.",
+      "source": {
+        "where": "CIMB OCTO push alerts kept as tests in a public budgeting app and marked real there; link left out because it holds people's details. A Touch 'n Go eWallet reload with the debit card",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB:RM 80.00 was charged to your Debit Card on 21-11-26 at TNG EWALLET TOP. Pls call the no. at the back of your card.",
+          "amount": 80,
+          "currency": "MYR",
+          "party": "TNG"
+        }
+      ]
+    },
+    {
+      "id": "debit-card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]CIMB[[ BANK]]:[[ ]]{amount} was charged to your Debit Card on {ref} at {party}. Pls call the no. at the back of your card[[ for any enquiry]][[.]]",
+      "source": {
+        "where": "CIMB OCTO push alerts kept as tests in a public budgeting app and marked real there; link left out because it holds people's details. The form with \"CIMB BANK\" and \"for any enquiry\" is the bank's SMS, 2021 to 2023",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB:RM 23.40 was charged to your Debit Card on 21-11-26 at KEDAI CONTOH SDN. Pls call the no. at the back of your card.",
+          "amount": 23.4,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN"
+        },
+        {
+          "text": "CIMB BANK:RM 12.50 was charged to your Debit Card on 18-09-23 at KEDAI BUKU AN J. Pls call the no. at the back of your card for any enquiry",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI BUKU AN J"
+        }
+      ]
+    },
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]CIMB[[ ]][[:]] {amount} was charged {on|to} your card num {figure} at {party} on {ref}[[,]][[ ]][[{Pls call the num|pls call the number} at the back of your card for any queries.]]",
+      "source": {
+        "where": "the bank's card SMS, not its push: SMS pasted by card holders in a Lowyat forum thread on card alerts; link left out because it holds people's details",
+        "seen": "2012, the shorter form is undated"
+      },
+      "examples": [
+        {
+          "text": "CIMB : MYR 1,234.00 was charged on your card num 1234 at KEDAI CONTOH SDN B on 12/01.",
+          "amount": 1234,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN B"
+        },
+        {
+          "text": "RM0.00 CIMB : USD 4.56 was charged on your card num 1234 at VALVE SOFTWARE on 12/01.",
+          "amount": 4.56,
+          "currency": "USD",
+          "party": "VALVE SOFTWARE"
+        },
+        {
+          "text": "RM0 CIMB: SGD 12.50 was charged on your card num 1234 at HOTEL CONTOH on 12/11. Pls call the num at the back of your card for any queries.",
+          "amount": 12.5,
+          "currency": "SGD",
+          "party": "HOTEL CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've received {amount} in your account ending {figure} on {ref}, {time}. If you need assistance, please call the number on the back of your card.",
+      "source": {
+        "where": "push example in a public alert format library that a finance app uses; not stated to be a capture; link left out because it holds people's details",
+        "seen": "2026-06"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "You've received RM12.50 in your account ending 1234 on 09-JUN-2026, 07:40:44. If you need assistance, please call the number on the back of your card.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "CIMB OCTO MY",
+          "text": "You’ve received RM2,500.00 in your account ending 1234 on 09-JUN-2026, 07:40:44. If you need assistance, please call the number on the back of your card.",
+          "amount": 2500,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "received-email",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've received IBG CREDIT {amount} credited into your account number {account} on {ref} {time}.[[ Thank you.]]",
+      "source": {
+        "where": "the bank's e-mail, not its push: the maker's own bank mail. Only IBG CREDIT was seen",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "You've received IBG CREDIT RM 12.50 credited into your account number ******1234 on 09FEB2026 21:14:29. Thank you.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "text": "You've received IBG CREDIT RM .50 credited into your account number ******1234 on 09FEB2026 21:14:29. Thank you.",
+          "amount": 0.5,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "received-sms",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]CIMB: I-FUNDS TR FROM {ref} {amount} credited to your account {account} on {ref} {time}.",
+      "source": {
+        "where": "the bank's SMS, not its push: example in a public alert format library that a finance app uses; not stated to be a capture; link left out because it holds people's details",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 CIMB: I-FUNDS TR FROM CA RM12.50 credited to your account ******1234 on 09FEB2023 13:08:41.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "fixed-deposit",
+      "status": "near",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "CIMB: Successful placement for Fixed Deposit {account} on {ref} {time}. Call the no at the back of your card for queries.",
+      "source": {
+        "where": "push example in a public alert format library that a finance app uses; not stated to be a capture; link left out because it holds people's details. Money put into the reader's own fixed deposit; prints no amount",
+        "seen": "2025"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB: Successful placement for Fixed Deposit ****1234 on 12-Apr-2025 17:01:40. Call the no at the back of your card for queries."
+        }
+      ]
+    },
+    {
+      "id": "debit-card-hold",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]CIMB[[ BANK]]:[[ ]]{money} was charged to your Debit Card on {ref} at {words} as a temporary hold[[ only]]. {any}",
+      "source": {
+        "where": "A guard, not a wording seen: the card wording for an amount only held, as petrol pumps do",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "CIMB OCTO MY",
+          "text": "CIMB:RM 200.00 was charged to your Debit Card on 21-11-26 at PAM MINYAK CONTOH as a temporary hold. Pls call the no. at the back of your card."
+        }
+      ]
+    },
+    {
+      "id": "favourite-edit",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "CIMB: Add/Edit Fav {words} to Acct {account}/{words} on {ref}, {time}.[[ ]]Call the no at the back of your card for queries.",
+      "source": {
+        "where": "push example in a public alert format library that a finance app uses; not stated to be a capture; link left out because it holds people's details. A saved payee was changed, no money moved",
+        "seen": "2023"
+      },
+      "examples": [
+        {
+          "title": "Transaction Alert",
+          "text": "CIMB: Add/Edit Fav IBG/DuitNow to Acct ****1234/SITI AMINAH/Hong Leong Bank on 16-Feb-2023, 08:45:08.Call the no at the back of your card for queries."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "DuitNow QR and DuitNow to a phone number or ID: push wording not found"
+    },
+    {
+      "kind": "card",
+      "why": "credit card and foreign card spend as a push: only the old SMS wording is known"
+    },
+    {
+      "kind": "bill",
+      "why": "JomPAY, bills and auto debit: nothing found"
+    },
+    {
+      "kind": "topup",
+      "why": "prepaid reload: nothing found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "cash and cardless withdrawal: nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund and reversal: nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "declined card and failed transfer: nothing found"
+    },
+    {
+      "kind": "request",
+      "why": "SecureTAC approve or reject push: the bank describes it but prints no words"
+    },
+    {
+      "kind": "reminder",
+      "why": "card statement and payment due: nothing found"
+    },
+    {
+      "kind": "languages",
+      "why": "only English found, no Malay"
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "provider": "uob-sg",
+  "name": "UOB TMRW",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "com.uob.mighty.app",
+    "sg.com.uob.mighty.app"
+  ],
+  "templates": [
+    {
+      "id": "declined",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "A transaction of {money} made with your UOB card ending {ref} on {date} at {words} was declined{any}",
+      "source": {
+        "where": "UOB alert e-mail in public code, rewritten from a real one, not its push",
+        "seen": "2026-10-31"
+      },
+      "examples": [
+        {
+          "title": "Your transaction has been declined",
+          "text": "A transaction of 44.60 SGD made with your UOB card ending 1234 on 31 Oct 26, 6:15PM at KEDAI CONTOH was declined due to a payment issue."
+        }
+      ]
+    },
+    {
+      "id": "card-check",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "A transaction of 0.00 {words} made with your UOB card ending {ref} on {date} at {words} has been reversed.",
+      "source": {
+        "where": "UOB alert e-mail quoted in public code as a real one: a card check with no money in it, not its push",
+        "seen": "2026-08-22"
+      },
+      "examples": [
+        {
+          "title": "Your transaction has been reversed",
+          "text": "A transaction of 0.00 CNY made with your UOB card ending 1234 on 22 Aug 26, 1:09PM at Alipay has been reversed."
+        }
+      ]
+    },
+    {
+      "id": "on-hold",
+      "status": "near",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "[[For your security, ]]your PayNow transfer of {money} to {words} from your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} is on hold{any}",
+      "source": {
+        "where": "UOB alert e-mail in public code, rewritten from a real one, not its push",
+        "seen": "2026-11-19"
+      },
+      "examples": [
+        {
+          "title": "UOB-Your transaction is on hold",
+          "text": "For your security, your PayNow transfer of SGD 700.00 to Ali (NRIC/FIN ending 123A) from your a/c ending 1234 at 8:56PM SGT, 19 Nov 26 is on hold for 24 hours."
+        }
+      ]
+    },
+    {
+      "id": "card-paid-total",
+      "status": "near",
+      "direction": "none",
+      "kind": "statement",
+      "lang": "en",
+      "text": "Total payment received as of your last statement for {words} Card is {money}.",
+      "source": {
+        "where": "UOB alert e-mail in public code, rewritten from a real one. A running total for the reader's own card, not one payment, not its push",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "UOB-Credit Card Payment Received",
+          "text": "Total payment received as of your last statement for UOB ONE CARD Card is $ 150.80."
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "{A|The 1st} transaction of {amount} was made with your UOB Card ending {ref} on {ref} at {party}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB SMS and alert e-mail in public code, copied from real ones, not its push",
+        "seen": "2026-08"
+      },
+      "examples": [
+        {
+          "title": "UOB - Transaction Alert",
+          "text": "A transaction of SGD 14.90 was made with your UOB Card ending 1234 on 09/08/26 at SUSHI CONTOH @ JEWEL. If unauthorised, call 24/7 Fraud Hotline now",
+          "amount": 14.9,
+          "currency": "SGD",
+          "party": "SUSHI CONTOH @ JEWEL"
+        },
+        {
+          "title": "UOB - First transaction made on your card",
+          "text": "The 1st transaction of SGD .75 was made with your UOB Card ending 1234 on 19/12/26 at KEDAI CONTOH. If unauthorised, call 24/7 Fraud Hotline now",
+          "amount": 0.75,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "text": "A transaction of CNY 1,200.00 was made with your UOB Card ending 1234 on 05/09/26 at CONTOH Company Limited. If unauthorised, call 24/7 Fraud Hotline now",
+          "amount": 1200,
+          "currency": "CNY",
+          "party": "CONTOH Company Limited"
+        }
+      ]
+    },
+    {
+      "id": "transit",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Your accumulated transit transactions of {amount} has been billed to your UOB card ending {ref} on {ref}.",
+      "source": {
+        "where": "UOB alert e-mail in public code, copied from a real one. Bus and train rides, added up, not its push",
+        "seen": "2026-08-30"
+      },
+      "examples": [
+        {
+          "text": "Your accumulated transit transactions of SGD 2.30 has been billed to your UOB card ending 1234 on 30/08/26.",
+          "amount": 2.3,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "instalment",
+      "status": "unproven",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "UOB Instalment Payment Plan: Your monthly instalment of {amount} has been billed to your UOB card ending {ref} on {date}",
+      "source": {
+        "where": "UOB SMS in a public code test with a round made-up amount; nothing says it is a real one. It would also count a purchase that was already alerted in full, not its push",
+        "seen": "2026-02-01"
+      },
+      "examples": [
+        {
+          "text": "UOB Instalment Payment Plan: Your monthly instalment of SGD 1,200.00 has been billed to your UOB card ending 1234 on 01/01/26",
+          "amount": 1200,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "paynow-in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount} in your PayNow-linked account ending {ref} on {ref} {time}.",
+      "source": {
+        "where": "UOB SMS and alert e-mail in public code, copied from real ones. No sender is printed, not its push",
+        "seen": "2026-01"
+      },
+      "examples": [
+        {
+          "title": "UOB-PayNow transfer received",
+          "text": "You have received SGD 18.60 in your PayNow-linked account ending 1234 on 07-MAY-2025 01:42AM.",
+          "amount": 18.6,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "paynow-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You made[[/scheduled]] a PayNow {transfer|transfers} of {amount} to {party}[[ ({ref}[[ {ref}]] ending {ref})]] {on|from} your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB SMS and alert e-mail in public code, copied from real ones. \"made/scheduled\" is also sent when the transfer is only scheduled, not its push",
+        "seen": "2026-01"
+      },
+      "examples": [
+        {
+          "text": "You made a PayNow transfer of SGD 19.30 to KOPI CONTOH PTE LTD (UEN ending 123A) on your a/c ending 1234 at 1:44PM SGT, 27 Dec 25. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 19.3,
+          "currency": "SGD",
+          "party": "KOPI CONTOH PTE LTD"
+        },
+        {
+          "text": "You made/scheduled a PayNow transfers of SGD 80.00 to Ali (NRIC/FIN ending 123A) from your a/c ending 1234 at 1:00PM SGT, 16 Nov 26. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 80,
+          "currency": "SGD",
+          "party": "Ali"
+        }
+      ]
+    },
+    {
+      "id": "paynow-released",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your held PayNow transfer of {amount} to {party}[[ ({ref}[[ {ref}]] ending {ref})]] from your a/c ending {ref} was released at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, rewritten from a real one, not its push",
+        "seen": "2026-11-20"
+      },
+      "examples": [
+        {
+          "title": "UOB-Your transaction has been released",
+          "text": "Your held PayNow transfer of SGD 700.00 to SITI AMINAH (NRIC/FIN ending 123A) from your a/c ending 1234 was released at 9:00PM SGT, 20 Nov 26. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 700,
+          "currency": "SGD",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "fast-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You made/scheduled a funds transfer(s) of {amount} to {party}[[ a/c ending {ref}]] from your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, redacted from a real one. It names the bank paid, and is also sent when the transfer is only scheduled, not its push",
+        "seen": "2026-03-24"
+      },
+      "examples": [
+        {
+          "text": "You made/scheduled a funds transfer(s) of SGD 500.00 to OCBC a/c ending 1234 from your a/c ending 1234 at 9:34AM SGT, 24 Mar 26. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 500,
+          "currency": "SGD",
+          "party": "OCBC"
+        }
+      ]
+    },
+    {
+      "id": "own-card",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "You made/scheduled a bill payment(s) of {amount} to UOB Cards on your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}. Bill ref: ending {ref}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code that says it uses the real format. Paying the reader's own UOB card, not its push",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "text": "You made/scheduled a bill payment(s) of SGD 350.70 to UOB Cards on your a/c ending 1234 at 3:23PM SGT, 13 Sep 26. Bill ref: ending 1234. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 350.7,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "You made/scheduled a bill payment(s) of {amount} to {party} on your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}. Bill ref: ending {ref}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, the bank's sentence with made-up values. Also sent when the bill is only scheduled, not its push. A bill set up for later is announced here and again when it is paid, so it can show twice",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "text": "You made/scheduled a bill payment(s) of SGD 88.20 to PENERBIT CONTOH on your a/c ending 1234 at 4:58PM SGT, 25 Oct 26. Bill ref: ending 1234. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 88.2,
+          "currency": "SGD",
+          "party": "PENERBIT CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "bill-scheduled-done",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "Your scheduled bill payment of {amount} to {party} on your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}, bill ref: ending {ref}, was successful.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, the bank's sentence with made-up values, not its push. A bill set up for later is announced here and again when it is paid, so it can show twice",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "text": "Your scheduled bill payment of SGD 52.30 to PENERBIT CONTOH on your a/c ending 1234 at 8:05AM SGT, 3 Nov 26, bill ref: ending 1234, was successful. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 52.3,
+          "currency": "SGD",
+          "party": "PENERBIT CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "nets-qr",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "You made a NETS QR payment of {amount} to {party} on your a/c ending {ref} at {time} SGT, {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, redacted from a real one, not its push",
+        "seen": "2026-08-11"
+      },
+      "examples": [
+        {
+          "title": "UOB - NETS QR payment made",
+          "text": "You made a NETS QR payment of SGD 9.00 to KEDAI CONTOH on your a/c ending 1234 at 7:24PM SGT, 06 Dec 26. If unauthorised, call UOB 24/7 Fraud Hotline.",
+          "amount": 9,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "giro-own-card",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "A transaction of {amount} was debited from your a/c {ref} at {time} {ref}, SGT. Ref: Inward DR - GIRO, UOB CARD CENTRE,{words}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, rewritten from a real one. GIRO that pays the reader's own UOB card, not its push",
+        "seen": "2026-10-22"
+      },
+      "examples": [
+        {
+          "title": "UOB Transaction Alert",
+          "text": "A transaction of SGD150.80 was debited from your a/c XXXXXX1234 at 09:31PM 22-Oct-2026, SGT. Ref: Inward DR - GIRO, UOB CARD CENTRE, COLL 000000001234. If unauthorised, call UOB Customer Service.",
+          "amount": 150.8,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "giro",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "A transaction of {amount} was debited from your a/c {ref} at {time} {ref}, SGT. Ref: Inward DR - GIRO, {party},{words}.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, copied from a real one, not its push",
+        "seen": "2026-09-07"
+      },
+      "examples": [
+        {
+          "title": "UOB Transaction Alert",
+          "text": "A transaction of SGD55.00 was debited from your a/c XXXXXX1234 at 06:54PM 7-Sep-2026, SGT. Ref: Inward DR - GIRO, IRAS, TAXS S0000000X, Income Tax. If unauthorised, call UOB Customer Service.",
+          "amount": 55,
+          "currency": "SGD",
+          "party": "IRAS"
+        }
+      ]
+    },
+    {
+      "id": "cash",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "An ATM cash withdrawal of {amount} was made on your UOB account ending with {ref} at {time} {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}, SGT.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "UOB alert e-mail in public code, redacted from a real one, not its push",
+        "seen": "2026-08-26"
+      },
+      "examples": [
+        {
+          "title": "UOB-ATM Domestic Trns",
+          "text": "An ATM cash withdrawal of SGD 50.00 was made on your UOB account ending with 1234 at 12:26PM 26 Aug 26, SGT. If unauthorised, call UOB Customer Service.",
+          "amount": 50,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "en",
+      "text": "A refund of {amount} from {party} has been made to your UOB card ending {ref} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}.[[ The refund will be posted in your {next|current} statement.]]",
+      "source": {
+        "where": "UOB alert e-mail quoted in public code as a real one, not its push",
+        "seen": "2026-08-11"
+      },
+      "examples": [
+        {
+          "title": "Your transaction has been refunded",
+          "text": "A refund of SGD41.00 from Klook Travel has been made to your UOB card ending 1234 on 11 Aug 2026. The refund will be posted in your next statement.",
+          "amount": 41,
+          "currency": "SGD",
+          "party": "Klook Travel"
+        }
+      ]
+    },
+    {
+      "id": "reversal",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "A transaction of {amount} made with your UOB card ending {ref} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}, {time} at {party} has been reversed.",
+      "source": {
+        "where": "UOB alert e-mail in public code that says it uses the real format, not its push",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "title": "Your transaction has been reversed",
+          "text": "A transaction of 12.00 SGD made with your UOB card ending 1234 on 4 Oct 26, 1:10AM at TEKSI CONTOH has been reversed.",
+          "amount": 12,
+          "currency": "SGD",
+          "party": "TEKSI CONTOH"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no push that moves money found: the only real push seen is the eStatement notice, which prints no amount. The bank's page says it pushes transfers, PayNow, QR and bills"
+    },
+    {
+      "kind": "received",
+      "why": "incoming FAST, salary and PayNow sender not seen"
+    },
+    {
+      "kind": "transfer",
+      "why": "\"Your PayNow / FAST transfer to ... is successful\" is real but prints no amount"
+    },
+    {
+      "kind": "fee",
+      "why": "no wording found"
+    },
+    {
+      "kind": "ad",
+      "why": "no promotion with an amount found"
+    },
+    {
+      "kind": "security",
+      "why": "token approval push not seen"
+    }
+  ]
+}

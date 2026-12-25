@@ -1,0 +1,71 @@
+{
+  "provider": "hsbc-sg",
+  "name": "HSBC SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "sg.com.hsbc.hsbcsingapore"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "HSBCSG: {figure}{Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec}{figure} {time} Purchase at {party} on {account} for {amount}.[[ For assistance{any}]]",
+      "source": {
+        "where": "HSBC Singapore SMS of 2020, not its push: example kept in a public list of message formats",
+        "seen": "2020-12"
+      },
+      "examples": [
+        {
+          "text": "HSBCSG: 18DEC2020 21:58 Purchase at DELIVEROO.CO.UK on *** 1234 for SGD 14.90. For assistance, please call us",
+          "amount": 14.9,
+          "currency": "SGD",
+          "party": "DELIVEROO.CO.UK"
+        },
+        {
+          "text": "HSBCSG: 05JAN2021 08:10 Purchase at KEDAI CONTOH on *** 1234 for USD 1,040.00. For assistance, please call us",
+          "amount": 1040,
+          "currency": "USD",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no HSBC Singapore push wording found at all"
+    },
+    {
+      "kind": "card",
+      "why": "the 2026 card alert is an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "received",
+      "why": "no wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "no wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "provider": "aeoncredit",
+  "name": "AEON Wallet (AEON Credit)",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "today.wander.acs"
+  ],
+  "templates": [
+    {
+      "id": "card-failed-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "[[RM0.00 ]]AEON Credit Trxn Alert,Trxn fr Cd ending-{account} {money} at {words} failed.{any}",
+      "source": {
+        "where": "AEON Credit card SMS, not the app's notification, pasted by a card holder on a forum. \"failed\" comes after the amount and the shop; link left out because it holds people's details",
+        "seen": "2017-12-28"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 AEON Credit Trxn Alert,Trxn fr Cd ending-1234 MYR1.00 at PAYPAL KEDAI CONTOH SG 2017/12/28 21:05 failed. If u did not perform, Ctc Cust Care."
+        }
+      ]
+    },
+    {
+      "id": "ad-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[RM0.00 ]]AEON Credit:Spend min {money}&get {any}T&C apply.{any}",
+      "source": {
+        "where": "Advert SMS from AEON Credit, not the app's notification, pasted by a card holder on a forum; link left out because it holds people's details",
+        "seen": "2017-12-27"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 AEON Credit:Spend min RM1,500&get CashBack-5% on local tranx&8% on overseas tranx with yr Credit card from 27/12-26/1.T&C apply."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No wording for a card payment that went through."
+    },
+    {
+      "kind": "pay",
+      "why": "No AEON Wallet payment wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wallet reload wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "points",
+      "why": "No wording found."
+    },
+    {
+      "kind": "reminder",
+      "why": "No wording for an instalment or card bill due."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

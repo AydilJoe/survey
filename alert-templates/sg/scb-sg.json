@@ -1,0 +1,171 @@
+{
+  "provider": "scb-sg",
+  "name": "Standard Chartered SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "air.app.scb.breeze.android.main.sg.prod"
+  ],
+  "templates": [
+    {
+      "id": "reversal",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "Thank you for charging {amount}[[ on {date} {AM|PM}]] to {yr|your} {debit|credit} card {account}[[ on {date} {AM|PM}]] at {party} has been reversed.[[ To modify{any}]]",
+      "source": {
+        "where": "Standard Chartered SG alert e-mail, not its push: public code. The bank keeps \"Thank you for charging\" and only adds \"has been reversed\"",
+        "seen": "2026-01"
+      },
+      "examples": [
+        {
+          "text": "Thank you for charging +SGD 10.00 to yr debit card ****1234 on 01-Jan-2026 09:00 AM at TEKSI CONTOH has been reversed. To modify these alerts, please logon to your Online Banking account.",
+          "amount": 10,
+          "currency": "SGD",
+          "party": "TEKSI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Thank you for charging {amount}[[ on {date} {AM|PM}]] to {yr|your} {debit|credit} card {account}[[ on {date} {AM|PM}]] at {party}.[[ To modify{any}]]",
+      "source": {
+        "where": "Standard Chartered SG alert e-mail, not its push: public code that quotes a real alert line",
+        "seen": "2026-01"
+      },
+      "examples": [
+        {
+          "text": "Thank you for charging +SGD 10.00 to yr debit card ****1234 on 01-Jan-2026 09:00 AM at KEDAI CONTOH. To modify these alerts, please logon to your Online Banking account.",
+          "amount": 10,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "text": "Thank you for charging +SGD 12.50 on 01-Nov-26 09:15 AM to your credit card ****1234 at KOPI CONTOH.",
+          "amount": 12.5,
+          "currency": "SGD",
+          "party": "KOPI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "transfer-in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received a PayNow/FAST transfer of {amount} from {party}[[|]] on {date} {AM|PM}.",
+      "source": {
+        "where": "Standard Chartered SG alert e-mail, not its push: public code with a real e-mail, details replaced",
+        "seen": "2026-09-21"
+      },
+      "examples": [
+        {
+          "text": "You have received a PayNow/FAST transfer of SGD 55.00 from ALI BIN ABU| on 21-Sep-26 12:29 AM.",
+          "amount": 55,
+          "currency": "SGD",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "paynow-in-2020",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You have received {amount} on {date} from {party} via PayNow.",
+      "source": {
+        "where": "Standard Chartered SG SMS, not its push: example kept in a public list of message formats",
+        "seen": "2020-06"
+      },
+      "examples": [
+        {
+          "text": "You have received SGD 20.00 on 06-Jun-2020 21:28:57 from TAN AH KOW via PayNow.",
+          "amount": 20,
+          "currency": "SGD",
+          "party": "TAN AH KOW"
+        }
+      ]
+    },
+    {
+      "id": "fast-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your FAST transaction of {amount} from Account {ref} to Account {ref} has been successful.[[ Please call{any}]]",
+      "source": {
+        "where": "Standard Chartered SG SMS, not its push: example kept in a public list of message formats. No name is printed",
+        "seen": "2026-02"
+      },
+      "examples": [
+        {
+          "text": "Your FAST transaction of SGD 500.00 from Account 1234 to Account 1234 has been successful. Please call the hotline for enquiries.",
+          "amount": 500,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "paynow-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your PayNow Transfer to {party} on {date} for {amount} from {account} has been successful.[[ Please call{any}]]",
+      "source": {
+        "where": "Standard Chartered SG SMS, not its push: example kept in a public list of message formats",
+        "seen": "2020-05"
+      },
+      "examples": [
+        {
+          "text": "Your PayNow Transfer to AliAbu on 15/05/2020 23:11:55 for SGD 400.00 from ******1234 has been successful. Please call the hotline for assistance.",
+          "amount": 400,
+          "currency": "SGD",
+          "party": "AliAbu"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no Standard Chartered SG push wording found at all"
+    },
+    {
+      "kind": "bill",
+      "why": "no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no refund wording found, only the reversal"
+    },
+    {
+      "kind": "failed",
+      "why": "no declined wording found: it may well start with the same \"Thank you for charging\""
+    },
+    {
+      "kind": "card",
+      "why": "foreign spending not seen"
+    },
+    {
+      "kind": "to_own",
+      "why": "paying the own card not seen"
+    },
+    {
+      "kind": "transfer",
+      "why": "the 2026 FAST e-mail lists the amount in rows, without its currency"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "provider": "shopeepay-vn",
+  "name": "ShopeePay (in the Shopee app)",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.shopee.vn"
+  ],
+  "templates": [
+    {
+      "id": "survey",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "vi",
+      "text": "Shopee muốn được biết ý kiến của bạn về đơn hàng mã {words} bạn đặt mua gần đây.{any}",
+      "source": {
+        "where": "the shop's survey email, not the app's push: test made from a real mail in a public project",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Xin chào bạn, Shopee muốn lắng nghe ý kiến của bạn!",
+          "text": "Shopee muốn được biết ý kiến của bạn về đơn hàng mã #260105A0000123 bạn đặt mua gần đây.\nKhảo sát ngay\nGiá:\t₫300,000\nTổng tiền:\t₫300,000\nTổng thanh toán:\t₫250,000"
+        }
+      ]
+    },
+    {
+      "id": "order-paid",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "vi",
+      "title": "Xác nhận thanh toán thành công",
+      "text": "Tổng tiền: {money}[[ Voucher từ Shopee: {money}]] Tổng thanh toán: {amount}",
+      "source": {
+        "where": "the shop's payment email, not the app's push: test sample in a public project",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Xác nhận thanh toán thành công",
+          "text": "Tổng tiền:\t₫300,000\nVoucher từ Shopee:\t₫50,000\nTổng thanh toán:\t₫250,000",
+          "amount": 250000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "the wallet's own payment push: no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "received",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "only an email sample whose origin nobody states"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing beyond two shop emails"
+    }
+  ]
+}

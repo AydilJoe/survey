@@ -2,99 +2,354 @@
 // ignore_for_file: prefer_single_quotes
 part of 'capture_rules.dart';
 
-final kCaptureDeny = RegExp(r'''\b(?:OTP|TAC|one[- ]time\s+(?:password|passcode|pin|code)|verification\s+code|security\s+code|authori[sz]ation\s+code|do\s+not\s+share|your\s+PAC\s+is|PAC\s+(?:code|number|no\.?))\b|\b(?:kod\s+(?:pengesahan|keselamatan)|kode\s+(?:otp|verifikasi|keamanan)|jangan\s+(?:kongsi|berikan|bagikan)|kata\s+laluan\s+sekali|huwag\s+ibahagi)\b|(?:[验驗][证證][码碼]|[动動][态態]密[码碼]|一次性密[码碼]|安全[码碼]|[请請]勿[泄洩]露|切勿告知)|(?:รหัสยืนยัน|รหัสผ่านใช้ครั้งเดียว|ห้ามบอก|อย่าเปิดเผย)|(?:mã\s+xác\s+(?:thực|nhận)|mã\s+bảo\s+mật|không\s+chia\s+sẻ|tuyệt\s+đối\s+không)''', caseSensitive: false);
-final kTxnFailedDeny = RegExp(r'''\b(?:failed|unsuccessful|declined|rejected|cancelled|canceled|insufficient\s+(?:funds|balance))\b|\b(?:gagal|tidak\s+berjaya|dibatalkan|baki\s+tidak\s+mencukupi|saldo\s+tidak\s+cukup|(?:transaksi|kad|pembayaran|bayaran|permintaan)\s+(?:anda\s+)?ditolak)\b|(?:交易[失失][败敗]|支付[失失][败敗]|付款[失失][败敗]|[转轉][账賬][失失][败敗]|扣款[失失][败敗]|[余餘][额額]不足|已取消|被拒[绝絕])|(?:ไม่สำเร็จ|ยอดเงินไม่เพียงพอ|ถูกปฏิเสธ|ยกเลิกรายการ)|(?:không\s+thành\s+công|thất\s+bại|số\s+dư\s+không\s+đủ|bị\s+từ\s+chối|đã\s+hủy)|\b(?:hindi\s+matagumpay|nabigo|kulang\s+ang\s+balanse)\b''', caseSensitive: false);
-final kTxnCreditCue = RegExp(r'''\b(?:you(?:'|’)?(?:ve| have)?\s+(?:just\s+)?received|received\s+money|funds\s+received|money\s+received|transfer\s+received|incoming\s+transfer|payment\s+received\s+from|to\s+you\b|credited\s+to\s+your|deposited\s+(?:in|into|to)\s+your)|\b(?:kepada\s+anda|anda\s+(?:telah\s+)?(?:berjaya\s+)?menerima|wang\s+diterima|dana\s+diterima|bayaran\s+diterima|pindahan\s+diterima|dikreditkan\s+ke\s+akaun|dimasukkan\s+ke\s+akaun)|\b(?:dana\s+masuk|uang\s+masuk|transfer\s+masuk|saldo\s+masuk|berhasil\s+diterima|dikreditkan\s+ke\s+rekening|menerima\s+(?:transfer|dana|uang|pembayaran))|(?:[您你](?:已|刚刚|剛剛)?收到|收到(?:[转轉][账賬]|收款|款[项項]|[汇匯]款)|已(?:存入|入[账賬]|[转轉]入)(?:您的|你的)?(?:[账賬][户戶]|[钱錢]包)?|[转轉][给給][您你]|向[您你][转轉][账賬]|收款成功)|(?:คุณได้รับ(?:เงิน|โอน)?|ได้รับเงิน(?:โอน)?|เงินเข้า(?:บัญชี)?|โอนเงินเข้า|รับโอนเงิน|มีเงินเข้า|ให้คุณ)|\b(?:nakatanggap\s+ka\s+ng|natanggap\s+mo\s+ang|may\s+pumasok\s+na)|(?:bạn\s+(?:vừa\s+|đã\s+)?nhận\s+được|nhận\s+(?:tiền|được\s+tiền)|tiền\s+về|cộng\s+vào\s+tài\s+khoản|ghi\s+có|(?:biến\s+động\s+số\s+dư|tài\s+khoản)[^.\n]{0,40}\+\s*\d)''', caseSensitive: false);
-final kTxnSelfOutCue = RegExp(r'''\byou(?:'|’)?(?:ve| have)?\s+(?:successfully\s+)?(?:transferred|paid|spent|sent|made\s+a\s+payment)|\banda\s+(?:telah\s+)?(?:berjaya\s+)?(?:memindahkan|membayar|berbelanja|membuat\s+bayaran)|\banda\s+(?:telah\s+|berhasil\s+)?(?:mentransfer|membayar|mengirim)|(?:(?<![向给給])[您你](?:已|刚刚|剛剛)?(?:成功)?(?:[转轉][账賬]|付款|支付|消[费費]|刷卡|[汇匯]款))|(?:คุณได้(?:โอน|ชำระ|จ่าย|ใช้จ่าย))|\b(?:nagbayad|nagpadala|gumastos)\s+ka\b|(?:bạn\s+(?:vừa\s+|đã\s+)?(?:chuyển|thanh\s+toán|trả|chi\s+tiêu))''', caseSensitive: false);
-final kTxnDebitCue = RegExp(r'''\b(?:paid|spent|charged|debited|deducted|withdrawn|purchased|purchase|payment|duitnow\s*qr|qr\s*pay(?:ment)?|card\s+(?:spend|purchase|transaction)|e-?commerce\s+transaction|bill\s+payment|auto[- ]?debit|top[- ]?up|reload|transaction\s+successful|payment\s+successful)|\b(?:dibayar|membayar|bayar|pembayaran|bayaran|ditolak|didebitkan|didebet|dibelanjakan|dipotong|dikenakan|pembelian|belanja|potongan|tarik\s+tunai|qris|transaksi\s+berjaya|transaksi\s+berhasil)|(?:支付|付款|消[费費]|刷卡|扣款|扣除|[缴繳][费費]|[购購][买買]|[转轉]出)|(?:ชำระ(?:เงิน|ค่า)?|จ่าย(?:เงิน|ค่า)?|หัก(?:เงิน|บัญชี)|ใช้จ่าย|ซื้อสินค้า|รูดบัตร)|\b(?:nagbayad|binayaran|gumastos|bayad|binawas)|(?:thanh\s*toán|chi\s*tiêu|trừ\s*tiền|trả\s*tiền|mua\s*hàng|rút\s*tiền|(?:biến\s+động\s+số\s+dư|tài\s+khoản)[^.\n]{0,40}-\s*\d)''', caseSensitive: false);
-final kTxnPayeeIsYou = RegExp(r'''^(?:you|your(?:\s+(?:account|e-?wallet|wallet|card))?|yourself|me|my\s+account|anda|akaun\s+anda|dompet\s+anda|rekening\s+anda|saldo\s+anda|diri\s+anda|iyo|iyong\s+account)\b|^(?:您的?(?:[账賬][户戶]|(?:[电電]子)?[钱錢]包)|您|你|本人|คุณ|บัญชีของคุณ|กระเป๋าของคุณ|bạn|tài\s+khoản(?:\s+của\s+bạn)?|ví(?:\s+của\s+bạn)?)(?:[\s.,。，!！]|$)''', caseSensitive: false);
-final kTxnBalanceBefore = RegExp(r'''(?:avail(?:able)?\s+bal(?:ance)?|bal(?:ance)?|baki(?:\s+(?:tersedia|semasa|akaun))?|saldo(?:\s+(?:akhir|tersedia|anda))?|可用[余餘][额額]|[余餘][额額]|ยอด(?:เงิน)?คงเหลือ|(?<!biến\s+động\s+)số\s+dư(?:\s+(?:hiện\s+tại|khả\s+dụng|cuối))?|balanse)\s*[:：\-]?\s*$''', caseSensitive: false);
-final kTxnAmtScanRe = RegExp(r'''(?<cpre>(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?<npre>(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?))|(?<nsuf>(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?))\s*(?<csuf>(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))''', caseSensitive: false);
-final kTxnTransferOut = RegExp(r'''\b(?:transferred|sent)\s+(?:RM|MYR)\s*([\d,]+(?:\.\d{1,2})?)\s+to\s+([^\n.…]+?)(?:\s*(?:[.\n…]|\bon\s|\bvia\s)|$)''', caseSensitive: false);
-final kTxnLabelAmt = RegExp(r'''(?:^|[\n.;,])\s*(?:amount|amaun|jumlah|nominal|[金總总][额額]|จำนวน(?:เงิน)?|số\s*tiền)\s*[:：]\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''', caseSensitive: false);
-final kTxnLabelWho = RegExp(r'''(?:^|[\n.;,])\s*(?:merchant|payee|recipient|to|shop|store|pedagang|penerima|kepada|商[户戶]|商家|收款人|ร้านค้า|người\s*nhận)\s*[:：]\s*([^\n;]+)''', caseSensitive: false);
-final kTxnBareAt = RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:at|to|di|kepada|ke|ที่|tại)\s+(?<who>[^\n.…]+)''', caseSensitive: false);
-final kCreditRefundPat = RegExp(r'''(?:\b(?:refund(?:ed)?|reversal|reversed|cashback|bayaran\s+balik|pengembalian\s+dana|pulangan\s+tunai)\b|(?:退款|返[现現]|冲正|沖正|คืนเงิน|เครดิตเงินคืน|hoàn\s*tiền))[^.\n]{0,40}?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''', caseSensitive: false);
-final kEntityDebitWords = RegExp(r'''\b(?:paid|spent|charged|debited|deducted|transferred|purchase|payment|transaction|dibayar|ditolak|pembelian|pembayaran|transaksi|didebet|dipotong|nagbayad|binayaran|gumastos)\b|(?:支付|付款|消[费費]|刷卡|扣款|扣除|ชำระ|จ่าย|หักบัญชี|ใช้จ่าย|thanh\s*toán|chi\s*tiêu|trừ\s*tiền|chuyển\s*tiền)''', caseSensitive: false);
-final kEntityCreditWords = RegExp(r'''\b(?:received|credited|refund(?:ed)?|reversal|cashback|menerima|diterima|dikreditkan|nakatanggap|natanggap)\b|(?:收到|入[账賬]|退款|返[现現]|ได้รับ|เงินเข้า|คืนเงิน|nhận\s+(?:được|tiền)|hoàn\s*tiền)''', caseSensitive: false);
-final kTxnDone = RegExp(r'''(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))\s+(?:(?:has\s+been|have\s+been|was|is|telah|berjaya|berhasil|successfully)\s+)*(?:paid|charged|debited|deducted|spent|used|credited|received|withdrawn|transferred|sent|successful|dimasukkan|dibayar|dibelanjakan|didebitkan|didebet|dipotong|ditolak|dikreditkan|diterima|dipindahkan|dihantar|ditransfer|dikirim)\b|\b(?:paid|charged|debited|spent|sent|transferred|received|menerima|memindahkan|menghantar)\s+(?:you\s+)?(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))\s+(?:to|at|for|from|kepada|daripada|dari|ke|di|via)\b|\bpaid\s+you\s+(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))|\byou(?:'ve|\s+have)?\s+(?:just\s+)?(?:successfully\s+)?(?:paid|spent|sent|transferred|received)\b|\b(?:(?:telah|berjaya|berhasil)\s+(?!\w*menang)(?:di|me)\w+|(?:is|was)\s+successful|(?:payment|transfer|transaction|top\s*up)\s+successful|sukses)\b|\b(?:berjaya|berhasil)\b(?!\s+\w*menang)|(?:^|[\n.;,])\s*(?:amount|amaun|jumlah|nominal)\s*:|(?:\b(?:ref(?:erence)?|rujukan|berita|butiran|message|notes?|remarks?|details|description|nota|catatan|keterangan)\b\s*(?:no\.?)?|备注|備註|附言)\s*[:：]|(?:[您你]已(?![获獲])|已(?:支付|扣款|入[账賬]|存入)|(?:支付|付款|[转轉][账賬]|交易)成功|成功(?:支付|付款|[转轉][账賬])|收到|สำเร็จ|เงินเข้า|thành\s*công|biến\s*động\s*số\s*dư|vừa\s+nhận\s+được|\b(?:nagbayad|nagpadala|nakatanggap)\s+ka\b)''', caseSensitive: false);
-final kPromoEach = RegExp(r'''\b(?:every|each|setiap|tiap)\s+(?!bulan|month)(?:[^\s.!?]+\s+){0,3}$''', caseSensitive: false);
-final kPromoWin = RegExp(r'''\b(?:me|di)?menang(?:i|kan)(?:lah|nya)?\b|\b(?:me)?rebut(?:lah)?\s+(?:RM|Rp|peluang|hadiah|kesempatan)|\b(?:ber)?(?:peluang|kesempatan)\s+(?:anda\s+)?(?:untuk\s+)?(?:(?:me)?rebut|(?:me)?raih|(?:me)?menang)|\bpemenang\s+(?:bakal|akan)\b|\bwinners\s+will\b|\bstand\s+(?:a|the)\s+chance\b|\bchances?\s+(?:to|of|at)\s+win|\bmananalo\b|有(?:机会|機會)(?:[赢贏]|[获獲]|抽)|[赢贏]取|ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)|cơ\s*hội\s*(?:để\s*)?(?:trúng|thắng)|trúng\s*thưởng''', caseSensitive: false);
-final kPromoDraw = RegExp(r'''\b(?:cabutan\s+bertuah|undian\s+berhadiah|lucky\s+draw)\b''', caseSensitive: false);
-final kPromoOrder = RegExp(r'''^\s*(?:[^.!?\n]{0,60}[.!?\n:]\s*)?(?:jom\s+|ayuh\s+|mari\s+|yuk\s+|ayo\s+)?(?:bayar|belanja|beli|guna(?:kan)?|imbas|pay|spend|shop|scan|use)\s+(?!(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))(?!\s*(?:&|\+|(?:dan|and|atau|or|ke\s+atas|setiap|dengan|guna|with|di\s+mana-mana)\b)))''', caseSensitive: false);
-final kPromoAmt = RegExp(r'''(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))''', caseSensitive: false);
-final kPromoPrizeOf = RegExp(r'''(?<!kad\s)\b(?:hadiah\s+(?:[^\s.!?]+\s+){0,2}?(?:bernilai|sehingga|hingga)|prizes?\s+(?:worth|of)(?:\s+up\s+to)?)\s*$''', caseSensitive: false);
-final kPromoWaits = RegExp(r'''^\s*(?:menanti(?:\s+anda)?\s*(?:[.!]|$)|up\s+for\s+grabs\b)''', caseSensitive: false);
-final kPromoNext = RegExp(r'''^[^\S\n]*[&，、+]?[^\S\n]*(?:amp;\s*)?(?:(?:即可?|(?:ke\s+atas|atau\s+lebih|or\s+more|dan|and|untuk|to|for|a)\b|để(?:\s*có)?)\s*){0,3}(?:\b(?:me|di)?menang(?:i|kan)(?:lah|nya)?\b|\b(?:me)?rebut(?:lah)?\s+(?:RM|Rp|peluang|hadiah|kesempatan)|\b(?:ber)?(?:peluang|kesempatan)\s+(?:anda\s+)?(?:untuk\s+)?(?:(?:me)?rebut|(?:me)?raih|(?:me)?menang)|\bpemenang\s+(?:bakal|akan)\b|\bwinners\s+will\b|\bstand\s+(?:a|the)\s+chance\b|\bchances?\s+(?:to|of|at)\s+win|\bmananalo\b|有(?:机会|機會)(?:[赢贏]|[获獲]|抽)|[赢贏]取|ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)|cơ\s*hội\s*(?:để\s*)?(?:trúng|thắng)|trúng\s*thưởng|berkesempatan|ชิงโชค)''', caseSensitive: false);
-final kPromoPayee = RegExp(r'''\b(?:to|at|ke|kepada|di)\s+(?!mana)[^\s]|[给給向在]|ที่|ให้|\b(?:tại|cho)\s''', caseSensitive: false);
+final kCaptureDeny = RegExp(
+  r'''\b(?:OTP|TAC|one[- ]time\s+(?:password|passcode|pin|code)|verification\s+code|security\s+code|authori[sz]ation\s+code|do\s+not\s+share|your\s+PAC\s+is|PAC\s+(?:code|number|no\.?))\b|\b(?:kod\s+(?:pengesahan|keselamatan)|kode\s+(?:otp|verifikasi|keamanan)|jangan\s+(?:kongsi|berikan|bagikan)|kata\s+laluan\s+sekali|huwag\s+ibahagi)\b|(?:[验驗][证證][码碼]|[动動][态態]密[码碼]|一次性密[码碼]|安全[码碼]|[请請]勿[泄洩]露|切勿告知)|(?:รหัสยืนยัน|รหัสผ่านใช้ครั้งเดียว|ห้ามบอก|อย่าเปิดเผย)|(?:mã\s+xác\s+(?:thực|nhận)|mã\s+bảo\s+mật|không\s+chia\s+sẻ|tuyệt\s+đối\s+không)''',
+  caseSensitive: false,
+);
+final kTxnFailedDeny = RegExp(
+  r'''\b(?:failed|unsuccessful|declined|rejected|cancelled|canceled|insufficient\s+(?:funds|balance))\b|\b(?:gagal|tidak\s+berjaya|dibatalkan|baki\s+tidak\s+mencukupi|saldo\s+tidak\s+cukup|(?:transaksi|kad|pembayaran|bayaran|permintaan)\s+(?:anda\s+)?ditolak)\b|(?:交易[失失][败敗]|支付[失失][败敗]|付款[失失][败敗]|[转轉][账賬][失失][败敗]|扣款[失失][败敗]|[余餘][额額]不足|已取消|被拒[绝絕])|(?:ไม่สำเร็จ|ยอดเงินไม่เพียงพอ|ถูกปฏิเสธ|ยกเลิกรายการ)|(?:không\s+thành\s+công|thất\s+bại|số\s+dư\s+không\s+đủ|bị\s+từ\s+chối|đã\s+hủy)|\b(?:hindi\s+matagumpay|nabigo|kulang\s+ang\s+balanse)\b''',
+  caseSensitive: false,
+);
+final kTxnAskDeny = RegExp(
+  r'''\b(?:pending|awaiting)\s+(?:your\s+)?(?:approval|confirmation|authori[sz]ation)\b|\b(?:is|transfer|payment|transaction)\s+pending\b|\bon\s+hold\b|\bneeds?\s+your\s+(?:approval|confirmation)\b|\bapprove\s+(?:(?:a|this|the|your)\s+)?(?:\w+\s+)?(?:payment|transaction|transfer|purchase)\b|\bapprove\s+or\s+reject\b|\bto\s+authori[sz]e\b|\b(?:pin|tac|code|kod)\s+(?:is\s+)?\d{4,8}\b|\b(?:was|is|were|are|has|have)\s+not\s+(?:yet\s+)?(?:been\s+)?(?:successful|charged|debited|deducted|completed|paid|processed|approved|credited|received|transferred)\b(?!\s+by\s+you)|\bcould\s+have\s+(?:received|earned)\b|\b(?:claim\s+(?:before|now|by|it)|to\s+claim|verify\s+your\s+(?:account|identity)|percubaan\s+(?:pembayaran|transaksi)|tuntut\s+(?:sekarang|sebelum|di))\b|\bconvert\s+your\s+purchase\b|\b(?:menunggu\s+(?:kelulusan|persetujuan|konfirmasi)|belum\s+(?:kami\s+)?(?:terima|diterima|berhasil|dibayar|selesai)|minta\s+(?:kamu|anda|rp)|(?:bayar|kirim)\s+(?:sekarang|atau\s+tolak)\s*\?|trx\s+ditolak)|^\s*batal\b|(?:未能|待[处處]理|待批准|待[确確][认認]|[请請]求付款)|(?:รอดำเนินการ|รอยืนยัน|คำขอ(?:เรียกเก็บ|โอน|เงิน))|(?:chưa\s+(?:thanh\s+toán|trả|hoàn\s+tất)|yêu\s+cầu\s+(?:chuyển|thanh))''',
+  caseSensitive: false,
+);
+final kTxnLaterDeny = RegExp(
+  r'''\bbeing\s+processed\b|\b(?:is|was|been)\s+scheduled\b(?!\s+transfer)|\bscheduled\b[^.\n]*\bset\s+up\b|\b(?:will|to)\s+be\s+(?:debited|deducted|charged|reloaded|transferred|paid)\b|\bcan\s+be\s+withdrawn\b|\b(?:payment\s+due|is\s+due|to\s+avoid\s+(?:being|getting|late|missed|fees?)|(?:is|falls?)\s+below|low\s+balance|reload\s+at\s+least)\b|\bwhen\s+you\s+(?:charge|spend|pay)\b|\bor\s+more\s+with\s+your\b|\bmore\s+(?:by\s+\d|to\s+get)\b|\bworth\s+of\s+(?:uni|points|miles)|\d+%\s+of\s+your\b|\buse\s+code\b|\bt\s?&\s?[sc]s?\b|\b(?:perlu\s+dibayar|sedang\s+diproses|jatuh\s+tempo|cashback\s+hingga|akan\s+(?:didebit|dipotong|dicaj|ditolak)|dapatkan\s+pulangan(?![^\n]*\btelah\b)|guna\s+kod|kempen|penyertaan|tertakluk|min\.?\s+belanja|kuota\s+terbatas)\b|[处處]理中|(?:ครบกำหนดชำระ|กำหนดชำระ|เมื่อใช้ครบ|ขั้นต่ำ)|(?:đến\s+hạn|đang\s+xử\s+lý|nhắc\s+(?:nợ|bạn)|hoàn\s+tiền\s+(?:đến|[\d.,]+\s*đ\s+khi))|\bbayaran\s+na\b''',
+  caseSensitive: false,
+);
+final kTxnSentence = RegExp(r'''(?<=[.!?。！？])\s+|\n''', caseSensitive: true);
+final kTxnCreditCue = RegExp(
+  r'''\b(?:you(?:'|’)?(?:ve| have)?\s+(?:just\s+)?received|received\s+money|funds\s+received|money\s+received|transfer\s+received|incoming\s+transfer|payment\s+received\s+from|to\s+you\b|credited\s+to\s+your|deposited\s+(?:in|into|to)\s+your)|\b(?:kepada\s+anda|anda\s+(?:telah\s+)?(?:berjaya\s+)?menerima|wang\s+diterima|dana\s+diterima|bayaran\s+diterima|pindahan\s+diterima|dikreditkan\s+ke\s+akaun|dimasukkan\s+ke\s+akaun)|\b(?:dana\s+masuk|uang\s+masuk|transfer\s+masuk|saldo\s+masuk|berhasil\s+diterima|dikreditkan\s+ke\s+rekening|menerima\s+(?:transfer|dana|uang|pembayaran))|(?:[您你](?:已|刚刚|剛剛)?收到|收到(?:[转轉][账賬]|收款|款[项項]|[汇匯]款)|已(?:存入|入[账賬]|[转轉]入)(?:您的|你的)?(?:[账賬][户戶]|[钱錢]包)?|[转轉][给給][您你]|向[您你][转轉][账賬]|收款成功)|(?:คุณได้รับ(?:เงิน|โอน)?|ได้รับเงิน(?:โอน)?|เงินเข้า(?:บัญชี)?|โอนเงินเข้า|รับโอนเงิน|มีเงินเข้า|ให้คุณ)|\b(?:nakatanggap\s+ka\s+ng|natanggap\s+mo\s+ang|may\s+pumasok\s+na)|(?:bạn\s+(?:vừa\s+|đã\s+)?nhận\s+được|nhận\s+(?:tiền|được\s+tiền)|tiền\s+về|cộng\s+vào\s+tài\s+khoản|ghi\s+có|(?:biến\s+động\s+số\s+dư|tài\s+khoản)[^.\n]{0,40}\+\s*\d)''',
+  caseSensitive: false,
+);
+final kTxnSelfOutCue = RegExp(
+  r'''\byou(?:'|’)?(?:ve| have)?\s+(?:successfully\s+)?(?:transferred|paid|spent|sent|made\s+a\s+payment)|\banda\s+(?:telah\s+)?(?:berjaya\s+)?(?:memindahkan|membayar|berbelanja|membuat\s+bayaran)|\banda\s+(?:telah\s+|berhasil\s+)?(?:mentransfer|membayar|mengirim)|(?:(?<![向给給])[您你](?:已|刚刚|剛剛)?(?:成功)?(?:[转轉][账賬]|付款|支付|消[费費]|刷卡|[汇匯]款))|(?:คุณได้(?:โอน|ชำระ|จ่าย|ใช้จ่าย))|\b(?:nagbayad|nagpadala|gumastos)\s+ka\b|(?:bạn\s+(?:vừa\s+|đã\s+)?(?:chuyển|thanh\s+toán|trả|chi\s+tiêu))''',
+  caseSensitive: false,
+);
+final kTxnDebitCue = RegExp(
+  r'''\b(?:paid|spent|charged|debited|deducted|withdrawn|purchased|purchase|payment|duitnow\s*qr|qr\s*pay(?:ment)?|card\s+(?:spend|purchase|transaction)|e-?commerce\s+transaction|bill\s+payment|auto[- ]?debit|top[- ]?up|reload|transaction\s+successful|payment\s+successful)|\b(?:dibayar|membayar|bayar|pembayaran|bayaran|ditolak|didebitkan|didebet|dibelanjakan|dipotong|dikenakan|pembelian|belanja|potongan|tarik\s+tunai|qris|transaksi\s+berjaya|transaksi\s+berhasil)|(?:支付|付款|消[费費]|刷卡|扣款|扣除|[缴繳][费費]|[购購][买買]|[转轉]出)|(?:ชำระ(?:เงิน|ค่า)?|จ่าย(?:เงิน|ค่า)?|หัก(?:เงิน|บัญชี)|ใช้จ่าย|ซื้อสินค้า|รูดบัตร)|\b(?:nagbayad|binayaran|gumastos|bayad|binawas)|(?:thanh\s*toán|chi\s*tiêu|trừ\s*tiền|trả\s*tiền|mua\s*hàng|rút\s*tiền|(?:biến\s+động\s+số\s+dư|tài\s+khoản)[^.\n]{0,40}-\s*\d)''',
+  caseSensitive: false,
+);
+final kTxnPayeeIsYou = RegExp(
+  r'''^(?:you|your(?:\s+(?:account|e-?wallet|wallet|card))?|yourself|me|my\s+account|anda|akaun\s+anda|dompet\s+anda|rekening\s+anda|saldo\s+anda|diri\s+anda|iyo|iyong\s+account)\b|^(?:您的?(?:[账賬][户戶]|(?:[电電]子)?[钱錢]包)|您|你|本人|คุณ|บัญชีของคุณ|กระเป๋าของคุณ|bạn|tài\s+khoản(?:\s+của\s+bạn)?|ví(?:\s+của\s+bạn)?)(?:[\s.,。，!！]|$)''',
+  caseSensitive: false,
+);
+final kTxnBalanceBefore = RegExp(
+  r'''(?:avail(?:able)?\s+bal(?:ance)?|bal(?:ance)?|baki(?:\s+(?:tersedia|semasa|akaun))?|saldo(?:\s+(?:akhir|tersedia|anda))?|可用[余餘][额額]|[余餘][额額]|ยอด(?:เงิน)?คงเหลือ|(?<!biến\s+động\s+)số\s+dư(?:\s+(?:hiện\s+tại|khả\s+dụng|cuối))?|balanse)\s*[:：\-]?\s*$''',
+  caseSensitive: false,
+);
+final kTxnAmtScanRe = RegExp(
+  r'''(?<cpre>(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?<npre>(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?))|(?<nsuf>(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?))\s*(?<csuf>(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))''',
+  caseSensitive: false,
+);
+final kTxnTransferOut = RegExp(
+  r'''\b(?:transferred|sent)\s+(?:RM|MYR)\s*([\d,]+(?:\.\d{1,2})?)\s+to\s+([^\n.…]+?)(?:\s*(?:[.\n…]|\bon\s|\bvia\s)|$)''',
+  caseSensitive: false,
+);
+final kTxnLabelAmt = RegExp(
+  r'''(?:^|[\n.;,])\s*(?:amount|amaun|jumlah|nominal|[金總总][额額]|จำนวน(?:เงิน)?|số\s*tiền)\s*[:：]\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''',
+  caseSensitive: false,
+);
+final kTxnLabelWho = RegExp(
+  r'''(?:^|[\n.;,])\s*(?:merchant|payee|recipient|to|shop|store|pedagang|penerima|kepada|商[户戶]|商家|收款人|ร้านค้า|người\s*nhận)\s*[:：]\s*([^\n;]+)''',
+  caseSensitive: false,
+);
+final kTxnBareAt = RegExp(
+  r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:at|to|di|kepada|ke|ที่|tại)\s+(?<who>[^\n.…]+)''',
+  caseSensitive: false,
+);
+final kCreditRefundPat = RegExp(
+  r'''(?:\b(?:refund(?:ed)?|reversal|reversed|cashback|bayaran\s+balik|pengembalian\s+dana|pulangan\s+tunai)\b|(?:退款|返[现現]|冲正|沖正|คืนเงิน|เครดิตเงินคืน|hoàn\s*tiền))[^.\n]{0,40}?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''',
+  caseSensitive: false,
+);
+final kEntityDebitWords = RegExp(
+  r'''\b(?:paid|spent|charged|debited|deducted|transferred|purchase|payment|transaction|dibayar|ditolak|pembelian|pembayaran|transaksi|didebet|dipotong|nagbayad|binayaran|gumastos)\b|(?:支付|付款|消[费費]|刷卡|扣款|扣除|ชำระ|จ่าย|หักบัญชี|ใช้จ่าย|thanh\s*toán|chi\s*tiêu|trừ\s*tiền|chuyển\s*tiền)''',
+  caseSensitive: false,
+);
+final kEntityCreditWords = RegExp(
+  r'''\b(?:received|credited|refund(?:ed)?|reversal|cashback|menerima|diterima|dikreditkan|nakatanggap|natanggap)\b|(?:收到|入[账賬]|退款|返[现現]|ได้รับ|เงินเข้า|คืนเงิน|nhận\s+(?:được|tiền)|hoàn\s*tiền)''',
+  caseSensitive: false,
+);
+final kTxnDone = RegExp(
+  r'''(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))\s+(?:(?:has\s+been|have\s+been|was|is|telah|berjaya|berhasil|successfully)\s+)*(?:paid|charged|debited|deducted|spent|used|credited|received|withdrawn|transferred|sent|successful|dimasukkan|dibayar|dibelanjakan|didebitkan|didebet|dipotong|ditolak|dikreditkan|diterima|dipindahkan|dihantar|ditransfer|dikirim)\b|\b(?:paid|charged|debited|spent|sent|transferred|received|menerima|memindahkan|menghantar)\s+(?:you\s+)?(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))\s+(?:to|at|for|from|kepada|daripada|dari|ke|di|via)\b|\bpaid\s+you\s+(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))|\byou(?:'ve|\s+have)?\s+(?:just\s+)?(?:successfully\s+)?(?:paid|spent|sent|transferred|received)\b|\b(?:(?:telah|berjaya|berhasil)\s+(?!\w*menang)(?:di|me)\w+|(?:is|was)\s+successful|(?:payment|transfer|transaction|top\s*up)\s+successful|sukses)\b|\b(?:berjaya|berhasil)\b(?!\s+\w*menang)|(?:^|[\n.;,])\s*(?:amount|amaun|jumlah|nominal)\s*:|(?:\b(?:ref(?:erence)?|rujukan|berita|butiran|message|notes?|remarks?|details|description|nota|catatan|keterangan)\b\s*(?:no\.?)?|备注|備註|附言)\s*[:：]|(?:[您你]已(?![获獲])|已(?:支付|扣款|入[账賬]|存入)|(?:支付|付款|[转轉][账賬]|交易)成功|成功(?:支付|付款|[转轉][账賬])|收到|สำเร็จ|เงินเข้า|thành\s*công|biến\s*động\s*số\s*dư|vừa\s+nhận\s+được|\b(?:nagbayad|nagpadala|nakatanggap)\s+ka\b)''',
+  caseSensitive: false,
+);
+final kPromoEach = RegExp(
+  r'''\b(?:every|each|setiap|tiap)\s+(?!bulan|month)(?:[^\s.!?]+\s+){0,3}$''',
+  caseSensitive: false,
+);
+final kPromoWin = RegExp(
+  r'''\b(?:me|di)?menang(?:i|kan)(?:lah|nya)?\b|\b(?:me)?rebut(?:lah)?\s+(?:RM|Rp|peluang|hadiah|kesempatan)|\b(?:ber)?(?:peluang|kesempatan)\s+(?:anda\s+)?(?:untuk\s+)?(?:(?:me)?rebut|(?:me)?raih|(?:me)?menang)|\bpemenang\s+(?:bakal|akan)\b|\bwinners\s+will\b|\bstand\s+(?:a|the)\s+chance\b|\bchances?\s+(?:to|of|at)\s+win|\bmananalo\b|有(?:机会|機會)(?:[赢贏]|[获獲]|抽)|[赢贏]取|ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)|cơ\s*hội\s*(?:để\s*)?(?:trúng|thắng)|trúng\s*thưởng''',
+  caseSensitive: false,
+);
+final kPromoDraw = RegExp(
+  r'''\b(?:cabutan\s+bertuah|undian\s+berhadiah|lucky\s+draw)\b''',
+  caseSensitive: false,
+);
+final kPromoOrder = RegExp(
+  r'''^\s*(?:[^.!?\n]{0,60}[.!?\n:]\s*)?(?:jom\s+|ayuh\s+|mari\s+|yuk\s+|ayo\s+)?(?:bayar|belanja|beli|guna(?:kan)?|imbas|pay|spend|shop|scan|use)\s+(?!(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))(?!\s*(?:&|\+|(?:dan|and|atau|or|ke\s+atas|setiap|dengan|guna|with|di\s+mana-mana)\b)))''',
+  caseSensitive: false,
+);
+final kPromoAmt = RegExp(
+  r'''(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b)))''',
+  caseSensitive: false,
+);
+final kPromoPrizeOf = RegExp(
+  r'''(?<!kad\s)\b(?:hadiah\s+(?:[^\s.!?]+\s+){0,2}?(?:bernilai|sehingga|hingga)|prizes?\s+(?:worth|of)(?:\s+up\s+to)?)\s*$''',
+  caseSensitive: false,
+);
+final kPromoWaits = RegExp(
+  r'''^\s*(?:menanti(?:\s+anda)?\s*(?:[.!]|$)|up\s+for\s+grabs\b)''',
+  caseSensitive: false,
+);
+final kPromoNext = RegExp(
+  r'''^[^\S\n]*[&，、+]?[^\S\n]*(?:amp;\s*)?(?:(?:即可?|(?:ke\s+atas|atau\s+lebih|or\s+more|dan|and|untuk|to|for|a)\b|để(?:\s*có)?)\s*){0,3}(?:\b(?:me|di)?menang(?:i|kan)(?:lah|nya)?\b|\b(?:me)?rebut(?:lah)?\s+(?:RM|Rp|peluang|hadiah|kesempatan)|\b(?:ber)?(?:peluang|kesempatan)\s+(?:anda\s+)?(?:untuk\s+)?(?:(?:me)?rebut|(?:me)?raih|(?:me)?menang)|\bpemenang\s+(?:bakal|akan)\b|\bwinners\s+will\b|\bstand\s+(?:a|the)\s+chance\b|\bchances?\s+(?:to|of|at)\s+win|\bmananalo\b|有(?:机会|機會)(?:[赢贏]|[获獲]|抽)|[赢贏]取|ลุ้น(?:รับ|เป็น|ชิง|โชค|รางวัล)|cơ\s*hội\s*(?:để\s*)?(?:trúng|thắng)|trúng\s*thưởng|berkesempatan|ชิงโชค)''',
+  caseSensitive: false,
+);
+final kPromoPayee = RegExp(
+  r'''\b(?:to|at|ke|kepada|di)\s+(?!mana)[^\s]|[给給向在]|ที่|ให้|\b(?:tại|cho)\s''',
+  caseSensitive: false,
+);
 final kPromoDeny = <RegExp>[
-  RegExp(r'''\b(promo(?:tion)?|offer|deal|voucher|coupon|sale|discount|rebate|cashback\s+(?:earned|reward))\b''', caseSensitive: false),
-  RegExp(r'''\b(reward(?:s)?|points?\b(?!\s*$)|bonus(?:\s+points)?|loyalty)\b''', caseSensitive: false),
-  RegExp(r'''\b(you\s+(?:earned|got|have\s+(?:got|won)|received|are\s+eligible))\b''', caseSensitive: false),
-  RegExp(r'''\b(congrat(?:ulation)?s?|you\s+won|win(?:ner)?|free(?:\s+gift)?|gift)\b''', caseSensitive: false),
-  RegExp(r'''\b(statement|bill\s+is\s+ready|due\s+(?:in|on|tomorrow|today)|reminder|upcoming\s+payment|upcoming\s+bill)\b''', caseSensitive: false),
-  RegExp(r'''\b(referral|invite|limited\s+time|exclusive|new\s+feature|app\s+update)\b''', caseSensitive: false),
-  RegExp(r'''\b(earn\s+\d|get\s+\d+%|\d+%\s+off|save\s+up\s+to)\b''', caseSensitive: false),
-  RegExp(r'''\b(promosi|baucar|kupon|diskaun|diskon|ganjaran|mata\s+ganjaran|tahniah|menang|hadiah\s+percuma|jemput\s+rakan|undang\s+teman)\b''', caseSensitive: false),
-  RegExp(r'''\b(penyata\s+(?:anda|bulanan)\s+(?:kini\s+)?sedia|bil\s+(?:anda\s+)?(?:akan\s+)?tamat|peringatan\s+bayaran|pulangan\s+tunai\s+(?:sehingga|hingga)|dapatkan\s+sehingga|jimat\s+sehingga|kongsikan\s+maklum\s+balas)\b''', caseSensitive: false),
-  RegExp(r'''(?:[优優]惠|折扣|代金券|[优優]惠券|抽[奖獎]|恭喜(?:[您你])?(?:[获獲]得|中[奖獎])|免[费費][领領]取|[积積]分|[账賬][单單]已(?:生成|出)|[还還]款提醒|邀[请請]好友|限[时時]|最高可享|满\d+减)''', caseSensitive: true),
-  RegExp(r'''(?:โปรโมชั่?น|ส่วนลด|คูปอง|รับเครดิตเงินคืนสูงสุด|สะสมคะแนน|ยินดีด้วย|แจ้งเตือนครบกำหนด|ใบแจ้งยอดพร้อมแล้ว|ชวนเพื่อน)''', caseSensitive: true),
-  RegExp(r'''(?:khuyến\s*mãi|ưu\s*đãi|mã\s*giảm\s*giá|hoàn\s*tiền\s*lên\s*đến|chúc\s*mừng|tích\s*điểm|nhắc\s*nhở\s*thanh\s*toán|sao\s*kê\s*đã\s*sẵn\s*sàng|giới\s*thiệu\s*bạn\s*bè)''', caseSensitive: false),
-  RegExp(r'''\b(promosyon|diskwento|manalo|paalala\s+sa\s+bayad)\b''', caseSensitive: false),
+  RegExp(
+    r'''\b(promo(?:tion)?|offer|deal|voucher|coupon|sale|discount|rebate|cashback\s+(?:earned|reward))\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(reward(?:s)?|points?\b(?!\s*$)|bonus(?:\s+points)?|loyalty)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(you\s+(?:earned|got|have\s+(?:got|won)|received|are\s+eligible))\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(congrat(?:ulation)?s?|you\s+won|win(?:ner)?|free(?:\s+gift)?|gift)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(statement|bill\s+is\s+ready|due\s+(?:in|on|tomorrow|today)|reminder|upcoming\s+payment|upcoming\s+bill)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(referral|invite|limited\s+time|exclusive|new\s+feature|app\s+update)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(earn\s+\d|get\s+\d+%|\d+%\s+off|save\s+up\s+to)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(promosi|baucar|kupon|diskaun|diskon|ganjaran|mata\s+ganjaran|tahniah|menang|hadiah\s+percuma|jemput\s+rakan|undang\s+teman)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(penyata\s+(?:anda|bulanan)\s+(?:kini\s+)?sedia|bil\s+(?:anda\s+)?(?:akan\s+)?tamat|peringatan\s+bayaran|pulangan\s+tunai\s+(?:sehingga|hingga)|dapatkan\s+sehingga|jimat\s+sehingga|kongsikan\s+maklum\s+balas)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:[优優]惠|折扣|代金券|[优優]惠券|抽[奖獎]|恭喜(?:[您你])?(?:[获獲]得|中[奖獎])|免[费費][领領]取|[积積]分|[账賬][单單]已(?:生成|出)|[还還]款提醒|邀[请請]好友|限[时時]|最高可享|满\d+减)''',
+    caseSensitive: true,
+  ),
+  RegExp(
+    r'''(?:โปรโมชั่?น|ส่วนลด|คูปอง|รับเครดิตเงินคืนสูงสุด|สะสมคะแนน|ยินดีด้วย|แจ้งเตือนครบกำหนด|ใบแจ้งยอดพร้อมแล้ว|ชวนเพื่อน)''',
+    caseSensitive: true,
+  ),
+  RegExp(
+    r'''(?:khuyến\s*mãi|ưu\s*đãi|mã\s*giảm\s*giá|hoàn\s*tiền\s*lên\s*đến|chúc\s*mừng|tích\s*điểm|nhắc\s*nhở\s*thanh\s*toán|sao\s*kê\s*đã\s*sẵn\s*sàng|giới\s*thiệu\s*bạn\s*bè)''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(promosyon|diskwento|manalo|paalala\s+sa\s+bayad)\b''',
+    caseSensitive: false,
+  ),
 ];
 final kTxnTransferOutRules = <RegExp>[
-  RegExp(r'''\b(?:transferred|sent|remitted)\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+to\s+(?<who>[^\n.…]+)''', caseSensitive: false),
-  RegExp(r'''\b(?:(?:duitnow|instant|ibft|paynow|fast|instapay|promptpay|fund)\s+)?transfer\s+of\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\bto\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:has\s+been\s+|was\s+)?(?:transferred|sent|remitted)\s+to\s+(?<who>[^\n.…]+)''', caseSensitive: false),
-  RegExp(r'''\b(?:(?:telah|berjaya)\s+)*(?:memindahkan|pindahkan|menghantar)\s+(?:sebanyak\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:kepada|ke)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:pindahan|pemindahan)(?:\s+(?:duitnow|segera|wang|dana))?\s+(?:sebanyak\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:kepada|ke)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+)?(?:dipindahkan|dihantar)\s+(?:kepada|ke)\s+(?<who>[^\n.…]+)''', caseSensitive: false),
-  RegExp(r'''(?:向|[给給])(?<who>[^，。,\n]{1,50}?)(?:[转轉][账賬]|[汇匯]款)\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''', caseSensitive: false),
-  RegExp(r'''(?:[转轉][账賬]|[汇匯]款)(?:成功)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:(?:\s*(?:至|[给給]|到))\s*(?<who>[^，。,\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*(?:已)?(?:[转轉]出|[转轉][账賬])(?:(?:至|[给給]|到)\s*(?<who>[^，。,\n]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:mentransfer|transfer|kirim(?:\s+(?:uang|dana))?)\s+(?:berhasil\s+)?(?:sebesar\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+ke\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:berhasil\s+|telah\s+)?(?:ditransfer|dikirim)\s+ke\s+(?<who>[^\n.…]+)''', caseSensitive: false),
-  RegExp(r'''โอนเงิน(?:\s*สำเร็จ)?(?:\s*จำนวน)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s*(?:ไปยัง|ให้|ถึง)\s*(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:nagpadala|ipinadala|nag-?transfer)\s+(?:ka\s+)?(?:ng\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:kay|sa)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?:chuyển(?:\s*tiền|\s*khoản)?)\s+(?:thành\s*công\s+)?(?:số\s*tiền\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:đến|tới|cho)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
+  RegExp(
+    r'''\b(?:transferred|sent|remitted)\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+to\s+(?<who>[^\n.…]+)''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:(?:duitnow|instant|ibft|paynow|fast|instapay|promptpay|fund)\s+)?transfer\s+of\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\bto\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:has\s+been\s+|was\s+)?(?:transferred|sent|remitted)\s+to\s+(?<who>[^\n.…]+)''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:(?:telah|berjaya)\s+)*(?:memindahkan|pindahkan|menghantar)\s+(?:sebanyak\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:kepada|ke)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:pindahan|pemindahan)(?:\s+(?:duitnow|segera|wang|dana))?\s+(?:sebanyak\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:kepada|ke)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+)?(?:dipindahkan|dihantar)\s+(?:kepada|ke)\s+(?<who>[^\n.…]+)''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:向|[给給])(?<who>[^，。,\n]{1,50}?)(?:[转轉][账賬]|[汇匯]款)\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:[转轉][账賬]|[汇匯]款)(?:成功)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:(?:\s*(?:至|[给給]|到))\s*(?<who>[^，。,\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*(?:已)?(?:[转轉]出|[转轉][账賬])(?:(?:至|[给給]|到)\s*(?<who>[^，。,\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:mentransfer|transfer|kirim(?:\s+(?:uang|dana))?)\s+(?:berhasil\s+)?(?:sebesar\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+ke\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:berhasil\s+|telah\s+)?(?:ditransfer|dikirim)\s+ke\s+(?<who>[^\n.…]+)''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''โอนเงิน(?:\s*สำเร็จ)?(?:\s*จำนวน)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s*(?:ไปยัง|ให้|ถึง)\s*(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:nagpadala|ipinadala|nag-?transfer)\s+(?:ka\s+)?(?:ng\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:kay|sa)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:chuyển(?:\s*tiền|\s*khoản)?)\s+(?:thành\s*công\s+)?(?:số\s*tiền\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+(?:đến|tới|cho)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
 ];
 final kTxnDebitRules = <RegExp>[
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:has\s+been\s+|was\s+|is\s+)?(?:charged|debited|deducted|paid|spent|used|authori[sz]ed|withdrawn)(?:[^.\n]{0,50}?\b(?:at|to|for)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:paid|spent|charged|debited|deducted|purchased|purchase|payment|duitnow\s*qr(?:\s+payment)?|qr\s*pay(?:ment)?|card\s+(?:spend|purchase|transaction)|e-?commerce\s+transaction|bill\s+payment|auto[- ]?debit|top[- ]?up|reload|transaction)\s+(?:of\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,40}?\b(?:at|to|for)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+|berjaya\s+|berhasil\s+)?(?:dibayar|ditolak|didebitkan|didebet|dibelanjakan|dipotong|dikenakan)(?:[^.\n]{0,50}?\b(?:di|kepada|ke|untuk)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:membayar|bayar|pembayaran|bayaran|pembelian|beli|belanja|potongan|transaksi|debit|tarik\s+tunai|qris|duitnow\s*qr(?:\s+bayaran)?)\s+(?:berjaya\s+|berhasil\s+)?(?:sebanyak\s+|sebesar\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,40}?\b(?:di|kepada|ke|untuk)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?:在(?<who1>[^，。,\n]{1,40}?))?(?:支付|付款|消[费費]|刷卡|扣款|扣除|[缴繳][费費]|[购購][买買])(?:了)?(?:成功)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[，,\s]*(?:商[户戶]|商家|至|[给給]|在|[于於])[:：\s]*(?<who2>[^，。,\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*(?:已)?(?:扣款|扣除|支付|付款|消[费費]|刷卡)(?:[，,\s]*(?:商[户戶]|商家|至|[给給]|在|[于於])[:：\s]*(?<who>[^，。,\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:ชำระ(?:เงิน|ค่า)?|จ่าย(?:เงิน|ค่า)?|หัก(?:เงิน|บัญชี)|ใช้จ่าย|ซื้อสินค้า|รูดบัตร)(?:สำเร็จ)?(?:\s*จำนวน)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?(?:ที่|ให้|ไปยัง|ร้าน)\s*(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:nagbayad|binayaran|gumastos|bayad|binawas)\s+(?:ka\s+)?(?:ng\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\b(?:sa|kay|para\s+sa)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?:thanh\s*toán|chi\s*tiêu|trừ\s*tiền|giao\s*dịch|trả\s*tiền|mua\s*hàng|rút\s*tiền)(?:\s+thành\s*công)?(?:\s+số\s*tiền)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\b(?:tại|cho|ở|đến)\s+(?<who>[^\n.…]+))?''', caseSensitive: false),
-  RegExp(r'''(?:biến\s*động\s*số\s*dư|tài\s*khoản)[^.\n]{0,40}-\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^\n]{0,40}?(?:tại|cho|nội\s*dung\s*[:：])\s*(?<who>[^\n.…]+))?''', caseSensitive: false),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:has\s+been\s+|was\s+|is\s+)?(?:charged|debited|deducted|paid|spent|used|authori[sz]ed|withdrawn)(?:[^.\n]{0,50}?\b(?:at|to|for)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:paid|spent|charged|debited|deducted|purchased|purchase|payment|duitnow\s*qr(?:\s+payment)?|qr\s*pay(?:ment)?|card\s+(?:spend|purchase|transaction)|e-?commerce\s+transaction|bill\s+payment|auto[- ]?debit|top[- ]?up|reload|transaction)\s+(?:of\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,40}?\b(?:at|to|for)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+|berjaya\s+|berhasil\s+)?(?:dibayar|ditolak|didebitkan|didebet|dibelanjakan|dipotong|dikenakan)(?:[^.\n]{0,50}?\b(?:di|kepada|ke|untuk)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:membayar|bayar|pembayaran|bayaran|pembelian|beli|belanja|potongan|transaksi|debit|tarik\s+tunai|qris|duitnow\s*qr(?:\s+bayaran)?)\s+(?:berjaya\s+|berhasil\s+)?(?:sebanyak\s+|sebesar\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,40}?\b(?:di|kepada|ke|untuk)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:在(?<who1>[^，。,\n]{1,40}?))?(?:支付|付款|消[费費]|刷卡|扣款|扣除|[缴繳][费費]|[购購][买買])(?:了)?(?:成功)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[，,\s]*(?:商[户戶]|商家|至|[给給]|在|[于於])[:：\s]*(?<who2>[^，。,\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*(?:已)?(?:扣款|扣除|支付|付款|消[费費]|刷卡)(?:[，,\s]*(?:商[户戶]|商家|至|[给給]|在|[于於])[:：\s]*(?<who>[^，。,\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:ชำระ(?:เงิน|ค่า)?|จ่าย(?:เงิน|ค่า)?|หัก(?:เงิน|บัญชี)|ใช้จ่าย|ซื้อสินค้า|รูดบัตร)(?:สำเร็จ)?(?:\s*จำนวน)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?(?:ที่|ให้|ไปยัง|ร้าน)\s*(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:nagbayad|binayaran|gumastos|bayad|binawas)\s+(?:ka\s+)?(?:ng\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\b(?:sa|kay|para\s+sa)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:thanh\s*toán|chi\s*tiêu|trừ\s*tiền|giao\s*dịch|trả\s*tiền|mua\s*hàng|rút\s*tiền)(?:\s+thành\s*công)?(?:\s+số\s*tiền)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\b(?:tại|cho|ở|đến)\s+(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:biến\s*động\s*số\s*dư|tài\s*khoản)[^.\n]{0,40}-\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^\n]{0,40}?(?:tại|cho|nội\s*dung\s*[:：])\s*(?<who>[^\n.…]+))?''',
+    caseSensitive: false,
+  ),
 ];
 final kTxnIncomingPatterns = <RegExp>[
-  RegExp(r'''(?:^|[.!\n]\s*)(?:hi[,!]?\s+)?(?<who>[^.!\n]{2,60}?)\s+(?:has\s+|have\s+)?(?:transferred|sent|paid)\s+(?:you\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+to\s+(?:you|your\s+(?:account|e-?wallet|wallet)))?(?=[\s.!,]|$)''', caseSensitive: false),
-  RegExp(r'''(?:^|[.!\n]\s*)(?<who>[^.!\n]{2,60}?)\s+(?:telah\s+)?(?:memindahkan|menghantar|membayar)\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+kepada\s+anda''', caseSensitive: false),
-  RegExp(r'''(?:^|[。！!\n]\s*)(?<who>[^，。！!\n]{1,40}?)\s*(?:已|刚刚|剛剛)?(?:向[您你]|[给給][您你])?(?:[转轉][账賬]|[汇匯]款|支付了?|[转轉]了)(?:[给給][您你])?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''', caseSensitive: false),
-  RegExp(r'''(?:^|[.!\n]\s*)(?<who>[^.!\n]{2,50}?)\s*โอนเงิน\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*ให้คุณ''', caseSensitive: false),
-  RegExp(r'''(?:you(?:'|’)?(?:ve| have)?\s+)?(?:just\s+)?received\s+(?:(?:money|funds|a\s+transfer|a\s+payment)\s+(?:of\s+)?)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,40}?\bfrom\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:has\s+been\s+|was\s+|is\s+)?(?:received|credited|deposited)(?:[^.\n]*?\bfrom\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:incoming|duitnow|instant|paynow|fast|instapay|promptpay)[^.\n]{0,40}?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,20}?\bfrom\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:menerima|diterima|masuk)(?:\s+(?:wang|dana|pindahan|bayaran))?\s*(?:sebanyak\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\b(?:daripada|dari)\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+)?(?:dikreditkan|dimasukkan|diterima)(?:[^.\n]*?\b(?:daripada|dari)\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:[您你])?(?:已|刚刚|剛剛)?收到(?:[来來]自)?(?:(?<who1>[^，。,\n]{1,40}?)(?:的|[转轉][来來]的|支付的))?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[，,\s]*(?:[来來]自|付款人[:：]?)\s*(?<who2>[^，。,\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*(?:已)?(?:入[账賬]|存入|[转轉]入)(?:(?:您的|你的)?(?:[账賬][户戶]|[钱錢]包))?''', caseSensitive: false),
-  RegExp(r'''(?:(?:dana|uang|transfer|saldo)\s+masuk|menerima(?:\s+(?:transfer|dana|uang|pembayaran))?)\s*(?:sebesar\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\bdari\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+|berhasil\s+)?(?:masuk|diterima|dikreditkan)(?:[^.\n]*?\bdari\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:(?:คุณ)?ได้รับ(?:เงินโอน|เงิน|โอน|ชำระ)?|(?:มี)?เงินเข้า(?:บัญชี)?|รับโอนเงิน)(?:\s*จำนวน)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s*จาก\s*(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''\b(?:nakatanggap\s+ka\s+ng|natanggap\s+mo\s+ang)\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+mula\s+(?:kay|sa)\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:nhận\s+(?:được\s+)?|cộng\s+)(?:số\s*tiền\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+từ\s+(?<who>[^.,;\n]+))?''', caseSensitive: false),
-  RegExp(r'''(?:biến\s*động\s*số\s*dư|tài\s*khoản)[^.\n]{0,40}\+\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^\n]{0,40}?(?:từ|nội\s*dung\s*[:：])\s*(?<who>[^.,;\n]+))?''', caseSensitive: false),
+  RegExp(
+    r'''(?:^|[.!\n]\s*)(?:hi[,!]?\s+)?(?<who>[^.!\n]{2,60}?)\s+(?:has\s+|have\s+)?(?:transferred|sent|paid)\s+(?:you\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+to\s+(?:you|your\s+(?:account|e-?wallet|wallet)))?(?=[\s.!,]|$)''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:^|[.!\n]\s*)(?<who>[^.!\n]{2,60}?)\s+(?:telah\s+)?(?:memindahkan|menghantar|membayar)\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+kepada\s+anda''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:^|[。！!\n]\s*)(?<who>[^，。！!\n]{1,40}?)\s*(?:已|刚刚|剛剛)?(?:向[您你]|[给給][您你])?(?:[转轉][账賬]|[汇匯]款|支付了?|[转轉]了)(?:[给給][您你])?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:^|[.!\n]\s*)(?<who>[^.!\n]{2,50}?)\s*โอนเงิน\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*ให้คุณ''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:you(?:'|’)?(?:ve| have)?\s+)?(?:just\s+)?received\s+(?:(?:money|funds|a\s+transfer|a\s+payment)\s+(?:of\s+)?)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,40}?\bfrom\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:has\s+been\s+|was\s+|is\s+)?(?:received|credited|deposited)(?:[^.\n]*?\bfrom\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:incoming|duitnow|instant|paynow|fast|instapay|promptpay)[^.\n]{0,40}?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,20}?\bfrom\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:menerima|diterima|masuk)(?:\s+(?:wang|dana|pindahan|bayaran))?\s*(?:sebanyak\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\b(?:daripada|dari)\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+)?(?:dikreditkan|dimasukkan|diterima)(?:[^.\n]*?\b(?:daripada|dari)\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:[您你])?(?:已|刚刚|剛剛)?收到(?:[来來]自)?(?:(?<who1>[^，。,\n]{1,40}?)(?:的|[转轉][来來]的|支付的))?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[，,\s]*(?:[来來]自|付款人[:：]?)\s*(?<who2>[^，。,\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s*(?:已)?(?:入[账賬]|存入|[转轉]入)(?:(?:您的|你的)?(?:[账賬][户戶]|[钱錢]包))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:(?:dana|uang|transfer|saldo)\s+masuk|menerima(?:\s+(?:transfer|dana|uang|pembayaran))?)\s*(?:sebesar\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^.\n]{0,30}?\bdari\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))\s+(?:telah\s+|berhasil\s+)?(?:masuk|diterima|dikreditkan)(?:[^.\n]*?\bdari\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:(?:คุณ)?ได้รับ(?:เงินโอน|เงิน|โอน|ชำระ)?|(?:มี)?เงินเข้า(?:บัญชี)?|รับโอนเงิน)(?:\s*จำนวน)?\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s*จาก\s*(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(?:nakatanggap\s+ka\s+ng|natanggap\s+mo\s+ang)\s+(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+mula\s+(?:kay|sa)\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:nhận\s+(?:được\s+)?|cộng\s+)(?:số\s*tiền\s+)?(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:\s+từ\s+(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''(?:biến\s*động\s*số\s*dư|tài\s*khoản)[^.\n]{0,40}\+\s*(?<amt>(?:(?:(?:\bRM|\bMYR|马币|馬幣|令吉|S\$|\bSGD|新币|新幣|新元|\bRp\.?|\bIDR|฿|\bTHB|₱|\bPHP|\bPhp|₫|\bVND))\s*(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:(?:₫|\bVND\b|đ|บาท|令吉|新元|\bMYR\b|\bRM\b|\bSGD\b|\bTHB\b|\bPHP\b|\bIDR\b))))(?:[^\n]{0,40}?(?:từ|nội\s*dung\s*[:：])\s*(?<who>[^.,;\n]+))?''',
+    caseSensitive: false,
+  ),
 ];
 final kIncomingDeny = <RegExp>[
-  RegExp(r'''\b(request(?:ed|s)?|reminder|invoice|bill\s+is\s+ready|statement)\b''', caseSensitive: false),
-  RegExp(r'''\b(refund(?:ed)?\s+request|pending|failed|unsuccessful|declined|reversed)\b''', caseSensitive: false),
+  RegExp(
+    r'''\b(request(?:ed|s)?|reminder|invoice|bill\s+is\s+ready|statement)\b''',
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'''\b(refund(?:ed)?\s+request|pending|failed|unsuccessful|declined|reversed)\b''',
+    caseSensitive: false,
+  ),
   RegExp(r'''\breceived\s+your\s+payment\b''', caseSensitive: false),
   RegExp(r'''\byour\s+payment\s+(?:of|has been)\b''', caseSensitive: false),
-  RegExp(r'''\b(?:kami\s+telah\s+menerima\s+bayaran\s+anda|permintaan\s+bayaran)\b''', caseSensitive: false),
+  RegExp(
+    r'''\b(?:kami\s+telah\s+menerima\s+bayaran\s+anda|permintaan\s+bayaran)\b''',
+    caseSensitive: false,
+  ),
   RegExp(r'''(?:已收到您的付款|付款[请請]求|收款[请請]求)''', caseSensitive: true),
 ];
 
@@ -107,7 +362,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.mbb.malaysia.android'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:charged|debited|deducted|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:charged|debited|deducted|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -117,7 +375,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.cimb.cimbocto', 'com.cimb.mob.my', 'com.cimb.octo'],
     patterns: [
-      RegExp(r'''(?:Purchase|Charge)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Purchase|Charge)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -125,9 +386,15 @@ final kTxnProviders = <TxnProvider>[
     name: 'Hong Leong',
     country: 'MY',
     currency: 'MYR',
-    packages: ['my.com.hongleongconnect.mobileconnect', 'com.hongleong.cfs.connect'],
+    packages: [
+      'my.com.hongleongconnect.mobileconnect',
+      'com.hongleong.cfs.connect',
+    ],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:spent|paid|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:spent|paid|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -135,9 +402,15 @@ final kTxnProviders = <TxnProvider>[
     name: 'RHB',
     country: 'MY',
     currency: 'MYR',
-    packages: ['com.rhbgroup.rhbmobilebanking', 'my.com.rhbgroup.rhbmobilebanking'],
+    packages: [
+      'com.rhbgroup.rhbmobilebanking',
+      'my.com.rhbgroup.rhbmobilebanking',
+    ],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:has been|was)\s+(?:paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:has been|was)\s+(?:paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -147,7 +420,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.pbb.mypb', 'my.com.publicbank.pbengine'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -158,7 +434,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['my.com.tngdigital.ewallet'],
     patterns: [
-      RegExp(r'''(?:spent|paid|deducted)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:spent|paid|deducted)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -169,7 +448,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.grabtaxi.passenger'],
     patterns: [
-      RegExp(r'''(?:paid|spent|charged)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:paid|spent|charged)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -179,7 +461,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['my.com.myboost'],
     patterns: [
-      RegExp(r'''(?:paid|spent)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:paid|spent)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -189,7 +474,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.tpaay.bigpay', 'com.bigpay.wallet'],
     patterns: [
-      RegExp(r'''(?:paid|charged)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:paid|charged)\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -199,8 +487,14 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.shopee.my'],
     patterns: [
-      RegExp(r'''SPayLater[^.]*?(?:charged|installment)[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:at|for)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
-      RegExp(r'''installment\s+of\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:is )?due''', caseSensitive: false),
+      RegExp(
+        r'''SPayLater[^.]*?(?:charged|installment)[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:at|for)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
+      RegExp(
+        r'''installment\s+of\s+(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:is )?due''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -208,9 +502,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'Atome',
     country: 'MY',
     currency: 'MYR',
-    packages: ['my.atome.paylater', 'com.atomeapp.mobile', 'sg.com.apaylater'],
+    packages: ['my.atome.paylater', 'com.atomeapp.mobile'],
     patterns: [
-      RegExp(r'''Atome[^.]*?(?:charged|paid)[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:for|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''Atome[^.]*?(?:charged|paid)[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:for|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -220,7 +517,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.grabtaxi.passenger'],
     patterns: [
-      RegExp(r'''PayLater[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:at|for)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''PayLater[^.]*?(?:RM|MYR)\s*([\d,]+\.?\d*)[^.]*?(?:at|for)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -231,7 +531,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.maybank2u.life'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:paid|sent|debited|charged)[^.]*?(?:to|at)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:paid|sent|debited|charged)[^.]*?(?:to|at)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -242,7 +545,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['my.com.hsbc.hsbcmalaysia'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -253,7 +559,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.ocbc.mobilemy'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -264,7 +573,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.uob.mightymy'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -275,7 +587,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['air.app.scb.breeze.android.main.my.prod'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -286,7 +601,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.alliance.AOPMobileApp', 'com.aop2023'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -297,7 +615,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.affin.mobilebanking'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -308,7 +629,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.irakyatmob.bkrm'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -317,9 +641,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'Bank Muamalat',
     country: 'MY',
     currency: 'MYR',
-    packages: ['my.com.muamalat.mobile.rib'],
+    packages: ['my.com.muamalat.mobile.rib', 'my.com.muamalat.atlas'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -330,7 +657,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.cedarplus.agro'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -341,7 +671,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.MBSB.Bank.Mobile.Banking'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -352,7 +685,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['my.com.gxbank.app'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -363,7 +699,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.personal.adb'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -374,7 +713,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['co.myboostbank.boostberhad'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -385,7 +727,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['my.rytbank.app'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -396,7 +741,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.shopeepay.my'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent|paid|deducted)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
       kTxnTransferOut,
     ],
   ),
@@ -407,7 +755,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.ambank.ambankonline', 'com.ambank.ambankgroup'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|charged|spent)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -417,7 +768,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.bankislam.bimbmobile', 'com.bankislam.android'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -427,7 +781,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.bsn.mybsn'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|paid|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:debited|paid|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -437,7 +794,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'MYR',
     packages: ['com.setel.mobile', 'com.setel.app'],
     patterns: [
-      RegExp(r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:paid|spent|fueled)[^.]*?(?:at|for)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:RM|MYR)\s*([\d,]+\.?\d*)\s+(?:paid|spent|fueled)[^.]*?(?:at|for)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -447,7 +807,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'SGD',
     packages: ['com.dbs.sg.dbsmbanking'],
     patterns: [
-      RegExp(r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -457,7 +820,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'SGD',
     packages: ['com.ocbc.mobile'],
     patterns: [
-      RegExp(r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|debited)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -465,9 +831,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'UOB Mighty',
     country: 'SG',
     currency: 'SGD',
-    packages: ['sg.com.uob.mighty.app'],
+    packages: ['sg.com.uob.mighty.app', 'com.uob.mighty.app'],
     patterns: [
-      RegExp(r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|spent)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:charged|paid|spent)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -475,9 +844,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'DBS PayLah!',
     country: 'SG',
     currency: 'SGD',
-    packages: ['com.dbs.sg.paylah'],
+    packages: ['com.dbs.sg.paylah', 'com.dbs.dbspaylah'],
     patterns: [
-      RegExp(r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:paid|sent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:S\$|SGD)\s*([\d,]+\.?\d*)\s+(?:paid|sent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -485,9 +857,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'BCA mobile',
     country: 'ID',
     currency: 'IDR',
-    packages: ['com.bca'],
+    packages: ['com.bca', 'com.bca.mybca.omni.android'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -495,9 +870,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'Livin\' by Mandiri',
     country: 'ID',
     currency: 'IDR',
-    packages: ['com.bankmandiri.mandiriapp'],
+    packages: ['com.bankmandiri.mandiriapp', 'id.bmri.livin'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -505,9 +883,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'BNI Mobile',
     country: 'ID',
     currency: 'IDR',
-    packages: ['src.com.bni'],
+    packages: ['src.com.bni', 'id.bni.wondr'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -517,7 +898,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'IDR',
     packages: ['id.co.bri.brimo'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:dibayar|debit|charged)[^.]*?(?:di|at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -525,9 +909,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'GoPay',
     country: 'ID',
     currency: 'IDR',
-    packages: ['com.gojek.app'],
+    packages: ['com.gojek.app', 'com.gojek.gopay'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -535,9 +922,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'OVO',
     country: 'ID',
     currency: 'IDR',
-    packages: ['com.ovo'],
+    packages: ['com.ovo', 'ovo.id'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -547,7 +937,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'IDR',
     packages: ['id.dana'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -555,9 +948,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'ShopeePay ID',
     country: 'ID',
     currency: 'IDR',
-    packages: ['com.shopee.id'],
+    packages: ['com.shopee.id', 'com.shopeepay.id'],
     patterns: [
-      RegExp(r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:Rp\.?|IDR)\s*([\d.,]+)\s+(?:paid|dibayar)[^.]*?(?:to|di)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -567,7 +963,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'THB',
     packages: ['com.kasikorn.retail.mbanking.wap'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -577,7 +976,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'THB',
     packages: ['com.scb.phone'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -585,9 +987,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'Krungthai NEXT',
     country: 'TH',
     currency: 'THB',
-    packages: ['com.ktb.netbank'],
+    packages: ['com.ktb.netbank', 'ktbcs.netbank'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -597,7 +1002,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'THB',
     packages: ['com.bbl.mobilebanking'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -605,9 +1013,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'KMA Krungsri',
     country: 'TH',
     currency: 'THB',
-    packages: ['com.krungsri.kma'],
+    packages: ['com.krungsri.kma', 'com.krungsri.uchoose'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -615,9 +1026,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'ttb touch',
     country: 'TH',
     currency: 'THB',
-    packages: ['com.ttb.touch'],
+    packages: ['com.ttb.touch', 'com.TMBTOUCH.PRODUCTION'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -627,7 +1041,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'THB',
     packages: ['th.co.truemoney.wallet'],
     patterns: [
-      RegExp(r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -637,7 +1054,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'THB',
     packages: ['jp.naver.line.android'],
     patterns: [
-      RegExp(r'''Rabbit\s+LINE\s+Pay[^.]*?(?:฿|THB)\s*([\d,]+\.?\d*)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''Rabbit\s+LINE\s+Pay[^.]*?(?:฿|THB)\s*([\d,]+\.?\d*)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -645,9 +1065,16 @@ final kTxnProviders = <TxnProvider>[
     name: 'BDO Mobile',
     country: 'PH',
     currency: 'PHP',
-    packages: ['com.bdo.unibank.mobilebanking'],
+    packages: [
+      'com.bdo.unibank.mobilebanking',
+      'ph.com.bdo.retail',
+      'ph.com.bdo.pay',
+    ],
     patterns: [
-      RegExp(r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -655,9 +1082,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'BPI Mobile',
     country: 'PH',
     currency: 'PHP',
-    packages: ['com.bpi.cmpr'],
+    packages: ['com.bpi.cmpr', 'com.bpi.ng.app'],
     patterns: [
-      RegExp(r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -665,9 +1095,12 @@ final kTxnProviders = <TxnProvider>[
     name: 'Metrobank Mobile',
     country: 'PH',
     currency: 'PHP',
-    packages: ['com.metrobank.metroclick'],
+    packages: ['com.metrobank.metroclick', 'ph.com.metrobank.mcc.mbonline'],
     patterns: [
-      RegExp(r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:debited|charged|paid)[^.]*?(?:at|to)\s+(.+?)(?:\s+on|\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -677,7 +1110,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'PHP',
     packages: ['com.globe.gcash.android'],
     patterns: [
-      RegExp(r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:paid|sent|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:paid|sent|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -687,7 +1123,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'PHP',
     packages: ['com.paymaya'],
     patterns: [
-      RegExp(r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:paid|sent|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:paid|sent|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -697,7 +1136,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'PHP',
     packages: ['com.shopee.ph'],
     patterns: [
-      RegExp(r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₱|PHP|Php)\s*([\d,]+\.?\d*)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -707,7 +1149,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['com.VCB'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged|tr[ảa]\s+ph[íi])[^.]*?(?:at|to|t[ạa]i)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged|tr[ảa]\s+ph[íi])[^.]*?(?:at|to|t[ạa]i)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -717,7 +1162,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['com.vietinbank.ipay'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -727,7 +1175,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['vn.com.techcombank.bb.app'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -737,7 +1188,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['com.vnpay.bidv'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -747,7 +1201,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['com.mbmobile'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|debited|charged)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -757,7 +1214,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['com.mservice.momotransfer'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent|sent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent|sent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -767,7 +1227,10 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['vn.com.vng.zalopay'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
   ),
   TxnProvider(
@@ -777,9 +1240,370 @@ final kTxnProviders = <TxnProvider>[
     currency: 'VND',
     packages: ['com.shopee.vn'],
     patterns: [
-      RegExp(r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''', caseSensitive: false),
+      RegExp(
+        r'''(?:₫|VND)\s*([\d.,]+)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)''',
+        caseSensitive: false,
+      ),
     ],
+  ),
+  TxnProvider(
+    id: 'blu-id',
+    name: 'blu by BCA Digital',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['com.bcadigital.blu'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'btn-id',
+    name: 'bale by BTN',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['id.co.btn.mobilebanking.android'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'flip-id',
+    name: 'Flip',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['id.flip'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'jago',
+    name: 'Bank Jago (Jago, Jago Syariah)',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['com.jago.digitalBanking'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'jenius',
+    name: 'Jenius',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['com.btpn.dc'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'ocbc-id',
+    name: 'OCBC Indonesia',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['com.ocbcnisp.onemobileapp'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'permata',
+    name: 'PermataBank (Permata ME)',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['net.myinfosys.PermataMobileX'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'seabank-id',
+    name: 'SeaBank Indonesia',
+    country: 'ID',
+    currency: 'IDR',
+    packages: ['id.co.bankbkemobile.digitalbank'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'aba-kh',
+    name: 'ABA Mobile',
+    country: 'KH',
+    currency: 'KHR',
+    packages: ['com.paygo24.ibank'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'acleda-kh',
+    name: 'ACLEDA mobile',
+    country: 'KH',
+    currency: 'KHR',
+    packages: ['com.domain.acledabankqr'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'aeoncredit',
+    name: 'AEON Wallet (AEON Credit)',
+    country: 'MY',
+    currency: 'MYR',
+    packages: ['today.wander.acs'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'kaf',
+    name: 'KAF Digital Bank',
+    country: 'MY',
+    currency: 'MYR',
+    packages: ['com.kdb.kafdigitalbanking'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'merchantrade',
+    name: 'Merchantrade Money',
+    country: 'MY',
+    currency: 'MYR',
+    packages: ['com.mtradeasia.mmp'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'rize-my',
+    name: 'Al Rajhi Bank Malaysia (Rize)',
+    country: 'MY',
+    currency: 'MYR',
+    packages: ['my.com.alrajhibank.wick'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'cimb-ph',
+    name: 'CIMB Bank PH',
+    country: 'PH',
+    currency: 'PHP',
+    packages: ['com.cimbph.app2022'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'eastwest-ph',
+    name: 'EastWest',
+    country: 'PH',
+    currency: 'PHP',
+    packages: ['com.eastwest.mobile.dxp'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'gotyme-ph',
+    name: 'GoTyme Bank',
+    country: 'PH',
+    currency: 'PHP',
+    packages: ['ph.com.gotyme'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'landbank-ph',
+    name: 'LANDBANK',
+    country: 'PH',
+    currency: 'PHP',
+    packages: ['com.landbank.mobilebanking'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'maribank-ph',
+    name: 'MariBank PH',
+    country: 'PH',
+    currency: 'PHP',
+    packages: ['ph.seabank.seabank'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'unionbank-ph',
+    name: 'UnionBank',
+    country: 'PH',
+    currency: 'PHP',
+    packages: ['com.unionbankph.online'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'atome-sg',
+    name: 'Atome SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['com.apaylater.android', 'sg.com.apaylater'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'citi-sg',
+    name: 'Citibank SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['com.citibank.mobile.sg'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'gxs-sg',
+    name: 'GXS Bank SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['sg.com.gxs.app'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'hsbc-sg',
+    name: 'HSBC SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['sg.com.hsbc.hsbcsingapore'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'maribank-sg',
+    name: 'MariBank SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['sg.com.maribankmobile.digitalbank'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'maybank-sg',
+    name: 'Maybank2u SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['sg.maybank.mae'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'scb-sg',
+    name: 'Standard Chartered SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['air.app.scb.breeze.android.main.sg.prod'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'trust-sg',
+    name: 'Trust Bank SG',
+    country: 'SG',
+    currency: 'SGD',
+    packages: ['sg.trust'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'gsb-mymo',
+    name: 'MyMo by GSB',
+    country: 'TH',
+    currency: 'THB',
+    packages: ['com.mobilife.gsb.mymo'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'uob-th',
+    name: 'UOB TMRW Thailand',
+    country: 'TH',
+    currency: 'THB',
+    packages: ['com.uob.mightyth2'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'acb',
+    name: 'ACB ONE',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['mobile.acb.com.vn'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'agribank',
+    name: 'Agribank Plus',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['com.vnpay.Agribank3g'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'cake',
+    name: 'Cake by VPBank',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['xyz.be.cake'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'ocb',
+    name: 'OCB OMNI',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['vn.com.ocb.awe'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'seabank',
+    name: 'SeAMobile (SeABank)',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['vn.com.seabank.mb1'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'tpbank',
+    name: 'TPBank Mobile',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['com.tpb.mb.gprsandroid'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'vib',
+    name: 'MyVIB',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['com.vib.myvib2'],
+    patterns: [],
+  ),
+  TxnProvider(
+    id: 'vpbank',
+    name: 'VPBank NEO',
+    country: 'VN',
+    currency: 'VND',
+    packages: ['com.vnpay.vpbankonline'],
+    patterns: [],
   ),
 ];
 
-const kSampleKeep = <String>{'DUITNOW', 'TRANSFER', 'FPX', 'JOMPAY', 'QR', 'IBG', 'GIRO', 'IBFT', 'ATM', 'POS', 'ID', 'OTP', 'TAC', 'REF', 'RM', 'MYR', 'SGD', 'VISA', 'MASTERCARD', 'DEBIT', 'CREDIT', 'CARD', 'MAYBANK', 'MAYBANK2U', 'MAE', 'CIMB', 'OCTO', 'RHB', 'HSBC', 'OCBC', 'UOB', 'TMRW', 'TNG', 'EWALLET', 'E-WALLET', 'AMBANK', 'BSN', 'GXBANK', 'AEON', 'BANK', 'BOOST', 'RYT', 'SHOPEEPAY', 'GRABPAY', 'SETEL', 'BIGPAY', 'ATOME', 'SPAYLATER', 'MYDEBIT', 'SUCCESSFUL', 'RECEIVED', 'FUNDS', 'ALERT'};
+const kSampleKeep = <String>{
+  'DUITNOW',
+  'TRANSFER',
+  'FPX',
+  'JOMPAY',
+  'QR',
+  'IBG',
+  'GIRO',
+  'IBFT',
+  'ATM',
+  'POS',
+  'ID',
+  'OTP',
+  'TAC',
+  'REF',
+  'RM',
+  'MYR',
+  'SGD',
+  'VISA',
+  'MASTERCARD',
+  'DEBIT',
+  'CREDIT',
+  'CARD',
+  'MAYBANK',
+  'MAYBANK2U',
+  'MAE',
+  'CIMB',
+  'OCTO',
+  'RHB',
+  'HSBC',
+  'OCBC',
+  'UOB',
+  'TMRW',
+  'TNG',
+  'EWALLET',
+  'E-WALLET',
+  'AMBANK',
+  'BSN',
+  'GXBANK',
+  'AEON',
+  'BANK',
+  'BOOST',
+  'RYT',
+  'SHOPEEPAY',
+  'GRABPAY',
+  'SETEL',
+  'BIGPAY',
+  'ATOME',
+  'SPAYLATER',
+  'MYDEBIT',
+  'SUCCESSFUL',
+  'RECEIVED',
+  'FUNDS',
+  'ALERT',
+};

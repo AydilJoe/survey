@@ -1,0 +1,44 @@
+{
+  "provider": "boostbank",
+  "name": "Boost Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "co.myboostbank.boostberhad"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "The bank says a push shows the transaction status, but no wording was found."
+    },
+    {
+      "kind": "card",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "interest",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language."
+    }
+  ]
+}

@@ -97,7 +97,7 @@ class CaptureDrainer {
           added += 1;
           book.noteOutcome(d, book.became(before));
         } else {
-          unsure?.add(d);
+          if (!CaptureBook.settled(d)) unsure?.add(d);
           book.noteOutcome(d, CaptureBook.whyNot(d));
         }
       } catch (_) {

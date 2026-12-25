@@ -1,0 +1,134 @@
+{
+  "provider": "hsbc-my",
+  "name": "HSBC",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.hsbc.hsbcmalaysia"
+  ],
+  "templates": [
+    {
+      "id": "credit-card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "{amount} was charged to your [[supp ]]credit card ending {figure} at {party} on {ref}. Pls call HSBC if you did not authorise.",
+      "source": {
+        "where": "HSBC Malaysia push alerts from the author's own phone, made anonymous and kept as tests in a public project",
+        "seen": "2025 to 2026"
+      },
+      "examples": [
+        {
+          "text": "MYR95.00 was charged to your credit card ending 1234 at KEDAI CONTOH on 21/09/25. Pls call HSBC if you did not authorise.",
+          "amount": 95,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "text": "USD10.50 was charged to your credit card ending 1234 at NETFLIX.COM on 01/01/26. Pls call HSBC if you did not authorise.",
+          "amount": 10.5,
+          "currency": "USD",
+          "party": "NETFLIX.COM"
+        },
+        {
+          "title": "Credit Card Transaction",
+          "text": "MYR1500.00 was charged to your supp credit card ending 1234 at MYDIN MART on 13/10/26. Pls call HSBC if you did not authorise.",
+          "amount": 1500,
+          "currency": "MYR",
+          "party": "MYDIN MART"
+        }
+      ]
+    },
+    {
+      "id": "duitnow-in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{ref} You've received {amount} in your A/C ending {figure}[[.]]",
+      "source": {
+        "where": "HSBC Malaysia push alerts from the author's own phone, made anonymous and kept as tests in a public project",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer-Funds Received",
+          "text": "13OCT2026: You've received MYR 45.00 in your A/C ending 1234",
+          "amount": 45,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "DuitNow Transfer-Funds Received",
+          "text": "13OCT2026: You’ve received MYR 1,200.00 in your A/C ending 1234",
+          "amount": 1200,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00}:]][[ ]]A purchase/autobill of {amount} was made on yr HSBC CARD {account} on {ref}[[ Call the number behind yr card if you did not authorise this]]",
+      "source": {
+        "where": "the bank's card SMS, not its push: SMS pasted by card holders in a Lowyat forum thread on card alerts; link left out because it holds people's details",
+        "seen": "2012"
+      },
+      "examples": [
+        {
+          "text": "RM0.00:A purchase/autobill of MYR 45.60 was made on yr HSBC CARD xxxxx1234 on 17/01/12. Call the number behind yr card if you did not authorise this",
+          "amount": 45.6,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "DuitNow, IBG and own-account transfers out are alerted by push, wording not found"
+    },
+    {
+      "kind": "pay",
+      "why": "DuitNow QR and FPX: nothing found"
+    },
+    {
+      "kind": "card",
+      "why": "debit card wording not found"
+    },
+    {
+      "kind": "bill",
+      "why": "JomPAY and paying the HSBC card: nothing found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "cash withdrawal: nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund and reversal: nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "declined card: nothing found"
+    },
+    {
+      "kind": "request",
+      "why": "approval and one-time code wording: nothing found"
+    },
+    {
+      "kind": "statement",
+      "why": "statement and payment due: nothing found"
+    },
+    {
+      "kind": "languages",
+      "why": "only English found"
+    }
+  ]
+}

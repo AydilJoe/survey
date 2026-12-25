@@ -1,0 +1,61 @@
+{
+  "provider": "metrobank-ph",
+  "name": "Metrobank",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "ph.com.metrobank.mcc.mbonline",
+    "com.metrobank.metroclick"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "pay",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "transfer",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "received",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "bill",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "topup",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "refund",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "interest",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "reminder",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "failed",
+      "why": "No real wording was found; the only line in public code is made up."
+    },
+    {
+      "kind": "languages",
+      "why": "No real wording was found; the only line in public code is made up."
+    }
+  ]
+}

@@ -20,10 +20,16 @@ Future<IncomeSaved?> showIncomeSheet(
   required DateTime now,
   String? month,
   bool repeatNext = false,
+  String source = '',
 }) => showDuitfulSheet<IncomeSaved>(
   context,
-  (_) =>
-      IncomeSheet(state: state, now: now, month: month, repeatNext: repeatNext),
+  (_) => IncomeSheet(
+    state: state,
+    now: now,
+    month: month,
+    repeatNext: repeatNext,
+    source: source,
+  ),
 );
 
 class IncomeSheet extends StatefulWidget {
@@ -33,6 +39,7 @@ class IncomeSheet extends StatefulWidget {
     required this.now,
     this.month,
     this.repeatNext = false,
+    this.source = '',
   });
 
   final DuitfulState state;
@@ -45,6 +52,9 @@ class IncomeSheet extends StatefulWidget {
   /// ticked, the radial's Income sheet doesn't.
   final bool repeatNext;
 
+  /// Filled in to start with (money in read from a foreign alert).
+  final String source;
+
   @override
   State<IncomeSheet> createState() => _IncomeSheetState();
 }
@@ -55,7 +65,7 @@ class _IncomeSheetState extends State<IncomeSheet> {
   late String _month = _screenMonth;
   late String _wallet = moneyOutDefaultWallet(_st);
   final _amount = TextEditingController();
-  final _source = TextEditingController();
+  late final _source = TextEditingController(text: widget.source);
   final _day = TextEditingController();
   final _amountFocus = FocusNode();
   final _sourceFocus = FocusNode();

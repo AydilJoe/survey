@@ -1,0 +1,110 @@
+{
+  "provider": "mbbank-vn",
+  "name": "MB Bank",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.mbmobile"
+  ],
+  "templates": [
+    {
+      "id": "out",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "vi",
+      "text": "TK {account}|GD: -{amount} {ref} {time}|SD: {money}|ND:{note}",
+      "source": {
+        "where": "push text in the tests of a public project, added after one alert was caught twice; not said to be copied from a phone",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo biến động số dư",
+          "text": "TK 0123xxx456|GD: -95,000VND 05/01/26 09:10|SD: 2,000,000VND|ND: QA0000123 MOMO",
+          "amount": 95000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "transfer-mail",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "vi",
+      "text": "Cảm ơn Quý khách đã sử dụng dịch vụ MB eBanking. MB xin thông báo giao dịch của Quý khách đã được thực hiện như sau: Ngày, giờ giao dịch {ref} {time} Loại giao dịch Chuyển tiền {words} Số tham chiếu {ref} Tài khoản trích nợ {words} Người thụ hưởng {party} - {ref} Số tiền giao dịch (VND) {number} Nội dung chuyển tiền {note} Tình trạng Giao dịch thành công[[ {any}]]",
+      "source": {
+        "where": "the bank's transfer email, not the app's push: laid out as the real mail in the tests of a public project",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "Cảm ơn Quý khách đã sử dụng dịch vụ MB eBanking.\nMB xin thông báo giao dịch của Quý khách đã được thực hiện như sau:\nNgày,\ngiờ giao dịch\n05-01-2026 09:10:11\nLoại\ngiao dịch\nChuyển tiền nhanh ngoài MB\nSố\ntham chiếu\n0000123\nTài\nkhoản trích nợ\nNGUYEN VAN A - 1000001234 (VND)\nNgười\nthụ hưởng\nCUA HANG MAU - 1000XX5678\nSố\ntiền giao dịch\n(VND) 130,000.00\nNội\ndung chuyển tiền\ntien hang\nTình\ntrạng\nGiao dịch thành công",
+          "amount": 130000,
+          "currency": "VND",
+          "party": "CUA HANG MAU"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "status": "unproven",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "TK {account}|GD: +{amount} {ref} {time}|SD: {money}|ND:{note}",
+      "source": {
+        "where": "unproven: the money-out push with a plus sign; the only money-in text found is a sample whose origin nobody states",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "TK 0123xxx456|GD: +500,000VND 05/01/26 09:10|SD: 2,500,000VND|ND: NGUYEN VAN A chuyen tien",
+          "amount": 500000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "only an unproven guess (template \"in\")"
+    },
+    {
+      "kind": "card",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English form not found"
+    }
+  ]
+}
