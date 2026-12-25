@@ -7,7 +7,7 @@ for the current release but should be addressed in subsequent PRs.
 - [ ] Multi-language notification parsing for SEA markets (currently English-pattern only).
 - [ ] Currency rendering in pending-txn UI when captured currency differs from user's display currency.
 - [ ] Real-device verification of SEA bank packages (best-effort list, may need correction post-launch).
-- [ ] Tighten Rabbit LINE Pay capture: currently piggybacks on the LINE package (`jp.naver.line.android`), so all LINE notifications reach the listener and are filtered only at the JS pattern stage. Future work: scope to wallet-specific notification titles or move LINE Pay to a separate package once it's split out.
+- [x] LINE (`jp.naver.line.android`) is off the listener's list since Flutter 2.1.4: it carries private chats, and no real Rabbit LINE Pay alert wording was found. It comes back only if LINE Pay gets an app of its own.
 - [ ] Before a public release with the wider app list (alert-templates/): the live privacy page still says the listener reads "a hard-coded allow-list of Malaysian bank and e-wallet apps". It needs the wider list named. Nothing new leaves the phone.
 
 ## Drive sync

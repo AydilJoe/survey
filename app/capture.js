@@ -600,9 +600,6 @@ const TXN_PROVIDERS = [
   { id: "truemoney", name: "TrueMoney Wallet", country: "TH", currency: "THB",
     packages: ["th.co.truemoney.wallet"],
     patterns: [/(?:฿|THB)\s*([\d,]+\.?\d*)\s+(?:paid|spent)[^.]*?(?:to|at)\s+(.+?)(?:\s*[.]|$)/i] },
-  { id: "rabbit-line-pay", name: "Rabbit LINE Pay", country: "TH", currency: "THB",
-    packages: ["jp.naver.line.android"],
-    patterns: [/Rabbit\s+LINE\s+Pay[^.]*?(?:฿|THB)\s*([\d,]+\.?\d*)[^.]*?(?:at|to)\s+(.+?)(?:\s*[.]|$)/i] },
   // ----- Philippines -----
   { id: "bdo", name: "BDO Mobile", country: "PH", currency: "PHP",
     packages: ["com.bdo.unibank.mobilebanking", "ph.com.bdo.retail", "ph.com.bdo.pay"],

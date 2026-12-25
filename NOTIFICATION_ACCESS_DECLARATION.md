@@ -169,7 +169,7 @@ list is hard-coded in the app source):
   ttb), Philippines (BDO, BPI, Metrobank), Vietnam (Vietcombank,
   VietinBank, Techcombank, BIDV, MB).
 - E-wallets and BNPL: TNG, Boost, BigPay, Setel, GrabPay, ShopeePay,
-  Atome, MAE, GoPay, OVO, DANA, TrueMoney, Rabbit LINE Pay, GCash,
+  Atome, MAE, GoPay, OVO, DANA, TrueMoney, GCash,
   Maya, MoMo, ZaloPay, and regional ShopeePay variants.
 - Phone wallets and money apps used in several countries: Google Wallet,
   Samsung Wallet, Wise, Revolut, PayPal, YouTrip.
@@ -177,7 +177,9 @@ list is hard-coded in the app source):
   app source and in `alert-templates/`).
 
 Notifications from any package outside this whitelist are dropped at
-the listener boundary. No text is read, parsed, or stored.
+the listener boundary. Their text is never parsed or stored. If one looks
+like a money alert, only that app's package id is noted, on the phone, so a
+bank that is missing from the list can be found.
 
 The whitelist is updated only as part of an app update; the user can
 inspect the current whitelist at any time by reading the app source on
