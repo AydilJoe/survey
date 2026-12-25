@@ -99,7 +99,6 @@ public class DuitfulNotificationListenerService extends NotificationListenerServ
         ALLOWED.add("com.krungsri.kma");                     // KMA Krungsri
         ALLOWED.add("com.ttb.touch");                        // ttb touch
         ALLOWED.add("th.co.truemoney.wallet");               // TrueMoney Wallet
-        ALLOWED.add("jp.naver.line.android");                // Rabbit LINE Pay (piggyback — see OPEN_ISSUES)
         // Philippines
         ALLOWED.add("com.bdo.unibank.mobilebanking");        // BDO Mobile
         ALLOWED.add("com.bpi.cmpr");                         // BPI Mobile
