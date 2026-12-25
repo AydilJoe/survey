@@ -452,7 +452,7 @@
   <p>On Android only, Duitful can optionally use the Notification Listener permission to auto-capture bank and e-wallet transaction alerts. We take this permission seriously because it's one of the most sensitive a user can grant.</p>
   <ul>
     <li>The listener is strictly opt-in. You choose to turn it on, and you can turn it off at any time in Android's system settings.</li>
-    <li>It only reads notifications from a hard-coded allow-list of bank, e-wallet and pay-later apps used in Malaysia, Singapore, Indonesia, Thailand, the Philippines, Vietnam and Cambodia (such as Maybank, CIMB, Public Bank, RHB, Hong Leong, Touch 'n Go, Grab, Boost, BigPay, Shopee, Atome, DBS, BCA, GCash, MoMo, Google Wallet, PayPal and Wise). Everything else is ignored.</li>
+    <li>It only reads notifications from a hard-coded allow-list of bank, e-wallet and pay-later apps used in Malaysia, Singapore, Indonesia, Thailand, the Philippines, Vietnam and Cambodia (such as Maybank, CIMB, Public Bank, RHB, Hong Leong, Touch 'n Go, Grab, Boost, BigPay, Shopee, Atome, DBS, BCA, GCash, MoMo, Google Wallet, PayPal and Wise). For any other app, the text is never kept. If its alert looks like money, only that app's ID is noted on your phone, so a missing bank can be found.</li>
     <li>Notification contents are parsed locally on the device. The parser extracts a candidate amount, merchant, and reference, and inserts a pending transaction into the app's on-device database for you to review.</li>
     <li><strong>No notification content is transmitted off the device.</strong> Duitful does not upload, forward, share, or back up notification text to any server, including our own.</li>
   </ul>
