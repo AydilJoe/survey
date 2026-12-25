@@ -12,6 +12,7 @@
       "status": "seen",
       "direction": "out",
       "kind": "card",
+      "twin": true,
       "lang": "en",
       "text": "You've just spent {amount} at FPX-CREDIT CARD-RPS[[ {KUALA LUMPUR|K_LUMPUR|PETALING JAYA}]][[ MYS]] with your {words} ending {account}. View your receipt now[[.]]",
       "source": {

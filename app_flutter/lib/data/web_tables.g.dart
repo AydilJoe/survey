@@ -12,6 +12,12 @@ const List<Map<String, Object>> kWalletBrands = [
     "packages": ["com.personal.adb"],
   },
   {
+    "id": "aeoncredit",
+    "name": "AEON Wallet (AEON Credit)",
+    "type": "card",
+    "packages": ["today.wander.acs"],
+  },
+  {
     "id": "affin",
     "name": "Affin",
     "type": "bank",
@@ -22,6 +28,12 @@ const List<Map<String, Object>> kWalletBrands = [
     "name": "Agrobank",
     "type": "bank",
     "packages": ["com.cedarplus.agro"],
+  },
+  {
+    "id": "rize-my",
+    "name": "Al Rajhi Bank Malaysia (Rize)",
+    "type": "bank",
+    "packages": ["my.com.alrajhibank.wick"],
   },
   {
     "id": "alliance",
@@ -39,11 +51,7 @@ const List<Map<String, Object>> kWalletBrands = [
     "id": "atome",
     "name": "Atome",
     "type": "card",
-    "packages": [
-      "my.atome.paylater",
-      "com.atomeapp.mobile",
-      "sg.com.apaylater",
-    ],
+    "packages": ["my.atome.paylater", "com.atomeapp.mobile"],
   },
   {
     "id": "bankislam",
@@ -55,7 +63,7 @@ const List<Map<String, Object>> kWalletBrands = [
     "id": "muamalat",
     "name": "Bank Muamalat",
     "type": "bank",
-    "packages": ["my.com.muamalat.mobile.rib"],
+    "packages": ["my.com.muamalat.mobile.rib", "my.com.muamalat.atlas"],
   },
   {
     "id": "bankrakyat",
@@ -127,6 +135,12 @@ const List<Map<String, Object>> kWalletBrands = [
     "packages": ["my.com.hsbc.hsbcmalaysia"],
   },
   {
+    "id": "kaf",
+    "name": "KAF Digital Bank",
+    "type": "bank",
+    "packages": ["com.kdb.kafdigitalbanking"],
+  },
+  {
     "id": "maybank",
     "name": "Maybank",
     "type": "bank",
@@ -137,6 +151,12 @@ const List<Map<String, Object>> kWalletBrands = [
     "name": "MBSB Bank",
     "type": "bank",
     "packages": ["com.MBSB.Bank.Mobile.Banking"],
+  },
+  {
+    "id": "merchantrade",
+    "name": "Merchantrade Money",
+    "type": "ewallet",
+    "packages": ["com.mtradeasia.mmp"],
   },
   {
     "id": "ocbc-my",

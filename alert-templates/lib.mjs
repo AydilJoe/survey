@@ -15,7 +15,7 @@ export const KINDS = {
   move: ['to_own', 'from_own'],
   none: ['ad', 'security', 'failed', 'pending', 'request', 'reminder', 'points', 'inside', 'statement', 'balance', 'other'],
 };
-const LABEL = { refund: 'Refund', reversal: 'Reversal', cashback: 'Cashback' };
+export const LABEL = { refund: 'Refund', reversal: 'Reversal', cashback: 'Cashback' };
 
 // Money words an alert prints, and the currency each one means. "$" and "P"
 // depend on the bank's own country.
@@ -32,9 +32,9 @@ export const CURRENCY = {
   KR: 'SEK', UAH: 'UAH', '₴': 'UAH', ILS: 'ILS', '₪': 'ILS', QAR: 'QAR', '៛': 'KHR', 'BT': 'THB',
 };
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-const CUR = `(?:${Object.keys(CURRENCY).sort((a, b) => b.length - a.length).map(esc).join('|')})`;
-const NUM = '(?:\\d{1,3}(?:[,.]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,3}(?: \\d{3})+(?:,\\d{1,2})?(?![.\\d])|\\d+(?:[.,]\\d{1,2})?|\\.\\d{1,2})';
-const MONEY = `[-+]?\\s?(?:${CUR}\\s?[-+]?\\s?${NUM}|${NUM}\\s?${CUR})(?![\\d])`;
+export const CUR = `(?:${Object.keys(CURRENCY).sort((a, b) => b.length - a.length).map(esc).join('|')})`;
+export const NUM = '(?:\\d{1,3}(?:[,.]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,3}(?: \\d{3})+(?:,\\d{1,2})?(?![.\\d])|\\d+(?:[.,]\\d{1,2})?|\\.\\d{1,2})';
+export const MONEY = `[-+]?\\s?(?:${CUR}\\s?[-+]?\\s?${NUM}|${NUM}\\s?${CUR})(?![\\d])`;
 
 // What each {placeholder} stands for.
 const OPEN = new Set(['account', 'date', 'words', 'any']);
@@ -109,7 +109,7 @@ export function compile(pattern) {
 }
 function lit(s) { return esc(s).replace(/\s+/g, '\\s+'); }
 
-const DOLLARS = new Set(['SGD', 'USD', 'AUD', 'HKD', 'TWD', 'CAD', 'NZD', 'BND']);
+export const DOLLARS = new Set(['SGD', 'USD', 'AUD', 'HKD', 'TWD', 'CAD', 'NZD', 'BND']);
 export function money(raw, home) {
   const m = tidy(raw).match(new RegExp(`(${CUR})?\\s?[-+]?\\s?(${NUM})\\s?(${CUR})?`, 'i'));
   if (!m) return null;
@@ -158,19 +158,24 @@ export const STOP_NAME = new RegExp(`(?:[.,;:!?(\\-]\\s*|\\b(?:was|were|is|are|b
 // The same words in small letters, anywhere in a name: "SHOP insufficient balance".
 export const STOP_SMALL = new RegExp(STOP_WORDS);
 export const STOP_TITLE = new RegExp(`\\b(?:declined|rejected|unsuccessful|failed|cancell?ed|pending|on\\s+hold|insufficient|gagal|ditolak|dibatalkan|menunggu)\\b|${STOP_PHRASES}`, 'i');
-const IF_CLAUSE = /\b(?:if|jika|kalau|sekiranya|nếu)\b(?:(?! - )[^.!?\n])*|(?:如果|若|หาก)[^。.\n]*/gi;
+export const IF_CLAUSE = /\b(?:if|jika|kalau|sekiranya|nếu)\b(?:(?! - )[^.!?\n])*|(?:如果|若|หาก)[^。.\n]*/gi;
+
+// The templates the app uses, in the order it tries them: what is not money
+// first. Unproven ones never reach the app.
+export const live = (book) => {
+  const ts = book.templates.filter((t) => t.status !== 'unproven');
+  return [...ts.filter((t) => t.direction === 'none'), ...ts.filter((t) => t.direction !== 'none')];
+};
 
 const cache = new WeakMap();
 export function ready(book) {
   let r = cache.get(book);
   if (!r) {
-    r = book.templates.filter((t) => t.status !== 'unproven').map((t) => ({
+    r = live(book).map((t) => ({
       t,
       title: t.title ? [].concat(t.title).map((x) => new RegExp(compile(x), 'i')) : null,
       text: new RegExp(compile(t.text), 'i'),
     }));
-    // The app takes the first that fits: what is not money is tried first.
-    r.sort((a, b) => (a.t.direction === 'none' ? 0 : 1) - (b.t.direction === 'none' ? 0 : 1));
     cache.set(book, r);
   }
   return r;
@@ -191,7 +196,8 @@ export function read(books, { package: pkg, title = '', text = '' }) {
     if (direction === 'none') return { direction, kind, id };
     const g = { ...mt?.groups };
     for (const [k, v] of Object.entries(m.groups ?? {})) if (v != null) g[k] = v;
-    const open = Object.keys(g).filter((k) => /^open/.test(k)).map((k) => g[k]).join('\n').replace(IF_CLAUSE, ' ');
+    const open = [mt?.groups, m.groups].flatMap((x) => Object.entries(x ?? {})).filter(([k, v]) => v != null && /^open/.test(k))
+      .map(([, v]) => v).join('\n').replace(IF_CLAUSE, ' ');
     const who = g.party ?? '';
     if (STOP.test(open) || STOP_NAME.test(who) || STOP_SMALL.test(who) || (!r.title && !['refund', 'reversal'].includes(kind) && STOP_TITLE.test(ti))) return { direction: 'none', kind: 'other', id };
     const got = money(g.amount ?? '', book.currency);

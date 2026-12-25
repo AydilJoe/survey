@@ -89,6 +89,7 @@
       "status": "near",
       "direction": "out",
       "kind": "other",
+      "twin": true,
       "lang": "en",
       "text": "Transaction time: {time} {ref} Accounts: {ref} Transaction amount: -{amount} Ending balance: {money} Transaction note:{note}",
       "source": {
@@ -150,6 +151,7 @@
       "status": "near",
       "direction": "out",
       "kind": "other",
+      "twin": true,
       "lang": "vi",
       "text": "TK {ref} tai BIDV -{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: {note}",
       "source": {

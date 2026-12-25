@@ -133,6 +133,7 @@
       "status": "near",
       "direction": "out",
       "kind": "other",
+      "twin": true,
       "lang": "vi",
       "text": "{Số dư TK VCB|SD TK} {ref} -{amount} {lúc|luc} {ref} {time}. {Số dư|SD} {money}[[. Ref {note}]][[.]]",
       "source": {

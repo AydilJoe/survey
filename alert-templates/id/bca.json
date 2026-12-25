@@ -120,6 +120,7 @@
       "status": "seen",
       "direction": "out",
       "kind": "other",
+      "twin": true,
       "lang": "id",
       "text": "Pengeluaran sebesar {amount} di kategori {ref}[[ {ref}]][[ {&|dan} {ref}]].",
       "source": {
@@ -204,6 +205,7 @@
       "status": "seen",
       "direction": "out",
       "kind": "other",
+      "twin": true,
       "lang": "en",
       "text": "You spent {amount} at {ref}[[ {ref}]][[ {&|and} {ref}]].",
       "source": {

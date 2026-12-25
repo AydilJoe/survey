@@ -7,8 +7,10 @@ library;
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../add/income_sheet.dart';
 import '../add/money_out_sheet.dart';
 import '../data/js.dart';
 import '../data/state.dart';
@@ -81,6 +83,17 @@ class _PendingCardState extends State<PendingCard> {
   }
 
   String _money(Object? v) => formatRm((jsNumber(v) * 100).round());
+
+  /// The card's figure as the alert prints it: another currency keeps its own
+  /// name, so SGD 12.70 is never shown as RM 12.70.
+  String _figure(Json p) => _book.isForeign(p)
+      ? '${jsString(p['currency'])} '
+            '${NumberFormat('#,##0.00', 'en').format(jsNumber(p['amount'])).replaceFirst(RegExp(r'\.00$'), '')}'
+      : _money(p['amount']);
+
+  String? _foreignNote(Json p) => _book.isForeign(p)
+      ? tr('Type what it came to in {cur}.', {'cur': widget.state.currency})
+      : null;
 
   /* ---------- Kira suggests a category (catPickPendingRun) ---------- */
   bool _catBusy = false;
@@ -182,7 +195,27 @@ class _PendingCardState extends State<PendingCard> {
     );
   }
 
+  /// Money in from abroad: the income sheet, waiting for the amount.
+  Future<void> _foreignIncome(Json p) async {
+    final who = _firstText([p['sender'], p['label'], p['providerName']]);
+    final got = await showIncomeSheet(
+      context,
+      state: widget.state,
+      now: widget.now,
+      source: [who, _figure(p)].where((x) => x.isNotEmpty).join(' · '),
+    );
+    if (!mounted || got == null) return;
+    _done(() => _book.dismiss(jsString(p['id'])), got.toast);
+  }
+
+  static String _firstText(List<Object?> xs) =>
+      xs.map(jsString).firstWhere((x) => x.isNotEmpty, orElse: () => '');
+
   void _acceptIncome(Json p) {
+    if (_book.isForeign(p)) {
+      _foreignIncome(p);
+      return;
+    }
     final id = jsString(p['id']);
     _done(
       () => _book.acceptIncome(id),
@@ -241,8 +274,15 @@ class _PendingCardState extends State<PendingCard> {
       context,
       state: widget.state,
       now: widget.now,
-      amount: jsNumber(p['amount']).toStringAsFixed(2),
-      note: jsString(p['merchant']),
+      amount: _book.isForeign(p)
+          ? null
+          : jsNumber(p['amount']).toStringAsFixed(2),
+      note: _book.isForeign(p)
+          ? [
+              jsString(p['merchant']),
+              _figure(p),
+            ].where((x) => x.isNotEmpty).join(' · ')
+          : jsString(p['merchant']),
       category: cat.isNotEmpty
           ? cat
           : jsString(p['providerName']).isNotEmpty
@@ -444,7 +484,8 @@ class _PendingCardState extends State<PendingCard> {
       c,
       p,
       name: merchant.isNotEmpty ? merchant : tr('Unknown'),
-      amount: _money(p['amount']),
+      amount: _figure(p),
+      sub: _foreignNote(p),
       source: cat.isNotEmpty ? '$src · $cat' : src,
       quiet: [
         if (_catOpen(p) && catPickOn(widget.state.raw, widget.now))
@@ -458,16 +499,17 @@ class _PendingCardState extends State<PendingCard> {
           ),
       ],
       actions: [
-        DuitfulButton(
-          key: Key('pending-edit-${p['id']}'),
-          label: tr('Edit'),
-          look: ButtonLook.ghost,
-          onPressed: () => _edit(p),
-        ),
+        if (!_book.isForeign(p))
+          DuitfulButton(
+            key: Key('pending-edit-${p['id']}'),
+            label: tr('Edit'),
+            look: ButtonLook.ghost,
+            onPressed: () => _edit(p),
+          ),
         DuitfulButton(
           key: Key('pending-accept-${p['id']}'),
           label: tr('Add'),
-          onPressed: () => _accept(p),
+          onPressed: () => _book.isForeign(p) ? _edit(p) : _accept(p),
         ),
       ],
     );
@@ -488,7 +530,8 @@ class _PendingCardState extends State<PendingCard> {
       c,
       p,
       name: name,
-      amount: '+${_money(p['amount'])}',
+      amount: '+${_figure(p)}',
+      sub: _foreignNote(p),
       amountColor: c.gain,
       source: tr('{source} · Income', {'source': src}),
       quiet: [
@@ -525,7 +568,7 @@ class _PendingCardState extends State<PendingCard> {
       c,
       p,
       name: tr('Moved'),
-      amount: _money(p['amount']),
+      amount: _figure(p),
       amountColor: c.ink2,
       source: '$from → $to',
       actions: [
