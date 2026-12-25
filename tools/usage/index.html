@@ -17,6 +17,8 @@
   .row { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:end; }
   label span { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.2rem; }
   input, select { font:14px/1.45 inherit; border:0.5px solid var(--line); border-radius:10px; padding:0.55rem 0.7rem; background:#fbf5ea; color:var(--ink); }
+  button.ghost { background:transparent; color:var(--primary); }
+  button:disabled { opacity:0.5; cursor:default; }
   button { font:500 0.95rem/1 inherit; padding:0.7rem 1.1rem; border-radius:12px; border:0.5px solid var(--primary); background:var(--primary); color:#fffaf2; cursor:pointer; }
   .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:0.6rem; }
   .tile { background:var(--card); border:0.5px solid var(--line); border-radius:12px; padding:0.6rem 0.8rem; }
@@ -99,6 +101,17 @@
       </div>
       <p class="hint" id="source-hint"></p>
       <p class="now" id="now"></p>
+    </div>
+
+    <div class="card">
+      <h2>Export</h2>
+      <p class="hint">A small JSON file with the counts on this page, for Claude or a spreadsheet. It holds only counts, nothing that identifies a person. On an iPhone, Share opens the share sheet, so you can send it straight to the Claude app.</p>
+      <div class="row">
+        <button id="ex-view">Share this view</button>
+        <button id="ex-all" disabled>Share everything</button>
+        <button id="ex-copy" class="ghost">Copy this view</button>
+      </div>
+      <p class="hint" id="ex-msg" style="margin:0.6rem 0 0"></p>
     </div>
 
     <div class="card summary">
@@ -213,10 +226,79 @@ syncControls();
 
 $("load").addEventListener("click", load);
 let loading = 0;
+let lastView = null;
+let allData = null;
+
+async function stats(q) {
+  const r = await fetch(`/api/admin/ops/?${q}`, { headers: { "x-admin-key": $("key").value.trim() } });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.status);
+  return data;
+}
+
+// "Everything": all phones, all versions, the longest range the server keeps.
+// Fetched ahead, because iPhone Safari only opens the share sheet straight
+// from a tap, not after waiting on the network.
+async function loadAll() {
+  $("ex-all").disabled = true;
+  try {
+    allData = { filters: { platform: "", version: "", source: "", range: "120" }, stats: await stats(new URLSearchParams({ op: "usage-stats", days: "120" })) };
+    $("ex-all").disabled = false;
+  } catch (_) { allData = null; }
+}
+
+const README = "Duitful app usage export. Counts only, from phones that left counting on; no install IDs, amounts or typed text. " +
+  "days[]: per Malaysia day, active and new installs, activeBy platform, and counts of each event (\"name\" or \"name|prop=value\"). " +
+  "funnel[]: installs that ever reached each setup step. reach: installs that ever used a feature. cohorts[]: new installs back after 1 and 7 days. " +
+  "gone: installs not seen for goneAfterDays, by last setup step. split[]: Android beside iPhone. segments: installs per platform and version. " +
+  "filters: what the page was set to when exported.";
+
+function exportFile(view) {
+  const s = view.stats;
+  const f = view.filters;
+  const part = [f.platform || "all-phones", f.version, f.source].filter(Boolean).join("-");
+  const body = JSON.stringify({ about: README, exportedAt: new Date().toISOString(), filters: f, ...s }, null, 1);
+  return { name: `duitful-usage-${part}-${s.from}-to-${s.to}.json`, body };
+}
+
+function say(t) { $("ex-msg").textContent = t; }
+
+async function shareOrSave(view) {
+  if (!view) { say("Load the page first."); return; }
+  const { name, body } = exportFile(view);
+  const file = new File([body], name, { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      say(`Shared ${name}.`);
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") { say("Share cancelled."); return; }
+  }
+  // No share sheet (most desktops): download the file instead.
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  say(`Saved ${name} (${Math.ceil(body.length / 1024)} KB).`);
+}
+
+$("ex-view").addEventListener("click", () => shareOrSave(lastView));
+$("ex-all").addEventListener("click", () => shareOrSave(allData));
+$("ex-copy").addEventListener("click", async () => {
+  if (!lastView) { say("Load the page first."); return; }
+  try {
+    await navigator.clipboard.writeText(exportFile(lastView).body);
+    say("Copied. Paste it into the chat.");
+  } catch (_) { say("Couldn't copy here. Use Share this view instead."); }
+});
 async function load() {
   $("err").hidden = true;
   writeHash();
-  const key = $("key").value.trim();
   const q = new URLSearchParams({ op: "usage-stats" });
   if (state.range === "custom" && state.from && state.to) { q.set("from", state.from); q.set("to", state.to); }
   else q.set("days", state.range === "custom" ? "30" : state.range);
@@ -225,10 +307,12 @@ async function load() {
   if (state.source) q.set("source", state.source);
   const mine = ++loading;
   try {
-    const r = await fetch(`/api/admin/ops/?${q}`, { headers: { "x-admin-key": key } });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error || r.status);
-    if (mine === loading) render(data);
+    const data = await stats(q);
+    if (mine === loading) {
+      lastView = { filters: { ...state }, stats: data };
+      render(data);
+      loadAll();
+    }
   } catch (e) {
     $("err").textContent = "Could not load: " + e.message;
     $("err").hidden = false;
