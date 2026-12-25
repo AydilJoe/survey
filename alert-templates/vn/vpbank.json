@@ -1,0 +1,71 @@
+{
+  "provider": "vpbank",
+  "name": "VPBank NEO",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.vnpay.vpbankonline"
+  ],
+  "templates": [
+    {
+      "id": "ad-cashback",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "vi",
+      "text": "Hoàn tiền đến {money} khi thanh toán bằng thẻ VPBank[[.{any}]]",
+      "source": {
+        "where": "the bank's advert email, not the app's push: test sample in a public project",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "[QC] ƯU ĐÃI THẺ",
+          "text": "Hoàn tiền đến 100.000đ khi thanh toán bằng thẻ VPBank."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "only a sample whose origin nobody states"
+    },
+    {
+      "kind": "received",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing in Vietnamese or English"
+    }
+  ]
+}

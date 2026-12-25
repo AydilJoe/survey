@@ -1,0 +1,222 @@
+{
+  "provider": "permata",
+  "name": "PermataBank (Permata ME)",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "net.myinfosys.PermataMobileX"
+  ],
+  "templates": [
+    {
+      "id": "code",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "id",
+      "text": "Kode Otentikasi {ref}, JANGAN INFO SIAPAPUN & WASPADA PENIPUAN. Kode tsb utk pembayaran transaksi di {words} sebesar {money}",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "Kode Otentikasi 000123, JANGAN INFO SIAPAPUN & WASPADA PENIPUAN. Kode tsb utk pembayaran transaksi di Tokopedia sebesar IDR 150.000,00"
+        }
+      ]
+    },
+    {
+      "id": "gopay-topup",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] PAY GO-PAY CUSTOMER {account} ACCOUNT# {account} SEBESAR {amount} (DR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "10/10 16:20 PAY GO-PAY CUSTOMER 8980XXXXXX1234 ACCOUNT# 41XXXXXX12 SEBESAR IDR 500.000,00 (DR) GRATIS TARIKTUNAI DI INDOMARET",
+          "amount": 500000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] PAY {party} {ref} PERMA ACCOUNT# {account} SEBESAR {amount} (DR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "27/07 15:01 PAY TOKOPEDIA 0000001234 PERMA ACCOUNT# 41XXXXXX12 SEBESAR IDR 450.000,00 (DR) GRATIS TARIKTUNAI DI INDOMARET",
+          "amount": 450000,
+          "currency": "IDR",
+          "party": "TOKOPEDIA"
+        }
+      ]
+    },
+    {
+      "id": "cash",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] TARIK TUNAI {party} ACCOUNT# {account} SEBESAR {amount} (DR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "17/12 TARIK TUNAI ATM PB PLAZA CONTOH ACCOUNT# 98XXXXXX12 SEBESAR IDR 1.000.000,00 (DR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 1000000,
+          "currency": "IDR",
+          "party": "ATM PB PLAZA CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "shop",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] PURCHASE DI {party} {time} ACCOUNT# {account} SEBESAR {amount} (DR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "20/11 PURCHASE DI TOKO CONTOH 10:38:28 ACCOUNT# 98XXXXXX12 SEBESAR IDR 325.000,00 (DR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 325000,
+          "currency": "IDR",
+          "party": "TOKO CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "visa",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "{figure}/{figure}[[ {time}]] Purchase Visa+ {time} {party} ACCOUNT# {account} SEBESAR {amount} (DR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "15/02 18:11 Purchase Visa+ 18:11:57 Hotel Conto ACCOUNT# 98XXXXXX12 SEBESAR IDR 1.850.300,25 (DR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 1850300.25,
+          "currency": "IDR",
+          "party": "Hotel Conto"
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] {PB|TRF BIFAST} KE {party}[[ {figure}]] ACCOUNT# {account} SEBESAR {amount} (DR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "23/11 PB KE SITI AMINAH 0000001234 ACCOUNT# 98XXXXXX12 SEBESAR IDR 1.500.000,00 (DR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 1500000,
+          "currency": "IDR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "text": "28/03 16:22 TRF BIFAST KE ALI BIN ABU 77 ACCOUNT# 12XXXXXX12 SEBESAR IDR 400.000,00 (DR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 400000,
+          "currency": "IDR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "in-own-bank",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] PB DARI {party} {PERMATANET|PERMATAMO}[[ {ref}]] ACCOUNT# {account} SEBESAR {amount} (CR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "17/10 PB DARI SITI AMINAH PERMATANET 23:50:4 ACCOUNT# 41XXXXXX12 SEBESAR IDR 2.250.000,00 (CR) GRATIS TARIKTUNAI DI INDOMARET",
+          "amount": 2250000,
+          "currency": "IDR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "text": "23/11 PB DARI ALI BIN ABU PERMATAMO ACCOUNT# 98XXXXXX12 SEBESAR IDR 1.500.000,00 (CR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 1500000,
+          "currency": "IDR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "in-bifast",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "text": "{figure}/{figure}[[ {time}]] TRF INCOMING BIFAST DARI {party} ACCOUNT# {account} SEBESAR {amount} (CR)[[ GRATIS {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details. Undated, read in December 2026",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "27/06 12:50 TRF INCOMING BIFAST DARI SITI AMINAH ACCOUNT# 98XXXXXX12 SEBESAR IDR 3.000.000,00 (CR) GRATIS BIAYA TRANSFER DI PERMATAMOBILE X",
+          "amount": 3000000,
+          "currency": "IDR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "No Permata ME push seen; everything here is from the bank's SMS."
+    },
+    {
+      "kind": "pay",
+      "why": "QRIS not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

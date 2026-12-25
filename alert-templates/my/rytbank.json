@@ -1,0 +1,267 @@
+{
+  "provider": "rytbank",
+  "name": "Ryt Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.rytbank.app"
+  ],
+  "templates": [
+    {
+      "id": "transfer-email",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[{Hi|Dear} {words}, ]]You've sent {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
+      "source": {
+        "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "text": "Hi Ali,\n\nYou've sent RM120.00 to SITI AMINAH on 19/9/2026, 12:58 PM (GMT+8) using your\nMain Account.\n\nNeed help? Reach out to our Help & Support Centre at the address below.",
+          "amount": 120,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "text": "You've sent RM60.00 to KEDAI CONTOH SDN BHD on 2/10/2026, 9:05 AM (GMT+8) using your Ryt Credit.",
+          "amount": 60,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "transfer-scheduled",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[{Hi|Dear} {words}, ]]Your scheduled transfer of {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8) was successfully completed.[[ For more details, just log into the Ryt Bank App[[ and head to Scheduled Transfers]].]][[ Thank you for banking with us.]]",
+      "source": {
+        "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
+        "seen": "2026-10-01"
+      },
+      "examples": [
+        {
+          "title": "Scheduled transfer completed successfully!",
+          "text": "Hi Ali, Your scheduled transfer of RM750.00 to SITI AMINAH on 1/10/2026, 10:02 AM (GMT+8) was successfully completed. For more details, just log into the Ryt Bank App and head to Scheduled Transfers.",
+          "amount": 750,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "text": "Dear Customer,\n\nYour scheduled transfer of RM80.00 to ALI BIN ABU on 1/11/2026, 8:00 AM (GMT+8) was successfully completed.\n\nThank you for banking with us.",
+          "amount": 80,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "[[{Hi|Dear} {words}, ]]You've paid {amount} to {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
+      "source": {
+        "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
+        "seen": "2026-09-19"
+      },
+      "examples": [
+        {
+          "text": "Hi Ali,\n\nYou've paid RM31.50 to ROTI CONTOH BAKERY on 19/9/2026, 11:00 AM (GMT+8) using your Ryt\nCredit.\n\nNeed help? Reach out to our Help & Support Centre at the address below.",
+          "amount": 31.5,
+          "currency": "MYR",
+          "party": "ROTI CONTOH BAKERY"
+        },
+        {
+          "text": "You've paid RM255.00 to KEDAI CONTOH SDN BHD on 3/10/2026, 4:45 PM (GMT+8) using your Main Account.",
+          "amount": 255,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "wallet-reload",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "[[{Hi|Dear} {words}, ]]{amount} was paid at {party}-EWALLET {words} using your {Main Account|Ryt Credit} on {figure}/{figure}/{figure}, {time} (GMT+8).[[ If this was not you, give us a call.]]",
+      "source": {
+        "where": "Ryt Bank email, not its notification: a Touch 'n Go eWallet reload with the bank card; public code sample, link left out because it holds people's details",
+        "seen": "2026-09-02"
+      },
+      "examples": [
+        {
+          "text": "Hi Customer,\n\nRM200.00 was paid at TNG-EWALLET ECOM 3-EC using your Main Account on 2/9/2026, 12:46 AM (GMT+8).\n\nIf this was not you, give us a call.",
+          "amount": 200,
+          "currency": "MYR",
+          "party": "TNG"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{Hi|Dear} {words}, ]]{amount} was paid at {party} using your {Main Account|Ryt Credit} on {figure}/{figure}/{figure}, {time} (GMT+8).[[ If this was not you, give us a call.]]",
+      "source": {
+        "where": "Ryt Bank email, not its notification: the sentence is from a wallet reload, with a shop in its place; public code sample, link left out because it holds people's details",
+        "seen": "2026-09-02"
+      },
+      "examples": [
+        {
+          "text": "Hi Customer,\n\nRM48.90 was paid at LOTUS'S AMPANG using your Main Account on 2/9/2026, 7:46 PM (GMT+8).\n\nIf this was not you, give us a call.",
+          "amount": 48.9,
+          "currency": "MYR",
+          "party": "LOTUS'S AMPANG"
+        },
+        {
+          "text": "RM1,099.00 was paid at KEDAI CONTOH SDN BHD using your Ryt Credit on 12/10/2026, 3:10 PM (GMT+8).",
+          "amount": 1099,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[{Hi|Dear} {words}, ]][[Money's in! ]]You've received {amount} from {party} on {figure}/{figure}/{figure}, {time} (GMT+8)[[ using your {Main Account|Ryt Credit}]].[[ Need help? Reach out to our Help & Support Centre{any}]]",
+      "source": {
+        "where": "Ryt Bank email, not its notification; public code sample, link left out because it holds people's details",
+        "seen": "2026-09-18"
+      },
+      "examples": [
+        {
+          "text": "Hi Ali,\n\nMoney's in! You've received RM75.00 from SITI AMINAH on 18/9/2026, 5:04 AM (GMT+8).\n\nNeed help? Reach out to our Help & Support Centre at the address below.",
+          "amount": 75,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Money's in!",
+          "text": "You've received RM1,800.00 from KEDAI CONTOH SDN BHD on 1/10/2026, 9:00 AM (GMT+8).",
+          "amount": 1800,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "transfer-settled",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Nice! Transfer settled! You've sent {amount} to {party}.",
+      "source": {
+        "where": "iPhone notification with title and text joined, in a public test file whose fix names Ryt Bank; the file itself does not name the bank. Public code sample, link left out because it holds people's details",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "text": "Nice! Transfer settled! You've sent RM120.00 to ALI BIN ABU.",
+          "amount": 120,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "text": "Nice! Transfer settled! You've sent RM1,250.00 to SITI AMINAH.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "transfer-settled-split",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": [
+        "Nice! Transfer settled!",
+        "Transfer settled!"
+      ],
+      "text": "You've sent {amount} to {party}.",
+      "source": {
+        "where": "The same iPhone notification with its title and text apart, as an Android phone would hand them over; that split has not been seen",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Nice! Transfer settled!",
+          "text": "You've sent RM120.00 to ALI BIN ABU.",
+          "amount": 120,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Transfer settled!",
+          "text": "You've sent RM1,250.00 to SITI AMINAH.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "Only the email wording; the notification (it has its own sound) has not been seen."
+    },
+    {
+      "kind": "card",
+      "why": "Only the email wording; the notification, and any foreign spend, have not been seen."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found, nor for a reversal."
+    },
+    {
+      "kind": "cashback",
+      "why": "No wording found."
+    },
+    {
+      "kind": "interest",
+      "why": "No wording for the daily interest."
+    },
+    {
+      "kind": "bill",
+      "why": "No JomPAY or bill wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No ATM withdrawal wording found."
+    },
+    {
+      "kind": "inside",
+      "why": "No wording for moves in and out of a Save Pocket."
+    },
+    {
+      "kind": "failed",
+      "why": "No declined or unsuccessful wording found."
+    },
+    {
+      "kind": "reminder",
+      "why": "No wording for a Ryt Credit or PayLater bill."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "provider": "trust-sg",
+  "name": "Trust Bank SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "sg.trust"
+  ],
+  "templates": [
+    {
+      "id": "declined",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "Your txn of {money} using [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card at {words} has been declined on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: quoted in public code from the maker's own declined payment",
+        "seen": "2026-08-24"
+      },
+      "examples": [
+        {
+          "title": "Oh no! Transaction declined 😔",
+          "text": "Your txn of SGD 12.80 using Trust card at CONTOH APP PAYMENTS SG has been declined on 24 Aug 2026 18:56SGT. Do top up your account."
+        }
+      ]
+    },
+    {
+      "id": "pot",
+      "status": "near",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "Your Own Account Transfer of {money} from {words} to {words} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. Between the account and a savings pot. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! Your Savings Pot transfer is successful",
+          "text": "Your Own Account Transfer of S$ 80.00 from A/C ending 1234 to CUTI CONTOH on 13 Jul 2025 17:50 SGT is successful. Didn't do this? Please contact us via Trust App."
+        },
+        {
+          "text": "Your Own Account Transfer of S$ 400.00 from CUTI CONTOH to A/C ending 1234 on 22 May 2026 16:00 SGT is successful."
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[0% FX fees! ]]You've spent {amount} at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} with [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card.[[ You'll receive estimated{any}]][[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! Transaction successful 😁",
+          "text": "You've spent SGD 12.30 at KEDAI CONTOH SG on 02 Aug 2025 03:09SGT with Trust Link card. Not you? Alert us via Trust App.",
+          "amount": 12.3,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH SG"
+        },
+        {
+          "text": "You've spent SGD 18.40 at CONTOH Pte Ltd SINGAPORE SG on 1 Oct 2026 11:52GMT+08:00 with Freedom credit card. You'll receive estimated S$0.18 cashback*. Not you? Alert us via the Trust App.",
+          "amount": 18.4,
+          "currency": "SGD",
+          "party": "CONTOH Pte Ltd SINGAPORE SG"
+        }
+      ]
+    },
+    {
+      "id": "card-overseas",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[0% FX fees! ]]You've spent {amount} at {party} with [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ You'll receive estimated{any}]][[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! Overseas transaction successful",
+          "text": "0% FX fees! You've spent SGD 120.50 at CONTOH Co., Ltd. Tokyo JP with Freedom credit card on 7 Sep 2026 14:39SGT. You'll receive estimated S$3.61 stockback*.",
+          "amount": 120.5,
+          "currency": "SGD",
+          "party": "CONTOH Co., Ltd. Tokyo JP"
+        }
+      ]
+    },
+    {
+      "id": "card-foreign",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[0% FX fees! ]]You've spent {amount} using [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ You'll receive estimated{any}]][[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. Prints the foreign amount only. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! Overseas transaction successful",
+          "text": "0% FX fees! You've spent CNY 125.80 using Freedom credit card at WEIXIN*CONTOH ShenZhen CN on 19 Aug 2026 10:01SGT. You'll receive estimated S$0.97 and up to 15% bonus cashback*. Not you? Alert us via Trust App.",
+          "amount": 125.8,
+          "currency": "CNY",
+          "party": "WEIXIN*CONTOH ShenZhen CN"
+        },
+        {
+          "text": "0% FX fees! You've spent MYR 520.00 using Freedom credit card at TNG EWALLET ECOM KUALA LUMPUR MY on 30 Sep 2026 11:51GMT+08:00. Not you? Alert us via Trust App.",
+          "amount": 520,
+          "currency": "MYR",
+          "party": "TNG EWALLET ECOM KUALA LUMPUR MY"
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "Your transaction of {amount} from A/C ending {ref} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! Transaction successful 😀",
+          "text": "Your transaction of SGD 45.60 from A/C ending 1234 to PENERBIT CONTOH LIMITED on 30 Oct 2026 00:48 SGT is successful. Not you? Contact us.",
+          "amount": 45.6,
+          "currency": "SGD",
+          "party": "PENERBIT CONTOH LIMITED"
+        }
+      ]
+    },
+    {
+      "id": "paynow-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your PayNow transfer of {amount} from A/C ending {ref} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! Your Paynow transfer's a success.",
+          "text": "Your PayNow transfer of SGD 45.60 from A/C ending 1234 to SITI AMINAH on 07 Jul 2025 02:36 SGT is successful. For assistance, contact us via Trust App.",
+          "amount": 45.6,
+          "currency": "SGD",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "local-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[💸 ]]A local transfer of {amount} from A/C ending {ref} to {party}[[ A/C ending {ref}]] on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. It names the bank paid. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Success! You've made a local transfer.",
+          "text": "💸 A local transfer of SGD 78.90 from A/C ending 1234 to BANK CONTOH A/C ending 1234 on 26 Jul 2025 14:47 SGT is successful. Didn't do this? Please contact us via Trust App.",
+          "amount": 78.9,
+          "currency": "SGD",
+          "party": "BANK CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "transfer-in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[🎉 ]]You've received a {PayNow|local} transfer of {amount} from {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Yay! You've received a PayNow transfer.",
+          "text": "🎉 You've received a PayNow transfer of SGD 56.70 from ALI BIN ABU on 09 Jul 2025 14:46 SGT. If you need any help, please contact us via Trust App.",
+          "amount": 56.7,
+          "currency": "SGD",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "text": "🎉 You've received a local transfer of SGD 9.20 from CONTOH PTE. LTD on 7 Jun 2026 18:12 SGT.",
+          "amount": 9.2,
+          "currency": "SGD",
+          "party": "CONTOH PTE. LTD"
+        }
+      ]
+    },
+    {
+      "id": "transfer-in-bank",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[💰❤️🎉 ]][[Sweet! ]]You have received {amount} from {party}[[ A/C ending {ref}]] on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. It names the sending bank. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "KACHING. You've got a transfer",
+          "text": "💰❤️🎉 Sweet! You have received SGD 67.80 from BANK CONTOH A/C ending 1234 on 06 Jul 2025 16:59 SGT. For more info, please contact us via Trust App.",
+          "amount": 67.8,
+          "currency": "SGD",
+          "party": "BANK CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "own-card",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "Your credit card repayment of {amount} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} is successful.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code test that says it has the shape of the real alerts. Paying the reader's own card",
+        "seen": "2026-12-11"
+      },
+      "examples": [
+        {
+          "title": "Repayment successful 😁",
+          "text": "Your credit card repayment of S$ 1,500.00 on 11 Dec 2026 07:56 SGT is successful. For more info, please contact us via Trust App.",
+          "amount": 1500,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "en",
+      "text": "We've refunded {amount} from {party} to your [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Ta-da! Transaction refunded 🙂",
+          "text": "We've refunded SGD 22.30 from KEDAI CONTOH SG to your Trust card on 06 Sep 2025 20:32SGT. Tap to view your account.",
+          "amount": 22.3,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH SG"
+        },
+        {
+          "text": "We've refunded CNY125.00 from WEIXIN*CONTOH ShenZhen CN to your Trust card on 21 Aug 2026 14:40SGT.",
+          "amount": 125,
+          "currency": "CNY",
+          "party": "WEIXIN*CONTOH ShenZhen CN"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "We've cancelled your purchase of {amount} at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00} with [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Transaction cancelled 💳",
+          "text": "We've cancelled your purchase of SGD 90.10 at KEDAI CONTOH SG on 18 Oct 2025 02:08SGT with Trust Link card.",
+          "amount": 90.1,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH SG"
+        },
+        {
+          "title": "Overseas transaction cancelled",
+          "text": "We've cancelled your purchase of USD 11.20 at KEDAI CONTOH US on 02 Oct 2025 22:07SGT with Trust Link card.",
+          "amount": 11.2,
+          "currency": "USD",
+          "party": "KEDAI CONTOH US"
+        }
+      ]
+    },
+    {
+      "id": "part-reversed",
+      "status": "near",
+      "direction": "in",
+      "kind": "reversal",
+      "lang": "en",
+      "text": "We've partially reversed your purchase at {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}[[ ]]{SGT|GMT+08:00}. {amount} is released to your [[{Trust|Trust+} ]][[NTUC ]]{ref}[[ {credit|debit|cashback|Link}]] card.[[ {Not you?|Didn't do this?|For assistance|For more info|If you need|Tap to view}{any}]]",
+      "source": {
+        "where": "Trust Bank alert e-mail, not its push: public code with the maker's own alert e-mails, details replaced. The bank says it also pushes every account activity",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Transaction partially reversed",
+          "text": "We've partially reversed your purchase at TEKSI CONTOH SG on 22 Nov 2025 11:52GMT+08:00. SGD 1.70 is released to your Trust Link card.",
+          "amount": 1.7,
+          "currency": "SGD",
+          "party": "TEKSI CONTOH SG"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no Trust push captured, so e-mail and push may differ"
+    },
+    {
+      "kind": "cashback",
+      "why": "stockback credited: only the subject line is known"
+    },
+    {
+      "kind": "interest",
+      "why": "no wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no wording found"
+    },
+    {
+      "kind": "pending",
+      "why": "approval of an online payment not seen"
+    },
+    {
+      "kind": "other",
+      "why": "instalments (Split Hub), low balance and trades not seen"
+    }
+  ]
+}

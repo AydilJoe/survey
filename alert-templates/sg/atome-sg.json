@@ -1,0 +1,41 @@
+{
+  "provider": "atome-sg",
+  "name": "Atome SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "com.apaylater.android",
+    "sg.com.apaylater"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no Atome Singapore wording found at all"
+    },
+    {
+      "kind": "pay",
+      "why": "no wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "instalment paid not seen"
+    },
+    {
+      "kind": "reminder",
+      "why": "the help centre says one comes a day before a payment is due, without its words"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    },
+    {
+      "kind": "cashback",
+      "why": "no wording found"
+    }
+  ]
+}

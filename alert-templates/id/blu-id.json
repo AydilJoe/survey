@@ -1,0 +1,16 @@
+{
+  "provider": "blu-id",
+  "name": "blu by BCA Digital",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.bcadigital.blu"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "No real wording found, only made-up samples. Needed: QRIS, transfer out, money in, moves between bluSaving pockets, card, failed."
+    }
+  ]
+}

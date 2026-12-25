@@ -1,0 +1,48 @@
+{
+  "provider": "merchantrade",
+  "name": "Merchantrade Money",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.mtradeasia.mmp"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found; alerts are mentioned in the app's help but never printed."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language."
+    }
+  ]
+}

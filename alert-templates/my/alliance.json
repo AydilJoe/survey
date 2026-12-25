@@ -1,0 +1,81 @@
+{
+  "provider": "alliance",
+  "name": "Alliance Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.alliance.AOPMobileApp",
+    "com.aop2023"
+  ],
+  "templates": [
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[RM0.00 ]]Alliance Bank: There was a credit card transaction at {party} for {amount}. Please {call|calll} the Bank if it was not authorised by you.",
+      "source": {
+        "where": "SMS wording, not the app's notification. Listed on a forum in 2012 with shop and amount left out; \"calll\" is spelt that way there; old, the bank may have changed it",
+        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "seen": "2012-01-19"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 Alliance Bank: There was a credit card transaction at PETRONAS KUALA LUMPUR for RM123.45. Please calll the Bank if it was not authorised by you.",
+          "amount": 123.45,
+          "currency": "MYR",
+          "party": "PETRONAS KUALA LUMPUR"
+        },
+        {
+          "text": "Alliance Bank: There was a credit card transaction at KEDAI CONTOH SDN BHD for RM1,250.00. Please call the Bank if it was not authorised by you.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No notification wording; only one SMS from 2012."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "security",
+      "why": "Approvals are now a push that opens the app; the bank does not print its wording."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

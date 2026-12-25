@@ -1,0 +1,54 @@
+{
+  "provider": "qrpaybiz",
+  "name": "Maybank QRPayBiz",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.maybank.quickmerchant"
+  ],
+  "templates": [
+    {
+      "id": "received",
+      "status": "unproven",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "QRPay Payment Notification",
+      "text": "{amount} is credited successfully to your account.[[ Reference No: {ref}]]",
+      "source": {
+        "where": "Starter sample in a public parser project whose author says the samples for this app are not real; no captured alert found"
+      },
+      "examples": [
+        {
+          "title": "QRPay Payment Notification",
+          "text": "RM 1.00 is credited successfully to your account. Reference No: QR0000123",
+          "amount": 1,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "Money received from a customer: needs a real notification before it can be used."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "statement",
+      "why": "No wording for a daily settlement or summary."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language."
+    }
+  ]
+}

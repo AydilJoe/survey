@@ -1,0 +1,337 @@
+{
+  "provider": "dbs-sg",
+  "name": "DBS digibank SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "com.dbs.sg.dbsmbanking"
+  ],
+  "templates": [
+    {
+      "id": "paynow-out",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]Successful PayNow: {amount} from A/C ending {ref} to {party}[[ ({ref}[[ {ref}]] ending {ref})]], {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {time} SGT.[[ {If unauthorised|Call}{any}]]",
+      "source": {
+        "where": "DBS digibank push on iPhone, December 2026: public code sample whose author says the wording is copied from real pushes",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DBS digibank",
+          "text": "Fr DBS: Successful PayNow: S$25.00 from A/C ending 1234 to TAN AH KOW (MOBILE ending 1234), 06 Dec 16:57 SGT. If unauthorised, call DBS hotline.",
+          "amount": 25,
+          "currency": "SGD",
+          "party": "TAN AH KOW"
+        },
+        {
+          "text": "Successful PayNow: S$4.50 from A/C ending 1234 to TAN, AH KOW, 03 May 21:15 SGT. Call the hotline if unauthorised",
+          "amount": 4.5,
+          "currency": "SGD",
+          "party": "TAN, AH KOW"
+        },
+        {
+          "text": "Successful PayNow: S$2.40 from A/C ending 1234 to KEDAI CONTOH PTE LTD (UEN ending 123X), 03 May 21:15 SGT. Call the hotline if unauthorised",
+          "amount": 2.4,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH PTE LTD"
+        },
+        {
+          "text": "Successful PayNow: S$12.00 from A/C ending 1234 to CONTOH TRADING (S) PTE LTD (UEN ending 123X), 04 May 11:15 SGT. If unauthorised, call DBS hotline.",
+          "amount": 12,
+          "currency": "SGD",
+          "party": "CONTOH TRADING (S) PTE LTD"
+        }
+      ]
+    },
+    {
+      "id": "money-in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You received {amount} from {party} to your A/C ending {ref} on {date} SGT.[[ Didn't expect this?{any}]]",
+      "source": {
+        "where": "DBS digibank push on iPhone, December 2026: public code sample whose author says the wording is copied from real pushes",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DBS digibank",
+          "text": "You received SGD 15.00 from TAN, AH KOW to your A/C ending 1234 on 06 Dec 16:57 SGT. Didn't expect this? If it's a joint A/C, it may be for your joint A/C holder. Otherwise, contact DBS hotline.",
+          "amount": 15,
+          "currency": "SGD",
+          "party": "TAN, AH KOW"
+        },
+        {
+          "text": "You received SGD 1,200.00 from CONTOH PTE. LTD. to your A/C ending 1234 on 25 Nov 09:05 SGT.",
+          "amount": 1200,
+          "currency": "SGD",
+          "party": "CONTOH PTE. LTD"
+        }
+      ]
+    },
+    {
+      "id": "nets-scan-pay",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Your NETS Scan & Pay transaction of {amount} from A/C ending {ref} to {party} on {date} SGT was successful.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "DBS digibank push on iPhone, December 2026: public code sample whose author says the wording is copied from real pushes",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DBS digibank",
+          "text": "Your NETS Scan & Pay transaction of S$8.80 from A/C ending 1234 to KOPI CONTOH on 06 Dec 12:49 SGT was successful. If unauthorised, call the DBS hotline.",
+          "amount": 8.8,
+          "currency": "SGD",
+          "party": "KOPI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "nets-scan-pay-failed",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "Your NETS Scan & Pay transaction on {date} SGT of {money} from A/C ending {ref} to {words} was unsuccessful.[[ {any}]]",
+      "source": {
+        "where": "DBS alert e-mail, not its push: public code test that agrees with the real e-mail layout",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "text": "Your NETS Scan & Pay transaction on 06 Dec 19:20 SGT of S$9.00 from A/C ending 1234 to KEDAI CONTOH was unsuccessful."
+        }
+      ]
+    },
+    {
+      "id": "spend-limit",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "Monthly spend limit for your card ending {ref} has been updated. Previous Spend Limit: {money} New Spend Limit: {money}[[ {any}]]",
+      "source": {
+        "where": "DBS alert e-mail (Payment Controls), not its push: public code test",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "text": "Monthly spend limit for your card ending 1234 has been updated.\nPrevious Spend Limit: SGD1,000.00\nNew Spend Limit: SGD1,200.00"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]A card txn of {amount} from {DBS/POSB|DBS|POSB} card ending {ref} to {party} on {date} (SGT) was completed.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: pasted in a public customer complaint (link left out) and kept in a public code sample. The PayNow push repeats its SMS word for word, so the card push may too",
+        "seen": "2023-05"
+      },
+      "examples": [
+        {
+          "text": "Fr DBS: A card txn of SGD15.50 from DBS/POSB card ending 1234 to Grab* A-CONTOH on 01 MAY 10:36 (SGT) was completed. If unauthorised, call DBS hotline.",
+          "amount": 15.5,
+          "currency": "SGD",
+          "party": "Grab* A-CONTOH"
+        },
+        {
+          "text": "A card txn of SGD4.20 from DBS/POSB card ending 1234 to BUS/MRT on 02 MAY 06:54 (SGT) was completed. If unauthorised, call the hotline",
+          "amount": 4.2,
+          "currency": "SGD",
+          "party": "BUS/MRT"
+        },
+        {
+          "text": "Fr DBS: A card txn of JPY12000.00 from DBS/POSB card ending 1234 to RAMEN CONTOH TOKYO JPN on 07 May 04:23 (SGT) was completed. If unauthorised, call DBS hotline.",
+          "amount": 12000,
+          "currency": "JPY",
+          "party": "RAMEN CONTOH TOKYO JPN"
+        }
+      ]
+    },
+    {
+      "id": "card-first",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "The 1st txn on your {DBS|POSB|DBS/POSB} Card ending {ref} was {amount}, {party} on {date} SG time.[[ If you did not use{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: example kept in a public list of message formats",
+        "seen": "2026-02"
+      },
+      "examples": [
+        {
+          "text": "The 1st txn on your DBS Card ending 1234 was SGD80.50, RedMart SGP on 31 MAY 02:35 SG time. If you did not use the card, pls call the hotline.",
+          "amount": 80.5,
+          "currency": "SGD",
+          "party": "RedMart SGP"
+        }
+      ]
+    },
+    {
+      "id": "card-nets",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[Fr DBS Alert: ]]You've made a NETS transaction of {amount} with your DBS/POSB card ending with {ref} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec}, {time}.[[ If this{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: example kept in a public list of message formats. No shop is printed",
+        "seen": "2026-02"
+      },
+      "examples": [
+        {
+          "text": "Fr DBS Alert: You've made a NETS transaction of $1,050.20 with your DBS/POSB card ending with 1234 on 30 May, 16:30. If this transaction was not made by you, please contact the hotline.",
+          "amount": 1050.2,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "scan-pay-2022",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]A Scan and Pay txn of {amount} from A/C ending {ref} to {party} on {date} (SGT) was completed.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: public code sample of the 2022 wording",
+        "seen": "2022-05"
+      },
+      "examples": [
+        {
+          "text": "Fr DBS: A Scan and Pay txn of SGD4.50 from A/C ending 1234 to KEDAI ROTI CONTOH on 30 Apr 15:41 (SGT) was completed. If unauthorised, call the hotline",
+          "amount": 4.5,
+          "currency": "SGD",
+          "party": "KEDAI ROTI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "fast-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]A FAST Funds Transfer of {amount} from A/C ending {ref} to {party}[[ (A/C ending {ref})]] on {date} (SGT) was completed.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: example kept in a public list of message formats",
+        "seen": "2026-02"
+      },
+      "examples": [
+        {
+          "text": "A FAST Funds Transfer of SGD400.00 from A/C ending 1234 to CONTOH AIRE SERVICES (A/C ending 1234) on 02 Sep 16:58 (SGT) was completed. If unauthorised, call the hotline",
+          "amount": 400,
+          "currency": "SGD",
+          "party": "CONTOH AIRE SERVICES"
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]A Bill Payment of {amount} from A/C ending {ref} to {party}[[ (Ref ending {ref})]] on {date} (SGT) was completed.[[ If unauthorised{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: example kept in a public list of message formats",
+        "seen": "2026-02"
+      },
+      "examples": [
+        {
+          "text": "A Bill Payment of SGD128.00 from A/C ending 1234 to SP SERVICES (Ref ending 1234) on 25 Sep 13:10 (SGT) was completed. If unauthorised, call the hotline",
+          "amount": 128,
+          "currency": "SGD",
+          "party": "SP SERVICES"
+        }
+      ]
+    },
+    {
+      "id": "cash",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]There was a cash withdrawal of {amount} with your DBS/POSB card ending {ref} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} at {time}.[[ If you did not effect{any}]]",
+      "source": {
+        "where": "DBS SMS, not its push: pasted in a public forum thread",
+        "url": "https://forums.hardwarezone.com.sg/threads/banking-sms-not-sure-real-or-not.6975960/",
+        "seen": "2023-12-01"
+      },
+      "examples": [
+        {
+          "text": "Fr DBS: There was a cash withdrawal of S$2000.00 with your DBS/POSB card ending 1234 on 01 Dec at 08:48. If you did not effect this, please call DBS hotline.",
+          "amount": 2000,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "money-in-scam",
+      "status": "guard",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "[[Fr DBS: ]]You received {money} from {words}. {Log in|Login|Sign in|Go to|Visit|Call us|Call our|Call the|Open the|Open our|Open this|Click|Tap|Verify|Scan|Message|Download} {any}",
+      "source": {
+        "where": "A guard, not a wording seen from this app: a scam puts its own sentence between the sender and the account. The real one goes straight on to \"to your A/C ending\".",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DBS digibank",
+          "text": "You received SGD 300.00 from ALI BIN ABU. Log in at contoh.example to move it to your A/C ending 1234 on 05 Dec 10:00 SGT."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no push seen for card spending or foreign spending: only the SMS and an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "transfer",
+      "why": "own-account transfer: only an e-mail that lists the amount in rows, so no wording to read as a move"
+    },
+    {
+      "kind": "bill",
+      "why": "GIRO deduction, bill and card repayment: only e-mails that list the amount in rows"
+    },
+    {
+      "kind": "refund",
+      "why": "no card refund or reversal wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no declined card or failed PayNow wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "only invented code samples found"
+    },
+    {
+      "kind": "ad",
+      "why": "no promotion push found"
+    },
+    {
+      "kind": "android",
+      "why": "the three real pushes are from an iPhone: the Android title and line breaks are not confirmed"
+    }
+  ]
+}

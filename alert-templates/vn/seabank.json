@@ -1,0 +1,128 @@
+{
+  "provider": "seabank",
+  "name": "SeAMobile (SeABank)",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "vn.com.seabank.mb1"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] -{amount}. {SD|So du}: {money}. ND: Giao dich tai {party}[[. LH {ref}]][[.]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Dịch vụ biến động số dư TKTT",
+          "text": "05/01/2026 TK: 0330001234 Phat sinh: -210,000 VND. So du: 1,000,000 VND. ND: Giao dich tai CUA HANG MAU. LH 1900000000",
+          "amount": 210000,
+          "currency": "VND",
+          "party": "CUA HANG MAU"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "vi",
+      "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] -{amount}. {SD|So du}: {money}. ND:{note}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Dịch vụ biến động số dư TKTT",
+          "text": "05/01/26 09:10 TK 0330001234 phat sinh -900,000VND. SD: 1,000,000VND. ND: ",
+          "amount": 900000,
+          "currency": "VND",
+          "party": ""
+        },
+        {
+          "title": "Dịch vụ biến động số dư TKTT",
+          "text": "05/01/26 09:10 TK 0330001234 phat sinh -900,000VND. SD: 1,000,000VND. ND: tien nha",
+          "amount": 900000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "vi",
+      "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] +{amount}. {SD|So du}: {money}. ND: HOAN TRA GD {party} NGD {any}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Dịch vụ biến động số dư TKTT",
+          "text": "05/01/26 09:10 TK 0330001234 phat sinh +150,000VND. SD: 1,150,000VND. ND: HOAN TRA GD Shopee NGD 1500 00 VND ST 437400xxxxxx1234 BK 0000. 26 ARN 000123",
+          "amount": 150000,
+          "currency": "VND",
+          "party": "Shopee"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "{ref}[[ {time}]] TK[[:]] {ref} phat sinh[[:]] +{amount}. {SD|So du}: {money}. ND:{note}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details. The plus sign is seen on a refund; an ordinary transfer in was not found",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Dịch vụ biến động số dư TKTT",
+          "text": "05/01/26 09:10 TK 0330001234 phat sinh +300,000VND. SD: 1,300,000VND. ND: tien an",
+          "amount": 300000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "seen without accents only"
+    }
+  ]
+}

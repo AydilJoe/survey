@@ -1,0 +1,82 @@
+{
+  "provider": "maribank-ph",
+  "name": "MariBank PH",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "ph.seabank.seabank"
+  ],
+  "templates": [
+    {
+      "id": "received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Successful Incoming Transfer",
+      "text": "You've received {amount} from bank with account ending {ref}",
+      "source": {
+        "where": "MariBank push for an incoming transfer, kept word for word in the tests of a public payment-matching app. It names no sender.",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "Successful Incoming Transfer",
+          "text": "You've received PHP 640.00 from bank with account ending 1234",
+          "amount": 640,
+          "currency": "PHP",
+          "party": ""
+        },
+        {
+          "title": "Successful Incoming Transfer",
+          "text": "You’ve received PHP 1,250.50 from bank with account ending 1234",
+          "amount": 1250.5,
+          "currency": "PHP",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "Only an invented line for money sent exists, so it is left out."
+    },
+    {
+      "kind": "card",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "pay",
+      "why": "No QR payment alert was seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "interest",
+      "why": "The daily interest alert was not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "languages",
+      "why": "English only; no Tagalog wording was seen."
+    }
+  ]
+}

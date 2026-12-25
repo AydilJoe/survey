@@ -1,0 +1,95 @@
+{
+  "provider": "paylah",
+  "name": "DBS PayLah!",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "com.dbs.dbspaylah",
+    "com.dbs.sg.paylah"
+  ],
+  "templates": [
+    {
+      "id": "money-in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{party} has sent you {amount}[[.]]",
+      "source": {
+        "where": "DBS PayLah! push on iPhone, December 2026: public code sample whose author says the wording is copied from real pushes",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DBS PayLah!",
+          "text": "tan ah kow has sent you S$1.00.",
+          "amount": 1,
+          "currency": "SGD",
+          "party": "tan ah kow"
+        },
+        {
+          "text": "SITI AMINAH has sent you S$1,250.50.",
+          "amount": 1250.5,
+          "currency": "SGD",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "not-accepted",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "{Accept|Claim|Collect|Tap|Click|Open|Reply|Confirm|Reminder|Last chance|Hurry|Act}[[ {words}]]: {words} has sent you {money}[[.]]",
+      "source": {
+        "where": "A guard, not a wording seen from this app: something to do before the name means the money has not arrived. The real one opens with the sender.",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DBS PayLah!",
+          "text": "Accept by 5 Dec: ALI BIN ABU has sent you S$6.00."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "Scan & Pay and Google Pay: only e-mails that list the amount in rows. People report no push when money goes out"
+    },
+    {
+      "kind": "transfer",
+      "why": "PayLah! and PayNow transfers out: only e-mails that list the amount in rows"
+    },
+    {
+      "kind": "refund",
+      "why": "only an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "topup",
+      "why": "no wording found (reloading from the DBS account would be a move)"
+    },
+    {
+      "kind": "bill",
+      "why": "no wording found"
+    },
+    {
+      "kind": "request",
+      "why": "the bank's help page names a payment request push but does not show it"
+    },
+    {
+      "kind": "cashback",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found, nor for the refund after 14 days when money is not claimed"
+    },
+    {
+      "kind": "android",
+      "why": "the real push is from an iPhone"
+    }
+  ]
+}

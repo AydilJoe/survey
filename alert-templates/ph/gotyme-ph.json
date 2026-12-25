@@ -1,0 +1,90 @@
+{
+  "provider": "gotyme-ph",
+  "name": "GoTyme Bank",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "ph.com.gotyme"
+  ],
+  "templates": [
+    {
+      "id": "received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Transfer received",
+      "text": "You received {amount} from {party}. Your available balance is {money}[[.]]",
+      "source": {
+        "where": "GoTyme Bank push for a transfer received, kept word for word in the tests of a public payment-matching app",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "Transfer received",
+          "text": "You received P1,250.00 from A. Abu. Your available balance is P9,000.00.",
+          "amount": 1250,
+          "currency": "PHP",
+          "party": "A. Abu"
+        },
+        {
+          "title": "Transfer received",
+          "text": "You received P50.00 from S. Aminah. Your available balance is P9,050.00.",
+          "amount": 50,
+          "currency": "PHP",
+          "party": "S. Aminah"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "pay",
+      "why": "No QR payment alert was seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "No alert for money sent was seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "from_own",
+      "why": "Moving money to a Go Save account was not seen."
+    },
+    {
+      "kind": "interest",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "points",
+      "why": "GoRewards alerts were not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "languages",
+      "why": "English only; no Tagalog wording was seen."
+    }
+  ]
+}

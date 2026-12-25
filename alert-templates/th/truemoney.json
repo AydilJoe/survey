@@ -1,0 +1,94 @@
+{
+  "provider": "truemoney",
+  "name": "TrueMoney Wallet",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "th.co.truemoney.wallet"
+  ],
+  "templates": [
+    {
+      "id": "sms-paid-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "th",
+      "text": "ชำระเงิน {amount} ให้ {party} คงเหลือ {money} ({ref})",
+      "source": {
+        "where": "the wallet's SMS, not the app's push: test sample in an open SMS reader",
+        "seen": 2018
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "ชำระเงิน 50.00บ. ให้ 7-ELEVEN คงเหลือ 1,200.00บ. (0000123)",
+          "amount": 50,
+          "currency": "THB",
+          "party": "7-ELEVEN"
+        },
+        {
+          "title": "",
+          "text": "ชำระเงิน 1,250.00บ. ให้ ร้านตัวอย่าง คงเหลือ 900.00บ. (0000124)",
+          "amount": 1250,
+          "currency": "THB",
+          "party": "ร้านตัวอย่าง"
+        }
+      ]
+    },
+    {
+      "id": "sms-wecard-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You have paid {amount} using WeCard. Your balance is {money} (transaction {ref})",
+      "source": {
+        "where": "the wallet's SMS, not the app's push: test sample in an open SMS reader",
+        "seen": 2018
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You have paid 555.00 Baht using WeCard. Your balance is 1,200.00 Baht (transaction 0000123)",
+          "amount": 555,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "The TrueMoney app's own push wording was not found; both templates come from SMS of 2018."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording for adding money or phone credit."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    }
+  ]
+}

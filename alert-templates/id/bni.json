@@ -1,0 +1,84 @@
+{
+  "provider": "bni",
+  "name": "BNI (BNI Mobile Banking, wondr by BNI)",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "src.com.bni",
+    "id.bni.wondr"
+  ],
+  "templates": [
+    {
+      "id": "out-id",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "id",
+      "text": "[[{date} ]]Pada No. Rek {ref} ada dana keluar sebesar {amount}. Saldo akhir: {money}.[[ ]][[Berita: {any}]]",
+      "source": {
+        "where": "BNI Mobile Banking alert, an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details",
+        "seen": "2024-05-06"
+      },
+      "examples": [
+        {
+          "text": "06/05/2024 09:10 Pada No. Rek 0000001234 ada dana keluar sebesar IDR250.000,00. Saldo akhir: IDR 1.500.000,00.Berita: Q 0000123",
+          "amount": 250000,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "text": "10/06/2024 20:45 Pada No. Rek 0000001234 ada dana keluar sebesar IDR75.500,00. Saldo akhir: IDR 900.000,00.Berita: BELANJA 0000123",
+          "amount": 75500,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "wondr",
+      "why": "No real wording found from the newer wondr app; the one here is from the older BNI Mobile Banking."
+    },
+    {
+      "kind": "received",
+      "why": "Not seen; money in probably has a twin of the money-out alert."
+    },
+    {
+      "kind": "card",
+      "why": "Not seen."
+    },
+    {
+      "kind": "pay",
+      "why": "QRIS not seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen with a name."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

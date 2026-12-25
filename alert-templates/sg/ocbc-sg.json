@@ -1,0 +1,133 @@
+{
+  "provider": "ocbc-sg",
+  "name": "OCBC SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "com.ocbc.mobile"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[OCBC: ]][[We wish to inform you that ]]{amount} was charged at {time} on {date} to your card (-{ref}) at {party}.[[ {If you did not|Did not make this}{any}]]",
+      "source": {
+        "where": "OCBC SMS and alert e-mail, not its push: anonymised real e-mail in public code, and an SMS example in a public list of message formats",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "text": "OCBC: SGD19.30 was charged at 21:42 on 15-Jan-21 to your card (-1234) at NTUC FP-CONTOH SINGAPOR. If you did not do this, call the hotline.",
+          "amount": 19.3,
+          "currency": "SGD",
+          "party": "NTUC FP-CONTOH SINGAPOR"
+        },
+        {
+          "title": "Card Transaction Alert",
+          "text": "We wish to inform you that SGD76.40 was charged at 01:14 on 18-Sep-26 to your card (-1234) at Trip.com Singapore SG.",
+          "amount": 76.4,
+          "currency": "SGD",
+          "party": "Trip.com Singapore SG"
+        }
+      ]
+    },
+    {
+      "id": "card-2017",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[OCBC: ]]{amount} was charged to your card (-{ref}) at {party} on {ref} at {time}.[[ If you did not{any}]]",
+      "source": {
+        "where": "OCBC SMS of 2017, not its push: example kept in a public list of message formats",
+        "seen": "2017-01"
+      },
+      "examples": [
+        {
+          "text": "SGD171.20 was charged to your card (-1234) at RedMart Singapore SG on 06-Jan-17 at 22:38. If you did not do this, call the hotline.",
+          "amount": 171.2,
+          "currency": "SGD",
+          "party": "RedMart Singapore SG"
+        }
+      ]
+    },
+    {
+      "id": "withdrawn",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "A sum of {amount} was withdrawn from your account (-{ref}) at {time} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure}.",
+      "source": {
+        "where": "OCBC alert e-mail, not its push: public code test that says it uses the real format. A direct debit, not cash",
+        "seen": "2026-10"
+      },
+      "examples": [
+        {
+          "title": "OCBC Alert Withdrawal Made",
+          "text": "A sum of SGD 100.00 was withdrawn from your account (-001234) at 7:42 AM on 14 Oct 2026.",
+          "amount": 100,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "cash-by-app",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "{amount} was withdrawn from your {words} (-{ref}) using the OCBC app at an OCBC ATM.[[ This was done{any}]]",
+      "source": {
+        "where": "OCBC alert e-mail, not its push: anonymised real e-mail in public code",
+        "seen": "2026-05-14"
+      },
+      "examples": [
+        {
+          "text": "SGD 50.00 was withdrawn from your OCBC FRANK Account (-001234) using the OCBC app at an OCBC ATM. This was done at 20:58 on 14 May 2026.",
+          "amount": 50,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no OCBC push wording found at all"
+    },
+    {
+      "kind": "transfer",
+      "why": "PayNow, FAST and e-Packet: only e-mails that list the amount in rows"
+    },
+    {
+      "kind": "received",
+      "why": "deposits: only an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "pay",
+      "why": "NETS QR: only an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "bill",
+      "why": "only an e-mail that lists the amount in rows"
+    },
+    {
+      "kind": "card",
+      "why": "foreign spending not seen"
+    },
+    {
+      "kind": "refund",
+      "why": "no refund or reversal wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "a failed PayNow e-mail differs from a good one only by \"could not be made\"; no declined card wording found"
+    }
+  ]
+}

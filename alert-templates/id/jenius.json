@@ -1,0 +1,16 @@
+{
+  "provider": "jenius",
+  "name": "Jenius",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.btpn.dc"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "No real wording found, only made-up samples. Needed: card, QRIS, transfer out, money in, moves between savings pockets, bill, failed."
+    }
+  ]
+}

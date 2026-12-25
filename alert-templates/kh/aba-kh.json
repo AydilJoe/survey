@@ -1,0 +1,111 @@
+{
+  "provider": "aba-kh",
+  "name": "ABA Mobile",
+  "country": "KH",
+  "currency": "KHR",
+  "packages": [
+    "com.paygo24.ibank"
+  ],
+  "templates": [
+    {
+      "id": "shop-in-riel",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[PayWay by ABA : ]]៛{number} paid by {party} (*{ref}) on {ref} {figure}[[, {time}]] via {ABA PAY|ABA KHQR}[[ ({words})]][[ at {words}]].[[ Remark:{any}.]] Trx. ID: {ref}[[, APV: {ref}]][[.]]",
+      "source": {
+        "where": "the bank's payment message to a shop (PayWay by ABA, sent by its Telegram bot), not the ABA Mobile push: real messages kept in public projects; links left out because they hold people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "៛12,000 paid by SOK DARA (*123) on Jan 05, 09:10 AM via ABA PAY at SAMPLE MART R by S.VANNA. Trx. ID: 100000000000123, APV: 000123.",
+          "amount": 12000,
+          "currency": "KHR",
+          "party": "SOK DARA"
+        },
+        {
+          "text": "PayWay by ABA : ៛500 paid by សុខ ដារ៉ា (*123) on Jan 05, 09:10 AM via ABA KHQR (Wing Bank (Cambodia) Plc) at SAMPLE MART. Remark: Food. Trx. ID: 100000000000123, APV: 000123.",
+          "amount": 500,
+          "currency": "KHR",
+          "party": "សុខ ដារ៉ា"
+        }
+      ]
+    },
+    {
+      "id": "shop-in-dollar",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[PayWay by ABA : ]]{amount} paid by {party} (*{ref}) on {ref} {figure}[[, {time}]] via {ABA PAY|ABA KHQR}[[ ({words})]][[ at {words}]].[[ Remark:{any}.]] Trx. ID: {ref}[[, APV: {ref}]][[.]]",
+      "source": {
+        "where": "the bank's payment message to a shop (PayWay by ABA, sent by its Telegram bot), not the ABA Mobile push: real messages kept in public projects; links left out because they hold people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "$3.50 paid by CHAN SOPHEA (*123) on Jan 05, 09:10 AM via ABA KHQR (ACLEDA Bank Plc.) at SAMPLE MART D by S.VANNA. Trx. ID: 100000000000123, APV: 000123.",
+          "amount": 3.5,
+          "currency": "USD",
+          "party": "CHAN SOPHEA"
+        },
+        {
+          "text": "$7.00 paid by CHAN SOPHEA (*123) on Jan 05 via ABA PAY. Trx. ID: 100000000000123, APV: 000123.",
+          "amount": 7,
+          "currency": "USD",
+          "party": "CHAN SOPHEA"
+        },
+        {
+          "text": "$1.00 paid by CHAN SOPHEA (*123) on Jan 05, 09:10 AM via ABA PAY at SAMPLE MART D by S.VANNA. Remark:  . Trx. ID: 100000000000123, APV: 000123.",
+          "amount": 1,
+          "currency": "USD",
+          "party": "CHAN SOPHEA"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "received",
+      "why": "the ABA Mobile push to a person; only the message to shops is known"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "Khmer form not found"
+    }
+  ]
+}

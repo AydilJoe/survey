@@ -1,0 +1,97 @@
+{
+  "provider": "shopeepay-ph",
+  "name": "ShopeePay PH",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "com.shopee.ph"
+  ],
+  "templates": [
+    {
+      "id": "spaylater-due",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "Your SPayLater bill of {money}[[ is]] due[[ today]][[ on {ref}]][[.]][[ ]]To avoid your account being suspended {any}",
+      "source": {
+        "where": "The Shopee app's own SMS, not its push. SPayLater is part of the Shopee app. Public code sample, link left out because it holds people's details.",
+        "seen": "2024-12"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Your SPayLater bill of PHP 320.00 due on 12-10-2024.To avoid your account being suspended and incurring late penalties, please pay via https://shp.ee/0000000."
+        },
+        {
+          "title": "",
+          "text": "Your SPayLater bill of PHP 320.00 is due today.To avoid your account being suspended and incurring late penalties, please pay now via https://shp.ee/0000000."
+        }
+      ]
+    },
+    {
+      "id": "cod-request-fil",
+      "status": "near",
+      "direction": "none",
+      "kind": "request",
+      "lang": "fil",
+      "text": "Magandang Araw {words}! Pakihanda ang iyong bayad na {money} para sa COD orders.{any}",
+      "source": {
+        "where": "The Shopee app's own SMS, not its push. It asks the buyer to have cash ready for a parcel; nothing is paid yet. Public code sample, link left out because it holds people's details.",
+        "seen": "2024-05"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Magandang Araw SITI, Shopee Delivery! Pakihanda ang iyong bayad na 250 PHP para sa COD orders. May guaranteed PHP 50 cashback ka kung ShopeePay ang gagamitin mo para magscan to pay for your COD order."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "No ShopeePay payment alert was seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "received",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "to_own",
+      "why": "No ShopeePay cash-in alert was seen."
+    },
+    {
+      "kind": "from_own",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "bill",
+      "why": "No alert for an SPayLater bill that was paid was seen."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "cashback",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen in any source."
+    },
+    {
+      "kind": "languages",
+      "why": "No money alert was seen in English or Tagalog."
+    }
+  ]
+}

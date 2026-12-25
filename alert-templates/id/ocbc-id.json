@@ -1,0 +1,79 @@
+{
+  "provider": "ocbc-id",
+  "name": "OCBC Indonesia",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.ocbcnisp.onemobileapp"
+  ],
+  "templates": [
+    {
+      "id": "spend",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "id",
+      "text": "Nasabah Yth, terima kasih telah melakukan transaksi sebesar {amount} tanggal {date}. Info {ref}",
+      "source": {
+        "where": "SMS or push, the source does not say which: an example in a community list of bank message formats that does not say how it was captured; public code sample, link left out because it holds people's details",
+        "seen": "2024-09-05"
+      },
+      "examples": [
+        {
+          "text": "Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR 80,000.00 tanggal 05 Sep 2024. Info 1500999",
+          "amount": 80000,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "text": "Nasabah Yth, terima kasih telah melakukan transaksi sebesar IDR 1,250,000.00 tanggal 17 Okt 2024. Info 1500999",
+          "amount": 1250000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "No wording known for certain to be a push."
+    },
+    {
+      "kind": "received",
+      "why": "Not seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen."
+    },
+    {
+      "kind": "pay",
+      "why": "QRIS not seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

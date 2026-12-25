@@ -1,0 +1,971 @@
+{
+  "provider": "maybank-mae",
+  "name": "MAE by Maybank2u",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.maybank2u.life"
+  ],
+  "templates": [
+    {
+      "id": "fpx-by-card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You've just spent {amount} at FPX-CREDIT CARD-RPS[[ {KUALA LUMPUR|K_LUMPUR|PETALING JAYA}]][[ MYS]] with your {words} ending {account}. View your receipt now[[.]]",
+      "source": {
+        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). An online payment (FPX) paid with a card: this comes seconds before the FPX notice that names the real shop, for the same payment. It names no shop, so the app can keep the other one",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent RM 35.00 at FPX-CREDIT CARD-RPS KUALA LUMPUR MYS with your MasterCard Platinum ending 1234. View your receipt now.",
+          "amount": 35,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent RM 1,250.00 at FPX-CREDIT CARD-RPS with your Visa Infinite ending 1234. View your receipt now.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "seen",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You've just spent {amount} at {party}[[ {KUALA LUMPUR|K_LUMPUR|PETALING JAYA}]][[ MYS]] with your {words} ending {account}. View your receipt now[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). Spending abroad shows only the foreign currency",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent RM 24.50 at KEDAI CONTOH PETALING JAYA MYS with your MasterCard Platinum ending 1234. View your receipt now.",
+          "amount": 24.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent RM 12.00 at KOPITIAM CONTOH. K_LUMPUR MYS with your MasterCard Ikhwan World ending 1234. View your receipt now.",
+          "amount": 12,
+          "currency": "MYR",
+          "party": "KOPITIAM CONTOH"
+        },
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent RM 1,250.00 at 7-ELEVEN with your Maybank Debit Card Visa ending 1234. View your receipt now.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "7-ELEVEN"
+        },
+        {
+          "title": "",
+          "text": "You've just spent RM 140.00 at KEDAI CONTOH - THE MALL KUALA LUMPUR MYS with your MasterCard  Platinum ending 1234. View your receipt now",
+          "amount": 140,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH - THE MALL"
+        },
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent SGD 13.00 at KEDAI CONTOH with your MasterCard Ikhwan World ending 1234. View your receipt now.",
+          "amount": 13,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've just spent IDR 25,000.00 at TOKO CONTOH with your Maybankard 2 Amex Gold ending 1234. View your receipt now.",
+          "amount": 25000,
+          "currency": "IDR",
+          "party": "TOKO CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "card-spent",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You've spent {amount} at {party}[[ {KUALA LUMPUR|K_LUMPUR|PETALING JAYA}]][[ MYS]] with your {words} ending {account}. View your receipt now[[.]]",
+      "source": {
+        "where": "Alert list typed up by a student team for a public project: the card push without the word \"just\", not confirmed",
+        "seen": "2024"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Card Transaction",
+          "text": "You've spent RM 105.00 at GRAB-EC with your Maybank Debit Card Visa ending 1234. View your receipt now",
+          "amount": 105,
+          "currency": "MYR",
+          "party": "GRAB-EC"
+        }
+      ]
+    },
+    {
+      "id": "own-account",
+      "status": "seen",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "You've transferred {amount} to your own account ending {account}[[. Did not perform this? Call Maybank now]][[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed)",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transferred RM 80.00 to your own account ending 1234. Did not perform this? Call Maybank now. REF:000012345M",
+          "amount": 80,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "own-card",
+      "status": "seen",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "Successful payment of {amount} to Maybank {Master|Visa|Amex|American Express} Card. REF:[[ ]]{ref}",
+      "source": {
+        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). Paying the reader's own Maybank card. Seen for Master Card; Visa and Amex stand in the same place",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Payments",
+          "text": "Successful payment of RM 1,500.00 to Maybank Master Card. REF:000012345M",
+          "amount": 1500,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Maybank2u: Payments",
+          "text": "Successful payment of RM 300.00 to Maybank Visa Card. REF:000012345M",
+          "amount": 300,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "own-fixed-deposit",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "Successful Fixed Deposit placement of {amount} to account ending {account}. REF:[[ ]]{ref}",
+      "source": {
+        "where": "Example alert in a finance app's public list of bank message formats; reads as the app's push, not confirmed as one",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Fixed Deposit Placement",
+          "text": "Successful Fixed Deposit placement of RM 1,000.00 to account ending 1234. REF: 000012345M",
+          "amount": 1000,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "fpx",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Successful payment of {amount} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}. Did not perform this transaction? Please call {ref} FPX ID: {ref}",
+      "source": {
+        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). Online payment (FPX)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: FPX Payments",
+          "text": "Successful payment of RM35.00 to DIGI TELEC on 12 Sep 2026 09:15:20. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
+          "amount": 35,
+          "currency": "MYR",
+          "party": "DIGI TELEC"
+        },
+        {
+          "title": "Maybank2u: FPX Payments",
+          "text": "Successful payment of RM1,250.00 to KEDAI ON WHEELS on 04 Oct 2026 08:21:16. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "KEDAI ON WHEELS"
+        },
+        {
+          "title": "Maybank2u: FPX Payments",
+          "text": "Successful payment of RM64.00 to CONTOH ON 57 on 12 Sep 2026 21:15:20. Did not perform this transaction? Please call 03-00000000. FPX ID: 0000000000000123",
+          "amount": 64,
+          "currency": "MYR",
+          "party": "CONTOH ON 57"
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "status": "seen",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "title": "Maybank2u: Payments",
+      "text": "Successful payment of {amount} to {party}[[. REF]]:[[ ]][[QR]]{figure}[[{Q|M}]][[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed)",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Payments",
+          "text": "Successful payment of RM 2,400.00 to KEDAI CONTOH SDN BHD:000012345M",
+          "amount": 2400,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        },
+        {
+          "title": "Maybank2u: Payments",
+          "text": "Successful payment of RM 90.00 to KEDAI CONTOH SDN BHD. REF:000012345M",
+          "amount": 90,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "scan-pay",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Successful payment of {amount} to {party}[[. REF]]:[[ ]][[QR]]{figure}[[{Q|M}]][[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). The title Scan & Pay is also used for money received",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "Successful payment of RM 24.00 to ALI BIN ABU: 000012345Q.",
+          "amount": 24,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "Successful payment of RM 16.00 to SITI AMINAH . REF: 000012345Q.",
+          "amount": 16,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "Successful payment of RM 17.50 to KEDAI CONTOH 2. REF: QR00000123.",
+          "amount": 17.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH 2"
+        },
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "Successful payment of RM 57.00 to ALI BIN ABU & SITI AMINAH: 00001234.",
+          "amount": 57,
+          "currency": "MYR",
+          "party": "ALI BIN ABU & SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "scan-pay-m2u",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "M2U: You have successfully paid {amount} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}.[[ ]]Call {ref} if you did not perform this payment[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed)",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "M2U: You have successfully paid RM45.00 to SITI AMINAH on 06 Sep 2026 12:51:38.Call 03-00000000 if you did not perform this payment.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "scan-pay-m2u-short",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "M2U: You have successfully paid {amount} to {party}.",
+      "source": {
+        "where": "Test sample in a public project built from the owner's own alerts; probably the wording above cut short",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "M2U: You have successfully paid RM12.00 to KEDAI CONTOH SDN BHD.",
+          "amount": 12,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "transfer-account-bank",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You've {transferred|transfered} {amount} to {party}{'s| 's| ('s} {MAYBANK|MALAYAN BANKING BERHAD|MAYBANK ISLAMIC BERHAD|CIMB BANK BERHAD|CIMB ISLAMIC BANK BERHAD|PUBLIC BANK BERHAD|PUBLIC ISLAMIC BANK BERHAD|RHB BANK BERHAD|RHB ISLAMIC BANK BERHAD|HONG LEONG BANK BERHAD|HONG LEONG ISLAMIC BANK BERHAD|AMBANK BERHAD|AMBANK (M) BERHAD|AMBANK ISLAMIC BERHAD|BANK ISLAM MALAYSIA BERHAD|BANK KERJASAMA RAKYAT MALAYSIA BERHAD|BANK MUAMALAT MALAYSIA BERHAD|BANK SIMPANAN NASIONAL|AFFIN BANK BERHAD|AFFIN ISLAMIC BANK BERHAD|ALLIANCE BANK MALAYSIA BERHAD|ALLIANCE ISLAMIC BANK BERHAD|AGROBANK|UNITED OVERSEAS BANK (MALAYSIA) BHD|UNITED OVERSEAS BANK (MALAYSIA) BERHAD|OCBC BANK (MALAYSIA) BERHAD|HSBC BANK MALAYSIA BERHAD|STANDARD CHARTERED BANK MALAYSIA BERHAD|MBSB BANK BERHAD|GX BANK BERHAD|TOUCH N GO EWALLET} account ending {account}[[. Did not perform this? Call Maybank now]][[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). The bank's name stands between the person and \"account\". Seen with CIMB, Maybank and Touch 'n Go; the other banks' own names stand in the same place. Any other name is read by transfer-account",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transferred RM 100.00 to SITI'S KITCHEN's CIMB BANK BERHAD account ending ****1234. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "SITI'S KITCHEN"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transferred RM 100.00 to ALI BIN ABU's CIMB BANK BERHAD account ending ****1234. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transferred RM 1,100.00 to ALI BIN ABU's CIMB BANK BERHAD account ending ****1234. REF: 000012345M",
+          "amount": 1100,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "",
+          "text": "You've transferred RM 10.00 to SITI AMINAH's TOUCH N GO eWALLET account ending ****1234. REF: 000012345M",
+          "amount": 10,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transfered RM 360.00 to Ali's MAYBANK account ending ****1234. REF: 000012345M",
+          "amount": 360,
+          "currency": "MYR",
+          "party": "Ali"
+        }
+      ]
+    },
+    {
+      "id": "transfer-account",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You've {transferred|transfered} {amount} to {party}[[{'s| 's| ('s}[[ {words}]]]] account ending {account}[[. Did not perform this? Call Maybank now]][[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). The bank's name stands between the person and \"account\"",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transferred RM 100.50 to SITI AMINAH account ending ****1234. REF: 000012345M",
+          "amount": 100.5,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've transferred RM 100.00 to ALI BIN ABU's BANK CONTOH BERHAD account ending ****1234. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "transfer-accepted-bank",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your transfer of {amount} to {party}{'s| 's| ('s} {MAYBANK|MALAYAN BANKING BERHAD|MAYBANK ISLAMIC BERHAD|CIMB BANK BERHAD|CIMB ISLAMIC BANK BERHAD|PUBLIC BANK BERHAD|PUBLIC ISLAMIC BANK BERHAD|RHB BANK BERHAD|RHB ISLAMIC BANK BERHAD|HONG LEONG BANK BERHAD|HONG LEONG ISLAMIC BANK BERHAD|AMBANK BERHAD|AMBANK (M) BERHAD|AMBANK ISLAMIC BERHAD|BANK ISLAM MALAYSIA BERHAD|BANK KERJASAMA RAKYAT MALAYSIA BERHAD|BANK MUAMALAT MALAYSIA BERHAD|BANK SIMPANAN NASIONAL|AFFIN BANK BERHAD|AFFIN ISLAMIC BANK BERHAD|ALLIANCE BANK MALAYSIA BERHAD|ALLIANCE ISLAMIC BANK BERHAD|AGROBANK|UNITED OVERSEAS BANK (MALAYSIA) BHD|UNITED OVERSEAS BANK (MALAYSIA) BERHAD|OCBC BANK (MALAYSIA) BERHAD|HSBC BANK MALAYSIA BERHAD|STANDARD CHARTERED BANK MALAYSIA BERHAD|MBSB BANK BERHAD|GX BANK BERHAD|TOUCH N GO EWALLET} account ending {account} has been accepted[[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). It carries a finished transfer's reference; accepted means the bank took the transfer, so the money has left. Seen with CIMB, Maybank and Touch 'n Go; the other banks' own names stand in the same place. Any other name is read by transfer-accepted",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "Your transfer of RM 100.00 to SITI'S KITCHEN's PUBLIC BANK BERHAD account ending ****1234 has been accepted. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "SITI'S KITCHEN"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "Your transfer of RM 100.00 to ALI BIN ABU's PUBLIC BANK BERHAD account ending ****1234 has been accepted. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "Your transfer of RM 100.00 to SITI AMINAH's CIMB BANK BERHAD account ending ****1234 has been accepted. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "transfer-accepted",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your transfer of {amount} to {party}[[{'s| 's| ('s}[[ {words}]]]] account ending {account} has been accepted[[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). It carries a finished transfer's reference; accepted means the bank took the transfer, so the money has left",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "Your transfer of RM 35.00 to ALI BIN ABU account ending ****1234 has been accepted. REF: 000012345M",
+          "amount": 35,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "Your transfer of RM 100.00 to ALI BIN ABU's BANK CONTOH BERHAD account ending ****1234 has been accepted. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "transfer-name",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You've transferred {amount} to {party}. REF:[[ ]][[QR]]{figure}[[{Q|M}]][[.]]",
+      "source": {
+        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). Under the title Scan & Pay",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "You've transferred RM 29.00 to SITI AMINAH. REF: 000012345Q.",
+          "amount": 29,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "",
+          "text": "You've transferred RM 50.00 to ALI BIN ABU. REF: 012345M",
+          "amount": 50,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "transfer-duitnow",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "DuitNow of {amount} to {party}. Mobile Number[[ ]]: {account}. REF:[[ ]]{ref}",
+      "source": {
+        "where": "Example alert in a finance app's public list of bank message formats; reads as the app's push, not confirmed as one",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "DuitNow of RM 100.00 to SITI AMINAH. Mobile Number : ****1234. REF: 000012345M",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "transfer-m2u-old",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "{IBG|Instant} Transfer to {party}",
+      "text": "M2U. {IBG|Instant} Transfer {amount} to {account}/{words} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}. Call {ref} if you did NOT perform this {any}",
+      "source": {
+        "where": "Example alert in a finance app's public list of bank message formats; reads as the app's push, not confirmed as one. 2020 wording; the title gives the reader's own name for the account",
+        "seen": "2020"
+      },
+      "examples": [
+        {
+          "title": "Instant Transfer to Ali",
+          "text": "M2U. Instant Transfer RM1000.00 to ***1234/Ali on 28 Nov 2020 14:33:25. Call 03-00000000 if you did NOT perform this transfer.",
+          "amount": 1000,
+          "currency": "MYR",
+          "party": "Ali"
+        },
+        {
+          "title": "IBG Transfer to Siti",
+          "text": "M2U. IBG Transfer RM250.00 to ***1234/CIMB on 28 Nov 2020 22:42:07. Call 03-00000000 if you did NOT perform this transf...",
+          "amount": 250,
+          "currency": "MYR",
+          "party": "Siti"
+        }
+      ]
+    },
+    {
+      "id": "loan",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "You've paid {amount} to the {party} loan account ending {account}[[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "Made-up test sample in a public project whose rules for the owner's real alerts name this same sentence",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Transfer",
+          "text": "You've paid RM 1,250.00 to the PUBLIC BANK loan account ending ****1234",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "PUBLIC BANK"
+        }
+      ]
+    },
+    {
+      "id": "withdraw",
+      "status": "seen",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "{You've|You have} successfully withdrawn {amount} from your account ending {account}[[. REF:[[ ]]{ref}]]",
+      "source": {
+        "where": "The app's push notification: public project built from the owner's own saved alerts, amounts made up. The form with REF is from a public list of bank message formats",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "You've successfully withdrawn RM 100.00 from your account ending 1234.",
+          "amount": 100,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "ATM Cash-out",
+          "text": "You have successfully withdrawn RM 250.00 from your account ending 1234. REF: 000012345M",
+          "amount": 250,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "funds-received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've just received {amount} in your account ending {account}[[. REF:{note}]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed). Names no sender; REF is whatever the sender typed",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Funds Received",
+          "text": "You’ve just received RM 18.00 in your account ending ***1234. REF: Coffee",
+          "amount": 18,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Maybank2u: Funds Received",
+          "text": "You’ve just received RM 3,250.00 in your account ending ***1234. REF: lunch RM12 + parking",
+          "amount": 3250,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Maybank2u: Funds Received",
+          "text": "You’ve just received RM 45.00 in your account ending ***1234. REF: refund failed booking",
+          "amount": 45,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "received-from",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've received {amount} from {party}. REF:[[ ]][[QR]]{figure}[[{Q|M}]][[.]]",
+      "source": {
+        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). Under the title Scan & Pay",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "You've received RM 28.00 from SITI AMINAH. REF: 000012345Q.",
+          "amount": 28,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "received-from-short",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've received {amount} from {party}:[[ ]][[QR]]{figure}{Q|M}[[.]]",
+      "source": {
+        "where": "The app's push notification, saved as a real sample in a public reader project (names changed). Under the title Scan & Pay",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay",
+          "text": "You've received RM 18.00 from ALI: 000012345Q.",
+          "amount": 18,
+          "currency": "MYR",
+          "party": "ALI"
+        }
+      ]
+    },
+    {
+      "id": "fpx-m2u-old",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "[[RM0.00 ]]M2U: FPX Payment- {amount} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time} If you did not perform this transaction, {any}",
+      "source": {
+        "where": "Example alert in a finance app's public list of bank message formats; reads as the app's push, not confirmed as one. 2020 wording; RM0.00 is the price of the message, not the payment",
+        "seen": "2020"
+      },
+      "examples": [
+        {
+          "title": "FPX Trans KEDAI CON",
+          "text": "RM0.00 M2U: FPX Payment- RM10.00 to KEDAI CONTOH on 28 Nov 2020 14:48:38 If you did not perform this transaction, please cal...",
+          "amount": 10,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "sms-paid",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "[[RM0.00 ]]M2U: You've successfully paid {amount} to {party} on {figure} {Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec} {figure} {time}. Did not perform this? Call {ref}",
+      "source": {
+        "where": "Maybank's SMS, not its push, in a finance app's public list of bank message formats",
+        "seen": "2020"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "RM0.00 M2U: You've successfully paid RM100.00 to KEDAI CONTOH on 06 Jun 2020 10:03 AM. Did not perform this? Call 03-00000000.",
+          "amount": 100,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "sms-card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[RM0.00 ]]MBB:[[ ]]TQ for using your Maybankard ending {account} for {amount} at {party}[[\\{words}]];[[ ]]{date};[[ ]]{time}.[[ ]]For {inq|enq} call num at back of your card[[.]]",
+      "source": {
+        "where": "Maybank's card SMS, not its push, pasted on a public forum in 2012; the same words were still in a public format list with a 2019 date",
+        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "seen": "2012-2019"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "RM0.00 MBB: TQ for using your Maybankard ending 1234 for MYR86.00 at KEDAI CONTOH\\JALAN CON; 11/02/12; 11:50. For inq call num at back of your card.",
+          "amount": 86,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "",
+          "text": "RM0.00 MBB:TQ for using your Maybankard ending 1234 for MYR150.00 AT KEDAI CONTOH ;25/08/19;23:42.For enq call num at back of your card",
+          "amount": 150,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "sms-card-old",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[RM0.00 ]]{MBB|MMB} CARD {account}:TQ FOR YOUR USAGE AT {party}[[\\{words}]];{date},{time} FOR {amount}[[.]]",
+      "source": {
+        "where": "Maybank's card SMS, not its push, pasted on a public forum",
+        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "seen": "2012"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "RM0.00 MBB CARD XXXXXXXXXXXX1234:TQ FOR YOUR USAGE AT HOTEL CONTOH\\NO 1 JALAN CONTOH;12/01/12,20:15:30 FOR MYR1,150.00.",
+          "amount": 1150,
+          "currency": "MYR",
+          "party": "HOTEL CONTOH"
+        },
+        {
+          "title": "",
+          "text": "RM0.00 MBB CARD 1234:TQ FOR YOUR USAGE AT KEDAI CONTOH, CITY;12/01/12,20:15:30 FOR SGD 21.00",
+          "amount": 21,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH, CITY"
+        }
+      ]
+    },
+    {
+      "id": "limit-purchase",
+      "status": "seen",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "You've successfully updated the purchase limit to {words} for your card ending {account} Not you? Please call Maybank now[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed)",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Updates",
+          "text": "You've successfully updated the purchase limit to RM 20,000.00 for your card ending 1234. Not you? Please call Maybank now."
+        }
+      ]
+    },
+    {
+      "id": "limit-scan-pay",
+      "status": "seen",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "You've successfully activated Scan & Pay and set your daily limit to {words} you? Please call Maybank now[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed); the figure itself was cut out",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Maybank2u: Scan & Pay Registration",
+          "text": "You've successfully activated Scan & Pay and set your daily limit to RM 500.00. Not you? Please call Maybank now."
+        }
+      ]
+    },
+    {
+      "id": "limit-transfer",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "Your new transfer limit of {amount} for {words} will be reflected after {figure} hour(s). Not you? Call Maybank now[[.]]",
+      "source": {
+        "where": "Test sample in a public project built from the owner's own alerts; the exact words are not certain",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Your new transfer limit of RM 5000.00 for Interbank Transfer will be reflected after 12 hour(s). Not you? Call Maybank now."
+        }
+      ]
+    },
+    {
+      "id": "sms-threshold",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "[[RM0.00 ]]MBB CUST {account}: YOUR REQUEST TO CHANGE OF THRESHOLD AMT {amount} IS SUCCESSFUL",
+      "source": {
+        "where": "Maybank's SMS, not its push, pasted on a public forum",
+        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "seen": "2012"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "RM0.00 MBB CUST XXXXXXXXXXXX1234: YOUR REQUEST TO CHANGE OF THRESHOLD AMT MYR10 IS SUCCESSFUL"
+        }
+      ]
+    },
+    {
+      "id": "ad-overseas",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "ms",
+      "title": "Hantar ke {words} dan jimat {amount}",
+      "text": "Nikmati pengecualian caj dengan Maybank Overseas Transfer[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed)",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Hantar ke 🇸🇬 dan jimat RM7.50",
+          "text": "Nikmati pengecualian caj dengan Maybank Overseas Transfer."
+        }
+      ]
+    },
+    {
+      "id": "ad-vouchers",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "title": "Vouchers worth {amount} await{any}",
+      "text": "Turn your everyday MAE transactions into {words}",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed)",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Vouchers worth RM50 await 🤩",
+          "text": "Turn your everyday MAE transactions into a carnival of rewards!"
+        }
+      ]
+    },
+    {
+      "id": "ad-insurance",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Get up to {words} coverage from just {amount}/month[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed); the cover amount was cut out",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "The pinkest protection you’ll have💗",
+          "text": "Get up to RM100,000 female cancer coverage from just RM30/month."
+        }
+      ]
+    },
+    {
+      "id": "ad-asnb",
+      "status": "seen",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "Transact twice and stand to win up to {words} in ASNB units[[.]]",
+      "source": {
+        "where": "The app's push notification, in one owner's own Android history shared as public test data (names changed); the prize was cut out",
+        "seen": "2025-2026"
+      },
+      "examples": [
+        {
+          "title": "Q4 is here 🤩. Top up ASB 2 via MAE",
+          "text": "Transact twice and stand to win up to RM10,000 in ASNB units."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "failed",
+      "why": "Declined card and failed transfer alerts exist, but no copy of their words was found."
+    },
+    {
+      "kind": "refund",
+      "why": "No real refund, reversal or cashback alert found."
+    },
+    {
+      "kind": "bill",
+      "why": "JomPAY by name, standing instruction, scheduled transfer and DuitNow AutoDebit: no wording found."
+    },
+    {
+      "kind": "request",
+      "why": "DuitNow Request: no wording found. The \"transaction to be approved\" alert prints no amount, so it has no template."
+    },
+    {
+      "kind": "transfer",
+      "why": "DuitNow to an IC, passport or business number, and overseas transfers: no wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "Prepaid reload and e-wallet reload by name: no wording found."
+    },
+    {
+      "kind": "own card",
+      "why": "Paying the reader's own Visa or Amex card: only the Master Card wording was seen."
+    },
+    {
+      "kind": "own account",
+      "why": "A transfer to an account the reader saved under a name like \"My CIMB\" reads as a transfer to that name. The alert does not say it is the reader's own."
+    },
+    {
+      "kind": "fpx by card",
+      "why": "FPX paid with a card sends two alerts for one payment: the card one at FPX-CREDIT CARD-RPS (template fpx-by-card) and, seconds later, the FPX one that names the shop (template fpx). Both read as money out; the app has to keep only one."
+    },
+    {
+      "kind": "fee, statement, balance, interest",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "Every money alert found is in English. No Malay or Chinese one was found."
+    }
+  ]
+}

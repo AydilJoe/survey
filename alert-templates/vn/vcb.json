@@ -1,0 +1,248 @@
+{
+  "provider": "vcb",
+  "name": "Vietcombank",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.VCB"
+  ],
+  "templates": [
+    {
+      "id": "otp-en",
+      "status": "near",
+      "direction": "none",
+      "kind": "security",
+      "lang": "en",
+      "text": "Your OTP is {ref}, valid in {figure} minutes. Transaction details: {words}, amount {money} on {any}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": "undated sample"
+      },
+      "examples": [
+        {
+          "text": "Your OTP is 000000, valid in 1 minutes. Transaction details: Topup, amount 200,000 VND on Mobile of VCB Digibank"
+        }
+      ]
+    },
+    {
+      "id": "card-mail-failed",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "vi",
+      "text": "Thẻ Card {words} Sử dụng tại At {words} Số tiền Transaction Amount {money} {any} Tình trạng giao dịch Status of Transaction Không thành công[[ {any}]]",
+      "source": {
+        "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "Thẻ\nCard\nVisa 400000...1234\nSử dụng tại\nAt\nCUA HANG MAU HA NOI VN\nSố tiền\nTransaction Amount\n350,000 VND\nNgày, giờ giao dịch\nTrans. Date, Time\n02-11-2026 10:20:30\nTài khoản trích nợ\nDebit Account\n0000000000\nTình trạng giao dịch\nStatus of Transaction\nKhông thành công\nCám ơn Quý khách đã sử dụng dịch vụ của Vietcombank!"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "Thẻ VCB {words} sử dụng tại {party} số tiền {amount} lúc {ref} {time}[[. Số dư TK trích nợ tạm tính {ref}: {money}]][[.]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "sample dated 2023"
+      },
+      "examples": [
+        {
+          "text": "Thẻ VCB MasterCard 222800...1234 sử dụng tại CUA HANG MAU HA NOI VN số tiền 150,000 VND lúc 05-01-2026 09:10:11. Số dư TK trích nợ tạm tính 1000001234: 2,000,000VND",
+          "amount": 150000,
+          "currency": "VND",
+          "party": "CUA HANG MAU HA NOI VN"
+        },
+        {
+          "text": "Thẻ VCB Visa 428300...1234 sử dụng tại Netflix.com Los Gatos SGP số tiền 230,000 VND lúc 05-01-2026 09:10:11",
+          "amount": 230000,
+          "currency": "VND",
+          "party": "Netflix.com Los Gatos SGP"
+        }
+      ]
+    },
+    {
+      "id": "card-plain",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "The VCB {words} su dung tai {party} so tien {amount} luc {ref} {time}[[.]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": "sample dated 2020"
+      },
+      "examples": [
+        {
+          "text": "The VCB Visa 428300...123 su dung tai CUA HANG MAU HA NOI VN so tien 90,000 VND luc 05-01-2026 09:10:11",
+          "amount": 90000,
+          "currency": "VND",
+          "party": "CUA HANG MAU HA NOI VN"
+        }
+      ]
+    },
+    {
+      "id": "card-mail",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "Thẻ Card {words} Sử dụng tại At {party} Số tiền Transaction Amount {amount} Ngày, giờ giao dịch Trans. Date, Time {ref} {time} Tài khoản trích nợ Debit Account {ref} Tình trạng giao dịch Status of Transaction Thành công[[ {any}]]",
+      "source": {
+        "where": "the bank's card email, not the app's push: laid out as the real mail in the tests of a public project",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "Thẻ\nCard\nVisa 400000...1234\nSử dụng tại\nAt\nCUA HANG MAU HA NOI VN\nSố tiền\nTransaction Amount\n350,000 VND\nNgày, giờ giao dịch\nTrans. Date, Time\n02-11-2026 10:20:30\nTài khoản trích nợ\nDebit Account\n0000000000\nTình trạng giao dịch\nStatus of Transaction\nThành công\nCám ơn Quý khách đã sử dụng dịch vụ của Vietcombank!",
+          "amount": 350000,
+          "currency": "VND",
+          "party": "CUA HANG MAU HA NOI VN"
+        }
+      ]
+    },
+    {
+      "id": "transfer-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "vi",
+      "text": "{Số dư TK VCB|SD TK} {ref} -{amount} {lúc|luc} {ref} {time}. {Số dư|SD} {money}. Ref MBVCB.{note}.CT tu {ref} {words} toi[[ ]]{figure} {party}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "sample dated 2024"
+      },
+      "examples": [
+        {
+          "title": "Thông báo VCB",
+          "text": "Số dư TK VCB 1000001234 -120,000 VND lúc 05-01-2026 09:10:11. Số dư 2,000,000 VND. Ref MBVCB.0000123.NGUYEN VAN A transfer.CT tu 1000001234 NGUYEN VAN A toi1000005678 TRAN THI B",
+          "amount": 120000,
+          "currency": "VND",
+          "party": "TRAN THI B"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "vi",
+      "text": "{Số dư TK VCB|SD TK} {ref} -{amount} {lúc|luc} {ref} {time}. {Số dư|SD} {money}[[. Ref {note}]][[.]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details. The bank's SMS says the same with SD in place of Số dư",
+        "seen": "samples dated 2024"
+      },
+      "examples": [
+        {
+          "title": "Thông báo VCB",
+          "text": "Số dư TK VCB 1000001234 -75,000 VND lúc 05-01-2026 09:10:11. Số dư 2,000,000 VND. Ref 0000123.thanh toan",
+          "amount": 75000,
+          "currency": "VND",
+          "party": ""
+        },
+        {
+          "text": "SD TK 1000001234 -340,000VND luc 05-01-2026 09:10:11. SD 2,000,000VND. Ref MBVCB.0000123.070000.NGUYEN VAN A transfer.CT tu 1000001234 NGU...",
+          "amount": 340000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "status": "near",
+      "direction": "in",
+      "kind": "refund",
+      "lang": "vi",
+      "text": "{Số dư TK VCB|SD TK} {ref} +{amount} {lúc|luc} {ref} {time}. {Số dư|SD} {money}. Ref {words} ZaloPay hoan tien {words}.{figure}.{figure}.{figure}.{party}.{figure}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details. Only the memo says it is a refund",
+        "seen": "sample dated 2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo VCB",
+          "text": "Số dư TK VCB 1000001234 +60,000 VND lúc 05-01-2026 09:10:11. Số dư 2,000,000 VND. Ref 0000IBT1aA.ZP0000123 ZaloPay hoan tien VietQR.20260105.091011.100000123.CONG TY MAU.970432",
+          "amount": 60000,
+          "currency": "VND",
+          "party": "CONG TY MAU"
+        }
+      ]
+    },
+    {
+      "id": "in-named",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "{Số dư TK VCB|SD TK} {ref} +{amount} {lúc|luc} {ref} {time}. {Số dư|SD} {money}. Ref {ref}.{note}.{figure}.{figure}.{figure}.{party}.{figure}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "sample dated 2025"
+      },
+      "examples": [
+        {
+          "title": "Thông báo VCB",
+          "text": "Số dư TK VCB 1000001234 +3,000,000 VND lúc 05-01-2026 09:10:11. Số dư 5,000,000 VND. Ref 0000IBT1aA.NGUYEN VAN A ct tien nha.20260105.091011.1000005678.NGUYEN VAN A.970403",
+          "amount": 3000000,
+          "currency": "VND",
+          "party": "NGUYEN VAN A"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "{Số dư TK VCB|SD TK} {ref} +{amount} {lúc|luc} {ref} {time}. {Số dư|SD} {money}[[. Ref {note}]][[.]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": "samples dated 2025 and 2026"
+      },
+      "examples": [
+        {
+          "title": "Thông báo VCB",
+          "text": "Số dư TK VCB 1000001234 +500,000 VND lúc 05-01-2026 09:10:11. Số dư 2,500,000 VND. Ref 0000123.NOP TIEN",
+          "amount": 500000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "a QR payment comes as the plain balance alert; no wording of its own found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "only the card email and none as a push"
+    },
+    {
+      "kind": "languages",
+      "why": "balance alerts seen in Vietnamese only"
+    }
+  ]
+}

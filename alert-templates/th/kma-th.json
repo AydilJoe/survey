@@ -1,0 +1,243 @@
+{
+  "provider": "kma-th",
+  "name": "KMA Krungsri",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.krungsri.kma",
+    "com.krungsri.uchoose"
+  ],
+  "templates": [
+    {
+      "id": "purchase-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[Krungsri {words} Card ]]Purchase {amount} {party} from card {ref}[[ Available Balance {money}]] ({ref}, {time}[[ ]]hr[[ ]])",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "krungsri app",
+          "text": "Krungsri Debit Card Purchase 670.00 THB LAZADA PAY from card x-1234 (08/03/26, 12:23 hr )",
+          "amount": 670,
+          "currency": "THB",
+          "party": "LAZADA PAY"
+        },
+        {
+          "title": "krungsri app",
+          "text": "Krungsri Boarding Card Purchase 6,000.00 THB STEAMGAMES.COM from card x-1234 Available Balance 8,000.00 THB (26/03/26, 05:16 hr )",
+          "amount": 6000,
+          "currency": "THB",
+          "party": "STEAMGAMES.COM"
+        },
+        {
+          "title": "",
+          "text": "Purchase 757.00 THB WWW.GRAB.COM from card x-1234 (06/03/26, 11:22 hr )",
+          "amount": 757,
+          "currency": "THB",
+          "party": "WWW.GRAB.COM"
+        }
+      ]
+    },
+    {
+      "id": "debit-card-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Transaction from Debit card {ref} amount {amount}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "krungsri app",
+          "text": "Transaction from Debit card X-1234 amount 5,000.00 Baht",
+          "amount": 5000,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "deposit-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "Money Deposit to {ref} by TRANSFER DEPOSIT amount {amount}[[ a/c balance {money} ({ref}, {time}[[ ]]hr[[ ]])]]",
+      "source": {
+        "where": "push sample, and an older SMS with a balance and time added, in a community library of bank alerts; the library does not say they were captured from a phone",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "krungsri app",
+          "text": "Money Deposit to XXX-1-12345-X by TRANSFER DEPOSIT amount 1,200.00 Baht",
+          "amount": 1200,
+          "currency": "THB",
+          "party": ""
+        },
+        {
+          "title": "",
+          "text": "Money Deposit to xxx1234x by TRANSFER DEPOSIT amount 4,900.00 Baht a/c balance 5,100.00 Baht (26/12/20, 07:53hr)",
+          "amount": 4900,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "withdrawal-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "Money Withdrawal from {ref} amount {amount}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "krungsri app",
+          "text": "Money Withdrawal from XXX-1-12345-X amount 4,900.00 Baht",
+          "amount": 4900,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-atm-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "Money Withdrawal from {ref} via ATM amount {amount} balance {money} ({ref}, {time}[[ ]]hr[[ ]])",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2021"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Money Withdrawal from xxx1234x via ATM amount 5,000.00 Baht balance 600.00 Baht (2/1/21, 11:21hr)",
+          "amount": 5000,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-online-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Money Withdrawal from {ref} via Online Channel amount {amount} balance {money} ({ref}, {time}[[ ]]hr[[ ]])",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2020"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Money Withdrawal from xxx1234x via Online Channel amount 4,000.00 Baht balance 2,500.00 Baht (26/12/20, 08:55hr)",
+          "amount": 4000,
+          "currency": "THB",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-purchase-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Purchase {amount} @{party} from {ref}, Available Balance {figure} B. ({ref}, {time}[[ ]]hr[[ ]])",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts",
+        "seen": "sample dated 2020"
+      },
+      "examples": [
+        {
+          "title": "",
+          "text": "Purchase 410.00 Baht @LazadTH from x-1234, Available Balance 8,200.00 B. (23/12/20, 05:49hr)",
+          "amount": 410,
+          "currency": "THB",
+          "party": "LazadTH"
+        }
+      ]
+    },
+    {
+      "id": "uchoose-card-th",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "th",
+      "text": "ขอบคุณที่ใช้บัตร {ref}@{party} ยอด {amount}",
+      "source": {
+        "where": "push sample from the bank's card app, UCHOOSE, in a community library of bank alerts; the library does not say it was captured from a phone",
+        "seen": "in the library since 2026, sample may be older"
+      },
+      "examples": [
+        {
+          "title": "SPENDING [KRUNGSRI VISA PLATINUM]",
+          "text": "ขอบคุณที่ใช้บัตร X-1234@WWW.GRAB.COM ยอด 500.00 บาท",
+          "amount": 500,
+          "currency": "THB",
+          "party": "WWW.GRAB.COM"
+        },
+        {
+          "title": "SPENDING [KRUNGSRI VISA PLATINUM]",
+          "text": "ขอบคุณที่ใช้บัตร X-1234@ร้านตัวอย่าง ยอด 1,250.00 บาท",
+          "amount": 1250,
+          "currency": "THB",
+          "party": "ร้านตัวอย่าง"
+        }
+      ],
+      "title": "SPENDING [{words}]"
+    }
+  ],
+  "missing": [
+    {
+      "kind": "thai",
+      "why": "No Thai wording of the Krungsri app itself, only of its card app UCHOOSE."
+    },
+    {
+      "kind": "transfer",
+      "why": "No push names who was paid; Money Withdrawal covers every kind of money out."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording for QR payments."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "other",
+      "why": "A UCHOOSE notice about a gift parcel was seen. It prints no amount, so no template is needed."
+    }
+  ]
+}

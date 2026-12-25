@@ -1,0 +1,189 @@
+{
+  "provider": "bsn",
+  "name": "BSN",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.bsn.mybsn"
+  ],
+  "templates": [
+    {
+      "id": "duitnow-transfer",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "DuitNow to {party}{amount} on {ref} {time} successful. Didn't do this? {any}",
+      "source": {
+        "where": "myBSN push alert in the tests of a public budgeting app that reads this app; not stated to be a capture",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DuitNow Transfer",
+          "text": "DuitNow to SITI AMINAH-RM12.50 on\n12/11/2026 01:02:03 AM successful. Didn't do this? Call Contact Centre.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "DuitNow Transfer",
+          "text": "DuitNow to ALI BIN ABU‎RM1,250.00 on 12/11/2026 01:02:03 AM successful. Didn't do this? Call Contact Centre.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "DuitNow Transfer",
+          "text": "DuitNow to ALI BIN ABU - RM 500.00 on 02/01/2020 11:00 PM successful. Didn't do this? Call Contact Centre.",
+          "amount": 500,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "duitnow-qr",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Successful DuitNow QR to {party}[[ ]]{amount} on {ref} {time}. Call Contact Centre if you did not perform this txn[[.]]",
+      "source": {
+        "where": "myBSN push alert in the tests of a public budgeting app that reads this app; not stated to be a capture",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "DuitNow QR",
+          "text": "Successful DuitNow QR to KEDAI CONTOH\n- RM6.00 on 03/01/2020 10:20:30 PM. Call Contact Centre if you did not perform this txn",
+          "amount": 6,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "title": "DuitNow QR",
+          "text": "Successful DuitNow QR to KEDAI MAJU JAYA\n- RM1,012.50 on 13/11/2026 10:20:30 PM. Call Contact Centre if you did not perform this txn",
+          "amount": 1012.5,
+          "currency": "MYR",
+          "party": "KEDAI MAJU JAYA"
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You've just received {amount} in your account ending {account}.[[ REF:{note}]]",
+      "source": {
+        "where": "myBSN push alert in the tests of a public budgeting app that reads this app; not stated to be a capture. The words after REF are typed by the sender and name no one",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Duitnow Fund Received",
+          "text": "You've just received RM 1,000.00 in your account ending ***1234. REF:\nCONTOH",
+          "amount": 1000,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Duitnow Fund Received",
+          "text": "You've just received RM 12.50 in your account ending ***1234. REF:\nBAYARAN SEWA",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Duitnow Fund Received",
+          "text": "You've just received RM 75.00 in your account ending ***1234. REF:\nBAYARAN BALIK TIKET BATAL",
+          "amount": 75,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]TQ for using BSN Card ({figure}) of {amount} @ {party}, {ref} {time}. Did not perform this txn? {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2021 to 2022"
+      },
+      "examples": [
+        {
+          "text": "RM0 TQ for using BSN Card (1234) of MYR12.50 @ KEDAI CONTOH        , 280322 07:40:38. Did not perform this txn? Call no at the back of your card.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "text": "RM0 TQ for using BSN Card (1234) of MYR120.00 @ ORACLE  SINGAPORE  , 170121 11:25:54. Did not perform this txn? Call no at the back of your card.",
+          "amount": 120,
+          "currency": "MYR",
+          "party": "ORACLE SINGAPORE"
+        }
+      ]
+    },
+    {
+      "id": "received-sms",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]BSN: {amount} credited to {account} on {ref} from {words}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details. The bank says DuitNow alerts are push only since October 2025",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "text": "RM0 BSN: RM112.50 credited to 0000000000001234 on 05/09/2021 from Other Bank DuitNow",
+          "amount": 112.5,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "card use by push: nothing found, only the SMS"
+    },
+    {
+      "kind": "withdraw",
+      "why": "cash withdrawal: nothing found"
+    },
+    {
+      "kind": "bill",
+      "why": "JomPAY and bills: nothing found"
+    },
+    {
+      "kind": "topup",
+      "why": "prepaid reload: nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund and reversal: nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "failed or pending push: nothing found; one declined-card SMS prints no amount"
+    },
+    {
+      "kind": "request",
+      "why": "BSNSecure approve or reject push: the bank describes it but prints no words"
+    },
+    {
+      "kind": "languages",
+      "why": "only English push wording found, no Malay"
+    }
+  ]
+}

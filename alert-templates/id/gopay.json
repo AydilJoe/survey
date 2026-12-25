@@ -1,0 +1,219 @@
+{
+  "provider": "gopay",
+  "name": "GoPay (GoPay, Gojek)",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.gojek.app",
+    "com.gojek.gopay"
+  ],
+  "templates": [
+    {
+      "id": "topup-failed",
+      "status": "guard",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "id",
+      "text": "Top up[[ saldo]][[ sebesar]] {money} via {words} {nggak|gak|ga|tidak|belum|tak} berhasil[[{any}]]",
+      "source": {
+        "where": "not a captured alert: a guard against a top up that did not work, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Top up",
+          "text": "Top up saldo sebesar Rp20.000 via ATM Bersama tidak berhasil."
+        }
+      ]
+    },
+    {
+      "id": "paid-coins",
+      "status": "guard",
+      "direction": "none",
+      "kind": "points",
+      "lang": "id",
+      "text": "[[Mantaap, ]]kamu {barusan|baru aja} bayar {money} ke {words} pake GoPay Coins.",
+      "source": {
+        "where": "not a captured alert: a guard against a payment made with coins only, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "GoPay Coins",
+          "text": "Kamu barusan bayar Rp12.000 ke Toko Contoh pake GoPay Coins."
+        }
+      ]
+    },
+    {
+      "id": "va-waiting",
+      "status": "seen",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "id",
+      "text": "Transfer {money} ke {words} sebelum {date} untuk kami kirim ke GoPay kamu {account}.",
+      "source": {
+        "where": "push that asks the reader to finish a top up; nothing has moved yet: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-24"
+      },
+      "examples": [
+        {
+          "title": "Selesaikan VA transfer sekarang, ya 🔔",
+          "text": "Transfer Rp100.000 ke BCA Virtual Account sebelum 10 Des 2026, 21:30 untuk kami kirim ke GoPay kamu ***1234."
+        }
+      ]
+    },
+    {
+      "id": "qris",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "id",
+      "text": "[[Mantaap, ]]kamu barusan bayar {amount} ke {party}.",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-22"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran berhasil!",
+          "text": "Mantaap, kamu barusan bayar Rp18.500 ke Toko Contoh, Service.",
+          "amount": 18500,
+          "currency": "IDR",
+          "party": "Toko Contoh, Service"
+        },
+        {
+          "title": "Pembayaran berhasil!",
+          "text": "Mantaap, kamu barusan bayar Rp120.000 ke INDOMARET.",
+          "amount": 120000,
+          "currency": "IDR",
+          "party": "INDOMARET"
+        }
+      ]
+    },
+    {
+      "id": "pay-saldo",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "id",
+      "text": "Kamu baru aja bayar {amount} ke {party} pake GoPay Saldo.",
+      "source": {
+        "where": "push, seen for a home internet bill: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-24"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran berhasil",
+          "text": "Kamu baru aja bayar Rp250.000 ke XL HOME pake GoPay Saldo.",
+          "amount": 250000,
+          "currency": "IDR",
+          "party": "XL HOME"
+        }
+      ],
+      "title": "Pembayaran berhasil[[!]]"
+    },
+    {
+      "id": "topup-in",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "text": "Top up {amount} via {party} udah masuk.",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-12-20"
+      },
+      "examples": [
+        {
+          "title": "Top up berhasil",
+          "text": "Top up Rp100.000 via BTN Internet Banking App udah masuk.",
+          "amount": 100000,
+          "currency": "IDR",
+          "party": "BTN Internet Banking App"
+        },
+        {
+          "title": "Top up berhasil",
+          "text": "Top up Rp75.000 via GoPay udah masuk.",
+          "amount": 75000,
+          "currency": "IDR",
+          "party": "GoPay"
+        }
+      ]
+    },
+    {
+      "id": "topup-just",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "text": "Kamu baru aja top up {amount} ke GoPay kamu via {party}.",
+      "source": {
+        "where": "push, a second alert for the same top up: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-24"
+      },
+      "examples": [
+        {
+          "title": "Top up berhasil 💰",
+          "text": "Kamu baru aja top up Rp100.000 ke GoPay kamu via BCA Virtual Account.",
+          "amount": 100000,
+          "currency": "IDR",
+          "party": "BCA Virtual Account"
+        }
+      ]
+    },
+    {
+      "id": "topup-2022",
+      "status": "seen",
+      "direction": "move",
+      "kind": "to_own",
+      "lang": "id",
+      "text": "Top up saldo sebesar {amount} via {party} berhasil.",
+      "source": {
+        "where": "push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "Top up saldo sebesar Rp50.000 via ATM Bersama Permata berhasil.",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": "ATM Bersama Permata"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "Money from another person not seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "Sending to a person or a bank not seen."
+    },
+    {
+      "kind": "pay",
+      "why": "Paying with GoPay Later, a card or GoPay Coins not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "cashback",
+      "why": "Only GoPay Coins (points, no rupiah) seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Seen once, in the ordinary payment wording."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

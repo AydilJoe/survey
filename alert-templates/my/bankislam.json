@@ -1,0 +1,222 @@
+{
+  "provider": "bankislam",
+  "name": "Bank Islam",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.bankislam.bimbmobile",
+    "com.bankislam.android"
+  ],
+  "templates": [
+    {
+      "id": "payment",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Your {QR|FPX} payment of {amount} to {party} on {figure} {ref} {figure} {time} is successful.",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "TRANSACTION - PAYMENT SUCCESSFUL",
+          "text": "Your QR payment of RM12.50 to Keda****toh on 21 Sep 2026 06:50:28 PM is successful.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "Keda****toh"
+        },
+        {
+          "title": "TRANSACTION - PAYMENT SUCCESSFUL",
+          "text": "Your FPX payment of RM1,250.00 to SHOPEE MALAYSIA on 24 Sep 2026 10:31:26 AM is successful.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "SHOPEE MALAYSIA"
+        }
+      ]
+    },
+    {
+      "id": "qr-transfer",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your QR transfer of {amount} to {party} on {figure} {ref} {figure} {time} is successful.",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "TRANSACTION - TRANSFER SUCCESSFUL",
+          "text": "Your QR transfer of RM12.50 to AL B****BU on 23 Sep 2026 07:49:31 PM is successful.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "AL B****BU"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "YOU HAVE PERFORMED A TRANSACTION OF {amount} AT {party} ON {figure} {ref} {figure}, {time}. IF THIS WAS NOT YOU, PLEASE CONTACT BANK ISLAM.",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "TRANSACTION - BANK ISLAM CARD ALERT",
+          "text": "YOU HAVE PERFORMED A TRANSACTION OF RM 12.50 AT KEDAI CONTOH KUALA LUMPUR ON 20 SEP 26, 16:22:26. IF THIS WAS NOT YOU, PLEASE CONTACT BANK ISLAM.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH KUALA LUMPUR"
+        },
+        {
+          "title": "TRANSACTION - BANK ISLAM CARD ALERT",
+          "text": "YOU HAVE PERFORMED A TRANSACTION OF USD20.00 AT NETFLIX.COM ON 20 SEP 26, 17:44:01. IF THIS WAS NOT YOU, PLEASE CONTACT BANK ISLAM.",
+          "amount": 20,
+          "currency": "USD",
+          "party": "NETFLIX.COM"
+        }
+      ]
+    },
+    {
+      "id": "card-ms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "ms",
+      "text": "BIMB: PENGGUNAAN KAD {account} DI {party}[[ MY]] {amount}, {ref} {time}. SILA HUBUNGI {any}",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
+          "text": "BIMB: PENGGUNAAN KAD **1234 DI BASKIN-ROBBINS JAYA PETALING JAYA   MY RM12.50, 23Sep26 12:57:14. SILA HUBUNGI BANK ISLAM JIKA TIDAK SAH.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "BASKIN-ROBBINS JAYA PETALING JAYA"
+        },
+        {
+          "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
+          "text": "BIMB: PENGGUNAAN KAD **1234 DI KEDAI CONTOH (W) KUALA LUMPUR   MY RM1,212.50, 20Sep26 12:46:42. SILA HUBUNGI BANK ISLAM JIKA TIDAK SAH.",
+          "amount": 1212.5,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH (W) KUALA LUMPUR"
+        }
+      ]
+    },
+    {
+      "id": "received-qr",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "BIMB: {amount} received from [[*]]{party} via DuitNow QR to account {account} on {ref} {time}.",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details. The name after the star is the sending bank, not the person",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "TRANSACTION - BANK ISLAM TRANSACTION ALERT",
+          "text": "BIMB: RM112.50 received from *Maybank Berhad via DuitNow QR to account **1234 on 20Sep26 12:47:45.",
+          "amount": 112.5,
+          "currency": "MYR",
+          "party": "Maybank Berhad"
+        }
+      ]
+    },
+    {
+      "id": "promotion",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "ms",
+      "title": "PROMOTIONS - {any}",
+      "text": "{any}",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details. The bank puts adverts under this title",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "PROMOTIONS - WASIAT SIAP, RM40 PUN DAPAT",
+          "text": "Mulakan perancangan wasiat anda dengan RM300 sahaja melalui BIMB Mobile."
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "ms",
+      "title": "UPDATES - {any}",
+      "text": "{any}",
+      "source": {
+        "where": "BIMB Mobile inbox alert, September 2026, copied into the tests of a public budgeting app; whether the push uses the same words is not proven; link left out because it holds people's details. The bank puts service notices under this title",
+        "seen": "2026-09"
+      },
+      "examples": [
+        {
+          "title": "UPDATES - PENAMATAN PERKHIDMATAN PENDAFTARAN HAJI",
+          "text": "Berkuat kuasa 11 September 2026, perkhidmatan pendaftaran haji ditamatkan."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "the app's push wording is not known; ordinary DuitNow and account transfers were not found, only QR transfer in the inbox"
+    },
+    {
+      "kind": "received",
+      "why": "the app's push wording is not known; only money in by DuitNow QR in the inbox; no transfer or salary"
+    },
+    {
+      "kind": "pay",
+      "why": "the app's push wording is not known; QR and FPX payment known from the inbox only"
+    },
+    {
+      "kind": "card",
+      "why": "the app's push wording is not known; card use known from the inbox only"
+    },
+    {
+      "kind": "bill",
+      "why": "the app's push wording is not known; JomPAY not found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "topup",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "request",
+      "why": "the app's push wording is not known; BIMB Secure approval wording not shown"
+    },
+    {
+      "kind": "languages",
+      "why": "the app's push wording is not known; Malay found for card use and adverts only"
+    }
+  ]
+}

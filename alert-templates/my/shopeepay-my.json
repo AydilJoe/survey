@@ -1,0 +1,48 @@
+{
+  "provider": "shopeepay-my",
+  "name": "ShopeePay",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.shopeepay.my"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "no real alert found; one app maker says the app may send none after a shop QR payment"
+    },
+    {
+      "kind": "transfer",
+      "why": "not found"
+    },
+    {
+      "kind": "received",
+      "why": "not found"
+    },
+    {
+      "kind": "topup",
+      "why": "not found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund and cashback not found"
+    },
+    {
+      "kind": "bill",
+      "why": "not found"
+    },
+    {
+      "kind": "failed",
+      "why": "not found"
+    },
+    {
+      "kind": "security",
+      "why": "only the one-time code SMS was found, which does not come from this app"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing found in any language"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "provider": "maybank-sg",
+  "name": "Maybank2u SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "sg.maybank.mae"
+  ],
+  "templates": [
+    {
+      "id": "cash-local",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "[[Maybank: ]]You've made local ATM withdrawals of total {amount} (or equiv) from Card ending {ref} on {ref}.[[ For enquiries{any}]]",
+      "source": {
+        "where": "Maybank SG SMS, not its push: format in the bank's own FAQ. The amount is the day's total, so a second withdrawal that day repeats the first",
+        "url": "https://www.maybank2u.com.sg/iwov-resources/sg/pdf/faq/personal/eservices/enhanced-atm-security-measures.pdf",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "Maybank: You've made local ATM withdrawals of total S$60.00 (or equiv) from Card ending 1234 on 09/08/2026. For enquiries, call the hotline.",
+          "amount": 60,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "cash-overseas",
+      "status": "near",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "en",
+      "text": "[[Maybank: ]]An overseas ATM withdrawal of {amount} (or equiv) was made on card ending {ref} on {ref}.[[ If it's not you{any}]]",
+      "source": {
+        "where": "Maybank SG SMS, not its push: format in the bank's own FAQ",
+        "url": "https://www.maybank2u.com.sg/iwov-resources/sg/pdf/faq/personal/eservices/enhanced-atm-security-measures.pdf",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "text": "Maybank: An overseas ATM withdrawal of S$100.00 (or equiv) was made on card ending 1234 on 09/08/2026. If it's not you, call the hotline",
+          "amount": 100,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no Maybank SG push wording found at all"
+    },
+    {
+      "kind": "card",
+      "why": "the card SMS (\"Your Maybank Card ending ... was used at ...\") prints no amount"
+    },
+    {
+      "kind": "transfer",
+      "why": "PayNow and FAST not seen"
+    },
+    {
+      "kind": "received",
+      "why": "no wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    }
+  ]
+}

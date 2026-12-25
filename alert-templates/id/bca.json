@@ -1,0 +1,339 @@
+{
+  "provider": "bca",
+  "name": "BCA (myBCA, BCA mobile)",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.bca.mybca.omni.android",
+    "com.bca"
+  ],
+  "templates": [
+    {
+      "id": "in-later-id",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "id",
+      "text": "Pemasukan sebesar {money} dari {words} akan {words} di kategori {words}.",
+      "source": {
+        "where": "not a captured alert: a guard against money that is still to come, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pemasukan sebesar IDR 1,000,000.00 dari DEPOSITO CONTOH akan cair besok di kategori Investasi."
+        }
+      ]
+    },
+    {
+      "id": "spend-cancelled-id",
+      "status": "seen",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "id",
+      "text": "{Pengeluaran|Pemasukan} sebesar {money}[[ dari {words}]] di kategori {words} {dibatalkan|gagal}.",
+      "source": {
+        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. Seen for a spend that was cancelled; the same ending on money in, or \"gagal\" (failed), is let through here too so that it is never counted",
+        "seen": "2026-11-21"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 25,000.00 di kategori Pendidikan yang dilakukan tanggal 5 November 2026 dibatalkan."
+        },
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 140,000.00 di kategori Tagihan Rutin yang dilakukan tanggal 12 Desember 2026 dibatalkan."
+        }
+      ]
+    },
+    {
+      "id": "spend-cancelled-en",
+      "status": "seen",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "{Spending|Income} of {money} in {words} category[[ in {date}]] was cancelled.",
+      "source": {
+        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone. Seen for spending; income is let through here too so that it is never counted",
+        "seen": "2026-10-28"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "Spending of IDR 40,000.00 in Transportation category in 12 October 2026 was cancelled."
+        }
+      ]
+    },
+    {
+      "id": "qris-id",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "id",
+      "text": "Transaksi pembayaran QRIS di {party} sebesar [[IDR ]]{amount} pada {date} telah berhasil diproses.",
+      "source": {
+        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. The currency is really printed twice. A \"Catatan Finansial\" alert follows for the same payment",
+        "seen": "2026-12-16"
+      },
+      "examples": [
+        {
+          "title": "Pembayaran QRIS Berhasil",
+          "text": "Transaksi pembayaran QRIS di TOKO CONTOH MAJU sebesar IDR IDR 45,000.00 pada 10 Desember 2026 12:30:10 telah berhasil diproses.",
+          "amount": 45000,
+          "currency": "IDR",
+          "party": "TOKO CONTOH MAJU"
+        },
+        {
+          "title": "Pembayaran QRIS Berhasil",
+          "text": "Transaksi pembayaran QRIS di SPBU 34.000.00 JAKARTA sebesar IDR 150,000.00 pada 3 Januari 2026 08:05:00 telah berhasil diproses.",
+          "amount": 150000,
+          "currency": "IDR",
+          "party": "SPBU 34.000.00 JAKARTA"
+        }
+      ]
+    },
+    {
+      "id": "cash-id",
+      "status": "seen",
+      "direction": "out",
+      "kind": "withdraw",
+      "lang": "id",
+      "text": "Pengeluaran sebesar {amount} di kategori Uang Tunai.",
+      "source": {
+        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-22"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 200,000.00 di kategori Uang Tunai.",
+          "amount": 200000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "spend-id",
+      "status": "seen",
+      "direction": "out",
+      "kind": "other",
+      "lang": "id",
+      "text": "Pengeluaran sebesar {amount} di kategori {ref}[[ {ref}]][[ {&|dan} {ref}]].",
+      "source": {
+        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. It prints a spending category, never the shop",
+        "seen": "2026-11-21"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 55,000.00 di kategori Makanan.",
+          "amount": 55000,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 1,200,000.00 di kategori Tagihan Rutin.",
+          "amount": 1200000,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "title": "Catatan Finansial",
+          "text": "Pengeluaran sebesar IDR 10.00 di kategori Pembayaran.",
+          "amount": 10,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "in-id",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "text": "Pemasukan sebesar {amount} dari {party} di kategori {ref}[[ {ref}]][[ {&|dan} {ref}]].",
+      "source": {
+        "where": "myBCA push: real alert captured on a phone and kept as a test sample in a public code project. The bank hides part of the sender's name with stars",
+        "seen": "2026-11-21"
+      },
+      "examples": [
+        {
+          "title": "Catatan Finansial",
+          "text": "Pemasukan sebesar IDR 75,000.00 dari SITI**MI ****AH B di kategori Transfer Rekening.",
+          "amount": 75000,
+          "currency": "IDR",
+          "party": "SITI**MI ****AH B"
+        },
+        {
+          "title": "Catatan Finansial",
+          "text": "Pemasukan sebesar IDR 2,000,000.00 dari ALI BIN ABU di kategori Transfer Rekening.",
+          "amount": 2000000,
+          "currency": "IDR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "transfer-en",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "You spent {amount} at Account Transfer.",
+      "source": {
+        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone. \"Account Transfer\" is a category, not a person",
+        "seen": "2026-10-28"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "You spent IDR 50,000.00 at Account Transfer.",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "spend-en",
+      "status": "seen",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "You spent {amount} at {ref}[[ {ref}]][[ {&|and} {ref}]].",
+      "source": {
+        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone. What follows \"at\" is a category, not a shop",
+        "seen": "2026-10-28"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "You spent IDR 7,500.00 at Transportation.",
+          "amount": 7500,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "title": "Financial Diary",
+          "text": "You spent IDR 60,000.00 at Food & Beverages.",
+          "amount": 60000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "in-en",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "You received {amount} from {party} at {words} category.",
+      "source": {
+        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone",
+        "seen": "2026-10-28"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "You received IDR 80,000.00 from ***ITI at Account Transfer category.",
+          "amount": 80000,
+          "currency": "IDR",
+          "party": "***ITI"
+        },
+        {
+          "title": "Financial Diary",
+          "text": "You received IDR 5,000.00 from ****SITI AMIN**H A at Account Transfer category.",
+          "amount": 5000,
+          "currency": "IDR",
+          "party": "****SITI AMIN**H A"
+        }
+      ]
+    },
+    {
+      "id": "shop-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "You made a transaction of {amount} at {party} at {words} category.",
+      "source": {
+        "where": "myBCA push: test sample in a public code project; its change notes confirm only the opening words, the rest is the author's",
+        "seen": "2026-10-28"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "You made a transaction of IDR 35,000.00 at TOKO CONTOH at Food & Beverages category.",
+          "amount": 35000,
+          "currency": "IDR",
+          "party": "TOKO CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "rdn-en",
+      "status": "seen",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "RDN spending of {amount} at {words} category.",
+      "source": {
+        "where": "myBCA push: test sample in a public code project; its change notes say this wording came from a real phone. RDN is the reader's own cash account for buying shares",
+        "seen": "2026-10-28"
+      },
+      "examples": [
+        {
+          "title": "Financial Diary",
+          "text": "RDN spending of IDR 1,500,000.00 at Account Transfer category.",
+          "amount": 1500000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "BCA mobile",
+      "why": "No wording seen from the older BCA mobile app (com.bca); everything here is from myBCA."
+    },
+    {
+      "kind": "card",
+      "why": "No credit card or debit card alert seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "No alert that names who was paid."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen; bills show only as a spending category."
+    },
+    {
+      "kind": "topup",
+      "why": "Not seen; reloading an e-wallet shows only as a spending category."
+    },
+    {
+      "kind": "failed",
+      "why": "Only cancelled payments seen, no declined one."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "fee",
+      "why": "Not seen."
+    },
+    {
+      "kind": "security",
+      "why": "No alert seen that prints an amount."
+    }
+  ]
+}

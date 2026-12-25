@@ -1,0 +1,101 @@
+{
+  "provider": "brimo",
+  "name": "BRImo",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "id.co.bri.brimo"
+  ],
+  "templates": [
+    {
+      "id": "in-transfer",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "id",
+      "text": "Sobat BRI! Dana {amount} masuk ke rekening {account} pada {date} KET.:TRANSFER DARI {party}",
+      "source": {
+        "where": "BRImo push quoted in the setup guide and bug report of a public code project; public code sample, link left out because it holds people's details",
+        "seen": "2025-12-05"
+      },
+      "examples": [
+        {
+          "title": "BRImo",
+          "text": "Sobat BRI! Dana Rp1.500.000 masuk ke rekening 000000001234 pada 10/12/2025 09:15:20 KET.:TRANSFER DARI SITI AMINAH",
+          "amount": 1500000,
+          "currency": "IDR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "BRImo",
+          "text": "Sobat BRI! Dana Rp50.000 masuk ke rekening 000000001234 pada 02/01/2026 18:40:05 KET.:TRANSFER DARI ALI BIN ABU",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "wallet-topup",
+      "status": "seen",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "id",
+      "text": "[[{date} - ]]Transaksi Top Up {OVO|GOPAY|DANA|SHOPEEPAY|LINKAJA} {account} sebesar {amount} BERHASIL.[[ Info lebih lanjut hubungi Call Center BRI {ref}]]",
+      "source": {
+        "where": "BRImo push: list of real alerts collected by a student project in 2022; public code sample, link left out because it holds people's details. Only OVO was seen; other wallets are taken to read the same. It does not say whose wallet it is",
+        "seen": "2022-12"
+      },
+      "examples": [
+        {
+          "text": "10/12/2022 10:20:30 - Transaksi Top Up OVO 080000001234 sebesar Rp50.000,00 BERHASIL. Info lebih lanjut hubungi Call Center BRI 14017",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "Money in with another note than \"TRANSFER DARI\" (salary, cash deposit, interest) not seen."
+    },
+    {
+      "kind": "pay",
+      "why": "QRIS not seen."
+    },
+    {
+      "kind": "card",
+      "why": "Not seen."
+    },
+    {
+      "kind": "transfer",
+      "why": "Not seen."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen."
+    },
+    {
+      "kind": "topup",
+      "why": "Phone credit not seen; only an OVO reload."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    },
+    {
+      "kind": "English",
+      "why": "Not seen."
+    }
+  ]
+}

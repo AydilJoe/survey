@@ -1,0 +1,138 @@
+{
+  "provider": "tpbank",
+  "name": "TPBank Mobile",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.tpb.mb.gprsandroid"
+  ],
+  "templates": [
+    {
+      "id": "in-named",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "(TPBank):[[ ]]{ref};{time} TK: {ref} PS:[[ ]]+{amount} SD: {money} SD KHA DUNG: {money} ND: {party} chuyen tien[[ SO GD: {ref}]]",
+      "source": {
+        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed)",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "TPBank Mobile",
+          "text": "(TPBank): 05/01/26;09:10\nTK: xxxx0001234\nPS:+120.000VND\nSD: 1.000.000VND\nSD KHA DUNG: 1.000.000VND\nND: NGUYEN VAN A chuyen tien\nSO GD: 000ITC0000000123",
+          "amount": 120000,
+          "currency": "VND",
+          "party": "NGUYEN VAN A"
+        }
+      ]
+    },
+    {
+      "id": "in",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "(TPBank):[[ ]]{ref};{time} TK: {ref} PS:[[ ]]+{amount} SD: {money} SD KHA DUNG: {money} ND:{note}",
+      "source": {
+        "where": "The app's push notification on the maker's own iPhone, saved as test data in a public project (values changed). The bank's SMS says the same",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "TPBank Mobile",
+          "text": "(TPBank): 05/01/26;09:10\nTK: xxxx0001234\nPS:+120.000VND\nSD: 1.000.000VND\nSD KHA DUNG: 1.000.000VND\nND: tien an trua\nSO GD: 000ITC0000000123",
+          "amount": 120000,
+          "currency": "VND",
+          "party": ""
+        },
+        {
+          "text": "(TPBank): 05/01/26;09:10 TK: xxxx0001234 PS:+2.500.000VND SD: 2.500.000VND SD KHA DUNG: 2.500.000VND ND: CHUYEN TIEN DEN SO TAI KHOAN 00000001234 - NGUYEN VAN A",
+          "amount": 2500000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "(TPBank):[[ ]]{ref};{time} TK: {ref} PS:[[ ]]-{amount} SD: {money} SD KHA DUNG: {money} ND: GIAO DICH THE {ref} TAI CUA HANG {party}[[ SO GD: {ref}]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": "sample dated 2021"
+      },
+      "examples": [
+        {
+          "text": "(TPBank):05/01/26;09:10 TK: xxxx0001234 PS: -55.000VND SD: 1.000.000VND SD KHA DUNG: 1.000.000VND ND: GIAO DICH THE 1234 TAI CUA HANG QUAN MAU HANOIVN",
+          "amount": 55000,
+          "currency": "VND",
+          "party": "QUAN MAU HANOIVN"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "vi",
+      "text": "(TPBank):[[ ]]{ref};{time} TK: {ref} PS:[[ ]]-{amount} SD: {money} SD KHA DUNG: {money} ND:{note}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details. The app's push for money in uses these same lines; its money-out push was not found",
+        "seen": "sample dated 2021"
+      },
+      "examples": [
+        {
+          "title": "TPBank Mobile",
+          "text": "(TPBank): 05/01/26;09:10\nTK: xxxx0001234\nPS:-40.000VND\nSD: 960.000VND\nSD KHA DUNG: 960.000VND\nND: tien an trua\nSO GD: 000ITC0000000123",
+          "amount": 40000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "transfer",
+      "why": "the money-out push itself; the template rests on the SMS and the money-in push"
+    },
+    {
+      "kind": "card",
+      "why": "credit card push not found; the debit card is from the SMS"
+    },
+    {
+      "kind": "pay",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English form not found"
+    }
+  ]
+}

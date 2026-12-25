@@ -1,0 +1,56 @@
+{
+  "provider": "landbank-ph",
+  "name": "LANDBANK",
+  "country": "PH",
+  "currency": "PHP",
+  "packages": [
+    "com.landbank.mobilebanking"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "pay",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "transfer",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "received",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "bill",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "topup",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "refund",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "interest",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "failed",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    },
+    {
+      "kind": "languages",
+      "why": "Only a scam text using the bank's name was found, so there is no real wording."
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "provider": "grabpay",
+  "name": "Grab (GrabPay)",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.grabtaxi.passenger"
+  ],
+  "templates": [
+    {
+      "id": "wallet-charged",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "Your {party}Pay Wallet has been charged {amount} for booking {ref}",
+      "source": {
+        "where": "real Grab alerts from a ride and a food order, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Grab",
+          "text": "Your GrabPay Wallet has been charged RM 8.50 for booking A-A0AAAAAAA0123.",
+          "amount": 8.5,
+          "currency": "MYR",
+          "party": "Grab"
+        },
+        {
+          "title": "Grab",
+          "text": "Your GrabPay Wallet has been charged MYR 23.00 for booking 000000000000-A0AAA0AAAAAAAA-A-0.",
+          "amount": 23,
+          "currency": "MYR",
+          "party": "Grab"
+        }
+      ]
+    },
+    {
+      "id": "on-hold",
+      "status": "seen",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "title": "{money} is currently on hold",
+      "text": "You'll only be charged the final amount once the service is complete.{any}",
+      "source": {
+        "where": "real Grab alerts from a ride and a food order, kept as tests in an open app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "RM9.50 is currently on hold",
+          "text": "You'll only be charged the final amount once the service is complete. Any unused amount will be returned."
+        },
+        {
+          "title": "RM105.00 is currently on hold",
+          "text": "You'll only be charged the final amount once the service is complete. Any unused amount will be returned to your payment method"
+        }
+      ]
+    },
+    {
+      "id": "sg-mail-paid",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "[[You've made a payment to {words}\n]]Order amount\n{money}\nTotal\n{amount}\nPayment to\n{party}",
+      "source": {
+        "where": "Grab's e-mail receipt in Singapore (public code sample), not a phone alert",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "You've made a payment to Example Shop 🎉",
+          "text": "You've made a payment to Example Shop 🎉\nOrder amount\nS$10.00\nTotal\nS$8.00\nPayment to\nExample Shop",
+          "amount": 8,
+          "currency": "SGD",
+          "party": "Example Shop"
+        }
+      ]
+    },
+    {
+      "id": "sg-mail-later-none",
+      "status": "near",
+      "direction": "none",
+      "kind": "other",
+      "lang": "en",
+      "text": "Your postpaid payment is successful!{any}\nCurrent payment\n{S$|SGD|RM}[[ ]]0.00{any}",
+      "source": {
+        "where": "Grab's e-mail receipt in Singapore (public code sample), not a phone alert",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Your postpaid payment to Example Shop is successful 🎉",
+          "text": "Your postpaid payment is successful! 🎉\nTotal order value\nS$30.00\nPayable amount\nS$24.50\nCurrent payment\nS$0.00\nOrdered from\nExample Shop"
+        }
+      ]
+    },
+    {
+      "id": "sg-mail-later-bill",
+      "status": "near",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "en",
+      "text": "Your postpaid bill is fully paid!\nCurrent payment\n{amount}",
+      "source": {
+        "where": "Grab's e-mail receipt in Singapore (public code sample), not a phone alert",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Thank you for your payment!",
+          "text": "Your postpaid bill is fully paid!\nCurrent payment\nS$32.50",
+          "amount": 32.5,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sg-mail-cancel-fee",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "en",
+      "text": "{party} Cancellation E-Receipt\nTotal Paid\n{amount}",
+      "source": {
+        "where": "Grab's e-mail receipt in Singapore (public code sample), not a phone alert",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "SGD 4.00 fee paid off",
+          "text": "Grab Cancellation E-Receipt\nTotal Paid\nSGD 4.00",
+          "amount": 4,
+          "currency": "SGD",
+          "party": "Grab"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "paying a shop by QR or DuitNow: no phone alert found, only an e-mail receipt from Singapore"
+    },
+    {
+      "kind": "card",
+      "why": "rides and food paid with a bank card or cash: no alert found"
+    },
+    {
+      "kind": "transfer",
+      "why": "money sent to a person or a bank not found"
+    },
+    {
+      "kind": "received",
+      "why": "money received not found"
+    },
+    {
+      "kind": "topup",
+      "why": "the wallet reload alert was not found; the app's help shows only a line with no amount"
+    },
+    {
+      "kind": "refund",
+      "why": "refund and cashback not found"
+    },
+    {
+      "kind": "failed",
+      "why": "failed or declined payment not found"
+    },
+    {
+      "kind": "reminder",
+      "why": "Grab PayLater bill due, paid or late not found as an alert"
+    },
+    {
+      "kind": "security",
+      "why": "the one-time code comes by SMS, not from this app"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing found in Malay, Chinese or Filipino"
+    },
+    {
+      "kind": "other",
+      "why": "Philippines: only long e-mail receipts, seen in part; Singapore: e-mail receipts only"
+    }
+  ]
+}

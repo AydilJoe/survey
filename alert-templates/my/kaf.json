@@ -1,0 +1,52 @@
+{
+  "provider": "kaf",
+  "name": "KAF Digital Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.kdb.kafdigitalbanking"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "A customer says the bank emails credits and debits, but no wording was found."
+    },
+    {
+      "kind": "card",
+      "why": "No wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "interest",
+      "why": "A customer says no notice comes for the weekly interest."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language."
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "provider": "maribank-sg",
+  "name": "MariBank SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "sg.com.maribankmobile.digitalbank"
+  ],
+  "templates": [
+    {
+      "id": "cashback-coming",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "[[Yay, ]]you will receive cashback of {money} when {any}",
+      "source": {
+        "where": "MariBank push on iPhone, likely: public code test whose file calls its samples made up, though this one looks copied",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Your cashback is on its way!",
+          "text": "Yay, you will receive cashback of SGD 0.20 when your Mari Credit Card transaction is confirmed within a few days. Continue spending to earn 1.5% Unlimited Cashback on local card spend!"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You have made a payment to {party} on your credit card ending {ref}. Transaction Time: {date} Amount: {amount}[[ If this was{any}]]",
+      "source": {
+        "where": "MariBank alert e-mail, not its push: public code, the bank's observed format with made-up values",
+        "seen": "2026-05"
+      },
+      "examples": [
+        {
+          "title": "Awesome! Your payment is successful",
+          "text": "You have made a payment to KEDAI CONTOH on your credit card ending 1234.\nTransaction Time:\n15 May 2026 14:30 SGT\nAmount:\nSGD 32.50",
+          "amount": 32.5,
+          "currency": "SGD",
+          "party": "KEDAI CONTOH"
+        },
+        {
+          "text": "You have made a payment to HOTEL CONTOH at Booking.com on your credit card ending 1234. Transaction Time: 10 Jun 2026 20:21 SGT Amount: EUR 104.50",
+          "amount": 104.5,
+          "currency": "EUR",
+          "party": "HOTEL CONTOH at Booking.com"
+        }
+      ]
+    },
+    {
+      "id": "shopee",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "You have made a payment on {party}. Your Shopee Coins {words} Transaction Time: {date} Amount: {amount}[[ If this was{any}]]",
+      "source": {
+        "where": "MariBank alert e-mail, not its push: public code that calls it a faithful part of the real alert",
+        "seen": "2026-10-13"
+      },
+      "examples": [
+        {
+          "title": "Awesome! Your Shopee payment is successful",
+          "text": "You have made a payment on Shopee. Your Shopee Coins are on the way and will be credited to your Shopee account once the transaction is confirmed. Transaction Time: 13 Oct 2026 14:08 SGT Amount: SGD 14.90 If this was an unauthorised request, call our hotline immediately.",
+          "amount": 14.9,
+          "currency": "SGD",
+          "party": "Shopee"
+        }
+      ]
+    },
+    {
+      "id": "own-card",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "Your repayment to your credit card ending ({ref}) is successful. Payment Amount: {amount} Deducted from: {any}",
+      "source": {
+        "where": "MariBank alert e-mail, not its push: public code test named after the real e-mail. Paying the reader's own card, another bank's too",
+        "seen": "2026-09-26"
+      },
+      "examples": [
+        {
+          "title": "Your credit card repayment is successful",
+          "text": "Your repayment to your credit card ending (1234) is successful.\nPayment Amount:\nSGD 1,500.00\nDeducted from:\nMari Savings Account ending 1234\nTransaction Time:\n26 Sep 2026 19:13",
+          "amount": 1500,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "own-card-auto",
+      "status": "near",
+      "direction": "move",
+      "kind": "from_own",
+      "lang": "en",
+      "text": "Your auto repayment to your Mari Credit Card is successful. You have paid the {words} statement. Payment Amount: {amount} Deducted from: {any}",
+      "source": {
+        "where": "MariBank alert e-mail, not its push: public code test. Paying the reader's own Mari card",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Your auto repayment is successful",
+          "text": "Your auto repayment to your Mari Credit Card is successful. You have paid the statement due for your May statement. Payment Amount: SGD 640.00 Deducted from: Mari Savings Account ending 1234.",
+          "amount": 640,
+          "currency": "SGD",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "no captured payment push found. By default the bank alerts card spending only from SGD 100"
+    },
+    {
+      "kind": "received",
+      "why": "PayNow and transfers in not seen"
+    },
+    {
+      "kind": "transfer",
+      "why": "PayNow and transfers out not seen"
+    },
+    {
+      "kind": "interest",
+      "why": "daily interest not seen"
+    },
+    {
+      "kind": "cashback",
+      "why": "cashback that has arrived not seen"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    }
+  ]
+}

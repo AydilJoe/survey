@@ -1,0 +1,207 @@
+{
+  "provider": "hlb",
+  "name": "Hong Leong",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.hongleongconnect.mobileconnect",
+    "com.hongleong.cfs.connect"
+  ],
+  "templates": [
+    {
+      "id": "received",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "HLB: You have received a transfer of {amount} into your bank account ending {figure} @{ref} {time}",
+      "source": {
+        "where": "HLB Connect push alert in the tests of a public budgeting app; not stated to be a capture",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Transaction Notice",
+          "text": "HLB: You have received a transfer of RM12.50 into your bank account ending 1234 @09/12/2026 16:46:12",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "title": "Transaction Notice",
+          "text": "HLB: You have received a transfer of RM1,500.00 into your bank account ending 1234 @09/12/2026 16:46:12",
+          "amount": 1500,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "text": "Your transfer of {amount} to {party} is SUCCESSFUL.",
+      "source": {
+        "where": "Hong Leong's own picture of the HLB Connect inbox, on its page about app alerts (inbox wording, small print)",
+        "url": "https://www.hlb.com.my/en/personal-banking/news-updates/notifications-via-hlb-connect-app.html",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "Transaction Notice",
+          "text": "Your transfer of RM12.50 to SITI AMINAH is SUCCESSFUL.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Transaction Notice",
+          "text": "Your transfer of RM1,250.00 to KEDAI CONTOH SDN BHD is SUCCESSFUL.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Your HLB card ending {figure} has been debited with {amount} at {party}. If you did not perform this transaction, please call Contact Centre.",
+      "source": {
+        "where": "Hong Leong's own picture of the HLB Connect inbox, on its page about app alerts (inbox wording, small print)",
+        "url": "https://www.hlb.com.my/en/personal-banking/news-updates/notifications-via-hlb-connect-app.html",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "title": "BNM SMS Alert",
+          "text": "Your HLB card ending 1234 has been debited with MYR12.50 at Nike Mid Valley Megamall. If you did not perform this transaction, please call Contact Centre.",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "Nike Mid Valley Megamall"
+        },
+        {
+          "title": "BNM SMS Alert",
+          "text": "Your HLB card ending 1234 has been debited with MYR1,209.90 at KEDAI CONTOH. If you did not perform this transaction, please call Contact Centre.",
+          "amount": 1209.9,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]HLB - Your prin account ending {figure} has been debited with {amount} at {party}. Please contact HLB Call Centre for assistance.",
+      "source": {
+        "where": "the bank's card SMS, not its push: SMS pasted by card holders in a Lowyat forum thread on card alerts; link left out because it holds people's details",
+        "seen": "2012"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 HLB - Your prin account ending 1234 has been debited with RM 45.00 at PETRONAS. Please contact HLB Call Centre for assistance.",
+          "amount": 45,
+          "currency": "MYR",
+          "party": "PETRONAS"
+        }
+      ]
+    },
+    {
+      "id": "card-fee-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "fee",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]HLB - Your HLBB card ending {figure} has been debited with {amount}[[ (comprises of {words})]] for account maintenance.[[ The new selected category {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: sample printed in the first post of Lowyat forum threads on the Wise card",
+        "seen": "2013 to 2016"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 HLB - Your HLBB card ending 1234 has been debited with MYR10 for account maintenance. The new selected category – TRAVEL will be effective from JAN13",
+          "amount": 10,
+          "currency": "MYR",
+          "party": ""
+        },
+        {
+          "text": "RM0.00 HLB - Your HLBB card ending 1234 has been debited with MYR10.60 (comprises of maintenance service fee=RM10, 6% of GST=RM0.60) for account maintenance. The new selected category – TRAVEL will be effective from JAN13",
+          "amount": 10.6,
+          "currency": "MYR",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "cashback-ad",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]HLB Card: Congrats! {money} CashBack {words} will be credited to {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted in a Lowyat forum thread. A promise of cashback with an advert, not money that has come in",
+        "seen": "2015"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 HLB Card: Congrats! RM25.00 CashBack fr last campaign will be credited to yr acct in Jun. Enrol for NEW 30% CashBack campaign SMS: WW to 66600 T&Capply"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "DuitNow QR paid and received, FPX: nothing found"
+    },
+    {
+      "kind": "transfer",
+      "why": "the inbox wording is known, the push itself was not seen"
+    },
+    {
+      "kind": "card",
+      "why": "the inbox wording is known, the push itself was not seen; foreign spend not seen"
+    },
+    {
+      "kind": "received",
+      "why": "no form that names the sender was found"
+    },
+    {
+      "kind": "bill",
+      "why": "JomPAY, bills and auto debit: nothing found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "cash withdrawal: nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund, reversal and cashback that has come in: nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "declined, unsuccessful and \"Under Review\" alerts: the bank mentions them but prints no words"
+    },
+    {
+      "kind": "request",
+      "why": "AppAuthorise push: wording not shown"
+    },
+    {
+      "kind": "statement",
+      "why": "statement ready and payment due: nothing found"
+    },
+    {
+      "kind": "languages",
+      "why": "only English found, no Malay or Chinese"
+    }
+  ]
+}

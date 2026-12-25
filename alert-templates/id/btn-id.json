@@ -1,0 +1,24 @@
+{
+  "provider": "btn-id",
+  "name": "bale by BTN",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "id.co.btn.mobilebanking.android"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "Real alerts were seen (December 2026), but they are a title with an empty body and no amount, such as \"Payment TOKO CONTOH Successful\", \"Transfer Antar Bank Ke ALI BIN ABU ...\" and \"Pembelian GoPay Berhasil\". Without an amount there is nothing to record."
+    },
+    {
+      "kind": "received",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Titles that end in \"Failed\" exist, but none was seen whole, and no amount is known."
+    }
+  ]
+}

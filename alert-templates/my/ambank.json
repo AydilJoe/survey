@@ -1,0 +1,213 @@
+{
+  "provider": "ambank",
+  "name": "AmBank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.ambank.ambankonline",
+    "com.ambank.ambankgroup"
+  ],
+  "templates": [
+    {
+      "id": "withdraw-failed-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "failed",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]AmBank: {money} at {words} on {ref} {time} FAILED.[[ {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "text": "RM0 AmBank: MYR12000.00 at KOTA TINGGI on 21/03/22 10:46 FAILED. DCard **1234 exceed withdrawal limit per day of MYR10000.00"
+        }
+      ]
+    },
+    {
+      "id": "overdue-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]AmBank:[[ ]]Your account ending {figure} was overdue on {ref} Please PAY {money} URGENTLY.[[ {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2022"
+      },
+      "examples": [
+        {
+          "text": "RM0 AmBank:Your account ending 1234 was overdue on 15/03/2022. Please PAY RM1200.50 URGENTLY. Kindly ignore if you hv paid. Call the bank for assistance."
+        }
+      ]
+    },
+    {
+      "id": "overdue-sms-ms",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "ms",
+      "text": "[[{RM0|RM0.00} ]]AmBank:[[ ]]Akaun anda berakhir {account} {any}tertunggak {pada|sebyk} {any}{money}{any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2021 to 2023"
+      },
+      "examples": [
+        {
+          "text": "RM0 AmBank:Akaun anda berakhir 1234 telah tertunggak pada 060223. Sila BAYAR RM120.50 dengan SEGERA. Sila abaikan jika telah bayar. Bantuan@bank"
+        },
+        {
+          "text": "RM0 AmBank: Akaun anda berakhir 6012xxxxx12 dlm bln pertama Cuti Byrn masih tertunggak sebyk RM1200. Sila buat byrn. Hubungi bank jika perlu bantuan"
+        }
+      ]
+    },
+    {
+      "id": "pay-today-sms-ms",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "ms",
+      "text": "[[{RM0|RM0.00} ]]AmBank:[[ ]]Sila bayar {money} HARI INI {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2020 to 2021"
+      },
+      "examples": [
+        {
+          "text": "RM0 AmBank: Sila bayar RM120.00 HARI INI untuk Akaun Hartanah XXXXXXXXX1234 melalui CDM/ATM/ONLINE. Abaikan SMS jika telah bayar"
+        },
+        {
+          "text": "RM0 AmBank:Sila bayar RM50 HARI INI utk kad XX1234 via INSTANT TRANSFER/CDM. ABAIKAN SMS JIKA TELAH BAYAR."
+        }
+      ]
+    },
+    {
+      "id": "car-loan-overdue-sms-ms",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "ms",
+      "text": "[[{RM0|RM0.00} ]]AMB/AMI:[[ ]]{Akaun Sewa Beli anda telah disekat|Jelaskan tunggakan Pembiayaan Sewa Beli}{any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2015 to 2018"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 AMB/AMI:Akaun Sewa Beli anda telah disekat.Sila hubungi bank untuk pembayaran min RM1200 di CDM/ATM/Online.Abaikan SMS jika telah bayar."
+        },
+        {
+          "text": "RM0.00 AMB/AMI:Jelaskan tunggakan Pembiayaan Sewa Beli AmIslamic RM1200 di CDM/ATM hari ini utk elak akaun AUTO SEKAT. Abaikan SMS jika telah bayar"
+        }
+      ]
+    },
+    {
+      "id": "remit-overdue-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]{Reminder-Remit your overdue AmBank|Remit yr o/due AMBANK|Your AmBank Housing Facility is overdue. Pls remit} {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2015 to 2017"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 Reminder-Remit your overdue AmBank Hire Purchase pymt of RM120.50 / call the bank,banking hours only. ignore SMS if pymt made"
+        },
+        {
+          "text": "RM0.00 Remit yr o/due AMBANK CARD NO****0001234 minimum RM100 at CDM/ATM/IBG/COUNTER IMMEDIATELY to avoid recovery actions. Ignore SMS if pymt made."
+        },
+        {
+          "text": "Your AmBank Housing Facility is overdue. Pls remit RM1200.50/call the bank banking hours only. Ignore SMS if pymt made"
+        }
+      ]
+    },
+    {
+      "id": "loan-start-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "reminder",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]AmBank: Your {words} facility has been disbursed. 1st instalment of {money} is due on {ref}[[ {any}]]",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted on a caller-ID forum, link left out because it holds people's details",
+        "seen": "2021"
+      },
+      "examples": [
+        {
+          "text": "RM0 AmBank: Your Hire Purchase/-i facility has been disbursed. 1st instalment of RM650 is due on 05/10/21. Info @ bank"
+        }
+      ]
+    },
+    {
+      "id": "points-ad-sms",
+      "status": "near",
+      "direction": "none",
+      "kind": "ad",
+      "lang": "en",
+      "text": "[[{RM0|RM0.00} ]]AmBank: Get up to {words} extra BonusLink Points with every spend of {money} {any}",
+      "source": {
+        "where": "the bank's SMS, not its push: pasted in a public forum",
+        "seen": "2017"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 AmBank: Get up to 1,000 extra BonusLink Points with every spend of RM50 in a single receipt. Valid till 28/2/18. Visit the bank page for T&Cs."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "the app's push wording is not known; no text from any channel"
+    },
+    {
+      "kind": "transfer",
+      "why": "the app's push wording is not known; only the long e-mail of the business app (AmAccess Biz) was found, which is another app and not the shape of a push"
+    },
+    {
+      "kind": "pay",
+      "why": "the app's push wording is not known; the bank says DuitNow QR is alerted by push, no example"
+    },
+    {
+      "kind": "card",
+      "why": "the app's push wording is not known; the bank says credit and debit card use is alerted by push, no example"
+    },
+    {
+      "kind": "bill",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "the app's push wording is not known; only a failed one by SMS"
+    },
+    {
+      "kind": "topup",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "refund",
+      "why": "the app's push wording is not known; nothing found"
+    },
+    {
+      "kind": "failed",
+      "why": "the app's push wording is not known; \"Pending Verification\" and insufficient funds alerts exist, wording not shown"
+    },
+    {
+      "kind": "request",
+      "why": "the app's push wording is not known; AmSecure approval wording not shown"
+    },
+    {
+      "kind": "balance",
+      "why": "the app's push wording is not known; low balance alert exists, wording not shown"
+    },
+    {
+      "kind": "languages",
+      "why": "the app's push wording is not known; Malay found for overdue reminders only"
+    }
+  ]
+}

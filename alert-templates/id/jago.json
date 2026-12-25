@@ -1,0 +1,204 @@
+{
+  "provider": "jago",
+  "name": "Bank Jago (Jago, Jago Syariah)",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.jago.digitalBanking"
+  ],
+  "templates": [
+    {
+      "id": "via-wallet-waiting",
+      "status": "guard",
+      "direction": "none",
+      "kind": "pending",
+      "lang": "en",
+      "text": "You've made a transaction of {money} via {words} that {words}. Need help? Contact Tanya Jago at {words}",
+      "source": {
+        "where": "not a captured alert: a guard against a payment that still waits for approval, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Jago",
+          "text": "You've made a transaction of Rp20.000 via GoPay that still needs your approval. Need help? Contact Tanya Jago at 1500 746."
+        }
+      ]
+    },
+    {
+      "id": "asked-for-money",
+      "status": "guard",
+      "direction": "none",
+      "kind": "request",
+      "lang": "en",
+      "text": "{words} has asked {words} {money} to you. Need help? Contact Tanya Jago at {words}",
+      "source": {
+        "where": "not a captured alert: a guard against someone asking about money that was not sent, built on this app's own payment wording so it is not read as money",
+        "seen": "never seen, added December 2026"
+      },
+      "examples": [
+        {
+          "title": "Jago",
+          "text": "ALI BIN ABU has asked you why no one has sent Rp200.000 to you. Need help? Contact Tanya Jago at 1500 746."
+        }
+      ]
+    },
+    {
+      "id": "pocket-move",
+      "status": "seen",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "text": "{money} has been moved from your {words} Pocket to your {words} Pocket.[[ Need help? Contact Tanya Jago at {words}]]",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project. \"Pocket\" is really printed twice",
+        "seen": "2026-12-20"
+      },
+      "examples": [
+        {
+          "title": "Jago",
+          "text": "Rp1.000.000 has been moved from your Main Pocket Pocket to your Holiday Pocket."
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "You have paid {amount} to {party}. Need help? Contact Tanya Jago at {words}",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-11-22"
+      },
+      "examples": [
+        {
+          "title": "Jago",
+          "text": "You have paid Rp 22.000 to Toko Contoh, Service. Need help? Contact Tanya Jago at 1500 746.",
+          "amount": 22000,
+          "currency": "IDR",
+          "party": "Toko Contoh, Service"
+        },
+        {
+          "title": "Jago",
+          "text": "You have paid Rp 150.000 to INDOMARET. Need help? Contact Tanya Jago at 1500 746.",
+          "amount": 150000,
+          "currency": "IDR",
+          "party": "INDOMARET"
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "status": "seen",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "{party} has sent {amount} to you. Need help? Contact Tanya Jago at {words}",
+      "source": {
+        "where": "push: real alert captured on a phone and kept as a test sample in a public code project",
+        "seen": "2026-12-20"
+      },
+      "examples": [
+        {
+          "title": "Jago",
+          "text": "SITI AMINAH has sent Rp1.000.000 to you. Need help? Contact Tanya Jago at 1500 746.",
+          "amount": 1000000,
+          "currency": "IDR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Jago",
+          "text": "ALI BIN ABU has sent Rp50.000 to you. Need help? Contact Tanya Jago at 1500 746.",
+          "amount": 50000,
+          "currency": "IDR",
+          "party": "ALI BIN ABU"
+        }
+      ]
+    },
+    {
+      "id": "via-wallet",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "text": "You've made a transaction of {amount} via {party}. Need help? Contact Tanya Jago at {words}",
+      "source": {
+        "where": "push: test sample added with a bug fix in a public code project that does not say it was captured; public code sample, link left out because it holds people's details",
+        "seen": "2026-11-16"
+      },
+      "examples": [
+        {
+          "title": "Jago",
+          "text": "You've made a transaction of Rp35.000 via GoPay. Need help? Contact Tanya Jago at 1500 746.",
+          "amount": 35000,
+          "currency": "IDR",
+          "party": "GoPay"
+        }
+      ]
+    },
+    {
+      "id": "card-email",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[{words},\n]]You have recently made a transaction of {amount} using your Jago debit card.[[\n{any}]]",
+      "source": {
+        "where": "the bank's email, not its push: test sample in a public code project; public code sample, link left out because it holds people's details",
+        "seen": "2026-09-09"
+      },
+      "examples": [
+        {
+          "title": "You have made a transaction using your debit card",
+          "text": "You have recently made a transaction of Rp60.000 using your Jago debit card.",
+          "amount": 60000,
+          "currency": "IDR",
+          "party": ""
+        },
+        {
+          "title": "You have made a transaction using your debit card",
+          "text": "Assalamu'alaikum SITI AMINAH,\nYou have recently made a transaction of Rp35.500 using your Jago debit card.\nYou can view the transaction history in your Pocket Details inside the Jago app.",
+          "amount": 35500,
+          "currency": "IDR",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "Indonesian",
+      "why": "All pushes seen are in English; Indonesian was seen only in long emails."
+    },
+    {
+      "kind": "card",
+      "why": "No push seen, only an email."
+    },
+    {
+      "kind": "transfer",
+      "why": "Sending to a person seen only in long emails."
+    },
+    {
+      "kind": "bill",
+      "why": "Not seen."
+    },
+    {
+      "kind": "move",
+      "why": "Buying shares from the RDN pocket seen only in a long email."
+    },
+    {
+      "kind": "withdraw",
+      "why": "Not seen."
+    },
+    {
+      "kind": "refund",
+      "why": "Not seen."
+    },
+    {
+      "kind": "failed",
+      "why": "Not seen."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "provider": "atome",
+  "name": "Atome",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.atome.paylater",
+    "com.atomeapp.mobile"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "purchase not found"
+    },
+    {
+      "kind": "bill",
+      "why": "instalment or bill paid not found"
+    },
+    {
+      "kind": "reminder",
+      "why": "the help pages say reminders start 3 days before the due date but do not show the words"
+    },
+    {
+      "kind": "refund",
+      "why": "not found"
+    },
+    {
+      "kind": "card",
+      "why": "Atome Card spending not found"
+    },
+    {
+      "kind": "failed",
+      "why": "only a picture of a pop-up that refuses service, with no amount"
+    },
+    {
+      "kind": "security",
+      "why": "the card's code comes as an app alert; its words are not shown"
+    },
+    {
+      "kind": "ad",
+      "why": "not found"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing found in any language"
+    }
+  ]
+}

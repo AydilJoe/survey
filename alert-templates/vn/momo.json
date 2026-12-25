@@ -1,0 +1,92 @@
+{
+  "provider": "momo",
+  "name": "MoMo",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.mservice.momotransfer"
+  ],
+  "templates": [
+    {
+      "id": "pay",
+      "status": "seen",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "vi",
+      "text": "Bạn đã thực hiện thanh toán thành công cho {party} với số tiền {amount}.[[ Nhấn để kiểm tra giao dịch {words}]]",
+      "source": {
+        "where": "The app's push notification: a real alert added to the tests of a public project after its shop name was missed (values changed)",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Thanh toán HIGHLANDS COFFEE thành công",
+          "text": "Bạn đã thực hiện thanh toán thành công cho HIGHLANDS COFFEE với số tiền 65.000đ. Nhấn để kiểm tra giao dịch ngay bạn nhé.",
+          "amount": 65000,
+          "currency": "VND",
+          "party": "HIGHLANDS COFFEE"
+        }
+      ],
+      "title": [
+        "Thanh toán {words} thành công",
+        "Thanh toán thành công"
+      ]
+    },
+    {
+      "id": "bill",
+      "status": "seen",
+      "direction": "out",
+      "kind": "bill",
+      "lang": "vi",
+      "text": "Bạn đã thanh toán thành công {amount} cho hóa đơn của dịch vụ {party}.",
+      "source": {
+        "where": "The app's push notification: a real alert added to the tests of a public project after a bill payment was caught (values changed)",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Thanh toán thành công",
+          "text": "Bạn đã thanh toán thành công 450.000đ cho hóa đơn của dịch vụ Điện lực Hồ Chí Minh.",
+          "amount": 450000,
+          "currency": "VND",
+          "party": "Điện lực Hồ Chí Minh"
+        }
+      ],
+      "title": "Thanh toán thành công"
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "only samples whose origin nobody states"
+    },
+    {
+      "kind": "transfer",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "loading the wallet and phone credit: no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "only a sample whose origin nobody states"
+    },
+    {
+      "kind": "failed",
+      "why": "only a made-up sample"
+    },
+    {
+      "kind": "card",
+      "why": "pay later (Ví Trả Sau): no real wording found"
+    },
+    {
+      "kind": "languages",
+      "why": "English form not found"
+    }
+  ]
+}

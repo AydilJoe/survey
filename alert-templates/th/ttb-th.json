@@ -1,0 +1,57 @@
+{
+  "provider": "ttb-th",
+  "name": "ttb touch",
+  "country": "TH",
+  "currency": "THB",
+  "packages": [
+    "com.ttb.touch",
+    "com.TMBTOUCH.PRODUCTION"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "No real wording found. The only samples seen were made up for a test, so they were left out."
+    },
+    {
+      "kind": "card",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "pay",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "topup",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No real wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "Neither Thai nor English was found."
+    }
+  ]
+}

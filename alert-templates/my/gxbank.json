@@ -1,0 +1,188 @@
+{
+  "provider": "gxbank",
+  "name": "GXBank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.gxbank.app"
+  ],
+  "templates": [
+    {
+      "id": "transfer-sent",
+      "status": "seen",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "Your transfer is successful",
+      "text": "Your transaction {amount} to {party} is successful.",
+      "source": {
+        "where": "GXBank app notification, Android, copied by a user into a public test file marked real; link left out because it holds people's details",
+        "seen": "2026-12-01"
+      },
+      "examples": [
+        {
+          "title": "Your transfer is successful",
+          "text": "Your transaction RM1.00 to ALI BIN ABU is successful.",
+          "amount": 1,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Your transfer is successful",
+          "text": "Your transaction RM1,250.00 to SITI AMINAH BINTI OMAR is successful.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "SITI AMINAH BINTI OMAR"
+        }
+      ]
+    },
+    {
+      "id": "transfer-sent-email",
+      "status": "near",
+      "direction": "out",
+      "kind": "transfer",
+      "lang": "en",
+      "title": "Your transfer is successful",
+      "text": "[[Hi {words}, ]]Your transaction of {amount} to {party}[[ on {figure} {words} {figure}]] is successful.[[ If you did not make this transaction{any}]]",
+      "source": {
+        "where": "GXBank email, not its notification; public code sample, link left out because it holds people's details",
+        "seen": "2026-11"
+      },
+      "examples": [
+        {
+          "title": "Your transfer is successful",
+          "text": "Hi Ali, Your transaction of RM1,250.00 to ALI BIN ABU on 28 Nov 2026 is successful. If you did not make this transaction, please visit our Help Centre.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "ALI BIN ABU"
+        },
+        {
+          "title": "Your transfer is successful",
+          "text": "Your transaction of RM40.00 to SITI AMINAH is successful.",
+          "amount": 40,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    },
+    {
+      "id": "payment-email",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "en",
+      "title": "Payment is successful",
+      "text": "[[Payment is successful ]][[Payment is successful ]][[Hi {words}, ]]Your transaction[[ of]] {amount} to {party}[[ on {figure} {words} {figure}]] is successful.[[ If you did not make this transaction{any}]]",
+      "source": {
+        "where": "GXBank email, not its notification. It does not say if this was a QR, card or bill payment; public code sample, link left out because it holds people's details",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Payment is successful",
+          "text": "Payment is successful\nPayment is successful\n\nHi Ali,\n\nYour transaction of RM52.00 to KEDAI CONTOH SDN BHD on 07 Dec 2026 is successful.\n\nIf you did not make this transaction, please visit our Help Centre.",
+          "amount": 52,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        },
+        {
+          "title": "Payment is successful",
+          "text": "Hi Siti, Your transaction of RM8.50 to WARUNG CONTOH on 5 Dec 2026 is successful.",
+          "amount": 8.5,
+          "currency": "MYR",
+          "party": "WARUNG CONTOH"
+        }
+      ]
+    },
+    {
+      "id": "received-email",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "title": "Money received",
+      "text": "[[Hi {words}, ]]You've received {amount} from {party}.[[ For additional information or assistance, please visit our Help Centre.]]",
+      "source": {
+        "where": "GXBank email, not its notification; public code sample, link left out because it holds people's details",
+        "seen": "2026-12"
+      },
+      "examples": [
+        {
+          "title": "Money received",
+          "text": "Hi Ali, You've received RM150.00 from SITI AMINAH. For additional information or assistance, please visit our Help Centre.",
+          "amount": 150,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        },
+        {
+          "title": "Money received",
+          "text": "You've received RM1,000.00 from KEDAI CONTOH SDN BHD.",
+          "amount": 1000,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    },
+    {
+      "id": "own-pocket",
+      "status": "guard",
+      "direction": "none",
+      "kind": "inside",
+      "lang": "en",
+      "title": "Your transfer is successful",
+      "text": "Your transaction[[ of]] {money} to your {words} Pocket is successful.",
+      "source": {
+        "where": "A guard, not a wording seen: the transfer wording naming one of the reader's own Pockets, which are inside the same app",
+        "seen": "2026"
+      },
+      "examples": [
+        {
+          "title": "Your transfer is successful",
+          "text": "Your transaction RM50.00 to your Raya Pocket is successful."
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No wording for a GX Card payment, at home or abroad."
+    },
+    {
+      "kind": "pay",
+      "why": "Only the email wording; the QR payment notification has not been seen."
+    },
+    {
+      "kind": "received",
+      "why": "Only the email wording; the notification has not been seen."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found, nor for a reversal."
+    },
+    {
+      "kind": "cashback",
+      "why": "A reviewer got cashback notifications in 2024 but did not print them."
+    },
+    {
+      "kind": "interest",
+      "why": "No wording for the daily interest."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No ATM withdrawal wording found."
+    },
+    {
+      "kind": "inside",
+      "why": "No wording for moves in and out of a Pocket."
+    },
+    {
+      "kind": "failed",
+      "why": "No declined, unsuccessful or on-hold wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

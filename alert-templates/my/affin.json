@@ -1,0 +1,76 @@
+{
+  "provider": "affin",
+  "name": "Affin",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.affin.mobilebanking"
+  ],
+  "templates": [
+    {
+      "id": "card-sms",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "[[RM0.00 ]]Thank you for using Affinbank card of {amount} at {party}. If this is not your charge, contact us immediately[[.]]",
+      "source": {
+        "where": "SMS wording, not the app's notification. Pasted by a card holder on a forum in 2012; old, the bank may have changed it",
+        "url": "https://forum.lowyat.net/topic/2195645/all",
+        "seen": "2012-02-19"
+      },
+      "examples": [
+        {
+          "text": "RM0.00 Thank you for using Affinbank card of RM7.25 at Paypal *KEDAI CONTOH SG. If this is not your charge, contact us immediately",
+          "amount": 7.25,
+          "currency": "MYR",
+          "party": "Paypal *KEDAI CONTOH SG"
+        },
+        {
+          "text": "Thank you for using Affinbank card of RM1,250.00 at KEDAI CONTOH SDN BHD. If this is not your charge, contact us immediately.",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN BHD"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No notification wording; only one SMS from 2012."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

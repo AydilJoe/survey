@@ -1,0 +1,17 @@
+{
+  "provider": "mandiri",
+  "name": "Livin' by Mandiri",
+  "country": "ID",
+  "currency": "IDR",
+  "packages": [
+    "com.bankmandiri.mandiriapp",
+    "id.bmri.livin"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "all",
+      "why": "No real Livin' wording found, only made-up samples. Needed: card, QRIS, transfer out, money in, bill, top up, cash withdrawal, failed, in Indonesian and English."
+    }
+  ]
+}

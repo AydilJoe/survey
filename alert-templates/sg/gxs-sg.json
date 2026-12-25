@@ -1,0 +1,52 @@
+{
+  "provider": "gxs-sg",
+  "name": "GXS Bank SG",
+  "country": "SG",
+  "currency": "SGD",
+  "packages": [
+    "sg.com.gxs.app"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "push",
+      "why": "the bank says it pushes money in and out, but the only real push found (February 2024) is an ad for a savings rate that prints no amount"
+    },
+    {
+      "kind": "card",
+      "why": "no wording found"
+    },
+    {
+      "kind": "pay",
+      "why": "no wording found"
+    },
+    {
+      "kind": "transfer",
+      "why": "no wording found"
+    },
+    {
+      "kind": "received",
+      "why": "no wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no wording found"
+    },
+    {
+      "kind": "bill",
+      "why": "no wording found"
+    },
+    {
+      "kind": "interest",
+      "why": "no wording found"
+    },
+    {
+      "kind": "inside",
+      "why": "moves to a savings pocket not seen"
+    },
+    {
+      "kind": "failed",
+      "why": "no wording found"
+    }
+  ]
+}

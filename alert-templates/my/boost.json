@@ -1,0 +1,48 @@
+{
+  "provider": "boost",
+  "name": "Boost",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.myboost"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "pay",
+      "why": "no real payment alert found; the samples seen in public code were made up"
+    },
+    {
+      "kind": "transfer",
+      "why": "not found"
+    },
+    {
+      "kind": "received",
+      "why": "not found"
+    },
+    {
+      "kind": "topup",
+      "why": "wallet reload and prepaid credit not found"
+    },
+    {
+      "kind": "bill",
+      "why": "not found"
+    },
+    {
+      "kind": "refund",
+      "why": "refund and cashback not found"
+    },
+    {
+      "kind": "failed",
+      "why": "not found"
+    },
+    {
+      "kind": "ad",
+      "why": "only scam SMS that pose as Boost were found; those do not come from this app"
+    },
+    {
+      "kind": "languages",
+      "why": "nothing found in any language"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "provider": "muamalat",
+  "name": "Bank Muamalat",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "my.com.muamalat.mobile.rib",
+    "my.com.muamalat.atlas"
+  ],
+  "templates": [
+    {
+      "id": "received-sms",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "[[RM0 ]]msg fr BMMB: {amount} received fr {party} to Ac No.: {account} EFT No: {ref} on {figure}/{figure}/{figure} {time} TQ",
+      "source": {
+        "where": "SMS wording for money from another bank, not the app's notification. Pasted on a public caller-ID page, link left out because it holds people's details",
+        "seen": "2023-07-21"
+      },
+      "examples": [
+        {
+          "text": "RM0 msg fr BMMB: RM1250.00 received fr KEDAI CONTOH SDN to Ac No.: XXXXXXXX1234 EFT No: ABCD0000123 on 08/03/2022 13:30 TQ",
+          "amount": 1250,
+          "currency": "MYR",
+          "party": "KEDAI CONTOH SDN"
+        },
+        {
+          "text": "RM0 Msg Fr BMMB: RM12.50 received fr SITI AMINAH to Ac No.: XXXXXXXX1234 EFT No: ABCD0000456 on 21/07/2023 16:01 TQ",
+          "amount": 12.5,
+          "currency": "MYR",
+          "party": "SITI AMINAH"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "received",
+      "why": "No notification wording from i-Muamalat or ATLAS; only the SMS."
+    },
+    {
+      "kind": "card",
+      "why": "The bank sends card SMS, but no wording was found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No Malay or Chinese wording found; everything here is English."
+    }
+  ]
+}

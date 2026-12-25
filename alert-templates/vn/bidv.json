@@ -1,0 +1,235 @@
+{
+  "provider": "bidv",
+  "name": "BIDV SmartBanking",
+  "country": "VN",
+  "currency": "VND",
+  "packages": [
+    "com.vnpay.bidv"
+  ],
+  "templates": [
+    {
+      "id": "card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "Thẻ {ref}, số tiền {amount}; {party}[[ ]];[[ ]]{ref} {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Thông báo BIDV",
+          "text": "Thẻ 5119xx1234, số tiền 25,000 VND; CUA HANG MAU ; 05/01/2026 09:10:11",
+          "amount": 25000,
+          "currency": "VND",
+          "party": "CUA HANG MAU"
+        },
+        {
+          "title": "Thông báo BIDV",
+          "text": "Thẻ 5119xx1234, số tiền 7.50 USD; example.com; 05/01/2026 09:10:11",
+          "amount": 7.5,
+          "currency": "USD",
+          "party": "example.com"
+        }
+      ]
+    },
+    {
+      "id": "card-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "en",
+      "text": "Your card {ref} has been charged {amount}; {party}[[ ]];[[ ]]{ref} {time}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Thông báo BIDV",
+          "text": "Your card 5119xx1234 has been charged 9.90 USD; example.com; 05/01/2026 09:10:11",
+          "amount": 9.9,
+          "currency": "USD",
+          "party": "example.com"
+        },
+        {
+          "title": "Thông báo BIDV",
+          "text": "Your card 5119xx1234 has been charged 45,000 VND; Grab* A-0000123 ; 05/01/2026 09:10:11",
+          "amount": 45000,
+          "currency": "VND",
+          "party": "Grab* A-0000123"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "status": "near",
+      "direction": "out",
+      "kind": "pay",
+      "lang": "vi",
+      "text": "Quý khách đã thanh toán thành công số tiền {amount} cho {party}, số hóa đơn {ref}[[ Số điện thoại hỗ trợ: {ref}]][[.]]",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Thông báo BIDV",
+          "text": "Quý khách đã thanh toán thành công số tiền 185,000 VND cho CUA HANG MAU, số hóa đơn SPOS0000123. Số điện thoại hỗ trợ: 1900000000.",
+          "amount": 185000,
+          "currency": "VND",
+          "party": "CUA HANG MAU"
+        }
+      ]
+    },
+    {
+      "id": "out-en",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "en",
+      "text": "Transaction time: {time} {ref} Accounts: {ref} Transaction amount: -{amount} Ending balance: {money} Transaction note:{note}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "title": "Thông báo BIDV",
+          "text": "Transaction time: 09:10 05/01/2026 Accounts: 8800001234 Transaction amount: -400,000 VND Ending balance: 1,600,000 VND Transaction note: tien nha Transaction code: 0000AAaa-00Aa1aA1A",
+          "amount": 400000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "in-en",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "en",
+      "text": "Transaction time: {time} {ref} Accounts: {ref} Transaction amount: +{amount} Ending balance: {money} Transaction note:{note}",
+      "source": {
+        "where": "push sample in a community library of bank alerts used by a live finance app; the library does not say it was captured from a phone; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "Transaction time: 09:10 05/01/2026 Accounts: 8800001234 Transaction amount: +250,000 VND Ending balance: 1,850,000 VND Transaction note: Nop tien Transaction code: 0000AAaa-00Aa1aA1A",
+          "amount": 250000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-card",
+      "status": "near",
+      "direction": "out",
+      "kind": "card",
+      "lang": "vi",
+      "text": "TK {ref} tai BIDV -{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: Retail-{words} {time}-{party}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "TK 880xxx1234 tai BIDV -99,000VND vao 09:10 05/01/2026. So du:500,000VND. ND: Retail-511900******1234-000123-2026-01-05 09:10:11-CUA HANG MAU VN",
+          "amount": 99000,
+          "currency": "VND",
+          "party": "CUA HANG MAU VN"
+        }
+      ]
+    },
+    {
+      "id": "sms-out",
+      "status": "near",
+      "direction": "out",
+      "kind": "other",
+      "lang": "vi",
+      "text": "TK {ref} tai BIDV -{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: {note}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "TK 880xxx1234 tai BIDV -300,000VND vao 09:10 05/01/2026. So du:700,000VND. ND: tien nha",
+          "amount": 300000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    },
+    {
+      "id": "sms-in-named",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "TK {ref} tai BIDV +{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: TKThe :{ref}, tai {words}. {party} chuyen tien[[ {note}]]",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "TK 880xxx1234 tai BIDV +1,500,000VND vao 09:10 05/01/2026. So du:2,000,000VND. ND: TKThe :1000001234, tai LPBank. NGUYEN VAN A chuyen tien -CTLN0000123",
+          "amount": 1500000,
+          "currency": "VND",
+          "party": "NGUYEN VAN A"
+        }
+      ]
+    },
+    {
+      "id": "sms-in",
+      "status": "near",
+      "direction": "in",
+      "kind": "received",
+      "lang": "vi",
+      "text": "TK {ref} tai BIDV +{amount} vao {time} {ref}. So du:[[ ]]{money}. ND: {note}",
+      "source": {
+        "where": "the bank's SMS, not the app's push: sample in a community library of bank alerts; link left out because it holds people's details",
+        "seen": 2026
+      },
+      "examples": [
+        {
+          "text": "TK 880xxx1234 tai BIDV +200,000VND vao 09:10 05/01/2026. So du:900,000VND. ND: Nop tien",
+          "amount": 200000,
+          "currency": "VND",
+          "party": ""
+        }
+      ]
+    }
+  ],
+  "missing": [
+    {
+      "kind": "languages",
+      "why": "the balance push is seen with English labels only; the Vietnamese one is not confirmed"
+    },
+    {
+      "kind": "bill",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "topup",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "withdraw",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "refund",
+      "why": "no real wording found"
+    },
+    {
+      "kind": "failed",
+      "why": "no real wording found"
+    }
+  ]
+}

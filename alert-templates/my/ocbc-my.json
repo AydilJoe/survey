@@ -1,0 +1,48 @@
+{
+  "provider": "ocbc-my",
+  "name": "OCBC",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.ocbc.mobilemy"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "pay",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "transfer",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "received",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "bill",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "refund",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "failed",
+      "why": "No real wording found, by push, SMS or email."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language. OCBC Singapore words were not used here."
+    }
+  ]
+}

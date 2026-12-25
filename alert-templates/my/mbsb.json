@@ -1,0 +1,48 @@
+{
+  "provider": "mbsb",
+  "name": "MBSB Bank",
+  "country": "MY",
+  "currency": "MYR",
+  "packages": [
+    "com.MBSB.Bank.Mobile.Banking"
+  ],
+  "templates": [],
+  "missing": [
+    {
+      "kind": "card",
+      "why": "The bank sends free SMS for some card payments, but no wording was found."
+    },
+    {
+      "kind": "pay",
+      "why": "No wording found."
+    },
+    {
+      "kind": "transfer",
+      "why": "No wording found."
+    },
+    {
+      "kind": "received",
+      "why": "No wording found."
+    },
+    {
+      "kind": "bill",
+      "why": "No wording found."
+    },
+    {
+      "kind": "refund",
+      "why": "No wording found."
+    },
+    {
+      "kind": "withdraw",
+      "why": "No wording found."
+    },
+    {
+      "kind": "failed",
+      "why": "No wording found."
+    },
+    {
+      "kind": "languages",
+      "why": "No wording in any language."
+    }
+  ]
+}
