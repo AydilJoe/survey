@@ -602,5 +602,10 @@
   "Your spending shows your share. What friends pay back goes to your wallet, not your income.": "Perbelanjaan anda menunjukkan bahagian anda. Bayaran balik rakan masuk ke dompet anda, bukan pendapatan.",
   "Your spending shows the whole bill. What friends pay back is income.": "Perbelanjaan anda menunjukkan seluruh bil. Bayaran balik rakan ialah pendapatan.",
   "Paid for others · {what}": "Bayar untuk orang lain · {what}",
-  "Paid back · {what}": "Dibayar balik · {what}"
+  "Paid back · {what}": "Dibayar balik · {what}",
+  "When you split a bill, your spending can show just your part. Friends' repayments go back to your wallet, not your income. Off unless you turn it on. Thanks to Dins for the idea.": "Apabila anda membahagi bil, perbelanjaan anda boleh menunjukkan bahagian anda sahaja. Bayaran balik rakan masuk semula ke dompet anda, bukan pendapatan anda. Tidak aktif melainkan anda hidupkannya. Terima kasih kepada Dins untuk idea ini.",
+  "Where the money landed": "Ke mana wang masuk",
+  "Mark paid asks which wallet a repayment went into, and you can change it later.": "Tanda sudah bayar bertanya bayaran balik masuk ke dompet mana, dan anda boleh menukarnya kemudian.",
+  "News after an update": "Berita selepas kemas kini",
+  "This card shows once after an update, so you know what changed.": "Kad ini muncul sekali selepas kemas kini, supaya anda tahu apa yang berubah."
 }
