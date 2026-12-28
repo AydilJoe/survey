@@ -13,7 +13,6 @@ import 'package:duitful/data/local_store.dart';
 import 'package:duitful/data/state.dart';
 import 'package:duitful/data/upkeep.dart';
 import 'package:duitful/data/vault.dart';
-import 'package:duitful/data/vault_crypto.dart';
 import 'package:duitful/data/wallets.dart';
 import 'package:duitful/main.dart';
 import 'package:duitful/split/split_core.dart';
