@@ -247,6 +247,13 @@ void setOnlyMine(
     final full = _n(_r2(finiteOr0(e['amount'])));
     if (full <= 0) return;
     rec['onlyMine'] = <String, dynamic>{'full': full, 'share': full};
+    // The income row knows best where it landed: older bills didn't say.
+    for (final p in people) {
+      for (final r in _maps(p['repayments'])) {
+        final row = _incomeOf(st, jsString(p['id']), r);
+        if (row != null) _setWallet(r, jsString(row['walletId'] ?? ''));
+      }
+    }
     if (st['income'] is List) {
       (st['income'] as List).removeWhere(
         (x) => x is Map && ids.contains(x['splitPersonId']),
@@ -324,6 +331,7 @@ List<Repayment> repaymentsOfEntry(Json st, String entryId) => [
 
 Map? _incomeOf(Json st, String personId, Map r) {
   final date = jsString(r['date']);
+  if (!isIsoDay(date)) return null;
   return _maps(st['income'])
       .where(
         (x) =>

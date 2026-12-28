@@ -1,8 +1,4 @@
-Duitful 2.1: Kira comes to life.
-• Kira in the water: your debts as one picture, on Home and Debts.
-• Kira's closet: characters and things to wear, found as you keep going.
-• Kira's story in 3D with sound, and a short video to share (never your amounts).
-• Kira's boat: a new home screen widget.
-• "I lent": track money friends owe you, and add a debt in two taps.
-• Reminders that follow what you've paid, and a shorter setup.
-• Fixed: a bank's prize draw ad was read as a payment.
+Duitful 2.2: split bills, your way.
+• "Count only my share": your spending shows just your part of a bill. Friends' repayments go back to your wallet, not your income. Off unless you turn it on. Thanks to Dins for the idea!
+• Mark paid asks which wallet the money landed in, and you can change it later.
+• New here? Setup ends with your next payment and a reminder about it the next morning.
