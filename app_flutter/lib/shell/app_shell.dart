@@ -1851,6 +1851,8 @@ class _AppShellState extends State<AppShell> {
         onDone: () {
           _debtSeen = debtBalances(raw);
           _goalSeen = goalsReachedMap(raw);
+          // Typed on the setup's own page, so no "Add debt" was counted.
+          if (_rows('debts') > 0) track('debt_added');
           _countBaseline();
           track('setup_done', {'tier': _tierName});
           trackDaily('day_active', {'tier': _tierName});

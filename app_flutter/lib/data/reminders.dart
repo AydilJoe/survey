@@ -15,6 +15,7 @@ import '../money.dart';
 import 'glance.dart' show toSen;
 import 'ledger.dart' show debtCleared, debtStillDue;
 import 'state.dart';
+import '../onboarding/setup_next.dart' show setupNudge, setupOneOffDue;
 import '../split/split_core.dart' show SplitBook, splitNativeReminders;
 import '../split/split_recurring.dart' show RsBook;
 
@@ -136,6 +137,13 @@ List<Reminder> buildReminders(DuitfulState s, {DateTime? now}) {
     );
   }
 
+  // The morning after the setup: the one payment they asked to hear about.
+  if (setupNudge(s.raw, at) case final n?) {
+    out.add(
+      Reminder(id: 1, title: n.title, body: n.body, at: n.at, open: n.open),
+    );
+  }
+
   for (final d in s.debts) {
     if (d['dueDay'] == null || d['dueDay'] == 0 || d['dueDay'] == '') continue;
     // Nothing left to pay, nothing to remind.
@@ -164,6 +172,22 @@ List<Reminder> buildReminders(DuitfulState s, {DateTime? now}) {
   for (final ex in [...s.expenses]..sort(byMonthDesc)) {
     final rs = ex['splitRecurringId'];
     if (rs != null && rs != '' && rs != false) continue;
+    // The setup's one-off is due once, not every month.
+    final once = setupOneOffDue(s.raw, ex, at);
+    if (once.mine) {
+      if (once.at case final due? when out.length < cap) {
+        out.add(
+          Reminder(
+            id: out.length + 1,
+            title: tr('{name} — bill due', {'name': ex['name'] ?? ''}),
+            body: formatRm(toSen(_finite(ex['amount']))),
+            at: due,
+            open: 'bill:${ex['id'] ?? ''}',
+          ),
+        );
+      }
+      continue;
+    }
     push(
       tr('{name} — bill due', {'name': ex['name'] ?? ''}),
       formatRm(toSen(_finite(ex['amount']))),

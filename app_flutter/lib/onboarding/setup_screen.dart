@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart'
     show FieldLabel, LabelledField, fieldBox, ChoiceField, DayField;
+import '../data/glance.dart' show toSen;
 import '../data/money_out.dart' show Choice;
 import '../data/state.dart';
 import '../data/vault.dart' show ThemeChoice;
@@ -14,6 +15,7 @@ import '../haptics.dart';
 import '../i18n.dart';
 import '../kira/kira.dart';
 import '../kira/kira_moments.dart';
+import '../money.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -21,6 +23,7 @@ import '../widgets/glyphs.dart';
 import '../widgets/motion.dart';
 import '../usage/usage.dart' show track, trackDaily;
 import 'setup_core.dart';
+import 'setup_next.dart';
 
 /// What the setup needs from the app around it.
 class SetupHost {
@@ -121,6 +124,12 @@ class _SetupScreenState extends State<SetupScreen> {
   String _payday = '';
   final _bills = <_BillRow>[];
   final _debts = <_BillRow>[];
+
+  /// The next payment's page: the one-off typed there, or the day of the
+  /// payment it shows (when it has none yet).
+  final _once = _BillRow('');
+  bool _onceMonthly = false;
+  final _onceDay = FocusNode();
   final _scroll = ScrollController();
 
   @override
@@ -135,9 +144,10 @@ class _SetupScreenState extends State<SetupScreen> {
     for (final c in [_name, _pass, _pass2, _income]) {
       c.dispose();
     }
-    for (final r in [..._bills, ..._debts]) {
+    for (final r in [..._bills, ..._debts, _once]) {
       r.dispose();
     }
+    _onceDay.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -154,7 +164,7 @@ class _SetupScreenState extends State<SetupScreen> {
   void _show(String page, {bool save = true}) {
     _page = page;
     _error = null;
-    trackDaily('setup_step_view', {'step': page});
+    if (page != 'next') trackDaily('setup_step_view', {'step': page});
     if (_hydrated.add(page)) _hydrate(page);
     if (_o['step'] != page) {
       _o['step'] = page;
@@ -219,6 +229,8 @@ class _SetupScreenState extends State<SetupScreen> {
     'income' => _income.text.trim().isNotEmpty,
     'bills' => _bills.isNotEmpty,
     'debts' => _debts.isNotEmpty,
+    'next' =>
+      _once.name.text.trim().isNotEmpty || _once.amount.text.trim().isNotEmpty,
     _ => false,
   };
 
@@ -288,6 +300,45 @@ class _SetupScreenState extends State<SetupScreen> {
           newId: _newId,
         ).error;
         if (none) setState(_debts.clear);
+      case 'next':
+        if (none) {
+          setupConfirmOneOff(st, none: true, now: now, newId: _newId);
+          _once.name.clear();
+          _once.amount.clear();
+          _once.day.clear();
+          break;
+        }
+        // Answered already, or a phone that said no: on to the next page.
+        if (!_nextAsks) break;
+        final pay = _payment;
+        if (pay == null) {
+          err = setupConfirmOneOff(
+            st,
+            none: false,
+            name: _once.name.text,
+            amount: _once.amount.text,
+            day: _once.day.text,
+            monthly: _onceMonthly,
+            now: now,
+            newId: _newId,
+          );
+        }
+        if (err == null) {
+          final ref = pay?.ref ?? 'bill:${(_o['ids'] as Map)['next']}';
+          setupSetNudge(st, ref, now, day: _once.day.text);
+          h.save();
+          setState(() => _busy = true);
+          final ans = await h.onAllow?.call('reminders') ?? 'later';
+          if (!mounted) return;
+          (_o['a'] as Map)['reminders'] = ans;
+          setState(() => _busy = false);
+          if (ans != 'on') {
+            // Stay, and say how to turn them on.
+            h.save();
+            setState(() => _error = null);
+            return;
+          }
+        }
       case 'perms':
         setupConfirmPerms(st, h.device);
       case 'kira':
@@ -317,6 +368,8 @@ class _SetupScreenState extends State<SetupScreen> {
 
   /// Usage counts: the step and its one-word answer, never what was typed.
   void _countDone(bool none) {
+    // Counted by the reminders' own answer (permission).
+    if (_page == 'next') return;
     final a = (_o['a'] as Map?)?[_page];
     track('setup_step_done', {
       'step': _page,
@@ -430,12 +483,28 @@ class _SetupScreenState extends State<SetupScreen> {
                           busy: _busy,
                           label: _page == 'kira' && h.free()
                               ? tr('Continue with Free')
+                              : _page == 'next' && _nextAsks
+                              ? (_payment == null
+                                    ? tr('Add and remind me')
+                                    : tr('Remind me'))
                               : i == _pages.length - 1
                               ? tr('Start using Duitful')
                               : tr('Continue'),
                           onPressed: () => _confirm(),
                         ),
-                        if (none != null && !_hasInput)
+                        if (_page == 'next' && _nextAsks && _payment != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: DuitfulButton(
+                              key: const Key('setup-next-later'),
+                              look: ButtonLook.ghost,
+                              label: tr('Not now'),
+                              onPressed: _busy ? null : _noNudge,
+                            ),
+                          )
+                        else if (none != null &&
+                            !_hasInput &&
+                            (_page != 'next' || _nextAsks))
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: DuitfulButton(
@@ -635,6 +704,7 @@ class _SetupScreenState extends State<SetupScreen> {
     'income' => _incomePage(c),
     'bills' => _billsPage(c),
     'debts' => _debtsPage(c),
+    'next' => _nextPage(c),
     'perms' => _permsPage(c),
     'kira' => _kiraPage(c),
     _ => _planPage(c),
@@ -985,6 +1055,260 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
+  /// The payment this page is about: the first due of those typed before.
+  SetupPayment? get _payment =>
+      setupNudged(st, h.now()) ?? setupPayments(st, h.now()).firstOrNull;
+
+  /// Still a question: not answered with a yes that is on, or one the phone
+  /// refused.
+  bool get _nextAsks {
+    final a = _o['a'] as Map;
+    return a['next'] != 'set' ||
+        (a['reminders'] != 'on' && a['reminders'] != 'blocked') ||
+        setupNudged(st, h.now()) == null;
+  }
+
+  void _noNudge() {
+    setupNoNudge(st);
+    track('permission', {
+      'kind': 'reminders',
+      'result': 'later',
+      'where': 'setup',
+    });
+    _advance();
+  }
+
+  static const _onceChips = <(String, String, bool)>[
+    ('subscription', 'Subscription', true),
+    ('phone', 'Phone', true),
+    ('roadtax', 'Road tax', false),
+    ('insurance', 'Insurance', false),
+  ];
+
+  Widget _nextPage(DuitfulColors c) {
+    final now = h.now();
+    final pay = _payment;
+    final asks = _nextAsks;
+    final a = _o['a'] as Map;
+    final Widget main;
+    if (pay == null) {
+      main = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _chips([
+            for (final (key, name, monthly) in _onceChips)
+              _chip(
+                c,
+                'setup-once-$key',
+                tr(name),
+                pressed: _once.name.text == tr(name),
+                onTap: () => setState(() {
+                  _once.name.text = tr(name);
+                  _onceMonthly = monthly;
+                  _error = null;
+                  _once.amountFocus.requestFocus();
+                }),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          LabelledField(
+            label: tr('What for'),
+            child: _text(
+              c,
+              const Key('setup-once-name'),
+              _once.name,
+              max: 60,
+              hint: tr('Bill name'),
+            ),
+          ),
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            children: [
+              SizedBox(
+                width: 150,
+                child: LabelledField(
+                  label: tr('Amount'),
+                  child: _money(
+                    c,
+                    const Key('setup-once-amount'),
+                    _once.amount,
+                    focus: _once.amountFocus,
+                  ),
+                ),
+              ),
+              _nextDay(),
+            ],
+          ),
+          const SizedBox(height: 4),
+          FieldLabel(tr('How often')),
+          _chips([
+            _chip(
+              c,
+              'setup-once-one',
+              tr('Once'),
+              pressed: !_onceMonthly,
+              onTap: () => setState(() => _onceMonthly = false),
+            ),
+            _chip(
+              c,
+              'setup-once-monthly',
+              tr('Every month'),
+              pressed: _onceMonthly,
+              onTap: () => setState(() => _onceMonthly = true),
+            ),
+          ]),
+        ],
+      );
+    } else {
+      final due = setupDueLine(pay, now);
+      main = _box(
+        c,
+        Padding(
+          padding: const EdgeInsets.only(top: 8, right: 8),
+          child: Column(
+            key: const Key('setup-next-payment'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      pay.name,
+                      style: DuitfulType.body(
+                        c,
+                        size: 16,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  if (pay.amount > 0)
+                    Text(
+                      formatRm(toSen(pay.amount)),
+                      style: DuitfulType.figure(
+                        c,
+                        size: 16,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+              if (due.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(due, style: DuitfulType.label(c, size: 14)),
+              ],
+              if (pay.day == null && asks) ...[
+                const SizedBox(height: 8),
+                Align(alignment: Alignment.centerLeft, child: _nextDay()),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    final preview = _nextPreview(now);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _head(
+          c,
+          pay == null
+              ? tr('Anything coming up to pay?')
+              : tr('Your next payment'),
+          pay == null
+              ? tr('Add one and Duitful reminds you, so it never slips by.')
+              : asks
+              ? tr('Want a reminder, so it never slips by?')
+              : null,
+        ),
+        main,
+        if (preview != null && a['reminders'] != 'blocked') ...[
+          const SizedBox(height: 20),
+          FieldLabel(tr('Tomorrow, 9am')),
+          Container(
+            key: const Key('setup-next-preview'),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: DuitfulColors.tint(c.primary, 0.08),
+              borderRadius: DuitfulRadii.mdAll,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  preview.title,
+                  style: DuitfulType.body(
+                    c,
+                    size: 14.5,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(preview.body, style: DuitfulType.label(c, size: 13.6)),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Text(
+          asks
+              ? tr(
+                  'After that: 9am on due days, and an evening check-in. Change it any time in Settings → Reminders.',
+                )
+              : _permStatus('reminders'),
+          key: const Key('setup-next-note'),
+          style: DuitfulType.label(c, size: 13.6),
+        ),
+      ],
+    );
+  }
+
+  Widget _nextDay() => SizedBox(
+    width: 120,
+    child: LabelledField(
+      label: tr('Due day (optional)'),
+      child: DayField(
+        key: const Key('setup-next-day'),
+        controller: _once.day,
+        focusNode: _onceDay,
+        hint: '1–31',
+        onChanged: () => setState(() {}),
+      ),
+    ),
+  );
+
+  /// Tomorrow's notification, as it will read; null until there is one.
+  ({String title, String body})? _nextPreview(DateTime now) {
+    final typed = setupDay(_once.day.text);
+    var p = _payment;
+    if (p == null) {
+      final name = setupText(_once.name.text, 60);
+      if (name.isEmpty) return null;
+      p = SetupPayment(
+        ref: '',
+        name: name,
+        amount: setupMoney(_once.amount.text),
+        day: typed,
+        due: typed == null ? null : setupNextDue(typed, now),
+      );
+    } else if (p.day == null && typed != null) {
+      p = SetupPayment(
+        ref: p.ref,
+        name: p.name,
+        amount: p.amount,
+        day: typed,
+        due: setupNextDue(typed, now),
+      );
+    }
+    final at = DateTime(now.year, now.month, now.day + 1, 9);
+    return setupNudgeWords(p, at) ??
+        // Due tomorrow: its own reminder.
+        (
+          title: tr('{name} — due today', {'name': p.name}),
+          body: p.amount > 0
+              ? formatRm(toSen(p.amount))
+              : tr('Payment due today'),
+        );
+  }
+
   String _permStatus(String kind) {
     final a = (_o['a'] as Map)[kind];
     return switch ((kind, a)) {
@@ -1095,7 +1419,7 @@ class _SetupScreenState extends State<SetupScreen> {
         tr('A few helpers'),
         tr('All optional. Change them any time in Settings.'),
       ),
-      if (h.device.reminders)
+      if (setupAsksReminders(st, h.device))
         _perm(
           c,
           'reminders',
