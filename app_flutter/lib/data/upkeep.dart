@@ -4,6 +4,7 @@
 // month's minimum payments (snapshotCurrentMinSum). The app runs it when the
 // vault opens and after each change, before saving; later parts add their
 // own steps (the streak, milestones).
+import '../split/split_mine.dart' show syncAllMine;
 import 'csv.dart' show systemDebtPoolColor, systemDebtPoolId;
 import 'monthly.dart';
 import 'payoff.dart';
@@ -57,6 +58,8 @@ RecurResult renderUpkeep(
   DateTime now, {
   String Function()? newId,
 }) {
+  // First, so a spend edited or deleted since carries its split along.
+  syncAllMine(s.raw, now);
   final recur = autoRecurFromLastMonth(s.raw, now, newId ?? uid);
   ensureDebtPool(s, now);
   snapshotCurrentMinSum(s, now);

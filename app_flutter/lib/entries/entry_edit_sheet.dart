@@ -7,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
 import '../data/entries.dart';
-import '../data/money_out.dart' show Choice, categoryPicks, moneyOutCategories;
+import '../data/money_out.dart'
+    show Choice, categoryPicks, moneyOutCategories, moneyOutWallets;
 import '../data/state.dart';
+import '../money.dart';
+import '../split/split_mine.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
@@ -64,6 +67,10 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
   late String _wallet = _start.wallet;
   EntryEditRefused? _error;
 
+  /// What friends paid back on a split of this entry, and where it landed.
+  late final List<Repayment> _back = repaymentsOfEntry(_st, widget.id);
+  late final List<String> _landed = [for (final r in _back) r.walletId];
+
   @override
   void dispose() {
     _amount.dispose();
@@ -86,6 +93,9 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
       ),
     );
     if (refused == null) {
+      for (final (i, r) in _back.indexed) {
+        setRepaymentWallet(_st, r, _landed[i], widget.now);
+      }
       Navigator.of(context).pop(EntryEditOutcome.saved);
       return;
     }
@@ -107,6 +117,7 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
   Widget build(BuildContext context) {
     final c = DuitfulColors.of(context);
     final fx = entryFxHint(_entry);
+    final full = mineFull(_st, _entry);
     return SheetFrame(
       key: const Key('entry-edit-sheet'),
       title: tr('Edit entry'),
@@ -137,6 +148,18 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
             child: Text(
               fx,
               key: const Key('entry-edit-fx'),
+              style: DuitfulType.label(c),
+            ),
+          ),
+        if (full != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              tr(
+                'Your share of {a}. The rest is what friends owe you or paid back.',
+                {'a': formatRm((full * 100).round())},
+              ),
+              key: const Key('entry-edit-share'),
               style: DuitfulType.label(c),
             ),
           ),
@@ -186,6 +209,20 @@ class _EntryEditSheetState extends State<EntryEditSheet> {
               onChanged: (v) => setState(() => _wallet = v),
             ),
           ),
+        if (entryShowsWallet(_st))
+          for (final (i, r) in _back.indexed)
+            LabelledField(
+              label: tr('{name} paid back {a} · landed in', {
+                'name': r.name,
+                'a': formatRm((r.amount * 100).round()),
+              }),
+              child: ChoiceField(
+                key: Key('entry-edit-back-$i'),
+                value: _landed[i],
+                options: moneyOutWallets(_st, r.walletId),
+                onChanged: (v) => setState(() => _landed[i] = v),
+              ),
+            ),
         const SizedBox(height: 10),
         DuitfulButton(
           key: const Key('entry-edit-save'),

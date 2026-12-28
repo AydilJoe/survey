@@ -16,6 +16,7 @@
 import 'package:duitful/i18n.dart';
 
 import '../money.dart';
+import '../split/split_mine.dart' show mineFull, mineOfEntry;
 import 'glance.dart' show toSen;
 import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount;
@@ -99,7 +100,7 @@ class EntryRow {
   /// For "More actions for {label}": the note, else the category.
   final String label;
 
-  /// "USD 10 @ 4.3200".
+  /// "USD 10 @ 4.3200", or "Your share of RM 60.00".
   final String? fx;
 
   /// A deposit is money kept: shown as a gain.
@@ -278,7 +279,14 @@ EntryRow _row(Json st, Json e) {
     note: note,
     amount: _rm(_amt(e['amount'])),
     label: _or([e['note'], e['category']], 'entry'),
-    fx: fxBadge(e['fx']),
+    fx: switch ([
+      ?fxBadge(e['fx']),
+      if (mineFull(st, e) case final full?)
+        tr('Your share of {a}', {'a': _rm(full)}),
+    ]) {
+      final l when l.isNotEmpty => l.join(' · '),
+      _ => null,
+    },
     saving: e['kind'] == 'saving',
     canSplit: kind == 'expense',
   );
@@ -400,7 +408,9 @@ EntryEditRefused? saveEntryEdit(Json st, String id, EntryEditForm f) {
   final e = entryById(st, id);
   if (e == null) return EntryEditRefused('amount', tr('That entry is gone.'));
   final amount = jsNumber(f.amount);
-  if (!amount.isFinite || amount <= 0) {
+  // Your share of a bill the others paid all of is nothing, and stays so.
+  final none = amount == 0 && mineOfEntry(st, id) != null;
+  if (!amount.isFinite || (amount <= 0 && !none)) {
     return EntryEditRefused('amount', tr('Amount must be a positive number.'));
   }
   if (amount > kMaxAmount) {
@@ -514,6 +524,8 @@ EntryDeleted? deleteEntry(Json st, String id) {
   if (index < 0) return null;
   final e = (list[index] as Map).cast<String, dynamic>();
   final amount = _amt(e['amount']);
+  // The card was charged the whole bill, not only your share.
+  final charged = mineFull(st, e) ?? amount;
   final moves = <(Map, String, num, num)>[];
   void move(Map? rec, String field, double to) {
     if (rec == null) return;
@@ -533,7 +545,7 @@ EntryDeleted? deleteEntry(Json st, String id) {
   }
   if (e['kind'] == 'expense' && jsTruthy(e['cardDebtId'])) {
     final card = _byId(st, 'debts', e['cardDebtId']);
-    move(card, 'balance', _amt(card?['balance']) - amount);
+    move(card, 'balance', _amt(card?['balance']) - charged);
   }
   list.removeAt(index);
   final taxed = <(List, int, Object?)>[];

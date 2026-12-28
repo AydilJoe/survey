@@ -22,6 +22,7 @@ import '../widgets/ledger_card.dart';
 import '../debts/debt_side.dart' show DebtSide;
 import 'split_compose.dart' show SplitMode, SplitSaved;
 import 'split_core.dart';
+import 'split_mine.dart' show isMine, mineAllowed;
 import 'rs_sheet.dart';
 import 'split_pick.dart';
 import 'split_recurring.dart';
@@ -153,16 +154,15 @@ class _SplitSectionState extends State<SplitSection> {
     _openSnapshot = now;
   }
 
-  Future<void> _compose({SplitMode mode = SplitMode.split}) =>
-      splitComposeFlow(
-        context,
-        state: widget.state,
-        now: widget.now,
-        mode: mode,
-        save: widget.onChanged,
-        onChanged: _changed,
-        say: widget.say,
-      );
+  Future<void> _compose({SplitMode mode = SplitMode.split}) => splitComposeFlow(
+    context,
+    state: widget.state,
+    now: widget.now,
+    mode: mode,
+    save: widget.onChanged,
+    onChanged: _changed,
+    say: widget.say,
+  );
 
   Future<void> _ingest() async {
     final res = await showSplitIngestSheet(
@@ -182,13 +182,27 @@ class _SplitSectionState extends State<SplitSection> {
     );
   }
 
-  void _markPaid(String personId) {
+  /// One tap, unless there is a wallet to choose between.
+  Future<void> _markPaid(String personId) async {
     final found = _b.findPerson(personId);
     if (found == null) return;
+    String? wallet;
+    if (_b.recurringMonthOf('${found.rec['id']}') == null &&
+        splitAsksWallet(widget.state.raw)) {
+      wallet = await showLandedInSheet(
+        context,
+        state: widget.state,
+        name: '${found.person['name']}',
+        amount: SplitBook.personRemaining(found.person),
+        usual: _b.defaultRepayWallet(found.rec),
+      );
+      if (wallet == null || !mounted) return;
+    }
     final res = _b.recordRepayment(
       personId,
       SplitBook.personRemaining(found.person),
       dayIso(widget.now),
+      walletId: wallet,
     );
     _changed();
     if (res != null) widget.say(_repaidToast(res));
@@ -236,11 +250,42 @@ class _SplitSectionState extends State<SplitSection> {
     _changed();
   }
 
-  Future<void> _cancel(Json person) async {
+  /// "Count only my share", or the whole bill again, for one bill.
+  Widget? _mineSwitch(Json rec) {
+    if (!mineAllowed(widget.state.raw, rec)) return null;
+    final on = isMine(rec);
+    return TextButton(
+      key: Key('split-mine-${rec['id']}'),
+      onPressed: () async {
+        if (on) {
+          final ok = await duitfulConfirm(
+            context,
+            tr(
+              'Count the whole bill? Your spending goes back to all of it, and what friends paid back becomes income.',
+            ),
+            ok: tr('Count the whole bill'),
+          );
+          if (!ok || !mounted) return;
+        }
+        _b.countOnlyMine(rec, !on);
+        _changed();
+        widget.say(
+          on
+              ? tr('Your spending shows the whole bill')
+              : tr('Your spending shows only your share'),
+        );
+      },
+      child: Text(on ? tr('Count the whole bill') : tr('Count only my share')),
+    );
+  }
+
+  Future<void> _cancel(Json rec, Json person) async {
     final ok = await duitfulConfirm(
       context,
       tr(
-        'Cancel the request to {name} for {a}? Repayments already recorded stay in your income.',
+        isMine(rec)
+            ? 'Cancel the request to {name} for {a}? That part goes back into your spending.'
+            : 'Cancel the request to {name} for {a}? Repayments already recorded stay in your income.',
         {'name': person['name'], 'a': _rm(SplitBook.personRemaining(person))},
       ),
       ok: tr('Cancel request'),
@@ -1048,8 +1093,11 @@ class _SplitSectionState extends State<SplitSection> {
                 ),
               ],
             )
-          else
+          else ...[
             ...rows,
+            if (_mineSwitch(rec) case final sw?)
+              Align(alignment: Alignment.centerLeft, child: sw),
+          ],
         ],
       ),
     );
@@ -1153,12 +1201,13 @@ class _SplitSectionState extends State<SplitSection> {
               onPressed: () => _remind(rec, person),
               child: Text(tr('Remind')),
             ),
+            if (SplitBook.billPeople(rec).length < 2) ?_mineSwitch(rec),
             IconButton(
               key: Key('split-cancel-$id'),
               tooltip: tr('Cancel request from {name}', {
                 'name': person['name'],
               }),
-              onPressed: () => _cancel(person),
+              onPressed: () => _cancel(rec, person),
               icon: const Icon(Icons.close, size: 18),
             ),
           ]),
@@ -1208,6 +1257,10 @@ class _SplitSectionState extends State<SplitSection> {
               recurring
                   ? tr(
                       'Settles their share of a recurring split. Not counted as income.',
+                    )
+                  : isMine(rec)
+                  ? tr(
+                      'Goes back to your wallet, not into your income. Your spending stays at your own share.',
                     )
                   : tr(
                       'Logs an income row (“Split repayment”) on that date. Your original expense is left exactly as you paid it.',
@@ -1539,8 +1592,53 @@ String _repaidToastFor(SplitRepaid res) {
   }
   return res.recurring
       ? tr('{name} paid {a} · settled', vars)
+      : res.onlyMine
+      ? tr('{name} settled · {a} paid back', vars)
       : tr('{name} settled — {a} logged as income', vars);
 }
+
+/// Mark paid asks where the money landed only when there is a choice.
+bool splitAsksWallet(Json st) => moneyOutWallets(st).length > 2;
+
+/// "Where did it land?": the wallets, the one that paid the bill first. One
+/// tap records it; null when closed.
+Future<String?> showLandedInSheet(
+  BuildContext context, {
+  required DuitfulState state,
+  required String name,
+  required double amount,
+  required String usual,
+}) => showDuitfulSheet<String>(context, (ctx) {
+  final c = DuitfulColors.of(ctx);
+  final all = moneyOutWallets(state.raw);
+  final list = [
+    ...all.where((w) => w.value.isNotEmpty && w.value == usual),
+    ...all.where((w) => w.value.isNotEmpty && w.value != usual),
+    ...all.where((w) => w.value.isEmpty),
+  ];
+  return SheetFrame(
+    key: const Key('split-landed-sheet'),
+    title: tr('Where did it land?'),
+    closeKey: const Key('split-landed-close'),
+    children: [
+      Text(
+        tr('{name} paid back {a}.', {'name': name, 'a': _rm(amount)}),
+        style: DuitfulType.label(c, size: 14, color: c.ink2),
+      ),
+      const SizedBox(height: 10),
+      for (final (i, w) in list.indexed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: DuitfulButton(
+            key: Key('split-landed-${w.value.isEmpty ? 'none' : w.value}'),
+            label: w.text,
+            look: i == 0 ? ButtonLook.primary : ButtonLook.ghost,
+            onPressed: () => Navigator.of(ctx).pop(w.value),
+          ),
+        ),
+    ],
+  );
+});
 
 /// splitIngestToast: what an added code says, and a receipt's confirm.
 Future<void> splitAfterIngest(

@@ -8,6 +8,7 @@ import '../data/payoff.dart' show isIslamic, islamicInstalment;
 import '../data/state.dart' show Json, numOf;
 import '../data/wallets.dart' show walletBrandById, walletById;
 import '../i18n.dart';
+import '../split/split_mine.dart' show kMinePrefix, mineFull;
 import '../voice/voice_learn.dart' show scanAllCategories;
 import 'statement_parse.dart';
 
@@ -323,6 +324,10 @@ List<StmtItem> statementItems(StmtParsed parsed, StmtRecon? recon, Json st) {
   final debts = _jsonList(st['debts']);
   final expenses = _jsonList(st['expenses']);
   final incomes = _jsonList(st['income']);
+  final backMoves = [
+    for (final m in _jsonList(st['walletMoves']))
+      if ('${m['id']}'.startsWith(kMinePrefix) && '${m['to'] ?? ''}' != '') m,
+  ];
   final cats = scanAllCategories(st);
   final usedDebt = <String>{};
   final usedBill = <String>{};
@@ -401,7 +406,9 @@ List<StmtItem> statementItems(StmtParsed parsed, StmtRecon? recon, Json st) {
       dup =
           spends.any(
             (e) =>
-                same(e['amount'], r.amount) &&
+                (same(e['amount'], r.amount) ||
+                    // The bank took the whole bill, not only your share.
+                    same(mineFull(st, e), r.amount)) &&
                 jsTruthy(e['date']) &&
                 stmtDayDiff(e['date'], r.date) <= 1 &&
                 (stmtSimilar(e['note'], r.payee) ||
@@ -423,6 +430,12 @@ List<StmtItem> statementItems(StmtParsed parsed, StmtRecon? recon, Json st) {
                 same(x['amount'], r.amount) &&
                 x['month'] == monthOfIso(r.date) &&
                 (jsNumber(x['day'] ?? 0) - day).abs() <= 1,
+          ) ||
+          // Paid back on a bill that counts only your share: no income row.
+          backMoves.any(
+            (m) =>
+                same(m['amount'], r.amount) &&
+                stmtDayDiff(m['date'], r.date) <= 1,
           ) ||
           pend.any(
             (p) =>
