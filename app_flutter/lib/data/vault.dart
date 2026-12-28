@@ -4,6 +4,7 @@
 library;
 
 import '../onboarding/welcome2_sheet.dart' show kWelcome2Key;
+import '../onboarding/whats_new_sheet.dart' show kWhatsNewId, kWhatsNewKey;
 import '../onboarding/setup_core.dart'
     show setupEnabled, emptyOnboard, setupMarkRestored;
 import '../kira/kira_greet_log.dart';
@@ -304,6 +305,8 @@ class VaultController extends ChangeNotifier {
     } else {
       // The setup covers new people, never the 2.0 welcome.
       await markWelcome2();
+      // Nothing is new to someone who has just installed.
+      await markWhatsNew();
     }
     await _write();
     if (open) {
@@ -454,6 +457,7 @@ class VaultController extends ChangeNotifier {
     await sky.load();
     kiraGreet = KiraGreetLog.parse(await store.get(kKiraGreetKey));
     welcome2 = await store.get(kWelcome2Key) ?? '';
+    whatsNew = await store.get(kWhatsNewKey) ?? '';
     language = await store.get(kLangKey) ?? 'auto';
     await setAppLanguage(resolveLang(language, deviceLanguage()));
     notifyListeners();
@@ -531,6 +535,15 @@ class VaultController extends ChangeNotifier {
   Future<void> markWelcome2() async {
     welcome2 = 'x';
     await store.set(kWelcome2Key, 'x');
+  }
+
+  /// The last What's new card seen on this device (kWhatsNewId). Unread
+  /// stores (tests) count as seen.
+  String whatsNew = kWhatsNewId;
+
+  Future<void> markWhatsNew() async {
+    whatsNew = kWhatsNewId;
+    await store.set(kWhatsNewKey, kWhatsNewId);
   }
 
   Future<void> saveKiraGreet() => store.set(kKiraGreetKey, kiraGreet.encode());

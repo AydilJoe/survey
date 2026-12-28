@@ -602,5 +602,10 @@
   "Your spending shows your share. What friends pay back goes to your wallet, not your income.": "你的支出只显示你的份。朋友还的钱回到你的钱包，不算收入。",
   "Your spending shows the whole bill. What friends pay back is income.": "你的支出显示整张账单。朋友还的钱算收入。",
   "Paid for others · {what}": "替别人付 · {what}",
-  "Paid back · {what}": "已还 · {what}"
+  "Paid back · {what}": "已还 · {what}",
+  "When you split a bill, your spending can show just your part. Friends' repayments go back to your wallet, not your income. Off unless you turn it on. Thanks to Dins for the idea.": "分账时，你的支出可以只显示你的份。朋友的还款会回到你的钱包，不算收入。默认关闭，需要时再打开。感谢 Dins 的点子。",
+  "Where the money landed": "钱进了哪里",
+  "Mark paid asks which wallet a repayment went into, and you can change it later.": "标记已付时会问还款进了哪个钱包，之后也可以更改。",
+  "News after an update": "更新后的消息",
+  "This card shows once after an update, so you know what changed.": "每次更新后，这张卡片只显示一次，让你知道有什么变化。"
 }

@@ -14,6 +14,7 @@ import '../onboarding/setup_core.dart';
 import '../onboarding/setup_finish_card.dart';
 import '../onboarding/setup_screen.dart';
 import '../onboarding/welcome2_sheet.dart';
+import '../onboarding/whats_new_sheet.dart';
 import '../pro/ai_plus_sheet.dart' show aiHub, openAiPaywall;
 import '../pro/pro.dart' show canStartTrial, startTrial, trialDaysLeft;
 import '../home/home_edit_sheet.dart';
@@ -285,7 +286,7 @@ class _AppShellState extends State<AppShell> {
       if (mounted) SplitLinks.instance.attach(_onLink);
       if (mounted) ReminderTaps.instance.attach(_onReminder);
       if (mounted) _captureStart();
-      if (mounted) _welcome2Maybe();
+      if (mounted) _greet();
       if (mounted) _sharedStart();
       if (mounted) _relaySync();
       if (mounted) refreshAiStatus();
@@ -425,6 +426,7 @@ class _AppShellState extends State<AppShell> {
     _life?.dispose();
     SplitLinks.instance.detach(_onLink);
     ReminderTaps.instance.detach(_onReminder);
+    _whatsNewTimer?.cancel();
     sharedInSource.onShared = null;
     _relayLife?.dispose();
     _aiLife?.dispose();
@@ -449,6 +451,7 @@ class _AppShellState extends State<AppShell> {
       return;
     }
     if (uri.scheme == 'duitful') return;
+    _calledAway = true;
     splitHandleDeepLink(
       context,
       state: widget.state,
@@ -472,6 +475,7 @@ class _AppShellState extends State<AppShell> {
     if (!mounted || setupShouldResume(widget.state.raw)) return;
     _reminderWaiting = null;
     if (target == null) return;
+    _calledAway = true;
     Navigator.of(context).popUntil((r) => r.isFirst);
     setState(() => _tab = AppTab.home);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -553,6 +557,7 @@ class _AppShellState extends State<AppShell> {
     final text = _quickText;
     _quickWaiting = null;
     _quickText = '';
+    _calledAway = true;
     if (!_quickDedupe.fresh(a, DateTime.now())) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
     setState(() => _tab = AppTab.home);
@@ -1386,6 +1391,7 @@ class _AppShellState extends State<AppShell> {
 
   /// handleSharedFiles: a PDF opens the statement import; photos ask.
   Future<void> _handleShared(List<SharedFile> files) async {
+    _calledAway = true;
     // Whatever sheet was open gives way, as the web closes its dialogs.
     Navigator.of(context).popUntil((r) => r.isFirst);
     switch (sharedRoute(files)) {
@@ -1692,6 +1698,55 @@ class _AppShellState extends State<AppShell> {
         list.any(
           (e) => e is Map && e['kind'] != 'debt' && e['kind'] != 'saving',
         );
+  }
+
+  /// What the app says by itself as it opens, one thing at most.
+  Future<void> _greet() async {
+    await _welcome2Maybe();
+    if (mounted) _whatsNewMaybe();
+  }
+
+  /// The app was opened for something (a link, a reminder, a shared file, a
+  /// widget button), or one came in and closed what was open.
+  bool _calledAway = false;
+  Timer? _whatsNewTimer;
+
+  /// What's new, once after an update (whats_new_sheet.dart).
+  void _whatsNewMaybe() {
+    final v = widget.vault;
+    final raw = widget.state.raw;
+    if (v == null || setupShouldResume(raw)) return;
+    if (_welcomeSession) {
+      v.markWhatsNew();
+      return;
+    }
+    if (!whatsNewDue(raw, v.whatsNew)) return;
+    // Long enough for a tapped reminder or a shared file to arrive.
+    _whatsNewTimer = Timer(const Duration(milliseconds: 600), _whatsNewShow);
+  }
+
+  /// Anything the app was opened for goes first, and so does any other
+  /// sheet: the card then waits for the next time. It counts as seen once
+  /// it is closed by hand; a lock that closes it brings it back after the
+  /// next unlock.
+  Future<void> _whatsNewShow() async {
+    final v = widget.vault;
+    bool stop() => !mounted || v == null || !v.unlocked || _calledAway;
+    if (stop() || ModalRoute.of(context)?.isCurrent == false) return;
+    await showWhatsNew(
+      context,
+      onLink: () async {
+        // Read: the app going to the back may lock and close the card.
+        await v!.markWhatsNew();
+        try {
+          await linkOpener(whatsNewLink);
+        } catch (_) {
+          // No browser: the card says the same.
+        }
+      },
+    );
+    if (stop()) return;
+    await v!.markWhatsNew();
   }
 
   /// Welcome to Duitful 2.0, once per device, for a vault with data that
