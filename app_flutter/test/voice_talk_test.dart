@@ -232,7 +232,11 @@ void main() {
     late List<String> ops;
     late http.Response Function(String op) server;
 
-    Future<void> open(WidgetTester tester, {bool ai = true}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      bool ai = true,
+      bool agreed = true,
+    }) async {
       tester.view.devicePixelRatio = 3;
       tester.view.physicalSize = const Size(360 * 3, 780 * 3);
       addTearDown(tester.view.reset);
@@ -247,7 +251,7 @@ void main() {
           'textUsed': 60,
         };
         st.raw['aiPlusEnabled'] = true;
-        st.raw['aiPlusPreviewedKinds'] = {'voice': true};
+        st.raw['aiPlusPreviewedKinds'] = {'voice': true, 'live': agreed};
       }
       await tester.pumpWidget(
         DuitfulApp(vault: VaultController.unlocked(st), now: now),
@@ -323,6 +327,39 @@ void main() {
         expect(find.byKey(const Key('voice-talk')), findsOneWidget);
         // The spend still waits for Save.
         expect(find.byKey(const Key('voice-item-0')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'the first live call asks by itself, naming Google; no = no call',
+      (tester) async {
+        phoneVoice = FakeVoice();
+        speechKit = FakeSpeech([]);
+        await open(tester, agreed: false);
+        await tester.tap(find.byKey(const Key('voice-talk')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('your voice is sent to Google'),
+          findsOneWidget,
+        );
+        expect(ops, isEmpty);
+        await tester.tap(find.byKey(const Key('ai-live-cancel')));
+        await tester.pumpAndSettle();
+        expect(ops, isEmpty);
+        expect((st.raw['aiPlusPreviewedKinds'] as Map)['live'], isNot(true));
+        await tester.tap(find.byKey(const Key('voice-talk')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('ai-live-agree')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(ops, ['live']);
+        final kinds = st.raw['aiPlusPreviewedKinds'] as Map;
+        expect(kinds['live'], true);
+        expect(kinds['voice'], true);
+        socket.server({'setupComplete': {}});
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('voice-talk-end')));
+        await tester.pump();
       },
     );
 

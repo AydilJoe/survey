@@ -492,7 +492,8 @@ class AiPlusController extends ChangeNotifier {
     if (o != null && o.price.isNotEmpty) {
       return '${o.price}/${plan == 'yearly' ? 'year' : 'month'}';
     }
-    return aiPriceLabel(plan, proOwner: proOwner);
+    // The loyalty rate is a Play offer; the App Store has one price.
+    return aiPriceLabel(plan, proOwner: proOwner && !ios);
   }
 
   /// purchaseAiSubscription: resolves once the server has confirmed it (or

@@ -258,11 +258,13 @@ class _PaywallSheetState extends State<PaywallSheet> {
                   const Key('paywall-restore'),
                   _restore,
                 ),
-                link(
-                  tr('I have a license key'),
-                  const Key('paywall-license'),
-                  _license,
-                ),
+                // Apple 3.1.1: an iPhone app may not unlock with a license key.
+                if (!_p.ios)
+                  link(
+                    tr('I have a license key'),
+                    const Key('paywall-license'),
+                    _license,
+                  ),
               ],
             ),
             if (_codeOpen)
@@ -514,12 +516,14 @@ class ProCard extends StatelessWidget {
                           pro: pro,
                         ),
                       ),
-                      DuitfulButton(
-                        key: const Key('btn-pro-activate'),
-                        label: tr('Activate license'),
-                        look: ButtonLook.ghost,
-                        onPressed: () => showLicenseSheet(context, pro),
-                      ),
+                      // Apple 3.1.1: no license keys in the iPhone app.
+                      if (!pro.ios)
+                        DuitfulButton(
+                          key: const Key('btn-pro-activate'),
+                          label: tr('Activate license'),
+                          look: ButtonLook.ghost,
+                          onPressed: () => showLicenseSheet(context, pro),
+                        ),
                       DuitfulButton(
                         key: const Key('btn-pro-restore'),
                         label: tr('Restore'),

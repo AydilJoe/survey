@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:duitful/settings/settings_page.dart' show linkOpener;
 import 'package:duitful/data/local_store.dart';
 import 'package:duitful/data/tier.dart';
 import 'package:duitful/data/vault.dart';
@@ -134,13 +135,17 @@ void main() {
       pickPlayOffer(_play, 'yearly', proOwner: true)!.offerId,
       'pro-yearly',
     );
-    expect(pickPlayOffer(_play.sublist(0, 2), 'yearly', proOwner: true)!
-        .basePlan, 'yearly');
+    expect(
+      pickPlayOffer(_play.sublist(0, 2), 'yearly', proOwner: true)!.basePlan,
+      'yearly',
+    );
   });
 
   test('buying: verify-sub, token saved, status merged, finished', () async {
     final ai = make();
-    store.answer = (o) => [StorePurchase(sku: o.sku, id: 'GPA.1', token: 'pt-1')];
+    store.answer = (o) => [
+      StorePurchase(sku: o.sku, id: 'GPA.1', token: 'pt-1'),
+    ];
     final r = await ai.buy('yearly');
     expect(r.ok, isTrue);
     expect(store.ordered.single.basePlan, 'yearly');
@@ -160,8 +165,11 @@ void main() {
 
   test('Play: a passing failure is never acknowledged', () async {
     final ai = make();
-    server = (_) => http.Response('{"ok":false,"error":"play-verify-http-503"}', 503);
-    store.answer = (o) => [StorePurchase(sku: o.sku, id: 'GPA.2', token: 'pt-2')];
+    server = (_) =>
+        http.Response('{"ok":false,"error":"play-verify-http-503"}', 503);
+    store.answer = (o) => [
+      StorePurchase(sku: o.sku, id: 'GPA.2', token: 'pt-2'),
+    ];
     final r = await ai.buy('monthly');
     expect(r.ok, isFalse);
     expect(r.message, contains("Couldn't reach the store"));
@@ -173,7 +181,9 @@ void main() {
     final ai = make(ios: true);
     v.state.raw['aiSub'] = {'active': true, 'expiresAt': exp};
     server = (_) => http.Response('{"ok":false,"error":"sub-expired"}', 400);
-    await ai.handle(const StorePurchase(sku: kAiIosMonthly, id: '200', jws: 'a.b.c'));
+    await ai.handle(
+      const StorePurchase(sku: kAiIosMonthly, id: '200', jws: 'a.b.c'),
+    );
     expect(store.finished, ['200']);
     expect((v.state.raw['aiSub'] as Map)['active'], isFalse);
     expect(jsonDecode(sent.single.body)['signedTransactionInfo'], 'a.b.c');
@@ -181,7 +191,12 @@ void main() {
 
   test('a re-report already checked is not sent again', () async {
     final ai = make();
-    const p = StorePurchase(sku: kAiAndroidSku, id: 'GPA.3', token: 'pt-3', acknowledged: true);
+    const p = StorePurchase(
+      sku: kAiAndroidSku,
+      id: 'GPA.3',
+      token: 'pt-3',
+      acknowledged: true,
+    );
     await ai.handle(p);
     expect(sent, hasLength(1));
     await ai.handle(p);
@@ -195,7 +210,11 @@ void main() {
   });
 
   test('status: auth headers and the monthly figures', () async {
-    v.state.raw['aiSub'] = {'active': true, 'expiresAt': exp, 'subToken': 'tok-9'};
+    v.state.raw['aiSub'] = {
+      'active': true,
+      'expiresAt': exp,
+      'subToken': 'tok-9',
+    };
     server = (_) => http.Response(jsonEncode({'status': okStatus()}), 200);
     final ai = make();
     await ai.fetchStatus();
@@ -216,5 +235,38 @@ void main() {
     expect(find.byKey(const Key('ai-plus-loyalty')), findsOneWidget);
     expect(find.text('RM 3.90/month'), findsOneWidget);
     expect(find.text('RM 35.00/year'), findsOneWidget);
+  });
+
+  testWidgets('both store links and the renewal line; iPhone names no other '
+      'platform', (t) async {
+    final opened = <String>[];
+    final was = linkOpener;
+    linkOpener = (u) async {
+      opened.add('$u');
+      return true;
+    };
+    addTearDown(() => linkOpener = was);
+    v.state.raw['pro'] = true;
+    t.view.physicalSize = const Size(1206, 3600);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildDuitfulTheme(Brightness.light),
+        home: Scaffold(body: AiPlusSheet(ai: make(ios: true))),
+      ),
+    );
+    await t.tap(find.byKey(const Key('ai-plus-terms')));
+    await t.tap(find.byKey(const Key('ai-plus-privacy')));
+    expect(opened, [
+      'https://duitful.app/terms/',
+      'https://duitful.app/privacy/',
+    ]);
+    expect(find.textContaining('Apple Account settings'), findsOneWidget);
+    expect(find.textContaining('Android'), findsNothing);
+    expect(find.textContaining('Google Play'), findsNothing);
+    // One App Store price, also for a Pro owner.
+    expect(find.text('RM 4.90/month'), findsOneWidget);
+    expect(find.textContaining('loyalty'), findsNothing);
   });
 }
