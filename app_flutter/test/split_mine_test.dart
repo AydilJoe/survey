@@ -1,6 +1,7 @@
 // "Count only my share" (split_mine.dart) and where a repayment landed: the
 // spending, the wallets and the income after every step that touches a bill.
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:duitful/data/coerce.dart';
 import 'package:duitful/data/csv.dart';
@@ -12,6 +13,7 @@ import 'package:duitful/data/vault.dart';
 import 'package:duitful/data/wallets.dart';
 import 'package:duitful/entries/entry_edit_sheet.dart';
 import 'package:duitful/main.dart';
+import 'package:duitful/scan/scan_data.dart' show scanDuplicateOf;
 import 'package:duitful/split/split_compose.dart';
 import 'package:duitful/split/split_core.dart';
 import 'package:duitful/split/split_mine.dart';
@@ -231,9 +233,159 @@ void main() {
     final rec = _dinner(s);
     SplitBook(s, now: now).recordRepayment(_pid(rec, 0), 30, today);
     rec.remove('onlyMine');
-    renderUpkeep(s, now);
     expect(s.dailyExpenses.single['amount'], 30);
     expect(_bal(s, 'w1'), 440);
+    // There, the other one paid back too: income, as that app does it.
+    final b = SplitBook(s, now: now);
+    b.recordRepayment(_pid(rec, 1), 30, today, walletId: 'w2');
+    expect(s.income, hasLength(1));
+    expect(_bal(s, 'w2'), 50);
+    // Back here the switch is taken up again, and nothing is counted twice.
+    renderUpkeep(s, now);
+    expect(rec['onlyMine'], {'full': 90, 'share': 30});
+    expect(s.income, isEmpty);
+    expect(s.dailyExpenses.single['amount'], 30);
+    expect(_bal(s, 'w1'), 440);
+    expect(_bal(s, 'w2'), 50);
+    expect(s.raw['walletMoves'], hasLength(3));
+    b.countOnlyMine(rec, false);
+    expect(s.dailyExpenses.single['amount'], 90);
+    expect(_bal(s, 'w1'), 440);
+    expect(_bal(s, 'w2'), 50);
+  });
+
+  test('a share with nothing to tell its whole by is not switched on', () {
+    // No wallet, so no move: an older app leaves only the share.
+    final s = _state()..raw['wallets'] = <Json>[];
+    final rec = _dinner(s)..remove('onlyMine');
+    renderUpkeep(s, now);
+    expect(s.dailyExpenses.single['amount'], 30);
+    expect(mineAllowed(s.raw, rec), isFalse);
+    SplitBook(s, now: now).countOnlyMine(rec, true);
+    expect(s.dailyExpenses.single['amount'], 30);
+  });
+
+  test('income rows corrected by hand, and two alike, keep their wallets', () {
+    final s = _state();
+    final rec = _dinner(s, mine: false);
+    final b = SplitBook(s, now: now);
+    b.recordRepayment(_pid(rec, 0), 10, today, walletId: 'w1');
+    b.recordRepayment(_pid(rec, 0), 10, today, walletId: 'w2');
+    b.recordRepayment(_pid(rec, 1), 30, today, walletId: 'w1');
+    // The last one landed a day before.
+    s.income.last['day'] = 9;
+    expect([_bal(s, 'w1'), _bal(s, 'w2')], [450, 30]);
+    final list = repaymentsOfEntry(s.raw, '${rec['expenseId']}');
+    expect(list, hasLength(3));
+    setRepaymentWallet(s.raw, list.last, 'w2', now);
+    expect([_bal(s, 'w1'), _bal(s, 'w2')], [420, 60]);
+    b.countOnlyMine(rec, true);
+    expect([_bal(s, 'w1'), _bal(s, 'w2')], [420, 60]);
+    setRepaymentWallet(s.raw, list[1], 'w1', now);
+    expect([_bal(s, 'w1'), _bal(s, 'w2')], [430, 50]);
+    b.countOnlyMine(rec, false);
+    expect([_bal(s, 'w1'), _bal(s, 'w2')], [430, 50]);
+    // An amount corrected: which figure is right is theirs to say first.
+    s.income.last['amount'] = 25;
+    expect(mineAllowed(s.raw, rec), isFalse);
+    // One deleted is in no wallet, and stays out.
+    s.income.removeLast();
+    expect(mineAllowed(s.raw, rec), isTrue);
+    final was = [_bal(s, 'w1'), _bal(s, 'w2')];
+    b.countOnlyMine(rec, true);
+    expect([_bal(s, 'w1'), _bal(s, 'w2')], was);
+  });
+
+  test('a long name and title come back from a CSV as one move', () {
+    for (var n = 0; n < 12; n++) {
+      final s = _state();
+      final b = SplitBook(s, now: now);
+      final d = SplitDraft(
+        date: today,
+        title: 'Birthday dinner for Kak Long at Village 🎂🎂 Uptown',
+        total: 60,
+        walletId: 'w1',
+      )..onlyMine = true;
+      d.people.first.name = 'Siti Nurhaliza Ahmad${'x' * n}';
+      d.applyAutoEqual();
+      final rec = (splitSaveDraft(b, d) as SplitSaved).record;
+      b.recordRepayment(_pid(rec, 0), 30, today, walletId: 'w1');
+      final t = DuitfulState(
+        fromCsv(toCsv(s.raw), coercer: Coercer(now: now)).state,
+      );
+      renderUpkeep(t, now);
+      expect(t.raw['walletMoves'], hasLength(2), reason: '$n');
+      expect(_bal(t, 'w1'), 470, reason: '$n');
+    }
+  });
+
+  test('any order of steps: both ways of counting leave the same wallets', () {
+    final r = Random(7);
+    for (var run = 0; run < 400; run++) {
+      final on = _state(), off = _state();
+      final a = _dinner(on), z = _dinner(off, mine: false);
+      final log = <String>[];
+      for (var step = 0; step < 14; step++) {
+        final who = r.nextInt(2), what = r.nextInt(8);
+        final amount = 1 + r.nextInt(2500) / 100;
+        final day = '2026-12-${10 + r.nextInt(15)}';
+        final wid = ['w1', 'w2', ''][r.nextInt(3)];
+        log.add('$what $who $amount $day $wid');
+        for (final (s, rec) in [(on, a), (off, z)]) {
+          final b = SplitBook(s, now: now);
+          final id = '${rec['expenseId']}';
+          switch (what) {
+            case 0 || 1 || 2:
+              b.recordRepayment(_pid(rec, who), amount, day, walletId: wid);
+            case 3:
+              final list = repaymentsOfEntry(s.raw, id);
+              if (list.isNotEmpty) {
+                final x = list[(amount * 100).round() % list.length];
+                setRepaymentWallet(s.raw, x, wid, now);
+              }
+            case 4:
+              final e = entryById(s.raw, id)!;
+              final f = EntryEditForm.of(s.raw, e, now);
+              saveEntryEdit(s.raw, id, f.copyWith(date: day, wallet: wid));
+            case 5 when step > 9:
+              b.cancelPerson(_pid(rec, who));
+            case 6:
+              final gone = deleteEntry(s.raw, id)!;
+              renderUpkeep(s, now);
+              gone.undo(s.raw);
+            case 7 when s == on:
+              b.countOnlyMine(rec, !isMine(rec));
+          }
+          renderUpkeep(s, now);
+        }
+        for (final w in ['w1', 'w2']) {
+          expect(
+            _bal(on, w),
+            closeTo(_bal(off, w), 0.001),
+            reason: '$run $w ${log.join(' | ')}',
+          );
+        }
+      }
+      // Spending less income is the same either way.
+      double net(DuitfulState s) =>
+          s.dailyExpenses.fold<double>(0, (t, e) => t + numOf(e['amount'])) -
+          s.income.fold<double>(0, (t, e) => t + numOf(e['amount']));
+      SplitBook(on, now: now).countOnlyMine(a, false);
+      renderUpkeep(on, now);
+      expect(net(on), closeTo(net(off), 0.001), reason: '$run');
+    }
+  });
+
+  test('a deleted spend offers no switch, and a scan knows the whole', () {
+    final s = _state();
+    final rec = _dinner(s);
+    expect(scanDuplicateOf(s.raw, 90, today, ''), isNotNull);
+    final gone = deleteEntry(s.raw, '${rec['expenseId']}')!;
+    expect(mineAllowed(s.raw, rec), isFalse);
+    renderUpkeep(s, now);
+    gone.undo(s.raw);
+    renderUpkeep(s, now);
+    expect(_bal(s, 'w1'), 410);
   });
 
   test('only a split of a spend, and only once for each', () {

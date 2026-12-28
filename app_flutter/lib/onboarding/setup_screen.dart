@@ -325,7 +325,13 @@ class _SetupScreenState extends State<SetupScreen> {
         }
         if (err == null) {
           final ref = pay?.ref ?? 'bill:${(_o['ids'] as Map)['next']}';
-          setupSetNudge(st, ref, now, day: _once.day.text);
+          // A day typed for a payment that had none; never over its own.
+          setupSetNudge(
+            st,
+            ref,
+            now,
+            day: pay == null || pay.day == null ? _once.day.text : '',
+          );
           h.save();
           setState(() => _busy = true);
           final ans = await h.onAllow?.call('reminders') ?? 'later';

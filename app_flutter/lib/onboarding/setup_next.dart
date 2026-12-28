@@ -49,6 +49,14 @@ DateTime setupNextDue(int day, DateTime from) {
   return today;
 }
 
+/// [day] of "2026-11", or its last day in a shorter month.
+DateTime _inMonth(String month, int day) {
+  final y = int.parse(month.substring(0, 4));
+  final m = int.parse(month.substring(5, 7));
+  final last = DateTime(y, m + 1, 0).day;
+  return DateTime(y, m, day > last ? last : day);
+}
+
 int _days(DateTime a, DateTime b) => DateTime.utc(
   b.year,
   b.month,
@@ -85,11 +93,7 @@ SetupPayment? _payment(Json st, String ref, DateTime now) {
     due: day == null
         ? null
         : once && isIsoMonth(month)
-        ? DateTime(
-            int.parse(month.substring(0, 4)),
-            int.parse(month.substring(5, 7)),
-            day,
-          )
+        ? _inMonth(month, day)
         : setupNextDue(day, now),
   );
 }
@@ -230,7 +234,12 @@ typedef SetupNudge = ({String title, String body, DateTime at, String open});
   if (n < 0) {
     return (
       title: tr('{name} was due yesterday', {'name': p.name}),
-      body: tr('Paid it? Tap to tick it off.'),
+      // Last month's: a tap would tick off this month's instead.
+      body: due.month != at.month
+          ? (a.isEmpty
+                ? tr('Due {date}.', {'date': dayMonth(due)})
+                : tr('{a} on {date}.', {'a': a, 'date': dayMonth(due)}))
+          : tr('Paid it? Tap to tick it off.'),
     );
   }
   final title = trn(
@@ -275,7 +284,8 @@ SetupNudge? setupNudge(Json st, DateTime now) {
   final p = _payment(st, ref, d);
   if (p == null) return null;
   final id = ref.substring(ref.indexOf(':') + 1);
-  final later = p.due != null && p.due!.month != at.month;
+  final other = p.due != null && p.due!.month != at.month;
+  final later = other && p.due!.isAfter(at);
   if (ref.startsWith('debt:')) {
     final debt = _rows(st, 'debts').where((x) => x['id'] == id).first;
     if (debtCleared(debt)) return null;
@@ -287,7 +297,7 @@ SetupNudge? setupNudge(Json st, DateTime now) {
   final w = setupNudgeWords(p, at);
   return w == null
       ? null
-      : (title: w.title, body: w.body, at: at, open: later ? '' : ref);
+      : (title: w.title, body: w.body, at: at, open: other ? '' : ref);
 }
 
 /// The one-off made here is due once: its 9am, or null when that is past.
@@ -305,9 +315,8 @@ SetupNudge? setupNudge(Json st, DateTime now) {
   final day = setupDay(bill['day']);
   final m = jsString(bill['month']);
   if (day == null || !isIsoMonth(m)) return (mine: true, at: null);
-  final y = int.parse(m.substring(0, 4)), mo = int.parse(m.substring(5, 7));
-  final last = DateTime(y, mo + 1, 0).day;
-  final at = DateTime(y, mo, day > last ? last : day, 9);
+  final d = _inMonth(m, day);
+  final at = DateTime(d.year, d.month, d.day, 9);
   final paid = jsString(bill['paidDate'] ?? '').isNotEmpty;
   return (mine: true, at: paid || !at.isAfter(now) ? null : at);
 }

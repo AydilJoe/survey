@@ -4,6 +4,7 @@ import '../data/js.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../i18n.dart';
+import '../split/split_mine.dart' show mineFull;
 
 /// FREE_OCR_MONTHLY.
 const kFreeOcrMonthly = 5;
@@ -11,8 +12,9 @@ const kFreeOcrMonthly = 5;
 String _month(DateTime now) =>
     '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
 
-Json _usage(Json raw) =>
-    raw['ocrUsage'] is Map ? (raw['ocrUsage'] as Map).cast<String, Object?>() : {};
+Json _usage(Json raw) => raw['ocrUsage'] is Map
+    ? (raw['ocrUsage'] as Map).cast<String, Object?>()
+    : {};
 
 /// canOcr: Pro, the trial and AI+ scan freely; Free has five a month.
 bool canOcr(Json raw, DateTime now) {
@@ -65,7 +67,10 @@ String ocrScansLeftText(Json raw, DateTime now) {
 }
 
 List<Json> _daily(Json raw) => [
-  for (final e in (raw['dailyExpenses'] is List ? raw['dailyExpenses'] as List : const []))
+  for (final e
+      in (raw['dailyExpenses'] is List
+          ? raw['dailyExpenses'] as List
+          : const []))
     if (e is Map) e.cast<String, Object?>(),
 ];
 
@@ -106,7 +111,9 @@ Json? scanDuplicateOf(Json raw, double amount, String date, String vendor) {
   final v = vendor.trim().toLowerCase();
   for (final e in _daily(raw)) {
     if (e['kind'] == 'expense' &&
-        (finiteOr0(e['amount']) - amount).abs() < 0.005 &&
+        // A split that counts only your share: the receipt has all of it.
+        ((finiteOr0(e['amount']) - amount).abs() < 0.005 ||
+            ((mineFull(raw, e) ?? 0) - amount).abs() < 0.005) &&
         e['date'] == date &&
         (v.isEmpty || jsString(e['note'] ?? '').trim().toLowerCase() == v)) {
       return e;

@@ -90,15 +90,33 @@ double? mineFull(Json st, Map entry) {
 /// request) of a spending entry nothing else already counts that way.
 bool mineAllowed(Json st, Map rec) {
   if (rec['kind'] != 'split') return false;
-  if (isMine(rec)) return true;
   final e = _entry(st, rec['expenseId']);
   if (e == null || (jsTruthy(e['kind']) && e['kind'] != 'expense')) {
     return false;
   }
-  return mineOfEntry(st, rec['expenseId']) == null;
+  if (isMine(rec)) return true;
+  if (mineOfEntry(st, rec['expenseId']) != null) return false;
+  // The entry must hold the whole bill, and what came back must be income
+  // as it was recorded: otherwise there is no telling what the share is.
+  if (finiteOr0(e['amount']) < finiteOr0(rec['total']) - 0.005) return false;
+  return _maps(rec['people']).every(
+    (p) => _incomeRows(st, p).entries.every(
+      (x) =>
+          (finiteOr0(x.key['amount']) - finiteOr0(x.value['amount'])).abs() <
+          0.005,
+    ),
+  );
 }
 
-String _cut(String s) => s.length > 80 ? s.substring(0, 80) : s;
+/// At most 80 characters, as a stored move's note (and a CSV) keeps them:
+/// no space or half an emoji left at the cut.
+String _cut(String s) {
+  if (s.length <= 80) return s.trim();
+  var t = s.substring(0, 80);
+  final last = t.codeUnitAt(79);
+  if (last >= 0xD800 && last < 0xDC00) t = t.substring(0, 79);
+  return t.trim();
+}
 
 /// Brings the entry and the wallet moves in line with the bill.
 void syncMine(Json st, Map rec, int nowMs) {
@@ -195,6 +213,7 @@ void syncMine(Json st, Map rec, int nowMs) {
 void syncAllMine(Json st, DateTime now) {
   final bills = _bills(st);
   for (final rec in bills) {
+    _takeBack(st, rec, now.millisecondsSinceEpoch);
     syncMine(st, rec, now.millisecondsSinceEpoch);
   }
   final moves = _maps(st['walletMoves']);
@@ -211,6 +230,61 @@ void syncAllMine(Json st, DateTime now) {
         if (!orphan(m)) _json(m),
     ];
   }
+}
+
+/// An app that doesn't know the switch drops it and leaves the moves, which
+/// is how a bill that had it is told apart (switching off removes them). The
+/// switch comes back, with whatever that app booked as income since.
+void _takeBack(Json st, Map rec, int nowMs) {
+  if (isMine(rec)) return;
+  final id = '$kMinePrefix${rec['id']}:out';
+  final out = _maps(st['walletMoves']).where((m) => m['id'] == id).firstOrNull;
+  if (out == null) return;
+  final e = _entry(st, rec['expenseId']);
+  if (e == null || mineOfEntry(st, rec['expenseId']) != null) {
+    (st['walletMoves'] as List).removeWhere((m) => m is Map && m['id'] == id);
+    return;
+  }
+  _switchOn(
+    st,
+    rec,
+    full: _r2(finiteOr0(e['amount']) + finiteOr0(out['amount'])),
+    share: finiteOr0(e['amount']),
+    nowMs: nowMs,
+  );
+}
+
+void _switchOn(
+  Json st,
+  Map rec, {
+  required double full,
+  required double share,
+  required int nowMs,
+}) {
+  final prefix = '$kMinePrefix${rec['id']}:';
+  final moves = {for (final m in _maps(st['walletMoves'])) m['id']};
+  rec['onlyMine'] = <String, dynamic>{'full': _n(full), 'share': _n(share)};
+  final gone = <Object?>{};
+  for (final p in _maps(rec['people'])) {
+    final rows = _incomeRows(st, p);
+    for (final (i, r) in _maps(p['repayments']).indexed) {
+      // The income row knows best where it landed: older bills didn't say.
+      // One whose row was deleted is in no wallet now, and stays out.
+      final row = rows[r];
+      if (row != null) {
+        _setWallet(r, jsString(row['walletId'] ?? ''));
+      } else if (!moves.contains('$prefix${p['id']}:$i')) {
+        _setWallet(r, '');
+      }
+    }
+    gone.add(p['id']);
+  }
+  if (st['income'] is List) {
+    (st['income'] as List).removeWhere(
+      (x) => x is Map && gone.contains(x['splitPersonId']),
+    );
+  }
+  syncMine(st, rec, nowMs);
 }
 
 /// The income row a repayment makes while the whole bill counts.
@@ -241,25 +315,16 @@ void setOnlyMine(
 }) {
   if (on == isMine(rec) || (on && !mineAllowed(st, rec))) return;
   final people = _maps(rec['people']);
-  final ids = {for (final p in people) p['id']};
   if (on) {
-    final e = _entry(st, rec['expenseId'])!;
-    final full = _n(_r2(finiteOr0(e['amount'])));
+    final full = _r2(finiteOr0(_entry(st, rec['expenseId'])!['amount']));
     if (full <= 0) return;
-    rec['onlyMine'] = <String, dynamic>{'full': full, 'share': full};
-    // The income row knows best where it landed: older bills didn't say.
-    for (final p in people) {
-      for (final r in _maps(p['repayments'])) {
-        final row = _incomeOf(st, jsString(p['id']), r);
-        if (row != null) _setWallet(r, jsString(row['walletId'] ?? ''));
-      }
-    }
-    if (st['income'] is List) {
-      (st['income'] as List).removeWhere(
-        (x) => x is Map && ids.contains(x['splitPersonId']),
-      );
-    }
-    syncMine(st, rec, now.millisecondsSinceEpoch);
+    _switchOn(
+      st,
+      rec,
+      full: full,
+      share: full,
+      nowMs: now.millisecondsSinceEpoch,
+    );
     return;
   }
   syncMine(st, rec, now.millisecondsSinceEpoch);
@@ -326,21 +391,50 @@ List<Repayment> repaymentsOfEntry(Json st, String entryId) => [
       if (rec['expenseId'] == entryId && rec['kind'] == 'split')
         for (final p in _maps(rec['people']))
           for (final (i, r) in _maps(p['repayments']).indexed)
-            Repayment('${rec['id']}', '${p['id']}', i, jsString(p['name']), r),
+            // Neither a move nor an income row: no balance to follow it.
+            if (isMine(rec) || _incomeRows(st, p).containsKey(r))
+              Repayment(
+                '${rec['id']}',
+                '${p['id']}',
+                i,
+                jsString(p['name']),
+                r,
+              ),
 ];
 
-Map? _incomeOf(Json st, String personId, Map r) {
-  final date = jsString(r['date']);
-  if (!isIsoDay(date)) return null;
-  return _maps(st['income'])
-      .where(
-        (x) =>
-            x['splitPersonId'] == personId &&
-            date.startsWith(jsString(x['month'])) &&
-            finiteOr0(x['day']) == finiteOr0(jsNumber(date.substring(8))) &&
-            (finiteOr0(x['amount']) - finiteOr0(r['amount'])).abs() < 0.005,
-      )
-      .firstOrNull;
+/// Each of a person's repayments and its income row. Same day and amount
+/// first, in order (two equal ones are two rows); then, when as many rows
+/// as repayments are left, by date: a row corrected by hand since.
+Map<Map, Map> _incomeRows(Json st, Map person) {
+  final out = Map<Map, Map>.identity();
+  final pid = person['id'];
+  if (pid is! String || pid.isEmpty) return out;
+  final rows = [
+    for (final x in _maps(st['income']))
+      if (x['splitPersonId'] == pid) x,
+  ];
+  String day(Map x) =>
+      '${x['month']}-${'${finiteOr0(x['day']).toInt()}'.padLeft(2, '0')}';
+  final left = <Map>[];
+  for (final r in _maps(person['repayments'])) {
+    final i = rows.indexWhere(
+      (x) =>
+          day(x) == r['date'] &&
+          (finiteOr0(x['amount']) - finiteOr0(r['amount'])).abs() < 0.005,
+    );
+    if (i < 0) {
+      left.add(r);
+    } else {
+      out[r] = rows.removeAt(i);
+    }
+  }
+  if (left.length == rows.length) {
+    final byDay = stableSorted(rows, (a, b) => day(a).compareTo(day(b)));
+    for (final (i, r) in left.indexed) {
+      out[r] = byDay[i];
+    }
+  }
+  return out;
 }
 
 void _setWallet(Map row, String walletId) {
@@ -355,28 +449,31 @@ void _setWallet(Map row, String walletId) {
 /// its income row or its move, and so both balances.
 void setRepaymentWallet(Json st, Repayment r, String walletId, DateTime now) {
   if (r.walletId == walletId) return;
-  _setWallet(r.row, walletId);
-  final income = _incomeOf(st, r.personId, r.row);
-  if (income != null) _setWallet(income, walletId);
   for (final rec in _bills(st)) {
-    if ('${rec['id']}' == r.recId) {
-      syncMine(st, rec, now.millisecondsSinceEpoch);
+    if ('${rec['id']}' != r.recId) continue;
+    for (final p in _maps(rec['people'])) {
+      final reps = _maps(p['repayments']);
+      if (p['id'] != r.personId || r.index >= reps.length) continue;
+      final row = reps[r.index];
+      final income = _incomeRows(st, p)[row];
+      if (income != null) _setWallet(income, walletId);
+      _setWallet(row, walletId);
     }
+    syncMine(st, rec, now.millisecondsSinceEpoch);
   }
 }
 
 /// The same from the income row's side: call before the row's own amount or
-/// day changes, since those are how its repayment is found.
+/// day changes, since those are how its repayment is found first.
 void setIncomeWallet(Json st, Map income, String walletId) {
   final pid = income['splitPersonId'];
   if (pid is String && pid.isNotEmpty) {
     for (final rec in _bills(st)) {
       for (final p in _maps(rec['people'])) {
         if (p['id'] != pid) continue;
-        final r = _maps(p['repayments'])
-            .where((r) => _incomeOf(st, pid, r)?['id'] == income['id'])
-            .firstOrNull;
-        if (r != null) _setWallet(r, walletId);
+        for (final x in _incomeRows(st, p).entries.toList()) {
+          if (x.value['id'] == income['id']) _setWallet(x.key, walletId);
+        }
       }
     }
   }

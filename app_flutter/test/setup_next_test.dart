@@ -118,7 +118,10 @@ void main() {
     setupSetNudge(s.raw, ref, _now);
     final r = _nudge(s)!;
     expect(r.title, 'Rent is due in 4 days');
-    expect(r.body, 'RM\u00a01,200.00 on 15 Dec. Paid already? Tap to tick it off.');
+    expect(
+      r.body,
+      'RM\u00a01,200.00 on 15 Dec. Paid already? Tap to tick it off.',
+    );
     expect(r.open, ref);
     // The monthly one is still there, once.
     expect(
@@ -203,6 +206,58 @@ void main() {
     );
     setupConfirmOneOff(s.raw, none: true, now: _now, newId: _id);
     expect(s.raw['expenses'], isEmpty);
+  });
+
+  test('month ends: a short month, and a new one', () {
+    final nov = DateTime(2026, 11, 10, 9);
+    final s = _fresh();
+    setupConfirmOneOff(
+      s.raw,
+      none: false,
+      name: 'Road tax',
+      amount: '90',
+      day: '31',
+      now: nov,
+      newId: _id,
+    );
+    expect(setupPayments(s.raw, nov).single.due, DateTime(2026, 11, 30));
+    final last = DateTime(2026, 12, 31, 20);
+    final t = _fresh();
+    setupConfirmBills(
+      t.raw,
+      none: false,
+      rows: [(type: '', name: 'Rent', amount: '1200', day: '31')],
+      now: last,
+      newId: _id,
+    );
+    setupSetNudge(t.raw, setupPayments(t.raw, last).single.ref, last);
+    final n = setupNudge(t.raw, last)!;
+    expect(n.title, 'Rent was due yesterday');
+    expect(n.open, '');
+    (t.raw['expenses'] as List).single['paidDate'] = '2026-12-31';
+    expect(setupNudge(t.raw, last), isNull);
+  });
+
+  testWidgets('a day typed for a one-off never lands on a bill', (
+    tester,
+  ) async {
+    final v = await _pump(tester, MemoryReminderScheduler());
+    await _tap(tester, 'setup-next');
+    await _tap(tester, 'setup-once-roadtax');
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-next-day')),
+        matching: find.byType(TextField),
+      ),
+      '20',
+    );
+    _bill(v.state, 'Rent', '1200', '15');
+    await _tap(tester, 'setup-back');
+    await _tap(tester, 'setup-next');
+    expect(find.text('Your next payment'), findsOneWidget);
+    await _tap(tester, 'setup-next');
+    expect((v.state.raw['expenses'] as List).single['day'], 15);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('a bill from the setup: Remind me, and it is scheduled', (
