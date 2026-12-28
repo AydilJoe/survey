@@ -8,6 +8,7 @@ import '../data/tier.dart';
 import '../i18n.dart';
 import '../data/js.dart' show jsTruthy;
 import '../kira/kira_thanks.dart';
+import '../settings/settings_page.dart' show linkOpener;
 import 'pro_store.dart' show BuyResult;
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
@@ -127,7 +128,10 @@ class _AiPlusSheetState extends State<AiPlusSheet> {
             tr('100 receipt, statement, Borang EA & loan scans / month'),
             tr('1,000 voice, split & cleaner payee actions / month'),
             tr('All Duitful Pro features included while active'),
-            tr('Pair up to 3 devices (iPhone, Android & Web)'),
+            _a.ios
+                // Apple 2.3.10: the iPhone app names no other platform.
+                ? tr('Pair up to 3 devices')
+                : tr('Pair up to 3 devices (iPhone, Android & Web)'),
             tr('Redacted on-device · never sends your vault · no training'),
           ])
             Padding(
@@ -147,10 +151,13 @@ class _AiPlusSheetState extends State<AiPlusSheet> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                tr(
-                  'Lifetime Pro loyalty rate applied. Cancelling AI+ never '
-                  'removes your Lifetime Pro.',
-                ),
+                // The App Store sells one price: no loyalty rate there.
+                _a.ios
+                    ? tr('Cancelling AI+ never removes your Lifetime Pro.')
+                    : tr(
+                        'Lifetime Pro loyalty rate applied. Cancelling AI+ '
+                        'never removes your Lifetime Pro.',
+                      ),
                 key: const Key('ai-plus-loyalty'),
                 style: DuitfulType.label(c, size: 13),
               ),
@@ -187,6 +194,36 @@ class _AiPlusSheetState extends State<AiPlusSheet> {
               onPressed: _busy ? null : _restore,
               child: Text(tr('Restore purchases')),
             ),
+          ),
+          Text(
+            _a.ios
+                ? tr(
+                    'Renews automatically at the price shown until you cancel. Cancel at least 24 hours before the period ends, in your Apple Account settings.',
+                  )
+                : tr(
+                    'Renews automatically at the price shown until you cancel, any time in Google Play.',
+                  ),
+            key: const Key('ai-plus-renews'),
+            textAlign: TextAlign.center,
+            style: DuitfulType.label(c, size: 13),
+          ),
+          // Apple 3.1.2: both links beside every auto-renewing plan.
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                key: const Key('ai-plus-terms'),
+                onPressed: () =>
+                    linkOpener(Uri.parse('https://duitful.app/terms/')),
+                child: Text(tr('Terms of Use')),
+              ),
+              TextButton(
+                key: const Key('ai-plus-privacy'),
+                onPressed: () =>
+                    linkOpener(Uri.parse('https://duitful.app/privacy/')),
+                child: Text(tr('Privacy policy')),
+              ),
+            ],
           ),
           if (_busy)
             const Padding(

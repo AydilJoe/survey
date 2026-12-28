@@ -143,15 +143,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Duitful listens only while you hold the mic, to fill in a spend. Speech is turned into text on this iPhone.</string>
+	<string>Duitful listens when you hold the mic to fill in a spend, and that speech is turned into text on this device. If you call Kira with Kira AI+, your voice is sent to Google during the call, after you agree.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Duitful listens only while you hold the mic, to fill in a spend. Speech is turned into text on this iPhone.</string>
+	<string>Turns what you say into text on this device, to fill in a spend or ask Kira a question.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan receipts and split-bill QR codes — images never leave your device</string>
+	<string>Scan receipts, documents and split-bill QR codes. They are read on this device, unless you agree to send one to Kira AI+.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves the video of Kira's story you share, when you pick Save Video</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pick a receipt photo to scan — images never leave your device</string>
+	<string>Pick a photo of a receipt or document to read. It is read on this device, unless you agree to send it to Kira AI+.</string>
 	<key>GIDClientID</key>
 	<string>184121637925-7aiidqonv3s7bhpppabi1hssjss8vvn3.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>

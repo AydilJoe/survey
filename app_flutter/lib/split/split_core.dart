@@ -5,7 +5,8 @@
 //      in their own banking app and Duitful records the settlement.
 //   2. Splitting never rewrites what you paid. What the others owe is a
 //      receivable, and each repayment is its own income row on the day it
-//      landed.
+//      landed. The person can switch one bill to "Count only my share"
+//      (split_mine.dart); it is never the default for a bill they have.
 //
 // The link format (DFS2 packed fields, DFS1 deflate JSON, DFS1u plain JSON)
 // is byte-compatible with split.js and the public /split page.
@@ -19,6 +20,7 @@ import '../data/coerce.dart';
 import '../data/js.dart';
 import '../data/state.dart';
 import '../money.dart';
+import 'split_mine.dart';
 
 const String kSplitLinkBase = 'https://duitful.app/split';
 const int kSplitNameMax = 40;
@@ -315,6 +317,7 @@ class SplitRepaid {
     required this.walletId,
     required this.recurring,
     required this.settled,
+    this.onlyMine = false,
     this.remaining = 0,
     this.writtenOff = 0,
   });
@@ -325,6 +328,9 @@ class SplitRepaid {
   final String walletId;
   final bool recurring;
   final bool settled;
+
+  /// "Count only my share": it went back to the wallet, not into income.
+  final bool onlyMine;
   final double remaining;
   final double writtenOff;
 }
@@ -1039,25 +1045,19 @@ class SplitBook {
       ..clear()
       ..addAll(sorted);
     Json? entry;
-    if (!isRecurring) {
-      entry = {
-        'id': _uid(),
-        'name': 'Split repayment — ${person['name']} · ${rec['title']}',
+    if (!isRecurring && !isMine(rec)) {
+      entry = repaymentIncome(rec, person, {
+        'date': date,
         'amount': paid,
-        'month': date.substring(0, 7),
-        'day': int.parse(date.substring(8, 10)),
-        'repeatNext': false,
-        'category': 'Split repayment',
-        'note': '${person['name']} · ${rec['title']}',
-        'splitPersonId': person['id'],
-        if (wid.isNotEmpty) 'walletId': wid,
-      };
+        'walletId': wid,
+      }, id: _uid());
       s.income.add(entry);
     }
     if (personRemaining(person) <= 0) {
       person['status'] = 'settled';
       person['settledDate'] = date;
     }
+    _syncMine(rec);
     _bumpMatched();
     return SplitRepaid(
       record: rec,
@@ -1067,9 +1067,16 @@ class SplitBook {
       walletId: wid,
       recurring: isRecurring,
       settled: person['status'] == 'settled',
+      onlyMine: isMine(rec),
       remaining: personRemaining(person),
     );
   }
+
+  void _syncMine(Json rec) => syncMine(s.raw, rec, now.millisecondsSinceEpoch);
+
+  /// "Count only my share", for one bill (split_mine.dart).
+  void countOnlyMine(Json rec, bool on) =>
+      setOnlyMine(s.raw, rec, on, now: now, newId: _uid);
 
   void _bumpMatched() {
     final k = s.raw['kiraStats'];
@@ -1106,6 +1113,7 @@ class SplitBook {
       writtenOff = left;
       person['status'] = 'settled';
       person['settledDate'] = when;
+      _syncMine(found.rec);
     }
     return SplitRepaid(
       record: res.record,
@@ -1115,6 +1123,7 @@ class SplitBook {
       walletId: res.walletId,
       recurring: res.recurring,
       settled: person['status'] == 'settled',
+      onlyMine: res.onlyMine,
       remaining: left,
       writtenOff: writtenOff,
     );
@@ -1124,6 +1133,7 @@ class SplitBook {
     final found = findPerson(personId);
     if (found == null) return false;
     found.person['status'] = 'cancelled';
+    _syncMine(found.rec);
     return true;
   }
 

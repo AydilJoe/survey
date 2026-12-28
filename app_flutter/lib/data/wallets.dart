@@ -20,6 +20,7 @@ import '../dates.dart';
 import 'dart:math' as math;
 
 import '../money.dart';
+import '../split/split_mine.dart' show mineMoveLabel;
 import 'coerce.dart' show walletBrandForPkg;
 import 'glance.dart' show toSen;
 import 'js.dart';
@@ -147,7 +148,8 @@ class WalletFlow {
   final double amount;
   final String label;
 
-  /// expense, debt, saving, income, bill, move, adjust.
+  /// expense, debt, saving, income, bill, move, adjust, or split: the
+  /// others' part of a bill that counts only your share.
   final String kind;
   final String ref;
   final double at;
@@ -244,19 +246,22 @@ List<WalletFlow> walletFlows(Json st, Json w, String today) {
       final outgoing = m['from'] == id;
       final other = walletById(st, outgoing ? m['to'] : m['from']);
       final note = jsTruthy(m['note']) ? jsString(m['note']) : '';
-      final label = outgoing
-          ? (other != null
-                ? tr('Moved to {name}', {'name': other['name']})
-                : (note.isNotEmpty ? note : tr('Moved out')))
-          : (other != null
-                ? tr('Moved from {name}', {'name': other['name']})
-                : (note.isNotEmpty ? note : tr('Moved in')));
+      final split = mineMoveLabel(st, m);
+      final label =
+          split ??
+          (outgoing
+              ? (other != null
+                    ? tr('Moved to {name}', {'name': other['name']})
+                    : (note.isNotEmpty ? note : tr('Moved out')))
+              : (other != null
+                    ? tr('Moved from {name}', {'name': other['name']})
+                    : (note.isNotEmpty ? note : tr('Moved in'))));
       out.add(
         WalletFlow(
           date: date,
           amount: outgoing ? -amount : amount,
           label: label,
-          kind: 'move',
+          kind: split != null ? 'split' : 'move',
           ref: jsString(m['id']),
           at: at,
         ),

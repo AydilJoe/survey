@@ -21,6 +21,7 @@ import 'glance.dart' show monthYearOf, shortMonthYear, toSen;
 import 'income_entry.dart' show streakTouchToday;
 import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount, walletTagEntry;
+import '../split/split_mine.dart' show setIncomeWallet;
 import 'state.dart';
 import '../money.dart';
 
@@ -194,6 +195,7 @@ class FlowEditForm {
     required this.day,
     required this.repeatNext,
     this.pool,
+    this.wallet,
   });
 
   /// What the sheet starts with for [row].
@@ -215,6 +217,9 @@ class FlowEditForm {
   /// its pool); '' for none; else a pool id.
   final String? pool;
 
+  /// Income only: null while the wallet wasn't changed; '' for none.
+  final String? wallet;
+
   FlowEditForm copyWith({
     String? name,
     String? amount,
@@ -222,6 +227,7 @@ class FlowEditForm {
     String? day,
     bool? repeatNext,
     String? pool,
+    String? wallet,
   }) => FlowEditForm(
     name: name ?? this.name,
     amount: amount ?? this.amount,
@@ -229,6 +235,7 @@ class FlowEditForm {
     day: day ?? this.day,
     repeatNext: repeatNext ?? this.repeatNext,
     pool: pool ?? this.pool,
+    wallet: wallet ?? this.wallet,
   );
 }
 
@@ -275,6 +282,10 @@ FlowResult editFlowRow(Json st, FlowKind k, String id, FlowEditForm f) {
   if (it == null) return FlowRefused('gone', tr('That row is gone.'));
   final refused = _check(f.name, f.amount, f.day);
   if (refused != null) return refused;
+  // First: a split repayment is found by its amount and day.
+  if (k == FlowKind.income && f.wallet != null) {
+    setIncomeWallet(st, it, f.wallet!);
+  }
   it['name'] = f.name.trim();
   it['amount'] = jsonNum(jsNumber(f.amount.trim()));
   if (_monthRe.hasMatch(f.month)) it['month'] = f.month;

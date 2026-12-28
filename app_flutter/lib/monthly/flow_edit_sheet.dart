@@ -6,7 +6,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
-import '../data/money_out.dart' show moneyOutPools;
+import '../data/money_out.dart'
+    show moneyOutPools, moneyOutShowsWallets, moneyOutWallets;
 import '../data/monthly.dart';
 import '../data/state.dart';
 import '../theme/theme.dart';
@@ -61,6 +62,8 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
 
   /// Null until "Change…" / "Add" opens the picker.
   String? _pool;
+  late final String _landed = '${_row['walletId'] ?? ''}';
+  late String _wallet = _landed;
   FlowRefused? _error;
 
   bool get _bill => widget.kind == FlowKind.bill;
@@ -88,6 +91,7 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
         day: _day.text,
         repeatNext: _repeat,
         pool: _pool,
+        wallet: _wallet == _landed ? null : _wallet,
       ),
     );
     switch (r) {
@@ -193,6 +197,16 @@ class _FlowEditSheetState extends State<FlowEditSheet> {
           activeColor: _bill ? null : c.gain,
           onChanged: (v) => setState(() => _repeat = v),
         ),
+        if (!_bill && moneyOutShowsWallets(_st))
+          LabelledField(
+            label: tr('Landed in'),
+            child: ChoiceField(
+              key: const Key('flow-edit-wallet'),
+              value: _wallet,
+              options: moneyOutWallets(_st, _landed),
+              onChanged: (v) => setState(() => _wallet = v),
+            ),
+          ),
         if (_bill && _pool == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),

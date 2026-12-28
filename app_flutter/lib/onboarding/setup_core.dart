@@ -38,6 +38,7 @@ const kSetupPagesAll = [
   'bills',
   'debts',
   'plan',
+  'next',
   'perms',
   'kira',
 ];
@@ -53,6 +54,7 @@ const kSetupAnswers = [
   'goal',
   'wallets',
   'payback',
+  'next',
   'reminders',
   'alerts',
   'backup',
@@ -131,6 +133,7 @@ const Map<String, String> kSetupNone = {
   'income': 'No fixed income',
   'bills': 'No fixed bills',
   'debts': "I don't owe anything",
+  'next': 'Nothing right now',
 };
 
 /// Kira's mood beside each question (SETUP_KIRA): never worried.
@@ -140,6 +143,7 @@ const Map<String, String> kSetupKira = {
   'income': 'happy',
   'bills': 'proud',
   'debts': 'happy',
+  'next': 'proud',
   'perms': 'proud',
   'kira': 'happy',
 };
@@ -153,6 +157,7 @@ Json emptyOnboard() => {
     'debts': <String>[],
     'goal': '',
     'wallets': <String>[],
+    'next': '',
   },
   'a': <String, dynamic>{},
 };
@@ -180,6 +185,7 @@ Json? coerceOnboard(Object? raw) {
     }
   }
   final step = raw['step'];
+  final nudge = raw['nudge'];
   return {
     'step': kSetupPagesAll.contains(step)
         ? step
@@ -193,8 +199,14 @@ Json? coerceOnboard(Object? raw) {
       'debts': list(ids['debts']),
       'goal': one(ids['goal']),
       'wallets': list(ids['wallets']),
+      'next': one(ids['next']),
     },
     'a': a,
+    // The reminder they said yes to (setup_next.dart).
+    if (nudge is Map &&
+        RegExp(r'^(debt|bill):.+$').hasMatch(one(nudge['ref'])) &&
+        isIsoDay(nudge['day']))
+      'nudge': {'ref': one(nudge['ref']), 'day': nudge['day']},
   };
 }
 
@@ -221,7 +233,8 @@ typedef SetupDevice = ({bool reminders, bool alerts, String backup});
 
 /// setupPages: passcode only after Get started (or once set there), the
 /// helpers page only when there is a helper, Kira only for Free (or once
-/// answered).
+/// answered). The next payment is only asked where a reminder can follow it;
+/// a yes or no there answers the helpers page's reminders too.
 List<String> setupPages(
   Json st, {
   required bool openVault,
@@ -231,14 +244,26 @@ List<String> setupPages(
   final a = _a(setupOf(st) ?? emptyOnboard());
   final withPass = openVault || a['passcode'] == 'set';
   final withKira = free || a['kira'] != null;
-  final perms = device.reminders || device.alerts || device.backup.isNotEmpty;
+  final perms =
+      setupAsksReminders(st, device) ||
+      device.alerts ||
+      device.backup.isNotEmpty;
   return [
     for (final p in kSetupPagesAll)
       if ((p != 'perms' || perms) &&
+          (p != 'next' || device.reminders) &&
           (p != 'passcode' || withPass) &&
           (p != 'kira' || withKira))
         p,
   ];
+}
+
+/// Whether the helpers page still asks about reminders: not once the next
+/// payment's own page has had an answer to it.
+bool setupAsksReminders(Json st, SetupDevice device) {
+  if (!device.reminders) return false;
+  final a = _a(setupOf(st) ?? emptyOnboard());
+  return a['reminders'] == null || (a['next'] ?? 'none') == 'none';
 }
 
 /// The page to open on: the saved one, else the next one still listed.

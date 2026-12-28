@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import '../split/split_mine.dart' show coerceOnlyMine;
 import 'coerce.dart';
 import 'js.dart';
 import 'kira_pet.dart' show KiraPet;
@@ -508,6 +509,7 @@ String toCsv(Json state, {Coercer? coercer}) {
               if (rec.containsKey('total')) 'total': rec['total'],
               'expenseId': _or(rec['expenseId']),
               'notes': notes,
+              'onlyMine': ?coerceOnlyMine(rec['onlyMine']),
             }),
           ]),
         );
@@ -1739,6 +1741,9 @@ CsvImport fromCsv(String text, {Coercer? coercer}) {
     if (m['expenseId'] is String) rec['expenseId'] = m['expenseId'];
     if (!jsTruthy(m['in']) && jsNumber(m['total']) > 0) {
       rec['total'] = jsNumber(m['total']);
+    }
+    if (!jsTruthy(m['in'])) {
+      if (coerceOnlyMine(m['onlyMine']) case final on?) rec['onlyMine'] = on;
     }
     final notes = m['notes'];
     if (!jsTruthy(m['in']) && notes is Map) {

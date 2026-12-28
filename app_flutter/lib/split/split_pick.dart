@@ -9,6 +9,7 @@ import '../i18n.dart';
 import '../money.dart';
 import 'split_compose.dart';
 import 'split_core.dart';
+import 'split_mine.dart' show syncMine;
 
 final _pickKey = RegExp(r'^[A-Za-z0-9_-]{6,24}$');
 
@@ -173,6 +174,7 @@ bool splitPickAvailable(SplitBook b) => b.split['relayOff'] != true;
   });
   b.outList.add(record);
   splitLogPaidBill(b, d, record);
+  splitKeepOnlyMine(b, d, record);
   b.ensureRelay(record);
   return (record: record, refused: null);
 }
@@ -244,6 +246,7 @@ String splitPickText(SplitBook b, Json rec) {
       }),
   ];
   pick['done'] = true;
+  syncMine(b.s.raw, rec, b.now.millisecondsSinceEpoch);
   for (final p in SplitBook.peopleOf(rec)) {
     b.rememberName(p['name']);
   }

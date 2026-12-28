@@ -13,6 +13,7 @@ import '../money.dart';
 import '../scan/receipt_items.dart'
     show splitApportion, splitApportionOrganiser, splitParseReceiptItems;
 import 'split_core.dart';
+import 'split_mine.dart' show mineAllowed;
 
 const String kSplitYouKey = 'you';
 const int kSplitItemNameMax = 40;
@@ -225,6 +226,9 @@ class SplitDraft {
   bool proportional = false;
   bool logPaid = true;
   bool logExpense = true;
+
+  /// "Count only my share" (split_mine.dart).
+  bool onlyMine = false;
   String category;
   bool autoEqual = true;
   String me = '';
@@ -370,6 +374,12 @@ class SplitDraft {
   String _m(double v) => formatRm(jsRound(v * 100).toInt());
 
   String _paidHint(double t, double owed, double yours) {
+    if (onlyMine && (expenseId.isNotEmpty || logPaid)) {
+      return tr(
+        'You paid <strong>{t}</strong>; your spending shows <strong>{b}</strong>, your own share. {a} becomes requests, and goes back to your wallet when they pay, not into your income.',
+        {'t': _m(t), 'b': _m(yours), 'a': _m(owed)},
+      );
+    }
     final paid = expenseId.isNotEmpty || logPaid
         ? tr(
             expenseId.isNotEmpty
@@ -487,12 +497,25 @@ String _savedToast(SplitBook b, Json record, SplitDraft d) {
   final people = SplitBook.peopleOf(record);
   final n = trn(people.length, '{n} request created', '{n} requests created');
   final linked = '${record['expenseId'] ?? ''}'.isNotEmpty;
+  final mine = record['onlyMine'];
   return record['kind'] == 'split' && linked && d.expenseId.isEmpty
       ? tr('{a} added to your spending · {n}', {
-          'a': formatRm(jsRound(finiteOr0(record['total']) * 100).toInt()),
+          'a': formatRm(
+            jsRound(
+              finiteOr0(mine is Map ? mine['share'] : record['total']) * 100,
+            ).toInt(),
+          ),
           'n': n,
         })
       : n;
+}
+
+/// The switch, for a bill that has its spending entry. The choice is kept
+/// for the next one.
+void splitKeepOnlyMine(SplitBook b, SplitDraft d, Json record) {
+  if (!mineAllowed(b.s.raw, record)) return;
+  b.s.raw['splitMineOn'] = d.onlyMine;
+  if (d.onlyMine) b.countOnlyMine(record, true);
 }
 
 /// splitComposeSave / splitComposeSaveItems.
@@ -535,6 +558,7 @@ SplitSaveResult splitSaveDraft(SplitBook b, SplitDraft d, {Random? random}) {
     });
     b.outList.add(record);
     final paid = splitLogPaidBill(b, d, record, random: random);
+    splitKeepOnlyMine(b, d, record);
     for (final p in SplitBook.peopleOf(record)) {
       b.rememberName(p['name']);
     }
@@ -583,6 +607,7 @@ SplitSaveResult splitSaveDraft(SplitBook b, SplitDraft d, {Random? random}) {
   final paid = d.mode == SplitMode.split
       ? splitLogPaidBill(b, d, record, random: random)
       : null;
+  if (d.mode == SplitMode.split) splitKeepOnlyMine(b, d, record);
   for (final p in SplitBook.peopleOf(record)) {
     b.rememberName(p['name']);
   }

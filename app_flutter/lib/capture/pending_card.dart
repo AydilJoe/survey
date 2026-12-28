@@ -322,6 +322,11 @@ class _PendingCardState extends State<PendingCard> {
                     'name': name,
                     'a': _money(res.amount),
                   })
+                : res.onlyMine
+                ? tr('{name} settled · {a} paid back', {
+                    'name': name,
+                    'a': _money(res.amount),
+                  })
                 : tr('{name} settled — {a} logged as income', {
                     'name': name,
                     'a': _money(res.amount),

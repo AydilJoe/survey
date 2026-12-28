@@ -4,6 +4,7 @@
 // record is dropped, and nothing else is lost.
 import 'dart:math';
 
+import '../split/split_mine.dart' show coerceOnlyMine;
 import 'js.dart';
 import 'state.dart';
 import 'web_tables.g.dart';
@@ -529,6 +530,8 @@ class Coercer {
       'people': people,
       'relay': coerceSplitRelay(r['relay'], own: true),
       'pick': coerceSplitPick(r['pick']),
+      // Only there when it's on, so other apps' bills stay as they were.
+      'onlyMine': ?coerceOnlyMine(r['onlyMine']),
     };
   }
 

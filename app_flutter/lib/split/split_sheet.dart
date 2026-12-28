@@ -17,6 +17,7 @@ import '../widgets/buttons.dart';
 import '../scan/receipt_scan.dart' show scanReceiptForSplit;
 import 'split_compose.dart';
 import 'split_core.dart';
+import 'split_mine.dart' show mineAllowed;
 import 'split_pick.dart';
 import 'split_relay.dart' show relayPendingPhoto;
 
@@ -144,6 +145,7 @@ class _SplitSheetState extends State<SplitSheet> {
     _title.text = d.title;
     _total.text = d.total > 0 ? d.total.toStringAsFixed(2) : '';
     _category.text = d.category;
+    d.onlyMine = widget.state.raw['splitMineOn'] == true && _canMine;
     d.applyAutoEqual();
     if (_book.me.isEmpty && _book.split['meAsked'] != true) {
       _meShown = true;
@@ -509,13 +511,52 @@ class _SplitSheetState extends State<SplitSheet> {
     ];
   }
 
+  /// A spend logged before can count only your share too, once: not a
+  /// Monthly bill, nor one another split already counts that way.
+  late final bool _canMine =
+      d.expenseId.isEmpty ||
+      mineAllowed(widget.state.raw, {
+        'kind': 'split',
+        'expenseId': d.expenseId,
+      });
+
+  Widget _mineRow(DuitfulColors c) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SwitchRow(
+        key: const Key('split-only-mine'),
+        label: tr('Count only my share'),
+        value: d.onlyMine,
+        onChanged: (v) => setState(() => d.onlyMine = v),
+      ),
+      _hint(
+        c,
+        d.onlyMine
+            ? tr(
+                "Your spending shows your share. What friends pay back goes to your wallet, not your income.",
+              )
+            : tr(
+                'Your spending shows the whole bill. What friends pay back is income.',
+              ),
+        key: const Key('split-only-mine-hint'),
+      ),
+    ],
+  );
+
   Widget _paidBlock(DuitfulColors c) {
     if (d.expenseId.isNotEmpty) {
-      return _hint(
-        c,
-        tr(
-          'Linked to the spending you already logged. It stays at the full amount you paid.',
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!d.onlyMine)
+            _hint(
+              c,
+              tr(
+                'Linked to the spending you already logged. It stays at the full amount you paid.',
+              ),
+            ),
+          if (_canMine) _mineRow(c),
+        ],
       );
     }
     return Column(
@@ -538,6 +579,7 @@ class _SplitSheetState extends State<SplitSheet> {
               decoration: fieldBox(c, hint: tr('Food')),
             ),
           ),
+        if (d.logPaid) _mineRow(c),
       ],
     );
   }

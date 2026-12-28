@@ -1142,11 +1142,9 @@ class _VoiceSheetState extends State<VoiceSheet> with WidgetsBindingObserver {
             ? history.sublist(history.length - kVoiceHistoryTurns)
             : history,
     });
-    final ok = await aiConfirmFirstSend(
+    final ok = await aiConfirmLiveCall(
       context,
       raw: _st,
-      task: 'kira-ask',
-      redacted: input,
       save: widget.save ?? () {},
     );
     if (!mounted) return;
