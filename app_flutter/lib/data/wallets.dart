@@ -72,6 +72,13 @@ Json? walletById(Json st, Object? id) {
   return null;
 }
 
+/// The wallet a monthly copy of [row] keeps: its own, unless that one is
+/// archived or gone.
+Json carriedWallet(Json st, Json row) {
+  final w = walletById(st, row['walletId']);
+  return w == null || jsTruthy(w['archived']) ? {} : {'walletId': w['id']};
+}
+
 List<Json> _list(Json st, String key) => [
   for (final x in (st[key] is List ? st[key] as List : const []))
     if (x is Map) x.cast<String, dynamic>(),

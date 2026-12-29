@@ -6,6 +6,7 @@ import 'package:duitful/data/js.dart';
 import 'package:duitful/data/money_out.dart';
 import 'package:duitful/data/monthly.dart';
 import 'package:duitful/data/state.dart';
+import 'package:duitful/data/wallets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// What the web app's own Monthly tab did (tool/web_monthly_golden.mjs).
@@ -37,7 +38,7 @@ String Function() idsFrom(Json before, Json changed) {
 }
 
 /// The web's copy result with the fields the port keeps on purpose: each
-/// added row gets its source row's repeat switch, pool and currency.
+/// added row gets its source row's repeat switch, pool, currency and wallet.
 Json keptOnCopy(Json before, Json changed, String month) {
   final prev = shiftMonth(month, -1);
   final out = jsonCopy(changed) as Json;
@@ -56,6 +57,7 @@ Json keptOnCopy(Json before, Json changed, String month) {
         x['budgetPoolId'] = from['budgetPoolId'];
         x['budgetPoolName'] = from['budgetPoolName'];
       }
+      if (from['walletId'] != null) x['walletId'] = from['walletId'];
     }
   }
   return out;
@@ -194,7 +196,7 @@ void main() {
         final done = copyFromPrevious(st, month, idsFrom(before, changed));
         expect(done.count, pending);
         // The web's rows, plus what the port keeps on purpose: the repeat
-        // switch, the pool and the foreign currency of the row copied.
+        // switch, the pool, the currency and the wallet of the row copied.
         expect(st, equals({...before, ...keptOnCopy(before, changed, month)}));
         expect(
           done.count == 0 ? copyPrevNothing(month) : copyPrevHint(month),
@@ -338,6 +340,145 @@ void main() {
         'currency': 'USD',
         'amount': 100,
         'rate': 4.2,
+      });
+    });
+
+    group('a repeating row keeps its wallet', () {
+      Json walletVault(String last) {
+        final st = vault(last);
+        st['wallets'] = <dynamic>[
+          for (final (id, name, archived) in const [
+            ('w-bank', 'Maybank', false),
+            ('w-tng', "Touch 'n Go", false),
+            ('w-old', 'Closed bank', true),
+          ])
+            {
+              'id': id,
+              'name': name,
+              'type': 'bank',
+              'opening': 100,
+              'openingDate': '2026-09-01',
+              'archived': archived,
+            },
+        ];
+        st['walletMoves'] = <dynamic>[];
+        st['walletLast'] = 'w-tng';
+        flowRow(st, FlowKind.income, 'sal')!['walletId'] = 'w-bank';
+        flowRow(st, FlowKind.bill, 'rent')!['walletId'] = 'w-tng';
+        return st;
+      }
+
+      Json rowIn(Json st, FlowKind k, String name, String month) =>
+          (st[k.key] as List).cast<Json>().singleWhere(
+            (x) => x['name'] == name && x['month'] == month,
+          );
+      double balance(Json st, String id, String day) =>
+          walletBalance(st, walletById(st, id)!, day);
+
+      test('into a new month: the salary lands on its pay day', () {
+        final st = walletVault('2026-11');
+        var n = 0;
+        autoRecurFromLastMonth(st, now, () => 'n${n++}');
+        final salary = rowIn(st, FlowKind.income, 'Salary', '2026-12');
+        final rent = rowIn(st, FlowKind.bill, 'Rent', '2026-12');
+        expect(salary['walletId'], 'w-bank');
+        expect(rent['walletId'], 'w-tng');
+        // Day 25: not in the wallet the day before, there on the day.
+        expect(balance(st, 'w-bank', '2026-12-24'), 5100);
+        expect(balance(st, 'w-bank', '2026-12-25'), 10100);
+        // Rent, day 1, out of its wallet for both months.
+        expect(balance(st, 'w-tng', '2026-12-10'), 100 - 2400);
+        // A copy isn't a pick: the next new entry's default stays.
+        expect(st['walletLast'], 'w-tng');
+      });
+
+      test('through a month the app was not opened in', () {
+        final st = walletVault('2026-10');
+        var n = 0;
+        autoRecurFromLastMonth(st, now, () => 'n${n++}');
+        for (final m in ['2026-11', '2026-12']) {
+          expect(
+            rowIn(st, FlowKind.income, 'Salary', m)['walletId'],
+            'w-bank',
+            reason: m,
+          );
+          expect(
+            rowIn(st, FlowKind.bill, 'Rent', m)['walletId'],
+            'w-tng',
+            reason: m,
+          );
+        }
+      });
+
+      test('Copy from previous month, and Undo', () {
+        final st = walletVault('2026-11');
+        final before = jsonCopy(st) as Json;
+        var n = 0;
+        final done = copyFromPrevious(st, '2026-12', () => 'k${n++}');
+        expect(
+          rowIn(st, FlowKind.income, 'Salary', '2026-12')['walletId'],
+          'w-bank',
+        );
+        expect(
+          rowIn(st, FlowKind.bill, 'Rent', '2026-12')['walletId'],
+          'w-tng',
+        );
+        done.undo(st);
+        expect(st, equals(before));
+      });
+
+      test('not an archived wallet, nor one that is gone', () {
+        final st = walletVault('2026-11');
+        flowRow(st, FlowKind.income, 'sal')!['walletId'] = 'w-old';
+        flowRow(st, FlowKind.bill, 'rent')!['walletId'] = 'w-gone';
+        var n = 0;
+        autoRecurFromLastMonth(st, now, () => 'n${n++}');
+        expect(
+          rowIn(st, FlowKind.income, 'Salary', '2026-12'),
+          isNot(contains('walletId')),
+        );
+        expect(
+          rowIn(st, FlowKind.bill, 'Rent', '2026-12'),
+          isNot(contains('walletId')),
+        );
+      });
+
+      test('a copy made before the fix stays as it is', () {
+        final st = walletVault('2026-11');
+        (st['income'] as List).add({
+          'id': 'old-copy',
+          'name': 'Salary',
+          'amount': 5000,
+          'month': '2026-12',
+          'day': 25,
+          'repeatNext': true,
+        });
+        st['lastOpenedMonth'] = '2026-12';
+        final before = jsonCopy(st) as Json;
+        autoRecurFromLastMonth(st, now, () => 'none');
+        expect(st, equals(before));
+        // Its next copy has no wallet either, until one is picked for it.
+        var n = 0;
+        autoRecurFromLastMonth(st, DateTime(2027, 1, 2), () => 'j${n++}');
+        expect(
+          rowIn(st, FlowKind.income, 'Salary', '2027-01'),
+          isNot(contains('walletId')),
+        );
+        final row = flowRow(st, FlowKind.income, 'old-copy')!;
+        editFlowRow(
+          st,
+          FlowKind.income,
+          'old-copy',
+          FlowEditForm.of(row).copyWith(wallet: 'w-bank'),
+        );
+        (st['income'] as List).removeWhere(
+          (x) => (x as Map)['month'] == '2027-01',
+        );
+        copyFromPrevious(st, '2027-01', () => 'k${n++}');
+        expect(
+          rowIn(st, FlowKind.income, 'Salary', '2027-01')['walletId'],
+          'w-bank',
+        );
       });
     });
 

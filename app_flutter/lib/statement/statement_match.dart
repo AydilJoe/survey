@@ -6,7 +6,7 @@
 import '../data/js.dart';
 import '../data/payoff.dart' show isIslamic, islamicInstalment;
 import '../data/state.dart' show Json, numOf;
-import '../data/wallets.dart' show walletBrandById, walletById;
+import '../data/wallets.dart' show carriedWallet, walletBrandById, walletById;
 import '../i18n.dart';
 import '../split/split_mine.dart' show kMinePrefix, mineFull;
 import '../voice/voice_learn.dart' show scanAllCategories;
@@ -768,6 +768,7 @@ StmtCounts importStatementItems(
                 'budgetPoolId': tmpl['budgetPoolId'],
               if (jsTruthy(tmpl['budgetPoolId']))
                 'budgetPoolName': tmpl['budgetPoolName'],
+              ...carriedWallet(st, tmpl),
             };
             expenses.add(target);
           }
