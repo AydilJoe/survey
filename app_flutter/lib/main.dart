@@ -25,6 +25,7 @@ import 'pro/paywall_sheet.dart' show proHub;
 import 'pro/pro_store.dart';
 import 'data/legacy.dart';
 import 'data/local_store.dart';
+import 'data/offered.dart';
 import 'data/vault.dart';
 import 'i18n.dart';
 import 'lock/vault_gate.dart';
@@ -76,7 +77,8 @@ Future<void> main() async {
           store: store,
           supported: defaultTargetPlatform == TargetPlatform.iOS,
         ),
-        DriveTransport(auth: GoogleDriveAuth(), store: store),
+        if (googleDriveOffered)
+          DriveTransport(auth: GoogleDriveAuth(), store: store),
       ],
     );
     vault.cloud = cloud;
@@ -84,21 +86,27 @@ Future<void> main() async {
     final iap = InAppProStore();
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final pro = proHub = ProController(vault: vault, store: iap, ios: ios);
-    aiHub = AiPlusController(
-      vault: vault,
-      store: iap,
-      api: AiPlusApi(),
-      ios: ios,
-      account: pro.account,
-    );
+    // Not on iPhone for now (data/offered.dart). An AI+ purchase made in a
+    // test build stays unfinished with the store until AI+ is back.
+    if (aiPlusOffered) {
+      aiHub = AiPlusController(
+        vault: vault,
+        store: iap,
+        api: AiPlusApi(),
+        ios: ios,
+        account: pro.account,
+      );
+    }
     // Usage counts: queued here, sent only after "Keep on" (usage/usage.dart).
-    final counts = usage = Usage(
-      store: store,
-      platform: ios ? 'ios' : 'android',
-      version: '',
-    );
-    unawaited(_usageVersion(counts));
-    unawaited(counts.start());
+    if (usageCountsOffered) {
+      final counts = usage = Usage(
+        store: store,
+        platform: ios ? 'ios' : 'android',
+        version: '',
+      );
+      unawaited(_usageVersion(counts));
+      unawaited(counts.start());
+    }
   }
   SplitLinks.instance.start();
   unawaited(vault.boot().then((_) => moveReceipts(mover)));

@@ -6,6 +6,7 @@ library;
 import 'dart:convert';
 
 import '../data/js.dart';
+import '../data/offered.dart';
 import '../data/state.dart';
 import '../data/tier.dart';
 import '../i18n.dart';
@@ -179,7 +180,9 @@ String paywallCopy(
 List<String> paywallFeatures({required bool iCloud}) => [
   tr('Every debt & pay-later plan (Atome, SPayLater)'),
   iCloud
-      ? tr('Automatic encrypted backup to iCloud or Google Drive')
+      ? googleDriveOffered
+            ? tr('Automatic encrypted backup to iCloud or Google Drive')
+            : tr('Automatic encrypted backup to iCloud')
       : tr('Automatic encrypted backup to Google Drive'),
   tr('Unlimited receipt scans'),
   tr('Budget pools with rollover'),

@@ -618,5 +618,9 @@
   "Start from now": "Mula dari sekarang",
   "Leave them out": "Biarkan di luar",
   "Counted in the wallet": "Sudah dikira dalam dompet",
-  "From now on they count in the wallet": "Mulai sekarang ini dikira dalam dompet"
+  "From now on they count in the wallet": "Mulai sekarang ini dikira dalam dompet",
+  "Free stays free. These come with Pro.": "Versi percuma kekal percuma. Semua ini datang dengan Pro.",
+  "Pro for {n} days. Nothing is charged, and it ends by itself.": "Pro selama {n} hari. Tiada caj, dan ia tamat dengan sendirinya.",
+  "What Pro adds": "Apa yang Pro tambah",
+  "Automatic encrypted backup to iCloud": "Sandaran tersulit automatik ke iCloud"
 }

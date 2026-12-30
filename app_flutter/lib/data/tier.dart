@@ -1,6 +1,7 @@
 // Which Kira this person has (kiraTier in app/kira-bubble.js), and what is
 // left of this month's Kira AI+ when the vault holds the server's figure.
 import 'js.dart';
+import 'offered.dart';
 import 'state.dart';
 
 enum KiraTier {
@@ -33,10 +34,13 @@ bool isTrialActive(Json raw, int nowMs) {
   return nowMs - started < kTrialMs;
 }
 
-/// AI+ beats Pro, Pro beats the trial.
+/// AI+ beats Pro, Pro beats the trial. Where AI+ isn't offered, someone who
+/// pays for it elsewhere (a restored backup) has what it includes: Pro.
 KiraTier kiraTier(Json raw, DateTime now) {
   final ms = now.millisecondsSinceEpoch;
-  if (aiSubIsActive(raw['aiSub'], ms)) return KiraTier.aiplus;
+  if (aiSubIsActive(raw['aiSub'], ms)) {
+    return aiPlusOffered ? KiraTier.aiplus : KiraTier.proTaste;
+  }
   if (jsTruthy(raw['pro'])) return KiraTier.proTaste;
   if (isTrialActive(raw, ms)) return KiraTier.trial;
   return KiraTier.free;
@@ -55,6 +59,7 @@ class KiraQuota {
 /// kiraQuota: only a real figure from the server for this month; unknown or
 /// stale means no meter at all, never a guess.
 KiraQuota? kiraQuota(Json raw, DateTime now) {
+  if (!aiPlusOffered) return null;
   final tier = kiraTier(raw, now);
   if (tier == KiraTier.free) return null;
   final s = raw['aiSub'];

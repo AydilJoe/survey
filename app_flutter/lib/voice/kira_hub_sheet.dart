@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart';
+import '../data/offered.dart';
 import '../data/tier.dart';
 import '../i18n.dart';
 import '../theme/theme.dart';
@@ -21,6 +22,12 @@ enum HubPick {
   fund('EPF, ASB or Tabung Haji statement', Glyph.docs, 'hub-doc-fund'),
   receipts('Several receipts at once', Glyph.docs, 'hub-doc-receipts'),
   splitItems('Split bill by receipt items', Glyph.split, 'hub-doc-split');
+
+  /// Read by Kira AI+ only, so not shown where AI+ isn't offered.
+  bool get needsAiPlus => switch (this) {
+    loan || transfer || bnpl || fund => true,
+    _ => false,
+  };
 
   const HubPick(this._label, this.glyph, this.key);
   final String _label;
@@ -46,24 +53,25 @@ class KiraHubSheet extends StatelessWidget {
       closeKey: const Key('kira-hub-close'),
       children: [
         for (final m in HubPick.values)
-          Material(
-            type: MaterialType.transparency,
-            child: ListTile(
-              key: Key(m.key),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              minTileHeight: 48,
-              leading: c.classic
-                  ? GlyphIcon(m.glyph, size: 22, color: c.text)
-                  : GlyphBubble(
-                      glyph: m.glyph,
-                      fill: bubbleFillFor(c, m.label),
-                      ink: c.text,
-                      size: 38,
-                    ),
-              title: Text(m.label, style: DuitfulType.body(c)),
-              onTap: () => Navigator.of(context).pop(m),
+          if (aiPlusOffered || !m.needsAiPlus)
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                key: Key(m.key),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                minTileHeight: 48,
+                leading: c.classic
+                    ? GlyphIcon(m.glyph, size: 22, color: c.text)
+                    : GlyphBubble(
+                        glyph: m.glyph,
+                        fill: bubbleFillFor(c, m.label),
+                        ink: c.text,
+                        size: 38,
+                      ),
+                title: Text(m.label, style: DuitfulType.body(c)),
+                onTap: () => Navigator.of(context).pop(m),
+              ),
             ),
-          ),
       ],
     );
   }

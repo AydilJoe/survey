@@ -16,6 +16,7 @@ import '../data/state.dart';
 import '../data/wallets.dart' show activeWallets;
 import '../i18n.dart';
 import '../voice/voice_learn.dart' show scanAllCategories, voiceNormNote;
+import '../data/offered.dart';
 import 'ai_cloud.dart' show aiCloudAllowed, aiInList, aiKindPreviewed;
 import 'ai_cloud_ui.dart' show aiCloudRun;
 import 'ai_plus.dart' show AiPlusApi;
@@ -90,6 +91,7 @@ bool catPickAuto(Json st, DateTime now) =>
 
 /// A cached suggestion still worth showing.
 ({String category, String wallet})? catPickFor(Json st, Object? text) {
+  if (!aiPlusOffered) return null;
   final key = catPickKey(text);
   final cache = st['catPick'];
   final hit = key.isEmpty || cache is! Map ? null : cache[key];

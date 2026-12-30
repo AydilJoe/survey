@@ -618,5 +618,9 @@
   "Start from now": "从现在开始",
   "Leave them out": "不计入",
   "Counted in the wallet": "已计入钱包",
-  "From now on they count in the wallet": "从现在起会计入钱包"
+  "From now on they count in the wallet": "从现在起会计入钱包",
+  "Free stays free. These come with Pro.": "免费版一直免费。以下功能来自 Pro。",
+  "Pro for {n} days. Nothing is charged, and it ends by itself.": "{n} 天内可用 Pro。不收任何费用，到期自动结束。",
+  "What Pro adds": "Pro 多了什么",
+  "Automatic encrypted backup to iCloud": "自动加密备份到 iCloud"
 }

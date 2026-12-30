@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/offered.dart';
 import '../haptics.dart';
 import '../i18n.dart';
 import '../pro/paywall_sheet.dart' show openPaywall, proHub;
@@ -340,78 +341,84 @@ class _CloudBackupCardState extends State<CloudBackupCard> {
                 ],
                 const SizedBox(height: 16),
               ],
-              Text(
-                'Google Drive',
-                style: DuitfulType.title(c).copyWith(fontSize: 16),
-              ),
-              const SizedBox(height: 4),
-              hint(tr('Lets you restore on another phone or on the web, too.')),
-              const SizedBox(height: 4),
-              if (!drOk)
-                hint(
-                  tr("Google Drive backup isn't set up in this build."),
-                  key: const Key('drive-unconfigured'),
-                )
-              else if (!drOn) ...[
-                row([
-                  DuitfulButton(
-                    key: const Key('btn-drive-signin'),
-                    label: tr('Connect Google Drive'),
-                    look: icOn ? ButtonLook.ghost : ButtonLook.primary,
-                    onPressed: _busy ? null : _signIn,
-                  ),
-                ]),
-              ] else ...[
-                hint(
-                  dr.accountEmail.isNotEmpty
-                      ? tr('Connected as {email}.', {'email': dr.accountEmail})
-                      : tr('Connected to Google Drive.'),
-                  key: const Key('drive-account'),
+              if (dr != null || googleDriveOffered) ...[
+                Text(
+                  'Google Drive',
+                  style: DuitfulType.title(c).copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 4),
                 hint(
-                  dr.status.lastSyncedAt != null
-                      ? tr('Last synced {when}.', {
-                          'when': formatRelative(
-                            dr.status.lastSyncedAt,
-                            widget.now,
-                          ),
-                        })
-                      : tr('Not synced yet.'),
-                  key: const Key('drive-last'),
+                  tr('Lets you restore on another phone or on the web, too.'),
                 ),
-                auto(
-                  'drive',
-                  tr('Auto-sync on every change'),
-                  const Key('drive-auto'),
-                ),
-                if (!pro)
+                const SizedBox(height: 4),
+                if (!drOk)
                   hint(
-                    tr(
-                      'Automatic backup is off (Pro). Back up now and '
-                      'restoring are free.',
+                    tr("Google Drive backup isn't set up in this build."),
+                    key: const Key('drive-unconfigured'),
+                  )
+                else if (!drOn) ...[
+                  row([
+                    DuitfulButton(
+                      key: const Key('btn-drive-signin'),
+                      label: tr('Connect Google Drive'),
+                      look: icOn ? ButtonLook.ghost : ButtonLook.primary,
+                      onPressed: _busy ? null : _signIn,
                     ),
-                    key: const Key('drive-pro-hint'),
+                  ]),
+                ] else ...[
+                  hint(
+                    dr.accountEmail.isNotEmpty
+                        ? tr('Connected as {email}.', {
+                            'email': dr.accountEmail,
+                          })
+                        : tr('Connected to Google Drive.'),
+                    key: const Key('drive-account'),
                   ),
-                row([
-                  DuitfulButton(
-                    key: const Key('btn-drive-now'),
-                    label: tr('Back up now'),
-                    onPressed: _busy ? null : () => _backUpNow('drive'),
+                  const SizedBox(height: 4),
+                  hint(
+                    dr.status.lastSyncedAt != null
+                        ? tr('Last synced {when}.', {
+                            'when': formatRelative(
+                              dr.status.lastSyncedAt,
+                              widget.now,
+                            ),
+                          })
+                        : tr('Not synced yet.'),
+                    key: const Key('drive-last'),
                   ),
-                  DuitfulButton(
-                    key: const Key('btn-drive-restore'),
-                    label: tr('Restore from cloud'),
-                    look: ButtonLook.ghost,
-                    onPressed: _busy ? null : () => _restore('drive'),
+                  auto(
+                    'drive',
+                    tr('Auto-sync on every change'),
+                    const Key('drive-auto'),
                   ),
-                  DuitfulButton(
-                    key: const Key('btn-drive-signout'),
-                    label: tr('Disconnect'),
-                    look: ButtonLook.ghost,
-                    onPressed: _busy ? null : _signOut,
-                  ),
-                ]),
+                  if (!pro)
+                    hint(
+                      tr(
+                        'Automatic backup is off (Pro). Back up now and '
+                        'restoring are free.',
+                      ),
+                      key: const Key('drive-pro-hint'),
+                    ),
+                  row([
+                    DuitfulButton(
+                      key: const Key('btn-drive-now'),
+                      label: tr('Back up now'),
+                      onPressed: _busy ? null : () => _backUpNow('drive'),
+                    ),
+                    DuitfulButton(
+                      key: const Key('btn-drive-restore'),
+                      label: tr('Restore from cloud'),
+                      look: ButtonLook.ghost,
+                      onPressed: _busy ? null : () => _restore('drive'),
+                    ),
+                    DuitfulButton(
+                      key: const Key('btn-drive-signout'),
+                      label: tr('Disconnect'),
+                      look: ButtonLook.ghost,
+                      onPressed: _busy ? null : _signOut,
+                    ),
+                  ]),
+                ],
               ],
             ],
           ),

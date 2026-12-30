@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart' show showDuitfulSheet;
 import '../data/js.dart';
+import '../data/offered.dart';
 import '../data/state.dart';
 import '../haptics.dart';
 import '../i18n.dart';
@@ -115,7 +116,7 @@ class _Welcome2SheetState extends State<Welcome2Sheet> {
         0,
         art: const Kira(key: Key('welcome2-kira'), mood: 'happy', width: 84),
         line: tr('Meet Kira, your money helper'),
-        sub: paid
+        sub: paid && aiPlusOffered
             ? tr(
                 'Kira AI+ helps you log spending, track debts, keep statements and tax claims — easier.',
               )
@@ -301,7 +302,7 @@ class _Welcome2SheetState extends State<Welcome2Sheet> {
   Widget _plusCard(DuitfulColors c) {
     final o = widget.offer;
     final rows = <(String, String)>[
-      (tr('Ask Kira about your money'), 'Kira AI+'),
+      if (aiPlusOffered) (tr('Ask Kira about your money'), 'Kira AI+'),
       (tr('Unlimited debts, goals and receipt scans'), 'Pro'),
       if (widget.backup) (tr('Automatic backup'), 'Pro'),
       (tr('More wallets and budget pools, and other currencies'), 'Pro'),
@@ -316,7 +317,9 @@ class _Welcome2SheetState extends State<Welcome2Sheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              tr('What Pro and Kira AI+ add'),
+              aiPlusOffered
+                  ? tr('What Pro and Kira AI+ add')
+                  : tr('What Pro adds'),
               textAlign: TextAlign.center,
               style: DuitfulType.title(c).copyWith(fontSize: 19),
             ),
@@ -369,7 +372,11 @@ class _Welcome2SheetState extends State<Welcome2Sheet> {
                 onPressed: () {
                   if (widget.onTrial!()) setState(() => _trialOn = true);
                 },
-                child: Text(tr('Try Kira free for {n} days', {'n': 14})),
+                child: Text(
+                  aiPlusOffered
+                      ? tr('Try Kira free for {n} days', {'n': 14})
+                      : tr('Try Pro free for {n} days', {'n': 14}),
+                ),
               )
             else if (o.aiPrice.isNotEmpty && widget.onAiPlus != null)
               TextButton(

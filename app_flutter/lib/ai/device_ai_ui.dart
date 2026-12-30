@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../haptics.dart';
 import '../add/sheet_parts.dart' show SheetFrame, showDuitfulSheet;
+import '../data/offered.dart';
 import '../data/state.dart' show Json;
 import '../i18n.dart';
 import '../kira/kira.dart';
@@ -364,17 +365,19 @@ class _AiInfoSheet extends StatelessWidget {
         dot(tr('It never makes up an amount.')),
         dot(tr('No chat, no advice.')),
         dot(tr('Nothing is saved until you OK it.')),
-        group(tr('Duitful AI+ (cloud, optional)')),
-        dot(
-          tr(
-            'Off by default. Only runs when you subscribe and turn it on in Settings.',
+        if (aiPlusOffered) ...[
+          group(tr('Duitful AI+ (cloud, optional)')),
+          dot(
+            tr(
+              'Off by default. Only runs when you subscribe and turn it on in Settings.',
+            ),
           ),
-        ),
-        dot(
-          tr(
-            'Redacted on your device first; never sends your vault; zero server storage; Google Paid Tier (no training).',
+          dot(
+            tr(
+              'Redacted on your device first; never sends your vault; zero server storage; Google Paid Tier (no training).',
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 10),
         Text(
           tr('Model: {m}', {

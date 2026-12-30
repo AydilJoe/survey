@@ -3,6 +3,7 @@
 // task sends (asked once per kind), and the same checks as the server on
 // what comes back. Pure: the HTTP call is AiPlusApi.run.
 import '../data/js.dart' show jsNumber, jsRound, jsTruthy;
+import '../data/offered.dart';
 import '../data/state.dart' show Json;
 import '../data/tier.dart' show aiSubIsActive, isTrialActive;
 
@@ -36,8 +37,10 @@ bool aiCloudHasEntitlement(Json raw, int nowMs) {
   return false;
 }
 
-/// aiCloudAllowed: the flag, the Settings switch and an entitlement.
+/// aiCloudAllowed: the flag, the Settings switch and an entitlement, where
+/// this platform offers AI+ at all.
 bool aiCloudAllowed(Json raw, int nowMs) =>
+    aiPlusOffered &&
     aiPlusFlagOn(raw) &&
     raw['aiPlusEnabled'] == true &&
     aiCloudHasEntitlement(raw, nowMs);

@@ -9,6 +9,7 @@ import '../add/sheet_parts.dart'
     show FieldLabel, LabelledField, fieldBox, ChoiceField, DayField;
 import '../data/glance.dart' show toSen;
 import '../data/money_out.dart' show Choice;
+import '../data/offered.dart';
 import '../data/state.dart';
 import '../data/vault.dart' show ThemeChoice;
 import '../haptics.dart';
@@ -1462,7 +1463,7 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget _kiraPage(DuitfulColors c) {
     final free = h.free();
     final rows = <(String, String)>[
-      (tr('Ask Kira about your money'), 'Kira AI+'),
+      if (aiPlusOffered) (tr('Ask Kira about your money'), 'Kira AI+'),
       (tr('Unlimited debts, goals and receipt scans'), 'Pro'),
       if (h.device.backup.isNotEmpty) (tr('Automatic backup'), 'Pro'),
       (tr('More wallets and budget pools, and other currencies'), 'Pro'),
@@ -1473,7 +1474,9 @@ class _SetupScreenState extends State<SetupScreen> {
         _head(
           c,
           tr('Get more with Kira'),
-          tr('Free stays free. These come with Pro and Kira AI+.'),
+          aiPlusOffered
+              ? tr('Free stays free. These come with Pro and Kira AI+.')
+              : tr('Free stays free. These come with Pro.'),
         ),
         for (final (text, tag) in rows)
           Padding(
@@ -1534,10 +1537,15 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            tr(
-              'Pro and Kira chat for {n} days. Nothing is charged, and it ends by itself.',
-              {'n': 14},
-            ),
+            aiPlusOffered
+                ? tr(
+                    'Pro and Kira chat for {n} days. Nothing is charged, and it ends by itself.',
+                    {'n': 14},
+                  )
+                : tr(
+                    'Pro for {n} days. Nothing is charged, and it ends by itself.',
+                    {'n': 14},
+                  ),
             style: DuitfulType.label(c, size: 13.6),
           ),
         ],
