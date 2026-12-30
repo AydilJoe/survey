@@ -72,10 +72,12 @@ Json? walletById(Json st, Object? id) {
   return null;
 }
 
-/// The wallet a monthly copy of [row] keeps: its own, unless that one is
+/// The wallet a monthly copy of [row] keeps: its own (or, for a row whose own
+/// month stays out of it, the one its next copy goes to), unless that one is
 /// archived or gone.
 Json carriedWallet(Json st, Json row) {
-  final w = walletById(st, row['walletId']);
+  final own = row['walletId'];
+  final w = walletById(st, jsTruthy(own) ? own : row['walletNext']);
   return w == null || jsTruthy(w['archived']) ? {} : {'walletId': w['id']};
 }
 

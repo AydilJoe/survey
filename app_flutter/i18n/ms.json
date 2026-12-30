@@ -607,5 +607,16 @@
   "Where the money landed": "Ke mana wang masuk",
   "Mark paid asks which wallet a repayment went into, and you can change it later.": "Tanda sudah bayar bertanya bayaran balik masuk ke dompet mana, dan anda boleh menukarnya kemudian.",
   "News after an update": "Berita selepas kemas kini",
-  "This card shows once after an update, so you know what changed.": "Kad ini muncul sekali selepas kemas kini, supaya anda tahu apa yang berubah."
+  "This card shows once after an update, so you know what changed.": "Kad ini muncul sekali selepas kemas kini, supaya anda tahu apa yang berubah.",
+  "When these repeated into a new month, an earlier version of Duitful left out their wallet, so the balance didn't change.": "Bila ini berulang ke bulan baharu, versi Duitful yang lama tertinggal dompetnya, jadi baki tidak berubah.",
+  "When these repeated into a new month, an earlier version of Duitful left out their wallet. Your balance is right, but next month's would be left out too.": "Bila ini berulang ke bulan baharu, versi Duitful yang lama tertinggal dompetnya. Baki anda betul, tetapi bulan depan pun akan tertinggal.",
+  "Count these in your wallet?": "Kira ini dalam dompet anda?",
+  "From now on": "Mulai sekarang",
+  "Your balance if you count them": "Baki anda jika dikira",
+  "Count them in the wallet": "Kira dalam dompet",
+  "My balance is right, start from now": "Baki saya betul, mula dari sekarang",
+  "Start from now": "Mula dari sekarang",
+  "Leave them out": "Biarkan di luar",
+  "Counted in the wallet": "Sudah dikira dalam dompet",
+  "From now on they count in the wallet": "Mulai sekarang ini dikira dalam dompet"
 }
