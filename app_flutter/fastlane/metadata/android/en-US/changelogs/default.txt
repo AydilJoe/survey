@@ -1,5 +1,3 @@
-Duitful 2.2: split bills, your way.
-• "Count only my share": your spending shows just your part of a bill. Friends' repayments go back to your wallet, not your income. Off unless you turn it on. Thanks to Dins for the idea!
-• Mark paid asks which wallet the money landed in, and you can change it later.
-• New here? Setup ends with your next payment and a reminder about it the next morning.
-• After an update, a small card tells you once what changed.
+Duitful 2.2.2: a fix for repeating salaries and bills.
+• When a salary or bill repeats into a new month, it now keeps its wallet, so your wallet balance goes up on pay day and down when the bill is due.
+• Months already copied stay as they are. For a salary with no wallet, tap Edit and pick one under "Landed in". The next months will follow.

@@ -8,6 +8,8 @@
 // docs/flutter-progress.md, "Better than the web app"):
 // - Copy from previous month keeps a row's repeat switch, budget pool and
 //   foreign currency; the web dropped them, so a copied rent left its pool.
+// - Both copies keep the wallet; the web dropped it, so a repeating salary
+//   counted as income but never reached its wallet's balance.
 // - The new-month copy fills every month the app wasn't opened in (up to a
 //   year); the web copied only from the calendar month before, so a month
 //   away lost every repeating bill.
@@ -23,6 +25,7 @@ import 'js.dart';
 import 'money_out.dart' show jsonNum, kMaxAmount, walletTagEntry;
 import '../split/split_mine.dart' show setIncomeWallet;
 import 'state.dart';
+import 'wallets.dart' show carriedWallet;
 import '../money.dart';
 
 /// Which list a row lives in: `income` or `expenses` (Recurring expenses,
@@ -389,7 +392,7 @@ BillMarked? markBillUnpaid(Json st, String id) {
 
 /// The rows "Copy from previous month" would add to [month]: every income
 /// and bill of the month before that [month] doesn't already have (same name
-/// and amount), keeping its repeat switch, pool and foreign currency.
+/// and amount), keeping its repeat switch, pool, foreign currency and wallet.
 List<(FlowKind, Json)> _copyPlan(Json st, String month) {
   final prev = shiftMonth(month, -1);
   final plan = <(FlowKind, Json)>[];
@@ -405,7 +408,7 @@ List<(FlowKind, Json)> _copyPlan(Json st, String month) {
       if (have.contains(key)) continue;
       plan.add((
         k,
-        _carried(x, amount, month, repeat: x['repeatNext'] != false),
+        _carried(st, x, amount, month, repeat: x['repeatNext'] != false),
       ));
       have.add(key);
     }
@@ -414,7 +417,13 @@ List<(FlowKind, Json)> _copyPlan(Json st, String month) {
 }
 
 /// A copy of [x] for [month]: what both copies carry across.
-Json _carried(Json x, Object? amount, String month, {required bool repeat}) {
+Json _carried(
+  Json st,
+  Json x,
+  Object? amount,
+  String month, {
+  required bool repeat,
+}) {
   final fx = x['fx'];
   final pool = x['budgetPoolId'];
   return <String, dynamic>{
@@ -429,6 +438,7 @@ Json _carried(Json x, Object? amount, String month, {required bool repeat}) {
       'budgetPoolId': pool,
       'budgetPoolName': x['budgetPoolName'],
     },
+    ...carriedWallet(st, x),
   };
 }
 
@@ -587,7 +597,7 @@ int _recurInto(Json st, String month, String Function() newId) {
       if (have.contains(key)) continue;
       _rawList(st, k).add(<String, dynamic>{
         'id': newId(),
-        ..._carried(x, amount, month, repeat: true),
+        ..._carried(st, x, amount, month, repeat: true),
       });
       have.add(key);
       copied++;

@@ -15,7 +15,7 @@
  *     the browser's HTTP cache.
  */
 
-const VERSION = "h-d5603f97";
+const VERSION = "h-2478f1b9";
 const CACHE = `duitful-${VERSION}`;
 
 const SHELL = [
@@ -44,7 +44,7 @@ const SHELL = [
   "/app/tax-packs.js?v=75dd39d3",
   "/app/tax.js?v=c1f1df30",
   "/app/statement.js?v=806bd78b",
-  "/app/wallets.js?v=07a938a3",
+  "/app/wallets.js?v=b2a0574f",
   "/app/recap.js?v=9fb99d9d",
   // pdf.js (Apache-2.0) for statement import: injected only when a PDF is
   // picked, precached so it works offline like jsQR.
@@ -60,7 +60,7 @@ const SHELL = [
   "/app/streak.js?v=84cac02f",
   "/app/voice.js?v=8821917e",
   "/app/cloud.js?v=a5f0988a",
-  "/app/capture.js?v=3af549e5",
+  "/app/capture.js?v=32d5c893",
   "/app/ai-redact.js?v=e6257012",
   "/app/ai-cloud.js?v=573a6878",
   "/app/pro.js?v=67043695",

@@ -196,6 +196,72 @@ void main() {
     });
   }
 
+  group('a bill the statement copies into its month', () {
+    Json paid(String? picked, {bool archived = false}) {
+      final st = <String, dynamic>{
+        'wallets': <dynamic>[
+          {'id': 'w1', 'name': 'Maybank', 'archived': archived},
+          {'id': 'w2', 'name': 'CIMB', 'archived': false},
+        ],
+        'expenses': <dynamic>[
+          {
+            'id': 'rent',
+            'name': 'Rent',
+            'amount': 1200,
+            'month': '2026-11',
+            'day': 1,
+            'repeatNext': true,
+            'walletId': 'w1',
+          },
+        ],
+      };
+      final item = StmtItem(
+        id: 's1',
+        row: StmtRow(
+          date: '2026-12-01',
+          desc: 'RENT',
+          payee: 'Rent',
+          amount: 1200,
+          dir: 'out',
+          page: 1,
+        ),
+        date: '2026-12-01',
+        payee: 'Rent',
+        amount: 1200,
+        kind: 'bill',
+        label: '',
+        category: '',
+        note: '',
+        dup: false,
+        flagged: false,
+        debtId: '',
+        billId: 'rent',
+        billName: 'Rent',
+        billPlanned: 1200,
+        autoMatched: '',
+        on: true,
+      );
+      importStatementItems(
+        st,
+        [item],
+        'Bank',
+        picked,
+        newId: () => 'new',
+        nowMs: 0,
+      );
+      return ((st['expenses'] as List).last as Map).cast<String, dynamic>();
+    }
+
+    test('keeps its wallet when the statement has none', () {
+      expect(paid(null)['walletId'], 'w1');
+      expect(paid(null, archived: true), isNot(contains('walletId')));
+    });
+
+    test("takes the statement's wallet when one was picked", () {
+      expect(paid('w2')['walletId'], 'w2');
+    });
+  });
+
   test('statement small pieces', () {
     final pairs = (small['pairs'] as List).cast<List>();
     same(
