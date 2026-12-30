@@ -1,6 +1,7 @@
 // The one question about salaries and bills that lost their wallet before
 // 2.2.2 (lib/data/copied_wallets.dart). It shows what a yes would do to each
-// balance. Closing it leaves everything as it is and counts as an answer.
+// balance. Only its three buttons are answers: closed any other way, it
+// changes nothing and comes back the next time the app opens.
 import 'package:material_ui/material_ui.dart';
 
 import '../add/sheet_parts.dart' show SheetFrame, showDuitfulSheet;
@@ -14,7 +15,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 
-/// Null when it was closed without a button.
+/// Null when it was closed without a button: no answer.
 Future<CopiedAnswer?> showCopiedWallets(
   BuildContext context,
   Json st,

@@ -1710,13 +1710,14 @@ class _AppShellState extends State<AppShell> {
     _whatsNewMaybe();
   }
 
-  /// Salaries and bills that lost their wallet before 2.2.2: asked once, and
-  /// before What's new, which waits for the next open.
+  /// Salaries and bills that lost their wallet before 2.2.2: asked until one
+  /// of the sheet's buttons answers, and before What's new.
   bool _copiedWalletsMaybe() {
     final raw = widget.state.raw;
     if (widget.vault == null || setupShouldResume(raw) || _welcomeSession) {
       return false;
     }
+    if (widget.vault!.copiedWalletsClosed == dayIso(_now)) return false;
     if (!copiedWalletsDue(raw, _now)) return false;
     _whatsNewTimer = Timer(
       const Duration(milliseconds: 600),
@@ -1725,21 +1726,24 @@ class _AppShellState extends State<AppShell> {
     return true;
   }
 
-  /// The same manners as What's new: a lock or a tapped reminder that closes
-  /// it is no answer, and it comes back.
+  /// Closed without a button (X, a swipe, Back, a tap outside), it comes back
+  /// the next time the app opens, not after an unlock the same day; What's
+  /// new then has its turn, so closing this never keeps it away. A lock or a
+  /// tapped reminder that closes it brings it back as for What's new.
   Future<void> _copiedWalletsShow() async {
     final v = widget.vault;
     bool stop() => !mounted || v == null || !v.unlocked || _calledAway;
     if (stop() || ModalRoute.of(context)?.isCurrent == false) return;
     final a = await showCopiedWallets(context, widget.state.raw, _now);
     if (stop()) return;
-    final undo = answerCopiedRows(
-      widget.state.raw,
-      a ?? CopiedAnswer.none,
-      _now,
-    );
+    if (a == null) {
+      v!.copiedWalletsClosed = dayIso(_now);
+      _whatsNewMaybe();
+      return;
+    }
+    final undo = answerCopiedRows(widget.state.raw, a, _now);
     _changed();
-    if (a == null || a == CopiedAnswer.none) return;
+    if (a == CopiedAnswer.none) return;
     _say(
       a == CopiedAnswer.all
           ? tr('Counted in the wallet')

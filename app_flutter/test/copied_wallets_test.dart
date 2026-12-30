@@ -93,6 +93,10 @@ List<String> ids(CopiedRow r) => [for (final x in r.missing) x['id'] as String];
 
 final _sheet = find.byKey(const Key('copied-wallets'));
 
+/// The app started again on the same vault.
+VaultController _again(VaultController v) =>
+    VaultController.unlocked(v.state)..whatsNew = v.whatsNew;
+
 Future<void> _open(WidgetTester tester, VaultController v) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = const Size(360 * 3, 780 * 3);
@@ -256,26 +260,85 @@ void main() {
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(bal(st), before);
-      await _open(tester, v);
+      await _open(tester, _again(v));
       expect(_sheet, findsNothing);
       expect(find.byKey(const Key('whats-new')), findsOneWidget);
     });
 
-    testWidgets('closed without a button: left out, not asked again', (
+    final closes = <String, Future<void> Function(WidgetTester)>{
+      'X': (t) => t.tap(find.byKey(const Key('copied-wallets-close'))),
+      'a tap outside': (t) => t.tapAt(const Offset(180, 20)),
+      'a swipe down': (t) => t.fling(
+        find.text('Count these in your wallet?'),
+        const Offset(0, 500),
+        2000,
+      ),
+      'Back': (t) => t.binding.handlePopRoute(),
+    };
+    for (final MapEntry(key: how, value: close) in closes.entries) {
+      testWidgets('$how is no answer: asked again at the next open', (
+        tester,
+      ) async {
+        final v = VaultController.unlocked(DuitfulState(vault()));
+        await _open(tester, v);
+        final before = jsonCopy(v.state.raw) as Json;
+        expect(_sheet, findsOneWidget);
+        await close(tester);
+        await _wait(tester);
+        expect(_sheet, findsNothing);
+        expect(v.state.raw, equals(before), reason: 'nothing is booked');
+        // An unlock the same day builds the app again: not twice.
+        await _open(tester, v);
+        expect(_sheet, findsNothing);
+        // The next open asks, and so does one after that.
+        for (var i = 0; i < 2; i++) {
+          await _open(tester, _again(v));
+          expect(_sheet, findsOneWidget);
+          await close(tester);
+          await _wait(tester);
+        }
+      });
+    }
+
+    testWidgets("closing it every time doesn't keep What's new away", (
       tester,
     ) async {
-      final v = VaultController.unlocked(DuitfulState(vault()));
-      final before = jsonCopy(v.state.raw) as Json;
+      final news = find.byKey(const Key('whats-new'));
+      var v = VaultController.unlocked(DuitfulState(vault()))..whatsNew = '';
       await _open(tester, v);
+      expect(news, findsNothing);
       await tester.tap(find.byKey(const Key('copied-wallets-close')));
-      await tester.pumpAndSettle();
-      expect(v.state.raw[kCopiedWalletsAsked], isTrue);
-      for (final k in ['income', 'expenses', 'walletMoves']) {
-        expect(lost(v.state.raw[k], before[k]), isEmpty, reason: k);
-      }
-      await _open(tester, v);
+      await _wait(tester);
       expect(_sheet, findsNothing);
+      expect(news, findsOneWidget);
+      await tester.tap(find.byKey(const Key('whats-new-done')));
+      await _wait(tester);
+      expect(_sheet, findsNothing, reason: 'not twice in one session');
+      v = _again(v);
+      await _open(tester, v);
+      expect(_sheet, findsOneWidget);
+      await tester.tap(find.byKey(const Key('copied-wallets-close')));
+      await _wait(tester);
+      expect(news, findsNothing, reason: 'seen');
     });
+
+    for (final b in ['all', 'next', 'none']) {
+      testWidgets('the "$b" button ends it for good', (tester) async {
+        final v = VaultController.unlocked(DuitfulState(vault()));
+        final before = jsonCopy(v.state.raw) as Json;
+        await _open(tester, v);
+        await tester.tap(find.byKey(Key('copied-wallets-$b')));
+        await tester.pumpAndSettle();
+        expect(v.state.raw[kCopiedWalletsAsked], isTrue);
+        if (b == 'none') {
+          for (final k in ['income', 'expenses', 'walletMoves']) {
+            expect(lost(v.state.raw[k], before[k]), isEmpty, reason: k);
+          }
+        }
+        await _open(tester, _again(v));
+        expect(_sheet, findsNothing);
+      });
+    }
 
     testWidgets('a tapped reminder closes it without an answer', (
       tester,

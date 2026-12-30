@@ -544,6 +544,10 @@ class VaultController extends ChangeNotifier {
   /// stores (tests) count as seen.
   String whatsNew = kWhatsNewId;
 
+  /// The day the wallet question (copied_wallets_sheet.dart) was closed
+  /// without an answer since the app started. Never saved.
+  String copiedWalletsClosed = '';
+
   Future<void> markWhatsNew() async {
     whatsNew = kWhatsNewId;
     await store.set(kWhatsNewKey, kWhatsNewId);

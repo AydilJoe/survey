@@ -56,10 +56,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pumpAndSettle();
-    // The copies without a wallet: asked about, and left out here.
+    // The copies without a wallet: asked about, and closed here.
     expect(find.byKey(const Key('copied-wallets')), findsOneWidget);
     await tester.tap(find.byKey(const Key('copied-wallets-close')));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+    if (find.byKey(const Key('whats-new-done')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const Key('whats-new-done')));
+      await tester.pumpAndSettle();
+    }
     for (final t in ['monthly', 'debts', 'savings', 'home']) {
       await tester.tap(find.byKey(Key('tab-$t')).first, warnIfMissed: false);
       await tester.pumpAndSettle();

@@ -1,5 +1,5 @@
 // Salaries and bills that versions before 2.2.2 copied into a new month
-// without their wallet. Nothing is changed by itself: the app asks once
+// without their wallet. Nothing is changed by itself: the app asks
 // (lib/onboarding/copied_wallets_sheet.dart), and these are the answers.
 import '../dates.dart';
 import 'glance.dart' show shortMonthYear;
