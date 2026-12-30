@@ -13,6 +13,8 @@ import '../home/home_cards.dart';
 import '../onboarding/setup_core.dart';
 import '../onboarding/setup_finish_card.dart';
 import '../onboarding/setup_screen.dart';
+import '../data/copied_wallets.dart';
+import '../onboarding/copied_wallets_sheet.dart';
 import '../onboarding/welcome2_sheet.dart';
 import '../onboarding/whats_new_sheet.dart';
 import '../pro/ai_plus_sheet.dart' show aiHub, openAiPaywall;
@@ -1703,7 +1705,57 @@ class _AppShellState extends State<AppShell> {
   /// What the app says by itself as it opens, one thing at most.
   Future<void> _greet() async {
     await _welcome2Maybe();
-    if (mounted) _whatsNewMaybe();
+    if (!mounted) return;
+    if (_copiedWalletsMaybe()) return;
+    _whatsNewMaybe();
+  }
+
+  /// Salaries and bills that lost their wallet before 2.2.2: asked until one
+  /// of the sheet's buttons answers, and before What's new.
+  bool _copiedWalletsMaybe() {
+    final raw = widget.state.raw;
+    if (widget.vault == null || setupShouldResume(raw) || _welcomeSession) {
+      return false;
+    }
+    if (widget.vault!.copiedWalletsClosed == dayIso(_now)) return false;
+    if (!copiedWalletsDue(raw, _now)) return false;
+    _whatsNewTimer = Timer(
+      const Duration(milliseconds: 600),
+      _copiedWalletsShow,
+    );
+    return true;
+  }
+
+  /// Closed without a button (X, a swipe, Back, a tap outside), it comes back
+  /// the next time the app opens, not after an unlock the same day; What's
+  /// new then has its turn, so closing this never keeps it away. A lock or a
+  /// tapped reminder that closes it brings it back as for What's new.
+  Future<void> _copiedWalletsShow() async {
+    final v = widget.vault;
+    bool stop() => !mounted || v == null || !v.unlocked || _calledAway;
+    if (stop() || ModalRoute.of(context)?.isCurrent == false) return;
+    final a = await showCopiedWallets(context, widget.state.raw, _now);
+    if (stop()) return;
+    if (a == null) {
+      v!.copiedWalletsClosed = dayIso(_now);
+      _whatsNewMaybe();
+      return;
+    }
+    final undo = answerCopiedRows(widget.state.raw, a, _now);
+    _changed();
+    if (a == CopiedAnswer.none) return;
+    _say(
+      a == CopiedAnswer.all
+          ? tr('Counted in the wallet')
+          : tr('From now on they count in the wallet'),
+      action: SnackBarAction(
+        label: tr('Undo'),
+        onPressed: () {
+          undo(widget.state.raw);
+          _changed();
+        },
+      ),
+    );
   }
 
   /// The app was opened for something (a link, a reminder, a shared file, a

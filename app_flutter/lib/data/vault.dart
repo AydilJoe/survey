@@ -3,6 +3,7 @@
 /// the lock screen's modes (script.js "lock screen").
 library;
 
+import 'copied_wallets.dart' show kCopiedWalletsAsked;
 import '../onboarding/welcome2_sheet.dart' show kWelcome2Key;
 import '../onboarding/whats_new_sheet.dart' show kWhatsNewId, kWhatsNewKey;
 import '../onboarding/setup_core.dart'
@@ -305,6 +306,8 @@ class VaultController extends ChangeNotifier {
     } else {
       // The setup covers new people, never the 2.0 welcome.
       await markWelcome2();
+      // No copy in a new vault ever lost its wallet.
+      state.raw[kCopiedWalletsAsked] = true;
       // Nothing is new to someone who has just installed.
       await markWhatsNew();
     }
@@ -540,6 +543,10 @@ class VaultController extends ChangeNotifier {
   /// The last What's new card seen on this device (kWhatsNewId). Unread
   /// stores (tests) count as seen.
   String whatsNew = kWhatsNewId;
+
+  /// The day the wallet question (copied_wallets_sheet.dart) was closed
+  /// without an answer since the app started. Never saved.
+  String copiedWalletsClosed = '';
 
   Future<void> markWhatsNew() async {
     whatsNew = kWhatsNewId;

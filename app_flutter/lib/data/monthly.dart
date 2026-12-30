@@ -288,6 +288,7 @@ FlowResult editFlowRow(Json st, FlowKind k, String id, FlowEditForm f) {
   // First: a split repayment is found by its amount and day.
   if (k == FlowKind.income && f.wallet != null) {
     setIncomeWallet(st, it, f.wallet!);
+    it.remove('walletNext');
   }
   it['name'] = f.name.trim();
   it['amount'] = jsonNum(jsNumber(f.amount.trim()));

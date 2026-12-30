@@ -607,5 +607,16 @@
   "Where the money landed": "钱进了哪里",
   "Mark paid asks which wallet a repayment went into, and you can change it later.": "标记已付时会问还款进了哪个钱包，之后也可以更改。",
   "News after an update": "更新后的消息",
-  "This card shows once after an update, so you know what changed.": "每次更新后，这张卡片只显示一次，让你知道有什么变化。"
+  "This card shows once after an update, so you know what changed.": "每次更新后，这张卡片只显示一次，让你知道有什么变化。",
+  "When these repeated into a new month, an earlier version of Duitful left out their wallet, so the balance didn't change.": "这些项目重复到新月份时，旧版 Duitful 漏掉了钱包，所以余额没有变动。",
+  "When these repeated into a new month, an earlier version of Duitful left out their wallet. Your balance is right, but next month's would be left out too.": "这些项目重复到新月份时，旧版 Duitful 漏掉了钱包。你的余额是对的，但下个月的也会漏掉。",
+  "Count these in your wallet?": "要把这些计入钱包吗？",
+  "From now on": "从现在起",
+  "Your balance if you count them": "计入后的余额",
+  "Count them in the wallet": "计入钱包",
+  "My balance is right, start from now": "余额是对的，从现在开始",
+  "Start from now": "从现在开始",
+  "Leave them out": "不计入",
+  "Counted in the wallet": "已计入钱包",
+  "From now on they count in the wallet": "从现在起会计入钱包"
 }

@@ -1829,7 +1829,7 @@ Json keepDeviceFields(Json imported, Json current) {
     'pro', 'license', 'aiSub', 'purchaseId', 'deviceId', 'ocrUsage', //
     'statementUsage', 'statementLast', 'stmtSubsOff', 'recapAi', 'catPick',
     'proTrialStartedAt', 'firstRunAt', 'proNudgeUntil', 'onboard',
-    'setupCardOff',
+    'setupCardOff', 'copiedWalletsAsked',
   ];
   return {
     ...imported,
